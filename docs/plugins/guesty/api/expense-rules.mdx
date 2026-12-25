@@ -1,0 +1,445 @@
+---
+title: "Guesty API: Expense Rules"
+sidebarTitle: "Expense Rules"
+description: "Guesty API reference for Expense Rules: 3 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenseRules.create`
+
+Creates a recurring expense rule and assigns it to the given listings. Status can be draft or active. For active, categoryId, the chargeable, share, vendor and channels groups, tax.isTaxEnabled and a non-empty listingIds are required. Currency is taken from the account. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.expenseRules.create({
+	body: { name: 'Acme', status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  status: draft | active,
+  categoryId?: number | string,
+  description?: string,
+  chargeable?: {
+    amountType?: fixed | percent,
+    amount?: number,
+    perType?: reservation | calendar | payment_method,
+    per?: per_stay | per_guest | per_night | per_guest_per_night | stripe_payment | guesty_payment | bcom_payment | all_payments | per_month | per_quarter | total | subtotal | AF_CODE | CF_CODE | CC_CODE | net_rental_income,
+    recognition?: checkinDate | checkoutDate | nightly | upon_payment | end_of_period | start_of_period
+  },
+  share?: {
+    option?: pmc_pays_to_vendor | owner_pays_to_vendor | pmc_and_owner_pay_to_vendor | owner_pays_to_pmc_and_vendor | owner_pays_to_pmc,
+    paymentAmountType?: percent,
+    revenueAmountType?: percent,
+    items?: {
+      type: revenue | payment,
+      businessEntityType: VENDOR | PMC | OWNER,
+      share: number
+    }[]
+  },
+  vendor?: {
+    isPmcAsVendor?: boolean,
+    vendorId?: number | string
+  },
+  channels?: {
+    isApplyToAllChannels?: boolean,
+    items?: {
+      name: string,
+      type: channel | source
+    }[]
+  },
+  tax?: {
+    isTaxEnabled?: boolean,
+    taxCategoryCode?: vat | gst,
+    taxCategoryId?: number | string,
+    taxName?: string,
+    taxDescription?: string,
+    taxAmountType?: percent,
+    taxAmount?: number,
+    taxPayeeTypes?: (VENDOR | PMC | OWNER)[]
+  },
+  listingIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  prototypeId?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  activatedAt?: string | null,
+  description?: string | null,
+  categoryId?: number | string | null,
+  category?: {
+    id?: number | string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  currency?: string | null,
+  chargeable?: {
+    amountType?: string | null,
+    amount?: number | string | null,
+    perType?: string | null,
+    per?: string | null,
+    recognition?: string | null
+  } | null,
+  share?: {
+    option?: string | null,
+    paymentAmountType?: string | null,
+    revenueAmountType?: string | null,
+    items?: {
+      type?: string | null,
+      businessEntityType?: string | null,
+      share?: number | string | null
+    }[] | null
+  } | null,
+  vendor?: {
+    isPmcAsVendor?: boolean | null,
+    vendorId?: number | string | null,
+    details?: {
+      id?: number | string | null,
+      fullName?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      company?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  channels?: {
+    isApplyToAllChannels?: boolean | null,
+    items?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  tax?: {
+    isTaxEnabled?: boolean | null,
+    taxCategoryCode?: string | null,
+    taxCategoryId?: number | string | null,
+    taxCategory?: {
+      id?: number | string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    taxName?: string | null,
+    taxDescription?: string | null,
+    taxAmountType?: string | null,
+    taxAmount?: number | string | null,
+    taxPayeeTypes?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdBy?: string | null,
+  clonedFromRuleId?: number | string | null,
+  archivedAt?: string | null,
+  archivedById?: number | string | null,
+  archivedBy?: string | null,
+  previousVersion?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  nextVersion?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  assignedListingsCount?: number | string | null,
+  listingIds?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`expenseRules.get`
+
+Retrieves a recurring expense rule by its ID. Returns the rule with its chargeable, share, vendor, channels and tax groups, status, prototypeId, assignedListingsCount, and currently assigned listingIds. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.expenseRules.get({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense rule ID (UUID v4) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  prototypeId?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  activatedAt?: string | null,
+  description?: string | null,
+  categoryId?: number | string | null,
+  category?: {
+    id?: number | string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  currency?: string | null,
+  chargeable?: {
+    amountType?: string | null,
+    amount?: number | string | null,
+    perType?: string | null,
+    per?: string | null,
+    recognition?: string | null
+  } | null,
+  share?: {
+    option?: string | null,
+    paymentAmountType?: string | null,
+    revenueAmountType?: string | null,
+    items?: {
+      type?: string | null,
+      businessEntityType?: string | null,
+      share?: number | string | null
+    }[] | null
+  } | null,
+  vendor?: {
+    isPmcAsVendor?: boolean | null,
+    vendorId?: number | string | null,
+    details?: {
+      id?: number | string | null,
+      fullName?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      company?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  channels?: {
+    isApplyToAllChannels?: boolean | null,
+    items?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  tax?: {
+    isTaxEnabled?: boolean | null,
+    taxCategoryCode?: string | null,
+    taxCategoryId?: number | string | null,
+    taxCategory?: {
+      id?: number | string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    taxName?: string | null,
+    taxDescription?: string | null,
+    taxAmountType?: string | null,
+    taxAmount?: number | string | null,
+    taxPayeeTypes?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdBy?: string | null,
+  clonedFromRuleId?: number | string | null,
+  archivedAt?: string | null,
+  archivedById?: number | string | null,
+  archivedBy?: string | null,
+  previousVersion?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  nextVersion?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  assignedListingsCount?: number | string | null,
+  listingIds?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenseRules.list`
+
+Lists recurring expense rules for the account with filters and offset pagination. Returns one item per rule version (id), not collapsed by prototypeId. By default only active and draft rules are returned; pass status to include inactive or archived. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.expenseRules.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(active \| inactive \| draft \| archived)[]` | No | Expense rule statuses to filter by. Send a comma-separated list (`status=active,draft`) or repeat the parameter. Defaults to `active` and `draft`. |
+| `listingId` | `number \| string` | No | Return only rules currently assigned to this listing (MongoDB ObjectId) |
+| `categoryId` | `number \| string` | No | Category ID to filter by |
+| `vendorId` | `number \| string` | No | Vendor ID to filter by (MongoDB ObjectId) |
+| `name` | `string` | No | Case-insensitive contains search on rule name |
+| `limit` | `number` | No | 50 if you leave it out, 100 at most. |
+| `skip` | `number` | No | Number of expense rules to skip |
+| `sortBy` | `createdAt \| updatedAt \| name \| activatedAt` | No | Field to sort by |
+| `sortOrder` | `ASC \| DESC` | No | Sort order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  prototypeId?: number | string | null,
+  customerAccountId?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  activatedAt?: string | null,
+  description?: string | null,
+  categoryId?: number | string | null,
+  category?: {
+    id?: number | string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  currency?: string | null,
+  chargeable?: {
+    amountType?: string | null,
+    amount?: number | string | null,
+    perType?: string | null,
+    per?: string | null,
+    recognition?: string | null
+  } | null,
+  share?: {
+    option?: string | null,
+    paymentAmountType?: string | null,
+    revenueAmountType?: string | null,
+    items?: {
+      type?: string | null,
+      businessEntityType?: string | null,
+      share?: number | string | null
+    }[] | null
+  } | null,
+  vendor?: {
+    isPmcAsVendor?: boolean | null,
+    vendorId?: number | string | null,
+    details?: {
+      id?: number | string | null,
+      fullName?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      company?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  channels?: {
+    isApplyToAllChannels?: boolean | null,
+    items?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  tax?: {
+    isTaxEnabled?: boolean | null,
+    taxCategoryCode?: string | null,
+    taxCategoryId?: number | string | null,
+    taxCategory?: {
+      id?: number | string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    taxName?: string | null,
+    taxDescription?: string | null,
+    taxAmountType?: string | null,
+    taxAmount?: number | string | null,
+    taxPayeeTypes?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdBy?: string | null,
+  clonedFromRuleId?: number | string | null,
+  archivedAt?: string | null,
+  archivedById?: number | string | null,
+  archivedBy?: string | null,
+  previousVersion?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  nextVersion?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  assignedListingsCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

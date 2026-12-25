@@ -1,0 +1,576 @@
+---
+title: "Guesty API: Quotes"
+sidebarTitle: "Quotes"
+description: "Guesty API reference for Quotes: 4 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyCoupons
+
+`quotes.applyCoupons`
+
+Apply coupons to a quote.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.quotes.applyCoupons({
+	quoteId: '5f92cbf10cf217478ba93561',
+	body: {
+		coupons: ['VeryCoolCoupon', 'VeryCoolCoupon2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `number \| string` | Yes | Quote ID from Guesty |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  coupons: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `stay` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `unassign` | `boolean \| null` | No | — |
+| `checkInDateLocalized` | `string \| null` | No | — |
+| `checkOutDateLocalized` | `string \| null` | No | — |
+| `rates` | `JsonValue \| null` | No | — |
+| `bookerId` | `number \| string \| null` | No | — |
+| `coupons` | `JsonValue[] \| null` | No | — |
+| `promotions` | `JsonValue \| null` | No | — |
+| `alterationPayload` | `object \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+| `pointOfSale` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stay full type">
+
+```text
+{
+  _id?: number | string | null,
+  unitTypeId?: number | string | null,
+  unitId?: number | string | null,
+  eta?: string | null,
+  etd?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfPets?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null,
+  checkInDateLocalized?: string | null,
+  checkOutDateLocalized?: string | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  earlyCheckIn?: JsonValue | null,
+  lateCheckOut?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alterationPayload full type">
+
+```text
+{
+  dates?: {
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null
+  } | null,
+  unit?: {
+    unitId?: number | string | null,
+    unitTypeId?: number | string | null,
+    unassign?: boolean | null
+  } | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  reservationId?: number | string | null,
+  status?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`quotes.create`
+
+Work out the price of a stay for some dates and guests. It returns a quote that reservations.createFromQuote can book. It doesn't block the dates.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.quotes.create({
+	body: {
+		checkInDateLocalized: '2024-01-04',
+		checkOutDateLocalized: '2024-01-05',
+		listingId: '6213b03e7f0ba50032296f4a',
+		source: 'manual',
+		guestsCount: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `includePaymentsTemplate` | `boolean` | No | Include payments template information in the response |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkInDateLocalized: string,
+  checkOutDateLocalized: string,
+  listingId: number | string,
+  source: string,
+  guestsCount: number,
+  numberOfGuests?: {
+    numberOfChildren?: number,
+    numberOfInfants?: number,
+    numberOfPets?: number,
+    numberOfAdults?: number
+  },
+  ignoreCalendar?: boolean,
+  ignoreTerms?: boolean,
+  ignoreBlocks?: boolean,
+  couponCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `stay` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `unassign` | `boolean \| null` | No | — |
+| `checkInDateLocalized` | `string \| null` | No | — |
+| `checkOutDateLocalized` | `string \| null` | No | — |
+| `rates` | `JsonValue \| null` | No | — |
+| `bookerId` | `number \| string \| null` | No | — |
+| `coupons` | `JsonValue[] \| null` | No | — |
+| `promotions` | `JsonValue \| null` | No | — |
+| `alterationPayload` | `object \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+| `pointOfSale` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stay full type">
+
+```text
+{
+  _id?: number | string | null,
+  unitTypeId?: number | string | null,
+  unitId?: number | string | null,
+  eta?: string | null,
+  etd?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfPets?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null,
+  checkInDateLocalized?: string | null,
+  checkOutDateLocalized?: string | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  earlyCheckIn?: JsonValue | null,
+  lateCheckOut?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alterationPayload full type">
+
+```text
+{
+  dates?: {
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null
+  } | null,
+  unit?: {
+    unitId?: number | string | null,
+    unitTypeId?: number | string | null,
+    unassign?: boolean | null
+  } | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  reservationId?: number | string | null,
+  status?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`quotes.createMany`
+
+Work out the prices of several stays at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.quotes.createMany({
+	body: {
+		quotes: [{
+			checkInDateLocalized: '2021-01-04',
+			checkOutDateLocalized: '2021-01-05',
+			unitTypeId: '6213b03e7f0ba50032296f4a',
+			source: 'fb-campaign',
+			applyPromotions: false,
+			count: 2,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quotes: {
+    checkInDateLocalized: string,
+    checkOutDateLocalized: string,
+    unitId?: number | string,
+    unitTypeId: number | string,
+    guestsCount?: number,
+    bookerId?: number | string,
+    source: string,
+    channel?: manual_reservations | owner_reservations | booking_engine,
+    numberOfGuests?: {
+      numberOfChildren?: number,
+      numberOfInfants?: number,
+      numberOfPets?: number,
+      numberOfAdults?: number
+    },
+    applyPromotions: boolean,
+    stay?: string[],
+    count: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  unitId?: number | string | null,
+  inquiryId?: number | string | null,
+  errorMessage?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: number | string | null,
+  accountId?: number | string | null,
+  reservationId?: number | string | null,
+  status?: string | null,
+  guestsCount?: number | string | null,
+  channel?: string | null,
+  source?: string | null,
+  stay?: {
+    _id?: number | string | null,
+    unitTypeId?: number | string | null,
+    unitId?: number | string | null,
+    eta?: string | null,
+    etd?: string | null,
+    numberOfGuests?: {
+      numberOfChildren?: number | string | null,
+      numberOfInfants?: number | string | null,
+      numberOfPets?: number | string | null,
+      numberOfAdults?: number | string | null
+    } | null,
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null,
+    guestsCount?: number | string | null,
+    ratePlanId?: number | string | null,
+    earlyCheckIn?: JsonValue | null,
+    lateCheckOut?: JsonValue | null
+  }[] | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  unitTypeId?: number | string | null,
+  unitId?: number | string | null,
+  unassign?: boolean | null,
+  checkInDateLocalized?: string | null,
+  checkOutDateLocalized?: string | null,
+  rates?: JsonValue | null,
+  bookerId?: number | string | null,
+  coupons?: JsonValue[] | null,
+  promotions?: JsonValue | null,
+  alterationPayload?: {
+    dates?: {
+      checkInDateLocalized?: string | null,
+      checkOutDateLocalized?: string | null
+    } | null,
+    unit?: {
+      unitId?: number | string | null,
+      unitTypeId?: number | string | null,
+      unassign?: boolean | null
+    } | null,
+    guestsCount?: number | string | null,
+    ratePlanId?: number | string | null,
+    reservationId?: number | string | null,
+    status?: string | null,
+    numberOfGuests?: {
+      numberOfChildren?: number | string | null,
+      numberOfInfants?: number | string | null,
+      numberOfAdults?: number | string | null
+    } | null
+  } | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfPets?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null,
+  pointOfSale?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`quotes.get`
+
+This endpoint allows retrieval of a specific quote using its unique ID. It is used to fetch details of a previously created quote. If the quote has expired, the endpoint returns an error message indicating that the quote is expired and suggests creating a new quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.quotes.get({ quoteId: 'df7hf01cnduhdb2125854dj8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `number \| string` | Yes | The unique identifier of the quote being retrieved |
+| `mergeAccommodationFarePriceComponents` | `boolean` | No | If set to true, Markups, ExtraPersonFee, and Discounts are hidden from both the nightly rates and invoice items—they are included within the Accommodation Fee (AF). If set to false, these components are itemized separately in the response. |
+| `includePaymentsTemplate` | `boolean` | No | Include payments template information in the response |
+| `applyGuestFacingMerges` | `boolean` | No | Controls whether financial items are merged into a simplified, guest-facing view. true: Merges all backend financial breakdowns back into their base line items. This hides internal fee structures and yields a clean, customer-eligible quote. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `stay` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `unassign` | `boolean \| null` | No | — |
+| `checkInDateLocalized` | `string \| null` | No | — |
+| `checkOutDateLocalized` | `string \| null` | No | — |
+| `rates` | `JsonValue \| null` | No | — |
+| `bookerId` | `number \| string \| null` | No | — |
+| `coupons` | `JsonValue[] \| null` | No | — |
+| `promotions` | `JsonValue \| null` | No | — |
+| `alterationPayload` | `object \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+| `pointOfSale` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stay full type">
+
+```text
+{
+  _id?: number | string | null,
+  unitTypeId?: number | string | null,
+  unitId?: number | string | null,
+  eta?: string | null,
+  etd?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfPets?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null,
+  checkInDateLocalized?: string | null,
+  checkOutDateLocalized?: string | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  earlyCheckIn?: JsonValue | null,
+  lateCheckOut?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alterationPayload full type">
+
+```text
+{
+  dates?: {
+    checkInDateLocalized?: string | null,
+    checkOutDateLocalized?: string | null
+  } | null,
+  unit?: {
+    unitId?: number | string | null,
+    unitTypeId?: number | string | null,
+    unassign?: boolean | null
+  } | null,
+  guestsCount?: number | string | null,
+  ratePlanId?: number | string | null,
+  reservationId?: number | string | null,
+  status?: string | null,
+  numberOfGuests?: {
+    numberOfChildren?: number | string | null,
+    numberOfInfants?: number | string | null,
+    numberOfAdults?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

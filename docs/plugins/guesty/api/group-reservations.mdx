@@ -1,0 +1,117 @@
+---
+title: "Guesty API: Group Reservations"
+sidebarTitle: "Group Reservations"
+description: "Guesty API reference for Group Reservations: 2 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groupReservations.create`
+
+Book several stays as one group, from quotes. The account's automations may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.groupReservations.create({
+	body: {
+		quoteAndRatePlanIds: [{ quoteId: '6213b03e7f0ba50032296f4a', ratePlanId: 'default-rateplan-id' }, { quoteId: '6213b03e7f0ba50032296f4b', ratePlanId: '36ft523e7f0ba500323hf736' }],
+		name: 'guesty-company-trip',
+		chargeMethod: 'PER_RESERVATION',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quoteAndRatePlanIds: {
+    quoteId: number | string,
+    ratePlanId: number | string,
+    status?: inquiry | awaiting_payment | reserved | confirmed,
+    booker?: {
+      _id: number | string,
+      fullName: string
+    }
+  }[],
+  name: string,
+  source?: string,
+  status?: inquiry | awaiting_payment | reserved | confirmed,
+  reservedUntil?: -1 | 0.5 | 0.25 | 0.17 | 12 | 24 | 36 | 48 | 72,
+  note?: string,
+  groupBooker?: {
+    _id: number | string,
+    fullName: string
+  },
+  coupons?: string[],
+  chargeMethod: PER_GROUP | PER_RESERVATION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `sendQuoteId` | `number \| string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `bookerId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groupReservations.get`
+
+Get group reservation by group id, including it's sub reservations (up to 25 sub reservations)
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.groupReservations.get({ groupId: '5f92cbf10cf217478ba93561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | The ID of the group reservation to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupReservation` | `JsonValue \| null` | No | — |
+| `subReservations` | `JsonValue \| null` | No | — |
+
+
+
+---
+

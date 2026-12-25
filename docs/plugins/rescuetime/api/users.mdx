@@ -1,0 +1,471 @@
+---
+title: "RescueTime API: Users"
+sidebarTitle: "Users"
+description: "RescueTime API reference for Users: 8 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSettings
+
+`users.getSettings`
+
+Get your settings by number, with their options and current values.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.users.getSettings({ setting_id: 44 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setting_id` | `number` | No | Get only this setting. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  has_setting?: boolean | null,
+  user_setting?: JsonValue,
+  options?: JsonValue
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ignoreActivity
+
+`users.ignoreActivity`
+
+Stop logging an activity from now on. The time logged so far stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.users.ignoreActivity({
+	body: { name: 'slack' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity` | `object \| null` | No | — |
+| `deleting_time` | `boolean \| null` | No | — |
+| `ignored_activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignored_activities full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignoreAndDeleteActivity
+
+`users.ignoreAndDeleteActivity`
+
+Stop logging an activity and delete all the time ever logged for it. The deleted time can't be brought back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.users.ignoreAndDeleteActivity({
+	body: { name: 'slack' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity` | `object \| null` | No | — |
+| `deleting_time` | `boolean \| null` | No | — |
+| `ignored_activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignored_activities full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIgnoredActivities
+
+`users.listIgnoredActivities`
+
+List the activities RescueTime does not log.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.users.listIgnoredActivities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity` | `object \| null` | No | — |
+| `deleting_time` | `boolean \| null` | No | — |
+| `ignored_activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignored_activities full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## me
+
+`users.me`
+
+Get the profile of the person this key belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  display_name?: string | null,
+  time_zone?: string | null,
+  week_start_day?: number | null,
+  created_at?: string | null
+}[] | {
+  id: string | number,
+  email?: string | null,
+  display_name?: string | null,
+  time_zone?: string | null,
+  week_start_day?: number | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unignoreActivity
+
+`users.unignoreActivity`
+
+Log an activity again from now on. Time deleted before stays deleted.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.users.unignoreActivity({
+	body: { id: 123 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity` | `object \| null` | No | — |
+| `deleting_time` | `boolean \| null` | No | — |
+| `ignored_activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignored_activities full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change profile settings, such as the time zone, the start of the week and which emails you get.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.users.update({
+	id: 123,
+	body: {
+		user: { time_zone: 'America/New_York', week_start_day: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Your user ID, from users.me. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user: {
+    time_zone?: string,
+    week_start_day?: 0 | 1,
+    display_name?: string,
+    send_stats_email?: boolean,
+    alert_emails?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `week_start_day` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`users.updateSettings`
+
+Change one or more settings. users.getSettings lists the numbers, what each one does and the values it takes, so read the setting first.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.users.updateSettings({
+	body: {
+		settings: [[44, '1']],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  settings: [
+    number,
+    JsonValue
+  ][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  has_setting?: boolean | null,
+  user_setting?: JsonValue,
+  options?: JsonValue
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

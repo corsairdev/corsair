@@ -1,0 +1,97 @@
+---
+title: "Guesty API: Owner Statements"
+sidebarTitle: "Owner Statements"
+description: "Guesty API reference for Owner Statements: 1 `guesty.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`ownerStatements.list`
+
+Returns owner statement metadata with table-parity fields (listings, business models, status, sharing channels, generation date, minimum account balance) and presigned PDF download URLs (valid for 1 hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.ownerStatements.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Offset: number of matching statements to skip before returning results. Echoed in the response `skip` field. Defaults to 0. |
+| `limit` | `number` | No | 25 if you leave it out, 100 at most. |
+| `ownerId` | `number \| string` | No | Filter results to a specific owner by their ID |
+| `periodMode` | `month \| year \| monthRange \| yearRange \| fiscalYear \| fiscalYearRange` | No | How to interpret period filter fields. - When omitted and no period fields are sent: no period filter is applied; statements are returned across all periods (subject to other filters and pagination). - When omitted but any period field is sent (e.g. |
+| `year` | `number` | No | Calendar year. Required for periodMode=month and periodMode=year. |
+| `month` | `number` | No | Calendar month 1–12. Required for periodMode=month. |
+| `fromYear` | `number` | No | Range start year. Required for periodMode=monthRange and periodMode=yearRange. |
+| `fromMonth` | `number` | No | Range start month 1–12. Required for periodMode=monthRange. |
+| `toYear` | `number` | No | Range end year. Required for periodMode=monthRange and periodMode=yearRange. |
+| `toMonth` | `number` | No | Range end month 1–12. Required for periodMode=monthRange. |
+| `fiscalYear` | `number` | No | Fiscal year. Required for periodMode=fiscalYear. |
+| `fromFiscalYear` | `number` | No | Fiscal range start. Required for periodMode=fiscalYearRange. |
+| `toFiscalYear` | `number` | No | Fiscal range end. Required for periodMode=fiscalYearRange. |
+| `updatedSince` | `string` | No | Return statements created or updated after this ISO-8601 timestamp. Highly recommended for incremental sync. |
+| `statementType` | `MONTHLY \| ANNUAL \| ANNUAL_SUMMARY \| ANNUAL_SUMMARY_BY_MONTH` | No | Filter by statement type |
+| `status` | `(PENDING \| REGENERATING \| REGENERATION_FAILED \| REGENERATION_REQUIRED \| APPROVED \| FLAGGED \| ARCHIVED \| GENERATING \| GENERATION_FAILED)[]` | No | Filter by lifecycle status. Repeat the query param to match any of the given values (e.g. `status=APPROVED&status=PENDING`). |
+| `sharedVia` | `(OWNERS_PORTAL \| EMAIL \| OFFLINE)[]` | No | Filter by sharing channel. Repeat the query param to match statements shared via any given channel (e.g. `sharedVia=EMAIL&sharedVia=OWNERS_PORTAL`). |
+| `listingId` | `(number \| string)[]` | No | Filter to statements covering the given listing ID(s). Repeat the query param for multiple listings. |
+| `businessModelId` | `(number \| string)[]` | No | Filter to statements under the given business model ID(s). Repeat the query param for multiple business models. |
+| `generatedAtFrom` | `string` | No | Return statements with `generatedAt` on or after this ISO-8601 timestamp. |
+| `generatedAtTo` | `string` | No | Return statements with `generatedAt` on or before this ISO-8601 timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  ownerName?: string | null,
+  ownerId?: number | string | null,
+  listings?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  businessModels?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  periodStartDate?: string | null,
+  periodEndDate?: string | null,
+  minimumAccountBalance?: number | string | null,
+  endingBalance?: number | string | null,
+  dueToOwner?: number | string | null,
+  currency?: string | null,
+  sharedVia?: string[] | null,
+  generatedAt?: string | null,
+  status?: string | null,
+  statementType?: string | null,
+  pdfDownloadUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

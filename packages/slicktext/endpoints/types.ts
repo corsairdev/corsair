@@ -426,7 +426,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'campaigns.createDraft': z.strictObject({
@@ -635,7 +635,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 		custom_fields: z
 			.record(z.string(), z.union([z.string().min(1), z.number(), z.boolean()]))
@@ -845,7 +845,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'customFields.create': z.strictObject({
@@ -923,7 +923,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'keywords.get': z.strictObject({
@@ -962,7 +962,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'lists.create': z.strictObject({
@@ -1036,7 +1036,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'lists.addContacts': z.strictObject({
@@ -1087,7 +1087,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'segments.get': z.strictObject({
@@ -1152,7 +1152,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'messages.list': z.strictObject({
@@ -1186,7 +1186,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'links.list': z.strictObject({
@@ -1210,7 +1210,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'links.create': z.strictObject({
@@ -1288,7 +1288,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'popups.get': z.strictObject({
@@ -1355,7 +1355,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'workflows.get': z.strictObject({
@@ -1455,7 +1455,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'conversations.get': z.strictObject({
@@ -1513,7 +1513,7 @@ export const slicktextEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe(
-				'How many to skip. Go on by limit while pagingData.hasMore is true',
+				'How many to skip. Go on by limit while pagingData.hasMore is true or, without pagingData, until a page is empty',
 			),
 	}),
 	'inboxTags.get': z.strictObject({

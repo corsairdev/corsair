@@ -1,0 +1,651 @@
+{
+  "id": "memberspace",
+  "displayName": "MemberSpace",
+  "description": "Look up members, plans, memberships, coupons and activity of a MemberSpace site.",
+  "npmPackageName": "@corsair-dev/memberspace",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developers.memberspace.com/admin-api/overview",
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Admin API key",
+        "placeholder": "ms_admin_…"
+      }
+    },
+    "check": {
+      "op": "sites.list"
+    }
+  },
+  "api": [
+    {
+      "path": "memberspace.api.contentViews.list",
+      "shortPath": "contentViews.list",
+      "description": "List which member opened which item of the content library, and when. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return views by this member."
+          },
+          {
+            "key": "nodeId",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return views of this content item."
+          },
+          {
+            "key": "viewedAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only return views on or after this ISO 8601 date-time (inclusive)."
+          },
+          {
+            "key": "viewedBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only return views before this ISO 8601 date-time (exclusive)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, memberId?: number | string | null, node?: { id?: number | string | null, name?: string | null, type?: string | null } | null, spaceNode?: { id?: number | string | null, name?: string | null } | null, viewedAt?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.coupons.list",
+      "shortPath": "coupons.list",
+      "description": "List coupons with their discount, limits and how often they were used. One code can belong to two coupons, for one-time and for repeating payments. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by coupon code. A code can be shared by a one-time and a subscription coupon, so this may return two coupons with distinct ids."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, code?: string | null, isEnabled?: boolean | null, availability?: { start?: string | null, end?: string | null } | null, application?: { planType?: string | null, appliedFor?: string | null, numberOfMonths?: number | string | null } | null, discount?: { discountType?: string | null, amount?: number | string | null, currency?: string | null } | null, limitedToPlans?: (number | string)[] | null, redemptionCount?: number | string | null, maxRedemptionCount?: number | string | null, createdAt?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.coupons.listRedemptions",
+      "shortPath": "coupons.listRedemptions",
+      "description": "List who used a coupon and on which plan, newest first. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "couponId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ couponId?: number | string | null, memberId?: number | string | null, membershipId?: number | string | null, planId?: number | string | null, createdAt?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.customSignupFields.list",
+      "shortPath": "customSignupFields.list",
+      "description": "List the custom fields of the signup form with their options. Their IDs filter members.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, displayMode?: string | null, planPublicIds?: string[] | null, isRequired?: boolean | null, isEnabled?: boolean | null, label?: string | null, type?: string | null, placeholder?: string | null, options?: { label?: string | null, value?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "memberspace.api.memberEvents.list",
+      "shortPath": "memberEvents.list",
+      "description": "List what members did: logins, plan changes, charges, emails and more, with a rough location. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return events for this member."
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "(abandonedConversion | acceptedInvitation | accountCreated | cardUpdated | changedEmail | chargeCreated | dunningConversion | email | logIn | logOut | planAdded | planChanged | planDowngraded | planExpired | planRemoved | planSetToCancel | planUpgraded | resetPassword)[]",
+            "description": "Only return events of these types. Repeat the parameter to filter by multiple types (e.g. `?eventType[]=planUpgraded&eventType[]=planAdded`)."
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events on or after this ISO 8601 date-time (inclusive)."
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only return events before this ISO 8601 date-time (exclusive)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, memberId?: number | string | null, eventType?: string | null, details?: Record<string, JsonValue> | null, location?: { country?: string | null, region?: string | null, city?: string | null, postalCode?: string | null, latitude?: number | string | null, longitude?: number | string | null } | null, createdAt?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.memberMetadata.get",
+      "shortPath": "memberMetadata.get",
+      "description": "Read the metadata that is stored on a member. The member's browser can read and change it too, so keep private notes out. The result is an empty object when there is none.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The member's ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "memberspace.api.memberMetadata.update",
+      "shortPath": "memberMetadata.update",
+      "description": "Change the metadata of a member. The member's browser can read and change it too, so keep private notes out. Keys you leave out stay, null removes a key, and a list replaces the old list. The whole object can be 25,000 bytes. It returns everything that is stored after the change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The member's ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "memberspace.api.members.list",
+      "shortPath": "members.list",
+      "description": "List members, or find one by exact email or name. To match an answer in the signup form, send customSignupFieldId with customSignupFieldValue. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          },
+          {
+            "key": "memberIds",
+            "optional": true,
+            "type": "number[]",
+            "description": "Repeat the parameter (up to 100) to filter by multiple ids (e.g. `?memberIds[]=1234&memberIds[]=2345`"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "Exact match against the member's first name."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Exact match against the member's last name."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Exact match against the member's email."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "approved | approvedManually | awaitingApproval | denied | imported | invited | removed",
+            "description": "Only return members with this status."
+          },
+          {
+            "key": "customSignupFieldId",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return members who answered this custom field (customSignupFields.list has the IDs). Combine with customSignupFieldValue to match a specific answer."
+          },
+          {
+            "key": "customSignupFieldValue",
+            "optional": true,
+            "type": "string",
+            "description": "With customSignupFieldId, only return members whose answer matches this value (matches a single answer or one within a multi-select)."
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only return members created on or after this ISO 8601 date-time (inclusive)."
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only return members created before this ISO 8601 date-time (exclusive)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, email?: string | null, firstName?: string | null, lastName?: string | null, status?: string | null, profileImage?: { assetId?: number | string | null, size?: number | string | null, filename?: string | null, mimeType?: string | null, url?: string | null } | null, customSignupFieldValues?: Record<string, JsonValue> | null, createdAt?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.memberships.list",
+      "shortPath": "memberships.list",
+      "description": "List who is on which plan, with the renewal, the expiration and the coupon. Filter by plan, member, status or date, such as active memberships that renew next month. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return memberships on this plan."
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only return memberships belonging to this member."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | trialing | pastDue | inactive | expired | canceled | incomplete | incompleteExpired | unpaid",
+            "description": "Only return memberships with this status."
+          },
+          {
+            "key": "createdAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only return memberships created on or after this ISO 8601 date-time (inclusive)."
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only return memberships created before this ISO 8601 date-time (exclusive)."
+          },
+          {
+            "key": "renewsAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only return memberships whose billing.billingPeriodEnd is on or after this ISO 8601 date-time (inclusive)."
+          },
+          {
+            "key": "renewsBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only return memberships whose billing.billingPeriodEnd is before this ISO 8601 date-time (exclusive)."
+          },
+          {
+            "key": "expiresAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only return memberships whose expiresAt is on or after this ISO 8601 date-time (inclusive)."
+          },
+          {
+            "key": "expiresBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Only return memberships whose expiresAt is before this ISO 8601 date-time (exclusive)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, memberId?: number | string | null, planId?: number | string | null, planPublicId?: number | string | null, coupon?: { id?: number | string | null, code?: string | null, isEnabled?: boolean | null, availability?: { start?: string | null, end?: string | null } | null, application?: { planType?: string | null, appliedFor?: string | null, numberOfMonths?: number | string | null } | null, discount?: { discountType?: string | null, amount?: number | string | null, currency?: string | null } | null, limitedToPlans?: (number | string)[] | null, redemptionCount?: number | string | null, maxRedemptionCount?: number | string | null, createdAt?: string | null } | null, status?: string | null, createdAt?: string | null, type?: string | null, expiresOn?: string | null, billing?: { coupon?: { code?: string | null } | null, currency?: string | null, billingPeriodEnd?: string | null, paymentFailure?: boolean | null, paymentCountMade?: number | string | null, paymentCountRequired?: number | string | null } | null, cancelsOn?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.plans.get",
+      "shortPath": "plans.get",
+      "description": "Read one plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The plan's ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "publicId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isPublic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "activeMemberCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "colorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "welcomeUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expiration",
+            "optional": true,
+            "type": "{ mode?: string | null, count?: number | string | null, unit?: string | null, expiresAt?: string | null } | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ price?: number | string | null, currency?: string | null, taxPercentage?: number | string | null, taxDescription?: string | null, interval?: { count?: number | string | null, unit?: string | null } | null, paymentCountRequired?: number | string | null, trialPeriodDays?: number | string | null, signupFee?: number | string | null, billingDate?: { day?: number | string | null, month?: number | string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.plans.list",
+      "shortPath": "plans.list",
+      "description": "List the plans of the site that are not archived, with price, trial and number of active members. Pass nextCursor as cursor for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "25 by default."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "free | oneTimePayment | multiPayment | subscription",
+            "description": "Only return plans of this type."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "enabled | disabled",
+            "description": "Only return plans with this status. Archived plans are never returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, publicId?: number | string | null, name?: string | null, description?: string | null, status?: string | null, isPublic?: boolean | null, activeMemberCount?: number | string | null, colorCode?: string | null, contentUrl?: string | null, welcomeUrl?: string | null, createdAt?: string | null, type?: string | null, expiration?: { mode?: string | null, count?: number | string | null, unit?: string | null, expiresAt?: string | null } | null, billing?: { price?: number | string | null, currency?: string | null, taxPercentage?: number | string | null, taxDescription?: string | null, interval?: { count?: number | string | null, unit?: string | null } | null, paymentCountRequired?: number | string | null, trialPeriodDays?: number | string | null, signupFee?: number | string | null, billingDate?: { day?: number | string | null, month?: number | string | null } | null } | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memberspace.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "Read the site this key belongs to, with its domain, currency and totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, subdomain?: string | null, domain?: string | null, defaultCurrency?: string | null, locale?: string | null, metrics?: { activeMemberCount?: number | string | null, freeMemberCount?: number | string | null, paidMemberCount?: number | string | null } | null, createdAt?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
