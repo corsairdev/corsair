@@ -1,0 +1,154 @@
+displayName: Instapaper
+domain: instapaper.com
+description: Save articles, organize them in folders and tags, and read their text and highlights in Instapaper.
+category: docs
+docsUrl: https://www.instapaper.com/developers
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Register an app at instapaper.com/developers/applications and add the redirect URL shown here to its callback URIs. Copy its client ID and secret. Until Instapaper
+    approves the app, only you can sign in with it.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for instapaper. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Access token
+    instaparser_api_key:
+      label: Instaparser key
+      needed_for: article text through an app you didn't register
+  check:
+    op: account.get
+overviewNote: 'For your own account, open [your apps](https://www.instapaper.com/developers/applications), make one, and choose Generate access token. It is shown once and
+  does not expire. To let other people sign in, use the app''s client ID and secret instead. Instapaper reviews an app before anyone but its owner can use it.
+
+
+  Start with bookmarks.list. bookmarks.getContent reads the text of an article, and bookmarks.move with `archive` puts it away.
+
+
+  Article text works at once when you registered the app yourself. Through someone else''s app, Instapaper asks for a key from [Instaparser](https://www.instaparser.com), which
+  has a free tier.
+
+
+  Save only what the person picked. Instapaper''s [API terms](https://www.instapaper.com/developers/overview/api-terms) bar apps from adding articles on their own, such as
+  everything from an RSS feed.'
+examples:
+  read:
+    path: account.get
+    title: Read the signed-in account and whether it has Premium
+    args: {}
+  write:
+    path: bookmarks.save
+    title: Save an article by its address
+    args:
+      body:
+        url: https://example.com/article
+        title: An Article
+        tags:
+        - name: Recipes
+apiExamples:
+  bookmarks.list:
+    args:
+      section: archive
+      limit: 50
+  bookmarks.listChanges:
+    args:
+      since: 1755000000
+      limit: 500
+  bookmarks.save:
+    args:
+      body:
+        url: https://example.com/article
+        title: An Article
+        tags:
+        - name: Recipes
+  bookmarks.savePrivate:
+    args:
+      body:
+        private_source: Acme Reader
+        content: <p>The quarterly report.</p>
+        title: Quarterly report
+  bookmarks.update:
+    args:
+      bookmark_id: 12345
+      body:
+        progress:
+          percentage: 0.42
+          timestamp: 1755000000
+  bookmarks.move:
+    args:
+      bookmark_id: 12345
+      body:
+        section: archive
+  bookmarks.publish:
+    args:
+      bookmark_id: 12345
+      body:
+        section: '99'
+  bookmarks.like:
+    args:
+      bookmark_id: 12345
+  bookmarks.unlike:
+    args:
+      bookmark_id: 12345
+  bookmarks.updateTags:
+    args:
+      bookmark_id: 12345
+      body:
+        add_tags:
+        - name: Recipes
+        - id: 7
+        remove_tags:
+        - id: 3
+  bookmarks.delete:
+    args:
+      bookmark_id: 12345
+  bookmarks.getContent:
+    args:
+      bookmark_id: 12345
+  bookmarks.parseHtml:
+    args:
+      bookmark_id: 12345
+      body:
+        content: <article><p>The article, as HTML.</p></article>
+  folders.create:
+    args:
+      body:
+        title: Recipes
+  folders.reorder:
+    args:
+      body:
+        order:
+        - folder_id: 99
+          position: 1
+        - folder_id: 100
+          position: 2
+  folders.delete:
+    args:
+      folder_id: 99
+  tags.create:
+    args:
+      body:
+        name: Recipes
+  tags.rename:
+    args:
+      tag_id: 9
+      body:
+        name: Cooking
+  highlights.list:
+    args:
+      bookmark_id: 12345
+  highlights.create:
+    args:
+      bookmark_id: 12345
+      body:
+        text: The passage the reader marked.
+        note: Worth revisiting.
+        position: 1
+  highlights.delete:
+    args:
+      highlight_id: 501
+  bookmarks.uploadFile:
+    args:
+      file: https://example.org/meeting-notes.md
+      tags:
+      - Work

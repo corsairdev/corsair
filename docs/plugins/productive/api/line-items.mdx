@@ -1,0 +1,476 @@
+---
+title: "Productive API: Line Items"
+sidebarTitle: "Line Items"
+description: "Productive API reference for Line Items: 5 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lineItems.create`
+
+Add a line to an invoice. It changes the total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.lineItems.create({
+	body: {
+		description: 'Design',
+		quantity: 10,
+		unit_price: 12000,
+		invoice_id: '99',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  discount?: number | null,
+  position?: number,
+  quantity: number | string,
+  tax_name?: string,
+  tax_value?: number,
+  unit_id?: 1 | 2 | 3,
+  unit_price: number | string,
+  budget_ids?: (string | number)[],
+  expense_id?: string | number | null,
+  invoice_id: string | number,
+  kpd_code_id?: string | number | null,
+  service_id?: string | number | null,
+  service_type_id?: string | number | null,
+  tax_rate_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    description?: string | null | null,
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    discount?: string | null | null,
+    position?: number | string | null | null,
+    quantity?: number | string | null,
+    tax_name?: string | null | null,
+    tax_value?: string | null | null,
+    unit_id?: string | number | null | null,
+    unit_price?: number | string | null,
+    unit_price_default?: number | string | null,
+    unit_price_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lineItems.get`
+
+Get an invoice line.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.lineItems.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    description?: string | null | null,
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    discount?: string | null | null,
+    position?: number | string | null | null,
+    quantity?: number | string | null,
+    tax_name?: string | null | null,
+    tax_value?: string | null | null,
+    unit_id?: string | number | null | null,
+    unit_price?: number | string | null,
+    unit_price_default?: number | string | null,
+    unit_price_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lineItems.list`
+
+List invoice lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.lineItems.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: description, company_id, creator_id, discount, expense_id, id, invoice_id, service_id, service_type_id, tax_name, tax_value, unit_id, updater_id. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. |
+| `include` | `string[]` | No | Linked records to return in full: organization, invoice, service, expense, credited_line_item, service_type, tax_rate, kpd_code. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    description?: string | null | null,
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    discount?: string | null | null,
+    position?: number | string | null | null,
+    quantity?: number | string | null,
+    tax_name?: string | null | null,
+    tax_value?: string | null | null,
+    unit_id?: string | number | null | null,
+    unit_price?: number | string | null,
+    unit_price_default?: number | string | null,
+    unit_price_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`lineItems.remove`
+
+Delete a line of an invoice. It changes the total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.lineItems.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`lineItems.update`
+
+Change a line of an invoice. It changes the total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.lineItems.update({
+	id: '120',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  discount?: number | null,
+  position?: number,
+  quantity?: number,
+  tax_name?: string,
+  tax_value?: number,
+  unit_id?: 1 | 2 | 3,
+  unit_price?: number,
+  budget_ids?: (string | number)[],
+  expense_id?: string | number | null,
+  invoice_id?: string | number,
+  kpd_code_id?: string | number | null,
+  service_id?: string | number | null,
+  service_type_id?: string | number | null,
+  tax_rate_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    description?: string | null | null,
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_tax?: number | string | null,
+    amount_tax_default?: number | string | null,
+    amount_tax_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    discount?: string | null | null,
+    position?: number | string | null | null,
+    quantity?: number | string | null,
+    tax_name?: string | null | null,
+    tax_value?: string | null | null,
+    unit_id?: string | number | null | null,
+    unit_price?: number | string | null,
+    unit_price_default?: number | string | null,
+    unit_price_normalized?: number | string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
