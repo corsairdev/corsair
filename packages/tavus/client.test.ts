@@ -489,13 +489,27 @@ test('makes a draft, and keeps the limits it is not told to change', async () =>
 		deployment_id,
 		limits: { max_call_duration: 600 },
 	});
+	// Only what was given, so that a change by somebody else to another limit stays.
 	expect(calls[2]?.body).toEqual([
-		{
-			op: 'add',
-			path: '/limits',
-			value: { daily_call_limit: 50, max_call_duration: 600 },
-		},
+		{ op: 'add', path: '/limits/max_call_duration', value: 600 },
 	]);
+	replies = [json({ deployment_id, limits: null }), json({ deployment_id })];
+	await send(options, 'deployments.update', {
+		deployment_id,
+		limits: { max_call_duration: 600 },
+	});
+	expect(calls[4]?.body).toEqual([
+		{ op: 'add', path: '/limits', value: { max_call_duration: 600 } },
+	]);
+});
+
+test('takes a field out once, also when it is named twice', async () => {
+	replies = [json({ ...pal, greeting: 'Hi' }), json({ pal_id })];
+	await send(options, 'pals.update', {
+		pal_id,
+		clear: ['greeting', 'greeting'],
+	});
+	expect(calls[1]?.body).toEqual([{ op: 'remove', path: '/greeting' }]);
 });
 
 test('gives a PAL a meeting email on its own', async () => {

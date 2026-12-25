@@ -89,7 +89,9 @@ export async function subscribe(
 			{ op: 'add', path: '/callback_secret', value: secret },
 		]);
 	} catch (error) {
-		const then = tavus.gone() ? undefined : await tavus.address();
+		const then = tavus.gone()
+			? undefined
+			: await tavus.address().catch(() => undefined);
 		if (then && then !== target) throw taken();
 		throw error;
 	}

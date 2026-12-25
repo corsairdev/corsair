@@ -225,6 +225,17 @@ describe('setup', () => {
 		await expect(subscribe()).rejects.toMatchObject({ status: 400 });
 	});
 
+	it('keeps the reason of Tavus when it cannot look again', async () => {
+		replies = [
+			has(null),
+			new Response('{}', { status: 429, headers: { 'retry-after': '7' } }),
+			new Response('{}', { status: 500 }),
+		];
+		await expect(
+			contract.subscribe!(ctx, { target, secret, resource: pal }),
+		).rejects.toMatchObject({ status: 429, retryAfter: 7000 });
+	});
+
 	it('takes "not changed" for an answer', async () => {
 		replies = [has(target), new Response(null, { status: 304 })];
 		await expect(

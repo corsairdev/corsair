@@ -219,7 +219,7 @@ function steps(
 		: external_voice_id
 			? ['layers.tts.voice_id']
 			: [];
-	for (const name of [...other, ...clear]) {
+	for (const name of new Set([...other, ...clear])) {
 		const parts = name.split('.');
 		const old = parts.reduce<unknown>(
 			(part, key) => (plain(part) ? part[key] : undefined),
@@ -420,25 +420,30 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 		case 'deployments.update':
 		case 'deployments.setStatus': {
 			const { deployment_id, ...wanted } = args;
+			const body: Step[] = [];
 			if (wanted.limits || wanted.status === 'active') {
 				const now = Object(await call('deployments.get', { deployment_id }));
 				if (now.deployment_id !== deployment_id)
 					throw new Error(
 						'The deployment could not be read, so nothing was changed.',
 					);
-				if (wanted.limits)
-					wanted.limits = { ...Object(now.limits), ...Object(wanted.limits) };
-				else if (!capped(now.limits))
+				if (wanted.limits) {
+					// One by one, so that a change by somebody else to another limit stays.
+					if (plain(now.limits)) {
+						for (const [name, value] of Object.entries(Object(wanted.limits)))
+							if (value !== undefined)
+								body.push({ op: 'add', path: `/limits/${name}`, value });
+						wanted.limits = undefined;
+					}
+				} else if (!capped(now.limits))
 					throw new Error(
 						'This deployment has no limit on the number of conversations, so its visitors could use up all your minutes. Nothing was changed. Give daily_call_limit with deployments.update first.',
 					);
 			}
-			return patch(
-				call,
-				id,
-				{ deployment_id: String(deployment_id) },
-				steps({}, wanted),
-			);
+			return patch(call, id, { deployment_id: String(deployment_id) }, [
+				...steps({}, wanted),
+				...body,
+			]);
 		}
 		case 'objectives.create':
 			return call(id, { data: args.objectives });
