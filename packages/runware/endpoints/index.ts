@@ -138,6 +138,7 @@ export const endpoints = {
 	},
 	environmentVariables: {
 		list: operation('environmentVariables.list'),
+		getValue: operation('environmentVariables.getValue'),
 		set: operation('environmentVariables.set'),
 		delete: operation('environmentVariables.delete'),
 	},

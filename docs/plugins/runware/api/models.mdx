@@ -124,7 +124,7 @@ await corsair.runware.api.models.search({ search: 'flux', limit: 10 });
 
 `models.train`
 
-Train a LoRA on your own pictures. The new model is private. Paid. The reply has the taskUUID to ask tasks.getResult for.
+Train a LoRA on your own pictures. The new model is private. Paid by the step, $0.00105 to $0.0035, so up to $14 for 4,000 steps. exactly:illustrative@training costs $13 a run. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.
 
 **Risk:** `destructive`
 
@@ -133,7 +133,7 @@ await corsair.runware.api.models.train({
 	model: 'runware:flux-1-dev@style-lora-training',
 	importModel: { air: 'acme:42@1', name: 'Acme style' },
 	inputs: { dataset: 'https://example.org/set.zip' },
-	trainingSteps: 500,
+	trainingSteps: 100,
 });
 ```
 
@@ -144,11 +144,11 @@ await corsair.runware.api.models.train({
 | `model` | `string` | Yes | The model as models.search gives it in air, such as runware:flux-1-dev@style-lora-training. |
 | `importModel` | `object` | Yes | The model that comes out. |
 | `triggerWord` | `string` | No | Word that calls up what was learned. |
-| `trainingSteps` | `number` | No | Each step is paid. |
+| `trainingSteps` | `number` | No | Each step is paid. Needed for every model that is paid by the step. |
 | `learningRate` | `number` | No | — |
 | `inputs` | `Record<string, JsonValue>` | Yes | &#123;"dataset": "https://example.org/set.zip"&#125;, with checkpoint to go on from a LoRA trained before. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
 | `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
-| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it. |
 
 <AccordionGroup>
 <Accordion title="importModel full type">
@@ -180,11 +180,11 @@ await corsair.runware.api.models.train({
   taskType?: string | number | null,
   taskUUID?: string | number | null,
   status?: string | number | null,
-  progress?: number | string | null,
+  progress?: JsonValue | null,
   text?: string | number | null,
   cost?: number | string | null,
-  listCost?: number | string | null,
-  seed?: number | string | null,
+  listCost?: JsonValue | null,
+  seed?: JsonValue | null,
   imageUUID?: string | number | null,
   imageURL?: string | number | null,
   videoUUID?: string | number | null,
@@ -196,15 +196,15 @@ await corsair.runware.api.models.train({
   guideImageUUID?: string | number | null,
   guideImageURL?: string | number | null,
   inputImageUUID?: string | number | null,
-  NSFWContent?: boolean | number | string | null,
+  NSFWContent?: JsonValue | null,
   outputs?: JsonValue | null,
   usage?: JsonValue | null,
   structuredData?: JsonValue | null,
   structuredPrompt?: JsonValue | null,
   detections?: JsonValue | null,
-  air?: string | number | null,
-  finishReason?: string | number | null,
-  reasoningContent?: string | number | null
+  air?: JsonValue | null,
+  finishReason?: JsonValue | null,
+  reasoningContent?: JsonValue | null
 }[]
 ```
 </Accordion>
@@ -218,7 +218,7 @@ await corsair.runware.api.models.train({
 
 `models.upload`
 
-Add your own model from an address. It is always private. It is ready when models.search finds it with visibility owned.
+Add your own model from an address. It is always private. It is ready when models.search finds it with visibility owned. Storage can cost $0.05 a month for each GB, and no operation deletes a model.
 
 **Risk:** `destructive`
 

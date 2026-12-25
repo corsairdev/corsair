@@ -13,13 +13,13 @@ Part of the [Runware API reference](/plugins/runware/api), which lists every ope
 
 `media.caption`
 
-Describe a picture or video, or write down what is said in a recording. Paid. The reply has the taskUUID to ask tasks.getResult for.
+Describe a picture or video, or write down what is said in a recording. Paid, usually less than $0.01. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.runware.api.media.caption({
-	model: 'runware:152@50',
+	model: 'runware:152@2',
 	inputs: { image: 'https://example.org/chair.jpg' },
 });
 ```
@@ -28,12 +28,12 @@ await corsair.runware.api.media.caption({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:152@50. |
+| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:152@2. |
 | `prompt` | `string` | No | What to say about it, for models that take a question. |
 | `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
 | `inputs` | `Record<string, JsonValue>` | Yes | &#123;"image": "https://example.org/a.jpg"&#125; or audio. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
 | `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
-| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it. |
 
 
 
@@ -51,11 +51,11 @@ await corsair.runware.api.media.caption({
   taskType?: string | number | null,
   taskUUID?: string | number | null,
   status?: string | number | null,
-  progress?: number | string | null,
+  progress?: JsonValue | null,
   text?: string | number | null,
   cost?: number | string | null,
-  listCost?: number | string | null,
-  seed?: number | string | null,
+  listCost?: JsonValue | null,
+  seed?: JsonValue | null,
   imageUUID?: string | number | null,
   imageURL?: string | number | null,
   videoUUID?: string | number | null,
@@ -67,15 +67,15 @@ await corsair.runware.api.media.caption({
   guideImageUUID?: string | number | null,
   guideImageURL?: string | number | null,
   inputImageUUID?: string | number | null,
-  NSFWContent?: boolean | number | string | null,
+  NSFWContent?: JsonValue | null,
   outputs?: JsonValue | null,
   usage?: JsonValue | null,
   structuredData?: JsonValue | null,
   structuredPrompt?: JsonValue | null,
   detections?: JsonValue | null,
-  air?: string | number | null,
-  finishReason?: string | number | null,
-  reasoningContent?: string | number | null
+  air?: JsonValue | null,
+  finishReason?: JsonValue | null,
+  reasoningContent?: JsonValue | null
 }[]
 ```
 </Accordion>
@@ -133,7 +133,7 @@ await corsair.runware.api.media.delete({ mediaUUID: '3f1b6c0e-7a52-4c8d-9b1e-2d4
 
 `media.process`
 
-Cut, join or convert videos, sound and pictures with FFmpeg. Paid. The reply has the taskUUID to ask tasks.getResult for.
+Cut, join or convert videos, sound and pictures with FFmpeg. Paid by memory and time, usually less than $0.01. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.
 
 **Risk:** `destructive`
 
@@ -159,7 +159,7 @@ await corsair.runware.api.media.process({
 | `settings` | `Record<string, JsonValue>` | No | filterComplex, maps and outputOptions of FFmpeg. |
 | `ttl` | `number` | No | Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention. |
 | `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
-| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it. |
 | `inputs` | `object` | Yes | The files, in the order FFmpeg numbers them. options go before the file, one word each. |
 
 <AccordionGroup>
@@ -192,11 +192,11 @@ await corsair.runware.api.media.process({
   taskType?: string | number | null,
   taskUUID?: string | number | null,
   status?: string | number | null,
-  progress?: number | string | null,
+  progress?: JsonValue | null,
   text?: string | number | null,
   cost?: number | string | null,
-  listCost?: number | string | null,
-  seed?: number | string | null,
+  listCost?: JsonValue | null,
+  seed?: JsonValue | null,
   imageUUID?: string | number | null,
   imageURL?: string | number | null,
   videoUUID?: string | number | null,
@@ -208,15 +208,15 @@ await corsair.runware.api.media.process({
   guideImageUUID?: string | number | null,
   guideImageURL?: string | number | null,
   inputImageUUID?: string | number | null,
-  NSFWContent?: boolean | number | string | null,
+  NSFWContent?: JsonValue | null,
   outputs?: JsonValue | null,
   usage?: JsonValue | null,
   structuredData?: JsonValue | null,
   structuredPrompt?: JsonValue | null,
   detections?: JsonValue | null,
-  air?: string | number | null,
-  finishReason?: string | number | null,
-  reasoningContent?: string | number | null
+  air?: JsonValue | null,
+  finishReason?: JsonValue | null,
+  reasoningContent?: JsonValue | null
 }[]
 ```
 </Accordion>
@@ -230,7 +230,7 @@ await corsair.runware.api.media.process({
 
 `media.removeBackground`
 
-Cut out the subject of a picture or video. Paid. The reply has the taskUUID to ask tasks.getResult for.
+Cut out the subject of a picture or video. Paid, up to $0.02 for a picture and $0.05 for each second of video. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.
 
 **Risk:** `destructive`
 
@@ -251,7 +251,7 @@ await corsair.runware.api.media.removeBackground({
 | `inputs` | `Record<string, JsonValue>` | Yes | &#123;"image": "https://example.org/a.jpg"&#125; or video. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
 | `ttl` | `number` | No | Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention. |
 | `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
-| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it. |
 
 
 
@@ -269,11 +269,11 @@ await corsair.runware.api.media.removeBackground({
   taskType?: string | number | null,
   taskUUID?: string | number | null,
   status?: string | number | null,
-  progress?: number | string | null,
+  progress?: JsonValue | null,
   text?: string | number | null,
   cost?: number | string | null,
-  listCost?: number | string | null,
-  seed?: number | string | null,
+  listCost?: JsonValue | null,
+  seed?: JsonValue | null,
   imageUUID?: string | number | null,
   imageURL?: string | number | null,
   videoUUID?: string | number | null,
@@ -285,15 +285,15 @@ await corsair.runware.api.media.removeBackground({
   guideImageUUID?: string | number | null,
   guideImageURL?: string | number | null,
   inputImageUUID?: string | number | null,
-  NSFWContent?: boolean | number | string | null,
+  NSFWContent?: JsonValue | null,
   outputs?: JsonValue | null,
   usage?: JsonValue | null,
   structuredData?: JsonValue | null,
   structuredPrompt?: JsonValue | null,
   detections?: JsonValue | null,
-  air?: string | number | null,
-  finishReason?: string | number | null,
-  reasoningContent?: string | number | null
+  air?: JsonValue | null,
+  finishReason?: JsonValue | null,
+  reasoningContent?: JsonValue | null
 }[]
 ```
 </Accordion>
@@ -307,13 +307,13 @@ await corsair.runware.api.media.removeBackground({
 
 `media.upload`
 
-Store a picture, video or sound at Runware, to use it in tasks by its mediaUUID. Anyone with the mediaURL can open it.
+Store a picture, video or sound at Runware, to use it in tasks by its mediaUUID. Anyone with the mediaURL can open it. Runware names no end for it, so it stays until media.delete.
 
 **Risk:** `write`
 
 ```ts
 await corsair.runware.api.media.upload({
-	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'dot.png', contentType: 'image/png' },
 });
 ```
 
@@ -370,7 +370,7 @@ string | {
 
 `media.upscale`
 
-Make a picture or video larger and sharper. Paid. The reply has the taskUUID to ask tasks.getResult for.
+Make a picture or video larger and sharper. Paid for each picture, up to $1.37, or for each second of video, up to $0.40. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.
 
 **Risk:** `destructive`
 
@@ -399,7 +399,7 @@ await corsair.runware.api.media.upscale({
 | `inputs` | `Record<string, JsonValue>` | Yes | &#123;"image": "https://example.org/a.jpg"&#125; or video. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
 | `ttl` | `number` | No | Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention. |
 | `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
-| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it. |
 
 
 
@@ -417,11 +417,11 @@ await corsair.runware.api.media.upscale({
   taskType?: string | number | null,
   taskUUID?: string | number | null,
   status?: string | number | null,
-  progress?: number | string | null,
+  progress?: JsonValue | null,
   text?: string | number | null,
   cost?: number | string | null,
-  listCost?: number | string | null,
-  seed?: number | string | null,
+  listCost?: JsonValue | null,
+  seed?: JsonValue | null,
   imageUUID?: string | number | null,
   imageURL?: string | number | null,
   videoUUID?: string | number | null,
@@ -433,15 +433,15 @@ await corsair.runware.api.media.upscale({
   guideImageUUID?: string | number | null,
   guideImageURL?: string | number | null,
   inputImageUUID?: string | number | null,
-  NSFWContent?: boolean | number | string | null,
+  NSFWContent?: JsonValue | null,
   outputs?: JsonValue | null,
   usage?: JsonValue | null,
   structuredData?: JsonValue | null,
   structuredPrompt?: JsonValue | null,
   detections?: JsonValue | null,
-  air?: string | number | null,
-  finishReason?: string | number | null,
-  reasoningContent?: string | number | null
+  air?: JsonValue | null,
+  finishReason?: JsonValue | null,
+  reasoningContent?: JsonValue | null
 }[]
 ```
 </Accordion>

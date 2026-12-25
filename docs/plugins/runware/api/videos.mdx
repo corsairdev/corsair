@@ -13,7 +13,7 @@ Part of the [Runware API reference](/plugins/runware/api), which lists every ope
 
 `videos.generate`
 
-Make or edit videos from words, pictures, sound and other videos. Paid. The reply has the taskUUID to ask tasks.getResult for.
+Make or edit videos from words, pictures, sound and other videos. Paid, on most models by the second, from $0.0005 to $1.60. Without duration the model picks, often 5 seconds. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.
 
 **Risk:** `destructive`
 
@@ -31,7 +31,7 @@ await corsair.runware.api.videos.generate({ model: 'klingai:kling-video@2.6-stan
 | `width` | `number` | No | In pixels. |
 | `height` | `number` | No | In pixels. |
 | `resolution` | `string` | No | Such as 1080p for a video or 2K for a picture, in place of width and height. |
-| `duration` | `number \| auto` | No | In seconds. Some models take auto. |
+| `duration` | `number \| auto` | No | In seconds. Paid by the second on most models. Without it the model picks, often 5 seconds. Some models take auto. |
 | `fps` | `number` | No | Frames each second. |
 | `seed` | `number` | No | The same seed gives a similar result. |
 | `numberResults` | `number` | No | How many to make, 1 without it. Each one is paid. |
@@ -41,7 +41,7 @@ await corsair.runware.api.videos.generate({ model: 'klingai:kling-video@2.6-stan
 | `inputs` | `Record<string, JsonValue>` | No | Such as &#123;"frameImages": [&#123;"image": "https://example.org/a.jpg", "frame": "first"&#125;]&#125;, referenceImages, video or audio. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
 | `ttl` | `number` | No | Seconds the result stays online. Without it 7 days, or 60 seconds on an account with Zero Data Retention. |
 | `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
-| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it. |
 
 
 
@@ -59,11 +59,11 @@ await corsair.runware.api.videos.generate({ model: 'klingai:kling-video@2.6-stan
   taskType?: string | number | null,
   taskUUID?: string | number | null,
   status?: string | number | null,
-  progress?: number | string | null,
+  progress?: JsonValue | null,
   text?: string | number | null,
   cost?: number | string | null,
-  listCost?: number | string | null,
-  seed?: number | string | null,
+  listCost?: JsonValue | null,
+  seed?: JsonValue | null,
   imageUUID?: string | number | null,
   imageURL?: string | number | null,
   videoUUID?: string | number | null,
@@ -75,15 +75,15 @@ await corsair.runware.api.videos.generate({ model: 'klingai:kling-video@2.6-stan
   guideImageUUID?: string | number | null,
   guideImageURL?: string | number | null,
   inputImageUUID?: string | number | null,
-  NSFWContent?: boolean | number | string | null,
+  NSFWContent?: JsonValue | null,
   outputs?: JsonValue | null,
   usage?: JsonValue | null,
   structuredData?: JsonValue | null,
   structuredPrompt?: JsonValue | null,
   detections?: JsonValue | null,
-  air?: string | number | null,
-  finishReason?: string | number | null,
-  reasoningContent?: string | number | null
+  air?: JsonValue | null,
+  finishReason?: JsonValue | null,
+  reasoningContent?: JsonValue | null
 }[]
 ```
 </Accordion>

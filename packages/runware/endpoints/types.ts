@@ -5,7 +5,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|[\\/%?#;\s\u0000-\u001f\u007f]|\[set\]/i.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -19,6 +20,15 @@ const open = z.json();
 // Named values that depend on the model or the app.
 const map = z.record(z.string(), z.json());
 const uuid = z.uuid();
+/** Every other training model is paid by the step. */
+const PAID_PER_RUN = ['exactly:illustrative@training'];
+/** The root, a dot or a star would empty the volume. */
+const filePath = z
+	.string()
+	.refine(
+		(path) => /[^\s./*\\]/.test(path) && !path.split('/').includes('..'),
+		'Name a file or a folder in the volume',
+	);
 /** Slashes stay in the path of the request, so each part is checked. */
 const endpointPath = z
 	.string()
@@ -42,11 +52,11 @@ const taskResultReply = z.looseObject({
 	taskType: text.nullish(),
 	taskUUID: text.nullish(),
 	status: text.nullish(),
-	progress: count.nullish(),
+	progress: open.nullish(),
 	text: text.nullish(),
 	cost: count.nullish(),
-	listCost: count.nullish(),
-	seed: count.nullish(),
+	listCost: open.nullish(),
+	seed: open.nullish(),
 	imageUUID: id.nullish(),
 	imageURL: text.nullish(),
 	videoUUID: id.nullish(),
@@ -58,15 +68,15 @@ const taskResultReply = z.looseObject({
 	guideImageUUID: id.nullish(),
 	guideImageURL: text.nullish(),
 	inputImageUUID: id.nullish(),
-	NSFWContent: flag.nullish(),
+	NSFWContent: open.nullish(),
 	outputs: open.nullish(),
 	usage: open.nullish(),
 	structuredData: open.nullish(),
 	structuredPrompt: open.nullish(),
 	detections: open.nullish(),
-	air: text.nullish(),
-	finishReason: text.nullish(),
-	reasoningContent: text.nullish(),
+	air: open.nullish(),
+	finishReason: open.nullish(),
+	reasoningContent: open.nullish(),
 });
 const taskErrorReply = z.looseObject({
 	code: text.nullish(),
@@ -696,7 +706,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'videos.generate': z.strictObject({
@@ -730,7 +740,9 @@ export const runwareEndpointInputSchemas = {
 		duration: z
 			.union([z.number().min(1).max(300), z.enum(['auto'])])
 			.optional()
-			.describe('In seconds. Some models take auto.'),
+			.describe(
+				'In seconds. Paid by the second on most models. Without it the model picks, often 5 seconds. Some models take auto.',
+			),
 		fps: z.number().min(1).max(240).optional().describe('Frames each second.'),
 		seed: z
 			.number()
@@ -790,7 +802,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'audio.generate': z.strictObject({
@@ -863,7 +875,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'text.generate': z.strictObject({
@@ -936,7 +948,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'worlds.generate': z.strictObject({
@@ -958,7 +970,7 @@ export const runwareEndpointInputSchemas = {
 			.min(60)
 			.max(600)
 			.optional()
-			.describe('In seconds.'),
+			.describe('In seconds. Paid by the second, 60 without it.'),
 		settings: map
 			.optional()
 			.describe('Settings of the model. models.getSchema lists them.'),
@@ -981,7 +993,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'models3d.generate': z.strictObject({
@@ -989,7 +1001,7 @@ export const runwareEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe(
-				'The model as models.search gives it in air, such as meshy:meshy@6.',
+				'The model as models.search gives it in air, such as tencent:hunyuan-3d@3.1-rapid.',
 			),
 		positivePrompt: z
 			.string()
@@ -1046,7 +1058,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'media.upscale': z.strictObject({
@@ -1130,7 +1142,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'media.removeBackground': z.strictObject({
@@ -1166,7 +1178,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'media.caption': z.strictObject({
@@ -1174,7 +1186,7 @@ export const runwareEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe(
-				'The model as models.search gives it in air, such as runware:152@50.',
+				'The model as models.search gives it in air, such as runware:152@2.',
 			),
 		prompt: z
 			.string()
@@ -1195,7 +1207,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'media.process': z.strictObject({
@@ -1241,7 +1253,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 		inputs: z
 			.strictObject({
@@ -1292,7 +1304,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'images.preprocess': z.strictObject({
@@ -1328,7 +1340,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'images.vectorize': z.strictObject({
@@ -1375,7 +1387,7 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
 	'prompts.enhance': z.strictObject({
@@ -1408,57 +1420,69 @@ export const runwareEndpointInputSchemas = {
 		taskUUID: uuid
 			.optional()
 			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
+				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
 			),
 	}),
-	'models.train': z.strictObject({
-		model: z
-			.string()
-			.min(1)
-			.describe(
-				'The model as models.search gives it in air, such as runware:flux-1-dev@style-lora-training.',
+	'models.train': z
+		.strictObject({
+			model: z
+				.string()
+				.min(1)
+				.describe(
+					'The model as models.search gives it in air, such as runware:flux-1-dev@style-lora-training.',
+				),
+			importModel: z
+				.strictObject({
+					air: z
+						.string()
+						.min(1)
+						.describe(
+							'Id of the new model. It starts with the AIRSource of account.getDetails, such as acme:42@1.',
+						),
+					name: z.string().min(2).max(255),
+					version: z.string().min(1).optional(),
+					shortDescription: z.string().optional(),
+				})
+				.describe('The model that comes out.'),
+			triggerWord: z
+				.string()
+				.min(3)
+				.max(100)
+				.optional()
+				.describe('Word that calls up what was learned.'),
+			trainingSteps: z
+				.number()
+				.int()
+				.min(10)
+				.max(4000)
+				.optional()
+				.describe(
+					'Each step is paid. Needed for every model that is paid by the step.',
+				),
+			learningRate: z.number().min(1e-5).max(0.01).optional(),
+			inputs: map.describe(
+				'{"dataset": "https://example.org/set.zip"}, with checkpoint to go on from a LoRA trained before. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI.',
 			),
-		importModel: z
-			.strictObject({
-				air: z
-					.string()
-					.min(1)
-					.describe(
-						'Id of the new model. It starts with the AIRSource of account.getDetails, such as acme:42@1.',
-					),
-				name: z.string().min(2).max(255),
-				version: z.string().min(1).optional(),
-				shortDescription: z.string().optional(),
-			})
-			.describe('The model that comes out.'),
-		triggerWord: z
-			.string()
-			.min(3)
-			.max(100)
-			.optional()
-			.describe('Word that calls up what was learned.'),
-		trainingSteps: z
-			.number()
-			.int()
-			.min(10)
-			.max(4000)
-			.optional()
-			.describe('Each step is paid.'),
-		learningRate: z.number().min(1e-5).max(0.01).optional(),
-		inputs: map.describe(
-			'{"dataset": "https://example.org/set.zip"}, with checkpoint to go on from a LoRA trained before. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI.',
+			options: more(
+				'importModel',
+				'triggerWord',
+				'trainingSteps',
+				'learningRate',
+			)
+				.optional()
+				.describe(
+					'Other parameters of the model, under the names models.getSchema lists.',
+				),
+			taskUUID: uuid
+				.optional()
+				.describe(
+					'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. Runware does not say so for other work, so look it up first, as a repeat can be paid twice. A new one is made without it.',
+				),
+		})
+		.refine(
+			(v) => v.trainingSteps !== undefined || PAID_PER_RUN.includes(v.model),
+			'Give trainingSteps: each step is paid, and the model would take 100 to 1,000',
 		),
-		options: more('importModel', 'triggerWord', 'trainingSteps', 'learningRate')
-			.optional()
-			.describe(
-				'Other parameters of the model, under the names models.getSchema lists.',
-			),
-		taskUUID: uuid
-			.optional()
-			.describe(
-				'Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it.',
-			),
-	}),
 	'tasks.getResult': z.strictObject({
 		taskUUID: uuid.describe('The taskUUID of the task.'),
 	}),
@@ -1728,7 +1752,9 @@ export const runwareEndpointInputSchemas = {
 					.min(1)
 					.max(64)
 					.optional()
-					.describe('Used when the first type is not free.'),
+					.describe(
+						'Used when the first type is not free. It is charged at its own rate, also when that is higher.',
+					),
 				gpusPerWorker: z
 					.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)])
 					.optional()
@@ -1890,7 +1916,7 @@ export const runwareEndpointInputSchemas = {
 						.max(64)
 						.optional()
 						.describe(
-							'Used when the first type is not free. An empty text removes it.',
+							'Used when the first type is not free. It is charged at its own rate, also when that is higher. An empty text removes it.',
 						),
 					gpusPerWorker: z
 						.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)])
@@ -2390,6 +2416,20 @@ export const runwareEndpointInputSchemas = {
 			.optional()
 			.describe('The environment, production without it.'),
 	}),
+	'environmentVariables.getValue': z.strictObject({
+		appId: segment.describe('The appId from apps.list.'),
+		variableName: z
+			.string()
+			.min(1)
+			.max(255)
+			.describe('Name from environmentVariables.list.'),
+		environment: z
+			.string()
+			.min(1)
+			.max(63)
+			.optional()
+			.describe('The environment, production without it.'),
+	}),
 	'environmentVariables.set': z.strictObject({
 		appId: segment.describe('The appId from apps.list.'),
 		variableName: segment.describe('Name of the variable.'),
@@ -2418,52 +2458,59 @@ export const runwareEndpointInputSchemas = {
 	'environments.list': z.strictObject({
 		q: z.string().min(1).max(63).optional().describe('Part of the name.'),
 	}),
-	'environments.create': z.strictObject({
-		name: z
-			.string()
-			.min(1)
-			.max(63)
-			.describe('Lowercase letters, digits, dots, hyphens and underscores.'),
-		maxConcurrentWorkers: z
-			.number()
-			.int()
-			.min(0)
-			.nullable()
-			.optional()
-			.describe(
-				'Most workers at a time. The default of the organization without it.',
-			),
-		maxConcurrentGpus: z
-			.number()
-			.int()
-			.min(0)
-			.nullable()
-			.optional()
-			.describe(
-				'Most GPUs at a time. The default of the organization without it.',
-			),
-		monthlyBudget: z
-			.strictObject({
-				amount: z.string().regex(/^\d+\.\d{1,6}$/),
-				currency: z.enum(['USD']),
-			})
-			.nullable()
-			.optional()
-			.describe(
-				'Most to spend in a month, such as {"amount": "500.00", "currency": "USD"}. No limit without it.',
-			),
-		budgetAlertPercents: z
-			.array(z.number().int().min(1).max(100))
-			.max(10)
-			.optional()
-			.describe(
-				'Percentages of the budget at which Runware emails the people of the organization. 50, 80 and 100 without it.',
-			),
-		pauseAtBudget: z
-			.boolean()
-			.optional()
-			.describe('Stop all apps of the environment when the budget is reached.'),
-	}),
+	'environments.create': z
+		.strictObject({
+			name: z
+				.string()
+				.min(1)
+				.max(63)
+				.describe('Lowercase letters, digits, dots, hyphens and underscores.'),
+			maxConcurrentWorkers: z
+				.number()
+				.int()
+				.min(0)
+				.nullable()
+				.optional()
+				.describe(
+					'Most workers at a time. The default of the organization without it.',
+				),
+			maxConcurrentGpus: z
+				.number()
+				.int()
+				.min(0)
+				.nullable()
+				.optional()
+				.describe(
+					'Most GPUs at a time. The default of the organization without it.',
+				),
+			monthlyBudget: z
+				.strictObject({
+					amount: z.string().regex(/^\d+\.\d{1,6}$/),
+					currency: z.enum(['USD']),
+				})
+				.nullable()
+				.optional()
+				.describe(
+					'Budget for a month, such as {"amount": "500.00", "currency": "USD"}. It needs pauseAtBudget: without that Runware only emails and the apps run on. No limit without it.',
+				),
+			budgetAlertPercents: z
+				.array(z.number().int().min(1).max(100))
+				.max(10)
+				.optional()
+				.describe(
+					'Percentages of the budget at which Runware emails the people of the organization. 50, 80 and 100 without it.',
+				),
+			pauseAtBudget: z
+				.boolean()
+				.optional()
+				.describe(
+					'true stops all apps of the environment when the budget is reached, false only sends emails. The count trails the use by a few minutes, so it can end a little higher.',
+				),
+		})
+		.refine(
+			(v) => !v.monthlyBudget || v.pauseAtBudget !== undefined,
+			'Say with pauseAtBudget whether the apps stop when the budget is reached',
+		),
 	'environments.get': z.strictObject({
 		environmentName: segment.describe('Name from environments.list.'),
 	}),
@@ -2492,7 +2539,7 @@ export const runwareEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Most to spend in a month, such as {"amount": "500.00", "currency": "USD"}. null takes the limit away.',
+					'Budget for a month, such as {"amount": "500.00", "currency": "USD"}. It needs pauseAtBudget: without that Runware only emails and the apps run on. null takes the limit away.',
 				),
 			budgetAlertPercents: z
 				.array(z.number().int().min(1).max(100))
@@ -2505,13 +2552,17 @@ export const runwareEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Stop all apps of the environment when the budget is reached.',
+					'true stops all apps of the environment when the budget is reached, false only sends emails. The count trails the use by a few minutes, so it can end a little higher.',
 				),
 		})
 		.refine(
 			({ environmentName: _0, ...rest }) =>
 				Object.values(rest).some((v) => v !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(v) => !v.monthlyBudget || v.pauseAtBudget !== undefined,
+			'Say with pauseAtBudget whether the apps stop when the budget is reached',
 		),
 	'environments.delete': z.strictObject({
 		environmentName: segment.describe('Name from environments.list.'),
@@ -2754,29 +2805,40 @@ export const runwareEndpointInputSchemas = {
 			.optional()
 			.describe('nextCursor of the last reply.'),
 	}),
-	'connectors.create': z.strictObject({
-		name: z.string().min(2).max(63),
-		kind: z.enum(['aws', 'gcp', 'generic']),
-		audience: z
-			.string()
-			.min(1)
-			.max(256)
-			.optional()
-			.describe('Who the token is for.'),
-		aws: z
-			.strictObject({ roleArn: z.string().min(1).max(2048) })
-			.optional()
-			.describe('For AWS: the role to take, as {"roleArn": "arn:aws:iam::…"}.'),
-		gcp: z
-			.strictObject({
-				workloadIdentityProvider: z.string().min(1).max(512),
-				serviceAccountEmail: z.string().min(1).max(256).optional(),
-			})
-			.optional()
-			.describe(
-				'For Google Cloud: workloadIdentityProvider, and serviceAccountEmail to act as that account.',
-			),
-	}),
+	'connectors.create': z
+		.strictObject({
+			name: z.string().min(2).max(63),
+			kind: z.enum(['aws', 'gcp', 'generic']),
+			audience: z
+				.string()
+				.min(1)
+				.max(256)
+				.optional()
+				.describe(
+					'Who the token is for. generic needs it. Leave it out for gcp, where it is always the provider.',
+				),
+			aws: z
+				.strictObject({ roleArn: z.string().min(1).max(2048) })
+				.optional()
+				.describe(
+					'For AWS: the role to take, as {"roleArn": "arn:aws:iam::…"}.',
+				),
+			gcp: z
+				.strictObject({
+					workloadIdentityProvider: z.string().min(1).max(512),
+					serviceAccountEmail: z.string().min(1).max(256).optional(),
+				})
+				.optional()
+				.describe(
+					'For Google Cloud: workloadIdentityProvider, and serviceAccountEmail to act as that account.',
+				),
+		})
+		.refine((v) => v.kind !== 'aws' || v.aws, 'aws needs its role')
+		.refine((v) => v.kind !== 'gcp' || v.gcp, 'gcp needs its provider')
+		.refine(
+			(v) => v.kind !== 'generic' || v.audience,
+			'generic needs an audience',
+		),
 	'connectors.get': z.strictObject({
 		connectorName: segment.describe('Name from connectors.list.'),
 	}),
@@ -2788,7 +2850,9 @@ export const runwareEndpointInputSchemas = {
 				.min(1)
 				.max(256)
 				.optional()
-				.describe('Who the token is for.'),
+				.describe(
+					'Who the token is for. generic needs it. Leave it out for gcp, where it is always the provider.',
+				),
 			aws: z
 				.strictObject({ roleArn: z.string().min(1).max(2048) })
 				.optional()
@@ -2797,7 +2861,7 @@ export const runwareEndpointInputSchemas = {
 				),
 			gcp: z
 				.strictObject({
-					workloadIdentityProvider: z.string().min(1).max(512),
+					workloadIdentityProvider: z.string().min(1).max(512).optional(),
 					serviceAccountEmail: z.string().min(1).max(256).optional(),
 				})
 				.optional()
@@ -3127,10 +3191,10 @@ export const runwareEndpointInputSchemas = {
 			.max(63)
 			.describe('The environment, such as production.'),
 		paths: z
-			.array(z.string().min(1))
+			.array(filePath)
 			.min(1)
 			.max(1000)
-			.describe('Paths from volumes.listFiles.'),
+			.describe('Paths from volumes.listFiles. The root and are refused.'),
 		recursive: z
 			.boolean()
 			.optional()
@@ -4545,6 +4609,12 @@ export const runwareEndpointOutputSchemas = {
 	'environmentVariables.list': z.looseObject({
 		nextCursor: text.nullish(),
 		data: z.array(variableReply).nullish(),
+	}),
+	'environmentVariables.getValue': z.looseObject({
+		appId: id.nullish(),
+		key: text,
+		value: text,
+		updatedAt: text.nullish(),
 	}),
 	'environmentVariables.set': z.looseObject({
 		id: id.nullish(),

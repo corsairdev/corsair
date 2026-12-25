@@ -41,7 +41,7 @@
   {
     "id": "models3d.generate",
     "input": {
-      "model": "meshy:meshy@6",
+      "model": "tencent:hunyuan-3d@3.1-rapid",
       "positivePrompt": "A small wooden stool"
     }
   },
@@ -63,7 +63,7 @@
   {
     "id": "media.caption",
     "input": {
-      "model": "runware:152@50",
+      "model": "runware:152@2",
       "inputs": { "image": "https://example.org/chair.jpg" }
     }
   },
@@ -110,7 +110,7 @@
       "model": "runware:flux-1-dev@style-lora-training",
       "importModel": { "air": "acme:42@1", "name": "Acme style" },
       "inputs": { "dataset": "https://example.org/set.zip" },
-      "trainingSteps": 500
+      "trainingSteps": 100
     }
   },
   {
@@ -142,9 +142,9 @@
     "id": "media.upload",
     "input": {
       "file": {
-        "base64": "SGVsbG8=",
-        "filename": "note.txt",
-        "contentType": "text/plain"
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "filename": "dot.png",
+        "contentType": "image/png"
       }
     }
   },
@@ -294,6 +294,10 @@
   },
   { "id": "environmentVariables.list", "input": { "appId": "image-tagger" } },
   {
+    "id": "environmentVariables.getValue",
+    "input": { "appId": "image-tagger", "variableName": "LOG_LEVEL" }
+  },
+  {
     "id": "environmentVariables.set",
     "input": {
       "appId": "image-tagger",
@@ -315,7 +319,8 @@
     "input": {
       "name": "staging",
       "maxConcurrentWorkers": 4,
-      "monthlyBudget": { "amount": "500.00", "currency": "USD" }
+      "monthlyBudget": { "amount": "500.00", "currency": "USD" },
+      "pauseAtBudget": true
     }
   },
   { "id": "environments.get", "input": { "environmentName": "staging" } },
@@ -325,14 +330,14 @@
       "environmentName": "staging",
       "maxConcurrentWorkers": 4,
       "monthlyBudget": { "amount": "500.00", "currency": "USD" },
-      "budgetAlertPercents": [],
-      "pauseAtBudget": false
+      "budgetAlertPercents": [80],
+      "pauseAtBudget": true
     }
   },
   { "id": "environments.delete", "input": { "environmentName": "staging" } },
   {
     "id": "environments.setUnauthenticatedAccess",
-    "input": { "environmentName": "staging", "unauthenticatedAccess": "allow" }
+    "input": { "environmentName": "staging", "unauthenticatedAccess": null }
   },
   { "id": "environmentDefaults.get", "input": {} },
   {
@@ -372,7 +377,11 @@
   },
   {
     "id": "secrets.copy",
-    "input": { "secretName": "HF_TOKEN", "targetEnvironments": ["production"] }
+    "input": {
+      "secretName": "HF_TOKEN",
+      "targetEnvironments": ["production"],
+      "environment": "staging"
+    }
   },
   {
     "id": "secrets.delete",

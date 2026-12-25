@@ -11,12 +11,16 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** Path fields that hold a name, which can have a space or a sign in it. */
+	names?: readonly string[];
 	/** Path fields the body carries as well. */
 	repeat?: readonly string[];
 	contentType?: string;
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
 	empty?: boolean;
+	/** What a change that answers in plain text says when it is done, in lower case. */
+	done?: readonly string[];
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
 	/** The reply is a customer's own record, so a field named error in it is no refusal. */
@@ -113,12 +117,13 @@ function refused(route: Route, data: unknown) {
 
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
-function segment(name: string, value: unknown) {
+function segment(name: string, value: unknown, free: boolean) {
 	const text = String(value ?? '');
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]|\[set\]/i.test(text) ||
+		(!free && /[%?#;\s]/.test(text))
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -206,7 +211,7 @@ export async function run(
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		used.add(name);
-		return segment(name, args[name]);
+		return segment(name, args[name], route.names?.includes(name) ?? false);
 	});
 	const url = new URL(target.base + path);
 	for (const [name, value] of Object.entries(target.query ?? {}))
@@ -321,6 +326,11 @@ export async function run(
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {
 		checked(parse(text));
+		const said = text.trim().toLowerCase();
+		if (route.done && !['', '{}', ...route.done].includes(said))
+			throw new Error(
+				`Runware accepted ${id}, but did not say that it is done.${warning}`,
+			);
 		return text;
 	}
 	if (route.empty && !text.trim()) return null;

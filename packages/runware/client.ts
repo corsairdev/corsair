@@ -78,6 +78,8 @@ const REASONS: Record<string, string> = {
 	failedGeneration: 'the model could not finish the task',
 	timedOutTask: 'the task took too long',
 	serviceOverloaded: 'the model is busy. The task was not started',
+	taskNotFound:
+		'there is no such task. In its first seconds a task may not be found yet, so ask again before you send it again',
 	conflictTaskUUID:
 		'there is a task with this taskUUID already, see tasks.getResult',
 	'scope-forbidden':
@@ -98,6 +100,7 @@ const REASONS: Record<string, string> = {
 	'task-not-cancelable': 'the task has started or ended',
 };
 
+// Replies have passed no schema here.
 const list = (value: unknown): Loose[] =>
 	(Array.isArray(value) ? value : []).map((one) => Object(one));
 
@@ -155,10 +158,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				{ ...routes[id], body: 'json', whole: true },
 				{ body: [{ ...given, ...task }] },
 			);
-			const rows = list(Object(answer).data);
-			if (own && (!rows.length || rows.some((one) => !one.taskUUID)))
-				throw unclear(id);
-			return own ? fits(id, answer) : answer;
+			return own
+				? fits(
+						id,
+						answer,
+						own,
+						list(Object(answer).data).map((one) => one.taskUUID),
+					)
+				: stored(id, answer, args);
 		});
 		if (id === 'tasks.getResult') return result(reply, args.taskUUID);
 		return id === 'tasks.getDetails' ? masked(reply) : reply;
@@ -220,19 +227,57 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 			// Refused when someone else changed the connector after it was read.
 			return ask(
-				{ audience, aws, gcp, ...present(args) },
+				{
+					// Runware makes the one of gcp from the provider and refuses any other.
+					audience: kind === 'gcp' ? undefined : audience,
+					...present(args),
+					aws: args.aws
+						? { ...Object(aws), ...present(Object(args.aws)) }
+						: aws,
+					gcp: args.gcp
+						? { ...Object(gcp), ...present(Object(args.gcp)) }
+						: gcp,
+				},
 				{},
 				{ headers: { ...headers, 'If-Match': etag } },
 			);
 		}
 		case 'appTasks.start': {
 			const { endpointPath, ...rest } = args;
-			const taskId = rest.taskId ?? randomUUID();
+			const taskId = String(rest.taskId ?? randomUUID()).toLowerCase();
 			// The schema allows only plain characters, so the slashes are its own.
 			const path = endpointPath ? `${route.path}/${endpointPath}` : route.path;
-			return known(taskId, 'appTasks.get', async () =>
-				fits(id, await ask({ ...rest, taskId }, { path })),
-			);
+			return known(taskId, 'appTasks.get', async () => {
+				const answer = await ask({ ...rest, taskId }, { path });
+				return fits(id, answer, taskId, [Object(answer).id]);
+			});
+		}
+		case 'environmentVariables.list':
+			return names(await ask());
+		case 'environmentVariables.getValue': {
+			const { variableName, ...rest } = args;
+			let cursor: unknown;
+			do {
+				const { data, nextCursor }: Loose = Object(
+					await ask(
+						{ ...rest, limit: 100, cursor },
+						{ query: ['environment', 'limit', 'cursor'], riskLevel: 'read' },
+					),
+				);
+				const found = list(data).find((one) => one.key === variableName);
+				if (found) return found;
+				if (nextCursor === cursor) break;
+				cursor = nextCursor;
+			} while (cursor);
+			throw new Error(`Runware ${id}: the app has no variable with this name.`);
+		}
+		case 'secrets.copy': {
+			const reply = await ask();
+			const copies = list(Object(reply).data).map((one) => one.environment);
+			// The input schema for this field is a list of texts.
+			const targets = args.targetEnvironments as string[];
+			if (!targets.every((name) => copies.includes(name))) throw unclear(id);
+			return reply;
 		}
 		case 'volumes.removeFiles':
 			return ask({ ...args, removalId: args.removalId ?? randomUUID() });
@@ -284,11 +329,34 @@ async function fill(
 
 const unclear = (id: Id) =>
 	new Error(
-		`Runware ${id}: the answer does not show whether the task was taken. Check the outcome before retrying.`,
+		`Runware ${id}: the answer does not show whether it was done. Check the outcome before retrying.`,
 	);
+// Ids from replies, which have passed no schema.
+const same = (one: unknown, other: unknown) =>
+	String(one).toLowerCase() === String(other).toLowerCase();
+/** Files and models are stored only when the reply names them. */
+// The reply has passed no schema.
+function stored(id: Id, reply: unknown, { mediaUUID, air }: Loose) {
+	const [first, ...more] = list(Object(reply).data);
+	const done =
+		id === 'media.upload'
+			? first?.mediaUUID && !more.length
+			: id === 'media.delete'
+				? same(first?.mediaUUID, mediaUUID) && !more.length
+				: id === 'models.upload'
+					? first && (first.air ? same(first.air, air) : first.status)
+					: true;
+	if (!done) throw unclear(id);
+	return reply;
+}
 /** Paid work whose answer can't be read has to be looked up, so it is checked while its id is known. */
-function fits(id: Id, reply: unknown) {
-	if (!outputs[id].safeParse(reply).success) throw unclear(id);
+function fits(id: Id, reply: unknown, own: unknown, named: unknown[]) {
+	if (
+		!named.length ||
+		!named.every((one) => same(one, own)) ||
+		!outputs[id].safeParse(reply).success
+	)
+		throw unclear(id);
 	return reply;
 }
 
@@ -309,11 +377,12 @@ async function known(
 }
 
 /** What failed in a task is its result. Any other error is about the request itself. */
+// The reply has passed no schema.
 function result(reply: unknown, taskUUID: unknown) {
 	const { data, errors } = Object(reply);
 	const failed = list(errors);
 	if (
-		failed.some((one) => one.taskUUID !== taskUUID) ||
+		failed.some((one) => !same(one.taskUUID, taskUUID)) ||
 		(!failed.length && !Array.isArray(data))
 	) {
 		const { code, text } = problem(200, reply);
@@ -326,30 +395,47 @@ function result(reply: unknown, taskUUID: unknown) {
 }
 
 /** A task can have been sent with a key in it, or with an address that lets anyone post. */
+// The reply has passed no schema.
 function masked(reply: unknown) {
 	const { data } = Object(reply);
 	return {
 		...Object(reply),
 		data: list(data).map((one) => ({
 			...one,
-			request: list(one.request).map((sent) =>
-				Object.fromEntries(
-					Object.entries(sent).map(([name, value]) => [
-						name,
-						['apiKey', 'webhookURL', 'uploadEndpoint'].includes(name)
-							? HIDDEN
-							: value,
-					]),
-				),
-			),
+			request: list(one.request).map(unmarked),
 		})),
 	};
 }
 
-/** People put keys in environment variables, so apps show only the names. */
+// Any part of what was sent.
+function unmarked(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(unmarked);
+	// The query of an address can be a signature that opens the file.
+	if (typeof value === 'string' && /^https?:\/\/[^\s?]+\?\S+$/i.test(value))
+		return `${value.split('?')[0]}?${HIDDEN}`;
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, inner]) => [
+			name,
+			['apiKey', 'webhookURL', 'uploadEndpoint'].includes(name)
+				? HIDDEN
+				: unmarked(inner),
+		]),
+	);
+}
+
+/** People put keys in environment variables, so lists show only the names. */
+// The reply has passed no schema.
+function names(reply: unknown) {
+	return {
+		...Object(reply),
+		data: list(Object(reply).data).map(({ value: _, ...rest }) => rest),
+	};
+}
+// The reply has passed no schema.
 function quiet(reply: unknown) {
 	const one = Object(reply) as Loose;
-	const names = (app: Loose) =>
+	const clean = (app: Loose) =>
 		Array.isArray(app.environmentVariables)
 			? {
 					...app,
@@ -359,8 +445,8 @@ function quiet(reply: unknown) {
 				}
 			: app;
 	return Array.isArray(one.data)
-		? { ...one, data: list(one.data).map(names) }
-		: names(one);
+		? { ...one, data: list(one.data).map(clean) }
+		: clean(one);
 }
 
 /** The schema of a model without what the plugin sets by itself. */

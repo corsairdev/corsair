@@ -13,7 +13,7 @@ Part of the [Runware API reference](/plugins/runware/api), which lists every ope
 
 `apps.create`
 
-Build an app from an uploaded source and start it. Its workers cost while they run.
+Build an app from an uploaded source and start it. Its workers cost while they run. Loading time is paid too, and a container that crashes again and again keeps costing, so look at the health of the app in apps.get after a start.
 
 **Risk:** `destructive`
 
@@ -423,7 +423,7 @@ await corsair.runware.api.apps.delete({ appId: 'image-tagger', environment: 'sta
 
 `apps.deploy`
 
-Switch an app to one of its versions, or back to an older one.
+Switch an app to one of its versions, or back to an older one. Its configuration and environment variables stay as they were last set, and are not taken back. Loading time is paid too, and a container that crashes again and again keeps costing, so look at the health of the app in apps.get after a start.
 
 **Risk:** `destructive`
 
@@ -1195,7 +1195,7 @@ await corsair.runware.api.apps.listEvents({ appId: 'image-tagger' });
 
 `apps.resume`
 
-Start a stopped app. Its workers cost while they run, and tasks that wait in the queue run too.
+Start a stopped app. Its workers cost while they run, and tasks that wait in the queue run too. Loading time is paid too, and a container that crashes again and again keeps costing, so look at the health of the app in apps.get after a start.
 
 **Risk:** `destructive`
 
@@ -1354,7 +1354,7 @@ await corsair.runware.api.apps.resume({ appId: 'image-tagger' });
 
 `apps.stop`
 
-Stop an app and its workers. New tasks wait in the queue until it is resumed.
+Stop an app and its workers. Once it is stopped, new tasks are refused. Only tasks sent before that wait in the queue until it is resumed.
 
 **Risk:** `destructive`
 

@@ -8,7 +8,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make or edit pictures from words and other pictures. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Make or edit pictures from words and other pictures. Paid for each picture, most models by the picture, from $0.001 to $0.86. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'videos.generate': {
 		method: 'POST',
@@ -16,7 +16,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make or edit videos from words, pictures, sound and other videos. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Make or edit videos from words, pictures, sound and other videos. Paid, on most models by the second, from $0.0005 to $1.60. Without duration the model picks, often 5 seconds. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'audio.generate': {
 		method: 'POST',
@@ -24,7 +24,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make music, sounds or speech. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Make music, sounds or speech. Paid by the second, by the character or for each result, such as $0.15 for a song. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'text.generate': {
 		method: 'POST',
@@ -32,7 +32,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Get an answer from a language model. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Get an answer from a language model. Paid by the token, up to $180 for a million tokens of the answer. A search by the model costs $0.014 each. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'worlds.generate': {
 		method: 'POST',
@@ -40,7 +40,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record a walk through a generated world. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Record a walk through a generated world. Paid by the second, $0.0308 at 480p and $0.0462 at 720p, for at least 60 seconds: about $1.85 when nothing is set, and about $27.70 for 600 seconds at 720p. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'models3d.generate': {
 		method: 'POST',
@@ -48,7 +48,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make a 3D model from words or pictures. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Make a 3D model from words or pictures. Paid for each model, from $0.05 to $2.18. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'media.upscale': {
 		method: 'POST',
@@ -56,7 +56,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make a picture or video larger and sharper. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Make a picture or video larger and sharper. Paid for each picture, up to $1.37, or for each second of video, up to $0.40. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'media.removeBackground': {
 		method: 'POST',
@@ -64,7 +64,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Cut out the subject of a picture or video. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Cut out the subject of a picture or video. Paid, up to $0.02 for a picture and $0.05 for each second of video. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'media.caption': {
 		method: 'POST',
@@ -72,7 +72,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Describe a picture or video, or write down what is said in a recording. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Describe a picture or video, or write down what is said in a recording. Paid, usually less than $0.01. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'media.process': {
 		method: 'POST',
@@ -80,7 +80,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Cut, join or convert videos, sound and pictures with FFmpeg. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Cut, join or convert videos, sound and pictures with FFmpeg. Paid by memory and time, usually less than $0.01. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'images.mask': {
 		method: 'POST',
@@ -88,7 +88,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Find faces, hands, people or things in a picture and make a mask of them. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Find faces, hands, people or things in a picture and make a mask of them. Paid for each picture. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'images.preprocess': {
 		method: 'POST',
@@ -96,7 +96,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Turn a picture into a guide for controlNet, such as its edges or depth. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Turn a picture into a guide for controlNet, such as its edges or depth. Paid for each picture. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'images.vectorize': {
 		method: 'POST',
@@ -104,7 +104,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make an SVG from a picture or from words. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Make an SVG from a picture or from words. Paid for each result, from $0.01 to $0.32. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'prompts.enhance': {
 		method: 'POST',
@@ -112,7 +112,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Turn a short prompt into a fuller one. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Turn a short prompt into a fuller one. Paid for each version. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'models.train': {
 		method: 'POST',
@@ -120,7 +120,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Train a LoRA on your own pictures. The new model is private. Paid. The reply has the taskUUID to ask tasks.getResult for.',
+			'Train a LoRA on your own pictures. The new model is private. Paid by the step, $0.00105 to $0.0035, so up to $14 for 4,000 steps. exactly:illustrative@training costs $13 a run. The price is in models.getSchema. It grows with size, length and numberResults. The reply has the taskUUID to ask tasks.getResult for.',
 	},
 	'tasks.getResult': {
 		method: 'POST',
@@ -129,7 +129,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Get the result of a task, or how far it is. data holds results and errors holds what failed. Save the files soon: the addresses work as long as the ttl of the task says.',
+			'Get the result of a task, or how far it is. In its first seconds a task may not be found yet, so ask again before you send it again. data holds results and errors holds what failed. Save the files soon: the addresses work as long as the ttl of the task says.',
 	},
 	'tasks.getDetails': {
 		method: 'POST',
@@ -137,7 +137,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Look up what was sent for a task and what came back. Keys and webhook addresses in it are hidden.',
+			'Look up what was sent for a task and what came back. In its first seconds a task may not be found yet. Keys, webhook addresses and the signed part of addresses in what was sent are hidden.',
 	},
 	'models.search': {
 		method: 'POST',
@@ -160,7 +160,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add your own model from an address. It is always private. It is ready when models.search finds it with visibility owned.',
+			'Add your own model from an address. It is always private. It is ready when models.search finds it with visibility owned. Storage can cost $0.05 a month for each GB, and no operation deletes a model.',
 	},
 	'media.upload': {
 		method: 'POST',
@@ -169,7 +169,7 @@ export const routes = {
 		files: ['file'],
 		riskLevel: 'write',
 		description:
-			'Store a picture, video or sound at Runware, to use it in tasks by its mediaUUID. Anyone with the mediaURL can open it.',
+			'Store a picture, video or sound at Runware, to use it in tasks by its mediaUUID. Anyone with the mediaURL can open it. Runware names no end for it, so it stays until media.delete.',
 	},
 	'media.delete': {
 		method: 'POST',
@@ -184,7 +184,7 @@ export const routes = {
 		path: '/v1',
 		riskLevel: 'read',
 		description:
-			'Get the balance, the team, the API keys without their secret part, and how much was used.',
+			'Get the balance, the team, the API keys without their secret part, and how much was used. The credit of the GPU apps is a separate one, see usage.getCreditPool.',
 	},
 	'account.getUsage': {
 		method: 'POST',
@@ -231,7 +231,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Build an app from an uploaded source and start it. Its workers cost while they run.',
+			'Build an app from an uploaded source and start it. Its workers cost while they run. Loading time is paid too, and a container that crashes again and again keeps costing, so look at the health of the app in apps.get after a start.',
 	},
 	'apps.get': {
 		method: 'GET',
@@ -272,7 +272,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switch an app to one of its versions, or back to an older one.',
+			'Switch an app to one of its versions, or back to an older one. Its configuration and environment variables stay as they were last set, and are not taken back. Loading time is paid too, and a container that crashes again and again keeps costing, so look at the health of the app in apps.get after a start.',
 	},
 	'apps.stop': {
 		method: 'POST',
@@ -280,7 +280,7 @@ export const routes = {
 		query: ['environment'],
 		riskLevel: 'destructive',
 		description:
-			'Stop an app and its workers. New tasks wait in the queue until it is resumed.',
+			'Stop an app and its workers. Once it is stopped, new tasks are refused. Only tasks sent before that wait in the queue until it is resumed.',
 	},
 	'apps.resume': {
 		method: 'POST',
@@ -288,7 +288,7 @@ export const routes = {
 		query: ['environment'],
 		riskLevel: 'destructive',
 		description:
-			'Start a stopped app. Its workers cost while they run, and tasks that wait in the queue run too.',
+			'Start a stopped app. Its workers cost while they run, and tasks that wait in the queue run too. Loading time is paid too, and a container that crashes again and again keeps costing, so look at the health of the app in apps.get after a start.',
 	},
 	'apps.favorite': {
 		method: 'PUT',
@@ -437,7 +437,8 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Cancel a task that no worker has started.',
+		description:
+			'Cancel a task that no worker has started. Its message stays in the queue and can still start a worker, which costs. appTasks.cancelAll avoids that.',
 	},
 	'appTasks.cancelAll': {
 		method: 'POST',
@@ -445,7 +446,8 @@ export const routes = {
 		query: ['environment'],
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Cancel all tasks of an app that wait in the queue.',
+		description:
+			'Cancel all tasks of an app that wait in the queue. A count of 0 can come back although it just emptied the queue.',
 	},
 	'environmentVariables.list': {
 		method: 'GET',
@@ -453,7 +455,15 @@ export const routes = {
 		query: ['limit', 'cursor', 'environment'],
 		riskLevel: 'read',
 		description:
-			'List the environment variables of an app with their values. Secrets are kept apart, see secrets.listByApp.',
+			'List the environment variables of an app by name. environmentVariables.getValue shows the value of one. Secrets are kept apart, see secrets.listByApp.',
+	},
+	'environmentVariables.getValue': {
+		method: 'GET',
+		path: '/v1/apps/{appId}/environment-variables',
+		query: ['variableName', 'environment'],
+		riskLevel: 'destructive',
+		description:
+			'Show the value of one environment variable of an app. People put keys in these, so ask for it only when it is needed.',
 	},
 	'environmentVariables.set': {
 		method: 'PUT',
@@ -500,7 +510,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the limits and budget of an environment. A lower budget can stop its apps.',
+			'Change the limits and budget of an environment. A lower budget can stop its apps. A higher one, none at all, or pauseAtBudget false lets them spend on.',
 	},
 	'environments.delete': {
 		method: 'DELETE',
@@ -517,13 +527,14 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Let new versions in an environment open endpoints to anyone without a key, at your cost, or go back to the default.',
+			'Let new versions in an environment open endpoints to anyone without a key, at your cost, or go back to the default. null closes nothing when the default is allow, which it is for an organization that never set it, see environmentDefaults.get. Runware says that this setting is stored but not enforced yet.',
 	},
 	'environmentDefaults.get': {
 		method: 'GET',
 		path: '/v1/environment-defaults',
 		riskLevel: 'read',
-		description: 'Get the limits of environments that set none of their own.',
+		description:
+			'Get the limits of environments that set none of their own. An organization that never set them has no limits and allows endpoints without a key.',
 	},
 	'environmentDefaults.update': {
 		method: 'PUT',
@@ -647,7 +658,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Copy a secret to other environments, where their apps can use it.',
+			'Copy a secret to other environments, where their apps can use it. environment is the one it is copied from, and cannot be a target.',
 	},
 	'secrets.delete': {
 		method: 'DELETE',
@@ -685,7 +696,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the role or audience of a connector. The workers of all apps that use it are replaced.',
+			'Change the role, the provider or the audience of a connector. What is not given stays, also a service account: make a new connector to drop it. The workers of all apps that use it are replaced.',
 	},
 	'connectors.delete': {
 		method: 'DELETE',
@@ -778,7 +789,7 @@ export const routes = {
 		path: '/v1/credit-pool',
 		riskLevel: 'read',
 		description:
-			'Get the credit left for serverless apps, and how much of it is held.',
+			'Get the credit left for serverless apps, and how much of it is held. The balance for models is a separate one, see account.getDetails.',
 	},
 	'usage.listReservedCapacity': {
 		method: 'GET',

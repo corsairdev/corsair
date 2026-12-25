@@ -35,9 +35,11 @@ const body = () => JSON.parse(String(calls.at(-1)?.init.body));
 const header = (name: string) =>
 	new Headers(calls.at(-1)?.init.headers).get(name);
 
-const made = { taskType: 'imageInference', taskUUID: id };
+const made = { taskType: 'imageInference' };
+// Names the task that was sent, as Runware does.
+const taken = () => json({ data: [{ ...made, taskUUID: body()[0].taskUUID }] });
 test('sends work without waiting for it, under an id of its own', async () => {
-	replies = { [MODELS]: () => json({ data: [made] }) };
+	replies = { [MODELS]: taken };
 	const args = {
 		model: 'a:b@1',
 		positivePrompt: 'x',
@@ -45,7 +47,7 @@ test('sends work without waiting for it, under an id of its own', async () => {
 		options: { scheduler: 'Euler' },
 	};
 	expect(await send(options, 'images.generate', args)).toEqual({
-		data: [made],
+		data: [{ ...made, taskUUID: body()[0].taskUUID }],
 	});
 	expect(body()).toEqual([
 		{
@@ -63,7 +65,7 @@ test('sends work without waiting for it, under an id of its own', async () => {
 	expect(body()[0].taskUUID).toBe(id);
 });
 test('keeps trained and uploaded models private', async () => {
-	replies = { [MODELS]: () => json({ data: [made] }) };
+	replies = { [MODELS]: taken };
 	await send(options, 'models.train', {
 		model: 'a:b@1',
 		inputs: {},
@@ -75,12 +77,16 @@ test('keeps trained and uploaded models private', async () => {
 		private: true,
 	});
 	expect(body()[0]).not.toHaveProperty('deliveryMethod');
-	await send(options, 'models.upload', { name: 'a' });
+	replies = {
+		[MODELS]: () => json({ data: [{ status: 'validated', air: 'acme:1@1' }] }),
+	};
+	await send(options, 'models.upload', { name: 'a', air: 'acme:1@1' });
 	expect(body()[0]).toEqual({
 		taskType: 'modelUpload',
 		format: 'safetensors',
 		private: true,
 		name: 'a',
+		air: 'acme:1@1',
 	});
 	for (const name of ['private', 'visibility'])
 		expect(
@@ -155,6 +161,11 @@ test.each([
 	{},
 	{ data: [] },
 	{ data: [{ taskType: 'imageInference' }] },
+	{
+		data: [{ taskType: 'imageInference', taskUUID: other }],
+		id: other,
+		status: 'pending',
+	},
 	{ data: 'x' },
 	[],
 ])('names the task when the answer is %j', async (reply) => {
@@ -203,6 +214,9 @@ test('gives what failed in a task as its result, and no other error', async () =
 	expect(await send(options, 'tasks.getResult', { taskUUID: id })).toEqual(
 		failed,
 	);
+	expect(
+		await send(options, 'tasks.getResult', { taskUUID: id.toUpperCase() }),
+	).toEqual(failed);
 	for (const [reply, words] of [
 		[
 			{ errors: [{ code: 'invalidApiKey' }] },
@@ -213,6 +227,10 @@ test('gives what failed in a task as its result, and no other error', async () =
 			'the answer has no result',
 		],
 		[{}, 'the answer has no result'],
+		[
+			{ errors: [{ code: 'taskNotFound' }] },
+			'so ask again before you send it again',
+		],
 	] as const) {
 		replies = { [MODELS]: () => json(reply) };
 		await expect(
@@ -252,6 +270,116 @@ test('hides keys and webhook addresses in what was sent', async () => {
 			},
 		],
 	});
+});
+test('hides them deeper in what was sent, and signed addresses', async () => {
+	const inputs = {
+		webhookURL: 'https://h.example/t',
+		image: 'https://b.example/a.jpg?X-Sig=s',
+		list: [{ apiKey: 'k' }, 'https://b.example/b.jpg'],
+		text: 'What is this?',
+	};
+	replies = {
+		[MODELS]: () => json({ data: [{ taskUUID: id, request: [{ inputs }] }] }),
+	};
+	expect(await send(options, 'tasks.getDetails', { taskUUID: id })).toEqual({
+		data: [
+			{
+				taskUUID: id,
+				request: [
+					{
+						inputs: {
+							webhookURL: '[set]',
+							image: 'https://b.example/a.jpg?[set]',
+							list: [{ apiKey: '[set]' }, 'https://b.example/b.jpg'],
+							text: 'What is this?',
+						},
+					},
+				],
+			},
+		],
+	});
+});
+test.each([
+	[
+		'media.upload',
+		{
+			file: { base64: 'SGVsbG8=', filename: 'a.png', contentType: 'image/png' },
+		},
+		[{ mediaUUID: id }],
+		[[], [{}], [{ mediaUUID: '' }]],
+	],
+	[
+		'media.delete',
+		{ mediaUUID: id },
+		[{ mediaUUID: id.toUpperCase() }],
+		[[], [{}], [{ mediaUUID: other }]],
+	],
+	[
+		'models.upload',
+		{ name: 'a', air: 'acme:1@1' },
+		[{ status: 'validated' }],
+		[[], [{}], [{ air: 'acme:2@1' }]],
+	],
+] as const)(
+	'%s is done only when the answer names it',
+	async (operation, args, good, bad) => {
+		for (const data of bad) {
+			replies = { [MODELS]: () => json({ data }) };
+			await expect(send(options, operation, args)).rejects.toThrow(
+				'does not show whether it was done. Check the outcome before retrying.',
+			);
+		}
+		replies = { [MODELS]: () => json({ data: good }) };
+		expect(await send(options, operation, args)).toEqual({ data: good });
+	},
+);
+test('copies a secret only when every environment has it', async () => {
+	const args = { secretName: 'HF', targetEnvironments: ['a', 'b'] };
+	const at = `POST ${APPS}/secrets/HF/copy`;
+	const both = { data: [{ environment: 'a' }, { environment: 'b' }] };
+	replies = { [at]: () => json(both, 201) };
+	expect(await send(options, 'secrets.copy', args)).toEqual(both);
+	for (const data of [[], [{}], [{ environment: 'a' }]]) {
+		replies = { [at]: () => json({ data }, 201) };
+		await expect(send(options, 'secrets.copy', args)).rejects.toThrow(
+			'Check the outcome before retrying.',
+		);
+	}
+});
+// From https://runware.ai/docs/models/anthropic-claude-haiku-4-5/examples.json and its siblings.
+test.each([
+	{
+		text: 'Cork.',
+		finishReason: 'stop',
+		reasoningContent: ['First, the uses.'],
+		thoughtSignature: 's',
+	},
+	{ text: 'Cork.', reasoningContent: 'First, the uses.' },
+	{
+		imageURL: 'https://im.runware.ai/a.jpg',
+		NSFWContent: null,
+		seed: null,
+		progress: '50%',
+	},
+	{
+		outputs: { files: [{ url: 'https://im.runware.ai/a.glb' }] },
+		detections: [{ x_min: 1 }],
+	},
+])('gives a paid result whatever its side fields are: %j', async (more) => {
+	const reply = {
+		data: [
+			{
+				taskType: 'textInference',
+				taskUUID: id,
+				status: 'success',
+				cost: 0.001,
+				...more,
+			},
+		],
+	};
+	replies = { [MODELS]: () => json(reply) };
+	const raw = await send(options, 'tasks.getResult', { taskUUID: id });
+	expect(outputs['tasks.getResult'].parse(raw)).toEqual(reply);
 });
 test('stores a file as a data URI', async () => {
 	replies = { [MODELS]: () => json({ data: [{ mediaUUID: id }] }) };
@@ -370,9 +498,9 @@ test('keeps the other values of a connector', async () => {
 	const now = {
 		id,
 		name: 'main',
-		kind: 'gcp',
+		kind: 'aws',
 		audience: 'x',
-		gcp: { workloadIdentityProvider: 'p' },
+		aws: { roleArn: 'r' },
 		createdAt: 'now',
 	};
 	const read = (value: object) => () =>
@@ -384,9 +512,35 @@ test('keeps the other values of a connector', async () => {
 			audience: 'y',
 		});
 	await change();
-	expect(body()).toEqual({ audience: 'y', gcp: now.gcp });
+	expect(body()).toEqual({ audience: 'y', aws: now.aws });
+	await send(options, 'connectors.update', {
+		connectorName: 'main',
+		aws: { roleArn: 'q' },
+	});
+	expect(body()).toEqual({ audience: 'x', aws: { roleArn: 'q' } });
 	expect(header('If-Match')).toBe('"v7"');
 	expect(header('Authorization')).toBe('Bearer rw_long-key');
+	replies[`GET ${at}`] = read({
+		...now,
+		kind: 'gcp',
+		aws: undefined,
+		gcp: { workloadIdentityProvider: 'p', serviceAccountEmail: 's' },
+	});
+	await send(options, 'connectors.update', {
+		connectorName: 'main',
+		gcp: { workloadIdentityProvider: 'q' },
+	});
+	// Runware makes the audience from the provider and refuses the old one.
+	expect(body()).toEqual({
+		gcp: { workloadIdentityProvider: 'q', serviceAccountEmail: 's' },
+	});
+	await send(options, 'connectors.update', {
+		connectorName: 'main',
+		gcp: { serviceAccountEmail: 't' },
+	});
+	expect(body()).toEqual({
+		gcp: { workloadIdentityProvider: 'p', serviceAccountEmail: 't' },
+	});
 	replies[`PUT ${at}`] = () =>
 		json(
 			{
@@ -410,16 +564,17 @@ test('keeps the other values of a connector', async () => {
 
 test('starts work at an endpoint, with its slashes', async () => {
 	const at = `POST ${APPS}/apps/tagger/invoke-async`;
-	const task = {
-		id,
-		status: 'pending',
-		appId: 'tagger',
-		endpointPath: 'v1/chat',
-	};
-	replies = {
-		[at]: () => json(task, 202),
-		[`${at}/v1/chat?environment=staging`]: () => json(task, 202),
-	};
+	const task = () =>
+		json(
+			{
+				id: body().taskId,
+				status: 'pending',
+				appId: 'tagger',
+				endpointPath: 'v1/chat',
+			},
+			202,
+		);
+	replies = { [at]: task, [`${at}/v1/chat?environment=staging`]: task };
 	await send(options, 'appTasks.start', {
 		appId: 'tagger',
 		endpointPath: 'v1/chat',
@@ -428,6 +583,12 @@ test('starts work at an endpoint, with its slashes', async () => {
 		taskId: id,
 	});
 	expect(body()).toEqual({ payload: { a: 1 }, taskId: id });
+	await send(options, 'appTasks.start', {
+		appId: 'tagger',
+		payload: {},
+		taskId: id.toUpperCase(),
+	});
+	expect(body().taskId).toBe(id);
 	await send(options, 'appTasks.start', { appId: 'tagger', payload: {} });
 	expect(body().taskId).toMatch(/^[0-9a-f-]{36}$/);
 	const parse = (endpointPath: string) =>
@@ -496,6 +657,35 @@ test('shows apps without the values of their variables', async () => {
 	expect(await send(options, 'apps.list', {})).toEqual({ data: [clean] });
 	expect(await send(options, 'apps.stop', { appId: 'tagger' })).toEqual(clean);
 });
+test('shows the value of one variable, and only the names in the list', async () => {
+	const at = `GET ${APPS}/apps/tagger/environment-variables`;
+	const [a, b] = [
+		{ key: 'A', value: 'one' },
+		{ key: 'TOKEN', value: 'hidden' },
+	];
+	replies = { [at]: () => json({ data: [a, b] }) };
+	expect(
+		await send(options, 'environmentVariables.list', { appId: 'tagger' }),
+	).toEqual({ data: [{ key: 'A' }, { key: 'TOKEN' }] });
+	const pages = {
+		[`${at}?environment=staging&limit=100`]: () =>
+			json({ data: [a], nextCursor: 'n' }),
+		[`${at}?environment=staging&limit=100&cursor=n`]: () => json({ data: [b] }),
+	};
+	replies = pages;
+	calls = [];
+	const ask = (variableName: string) =>
+		send(options, 'environmentVariables.getValue', {
+			appId: 'tagger',
+			environment: 'staging',
+			variableName,
+		});
+	expect(await ask('TOKEN')).toEqual(b);
+	expect(seen()).toEqual(Object.keys(pages));
+	await expect(ask('token')).rejects.toThrow(
+		'the app has no variable with this name',
+	);
+});
 test('says what a key lacks', async () => {
 	replies = {
 		[`GET ${APPS}/apps`]: () =>
@@ -558,4 +748,54 @@ test('needs an environment for what cannot be undone, and an id to rename a volu
 	expect(
 		ok('environments.create', { name: 'a', unauthenticatedAccess: 'allow' }),
 	).toBe(false);
+});
+test('asks for what decides about money or files', () => {
+	const ok = (name: keyof typeof inputs, args: object) =>
+		inputs[name].safeParse(args).success;
+	const monthlyBudget = { amount: '500.00', currency: 'USD' };
+	expect(ok('environments.create', { name: 'a', monthlyBudget })).toBe(false);
+	expect(
+		ok('environments.create', {
+			name: 'a',
+			monthlyBudget,
+			pauseAtBudget: true,
+		}),
+	).toBe(true);
+	expect(
+		ok('environments.update', { environmentName: 'a', monthlyBudget }),
+	).toBe(false);
+	expect(
+		ok('environments.update', { environmentName: 'a', monthlyBudget: null }),
+	).toBe(true);
+	const train = {
+		model: 'runware:z-image@style-lora-training',
+		inputs: {},
+		importModel: { air: 'acme:1@1', name: 'Acme' },
+	};
+	expect(ok('models.train', train)).toBe(false);
+	expect(ok('models.train', { ...train, trainingSteps: 100 })).toBe(true);
+	expect(
+		ok('models.train', { ...train, model: 'exactly:illustrative@training' }),
+	).toBe(true);
+	const remove = (path: string) =>
+		ok('volumes.removeFiles', {
+			volumeName: 'a',
+			environment: 'production',
+			paths: [path],
+			recursive: true,
+		});
+	expect(['old/model.bin', 'old', '.cache'].map(remove)).toEqual([
+		true,
+		true,
+		true,
+	]);
+	expect(
+		['/', '.', './', '*', '/*', '..', 'a/../..', ' '].filter(remove),
+	).toEqual([]);
+	const connector = (more: object) =>
+		ok('connectors.create', { name: 'main', ...more });
+	expect(
+		[{ kind: 'aws' }, { kind: 'gcp' }, { kind: 'generic' }].filter(connector),
+	).toEqual([]);
+	expect(connector({ kind: 'generic', audience: 'x' })).toBe(true);
 });

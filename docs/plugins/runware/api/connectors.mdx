@@ -94,7 +94,7 @@ await corsair.runware.api.connectors.create({
 |------|------|----------|-------------|
 | `name` | `string` | Yes | — |
 | `kind` | `aws \| gcp \| generic` | Yes | — |
-| `audience` | `string` | No | Who the token is for. |
+| `audience` | `string` | No | Who the token is for. generic needs it. Leave it out for gcp, where it is always the provider. |
 | `aws` | `object` | No | For AWS: the role to take, as &#123;"roleArn": "arn:aws:iam::…"&#125;. |
 | `gcp` | `object` | No | For Google Cloud: workloadIdentityProvider, and serviceAccountEmail to act as that account. |
 
@@ -473,7 +473,7 @@ await corsair.runware.api.connectors.test({ appId: 'image-tagger', connectorName
 
 `connectors.update`
 
-Change the role or audience of a connector. The workers of all apps that use it are replaced.
+Change the role, the provider or the audience of a connector. What is not given stays, also a service account: make a new connector to drop it. The workers of all apps that use it are replaced.
 
 **Risk:** `destructive`
 
@@ -489,7 +489,7 @@ await corsair.runware.api.connectors.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `connectorName` | `string \| number` | Yes | Name from connectors.list. |
-| `audience` | `string` | No | Who the token is for. |
+| `audience` | `string` | No | Who the token is for. generic needs it. Leave it out for gcp, where it is always the provider. |
 | `aws` | `object` | No | For AWS: the role to take, as &#123;"roleArn": "arn:aws:iam::…"&#125;. |
 | `gcp` | `object` | No | For Google Cloud: workloadIdentityProvider, and serviceAccountEmail to act as that account. |
 
@@ -507,7 +507,7 @@ await corsair.runware.api.connectors.update({
 
 ```text
 {
-  workloadIdentityProvider: string,
+  workloadIdentityProvider?: string,
   serviceAccountEmail?: string
 }
 ```
