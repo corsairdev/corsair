@@ -103,12 +103,18 @@ type Node = { id: string; type: string; children?: string[] };
  * typo would let more people in.
  */
 function whole({ entryNode, nodes }: { entryNode: Node; nodes: Node[] }) {
-	const ids = nodes.map((node) => node.id);
-	const used = [entryNode, ...nodes].flatMap((node) => node.children ?? []);
+	const known = new Map([entryNode, ...nodes].map((one) => [one.id, one]));
+	const reached = new Set<string>();
+	const walk = (id: string, above: string[]): boolean => {
+		const one = known.get(id);
+		if (!one || above.includes(id)) return false;
+		reached.add(id);
+		return (one.children ?? []).every((child) => walk(child, [...above, id]));
+	};
 	return (
-		new Set([entryNode.id, ...ids]).size === ids.length + 1 &&
-		used.every((child) => ids.includes(child)) &&
-		ids.every((one) => used.includes(one))
+		known.size === nodes.length + 1 &&
+		walk(entryNode.id, []) &&
+		reached.size === known.size
 	);
 }
 
@@ -141,7 +147,7 @@ const conditionsOf = z.strictObject({
 });
 export const segmentDefinition = conditionsOf.refine(
 	whole,
-	'Each id in children has to be the id of one of nodes, each of nodes has to be in children, and no id can come twice',
+	'Each id in children has to be the id of one of nodes, each of nodes has to be in children, no id can come twice, and none can lead back to itself',
 );
 
 const matching = z

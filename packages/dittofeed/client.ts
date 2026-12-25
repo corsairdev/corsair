@@ -35,6 +35,8 @@ type Query = Record<string, string>;
 const list = (value: unknown) =>
 	(Array.isArray(value) ? value : []).map((one) => Object(one) as Loose);
 
+const HOUR = 3_600_000;
+
 /** Said only in the text of the reply: https://github.com/dittofeed/dittofeed */
 const SAID: [RegExp, string][] = [
 	[/API key not valid/i, 'the API key was not accepted'],
@@ -348,15 +350,22 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				'would go to people who unsubscribed without it.',
 			);
 			for (const one of await all('journeys')) {
-				// 'Broadcast' is what broadcasts.execute leaves behind once it has sent.
-				if (['NotStarted', 'Broadcast'].includes(String(one.status))) continue;
+				if (one.status === 'NotStarted') continue;
+				// broadcasts.execute leaves this behind for good. Nothing shows when it has sent.
+				if (
+					one.status === 'Broadcast' &&
+					Number(one.createdAt) < Date.now() - HOUR
+				)
+					continue;
 				if (
 					letters(one.definition).some(
 						(step) => step.subscriptionGroupId === args.id,
 					)
 				)
 					refuse(
-						`the journey ${one.id} still uses it and would write to people who unsubscribed without it. Give its steps another group, or delete it first.`,
+						one.status === 'Broadcast'
+							? 'a message was sent to it with broadcasts.execute in the last hour and may still be going out. Without the group it would also go to people who unsubscribed. Try again later.'
+							: `the journey ${one.id} still uses it and would write to people who unsubscribed without it. Give its steps another group, or delete it first.`,
 					);
 			}
 			return call();
@@ -397,12 +406,18 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			const answer = await call({ broadcastId: args.broadcastId });
 			// Until the status changes, nothing can tell that this one is on its way, and
 			// a delete of its segment would send it to everyone.
-			for (let i = 0; i < 10; i++) {
-				const now = await find('broadcasts', args.broadcastId).catch(
-					() => null,
-				);
+			// An odd answer goes on as it is, for the reply schema to refuse.
+			if (typeof Object(answer).message !== 'string') return answer;
+			const sleep = (ms: number) =>
+				new Promise<null>((done) => setTimeout(done, ms, null));
+			const until = Date.now() + 10_000;
+			while (Date.now() < until) {
+				const now = await Promise.race([
+					find('broadcasts', args.broadcastId).catch(() => null),
+					sleep(until - Date.now()),
+				]);
 				if (now && now.status !== 'Draft') return answer;
-				await new Promise((done) => setTimeout(done, 1000));
+				await sleep(1000);
 			}
 			return {
 				message:

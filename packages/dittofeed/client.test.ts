@@ -18,16 +18,20 @@ const none = () => new Response(null, { status: 204 });
 let replies: Record<string, Response | (() => Response)> = {};
 let calls: { at: string; init: RequestInit }[] = [];
 const mock = jest.spyOn(globalThis, 'fetch');
+const at = (url: unknown, init?: RequestInit) =>
+	`${init?.method} ${decodeURIComponent(String(url)).replace(origin, '')}`;
+const plain = () =>
+	mock.mockImplementation(async (url, init) => {
+		calls.push({ at: at(url, init), init: init ?? {} });
+		const reply = replies[at(url, init)];
+		if (!reply) throw new Error(`offline ${at(url, init)}`);
+		return typeof reply === 'function' ? reply() : reply;
+	});
 beforeEach(() => {
 	calls = [];
 	replies = {};
-	mock.mockReset().mockImplementation(async (url, init) => {
-		const at = `${init?.method} ${decodeURIComponent(String(url)).replace(origin, '')}`;
-		calls.push({ at, init: init ?? {} });
-		const reply = replies[at];
-		if (!reply) throw new Error(`offline ${at}`);
-		return typeof reply === 'function' ? reply() : reply;
-	});
+	mock.mockReset();
+	plain();
 });
 afterAll(() => {
 	mock.mockRestore();
@@ -352,7 +356,7 @@ test('starts a broadcast that is ready', async () => {
 		[{ segmentId: null }, { everyone: true }],
 		[
 			{
-				scheduledAt: '2027-01-15 09:00',
+				scheduledAt: '2099-01-15 09:00',
 				config: { type: 'V2', defaultTimezone: 'Europe/Paris' },
 			},
 			{},
@@ -384,6 +388,20 @@ test('waits until a started broadcast shows it, and says when it does not', asyn
 			message: expect.stringContaining('does not show it yet'),
 		});
 		expect(seen().filter((at) => at === START)).toHaveLength(1);
+		// One look that hangs does not hold the answer up.
+		const hangs = start({});
+		mock.mockImplementation(async (url, init) => {
+			if (at(url, init) === CASTS && begun())
+				return new Promise<Response>(() => {});
+			calls.push({ at: at(url, init), init: init ?? {} });
+			const reply = replies[at(url, init)]!;
+			return typeof reply === 'function' ? reply() : reply;
+		});
+		await jest.advanceTimersByTimeAsync(12_000);
+		await expect(hangs).resolves.toEqual({
+			message: expect.stringContaining('does not show it yet'),
+		});
+		plain();
 		// The start is done, so a look that fails afterwards is no failed start.
 		const lost = start({});
 		replies[CASTS] = () => json(begun() ? { error: 'x' } : [cast]);
@@ -422,13 +440,13 @@ test.each([
 		'the broadcast has a segment, so leave out everyone.',
 	],
 	[
-		{ scheduledAt: '2027-01-15 09:00' },
+		{ scheduledAt: '2099-01-15 09:00' },
 		{},
 		'scheduledAt needs a defaultTimezone in config that exists, or nothing is sent.',
 	],
 	[
 		{
-			scheduledAt: '2027-01-15 09:00',
+			scheduledAt: '2099-01-15 09:00',
 			config: { defaultTimezone: 'Europe/Pariss' },
 		},
 		{},
@@ -436,7 +454,7 @@ test.each([
 	],
 	[
 		{
-			scheduledAt: '2027-01-15 09:00',
+			scheduledAt: '2099-01-15 09:00',
 			config: { defaultTimezone: 'Europe/Paris', useIndividualTimezone: true },
 		},
 		{},
@@ -580,8 +598,17 @@ test('deletes no subscription group a live journey or a waiting broadcast needs'
 	expect(seen()).not.toContain(DELETE);
 	await ready({});
 	await ready({ status: 'Running', definition: letter(other) });
-	await ready({ status: 'Broadcast' });
+	await ready({
+		status: 'Broadcast',
+		definition: letter(id),
+		createdAt: Date.now() - 2 * 3_600_000,
+	});
 	expect(seen()).toContain(DELETE);
+	for (const createdAt of [Date.now(), undefined])
+		await expect(
+			ready({ status: 'Broadcast', definition: letter(id), createdAt }),
+		).rejects.toThrow('may still be going out');
+	expect(seen()).not.toContain(DELETE);
 });
 test('starts a journey that writes past the subscriptions only when that is said', async () => {
 	const PUT = 'PUT /api/admin/journeys/';
@@ -795,6 +822,19 @@ test('refuses unclear input before any call', async () => {
 		entryNode: { type: 'And' as const, id: '1', children },
 		nodes: nodes.map(trait),
 	});
+	const group = (one: string, children: string[]) => ({
+		type: 'And' as const,
+		id: one,
+		children,
+	});
+	const loop = {
+		entryNode: group('1', ['a']),
+		nodes: [group('a', ['b']), group('b', ['a'])],
+	};
+	const apart = {
+		entryNode: group('1', ['c']),
+		nodes: [trait('c'), group('a', ['b']), group('b', ['a'])],
+	};
 	const mail = {
 		type: 'Email' as const,
 		from: 'a@example.org',
@@ -822,6 +862,8 @@ test('refuses unclear input before any call', async () => {
 			both(['a'], 'a', 'b'),
 			both(['a', 'a'], 'a', 'a'),
 			both(['1'], '1'),
+			loop,
+			apart,
 		].flatMap((definition) => [
 			() => api.segments.create({ name: 'a', definition }),
 			() => api.segments.update({ id, definition }),

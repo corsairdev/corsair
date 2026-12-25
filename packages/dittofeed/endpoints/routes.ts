@@ -222,7 +222,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Take all users out of a Manual segment.',
+		description:
+			'Take all users out of a Manual segment. The answer comes once it is done. The plugin waits a minute and Dittofeed goes on, so look with users.count and segmentFilter before trying again.',
 	},
 	'segments.getManualStatus': {
 		method: 'GET',
@@ -286,7 +287,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Start or pause a journey. A running one writes to people. When it starts with a segment, that includes the users who are in it already, except for a Manual segment, whose users only enter when they are added afterwards. Refused when a step has no subscriptionGroupId, unless ignoreSubscriptions is true.',
+			'Start or pause a journey. A running one writes to people. When it starts with a segment, that includes the users who are in it already, except for a Manual segment, whose users only enter when they are added afterwards. A start is refused when a step has no subscriptionGroupId, unless ignoreSubscriptions is true.',
 	},
 	'journeys.delete': {
 		method: 'DELETE',
@@ -403,7 +404,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a subscription group. Who had unsubscribed from it is no longer known. Refused while a started journey or a broadcast that is scheduled, being sent or paused uses it, as those would write to people who unsubscribed. A broadcast that was started or sent with broadcasts.execute some seconds ago may not show yet, so wait for it. Its segments stay behind without a group.',
+			'Delete a subscription group. Who had unsubscribed from it is no longer known. Refused while a started journey or a broadcast that is scheduled, being sent or paused uses it, as those would write to people who unsubscribed. Refused for an hour after broadcasts.execute used it too. A broadcast that was started some seconds ago may not show yet, so wait for it. Its segments stay behind without a group.',
 	},
 	'subscriptionGroups.setSubscriptions': {
 		method: 'PUT',

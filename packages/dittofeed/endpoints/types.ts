@@ -455,7 +455,7 @@ export const dittofeedEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Has to be true for steps without subscriptionGroupId, which also write to people who unsubscribed.',
+					'Has to be true for new steps without subscriptionGroupId while the journey runs, as they also write to people who unsubscribed.',
 				),
 		})
 		.refine(
@@ -469,7 +469,7 @@ export const dittofeedEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Has to be true for steps without subscriptionGroupId, which also write to people who unsubscribed.',
+				'Has to be true to start a journey with steps without subscriptionGroupId, which also write to people who unsubscribed.',
 			),
 	}),
 	'journeys.delete': z.strictObject({
@@ -675,7 +675,7 @@ export const dittofeedEndpointInputSchemas = {
 			.regex(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/)
 			.optional()
 			.describe(
-				'Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. A time that has passed is refused at the start.',
+				'Local time in defaultTimezone to send it at once it is started, such as 2099-01-15T09:00:00. A time that has passed is refused at the start.',
 			),
 	}),
 	'broadcasts.update': z
@@ -707,7 +707,7 @@ export const dittofeedEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. A time that has passed is refused at the start.',
+					'Local time in defaultTimezone to send it at once it is started, such as 2099-01-15T09:00:00. A time that has passed is refused at the start.',
 				),
 		})
 		.refine(
