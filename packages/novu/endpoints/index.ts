@@ -14,21 +14,41 @@ type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
 // Below these fields the keys are the customer's own words, so an error stops at the field.
 const ownKeys = new Set<PropertyKey>([
-	'payload',
-	'data',
-	'overrides',
-	'controlValues',
-	'content',
-	'masterJson',
-	'credentials',
-	'context',
+	'accessRule',
 	'body',
-	'query',
-	'payloadSchema',
+	'channels',
+	'chat',
+	'condition',
 	'configurations',
+	'content',
+	'context',
+	'controlValues',
+	'credentials',
+	'custom',
+	'data',
+	'email',
+	'env',
+	'headers',
+	'integrationOverrides',
+	'masterJson',
+	'overrides',
+	'payload',
+	'payloadSchema',
+	'providerOverrides',
+	'providers',
+	'push',
+	'query',
+	'responseBodySchema',
+	'rules',
+	'skip',
+	'sms',
+	'steps',
+	'tlsOptions',
 ]);
 function place(path: PropertyKey[] = []) {
-	const end = path.findIndex((part, i) => i > 0 && ownKeys.has(part));
+	const end = path.findIndex(
+		(part, i) => (i > 0 || part !== 'body') && ownKeys.has(part),
+	);
 	return (end < 0 ? path : path.slice(0, end + 1)).join('.');
 }
 // Only the plugin's own rules have a text of their own. It says what to give instead.

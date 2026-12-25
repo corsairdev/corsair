@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { novu, novuEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
@@ -242,6 +243,10 @@ it('publishes one named workflow, and never reads an empty list as everything', 
 	for (const filter of [
 		{ data: '' },
 		{ data: '{}' },
+		{ data: '{"orderId":[]}' },
+		{ data: '{"orderId":{}}' },
+		{ data: '{"a":"1","orderId":{"or":[]}}' },
+		{ data: '[1]' },
 		{ contextKeys: [] },
 		{ tags: [] },
 	])
@@ -267,6 +272,44 @@ it('publishes one named workflow, and never reads an empty list as everything', 
 	};
 	await call('environments.publish', { ...target, body });
 	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(body);
+});
+it('changes every kind of destination that can be created', async () => {
+	const mock = intercept();
+	const sample = wire.find((t) => t.id === 'channelEndpoints.update')!;
+	mock.mockImplementation(async () =>
+		Response.json(sample.raw ?? sample.response),
+	);
+	const kinds = [
+		{ channelId: 'C1' },
+		{ userId: 'U1' },
+		{ url: 'https://example.org/hook' },
+		{ phoneNumber: '+15550100' },
+		{ teamId: 't1', channelId: 'c1' },
+		{ chatId: '456' },
+		{ roomId: 'r1' },
+		{ personEmail: 'sam@example.org' },
+		{ routingKey: 'a'.repeat(32), region: 'us' },
+		{ apiKey: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', region: 'eu' },
+		{
+			url: 'https://example.org/tool',
+			method: 'PUT',
+			headers: { 'X-Team': 'a' },
+		},
+	];
+	for (const endpoint of kinds)
+		await call('channelEndpoints.update', {
+			identifier: 'e1',
+			body: { endpoint },
+		});
+	expect(
+		mock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).endpoint),
+	).toEqual(kinds);
+	await expect(
+		call('channelEndpoints.update', {
+			identifier: 'e1',
+			body: { endpoint: { chat: '456' } },
+		}),
+	).rejects.toThrow('Invalid Novu');
 });
 it('asks whether a replaced workflow stays on', async () => {
 	const mock = intercept();
@@ -462,4 +505,70 @@ it('does not take an error in a success reply for a finished change', async () =
 		mock.mockResolvedValueOnce(Response.json(body));
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			if (!name || !(name in t.args)) continue;
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(20);
+	expect(mock).not.toHaveBeenCalled();
+});
+it("never names the customer's own keys in an error", async () => {
+	// The fixtures mix records and lists, so each is walked as a tree.
+	const spoil = (node: unknown, at: string[] = []): object[][] =>
+		node && typeof node === 'object'
+			? [
+					[{ at }],
+					...Object.entries(node).flatMap(([key, item]) =>
+						spoil(item, [...at, key]),
+					),
+				]
+			: [];
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [spot] of spoil(t.args)) {
+			const args = structuredClone(t.args);
+			const { at } = spot as { at: string[] };
+			let node: object = args;
+			for (const key of at) node = Reflect.get(node, key);
+			// No JSON value, so an open field refuses it as well.
+			Reflect.set(node, 'alice@example.org', Symbol('bad'));
+			checked++;
+			const said = await call(t.id, args).then(
+				() => '',
+				(err: Error) => err.message,
+			);
+			expect(said).not.toContain('alice');
+		}
+	expect(checked).toBeGreaterThan(wire.length);
+	mock.mockRestore();
 });

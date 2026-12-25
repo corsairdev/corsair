@@ -1,16 +1,38 @@
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
+// A name the customer chose can hold a space.
+const ownKey = identifier.refine(safePart);
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true });
-
+// Novu drops a data filter whose list or object is empty, without an error. A delete would then take the whole inbox.
+function real(text: string): boolean {
+	// The filter is JSON text the caller wrote, so its shape is checked here.
+	const filled = (value: unknown): boolean =>
+		value !== null && typeof value === 'object'
+			? Object.keys(value).length > 0 && Object.values(value).every(filled)
+			: value !== undefined;
+	try {
+		const data = JSON.parse(text) as object;
+		return (
+			data !== null &&
+			typeof data === 'object' &&
+			!Array.isArray(data) &&
+			filled(data)
+		);
+	} catch {
+		return false;
+	}
+}
 // Open JSON: the API leaves the shape to the customer or does not document it.
 const stepsOverridesInput = z.strictObject({
 	providers: z
@@ -4654,11 +4676,15 @@ const webhookEndpointDtoInput = z.strictObject({
 const phoneEndpointDtoInput = z.strictObject({
 	phoneNumber: z.string().describe('Phone number in E.164 format'),
 });
-const webexRoomEndpointDtoInput = z.strictObject({
-	roomId: identifier.describe('Webex room ID'),
-	parentId: identifier
-		.optional()
-		.describe('Optional Webex parent message ID for threaded replies'),
+const msTeamsChannelEndpointDtoInput = z.strictObject({
+	teamId: identifier.describe('MS Teams team ID'),
+	channelId: identifier.describe('MS Teams channel ID'),
+});
+const msTeamsUserEndpointDtoInput = z.strictObject({
+	userId: identifier.describe('MS Teams user ID'),
+});
+const telegramChatEndpointDtoInput = z.strictObject({
+	chatId: identifier.describe('Telegram chat ID'),
 });
 const webexPersonEndpointDtoInput = z.strictObject({
 	personId: identifier
@@ -4671,6 +4697,53 @@ const webexPersonEndpointDtoInput = z.strictObject({
 		.optional()
 		.describe(
 			'Webex person email. Provide exactly one of personId or personEmail.',
+		),
+});
+const webexRoomEndpointDtoInput = z.strictObject({
+	roomId: identifier.describe('Webex room ID'),
+	parentId: identifier
+		.optional()
+		.describe('Optional Webex parent message ID for threaded replies'),
+});
+const lineUserEndpointDtoInput = z.strictObject({
+	userId: identifier.describe('LINE user ID'),
+});
+const pagerDutyServiceEndpointDtoInput = z.strictObject({
+	routingKey: z
+		.string()
+		.min(1)
+		.describe(
+			'PagerDuty Events API v2 integration key (32-character alphanumeric string). Encrypted at rest on the channel endpoint (`endpoint` field).',
+		),
+	region: z
+		.enum(['us', 'eu'])
+		.describe(
+			'PagerDuty account region — determines the events API data-center endpoint.',
+		),
+});
+const opsgenieIntegrationEndpointDtoInput = z.strictObject({
+	apiKey: z
+		.string()
+		.describe(
+			'Opsgenie API integration key (GenieKey) in UUID format. Encrypted at rest on the channel endpoint (`endpoint` field).',
+		),
+	region: z
+		.enum(['us', 'eu'])
+		.describe(
+			'Opsgenie account region that determines the alert API data-center endpoint.',
+		),
+});
+const grafanaOnCallIntegrationEndpointDtoInput = z.strictObject({
+	url: z
+		.string()
+		.describe(
+			'Grafana IRM/OnCall incoming-webhook (Formatted Webhook) integration URL. The routing secret is embedded in the URL path. Encrypted at rest on the channel endpoint (`endpoint` field).',
+		),
+	authToken: z
+		.string()
+		.optional()
+		.describe(
+			'Optional Grafana service account bearer token, required when the integration enforces authenticated ingestion. Encrypted at rest on the channel endpoint (`endpoint` field).',
 		),
 });
 const toolWebhookEndpointDtoInput = z.strictObject({
@@ -5209,7 +5282,7 @@ export const novuEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'events.cancel': z.strictObject({ transactionId: segment }),
+	'events.cancel': z.strictObject({ transactionId: ownKey }),
 	'activity.list': z.strictObject({
 		channels: z
 			.array(z.enum(['in_app', 'email', 'sms', 'chat', 'push', 'tool']))
@@ -5238,7 +5311,7 @@ export const novuEndpointInputSchemas = {
 			.min(1)
 			.max(50)
 			.optional()
-			.describe('Limit for pagination'),
+			.describe('Limit for pagination. Default 10.'),
 		transactionId: identifier
 			.optional()
 			.describe('The transaction ID to filter by'),
@@ -5281,7 +5354,7 @@ export const novuEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of items per page'),
+			.describe('Number of items per page. Default 10.'),
 		statusCodes: z
 			.array(z.number().min(100).max(599))
 			.optional()
@@ -5338,7 +5411,7 @@ export const novuEndpointInputSchemas = {
 		limit: z
 			.number()
 			.optional()
-			.describe('Limit the number of items to return'),
+			.describe('Limit the number of items to return. Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -5369,7 +5442,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Unique identifier of the subscriber to filter results.'),
 	}),
 	'subscribers.get': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.create': z.strictObject({
@@ -5427,7 +5500,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.update': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				firstName: z
@@ -5477,10 +5550,10 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'subscribers.remove': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 	}),
 	'subscribers.replaceCredentials': z.strictObject({
-		subscriberId: segment,
+		subscriberId: ownKey,
 		body: z.strictObject({
 			providerId: z
 				.enum([
@@ -5563,7 +5636,7 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'subscribers.addCredentials': z.strictObject({
-		subscriberId: segment,
+		subscriberId: ownKey,
 		body: z.strictObject({
 			providerId: z
 				.enum([
@@ -5646,16 +5719,16 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'subscribers.removeCredentials': z.strictObject({
-		subscriberId: segment,
+		subscriberId: ownKey,
 		providerId: segment,
 	}),
 	'subscribers.setOnline': z.strictObject({
-		subscriberId: segment,
+		subscriberId: ownKey,
 		body: z.strictObject({ isOnline: z.boolean() }),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.createToken': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z.strictObject({
 			context: z
 				.record(
@@ -5743,7 +5816,7 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'preferences.get': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		criticality: z.enum(['critical', 'nonCritical', 'all']).optional(),
 		contextKeys: z
 			.array(z.string())
@@ -5754,7 +5827,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'preferences.update': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				channels: z
@@ -5880,7 +5953,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'preferences.updateMany': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z.strictObject({
 			preferences: z
 				.array(bulkUpdateSubscriberPreferenceItemDtoInput)
@@ -5906,7 +5979,7 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'subscribers.listTopics': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		after: z
 			.string()
 			.optional()
@@ -5923,7 +5996,7 @@ export const novuEndpointInputSchemas = {
 			.number()
 			.max(100)
 			.optional()
-			.describe('Limit the number of items to return (max 100)'),
+			.describe('Limit the number of items to return (max 100). Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -5942,8 +6015,8 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'inbox.list': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
-		limit: z.number().max(100).optional(),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
+		limit: z.number().max(100).optional().describe('Default 10.'),
 		after: z.string().optional(),
 		offset: z.number().optional(),
 		tags: z
@@ -5984,7 +6057,7 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'inbox.count': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		filters: z
 			.string()
 			.describe(
@@ -5992,7 +6065,7 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'inbox.markRead': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6000,7 +6073,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.markUnread': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6008,7 +6081,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.archive': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6016,7 +6089,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.unarchive': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6024,7 +6097,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.snooze': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6037,7 +6110,7 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'inbox.unsnooze': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6045,25 +6118,29 @@ export const novuEndpointInputSchemas = {
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.completeAction': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
-		actionType: segment.describe('The type of action (primary or secondary)'),
+		actionType: z
+			.enum(['primary', 'secondary'])
+			.describe('The type of action (primary or secondary)'),
 		contextKeys: z
 			.array(z.string())
 			.optional()
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.revertAction': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
-		actionType: segment.describe('The type of action (primary or secondary)'),
+		actionType: z
+			.enum(['primary', 'secondary'])
+			.describe('The type of action (primary or secondary)'),
 		contextKeys: z
 			.array(z.string())
 			.optional()
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.markSeen': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				notificationIds: z
@@ -6096,12 +6173,12 @@ export const novuEndpointInputSchemas = {
 					.describe('Context keys for filtering notifications'),
 			})
 			.refine(
-				(body) => body.data === undefined || /\{\s*"/.test(body.data),
-				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+				(body) => body.data === undefined || real(body.data),
+				'data is a JSON object with a value for each key, such as {"orderId":"1001"}. Novu ignores empty ones, and the call would reach every notification.',
 			),
 	}),
 	'inbox.markAllRead': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				tags: z
@@ -6129,12 +6206,12 @@ export const novuEndpointInputSchemas = {
 					.describe('Context keys for filtering notifications'),
 			})
 			.refine(
-				(body) => body.data === undefined || /\{\s*"/.test(body.data),
-				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+				(body) => body.data === undefined || real(body.data),
+				'data is a JSON object with a value for each key, such as {"orderId":"1001"}. Novu ignores empty ones, and the call would reach every notification.',
 			),
 	}),
 	'inbox.archiveAll': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				tags: z
@@ -6162,12 +6239,12 @@ export const novuEndpointInputSchemas = {
 					.describe('Context keys for filtering notifications'),
 			})
 			.refine(
-				(body) => body.data === undefined || /\{\s*"/.test(body.data),
-				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+				(body) => body.data === undefined || real(body.data),
+				'data is a JSON object with a value for each key, such as {"orderId":"1001"}. Novu ignores empty ones, and the call would reach every notification.',
 			),
 	}),
 	'inbox.archiveRead': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				tags: z
@@ -6195,12 +6272,12 @@ export const novuEndpointInputSchemas = {
 					.describe('Context keys for filtering notifications'),
 			})
 			.refine(
-				(body) => body.data === undefined || /\{\s*"/.test(body.data),
-				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+				(body) => body.data === undefined || real(body.data),
+				'data is a JSON object with a value for each key, such as {"orderId":"1001"}. Novu ignores empty ones, and the call would reach every notification.',
 			),
 	}),
 	'inbox.remove': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		notificationId: segment.describe('The identifier of the notification'),
 		contextKeys: z
 			.array(z.string())
@@ -6208,7 +6285,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Context keys for filtering'),
 	}),
 	'inbox.removeAll': z.strictObject({
-		subscriberId: segment.describe('The identifier of the subscriber'),
+		subscriberId: ownKey.describe('The identifier of the subscriber'),
 		body: z
 			.strictObject({
 				tags: z
@@ -6236,8 +6313,8 @@ export const novuEndpointInputSchemas = {
 					.describe('Context keys for filtering notifications'),
 			})
 			.refine(
-				(body) => body.data === undefined || /\{\s*"/.test(body.data),
-				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+				(body) => body.data === undefined || real(body.data),
+				'data is a JSON object with a value for each key, such as {"orderId":"1001"}. Novu ignores empty ones, and the call would reach every notification.',
 			),
 	}),
 	'messages.list': z.strictObject({
@@ -6253,7 +6330,7 @@ export const novuEndpointInputSchemas = {
 				'Filter by exact context keys, order insensitive (format: "type:id")',
 			),
 		page: z.number().optional(),
-		limit: z.number().optional(),
+		limit: z.number().optional().describe('Default 10.'),
 	}),
 	'messages.remove': z.strictObject({ messageId: segment }),
 	'messages.removeByTransaction': z.strictObject({
@@ -6261,7 +6338,7 @@ export const novuEndpointInputSchemas = {
 			.enum(['in_app', 'email', 'sms', 'chat', 'push', 'tool'])
 			.optional()
 			.describe('The channel of the message to be deleted'),
-		transactionId: segment,
+		transactionId: ownKey,
 	}),
 	'topics.list': z.strictObject({
 		after: z
@@ -6280,7 +6357,7 @@ export const novuEndpointInputSchemas = {
 			.number()
 			.max(100)
 			.optional()
-			.describe('Limit the number of items to return (max 100)'),
+			.describe('Limit the number of items to return (max 100). Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -6297,7 +6374,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Name of the topic to filter results.'),
 	}),
 	'topics.get': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.create': z.strictObject({
@@ -6320,7 +6397,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.update': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 		body: z
 			.strictObject({
 				name: z.string().optional().describe('The display name for the topic'),
@@ -6338,10 +6415,10 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'topics.remove': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 	}),
 	'topics.listSubscriptions': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 		after: z
 			.string()
 			.optional()
@@ -6358,7 +6435,7 @@ export const novuEndpointInputSchemas = {
 			.number()
 			.max(100)
 			.optional()
-			.describe('Limit the number of items to return (max 100)'),
+			.describe('Limit the number of items to return (max 100). Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -6377,16 +6454,16 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'topics.getSubscription': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 		identifier: segment.describe('The unique identifier of the subscription'),
 	}),
 	'topics.hasSubscriber': z.strictObject({
-		externalSubscriberId: segment.describe('The external subscriber id'),
-		topicKey: segment.describe('The topic key'),
+		externalSubscriberId: ownKey.describe('The external subscriber id'),
+		topicKey: ownKey.describe('The topic key'),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.subscribe': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 		body: z
 			.strictObject({
 				subscriberIds: z
@@ -6435,16 +6512,12 @@ export const novuEndpointInputSchemas = {
 					),
 			})
 			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
-			)
-			.refine(
 				(body) => Boolean(body.subscriptions || body.subscriberIds),
 				'Give subscriptions: who to add.',
 			),
 	}),
 	'topics.updateSubscription': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 		identifier: segment.describe('The unique identifier of the subscription'),
 		body: z
 			.strictObject({
@@ -6468,7 +6541,7 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'topics.unsubscribe': z.strictObject({
-		topicKey: segment.describe('The key identifier of the topic'),
+		topicKey: ownKey.describe('The key identifier of the topic'),
 		body: z
 			.strictObject({
 				subscriberIds: z
@@ -6499,7 +6572,7 @@ export const novuEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of items to return per page'),
+			.describe('Number of items to return per page. Default 50.'),
 		offset: z
 			.number()
 			.min(0)
@@ -6942,7 +7015,7 @@ export const novuEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of items to return per page'),
+			.describe('Number of items to return per page. Default 50.'),
 		offset: z
 			.number()
 			.min(0)
@@ -7117,11 +7190,11 @@ export const novuEndpointInputSchemas = {
 		layoutId: segment.describe('The unique identifier of the layout'),
 	}),
 	'translations.getGroup': z.strictObject({
-		resourceType: segment.describe('Resource type'),
+		resourceType: z.enum(['workflow', 'layout']).describe('Resource type'),
 		resourceId: segment.describe('Resource ID'),
 	}),
 	'translations.get': z.strictObject({
-		resourceType: segment.describe('Resource type'),
+		resourceType: z.enum(['workflow', 'layout']).describe('Resource type'),
 		resourceId: segment.describe('Resource ID'),
 		locale: segment.describe('Locale code'),
 	}),
@@ -7162,171 +7235,166 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'translations.remove': z.strictObject({
-		resourceType: segment.describe('Resource type'),
+		resourceType: z.enum(['workflow', 'layout']).describe('Resource type'),
 		resourceId: segment.describe('Resource ID'),
 		locale: segment.describe('Locale code'),
 	}),
 	'translations.removeGroup': z.strictObject({
-		resourceType: segment.describe('Resource type'),
+		resourceType: z.enum(['workflow', 'layout']).describe('Resource type'),
 		resourceId: segment.describe('Resource ID'),
 	}),
 	'integrations.list': z.strictObject({}),
 	'integrations.listActive': z.strictObject({}),
 	// Open JSON in tlsOptions, rules: the API leaves the shape to the customer or does not document it.
 	'integrations.create': z.strictObject({
-		body: z
-			.strictObject({
-				name: z.string().optional().describe('The name of the integration'),
-				identifier: z
-					.string()
-					.optional()
-					.describe('The unique identifier for the integration'),
-				_environmentId: identifier
-					.optional()
-					.describe('The ID of the associated environment'),
-				providerId: identifier
-					.optional()
-					.describe('The provider ID for the integration'),
-				channel: z
-					.enum(['in_app', 'email', 'sms', 'chat', 'push', 'tool'])
-					.optional()
-					.describe(
-						'The channel type for the integration. Not required for agent-kind integrations.',
-					),
-				kind: z
-					.enum(['delivery', 'agent'])
-					.optional()
-					.describe(
-						'Distinguishes delivery integrations from agent-runtime integrations. Defaults to "delivery". Agent integrations do not require a channel.',
-					),
-				credentials: z
-					.strictObject({
-						apiKey: z.string().optional(),
-						user: z.string().optional(),
-						secretKey: z.string().optional(),
-						hmacSecretKeyEncoding: z
-							.enum(['text', 'base64', 'hex'])
-							.optional()
-							.describe(
-								'Email webhook: how `secretKey` is interpreted when signing webhook calls. `text` signs with the raw UTF-8 bytes; `base64`/`hex` decode it to binary first (e.g. for AWS KMS).',
-							),
-						authMethod: z
-							.enum(['apiKey', 'smtp'])
-							.optional()
-							.describe(
-								"Twilio: `apiKey` authenticates with `apiKey` (API Key SID) and `secretKey` (API Key Secret) on behalf of `accountSid`. When omitted, `token` (Auth Token) is used. Amazon SES: `smtp` sends through SES SMTP with `user` and `password` (SMTP credentials) at `host`, or at the region's SES SMTP endpoint. When omitted, `apiKey` and `secretKey` (IAM access key) are used.",
-							),
-						domain: z.string().optional(),
-						password: z.string().optional(),
-						host: z.string().optional(),
-						port: z.string().optional(),
-						secure: z.boolean().optional(),
-						region: z.string().optional(),
-						accountSid: z.string().optional(),
-						messageProfileId: identifier.optional(),
-						token: z.string().optional(),
-						from: z.string().optional(),
-						senderName: z.string().optional(),
-						projectName: z.string().optional(),
-						applicationId: identifier.optional(),
-						clientId: identifier.optional(),
-						requireTls: z.boolean().optional(),
-						ignoreTls: z.boolean().optional(),
-						tlsOptions: z.record(z.string(), z.json()).optional(),
-						baseUrl: z.string().optional(),
-						webhookUrl: z.string().optional(),
-						redirectUrl: z.string().optional(),
-						hmac: z.boolean().optional(),
-						serviceAccount: z.string().optional(),
-						ipPoolName: z.string().optional(),
-						configurationSetName: z.string().optional(),
-						apiKeyRequestHeader: z.string().optional(),
-						secretKeyRequestHeader: z.string().optional(),
-						idPath: z.string().optional(),
-						datePath: z.string().optional(),
-						apiToken: z.string().optional(),
-						authenticateByToken: z.boolean().optional(),
-						authenticationTokenKey: z.string().optional(),
-						instanceId: identifier.optional(),
-						alertUid: identifier.optional(),
-						title: z.string().optional(),
-						imageUrl: z.string().optional(),
-						state: z.string().optional(),
-						externalLink: z.string().optional(),
-						channelId: identifier.optional(),
-						phoneNumberIdentification: z.string().optional(),
-						accessKey: z.string().optional(),
-						appSid: z.string().optional(),
-						senderId: identifier.optional(),
-						tenantId: identifier.optional(),
-						AppIOBaseUrl: z.string().optional(),
-						signingSecret: z.string().optional(),
-						outboundIntegrationId: identifier.optional(),
-						outboundConnectedAt: z.string().optional(),
-						whatsNextCompletedAt: z
-							.string()
-							.optional()
-							.describe(
-								"ISO timestamp marking Layer-2 What's next completion (Connected badge + guide hide). WhatsApp Business: stamped on post-connect Access Token rotation or manual confirm.",
-							),
-						useFromAddressOverride: z.boolean().optional(),
-						fromAddressOverride: z.string().optional(),
-						emailSlugPrefix: z
-							.string()
-							.optional()
-							.describe(
-								'Agent default shared inbox slug prefix used in `{emailSlugPrefix}-{agentId}@<shared-domain>`. Only meaningful on the NovuAgent email integration.',
-							),
-						externalEnvironmentId: identifier
-							.optional()
-							.describe(
-								'Claude Managed Agents: ID of the Anthropic environment tied to this integration. Hydrated by the API at integration provisioning time.',
-							),
-						externalVaultId: identifier
-							.optional()
-							.describe(
-								'Claude Managed Agents: ID of the Anthropic vault (`vlt_…`) tied to this integration. Hydrated by the API at integration provisioning time and used to push OAuth-completed MCP credentials to the per-vault credentials API.',
-							),
-						externalWorkspaceId: identifier
-							.optional()
-							.describe(
-								"Claude Managed Agents: id of the Anthropic workspace used in console deep links. Defaults to `'default'` (the Default Workspace). Set this when the API key is scoped to a custom workspace (e.g. `wrkspc_…`).",
-							),
-					})
-					.optional()
-					.describe('The credentials for the integration'),
-				active: z
-					.boolean()
-					.optional()
-					.describe(
-						'If the integration is active, the validation on the credentials field will run',
-					),
-				check: z
-					.boolean()
-					.optional()
-					.describe('Flag to check the integration status'),
-				conditions: z
-					.array(stepFilterDtoInput)
-					.optional()
-					.describe(
-						'Legacy StepFilter conditions. Ignored when `rules` is also set.',
-					),
-				rules: z
-					.record(z.string(), z.json())
-					.nullable()
-					.optional()
-					.describe(
-						'JSONLogic used at send time to select this integration. Takes precedence over `conditions`.',
-					),
-				configurations: z
-					.record(z.string(), z.string())
-					.optional()
-					.describe('Configurations for the integration'),
-			})
-			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
-			),
+		body: z.strictObject({
+			name: z.string().optional().describe('The name of the integration'),
+			identifier: z
+				.string()
+				.optional()
+				.describe('The unique identifier for the integration'),
+			_environmentId: identifier
+				.optional()
+				.describe('The ID of the associated environment'),
+			providerId: identifier
+				.optional()
+				.describe('The provider ID for the integration'),
+			channel: z
+				.enum(['in_app', 'email', 'sms', 'chat', 'push', 'tool'])
+				.optional()
+				.describe(
+					'The channel type for the integration. Not required for agent-kind integrations.',
+				),
+			kind: z
+				.enum(['delivery', 'agent'])
+				.optional()
+				.describe(
+					'Distinguishes delivery integrations from agent-runtime integrations. Defaults to "delivery". Agent integrations do not require a channel.',
+				),
+			credentials: z
+				.strictObject({
+					apiKey: z.string().optional(),
+					user: z.string().optional(),
+					secretKey: z.string().optional(),
+					hmacSecretKeyEncoding: z
+						.enum(['text', 'base64', 'hex'])
+						.optional()
+						.describe(
+							'Email webhook: how `secretKey` is interpreted when signing webhook calls. `text` signs with the raw UTF-8 bytes; `base64`/`hex` decode it to binary first (e.g. for AWS KMS).',
+						),
+					authMethod: z
+						.enum(['apiKey', 'smtp'])
+						.optional()
+						.describe(
+							"Twilio: `apiKey` authenticates with `apiKey` (API Key SID) and `secretKey` (API Key Secret) on behalf of `accountSid`. When omitted, `token` (Auth Token) is used. Amazon SES: `smtp` sends through SES SMTP with `user` and `password` (SMTP credentials) at `host`, or at the region's SES SMTP endpoint. When omitted, `apiKey` and `secretKey` (IAM access key) are used.",
+						),
+					domain: z.string().optional(),
+					password: z.string().optional(),
+					host: z.string().optional(),
+					port: z.string().optional(),
+					secure: z.boolean().optional(),
+					region: z.string().optional(),
+					accountSid: z.string().optional(),
+					messageProfileId: identifier.optional(),
+					token: z.string().optional(),
+					from: z.string().optional(),
+					senderName: z.string().optional(),
+					projectName: z.string().optional(),
+					applicationId: identifier.optional(),
+					clientId: identifier.optional(),
+					requireTls: z.boolean().optional(),
+					ignoreTls: z.boolean().optional(),
+					tlsOptions: z.record(z.string(), z.json()).optional(),
+					baseUrl: z.string().optional(),
+					webhookUrl: z.string().optional(),
+					redirectUrl: z.string().optional(),
+					hmac: z.boolean().optional(),
+					serviceAccount: z.string().optional(),
+					ipPoolName: z.string().optional(),
+					configurationSetName: z.string().optional(),
+					apiKeyRequestHeader: z.string().optional(),
+					secretKeyRequestHeader: z.string().optional(),
+					idPath: z.string().optional(),
+					datePath: z.string().optional(),
+					apiToken: z.string().optional(),
+					authenticateByToken: z.boolean().optional(),
+					authenticationTokenKey: z.string().optional(),
+					instanceId: identifier.optional(),
+					alertUid: identifier.optional(),
+					title: z.string().optional(),
+					imageUrl: z.string().optional(),
+					state: z.string().optional(),
+					externalLink: z.string().optional(),
+					channelId: identifier.optional(),
+					phoneNumberIdentification: z.string().optional(),
+					accessKey: z.string().optional(),
+					appSid: z.string().optional(),
+					senderId: identifier.optional(),
+					tenantId: identifier.optional(),
+					AppIOBaseUrl: z.string().optional(),
+					signingSecret: z.string().optional(),
+					outboundIntegrationId: identifier.optional(),
+					outboundConnectedAt: z.string().optional(),
+					whatsNextCompletedAt: z
+						.string()
+						.optional()
+						.describe(
+							"ISO timestamp marking Layer-2 What's next completion (Connected badge + guide hide). WhatsApp Business: stamped on post-connect Access Token rotation or manual confirm.",
+						),
+					useFromAddressOverride: z.boolean().optional(),
+					fromAddressOverride: z.string().optional(),
+					emailSlugPrefix: z
+						.string()
+						.optional()
+						.describe(
+							'Agent default shared inbox slug prefix used in `{emailSlugPrefix}-{agentId}@<shared-domain>`. Only meaningful on the NovuAgent email integration.',
+						),
+					externalEnvironmentId: identifier
+						.optional()
+						.describe(
+							'Claude Managed Agents: ID of the Anthropic environment tied to this integration. Hydrated by the API at integration provisioning time.',
+						),
+					externalVaultId: identifier
+						.optional()
+						.describe(
+							'Claude Managed Agents: ID of the Anthropic vault (`vlt_…`) tied to this integration. Hydrated by the API at integration provisioning time and used to push OAuth-completed MCP credentials to the per-vault credentials API.',
+						),
+					externalWorkspaceId: identifier
+						.optional()
+						.describe(
+							"Claude Managed Agents: id of the Anthropic workspace used in console deep links. Defaults to `'default'` (the Default Workspace). Set this when the API key is scoped to a custom workspace (e.g. `wrkspc_…`).",
+						),
+				})
+				.optional()
+				.describe('The credentials for the integration'),
+			active: z
+				.boolean()
+				.optional()
+				.describe(
+					'If the integration is active, the validation on the credentials field will run',
+				),
+			check: z
+				.boolean()
+				.optional()
+				.describe('Flag to check the integration status'),
+			conditions: z
+				.array(stepFilterDtoInput)
+				.optional()
+				.describe(
+					'Legacy StepFilter conditions. Ignored when `rules` is also set.',
+				),
+			rules: z
+				.record(z.string(), z.json())
+				.nullable()
+				.optional()
+				.describe(
+					'JSONLogic used at send time to select this integration. Takes precedence over `conditions`.',
+				),
+			configurations: z
+				.record(z.string(), z.string())
+				.optional()
+				.describe('Configurations for the integration'),
+		}),
 	}),
 	// Open JSON in rules: the API leaves the shape to the customer or does not document it.
 	'integrations.update': z.strictObject({
@@ -7514,7 +7582,7 @@ export const novuEndpointInputSchemas = {
 		limit: z
 			.number()
 			.optional()
-			.describe('Limit the number of items to return'),
+			.describe('Limit the number of items to return. Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -7534,7 +7602,7 @@ export const novuEndpointInputSchemas = {
 			),
 	}),
 	'contexts.get': z.strictObject({
-		id: segment.describe('Context ID'),
+		id: ownKey.describe('Context ID'),
 		type: segment.describe('Context type'),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
@@ -7557,7 +7625,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'contexts.update': z.strictObject({
-		id: segment.describe('Context ID'),
+		id: ownKey.describe('Context ID'),
 		type: segment.describe('Context type'),
 		body: z.strictObject({
 			data: z
@@ -7568,7 +7636,7 @@ export const novuEndpointInputSchemas = {
 		}),
 	}),
 	'contexts.remove': z.strictObject({
-		id: segment.describe('Context ID'),
+		id: ownKey.describe('Context ID'),
 		type: segment.describe('Context type'),
 	}),
 	'connections.list': z.strictObject({
@@ -7588,7 +7656,7 @@ export const novuEndpointInputSchemas = {
 			.number()
 			.max(100)
 			.optional()
-			.describe('Limit the number of items to return (max 100)'),
+			.describe('Limit the number of items to return (max 100). Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -7801,7 +7869,7 @@ export const novuEndpointInputSchemas = {
 			.number()
 			.max(100)
 			.optional()
-			.describe('Limit the number of items to return (max 100)'),
+			.describe('Limit the number of items to return (max 100). Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -7971,8 +8039,15 @@ export const novuEndpointInputSchemas = {
 					slackUserEndpointDtoInput,
 					webhookEndpointDtoInput,
 					phoneEndpointDtoInput,
-					webexRoomEndpointDtoInput,
+					msTeamsChannelEndpointDtoInput,
+					msTeamsUserEndpointDtoInput,
+					telegramChatEndpointDtoInput,
 					webexPersonEndpointDtoInput,
+					webexRoomEndpointDtoInput,
+					lineUserEndpointDtoInput,
+					pagerDutyServiceEndpointDtoInput,
+					opsgenieIntegrationEndpointDtoInput,
+					grafanaOnCallIntegrationEndpointDtoInput,
 					toolWebhookEndpointDtoInput,
 				])
 				.describe(
@@ -8001,7 +8076,7 @@ export const novuEndpointInputSchemas = {
 		limit: z
 			.number()
 			.optional()
-			.describe('Limit the number of items to return'),
+			.describe('Limit the number of items to return. Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -8062,7 +8137,7 @@ export const novuEndpointInputSchemas = {
 		limit: z
 			.number()
 			.optional()
-			.describe('Limit the number of items to return'),
+			.describe('Limit the number of items to return. Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -8152,7 +8227,7 @@ export const novuEndpointInputSchemas = {
 		limit: z
 			.number()
 			.optional()
-			.describe('Limit the number of items to return'),
+			.describe('Limit the number of items to return. Default 10.'),
 		orderDirection: z
 			.enum(['ASC', 'DESC'])
 			.optional()
@@ -8256,24 +8331,19 @@ export const novuEndpointInputSchemas = {
 	}),
 	'agents.addIntegration': z.strictObject({
 		identifier: segment,
-		body: z
-			.strictObject({
-				integrationIdentifier: z
-					.string()
-					.optional()
-					.describe(
-						'The integration identifier (same as in the integration store), not the internal document _id.',
-					),
-				providerId: identifier
-					.optional()
-					.describe(
-						'Provider ID to auto-create a dedicated integration (e.g. novu-agent-email). When set, the server creates the integration if one does not already exist for this agent.',
-					),
-			})
-			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
-			),
+		body: z.strictObject({
+			integrationIdentifier: z
+				.string()
+				.optional()
+				.describe(
+					'The integration identifier (same as in the integration store), not the internal document _id.',
+				),
+			providerId: identifier
+				.optional()
+				.describe(
+					'Provider ID to auto-create a dedicated integration (e.g. novu-agent-email). When set, the server creates the integration if one does not already exist for this agent.',
+				),
+		}),
 	}),
 	'agents.updateIntegration': z.strictObject({
 		identifier: segment,
