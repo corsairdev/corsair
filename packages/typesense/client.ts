@@ -153,7 +153,12 @@ export async function send(
 				);
 			}
 			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
-			if ('reply' in route && route.reply === 'lines' && !text.trim())
+			if (
+				'reply' in route &&
+				route.reply === 'lines' &&
+				!text.trim() &&
+				route.riskLevel === 'read'
+			)
 				return [];
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
@@ -206,6 +211,7 @@ const reasons: [RegExp, string][] = [
 	[/operation is in progress|update operation/i, 'change_running'],
 	[/already exists/i, 'exists'],
 ];
+// The body of an error can be anything until it is read here.
 function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: string;

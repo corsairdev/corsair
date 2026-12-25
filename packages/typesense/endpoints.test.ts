@@ -227,6 +227,12 @@ it('refuses a masked key, at any depth', async () => {
 		}),
 	).rejects.toThrow('Invalid Typesense');
 	await expect(
+		call('searchModels.update', {
+			modelId: 'm',
+			body: { client_secret: 'abcde*' },
+		}),
+	).rejects.toThrow('Invalid Typesense');
+	await expect(
 		call('collections.create', {
 			body: {
 				name: 'x',
@@ -259,6 +265,37 @@ it('reads an export with no documents as an empty list, and a cut-off one as a f
 	await expect(
 		call('documents.export', { collectionName: 'products' }),
 	).rejects.toThrow('unreadable');
+});
+it('reads one merged list from a union search, and pages through it', async () => {
+	const reply = {
+		found: 2,
+		hits: [{ document: { id: '1' }, search_index: 0 }],
+		page: 2,
+		out_of: 9,
+		union_request_params: [{ collection: 'products', q: 'x', per_page: 1 }],
+	};
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json(reply));
+	expect(
+		await call('documents.searchMany', {
+			page: 2,
+			per_page: 1,
+			body: { union: true, searches: [{ collection: 'products', q: 'x' }] },
+		}),
+	).toEqual(reply);
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://xyz.a1.typesense.net/multi_search?page=2&per_page=1',
+	);
+});
+it('does not take a blank reply for a finished import', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(new Response(''));
+	await expect(
+		call('documents.import', {
+			collectionName: 'products',
+			body: [{ id: '1' }],
+		}),
+	).rejects.toThrow('Check the outcome before retrying');
 });
 it('gives the reason of a refusal without quoting the data', async () => {
 	const mock = intercept();

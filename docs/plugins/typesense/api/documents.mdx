@@ -504,7 +504,7 @@ await corsair.typesense.api.documents.search({
 
 `documents.searchMany`
 
-Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results.
+Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it.
 
 **Risk:** `read`
 
@@ -520,7 +520,11 @@ await corsair.typesense.api.documents.searchMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object` | No | — |
+| `page` | `number` | No | Results from this specific page number would be fetched. |
+| `per_page` | `number` | No | Number of results to fetch per page. Default: 10 |
+| `limit` | `number` | No | Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10. |
+| `offset` | `number` | No | Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter. |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -528,6 +532,7 @@ await corsair.typesense.api.documents.searchMany({
 ```text
 {
   union?: boolean,
+  remove_duplicates?: boolean,
   searches: {
     x-typesense-api-key?: string,
     q?: string,
@@ -625,20 +630,134 @@ await corsair.typesense.api.documents.searchMany({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[]` | Yes | — |
-| `conversation` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="results full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  code?: number | string | null,
-  error?: string | null,
+  results: {
+    code?: number | string | null,
+    error?: string | null,
+    facet_counts?: {
+      counts?: {
+        count?: number | string | null,
+        highlighted?: string | null,
+        value?: string | null,
+        parent?: Record<string, JsonValue> | null
+      }[] | null,
+      field_name?: string | null,
+      sampled?: boolean | null,
+      stats?: {
+        max?: number | string | null,
+        min?: number | string | null,
+        sum?: number | string | null,
+        total_values?: number | string | null,
+        avg?: number | string | null
+      } | null
+    }[] | null,
+    found?: number | string | null,
+    found_docs?: number | string | null,
+    search_time_ms?: number | string | null,
+    out_of?: number | string | null,
+    search_cutoff?: boolean | null,
+    page?: number | string | null,
+    grouped_hits?: {
+      found?: number | string | null,
+      group_key?: JsonValue[] | null,
+      hits?: {
+        highlights?: {
+          field?: string | null,
+          snippet?: string | null,
+          snippets?: (string | null)[] | null,
+          value?: string | null,
+          values?: (string | null)[] | null,
+          indices?: (number | string | null)[] | null,
+          matched_tokens?: JsonValue[] | null
+        }[] | Record<string, JsonValue> | null,
+        highlight?: Record<string, JsonValue> | null,
+        document?: Record<string, JsonValue> | null,
+        text_match?: number | string | null,
+        text_match_info?: {
+          best_field_score?: string | null,
+          best_field_weight?: number | string | null,
+          fields_matched?: number | string | null,
+          num_tokens_dropped?: number | string | null,
+          score?: string | null,
+          tokens_matched?: number | string | null,
+          typo_prefix_score?: number | string | null
+        } | null,
+        geo_distance_meters?: Record<string, number | string> | null,
+        vector_distance?: number | string | null,
+        hybrid_search_info?: {
+          rank_fusion_score?: number | string | null
+        } | null,
+        search_index?: number | string | null
+      }[] | null
+    }[] | null,
+    hits?: {
+      highlights?: {
+        field?: string | null,
+        snippet?: string | null,
+        snippets?: (string | null)[] | null,
+        value?: string | null,
+        values?: (string | null)[] | null,
+        indices?: (number | string | null)[] | null,
+        matched_tokens?: JsonValue[] | null
+      }[] | Record<string, JsonValue> | null,
+      highlight?: Record<string, JsonValue> | null,
+      document?: Record<string, JsonValue> | null,
+      text_match?: number | string | null,
+      text_match_info?: {
+        best_field_score?: string | null,
+        best_field_weight?: number | string | null,
+        fields_matched?: number | string | null,
+        num_tokens_dropped?: number | string | null,
+        score?: string | null,
+        tokens_matched?: number | string | null,
+        typo_prefix_score?: number | string | null
+      } | null,
+      geo_distance_meters?: Record<string, number | string> | null,
+      vector_distance?: number | string | null,
+      hybrid_search_info?: {
+        rank_fusion_score?: number | string | null
+      } | null,
+      search_index?: number | string | null
+    }[] | null,
+    request_params?: {
+      collection_name?: string | null,
+      first_q?: string | null,
+      q?: string | null,
+      per_page?: number | string | null,
+      voice_query?: {
+        transcribed_query?: string | null
+      } | null
+    } | null,
+    conversation?: {
+      answer?: string | null,
+      conversation_history?: Record<string, JsonValue>[] | null,
+      conversation_id?: string | number | null,
+      query?: string | null
+    } | null,
+    union_request_params?: {
+      collection_name?: string | null,
+      first_q?: string | null,
+      q?: string | null,
+      per_page?: number | string | null,
+      voice_query?: {
+        transcribed_query?: string | null
+      } | null
+    }[] | null,
+    metadata?: Record<string, JsonValue> | null
+  }[],
+  conversation?: {
+    answer?: string | null,
+    conversation_history?: Record<string, JsonValue>[] | null,
+    conversation_id?: string | number | null,
+    query?: string | null
+  } | null
+} | {
   facet_counts?: {
     counts?: {
       count?: number | string | null,
@@ -695,7 +814,7 @@ await corsair.typesense.api.documents.searchMany({
       search_index?: number | string | null
     }[] | null
   }[] | null,
-  hits?: {
+  hits: {
     highlights?: {
       field?: string | null,
       snippet?: string | null,
@@ -723,7 +842,7 @@ await corsair.typesense.api.documents.searchMany({
       rank_fusion_score?: number | string | null
     } | null,
     search_index?: number | string | null
-  }[] | null,
+  }[],
   request_params?: {
     collection_name?: string | null,
     first_q?: string | null,
@@ -749,23 +868,10 @@ await corsair.typesense.api.documents.searchMany({
     } | null
   }[] | null,
   metadata?: Record<string, JsonValue> | null
-}[]
-```
-</Accordion>
-
-<Accordion title="conversation full type">
-
-```text
-{
-  answer?: string | null,
-  conversation_history?: Record<string, JsonValue>[] | null,
-  conversation_id?: string | number | null,
-  query?: string | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

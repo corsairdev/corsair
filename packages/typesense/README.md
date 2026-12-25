@@ -51,7 +51,7 @@ pnpm add @corsair-dev/typesense
 | `documents.remove` | `typesense.api.documents.remove` | `destructive` | Delete one document. This can't be undone. |
 | `documents.removeMany` | `typesense.api.documents.removeMany` | `destructive` | Delete every document that matches filter_by. This can't be undone. Check the match with documents.search first. |
 | `documents.search` | `typesense.api.documents.search` | `read` | Search one collection. q is the text and query_by the fields to look in. Use page and per_page for more hits. |
-| `documents.searchMany` | `typesense.api.documents.searchMany` | `read` | Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. |
+| `documents.searchMany` | `typesense.api.documents.searchMany` | `read` | Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it. |
 | `documents.update` | `typesense.api.documents.update` | `write` | Change some fields of one document. Fields you leave out stay. |
 | `documents.updateMany` | `typesense.api.documents.updateMany` | `destructive` | Set the same fields on every document that matches filter_by. Check the match with documents.search first. |
 | `keys.create` | `typesense.api.keys.create` | `destructive` | Create an API key for some actions and collections. The reply shows the key once. |

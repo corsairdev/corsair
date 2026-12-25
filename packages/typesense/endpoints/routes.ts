@@ -147,9 +147,9 @@ export const routes = {
 	'documents.searchMany': {
 		method: 'POST',
 		path: '/multi_search',
-		query: [],
+		query: ['page', 'per_page', 'limit', 'offset'],
 		description:
-			'Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results.',
+			'Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it.',
 		riskLevel: 'read',
 		empty: false,
 	},

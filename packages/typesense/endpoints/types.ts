@@ -7,7 +7,9 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
-// Typesense shows a saved key as its first characters and asterisks. Saving that back would overwrite the real one.
+// Vendors send an empty ID where there is none.
+const anyId = z.union([z.string(), z.number()]);
+// Typesense shows a saved key as at most five characters and asterisks. Saving that back would overwrite the real one.
 function unmasked(value: object | null): boolean {
 	return Object.entries(value ?? {}).every(([name, item]) =>
 		typeof item === 'string'
@@ -21,7 +23,7 @@ function unmasked(value: object | null): boolean {
 						'project_id',
 						'private_key',
 						'client_email',
-					].includes(name) && item.includes('***')
+					].includes(name) && /^.{0,5}[*]+$/.test(item)
 				)
 			: item === null || typeof item !== 'object' || unmasked(item),
 	);
@@ -64,9 +66,9 @@ const fieldRecord = z.looseObject({
 					url: z.string().nullish(),
 					access_token: z.string().nullish(),
 					refresh_token: z.string().nullish(),
-					client_id: identifier.nullish(),
+					client_id: anyId.nullish(),
 					client_secret: z.string().nullish(),
-					project_id: identifier.nullish(),
+					project_id: anyId.nullish(),
 					region: z.string().nullish(),
 					service_account: z
 						.looseObject({
@@ -87,6 +89,7 @@ const fieldRecord = z.looseObject({
 const voiceQueryModelCollectionConfigRecord = z.looseObject({
 	model_name: z.string().nullish(),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const collectionResponseRecord = z.looseObject({
 	num_documents: z.union([z.number(), z.string()]).nullish(),
 	created_at: z.union([z.number(), z.string()]).nullish(),
@@ -257,6 +260,7 @@ const schemaChangeStatusRecord = z.looseObject({
 	validated_docs: z.union([z.number(), z.string()]).nullish(),
 	altered_docs: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in parent: the API leaves the shape to the customer or does not document it.
 const facetCountsRecord = z.looseObject({
 	counts: z
 		.array(
@@ -280,6 +284,7 @@ const facetCountsRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in matched_tokens: the API leaves the shape to the customer or does not document it.
 const searchHighlightRecord = z.looseObject({
 	field: z.string().nullish(),
 	snippet: z.string().nullish(),
@@ -289,6 +294,7 @@ const searchHighlightRecord = z.looseObject({
 	indices: z.array(z.union([z.number(), z.string()]).nullable()).nullish(),
 	matched_tokens: z.array(z.json()).nullish(),
 });
+// Open JSON in highlight, document: the API leaves the shape to the customer or does not document it.
 const searchResultHitRecord = z.looseObject({
 	highlights: z
 		.union([z.array(searchHighlightRecord), z.record(z.string(), z.json())])
@@ -318,6 +324,7 @@ const searchResultHitRecord = z.looseObject({
 		.nullish(),
 	search_index: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in group_key: the API leaves the shape to the customer or does not document it.
 const searchGroupedHitRecord = z.looseObject({
 	found: z.union([z.number(), z.string()]).nullish(),
 	group_key: z.array(z.json()).nullish(),
@@ -332,10 +339,11 @@ const searchRequestParamsRecord = z.looseObject({
 		.looseObject({ transcribed_query: z.string().nullish() })
 		.nullish(),
 });
+// Open JSON in conversation_history: the API leaves the shape to the customer or does not document it.
 const searchResultConversationRecord = z.looseObject({
 	answer: z.string().nullish(),
 	conversation_history: z.array(z.record(z.string(), z.json())).nullish(),
-	conversation_id: identifier.nullish(),
+	conversation_id: anyId.nullish(),
 	query: z.string().nullish(),
 });
 const multiSearchCollectionParametersInput = z.strictObject({
@@ -567,7 +575,7 @@ const multiSearchCollectionParametersInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'If the number of results found for a specific query is less than this number, Typesense will attempt to drop the tokens in the query until enough results are found. Tokens that have the least individual hits are dropped first. Set to 0 to disable. Default: 10',
+			'If the number of results found for a specific query is less than this number, Typesense will attempt to drop the tokens in the query until enough results are found. Tokens that have the least individual hits are dropped first. Set to 0 to disable. Default: 1',
 		),
 	drop_tokens_mode: z
 		.enum(['right_to_left', 'left_to_right', 'both_sides:3'])
@@ -580,7 +588,7 @@ const multiSearchCollectionParametersInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'If the number of results found for a specific query is less than this number, Typesense will attempt to look for tokens with more typos until enough results are found. Default: 100',
+			'If the number of results found for a specific query is less than this number, Typesense will attempt to look for tokens with more typos until enough results are found. Default: 1',
 		),
 	enable_typos_for_alpha_numerical_tokens: z
 		.boolean()
@@ -867,6 +875,7 @@ const multiSearchCollectionParametersInput = z.strictObject({
 			'Balances relevance against diversity when a matching curation rule diversifies results: 1 ranks purely by relevance, 0 purely by diversity. Values outside 0 to 1 fall back to the default. Default: 0.5.',
 		),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const multiSearchResultItemRecord = z.looseObject({
 	code: z.union([z.number(), z.string()]).nullish(),
 	error: z.string().nullish(),
@@ -893,7 +902,7 @@ const synonymItemSchemaRecord = z.looseObject({
 	root: z.string().nullish(),
 	locale: z.string().nullish(),
 	symbols_to_index: z.array(z.string().nullable()).nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 });
 const synonymSetSchemaRecord = z.looseObject({
 	name: z.string().nullish(),
@@ -933,10 +942,11 @@ const curationRuleRecord = z.looseObject({
 	stemming_dictionary: z.string().nullish(),
 });
 const curationIncludeRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	position: z.union([z.number(), z.string()]).nullish(),
 });
-const curationExcludeRecord = z.looseObject({ id: identifier.nullish() });
+const curationExcludeRecord = z.looseObject({ id: anyId.nullish() });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const curationItemCreateSchemaRecord = z.looseObject({
 	rule: curationRuleRecord.nullish(),
 	includes: z.array(curationIncludeRecord).nullish(),
@@ -950,7 +960,7 @@ const curationItemCreateSchemaRecord = z.looseObject({
 	effective_from_ts: z.union([z.number(), z.string()]).nullish(),
 	effective_to_ts: z.union([z.number(), z.string()]).nullish(),
 	stop_processing: z.boolean().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	diversity: z
 		.looseObject({
 			similarity_metric: z
@@ -1024,6 +1034,7 @@ const curationExcludeInput = z.strictObject({
 		'document id that should be excluded from the search results.',
 	),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const curationItemCreateSchemaInput = z.strictObject({
 	rule: curationRuleInput,
 	includes: z
@@ -1125,8 +1136,9 @@ const curationItemCreateSchemaInput = z.strictObject({
 			'Diversifies the top hits of search queries that match the curation rule, by penalising hits similar to those ranked above them. An empty object turns diversification off. The search param `diversity_lambda` tunes it.',
 		),
 });
+// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 const curationItemSchemaRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	rule: curationRuleRecord.nullish(),
 	includes: z.array(curationIncludeRecord).nullish(),
 	excludes: z.array(curationExcludeRecord).nullish(),
@@ -1154,7 +1166,7 @@ const curationItemSchemaRecord = z.looseObject({
 		.nullish(),
 });
 const stopwordsSetSchemaRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	stopwords: z.array(z.string().nullable()).nullish(),
 	locale: z.string().nullish(),
 });
@@ -1163,7 +1175,7 @@ const searchParametersRecord = z.looseObject({
 	query_by: z.string().nullish(),
 	validate_field_names: z.boolean().nullish(),
 	nl_query: z.boolean().nullish(),
-	nl_model_id: identifier.nullish(),
+	nl_model_id: anyId.nullish(),
 	nl_query_prompt_cache_ttl: z.union([z.number(), z.string()]).nullish(),
 	query_by_weights: z.string().nullish(),
 	text_match_type: z.string().nullish(),
@@ -1240,8 +1252,8 @@ const searchParametersRecord = z.looseObject({
 	facet_sample_slope: z.union([z.number(), z.string()]).nullish(),
 	voice_query: z.string().nullish(),
 	conversation: z.boolean().nullish(),
-	conversation_model_id: identifier.nullish(),
-	conversation_id: identifier.nullish(),
+	conversation_model_id: anyId.nullish(),
+	conversation_id: anyId.nullish(),
 	diversity_lambda: z.union([z.number(), z.string()]).nullish(),
 });
 const multiSearchCollectionParametersRecord = z.looseObject({
@@ -1249,7 +1261,7 @@ const multiSearchCollectionParametersRecord = z.looseObject({
 	q: z.string().nullish(),
 	query_by: z.string().nullish(),
 	nl_query: z.boolean().nullish(),
-	nl_model_id: identifier.nullish(),
+	nl_model_id: anyId.nullish(),
 	nl_query_prompt_cache_ttl: z.union([z.number(), z.string()]).nullish(),
 	query_by_weights: z.string().nullish(),
 	text_match_type: z.string().nullish(),
@@ -1326,8 +1338,8 @@ const multiSearchCollectionParametersRecord = z.looseObject({
 	facet_sample_slope: z.union([z.number(), z.string()]).nullish(),
 	voice_query: z.string().nullish(),
 	conversation: z.boolean().nullish(),
-	conversation_model_id: identifier.nullish(),
-	conversation_id: identifier.nullish(),
+	conversation_model_id: anyId.nullish(),
+	conversation_id: anyId.nullish(),
 	conversation_stream: z.boolean().nullish(),
 	collection: z.string().nullish(),
 	limit_multi_searches: z.union([z.number(), z.string()]).nullish(),
@@ -1590,7 +1602,7 @@ const searchParametersInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'If the number of results found for a specific query is less than this number, Typesense will attempt to drop the tokens in the query until enough results are found. Tokens that have the least individual hits are dropped first. Set to 0 to disable. Default: 10',
+			'If the number of results found for a specific query is less than this number, Typesense will attempt to drop the tokens in the query until enough results are found. Tokens that have the least individual hits are dropped first. Set to 0 to disable. Default: 1',
 		),
 	drop_tokens_mode: z
 		.enum(['right_to_left', 'left_to_right', 'both_sides:3'])
@@ -1603,7 +1615,7 @@ const searchParametersInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'If the number of results found for a specific query is less than this number, Typesense will attempt to look for tokens with more typos until enough results are found. Default: 100',
+			'If the number of results found for a specific query is less than this number, Typesense will attempt to look for tokens with more typos until enough results are found. Default: 1',
 		),
 	enable_typos_for_alpha_numerical_tokens: z
 		.boolean()
@@ -1865,7 +1877,7 @@ const multiSearchSearchesParameterInput = z.strictObject({
 	searches: z.array(multiSearchCollectionParametersInput),
 });
 const apiKeyRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	value_prefix: z.string().nullish(),
 	value: z.string().nullish(),
 	description: z.string().nullish(),
@@ -1911,12 +1923,12 @@ const analyticsRuleCreateInput = z.strictObject({
 		.optional(),
 });
 const conversationModelSchemaRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	model_name: z.string().nullish(),
 	max_bytes: z.union([z.number(), z.string()]).nullish(),
 	history_collection: z.string().nullish(),
 	api_key: z.string().nullish(),
-	account_id: identifier.nullish(),
+	account_id: anyId.nullish(),
 	system_prompt: z.string().nullish(),
 	ttl: z.union([z.number(), z.string()]).nullish(),
 	vllm_url: z.string().nullish(),
@@ -1925,7 +1937,7 @@ const conversationModelSchemaRecord = z.looseObject({
 	url: z.string().nullish(),
 });
 const nLSearchModelSchemaRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	model_name: z.string().nullish(),
 	api_key: z.string().nullish(),
 	api_url: z.string().nullish(),
@@ -1937,10 +1949,10 @@ const nLSearchModelSchemaRecord = z.looseObject({
 	top_k: z.union([z.number(), z.string()]).nullish(),
 	stop_sequences: z.array(z.string().nullable()).nullish(),
 	api_version: z.string().nullish(),
-	project_id: identifier.nullish(),
+	project_id: anyId.nullish(),
 	access_token: z.string().nullish(),
 	refresh_token: z.string().nullish(),
-	client_id: identifier.nullish(),
+	client_id: anyId.nullish(),
 	client_secret: z.string().nullish(),
 	service_account: z
 		.looseObject({
@@ -1951,7 +1963,7 @@ const nLSearchModelSchemaRecord = z.looseObject({
 		.nullish(),
 	region: z.string().nullish(),
 	max_output_tokens: z.union([z.number(), z.string()]).nullish(),
-	account_id: identifier.nullish(),
+	account_id: anyId.nullish(),
 });
 export const typesenseEndpointInputSchemas = {
 	'collections.list': z.strictObject({
@@ -1979,6 +1991,7 @@ export const typesenseEndpointInputSchemas = {
 	'collections.get': z.strictObject({
 		collectionName: segment.describe('The name of the collection to retrieve'),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.create': z.strictObject({
 		src_name: z
 			.string()
@@ -2050,6 +2063,7 @@ export const typesenseEndpointInputSchemas = {
 					'A saved key shows as asterisks. Leave the field out, or send the real key.',
 			}),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.update': z.strictObject({
 		collectionName: segment.describe('The name of the collection to update'),
 		body: z
@@ -2606,17 +2620,45 @@ export const typesenseEndpointInputSchemas = {
 			),
 	}),
 	'documents.searchMany': z.strictObject({
-		body: z
-			.strictObject({
-				union: z
-					.boolean()
-					.optional()
-					.describe(
-						'When true, merges the search results from each search query into a single ordered set of hits.',
-					),
-				searches: z.array(multiSearchCollectionParametersInput),
-			})
-			.optional(),
+		page: z
+			.number()
+			.int()
+			.optional()
+			.describe('Results from this specific page number would be fetched.'),
+		per_page: z
+			.number()
+			.int()
+			.optional()
+			.describe('Number of results to fetch per page. Default: 10'),
+		limit: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Number of hits to fetch. Can be used as an alternative to the per_page parameter. Default: 10.',
+			),
+		offset: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Identifies the starting point to return hits from a result set. Can be used as an alternative to the page parameter.',
+			),
+		body: z.strictObject({
+			union: z
+				.boolean()
+				.optional()
+				.describe(
+					'When true, merges the search results from each search query into a single ordered set of hits.',
+				),
+			remove_duplicates: z
+				.boolean()
+				.optional()
+				.describe(
+					'When `union` is true, keeps only the highest-ranked hit of a document that more than one search returns. Ignored when the searches use `group_by`.',
+				),
+			searches: z.array(multiSearchCollectionParametersInput),
+		}),
 	}),
 	'documents.get': z.strictObject({
 		collectionName: segment.describe(
@@ -2664,6 +2706,7 @@ export const typesenseEndpointInputSchemas = {
 				'Number of documents the server reads and sends per chunk of the response. A larger value speeds up the export, but the server holds each chunk in memory. The default is 100.',
 			),
 	}),
+	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.create': z.strictObject({
 		collectionName: segment.describe(
 			'The name of the collection to add the document to',
@@ -2692,6 +2735,7 @@ export const typesenseEndpointInputSchemas = {
 				'The document, with the fields of the collection. Leave out id to get one.',
 			),
 	}),
+	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.update': z.strictObject({
 		collectionName: segment.describe(
 			'The name of the collection to search for the document under',
@@ -2703,6 +2747,7 @@ export const typesenseEndpointInputSchemas = {
 			.describe('Dealing with Dirty Data'),
 		body: z.record(z.string(), z.json()),
 	}),
+	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.import': z.strictObject({
 		collectionName: segment.describe('The name of the collection'),
 		batch_size: z.number().int().optional(),
@@ -2739,6 +2784,7 @@ export const typesenseEndpointInputSchemas = {
 				'The documents. Each one needs its fields, and an id to change one that exists.',
 			),
 	}),
+	// Open JSON in body: the API leaves the shape to the customer or does not document it.
 	'documents.updateMany': z.strictObject({
 		collectionName: segment.describe(
 			'The name of the collection to update documents in',
@@ -2789,13 +2835,11 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	'aliases.save': z.strictObject({
 		aliasName: segment.describe('The name of the alias to create/update'),
-		body: z
-			.strictObject({
-				collection_name: z
-					.string()
-					.describe('Name of the collection you wish to map the alias to'),
-			})
-			.optional(),
+		body: z.strictObject({
+			collection_name: z
+				.string()
+				.describe('Name of the collection you wish to map the alias to'),
+		}),
 	}),
 	'aliases.remove': z.strictObject({
 		aliasName: segment.describe('The name of the alias to delete'),
@@ -2887,6 +2931,7 @@ export const typesenseEndpointInputSchemas = {
 		curationSetName: segment.describe('The name of the curation set'),
 		itemId: segment.describe('The id of the curation item to retrieve'),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'curations.saveItem': z.strictObject({
 		curationSetName: segment.describe('The name of the curation set'),
 		itemId: segment.describe('The id of the curation item to upsert'),
@@ -3041,20 +3086,18 @@ export const typesenseEndpointInputSchemas = {
 		keyId: segment.describe('The ID of the key to retrieve'),
 	}),
 	'keys.create': z.strictObject({
-		body: z
-			.strictObject({
-				description: z.string(),
-				actions: z.array(z.string()),
-				collections: z.array(z.string()),
-				expires_at: z.number().int().optional(),
-				autodelete: z
-					.boolean()
-					.optional()
-					.describe(
-						'Delete the key once it has expired, instead of keeping it. Expired keys are purged hourly. Default: false.',
-					),
-			})
-			.optional(),
+		body: z.strictObject({
+			description: z.string(),
+			actions: z.array(z.string()),
+			collections: z.array(z.string()),
+			expires_at: z.number().int().optional(),
+			autodelete: z
+				.boolean()
+				.optional()
+				.describe(
+					'Delete the key once it has expired, instead of keeping it. Expired keys are purged hourly. Default: false.',
+				),
+		}),
 	}),
 	'keys.remove': z.strictObject({
 		keyId: segment.describe('The ID of the key to delete'),
@@ -3503,13 +3546,12 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	'server.startElection': z.strictObject({}),
 	'server.setSlowLog': z.strictObject({
-		body: z
-			.strictObject({ 'log-slow-requests-time-ms': z.number().int() })
-			.optional(),
+		body: z.strictObject({ 'log-slow-requests-time-ms': z.number().int() }),
 	}),
 };
 export const typesenseEndpointOutputSchemas = {
 	'collections.list': z.array(collectionResponseRecord),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.get': z.looseObject({
 		num_documents: z.union([z.number(), z.string()]).nullish(),
 		created_at: z.union([z.number(), z.string()]).nullish(),
@@ -3524,6 +3566,7 @@ export const typesenseEndpointOutputSchemas = {
 		voice_query_model: voiceQueryModelCollectionConfigRecord.nullish(),
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.create': z.looseObject({
 		num_documents: z.union([z.number(), z.string()]).nullish(),
 		created_at: z.union([z.number(), z.string()]).nullish(),
@@ -3538,12 +3581,14 @@ export const typesenseEndpointOutputSchemas = {
 		voice_query_model: voiceQueryModelCollectionConfigRecord.nullish(),
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.update': z.looseObject({
 		fields: z.array(fieldRecord).nullish(),
 		synonym_sets: z.array(z.string().nullable()).nullish(),
 		curation_sets: z.array(z.string().nullable()).nullish(),
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'collections.remove': z.looseObject({
 		num_documents: z.union([z.number(), z.string()]).nullish(),
 		created_at: z.union([z.number(), z.string()]).nullish(),
@@ -3559,6 +3604,7 @@ export const typesenseEndpointOutputSchemas = {
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'collections.listSchemaChanges': z.array(schemaChangeStatusRecord),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'documents.search': z.looseObject({
 		facet_counts: z.array(facetCountsRecord).nullish(),
 		found: z.union([z.number(), z.string()]).nullish(),
@@ -3574,14 +3620,37 @@ export const typesenseEndpointOutputSchemas = {
 		union_request_params: z.array(searchRequestParamsRecord).nullish(),
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
-	'documents.searchMany': z.looseObject({
-		results: z.array(multiSearchResultItemRecord),
-		conversation: searchResultConversationRecord.nullish(),
-	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
+	'documents.searchMany': z.union([
+		z.looseObject({
+			results: z.array(multiSearchResultItemRecord),
+			conversation: searchResultConversationRecord.nullish(),
+		}),
+		z.looseObject({
+			facet_counts: z.array(facetCountsRecord).nullish(),
+			found: z.union([z.number(), z.string()]).nullish(),
+			found_docs: z.union([z.number(), z.string()]).nullish(),
+			search_time_ms: z.union([z.number(), z.string()]).nullish(),
+			out_of: z.union([z.number(), z.string()]).nullish(),
+			search_cutoff: z.boolean().nullish(),
+			page: z.union([z.number(), z.string()]).nullish(),
+			grouped_hits: z.array(searchGroupedHitRecord).nullish(),
+			hits: z.array(searchResultHitRecord),
+			request_params: searchRequestParamsRecord.nullish(),
+			conversation: searchResultConversationRecord.nullish(),
+			union_request_params: z.array(searchRequestParamsRecord).nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+		}),
+	]),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.get': z.record(z.string(), z.json()),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.export': z.array(z.record(z.string(), z.json())),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.create': z.record(z.string(), z.json()),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.update': z.record(z.string(), z.json()),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.import': z.array(
 		z.looseObject({
 			success: z.boolean(),
@@ -3592,6 +3661,7 @@ export const typesenseEndpointOutputSchemas = {
 		}),
 	),
 	'documents.updateMany': z.looseObject({ num_updated: z.number() }),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.remove': z.record(z.string(), z.json()),
 	'documents.removeMany': z.looseObject({ num_deleted: z.number() }),
 	'aliases.list': z.looseObject({ aliases: z.array(collectionAliasRecord) }),
@@ -3646,6 +3716,7 @@ export const typesenseEndpointOutputSchemas = {
 	}),
 	'curations.remove': z.looseObject({ name: z.string().nullish() }),
 	'curations.listItems': z.array(curationItemSchemaRecord),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'curations.getItem': z.looseObject({
 		id: identifier,
 		rule: curationRuleRecord.nullish(),
@@ -3674,6 +3745,7 @@ export const typesenseEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
 	'curations.saveItem': z.looseObject({
 		id: identifier,
 		rule: curationRuleRecord.nullish(),
@@ -3845,8 +3917,8 @@ export const typesenseEndpointOutputSchemas = {
 				event_type: z.string().nullish(),
 				collection: z.string().nullish(),
 				timestamp: z.union([z.number(), z.string()]).nullish(),
-				user_id: identifier.nullish(),
-				doc_id: identifier.nullish(),
+				user_id: anyId.nullish(),
+				doc_id: anyId.nullish(),
 				doc_ids: z.array(z.string().nullable()).nullish(),
 				query: z.string().nullish(),
 			}),
@@ -3869,7 +3941,7 @@ export const typesenseEndpointOutputSchemas = {
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
 		api_key: z.string().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		system_prompt: z.string().nullish(),
 		ttl: z.union([z.number(), z.string()]).nullish(),
 		vllm_url: z.string().nullish(),
@@ -3883,7 +3955,7 @@ export const typesenseEndpointOutputSchemas = {
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
 		api_key: z.string().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		system_prompt: z.string().nullish(),
 		ttl: z.union([z.number(), z.string()]).nullish(),
 		vllm_url: z.string().nullish(),
@@ -3897,7 +3969,7 @@ export const typesenseEndpointOutputSchemas = {
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
 		api_key: z.string().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		system_prompt: z.string().nullish(),
 		ttl: z.union([z.number(), z.string()]).nullish(),
 		vllm_url: z.string().nullish(),
@@ -3911,7 +3983,7 @@ export const typesenseEndpointOutputSchemas = {
 		max_bytes: z.union([z.number(), z.string()]).nullish(),
 		history_collection: z.string().nullish(),
 		api_key: z.string().nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 		system_prompt: z.string().nullish(),
 		ttl: z.union([z.number(), z.string()]).nullish(),
 		vllm_url: z.string().nullish(),
@@ -3933,10 +4005,10 @@ export const typesenseEndpointOutputSchemas = {
 		top_k: z.union([z.number(), z.string()]).nullish(),
 		stop_sequences: z.array(z.string().nullable()).nullish(),
 		api_version: z.string().nullish(),
-		project_id: identifier.nullish(),
+		project_id: anyId.nullish(),
 		access_token: z.string().nullish(),
 		refresh_token: z.string().nullish(),
-		client_id: identifier.nullish(),
+		client_id: anyId.nullish(),
 		client_secret: z.string().nullish(),
 		service_account: z
 			.looseObject({
@@ -3947,7 +4019,7 @@ export const typesenseEndpointOutputSchemas = {
 			.nullish(),
 		region: z.string().nullish(),
 		max_output_tokens: z.union([z.number(), z.string()]).nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 	}),
 	'searchModels.create': z.looseObject({
 		id: identifier,
@@ -3962,10 +4034,10 @@ export const typesenseEndpointOutputSchemas = {
 		top_k: z.union([z.number(), z.string()]).nullish(),
 		stop_sequences: z.array(z.string().nullable()).nullish(),
 		api_version: z.string().nullish(),
-		project_id: identifier.nullish(),
+		project_id: anyId.nullish(),
 		access_token: z.string().nullish(),
 		refresh_token: z.string().nullish(),
-		client_id: identifier.nullish(),
+		client_id: anyId.nullish(),
 		client_secret: z.string().nullish(),
 		service_account: z
 			.looseObject({
@@ -3976,7 +4048,7 @@ export const typesenseEndpointOutputSchemas = {
 			.nullish(),
 		region: z.string().nullish(),
 		max_output_tokens: z.union([z.number(), z.string()]).nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 	}),
 	'searchModels.update': z.looseObject({
 		id: identifier,
@@ -3991,10 +4063,10 @@ export const typesenseEndpointOutputSchemas = {
 		top_k: z.union([z.number(), z.string()]).nullish(),
 		stop_sequences: z.array(z.string().nullable()).nullish(),
 		api_version: z.string().nullish(),
-		project_id: identifier.nullish(),
+		project_id: anyId.nullish(),
 		access_token: z.string().nullish(),
 		refresh_token: z.string().nullish(),
-		client_id: identifier.nullish(),
+		client_id: anyId.nullish(),
 		client_secret: z.string().nullish(),
 		service_account: z
 			.looseObject({
@@ -4005,11 +4077,13 @@ export const typesenseEndpointOutputSchemas = {
 			.nullish(),
 		region: z.string().nullish(),
 		max_output_tokens: z.union([z.number(), z.string()]).nullish(),
-		account_id: identifier.nullish(),
+		account_id: anyId.nullish(),
 	}),
 	'searchModels.remove': z.looseObject({ id: identifier }),
 	'server.getHealth': z.looseObject({ ok: z.boolean().nullish() }),
+	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'server.getMetrics': z.record(z.string(), z.json()),
+	// Open JSON in latency_ms, requests_per_second: the API leaves the shape to the customer or does not document it.
 	'server.getStats': z.looseObject({
 		delete_latency_ms: z.union([z.number(), z.string()]).nullish(),
 		delete_requests_per_second: z.union([z.number(), z.string()]).nullish(),
