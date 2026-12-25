@@ -1,6 +1,7 @@
 import { createHash, createSign, generateKeyPairSync } from 'node:crypto';
 import { WebhookSubscribeError } from 'corsair/core';
 import { send } from './client';
+import { manusEndpointOutputSchemas } from './endpoints/types';
 import { manus } from './index';
 import { webhookSchemas } from './webhooks';
 
@@ -146,6 +147,43 @@ it('refuses what Manus did not sign', async () => {
 		expect(await contract.verify(request, key)).toBe(false);
 });
 
+describe('the test request of Manus', () => {
+	const unsaved = 'a-secret-made-before-the-key-is-known';
+	const test = delivery({ event_type: 'webhook_test' });
+	const ok = { status: 200, body: { ok: true } };
+
+	it('is answered before the public key is saved', () => {
+		expect(contract.handshake!(test, unsaved)).toEqual(ok);
+		expect(contract.handshake!(delivery({}), '')).toEqual(ok);
+	});
+
+	it('is left to the signature check once the key is saved', async () => {
+		for (const key of [publicKey, publicKey.replaceAll('\n', '\\n')])
+			expect(contract.handshake!(test, key)).toBeNull();
+		expect(await contract.verify(test, publicKey)).toBe(true);
+	});
+
+	it('lets no event through, and nothing that is not signed like one', async () => {
+		const [name, time] = ['x-webhook-signature', 'x-webhook-timestamp'];
+		for (const request of [
+			delivery(created),
+			delivery(finished),
+			delivery({ ...created, event_type: 'task_renamed' }),
+			delivery({ event_type: 'task_stopped' }),
+			{ ...test, rawBody: 'not json' },
+			{ ...test, rawBody: '' },
+			{ ...test, rawBody: '"text"' },
+			delivery({}, Math.floor(Date.now() / 1000) - 301),
+			{ ...test, headers: { ...test.headers, [name]: undefined } },
+			{ ...test, headers: { ...test.headers, [name]: 'abc' } },
+			{ ...test, headers: { ...test.headers, [time]: undefined } },
+		]) {
+			expect(contract.handshake!(request, unsaved)).toBeNull();
+			expect(await contract.verify(request, unsaved)).toBe(false);
+		}
+	});
+});
+
 const handle = (
 	value: object,
 	name: string,
@@ -158,33 +196,24 @@ const handle = (
 		{ ...request, payload: value },
 	);
 
-it('hands over the answer, the files and the question', async () => {
+it('hands over IDs and the reason, and no words of the task', async () => {
+	const data = {
+		event: 'task_stopped',
+		eventId: 'task_stopped_task_abc123',
+		taskId: 'task_abc123',
+	};
 	expect(await handle(finished, 'stopped')).toEqual({
 		success: true,
-		data: {
-			event: 'task_stopped',
-			eventId: 'task_stopped_task_abc123',
-			taskId: 'task_abc123',
-			title: 'Generate quarterly sales report',
-			url: 'https://manus.im/app/task_abc123',
-			message: 'The report is ready.',
-			stopReason: 'finish',
-			attachments: [
-				{
-					name: 'q4-sales-report.pdf',
-					url: 'https://s3.amazonaws.com/manus-files/reports/q4-sales-report.pdf',
-					bytes: 2048576,
-				},
-			],
-			structuredOutput: { success: true, value: { total: 3 }, error: null },
-		},
+		data: { ...data, stopReason: 'finish' },
 	});
-	expect((await handle(asked, 'stopped')).data).toMatchObject({
+	expect((await handle(asked, 'stopped')).data).toEqual({
+		...data,
 		stopReason: 'ask',
-		question: {
-			options: ['Bistro Milano', 'Garden Terrace'],
-			selectionMode: 'single',
-		},
+	});
+	expect((await handle(created, 'created')).data).toEqual({
+		event: 'task_created',
+		eventId: 'task_created_task_abc123',
+		taskId: 'task_abc123',
 	});
 	expect(await handle(created, 'stopped')).toMatchObject({
 		success: false,
@@ -289,6 +318,23 @@ describe('registering the webhook', () => {
 			['/v2/webhook.delete', { webhook_id: 'idle' }],
 			['/v2/webhook.delete', { webhook_id: 'before' }],
 		]);
+	});
+
+	it('says when the new one was not activated', async () => {
+		keyed();
+		answer({ data: [] });
+		answer({ webhook: hook('new', url, 'inactive') });
+		await expect(contract.subscribe!(ctx, request)).rejects.toThrow(
+			'did not activate it',
+		);
+	});
+
+	it('refuses a list with an entry that is no webhook', async () => {
+		answer({ data: [null] });
+		const reply = await send(ctx.key, 'webhooks.list', {});
+		expect(
+			manusEndpointOutputSchemas['webhooks.list'].safeParse(reply).success,
+		).toBe(false);
 	});
 
 	it('keeps an active one', async () => {

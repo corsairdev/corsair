@@ -64,6 +64,11 @@ export async function subscribe(
 		throw new Error(
 			'Manus did not return the new webhook. Check webhooks.list before retrying.',
 		);
+	// The next try finds this one by its address and removes it.
+	if (kept.status === 'inactive')
+		throw new Error(
+			'Manus made the webhook but did not activate it, so no events would arrive. Its test request must get status 200.',
+		);
 	const vendorId = String(kept.id);
 	const old = new Set(ours.map((webhook) => String(webhook.id)));
 	// The one Hub had before may point at an older address.

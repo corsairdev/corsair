@@ -4,6 +4,8 @@ import type {
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
+	WebhookContractRequest,
+	WebhookHandshakeResponse,
 	WebhookRequest,
 	WebhookResponse,
 } from 'corsair/core';
@@ -22,7 +24,7 @@ type Event = keyof typeof events;
 const descriptions: Record<(typeof events)[Event], string> = {
 	'task.created': 'A task was created through the API.',
 	'task.stopped':
-		'A task finished (stopReason finish) or needs an answer or approval (stopReason ask). Carries the message, files and question of the agent.',
+		'A task finished (stopReason finish) or needs an answer or approval (stopReason ask). Carries IDs only: read the answer or the question with tasks.listMessages.',
 	'task.deleted': 'A task that was created through the API was deleted.',
 };
 
@@ -33,60 +35,16 @@ const incoming = z.looseObject({
 	event_type: z.enum(Object.keys(events) as [Event, ...Event[]]),
 	task_detail: z.looseObject({
 		task_id: z.string().min(1),
-		task_title: words,
-		task_url: words,
-		message: words,
 		stop_reason: words,
-		attachments: z
-			.array(
-				z.looseObject({
-					file_name: words,
-					url: words,
-					size_bytes: z.number().nullish().catch(undefined),
-				}),
-			)
-			.nullish()
-			.catch(undefined),
-		question_expectation: z
-			.looseObject({
-				options: z.array(z.string()).nullish(),
-				selection_mode: words,
-			})
-			.nullish()
-			.catch(undefined),
-		structured_output: z
-			.looseObject({
-				success: z.boolean().nullish(),
-				// The caller of tasks.create chose this shape.
-				value: z.json().optional(),
-				error: words,
-			})
-			.nullish()
-			.catch(undefined),
 	}),
 });
+// The title, message, question, files and result stay out: tasks.get and tasks.listMessages give them.
 const normalized = z.object({
 	event: z.enum(Object.keys(events) as [Event, ...Event[]]),
 	/** The same for every stop of one task. */
 	eventId: z.string(),
 	taskId: z.string(),
-	title: words,
-	url: words,
-	message: words,
 	stopReason: words,
-	attachments: z
-		.array(z.object({ name: words, url: words, bytes: z.number().nullish() }))
-		.optional(),
-	question: z
-		.object({ options: z.array(z.string()), selectionMode: words })
-		.optional(),
-	structuredOutput: z
-		.object({
-			success: z.boolean().nullish(),
-			value: z.json().optional(),
-			error: words,
-		})
-		.optional(),
 });
 
 function read({
@@ -94,35 +52,11 @@ function read({
 	event_type,
 	task_detail: task,
 }: z.output<typeof incoming>): Payload {
-	const { question_expectation: question, structured_output: result } = task;
 	return {
 		event: event_type,
 		eventId: event_id,
 		taskId: task.task_id,
-		title: task.task_title,
-		url: task.task_url,
-		...(event_type === 'task_stopped' && {
-			message: task.message,
-			stopReason: task.stop_reason,
-			attachments: (task.attachments ?? []).map((file) => ({
-				name: file.file_name,
-				url: file.url,
-				bytes: file.size_bytes,
-			})),
-			...(question && {
-				question: {
-					options: question.options ?? [],
-					selectionMode: question.selection_mode,
-				},
-			}),
-			...(result && {
-				structuredOutput: {
-					success: result.success,
-					value: result.value,
-					error: result.error,
-				},
-			}),
-		}),
+		...(event_type === 'task_stopped' && { stopReason: task.stop_reason }),
 	};
 }
 type Incoming = z.input<typeof incoming>;
@@ -157,18 +91,22 @@ const marked = (headers: RawWebhookRequest['headers']) =>
 			header(headers, 'x-webhook-timestamp'),
 	);
 
-/** Manus signs the time, the address it posts to and the body. `secret` is its public key. */
-function verify({ headers, rawBody }: Delivery, secret: string, url?: string) {
+/** The signature and its time, when both look right and the time is close to now. */
+function signed(headers: RawWebhookRequest['headers']) {
 	const signature = header(headers, 'x-webhook-signature') ?? '';
 	const timestamp = header(headers, 'x-webhook-timestamp') ?? '';
-	if (
-		!rawBody ||
-		!url ||
-		!/^[A-Za-z0-9+/]{300,}={0,2}$/.test(signature) ||
-		!/^\d{1,12}$/.test(timestamp) ||
-		Math.abs(Date.now() / 1000 - Number(timestamp)) > 300
-	)
-		return false;
+	return /^[A-Za-z0-9+/]{300,}={0,2}$/.test(signature) &&
+		/^\d{1,12}$/.test(timestamp) &&
+		Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300
+		? { signature, timestamp }
+		: undefined;
+}
+
+/** Manus signs the time, the address it posts to and the body. `secret` is its public key. */
+function verify({ headers, rawBody }: Delivery, secret: string, url?: string) {
+	const found = signed(headers);
+	if (!rawBody || !url || !found) return false;
+	const { signature, timestamp } = found;
 	const digest = createHash('sha256').update(rawBody).digest('hex');
 	try {
 		return createVerify('RSA-SHA256')
@@ -182,6 +120,35 @@ function verify({ headers, rawBody }: Delivery, secret: string, url?: string) {
 
 /** An environment file often holds the line breaks of a key as text. */
 const publicKey = (secret: string) => secret.replaceAll('\\n', '\n').trim();
+
+/**
+ * Manus tests a new address before it starts, and wants status 200. That request
+ * can come before the public key is saved, so then its shape alone is checked:
+ * signed as a delivery is, with a body that is no event. The answer tells nothing.
+ */
+function handshake(
+	{ headers, rawBody }: WebhookContractRequest,
+	secret: string,
+): WebhookHandshakeResponse | null {
+	const saved = publicKey(secret).startsWith('-----BEGIN PUBLIC KEY-----');
+	return !saved && signed(headers) && !eventLike(rawBody)
+		? { status: 200, body: { ok: true } }
+		: null;
+}
+
+/** Whether a body could be an event, also one of a kind that is not known here. */
+function eventLike(rawBody: string) {
+	try {
+		const body = JSON.parse(rawBody);
+		return (
+			Object(body) !== body ||
+			'task_detail' in body ||
+			Object.hasOwn(events, body.event_type)
+		);
+	} catch {
+		return true;
+	}
+}
 
 /** The address given to Manus. Request headers could lie about it, so they are not read. */
 function receiverUrl({ options, tenantId }: ManusContext) {
@@ -246,6 +213,7 @@ export const webhookSchemas = Object.fromEntries(
 
 export const webhookContract: PluginWebhookContract = {
 	verify: (request, secret) => verify(request, secret, request.url),
+	handshake,
 	subscribe,
 	unsubscribe,
 	eventName(request) {

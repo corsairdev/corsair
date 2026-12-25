@@ -32,9 +32,13 @@ export async function send(
 	args: Loose,
 ) {
 	if (!id.startsWith('webhooks.')) return request(resolved, id, args);
-	refuseHidden(args);
+	refuseHidden(args.url);
 	const reply = Object(await request(resolved, id, args));
-	const shown = (hook: Loose) => ({ ...hook, url: hidden(hook.url) });
+	// Anything but a record goes on as it is, for the output schema to refuse.
+	const shown = (hook: Loose | null) =>
+		hook && typeof hook === 'object'
+			? { ...hook, url: hidden(hook.url) }
+			: hook;
 	return {
 		...reply,
 		...(Array.isArray(reply.data) && { data: reply.data.map(shown) }),
@@ -105,5 +109,5 @@ async function upload(
 	const now = Object(
 		await ask('files.get', { file_id: made.file.id }).catch(() => undefined),
 	);
-	return { file: now.file ?? made.file };
+	return { file: { ...made.file, ...now.file, id: made.file.id } };
 }

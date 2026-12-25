@@ -58,6 +58,18 @@ it('still gives the file id when only the last look fails', async () => {
 	});
 });
 
+it('keeps the file id when the last look leaves it out', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({ ok: true, file, upload_url }))
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(
+			Response.json({ ok: true, file: { status: 'uploaded' } }),
+		);
+	expect(await api.files.upload(input)).toEqual({
+		file: { ...file, status: 'uploaded' },
+	});
+});
+
 it('refuses an address that is not https, and a file that did not arrive', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({ ok: true, file, upload_url: 'http://example.org/a' }),
