@@ -753,10 +753,14 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'hotmart',
+	'immich',
 	'jobtread',
 	'krisp',
+	'learndash',
+	'lessannoyingcrm',
 	'lofty',
 	'manus',
+	'mautic',
 	'memberful',
 	'memberpress',
 	'meraki',
@@ -769,6 +773,7 @@ export const BaseProviders = [
 	'plugandpay',
 	'rocketchat',
 	'samcart',
+	'sendblue',
 	'sierrainteractive',
 	'signoz',
 	'strapi',
@@ -2576,10 +2581,14 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
+	immich: 'Immich',
 	jobtread: 'JobTread',
 	krisp: 'Krisp',
+	learndash: 'LearnDash',
+	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
 	manus: 'Manus',
+	mautic: 'Mautic',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
@@ -2592,6 +2601,7 @@ export const ProviderDisplayNames = {
 	plugandpay: 'Plug&Pay',
 	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
+	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
@@ -4406,10 +4416,14 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'
+	| 'immich'
 	| 'jobtread'
 	| 'krisp'
+	| 'learndash'
+	| 'lessannoyingcrm'
 	| 'lofty'
 	| 'manus'
+	| 'mautic'
 	| 'memberful'
 	| 'memberpress'
 	| 'meraki'
@@ -4422,6 +4436,7 @@ export type AllProviders =
 	| 'plugandpay'
 	| 'rocketchat'
 	| 'samcart'
+	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
