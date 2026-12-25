@@ -107,6 +107,68 @@ it('puts a saved read token beside an OAuth sign-in', async () => {
 		),
 	).toEqual(['Bearer access', 'Bearer reader']);
 });
+it('keeps the read token when a query is sent again after a 401', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'logfire', 'default');
+		const app = createCorsair({
+			plugins: [logfire({ authType: 'oauth_2' })],
+			database: db.db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.keys.logfire.issue_new_dek();
+		await app.keys.logfire.set_client_id('client');
+		await app.keys.logfire.set_client_secret('secret');
+		const { keys, api } = app.logfire;
+		await keys.issue_new_dek();
+		await keys.set_access_token('project-a');
+		await keys.set_refresh_token('original');
+		await keys.set_expires_at(String(Date.now() + 3_600_000));
+		await keys.set_read_token('project-b');
+		let refusals = 0;
+		const seen: string[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+			if (String(url).endsWith('/oauth/token')) {
+				seen.push('renewed');
+				return Response.json({
+					access_token: 'project-a-next',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				});
+			}
+			seen.push(new Headers(init?.headers).get('Authorization') ?? '');
+			if (refusals-- > 0) return Response.json({}, { status: 401 });
+			return Response.json(
+				String(url).endsWith('/v2/query') ? { data: [] } : [],
+			);
+		});
+		refusals = 1;
+		await api.query.run(query);
+		expect(seen.splice(0)).toEqual([
+			'Bearer project-b',
+			'renewed',
+			'Bearer project-b',
+		]);
+		// A read token that has ended is reported. The sign-in never takes its place.
+		refusals = 2;
+		await expect(api.query.run(query)).rejects.toThrow(
+			'Queries need a read token',
+		);
+		expect(new Set(seen.splice(0))).toEqual(
+			new Set(['Bearer project-b', 'renewed']),
+		);
+		// Everything else goes on with the renewed sign-in.
+		refusals = 1;
+		await api.projects.list({});
+		expect(seen).toEqual([
+			'Bearer project-a-next',
+			'renewed',
+			'Bearer project-a-next',
+		]);
+	} finally {
+		db.cleanup();
+	}
+});
 it('reads the region that is saved beside the key', async () => {
 	const db = createTestDatabase();
 	const spy = mock();

@@ -166,7 +166,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the earlier versions of a dashboard. Logfire keeps the last 50.',
+			'List the earlier versions of a dashboard. Logfire keeps at most 50. When one person saves several times within 5 minutes, only the version from before the first save stays.',
 	},
 	'dashboards.getVersion': {
 		method: 'GET',

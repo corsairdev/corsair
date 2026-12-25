@@ -152,7 +152,14 @@ export function logfire<const T extends LogfirePluginOptions>(
 					tokenUrl,
 					tokenAuthMethod: 'basic',
 				});
-				return withReader(token, await ctx.keys.get_read_token?.());
+				const reader = await ctx.keys.get_read_token?.();
+				// Core sends a refused read again with what this returns. Without the read
+				// token a query would go to the project of the sign-in instead.
+				const target = ctx as { _refreshAuth?: () => Promise<string> };
+				const renew = target._refreshAuth;
+				if (renew)
+					target._refreshAuth = async () => withReader(await renew(), reader);
+				return withReader(token, reader);
 			}
 			// Without a database there is no stored auth type, only the options.
 			if (options.authType !== 'api_key')
