@@ -793,7 +793,7 @@ export const routes = {
 			'Change a custom object for the whole workspace. customFields may replace the fields that are there, so send all of them.',
 		riskLevel: 'destructive',
 		empty: false,
-		readOnly: {
+		fromRead: {
 			id: 1,
 			createdAt: 1,
 			updatedAt: 1,

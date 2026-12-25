@@ -7,8 +7,18 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Any JSON: the account's own settings and values, or a part the reference names without its fields.
+// It differs per account, so a stricter type would refuse real records.
+const openValue = z.json();
+const openList = z.array(openValue);
 // An ID in a reply can be empty.
 const replyId = z.union([z.string(), z.number()]);
+// Your own ID can hold a slash, such as customer/42. It is encoded in the address.
+const ownId = identifier.refine(
+	(value) =>
+		!['.', '..'].includes(String(value)) &&
+		!/[\\\x00-\x1f\x7f]/.test(String(value)),
+);
 const when = z
 	.string()
 	.regex(
@@ -22,7 +32,7 @@ const when = z
 		'Not a date on the calendar',
 	);
 // A trait can be text, a number, a date, a list or empty. The workspace decides.
-const traits = z.record(z.string().min(1), z.json());
+const traits = z.record(z.string().min(1), openValue);
 const participant = z.strictObject({
 	type: z.enum(['admin', 'user']),
 	id: identifier.describe('Vitally ID.'),
@@ -37,9 +47,9 @@ const message = z.strictObject({
 	bcc: z.array(participant).optional(),
 });
 const oneIdentity = (v: {
-	userId?: unknown;
-	vitallyUserId?: unknown;
-	email?: unknown;
+	userId?: string;
+	vitallyUserId?: string | number;
+	email?: string;
 }) =>
 	[v.userId, v.vitallyUserId, v.email].filter((x) => x !== undefined).length ===
 	1;
@@ -109,7 +119,7 @@ const segmentReply = z.looseObject({
 });
 const keyroleReply = z.looseObject({
 	vitallyUser: adminReply.nullish(),
-	keyRole: z.json().nullish(),
+	keyRole: openValue.nullish(),
 });
 const accountReply = z.looseObject({
 	id: replyId.nullish(),
@@ -117,7 +127,7 @@ const accountReply = z.looseObject({
 	updatedAt: z.string().nullish(),
 	externalId: replyId.nullish(),
 	name: z.string().nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 	organizationId: replyId.nullish(),
 	accountOwnerId: replyId.nullish(),
 	mrr: z.union([z.number(), z.string()]).nullish(),
@@ -145,7 +155,7 @@ const organizationReply = z.looseObject({
 	updatedAt: z.string().nullish(),
 	externalId: replyId.nullish(),
 	name: z.string().nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 	organizationOwnerId: replyId.nullish(),
 	mrr: z.union([z.number(), z.string()]).nullish(),
 	firstPaidDate: z.string().nullish(),
@@ -172,7 +182,7 @@ const userReply = z.looseObject({
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	avatar: z.string().nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 	firstKnown: z.string().nullish(),
 	joinDate: z.string().nullish(),
 	lastSeenTimestamp: z.string().nullish(),
@@ -214,10 +224,10 @@ const meetingReply = z.looseObject({
 	recordingUrlFormatted: z.string().nullish(),
 	joiningInstructionsUri: z.string().nullish(),
 	videoConferenceUri: z.string().nullish(),
-	phoneConferenceNumbers: z.array(z.json()).nullish(),
-	conferenceSolution: z.json().nullish(),
+	phoneConferenceNumbers: openList.nullish(),
+	conferenceSolution: openValue.nullish(),
 	summary: z.string().nullish(),
-	keyPoints: z.array(z.json()).nullish(),
+	keyPoints: openList.nullish(),
 	riskAssessment: z.string().nullish(),
 	source: z.string().nullish(),
 	participants: z.array(mpersonReply).nullish(),
@@ -225,7 +235,7 @@ const meetingReply = z.looseObject({
 	organizations: z.array(refReply).nullish(),
 	notes: z.array(refReply).nullish(),
 	tasks: z.array(refReply).nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 	archivedAt: z.string().nullish(),
 });
 const speakerReply = z.looseObject({
@@ -253,7 +263,7 @@ const transcriptReply = z.looseObject({
 const matchReply = z.looseObject({
 	meeting: refReply.nullish(),
 	confidence: z.string().nullish(),
-	matchReasons: z.array(z.json()).nullish(),
+	matchReasons: openList.nullish(),
 });
 const uploadReply = z.looseObject({
 	meeting: refReply.nullish(),
@@ -261,7 +271,7 @@ const uploadReply = z.looseObject({
 	meetingCreated: z.boolean().nullish(),
 	transcriptCreated: z.boolean().nullish(),
 	confidence: z.string().nullish(),
-	matchReasons: z.array(z.json()).nullish(),
+	matchReasons: openList.nullish(),
 });
 const partyReply = z.looseObject({
 	type: z.string().nullish(),
@@ -288,11 +298,11 @@ const conversationReply = z.looseObject({
 	externalUrl: z.string().nullish(),
 	subject: z.string().nullish(),
 	status: z.string().nullish(),
-	rating: z.json().nullish(),
+	rating: openValue.nullish(),
 	source: z.string().nullish(),
 	playbookId: replyId.nullish(),
 	messages: z.array(messageReply).nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 	accounts: z.array(refReply).nullish(),
 	users: z.array(refReply).nullish(),
 	admins: z.array(refReply).nullish(),
@@ -316,7 +326,7 @@ const noteReply = z.looseObject({
 	note: z.string().nullish(),
 	noteDate: z.string().nullish(),
 	meetingDescription: z.string().nullish(),
-	tags: z.array(z.json()).nullish(),
+	tags: openList.nullish(),
 	users: z.array(refReply).nullish(),
 	account: refReply.nullish(),
 	organization: refReply.nullish(),
@@ -324,7 +334,7 @@ const noteReply = z.looseObject({
 	category: categoryReply.nullish(),
 	archivedAt: z.string().nullish(),
 	source: z.string().nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 });
 const projectReply = z.looseObject({
 	id: replyId.nullish(),
@@ -343,7 +353,7 @@ const projectReply = z.looseObject({
 	projectCategoryId: replyId.nullish(),
 	projectStatusId: replyId.nullish(),
 	archivedAt: z.string().nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 });
 const templateReply = z.looseObject({
 	id: replyId.nullish(),
@@ -353,7 +363,7 @@ const templateReply = z.looseObject({
 	projectName: z.string().nullish(),
 	description: z.string().nullish(),
 	projectCategoryId: replyId.nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 });
 const taskReply = z.looseObject({
 	id: replyId.nullish(),
@@ -367,7 +377,7 @@ const taskReply = z.looseObject({
 	externalDescription: z.string().nullish(),
 	completedAt: z.string().nullish(),
 	dueDate: z.string().nullish(),
-	tags: z.array(z.json()).nullish(),
+	tags: openList.nullish(),
 	archivedAt: z.string().nullish(),
 	meetingId: replyId.nullish(),
 	source: z.string().nullish(),
@@ -380,7 +390,7 @@ const taskReply = z.looseObject({
 	completedBy: adminReply.nullish(),
 	category: categoryReply.nullish(),
 	projects: z.array(projectReply).nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 });
 const npsReply = z.looseObject({
 	id: replyId.nullish(),
@@ -404,7 +414,7 @@ const fieldReply = z.looseObject({
 	label: z.string().nullish(),
 	path: z.string().nullish(),
 	type: z.string().nullish(),
-	options: z.array(z.json()).nullish(),
+	options: openList.nullish(),
 });
 const objectReply = z.looseObject({
 	id: replyId.nullish(),
@@ -431,15 +441,15 @@ const instanceReply = z.looseObject({
 	organizationId: replyId.nullish(),
 	organization: refReply.nullish(),
 	organizations: z.array(refReply).nullish(),
-	traits: z.json().nullish(),
+	traits: openValue.nullish(),
 	archivedAt: z.string().nullish(),
-	descriptionBody: z.json().nullish(),
+	descriptionBody: openValue.nullish(),
 	timestamp: z.string().nullish(),
 });
 const answerReply = z.looseObject({
 	id: replyId.nullish(),
 	questionId: replyId.nullish(),
-	data: z.json().nullish(),
+	data: openValue.nullish(),
 });
 const responseReply = z.looseObject({
 	id: replyId.nullish(),
@@ -472,13 +482,15 @@ const questionReply = z.looseObject({
 });
 // The reference shows no reply for these.
 const done = z
-	.union([z.looseObject({ id: replyId.nullish() }), z.array(z.json())])
+	.union([z.looseObject({ id: replyId.nullish() }), openList])
 	.nullable();
 // Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
-const fromRead = z
-	.json()
+const fromRead = openValue
 	.optional()
 	.describe("From the read. It can't be changed here, so it is not sent.");
+// Some reads return a number or a yes or no as text. It is turned back before it is sent.
+const numberText = z.string().regex(/^-?\d+(\.\d+)?$/);
+const flagText = z.enum(['true', 'false']);
 export const vitallyEndpointInputSchemas = {
 	'accounts.list': z.strictObject({
 		limit: z
@@ -500,7 +512,7 @@ export const vitallyEndpointInputSchemas = {
 		status: z.enum(['active', 'churned', 'activeOrChurned']).optional(),
 	}),
 	'accounts.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -521,10 +533,10 @@ export const vitallyEndpointInputSchemas = {
 			.describe('Send the same value for every page.'),
 	}),
 	'accounts.get': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'accounts.getHealthScores': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'accounts.create': z.strictObject({
 		body: z.strictObject({
@@ -544,7 +556,7 @@ export const vitallyEndpointInputSchemas = {
 		}),
 	}),
 	'accounts.update': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				name: z.string().min(1).optional(),
@@ -561,7 +573,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'accounts.remove': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'organizations.list': z.strictObject({
 		limit: z
@@ -582,7 +594,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('Send the same value for every page.'),
 	}),
 	'organizations.get': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'organizations.create': z.strictObject({
 		body: z.strictObject({
@@ -599,7 +611,7 @@ export const vitallyEndpointInputSchemas = {
 		}),
 	}),
 	'organizations.update': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				name: z.string().min(1).optional(),
@@ -612,7 +624,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'organizations.remove': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'users.list': z.strictObject({
 		limit: z
@@ -633,9 +645,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('Send the same value for every page.'),
 	}),
 	'users.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -654,7 +664,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('Send the same value for every page.'),
 	}),
 	'users.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -675,7 +685,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('Send the same value for every page.'),
 	}),
 	'users.get': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'users.search': z
 		.strictObject({
@@ -699,7 +709,7 @@ export const vitallyEndpointInputSchemas = {
 		),
 	'users.searchByAccount': z
 		.strictObject({
-			accountId: segment.describe(
+			accountId: ownId.describe(
 				'Vitally ID or your externalId of the account.',
 			),
 			externalId: z
@@ -748,7 +758,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'users.update': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				accountIds: z
@@ -776,7 +786,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'users.setEmailStatus': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				unsubscribedFromConversations: z
@@ -791,7 +801,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'users.remove': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		deleteOn: when
 			.optional()
 			.describe('Day to delete them. Without it, they are deleted now.'),
@@ -843,9 +853,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'meetings.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -871,7 +879,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'meetings.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -899,7 +907,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'meetings.get': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'meetings.find': z.strictObject({
 		body: z
@@ -970,7 +978,7 @@ export const vitallyEndpointInputSchemas = {
 		}),
 	}),
 	'meetings.update': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				title: z.string().min(1).optional(),
@@ -991,10 +999,10 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'meetings.remove': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'meetings.addParticipant': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				userId: z
@@ -1051,10 +1059,10 @@ export const vitallyEndpointInputSchemas = {
 		id: segment.describe('ID of the transcript, not of the meeting.'),
 	}),
 	'transcripts.getByMeeting': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'transcripts.setByMeeting': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z.strictObject({ transcript: z.array(monologue).min(1) }),
 	}),
 	'transcripts.upload': z.strictObject({
@@ -1137,9 +1145,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'conversations.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -1165,7 +1171,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'conversations.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -1193,7 +1199,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'conversations.get': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		source: z
 			.string()
 			.min(1)
@@ -1215,7 +1221,7 @@ export const vitallyEndpointInputSchemas = {
 		}),
 	}),
 	'conversations.update': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		source: z
 			.string()
 			.min(1)
@@ -1239,7 +1245,7 @@ export const vitallyEndpointInputSchemas = {
 		id: segment.describe('Vitally ID.'),
 	}),
 	'messages.get': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'messages.create': z.strictObject({
 		conversationId: segment,
@@ -1281,9 +1287,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'notes.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -1310,7 +1314,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'notes.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -1353,7 +1357,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('The next value of the last reply.'),
 	}),
 	'notes.get': z.strictObject({
-		id: segment.describe('Vitally ID. An externalId works only with source.'),
+		id: ownId.describe('Vitally ID. An externalId works only with source.'),
 		source: z
 			.string()
 			.min(1)
@@ -1412,7 +1416,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'notes.update': z.strictObject({
-		id: segment.describe('Vitally ID. An externalId works only with source.'),
+		id: ownId.describe('Vitally ID. An externalId works only with source.'),
 		source: z
 			.string()
 			.min(1)
@@ -1468,9 +1472,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'tasks.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -1496,7 +1498,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'tasks.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -1538,7 +1540,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('The next value of the last reply.'),
 	}),
 	'tasks.get': z.strictObject({
-		id: segment.describe('Vitally ID. An externalId works only with source.'),
+		id: ownId.describe('Vitally ID. An externalId works only with source.'),
 		source: z
 			.string()
 			.min(1)
@@ -1621,7 +1623,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'tasks.update': z.strictObject({
-		id: segment.describe('Vitally ID. An externalId works only with source.'),
+		id: ownId.describe('Vitally ID. An externalId works only with source.'),
 		source: z
 			.string()
 			.min(1)
@@ -1656,7 +1658,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'tasks.setCustomerText': z.strictObject({
-		id: segment.describe('Vitally ID. An externalId works only with source.'),
+		id: ownId.describe('Vitally ID. An externalId works only with source.'),
 		source: z
 			.string()
 			.min(1)
@@ -1674,7 +1676,7 @@ export const vitallyEndpointInputSchemas = {
 		}),
 	}),
 	'tasks.remove': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'projects.list': z.strictObject({
 		limit: z
@@ -1696,9 +1698,7 @@ export const vitallyEndpointInputSchemas = {
 		archived: z.boolean().optional().describe('true lists only archived ones.'),
 	}),
 	'projects.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -1717,7 +1717,7 @@ export const vitallyEndpointInputSchemas = {
 			.describe('Send the same value for every page.'),
 	}),
 	'projects.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -1788,9 +1788,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'projects.moveFromAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		projectId: segment,
 		body: z
 			.strictObject({
@@ -1810,7 +1808,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'projects.moveFromOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		projectId: segment,
@@ -1932,9 +1930,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'npsResponses.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		limit: z
 			.number()
 			.int()
@@ -1960,7 +1956,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'npsResponses.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		limit: z
@@ -2006,7 +2002,7 @@ export const vitallyEndpointInputSchemas = {
 		}),
 	}),
 	'npsResponses.update': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 		body: z
 			.strictObject({
 				userId: identifier
@@ -2019,7 +2015,7 @@ export const vitallyEndpointInputSchemas = {
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'npsResponses.remove': z.strictObject({
-		id: segment.describe('Vitally ID or your externalId.'),
+		id: ownId.describe('Vitally ID or your externalId.'),
 	}),
 	'customFields.list': z
 		.strictObject({
@@ -2141,9 +2137,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'customObjectRecords.listByAccount': z.strictObject({
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		customObjectId: segment,
 		limit: z
 			.number()
@@ -2171,7 +2165,7 @@ export const vitallyEndpointInputSchemas = {
 			),
 	}),
 	'customObjectRecords.listByOrganization': z.strictObject({
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		customObjectId: segment,
@@ -2312,9 +2306,7 @@ export const vitallyEndpointInputSchemas = {
 	'customObjectRecords.linkAccount': z.strictObject({
 		customObjectId: segment,
 		recordId: segment,
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		source: z
 			.string()
 			.min(1)
@@ -2326,9 +2318,7 @@ export const vitallyEndpointInputSchemas = {
 	'customObjectRecords.unlinkAccount': z.strictObject({
 		customObjectId: segment,
 		recordId: segment,
-		accountId: segment.describe(
-			'Vitally ID or your externalId of the account.',
-		),
+		accountId: ownId.describe('Vitally ID or your externalId of the account.'),
 		source: z
 			.string()
 			.min(1)
@@ -2340,7 +2330,7 @@ export const vitallyEndpointInputSchemas = {
 	'customObjectRecords.linkOrganization': z.strictObject({
 		customObjectId: segment,
 		recordId: segment,
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		source: z
@@ -2354,7 +2344,7 @@ export const vitallyEndpointInputSchemas = {
 	'customObjectRecords.unlinkOrganization': z.strictObject({
 		customObjectId: segment,
 		recordId: segment,
-		organizationId: segment.describe(
+		organizationId: ownId.describe(
 			'Vitally ID or your externalId of the organization.',
 		),
 		source: z
@@ -2395,7 +2385,7 @@ export const vitallyEndpointOutputSchemas = {
 	'accounts.get': accountReply.extend({ id: identifier }),
 	'accounts.getHealthScores': z.union([
 		z.looseObject({}).refine((v) => Object.keys(v).length > 0),
-		z.array(z.json()),
+		openList,
 	]),
 	'accounts.create': accountReply.refine((v) => Object.keys(v).length > 0),
 	'accounts.update': accountReply.refine((v) => Object.keys(v).length > 0),
