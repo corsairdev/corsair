@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
+import { NotOnPreview } from '@/components/not-on-preview';
 import { PageIntro } from '@/components/site/page-intro';
 import { INTRO_SEEN_SCRIPT } from '@/components/site/page-intro-seen';
 
@@ -38,7 +39,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 				<SiteJsonLd />
 				{children}
 			</body>
-			<SiteAnalytics />
+			<NotOnPreview>
+				<SiteAnalytics />
+			</NotOnPreview>
 		</html>
 	);
 }
