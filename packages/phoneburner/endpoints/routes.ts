@@ -88,7 +88,8 @@ export const routes = {
 		path: '/contacts/leadids/{lead_id}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read every contact with this lead ID, trashed ones too.',
+		description:
+			'Read every contact with this lead ID, trashed ones too. PhoneBurner answers 404 when there is none.',
 	},
 	'contacts.create': {
 		method: 'POST',
@@ -208,7 +209,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add an email address to a contact. PhoneBurner refuses one the contact already has. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards.',
+			'Add an email address to a contact. PhoneBurner refuses one the contact already has. PhoneBurner does not say which opt-in status a new address gets. contacts.get shows double_opt_status for the primary address only, so check any other one in PhoneBurner.',
 	},
 	'contactEmails.update': {
 		method: 'PUT',
@@ -216,7 +217,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change an email address of a contact. With is_primary false on the primary one, the contact has none. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards.',
+			'Change an email address of a contact. With is_primary false on the primary one, the contact has none. PhoneBurner does not say which opt-in status a new address gets. contacts.get shows double_opt_status for the primary address only, so check any other one in PhoneBurner.',
 	},
 	'contactEmails.replaceAll': {
 		method: 'PUT',
@@ -224,7 +225,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace every email address of a contact with this list. Mark exactly one as primary. Addresses that are not in it are deleted. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards.',
+			'Replace every email address of a contact with this list. Mark exactly one as primary. Addresses that are not in it are deleted. PhoneBurner does not say which opt-in status a new address gets. contacts.get shows double_opt_status for the primary address only, so check any other one in PhoneBurner.',
 	},
 	'contactEmails.delete': {
 		method: 'DELETE',
@@ -630,7 +631,11 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the members this connection can manage. Most members see only themselves here: team.list shows the team. Tokens for the members are left out.',
-		hide: ['members.members.*.oauth', 'members.members.oauth'],
+		hide: [
+			'members.members.*.oauth',
+			'members.members.*.*.oauth',
+			'members.members.oauth',
+		],
 	},
 	'members.get': {
 		method: 'GET',
@@ -638,7 +643,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one member. A token for the member is left out.',
-		hide: ['members.members.*.oauth', 'members.members.oauth'],
+		hide: [
+			'members.members.*.oauth',
+			'members.members.*.*.oauth',
+			'members.members.oauth',
+		],
 	},
 	'members.listSeats': {
 		method: 'GET',
@@ -655,7 +664,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give a free seat of the team to a new member. PhoneBurner emails them a welcome message to set their password.',
-		hide: ['members.members.*.oauth', 'members.members.oauth'],
+		hide: [
+			'members.members.*.oauth',
+			'members.members.*.*.oauth',
+			'members.members.oauth',
+		],
 	},
 	'members.update': {
 		method: 'PUT',
@@ -663,7 +676,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change the name, sign-in name, email or phone of a member.',
-		hide: ['members.members.*.oauth', 'members.members.oauth'],
+		hide: [
+			'members.members.*.oauth',
+			'members.members.*.*.oauth',
+			'members.members.oauth',
+		],
 	},
 	'members.delete': {
 		method: 'DELETE',

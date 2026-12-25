@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -36,7 +37,25 @@ const id = z.union([
 const loose = z.union([z.string(), z.number()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 const page = z.number().int().min(1).optional();
-const page_size = z.number().int().min(1).max(1000).optional();
+const page_size = z
+	.number()
+	.int()
+	.min(1)
+	.max(1000)
+	.optional()
+	.describe(
+		'How many to return. The default is 25. total_pages in the reply says if there are more.',
+	);
+const leadId = z
+	.string()
+	.regex(/^[A-Za-z0-9]+$/)
+	.describe(
+		'Letters and digits only. PhoneBurner finds nothing for a lead ID with any other character.',
+	);
+const dialed = z
+	.string()
+	.regex(/^\+?\d{10,15}$/)
+	.describe('Digits only, such as 5125550143.');
 const text = z.string().min(1);
 const phone = z
 	.string()
@@ -67,7 +86,10 @@ const optInMissing = {
 const some = <T extends z.ZodRawShape>(shape: T) =>
 	z
 		.strictObject(shape)
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field');
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		);
 const person = {
 	last_name: z.string().optional(),
 	address1: z.string().optional(),
@@ -981,27 +1003,6 @@ const outDialsessionUsageResponse = z.looseObject({
 	status: loose.nullish(),
 	usage: z.record(loose, outDialsessionUsageTotals).nullish(),
 });
-const outDebugCode = z.looseObject({
-	code: loose.nullish(),
-	reason: loose.nullish(),
-});
-const outDialsessionCreateResult = z.looseObject({
-	redirect_url: loose.nullish(),
-	skipped_contact_count: loose.nullish(),
-	contact_limit: loose.nullish(),
-	errors: z.array(outDebugCode).nullish(),
-	total_results: loose.nullish(),
-	page: loose.nullish(),
-	page_size: loose.nullish(),
-	total_pages: loose.nullish(),
-});
-const outDialsessionCreateResponse = z.looseObject({
-	_link: outHalLink.nullish(),
-	_links: outHalLink.nullish(),
-	http_status: loose.nullish(),
-	status: loose.nullish(),
-	dialsessions: outDialsessionCreateResult.nullish(),
-});
 const outDispositionButton = z.looseObject({
 	button_id: reference.nullish(),
 	label: loose.nullish(),
@@ -1418,7 +1419,7 @@ export const phoneburnerEndpointInputSchemas = {
 		page: page,
 		page_size: page_size,
 	}),
-	'contacts.findByLeadId': z.strictObject({ lead_id: segment }),
+	'contacts.findByLeadId': z.strictObject({ lead_id: leadId }),
 	'contacts.create': z.strictObject({
 		body: z
 			.strictObject({
@@ -1768,9 +1769,15 @@ export const phoneburnerEndpointInputSchemas = {
 	'dispositions.getButton': z.strictObject({ button_id: id }),
 	'doNotCall.list': z.strictObject({
 		page: page,
-		per_page: z.number().int().min(1).max(1000).optional(),
+		per_page: z
+			.number()
+			.int()
+			.min(1)
+			.max(1000)
+			.optional()
+			.describe('How many to return. The default is 100.'),
 	}),
-	'doNotCall.check': z.strictObject({ phone: segment }),
+	'doNotCall.check': z.strictObject({ phone: dialed }),
 	'doNotCall.checkMany': z.strictObject({
 		body: z.strictObject({
 			numbers: z.array(z.string().min(1)).min(1).max(500),
@@ -1780,7 +1787,7 @@ export const phoneburnerEndpointInputSchemas = {
 	'doNotCall.addMany': z.strictObject({
 		body: z.strictObject({ numbers: z.array(phone).min(1).max(500) }),
 	}),
-	'doNotCall.remove': z.strictObject({ phone: segment }),
+	'doNotCall.remove': z.strictObject({ phone: dialed }),
 	'dialer.getSettings': z.strictObject({}),
 	'dialer.updateSettings': z.strictObject({
 		body: some({
@@ -2141,7 +2148,14 @@ export const phoneburnerEndpointOutputSchemas = {
 	'calls.get': outDialsessionCallGetResponse,
 	'calls.getTranscript': outCallTranscript,
 	'dialSessions.getUsage': outDialsessionUsageResponse,
-	'dialSessions.launch': outDialsessionCreateResponse,
+	'dialSessions.launch': z.looseObject({
+		dialsessions: z.looseObject({
+			redirect_url: z.url(),
+			skipped_contact_count: loose.nullish(),
+			contact_limit: loose.nullish(),
+			errors: z.array(z.json()).nullish(),
+		}),
+	}),
 	'dispositions.list': outDispositionListResponse,
 	'dispositions.getSet': outDispositionButtonsSet,
 	'dispositions.getButton': outDispositionButtonsButton,

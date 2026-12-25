@@ -117,12 +117,27 @@ it('refuses a malformed token before a request and never repeats it', async () =
 });
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
-	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
-	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
-		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
-			field,
-		);
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
 it('names an unknown field without sending it', async () => {
@@ -488,5 +503,25 @@ it('reads a refusal in the envelope of PhoneBurner, also in a 200', async () => 
 		expect(error).toMatchObject({ status: 409 });
 		expect(error.message).toContain('(40010)');
 		expect(error.message).not.toContain('private');
+	}
+});
+it('leaves member tokens out of a list inside a list too', async () => {
+	const member = { user_id: 1, oauth: { bearer_token: 'private' } };
+	mock().mockResolvedValueOnce(
+		Response.json({ members: { members: [[member]], total_results: 1 } }),
+	);
+	expect(await call('members.list', {})).toEqual({
+		members: { members: [[{ user_id: 1 }]], total_results: 1 },
+	});
+});
+it('does not call a launch without its link done', async () => {
+	const c = cases.find((x) => x.id === 'dialSessions.launch')!;
+	for (const dialsessions of [{}, { redirect_url: 5 }]) {
+		mock().mockResolvedValueOnce(
+			Response.json({ dialsessions }, { status: 201 }),
+		);
+		expect((await refusal(c)).message).toContain(
+			'Check the outcome before retrying',
+		);
 	}
 });

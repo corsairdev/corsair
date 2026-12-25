@@ -16,12 +16,12 @@ pnpm add @corsair-dev/phoneburner
 | `calls.get` | `phoneburner.api.calls.get` | `read` | Read one call of a dial session. |
 | `calls.getTranscript` | `phoneburner.api.calls.getTranscript` | `read` | Read what was said on a recorded call, with its summary. |
 | `changes.list` | `phoneburner.api.changes.list` | `read` | List the changes this member made to contacts. |
-| `contactEmails.add` | `phoneburner.api.contactEmails.add` | `write` | Add an email address to a contact. PhoneBurner refuses one the contact already has. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards. |
+| `contactEmails.add` | `phoneburner.api.contactEmails.add` | `write` | Add an email address to a contact. PhoneBurner refuses one the contact already has. PhoneBurner does not say which opt-in status a new address gets. contacts.get shows double_opt_status for the primary address only, so check any other one in PhoneBurner. |
 | `contactEmails.delete` | `phoneburner.api.contactEmails.delete` | `destructive` | Delete an email address of a contact. If it was the primary one, the contact has no primary email. |
 | `contactEmails.get` | `phoneburner.api.contactEmails.get` | `read` | Read one email address of a contact. |
 | `contactEmails.list` | `phoneburner.api.contactEmails.list` | `read` | List every email address of a contact. |
-| `contactEmails.replaceAll` | `phoneburner.api.contactEmails.replaceAll` | `destructive` | Replace every email address of a contact with this list. Mark exactly one as primary. Addresses that are not in it are deleted. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards. |
-| `contactEmails.update` | `phoneburner.api.contactEmails.update` | `write` | Change an email address of a contact. With is_primary false on the primary one, the contact has none. PhoneBurner does not say which opt-in status a new address gets, so read the contact afterwards. |
+| `contactEmails.replaceAll` | `phoneburner.api.contactEmails.replaceAll` | `destructive` | Replace every email address of a contact with this list. Mark exactly one as primary. Addresses that are not in it are deleted. PhoneBurner does not say which opt-in status a new address gets. contacts.get shows double_opt_status for the primary address only, so check any other one in PhoneBurner. |
+| `contactEmails.update` | `phoneburner.api.contactEmails.update` | `write` | Change an email address of a contact. With is_primary false on the primary one, the contact has none. PhoneBurner does not say which opt-in status a new address gets. contacts.get shows double_opt_status for the primary address only, so check any other one in PhoneBurner. |
 | `contactFields.clear` | `phoneburner.api.contactFields.clear` | `destructive` | Remove the value of a custom field from a contact. |
 | `contactFields.list` | `phoneburner.api.contactFields.list` | `read` | List the custom field values of a contact. |
 | `contactFields.set` | `phoneburner.api.contactFields.set` | `write` | Set a custom field of a contact. It replaces the value that is there. |
@@ -34,7 +34,7 @@ pnpm add @corsair-dev/phoneburner
 | `contacts.create` | `phoneburner.api.contacts.create` | `write` | Add a contact. If its duplicate checks find one with the same phone, email, lead ID or external ID, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. allow_duplicates turns the checks on phone and email off. Campaigns that use a tag you add can then email or text the contact. |
 | `contacts.deletePermanently` | `phoneburner.api.contacts.deletePermanently` | `destructive` | Delete a contact for good. It cannot be restored. |
 | `contacts.find` | `phoneburner.api.contacts.find` | `read` | Find contacts of the team by phone number or by email address. |
-| `contacts.findByLeadId` | `phoneburner.api.contacts.findByLeadId` | `read` | Read every contact with this lead ID, trashed ones too. |
+| `contacts.findByLeadId` | `phoneburner.api.contacts.findByLeadId` | `read` | Read every contact with this lead ID, trashed ones too. PhoneBurner answers 404 when there is none. |
 | `contacts.get` | `phoneburner.api.contacts.get` | `read` | Read one contact with its phones, emails, notes and custom fields. |
 | `contacts.list` | `phoneburner.api.contacts.list` | `read` | List the active contacts of the member. At most 10 of these can run at once. |
 | `contacts.listActivities` | `phoneburner.api.contacts.listActivities` | `read` | List what happened with a contact, such as calls and emails, over the last days. |
