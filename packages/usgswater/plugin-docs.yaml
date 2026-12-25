@@ -1,0 +1,70 @@
+displayName: "USGS Water"
+domain: usgs.gov
+category: data
+description: "Read river levels, streamflow, groundwater and water quality from the monitoring stations of the U.S. Geological Survey."
+readmeAuthLine: "Works without credentials. A free USGS API key raises the hourly limit."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: USGS Water Data API key, needed_for: 'more requests an hour' }
+  check:
+    op: locations.get
+    args: { location_id: USGS-01646500 }
+overviewNote: |
+  The U.S. Geological Survey measures water at more than a million places across the United States. The plugin covers its [Water Data APIs](https://api.waterdata.usgs.gov/docs/ogcapi/): sensor readings, daily values, field visits, yearly peaks and the results of water samples.
+
+  No key is needed to start. USGS limits how many requests an hour it answers. Without a key they are counted for each IP address, so on a shared server other callers use the same limit. A [free API key](https://api.waterdata.usgs.gov/signup/) raises the limit, so add it when you see 429 errors. The plugin waits up to 60 seconds for an answer. A call takes longer when it needs several answers or is tried again.
+
+  Start with `locations.search` to find a station such as `USGS-01646500`. Then use `readings.listLatest` for its present flow and level, `readings.listDaily` for a longer time, or `quality.getSummary` for what was sampled there. `series.list` shows what a station measures and since when.
+
+  Readings over a time come in its order, oldest first unless you set `newest_first`. They have one page, so raise `limit` when `cut` is true. The newest values (`readings.listLatest`, `readings.listLatestDaily`, `readings.listLatestField`) and all other lists have pages. They return 10 results, or 100 for the newest values and for `quality.listLocations`, and `next_cursor` goes into `cursor`, with the same filters, for the next page. USGS gives no totals. A `note` says in most lists and tables why they may be empty.
+
+  Times are UTC, except `local_date` and `local_time` of `readings.listAnnualPeaks`, which are in the standard time of the station. The tables of samples have the time zone in a column next to each time. `locations.get` has the time zone of a station. Values with `approval_status` Provisional can still change. `qualifier` marks special values, such as ESTIMATED when ice covers a river, or DISCONTINUED for a sensor that was taken away. Earthquakes are in the separate USGS Earthquakes plugin.
+
+  USGS data is in the public domain in the United States. USGS asks to be [named as the source](https://www.usgs.gov/information-policies-and-instructions/crediting-usgs).
+examples:
+  read:
+    path: readings.listLatest
+    title: "Read the present flow and level of the Potomac"
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060", "00065"]}
+apiExamples:
+  locations.search:
+    args: {"text": "potomac", "site_type": "ST", "limit": 2}
+  locations.get:
+    args: {"location_id": "USGS-01646500"}
+  readings.listLatest:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060", "00065"]}
+  readings.listContinuous:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "time": "2024-05-01"}
+  readings.listDaily:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "statistic": "00003", "time": "2024-05-01/2024-05-31"}
+  readings.listLatestDaily:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"]}
+  readings.listField:
+    args: {"location_ids": ["USGS-425957088141001"], "parameters": ["72019"], "time": "1970-01-01/1980-12-31"}
+  readings.listLatestField:
+    args: {"location_ids": ["USGS-425957088141001"]}
+  readings.listAnnualPeaks:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"]}
+  readings.listChannels:
+    args: {"location_ids": ["USGS-01646500"], "time": "2024-01-01/2024-12-31"}
+  series.list:
+    args: {"location_ids": ["USGS-01646500"], "parameters": ["00060"], "limit": 3}
+  series.listField:
+    args: {"location_ids": ["USGS-425957088141001"], "limit": 3}
+  series.search:
+    args: {"state": "Colorado", "county": "Boulder County", "parameters": ["00060"], "limit": 2}
+  parameters.search:
+    args: {"text": "nitrate", "limit": 2}
+  reference.listCodes:
+    args: {"list": "site-types", "limit": 3}
+  quality.getResults:
+    args: {"location_ids": ["USGS-04183500"], "parameters": ["00665"], "from": "2024-06-01", "to": "2024-06-30", "detail": "basicphyschem"}
+  quality.getSamples:
+    args: {"location_ids": ["USGS-04183500"], "parameters": ["00665"], "from": "2024-06-01", "to": "2024-06-30", "detail": "sampact"}
+  quality.getProjects:
+    args: {"location_ids": ["USGS-04183500"], "detail": "project"}
+  quality.getSummary:
+    args: {"location_id": "USGS-04183500"}
+  quality.listLocations:
+    args: {"area": {"west": -84.9, "south": 41, "east": -84.5, "north": 41.3}, "limit": 2}
