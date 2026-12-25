@@ -1,0 +1,133 @@
+---
+title: "Bento API: Tags"
+sidebarTitle: "Tags"
+description: "Bento API reference for Tags: 3 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.tags.create({ name: 'vip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    created_at?: string | number | null,
+    discarded_at?: string | number | null,
+    site_id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List tags. discarded_at is set for those that were discarded.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    created_at?: string | number | null,
+    discarded_at?: string | number | null,
+    site_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggleDiscard
+
+`tags.toggleDiscard`
+
+Discard a tag, or bring back one that is discarded: the same call does both. Look at discarded_at in tags.list first. Bento finds the tag by its name, so give the name that belongs to the ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.tags.toggleDiscard({ id: 'abc123', name: 'vip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Tag id from GET /api/v1/fetch/tags. |
+| `name` | `string` | Yes | Tag name to discard or restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

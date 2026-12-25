@@ -1,0 +1,549 @@
+[
+  {
+    "id": "subscribers.import",
+    "input": {
+      "subscribers": [
+        {
+          "email": "jane@example.com",
+          "lifetime_value_currency": "USD",
+          "lifetime_value_amount": 1000
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "subscribers.import",
+    "input": {
+      "subscribers": [
+        { "email": "user1@example.com", "firstName": "Alice" },
+        { "email": "user2@example.com", "firstName": "Bob" }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "subscribers.import",
+    "input": {
+      "subscribers": [
+        {
+          "email": "user@example.com",
+          "firstName": "John",
+          "lastName": "Doe",
+          "company": "Acme Inc",
+          "tags": "lead,mql",
+          "remove_tags": "customer"
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "emails.send",
+    "input": {
+      "emails": [
+        {
+          "to": "recipient@example.com",
+          "from": "sender@example.com",
+          "subject": "Welcome {{ name }}",
+          "html_body": "<p>Hello {{ name }}, welcome to our service!</p>",
+          "transactional": false,
+          "personalizations": { "name": "John Doe" }
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "events.track",
+    "input": {
+      "events": [
+        {
+          "type": "crm.deal_won",
+          "email": "customer@example.com",
+          "fields": { "plan": "growth", "customer": true },
+          "details": {
+            "deal_id": "deal_123",
+            "value": { "currency": "USD", "amount": 3000 }
+          }
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "events.track",
+    "input": {
+      "events": [
+        {
+          "type": "$signed_up",
+          "email": "person@example.com",
+          "fields": { "first_name": "Ari" }
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "events.track",
+    "input": {
+      "events": [
+        {
+          "type": "$purchase",
+          "email": "customer@example.com",
+          "details": {
+            "unique": { "key": "order_123" },
+            "value": { "amount": 9900, "currency": "USD" },
+            "cart": {
+              "items": [
+                {
+                  "product_name": "Annual Subscription",
+                  "product_id": "prod_123",
+                  "quantity": 1
+                }
+              ]
+            }
+          },
+          "fields": {
+            "first_name": "John",
+            "last_name": "Doe",
+            "customer_type": "new"
+          }
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "events.track",
+    "input": {
+      "events": [
+        { "email": "user@example.com", "type": "$login" },
+        {
+          "email": "user@example.com",
+          "type": "$pageView",
+          "details": { "url": "/home" }
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "broadcasts.createDrafts",
+    "input": {
+      "broadcasts": [
+        {
+          "name": "Weekly Newsletter",
+          "subject": "Your Weekly Update",
+          "content": "<p>Hi {{ name }},</p>...",
+          "type": "raw",
+          "from": { "name": "John Doe", "email": "john@example.com" },
+          "inclusive_tags": "lead,mql",
+          "exclusive_tags": "unsubscribed",
+          "segment_id": "segment_123",
+          "batch_size_per_hour": 1000
+        }
+      ]
+    },
+    "vendor": true
+  },
+  {
+    "id": "fields.create",
+    "input": { "key": "loyaltyPoints" },
+    "vendor": true
+  },
+  {
+    "id": "subscribers.create",
+    "input": { "email": "newuser@example.com" },
+    "vendor": true
+  },
+  {
+    "id": "tags.create",
+    "input": { "name": "Premium Customer" },
+    "vendor": true
+  },
+  {
+    "id": "sequences.addEmail",
+    "input": {
+      "id": "123",
+      "subject": "Welcome to Bento",
+      "html": "<h1>Hello {{ visitor.first_name }}</h1>",
+      "delay_interval": "days",
+      "delay_interval_count": 7,
+      "inbox_snippet": "Start here",
+      "editor_choice": "plain"
+    },
+    "vendor": true
+  },
+  {
+    "id": "templates.update",
+    "input": {
+      "id": 12345,
+      "subject": "Updated subject",
+      "html": "<h1>Updated HTML</h1>"
+    },
+    "vendor": true
+  },
+  {
+    "id": "subscribers.requestDeletion",
+    "input": { "email": "user@example.com" },
+    "vendor": true
+  },
+  {
+    "id": "push.send",
+    "input": {
+      "email": "user@example.com",
+      "title": "Your order has shipped",
+      "body": "Hi {{ visitor.first_name }}, it is on the way.",
+      "url": "https://acme.com/orders/1042",
+      "idempotency_key": "order-1042-shipped"
+    },
+    "vendor": true
+  },
+  {
+    "id": "workflows.propose",
+    "input": {
+      "id": "42",
+      "summary": "Add a 2-day wait after signup",
+      "base_revision": "3f9a1c0b7e2d4a65",
+      "patch": {
+        "add_nodes": [
+          {
+            "id": "wait_2d",
+            "type": "delay",
+            "config": { "delay_interval_count": 2, "delay_interval": "days" },
+            "insert_after": "trigger_1"
+          },
+          {
+            "id": "tag_yes",
+            "type": "tag",
+            "config": { "tag_name": "engaged" },
+            "insert_after": "split_1",
+            "insert_after_port": "bottom_0"
+          }
+        ],
+        "update_nodes": [
+          { "id": "email_3", "config": { "name": "Day 2 follow-up" } }
+        ],
+        "remove_nodes": ["old_tag_1"],
+        "add_links": [{ "from": "wait_2d", "to": "email_3" }],
+        "remove_links": [{ "from": "split_1", "fromPort": "bottom_1" }]
+      }
+    },
+    "vendor": true
+  },
+  {
+    "id": "subscribers.import",
+    "input": {
+      "subscribers": [
+        {
+          "email": "ann@example.org",
+          "first_name": "Ann",
+          "tags": "customer,vip",
+          "plan": "growth"
+        }
+      ]
+    }
+  },
+  {
+    "id": "emails.send",
+    "input": {
+      "emails": [
+        {
+          "to": "ann@example.org",
+          "from": "shop@example.com",
+          "subject": "Your receipt",
+          "html_body": "<p>Hello {{ order_id }}</p>",
+          "transactional": true,
+          "personalizations": { "order_id": "A-1042" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "events.track",
+    "input": {
+      "events": [
+        {
+          "type": "crm.deal_won",
+          "email": "customer@example.com",
+          "fields": { "plan": "growth", "customer": true },
+          "details": {
+            "deal_id": "deal_123",
+            "value": { "currency": "USD", "amount": 3000 }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "broadcasts.createDrafts",
+    "input": {
+      "broadcasts": [
+        {
+          "name": "June news",
+          "subject": "What is new",
+          "content": "<p>Hi {{ visitor.first_name }}</p>",
+          "type": "plain",
+          "author_id": 12,
+          "segment_id": "segment_1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "broadcasts.schedule",
+    "input": {
+      "broadcasts": [
+        {
+          "name": "June news",
+          "subject": "What is new",
+          "content": "<p>Hi {{ visitor.first_name }}</p>",
+          "type": "plain",
+          "author_id": 12,
+          "segment_id": "segment_1",
+          "send_at": "2027-06-01T09:00:00Z"
+        }
+      ]
+    }
+  },
+  { "id": "broadcasts.list", "input": {} },
+  { "id": "fields.list", "input": {} },
+  { "id": "fields.create", "input": { "key": "plan" } },
+  { "id": "subscribers.search", "input": {} },
+  { "id": "subscribers.find", "input": { "email": "ann@example.org" } },
+  { "id": "subscribers.create", "input": { "email": "ann@example.org" } },
+  { "id": "tags.list", "input": {} },
+  { "id": "tags.create", "input": { "name": "vip" } },
+  { "id": "tags.toggleDiscard", "input": { "id": "abc123", "name": "vip" } },
+  {
+    "id": "subscribers.addTag",
+    "input": { "tag": "vip", "email": "ann@example.org" }
+  },
+  {
+    "id": "subscribers.addTagWithEvent",
+    "input": { "tag": "vip", "email": "ann@example.org" }
+  },
+  {
+    "id": "subscribers.removeTag",
+    "input": { "tag": "vip", "email": "ann@example.org" }
+  },
+  {
+    "id": "subscribers.setField",
+    "input": { "key": "plan", "value": "growth", "email": "ann@example.org" }
+  },
+  {
+    "id": "subscribers.removeField",
+    "input": { "key": "plan", "email": "ann@example.org" }
+  },
+  { "id": "subscribers.subscribe", "input": { "email": "ann@example.org" } },
+  { "id": "subscribers.unsubscribe", "input": { "email": "ann@example.org" } },
+  {
+    "id": "subscribers.changeEmail",
+    "input": { "new_email": "ann.lee@example.org", "email": "ann@example.org" }
+  },
+  { "id": "segments.list", "input": {} },
+  { "id": "segments.get", "input": { "id": "abc123" } },
+  {
+    "id": "segments.updateDetails",
+    "input": { "id": "abc123", "name": "Paying customers" }
+  },
+  {
+    "id": "segments.replaceRules",
+    "input": {
+      "id": "abc123",
+      "visitor_event_query": {
+        "condition": "AND",
+        "rules": [
+          {
+            "condition": "AND",
+            "data": { "groupType": "visitor" },
+            "rules": [
+              {
+                "id": "subscription_status",
+                "field": "subscription_status",
+                "operator": "equal",
+                "value": "is_subscribed"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "segments.match",
+    "input": { "id": "abc123", "email": "ann@example.org" }
+  },
+  { "id": "sequences.list", "input": {} },
+  {
+    "id": "sequences.addEmail",
+    "input": { "id": 25, "subject": "Welcome", "html": "<p>Hello</p>" }
+  },
+  { "id": "workflows.list", "input": {} },
+  { "id": "templates.get", "input": { "id": 25 } },
+  {
+    "id": "templates.update",
+    "input": { "id": 25, "subject": "Welcome to Acme" }
+  },
+  {
+    "id": "subscribers.requestDeletion",
+    "input": { "email": "ann@example.org" }
+  },
+  { "id": "stats.getSite", "input": {} },
+  { "id": "stats.getSegment", "input": { "segment_id": "abc123" } },
+  { "id": "stats.getAds", "input": {} },
+  { "id": "checks.searchBlacklists", "input": { "domain": "example.com" } },
+  { "id": "checks.validateEmail", "input": { "email": "ann@example.org" } },
+  { "id": "checks.moderateContent", "input": { "content": "Hello there" } },
+  { "id": "checks.guessGender", "input": { "name": "Ann" } },
+  {
+    "id": "checks.validateEmailStrictly",
+    "input": { "email": "ann@example.org" }
+  },
+  { "id": "delivery.getReport", "input": {} },
+  { "id": "delivery.listEvents", "input": { "email": "sam@example.org" } },
+  { "id": "chat.listConversations", "input": {} },
+  {
+    "id": "chat.listConversationsByEmail",
+    "input": { "contact_email": "sam@example.org" }
+  },
+  { "id": "chat.getConversation", "input": { "id": "abc123" } },
+  { "id": "chat.listInboxes", "input": {} },
+  {
+    "id": "chat.startConversation",
+    "input": {
+      "inbox_id": 3,
+      "contact_email": "ann@example.org",
+      "message_content": "Hello Ann"
+    }
+  },
+  {
+    "id": "chat.sendReply",
+    "input": { "id": "abc123", "message_content": "It is on its way." }
+  },
+  {
+    "id": "chat.addNote",
+    "input": { "id": "abc123", "content": "Asked for a refund." }
+  },
+  { "id": "chat.setStatus", "input": { "id": "abc123", "status": "resolved" } },
+  { "id": "account.getUser", "input": {} },
+  { "id": "teams.listMembers", "input": { "team_id": 25 } },
+  { "id": "teams.list", "input": {} },
+  { "id": "teams.create", "input": { "name": "Acme" } },
+  { "id": "teams.get", "input": { "id": 25 } },
+  { "id": "teams.update", "input": { "id": 25, "name": "Acme Europe" } },
+  { "id": "teams.delete", "input": { "id": 25 } },
+  { "id": "sites.list", "input": { "team_id": 25 } },
+  { "id": "sites.create", "input": { "team_id": 25, "name": "Acme shop" } },
+  { "id": "sites.get", "input": { "id": 25 } },
+  { "id": "sites.update", "input": { "id": 25, "name": "Acme store" } },
+  {
+    "id": "layouts.save",
+    "input": {
+      "layouts": [
+        { "name": "Newsletter", "html": "<html>{{ content }}</html>" }
+      ]
+    }
+  },
+  { "id": "authors.list", "input": {} },
+  { "id": "subscribers.getActivity", "input": { "email": "ann@example.org" } },
+  { "id": "subscribers.export", "input": {} },
+  { "id": "events.export", "input": { "type": "$purchase" } },
+  { "id": "broadcasts.get", "input": { "id": "abc123" } },
+  {
+    "id": "broadcasts.updateContent",
+    "input": { "id": "abc123", "subject": "What is new in June" }
+  },
+  {
+    "id": "broadcasts.update",
+    "input": {
+      "id": "abc123",
+      "send_at": "2027-06-01T09:00:00Z",
+      "approved": true
+    }
+  },
+  { "id": "workflows.get", "input": { "id": "abc123" } },
+  { "id": "workflows.getStats", "input": { "id": "abc123" } },
+  { "id": "emails.render", "input": { "template_id": 123 } },
+  {
+    "id": "emails.sendTest",
+    "input": { "to": ["ann@example.com"], "template_id": 123 }
+  },
+  {
+    "id": "images.upload",
+    "input": {
+      "file": {
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC",
+        "filename": "header.png",
+        "contentType": "image/png"
+      }
+    }
+  },
+  { "id": "chat.getOverview", "input": {} },
+  { "id": "agents.list", "input": {} },
+  { "id": "agents.get", "input": { "id": 25 } },
+  {
+    "id": "agents.update",
+    "input": { "id": 25, "instructions": "Answer in two sentences." }
+  },
+  {
+    "id": "agents.simulateReply",
+    "input": { "id": 25, "test_message": "Where is my order?" }
+  },
+  { "id": "agents.listTools", "input": { "id": 25 } },
+  {
+    "id": "agents.updateTool",
+    "input": {
+      "id": 25,
+      "kind": "add_label",
+      "enabled": true,
+      "config": { "allowed_labels": ["refund"] }
+    }
+  },
+  { "id": "agents.listToolCalls", "input": { "id": 25 } },
+  { "id": "procedures.list", "input": {} },
+  {
+    "id": "procedures.create",
+    "input": {
+      "name": "Refund",
+      "trigger": "The customer wants a refund",
+      "steps": [{ "type": "instruction", "text": "Ask for the order number." }]
+    }
+  },
+  { "id": "procedures.listTemplates", "input": {} },
+  { "id": "procedures.get", "input": { "id": 25 } },
+  { "id": "procedures.update", "input": { "id": 25, "enabled": true } },
+  { "id": "procedures.delete", "input": { "id": 25 } },
+  { "id": "procedures.listRuns", "input": { "id": 25 } },
+  {
+    "id": "push.send",
+    "input": {
+      "title": "Your order shipped",
+      "body": "It arrives tomorrow.",
+      "email": "ann@example.org",
+      "idempotency_key": "order-1042-shipped"
+    }
+  },
+  { "id": "workflows.listProposals", "input": { "id": "abc123" } },
+  {
+    "id": "workflows.propose",
+    "input": {
+      "id": "abc123",
+      "summary": "Wait two days before the reminder",
+      "patch": {
+        "update_nodes": [
+          {
+            "id": "node-delay-1",
+            "config": { "delay_interval_count": "2", "delay_interval": "days" }
+          }
+        ]
+      },
+      "base_revision": "0123456789abcdef"
+    }
+  },
+  {
+    "id": "workflows.getProposal",
+    "input": { "id": "abc123", "proposal_id": "prop_1" }
+  }
+]
