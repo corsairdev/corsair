@@ -251,6 +251,13 @@ test('sends a file as it is, with its place in the address', async () => {
 	expect(Buffer.from(calls[0]?.body as Uint8Array).toString()).toBe('Hello');
 });
 
+test('does not give the password in a version of a page', async () => {
+	replies = [json({ id: pageId, meta: { icon: '', password: 'abc' } })];
+	await expect(
+		send(options, 'pages.getVersion', { siteId, pageId, versionId: pageId }),
+	).resolves.toEqual({ id: pageId, meta: { icon: '', hasPassword: true } });
+});
+
 test('does not give the password of a page', async () => {
 	replies = [json({ id: pageId, password: 'abc' })];
 	await expect(send(options, 'pages.get', { siteId, pageId })).resolves.toEqual(

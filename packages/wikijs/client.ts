@@ -173,6 +173,10 @@ export async function send(
 		await call('folders.get', { siteId: args.siteId, folderId: args.parentId });
 	const reply = await call(id, prepare(id, args));
 	if (id === 'pages.get') return safe(reply);
+	if (id === 'pages.getVersion') {
+		const version = Object(reply);
+		return { ...version, meta: safe(version.meta) };
+	}
 	const { page } = Object(reply);
 	if (!page) return reply;
 	const saved = { ...Object(reply), page: safe(page) };
