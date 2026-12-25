@@ -1,0 +1,356 @@
+---
+title: "spoonacular API: Ingredients"
+sidebarTitle: "Ingredients"
+description: "spoonacular API reference for Ingredients: 7 `spoonacular.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [spoonacular API reference](/plugins/spoonacular/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## computeAmount
+
+`ingredients.computeAmount`
+
+Work out how much of an ingredient has a given amount of a nutrient.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.computeAmount({
+	ingredient_id: 9266,
+	nutrient: 'protein',
+	target: 2,
+	unit: 'oz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredient_id` | `number` | Yes | ID of the ingredient, from ingredients.search. |
+| `nutrient` | `string` | Yes | Nutrient, such as protein. |
+| `target` | `number` | Yes | Amount of the nutrient to reach. |
+| `unit` | `string` | No | Unit of the answer, such as oz. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+
+
+
+---
+
+## computeGlycemicLoad
+
+`ingredients.computeGlycemicLoad`
+
+Work out the glycemic index and load of ingredients.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.computeGlycemicLoad({
+	ingredients: ['1 kiwi', '2 cups rice'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredients` | `string[]` | Yes | Ingredients with amounts, such as 200 g flour. |
+| `language` | `en \| de` | No | Language of the text. The default is English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalGlycemicLoad` | `number \| null` | No | — |
+| `ingredients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ingredients full type">
+
+```text
+{
+  id?: number | null,
+  original?: string | null,
+  glycemicIndex?: number | null,
+  glycemicLoad?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertAmount
+
+`ingredients.convertAmount`
+
+Convert an amount of an ingredient, such as 2.5 cups of flour to grams.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.convertAmount({
+	name: 'flour',
+	amount: 2.5,
+	from: 'cups',
+	to: 'grams',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the ingredient. |
+| `amount` | `number` | Yes | Amount to convert. |
+| `from` | `string` | Yes | Its unit, such as cups. |
+| `to` | `string` | Yes | Unit to convert to, such as grams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceAmount` | `number \| null` | No | — |
+| `sourceUnit` | `string \| null` | No | — |
+| `targetAmount` | `number \| null` | No | — |
+| `targetUnit` | `string \| null` | No | — |
+| `answer` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`ingredients.get`
+
+Read one ingredient: price, aisle, possible units and nutrition for an amount.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.get({ ingredient_id: 9266, amount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredient_id` | `number` | Yes | ID of the ingredient, from ingredients.search. |
+| `amount` | `number` | No | Amount to work out price and nutrition for. |
+| `unit` | `string` | No | Unit of the amount, such as grams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `original` | `string \| null` | No | — |
+| `originalName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `nameClean` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `unitShort` | `string \| null` | No | — |
+| `unitLong` | `string \| null` | No | — |
+| `possibleUnits` | `string[] \| null` | No | — |
+| `estimatedCost` | `object \| null` | No | — |
+| `consistency` | `string \| null` | No | — |
+| `shoppingListUnits` | `string[] \| null` | No | — |
+| `aisle` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `meta` | `any[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `categoryPath` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  value?: number | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  nutrients?: {
+    name?: string | null,
+    amount?: number | null,
+    unit?: string | null,
+    percentOfDailyNeeds?: number | null
+  }[] | null,
+  properties?: {
+    name?: string | null,
+    amount?: number | null,
+    unit?: string | null
+  }[] | null,
+  caloricBreakdown?: {
+    percentProtein?: number | null,
+    percentFat?: number | null,
+    percentCarbs?: number | null
+  } | null,
+  weightPerServing?: {
+    amount?: number | null,
+    unit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubstitutes
+
+`ingredients.listSubstitutes`
+
+List what can stand in for an ingredient, by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.listSubstitutes({ name: 'butter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the ingredient, such as butter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredient` | `string \| null` | No | — |
+| `substitutes` | `string[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`ingredients.search`
+
+Search ingredients, such as apples or cheddar.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.search({ text: 'banana', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | What to look for. |
+| `intolerances` | `string[]` | No | Allergies to avoid, such as egg. |
+| `add_details` | `boolean` | No | Add the aisle and possible units. |
+| `add_children` | `boolean` | No | Also show more exact kinds of what was found. |
+| `language` | `en \| de` | No | Language of the text. The default is English. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+| `offset` | `number` | No | Results to skip, for the next page, up to 900. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  image?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestNames
+
+`ingredients.suggestNames`
+
+Complete the first letters of the name of an ingredient.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.ingredients.suggestNames({ text: 'appl', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | First letters. |
+| `add_details` | `boolean` | No | Add the ID, aisle and possible units. |
+| `language` | `en \| de` | No | Language of the text. The default is English. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  image?: string | null,
+  id?: number | null,
+  aisle?: string | null,
+  possibleUnits?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,289 @@
+---
+title: "spoonacular API: Food"
+sidebarTitle: "Food"
+description: "spoonacular API reference for Food: 6 `spoonacular.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [spoonacular API reference](/plugins/spoonacular/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyzeImage
+
+`food.analyzeImage`
+
+Tell what dish a picture shows, estimate its nutrition and list similar recipes.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.food.analyzeImage({ image_url: 'https://example.com/dish.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | Public address of the picture. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nutrition` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `recipes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nutrition full type">
+
+```text
+{
+  recipesUsed?: number | null,
+  calories?: {
+    value?: number | null,
+    unit?: string | null,
+    confidenceRange95Percent?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    standardDeviation?: number | null
+  } | null,
+  fat?: {
+    value?: number | null,
+    unit?: string | null,
+    confidenceRange95Percent?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    standardDeviation?: number | null
+  } | null,
+  protein?: {
+    value?: number | null,
+    unit?: string | null,
+    confidenceRange95Percent?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    standardDeviation?: number | null
+  } | null,
+  carbs?: {
+    value?: number | null,
+    unit?: string | null,
+    confidenceRange95Percent?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    standardDeviation?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  name?: string | null,
+  probability?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipes full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  imageType?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## answerQuestion
+
+`food.answerQuestion`
+
+Answer a question about nutrition, such as "How much vitamin C is in 2 apples?".
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.food.answerQuestion({ question: 'How much vitamin c is in 2 apples?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `string` | Yes | The question. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+
+
+
+---
+
+## findInText
+
+`food.findInText`
+
+Find the dishes and ingredients that a text mentions.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.food.findInText({ text: 'I like tacos and pizza with mushrooms.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```text
+{
+  annotation?: string | null,
+  image?: string | null,
+  tag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRandomJoke
+
+`food.getRandomJoke`
+
+Read a random joke about food.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.food.getRandomJoke({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## getRandomTrivia
+
+`food.getRandomTrivia`
+
+Read a random fact about food.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.food.getRandomTrivia({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | — |
+
+
+
+---
+
+## searchVideos
+
+`food.searchVideos`
+
+Search recipe videos on YouTube.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.food.searchVideos({ text: 'chicken soup', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | What to look for. |
+| `meal_type` | `string` | No | Kind of dish, such as main course. |
+| `cuisines` | `string[]` | No | One of these cuisines. |
+| `diet` | `gluten free \| ketogenic \| vegetarian \| lacto-vegetarian \| ovo-vegetarian \| vegan \| pescetarian \| paleo \| primal \| low fodmap \| whole30` | No | Diet. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+| `offset` | `number` | No | Results to skip, for the next page, up to 900. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videos` | `object[] \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="videos full type">
+
+```text
+{
+  title?: string | null,
+  length?: number | null,
+  rating?: number | null,
+  shortTitle?: string | null,
+  thumbnail?: string | null,
+  views?: number | null,
+  youTubeId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,197 @@
+---
+title: "spoonacular API: Menu Items"
+sidebarTitle: "Menu Items"
+description: "spoonacular API reference for Menu Items: 3 `spoonacular.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [spoonacular API reference](/plugins/spoonacular/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`menuItems.get`
+
+Read one dish of a restaurant chain, with its nutrition.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.menuItems.get({ menu_item_id: 424571 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu_item_id` | `number` | Yes | ID of the menu item, from menuItems.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `restaurantChain` | `string \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `badges` | `string[] \| null` | No | — |
+| `breadcrumbs` | `string[] \| null` | No | — |
+| `generatedText` | `string \| null` | No | — |
+| `imageType` | `string \| null` | No | — |
+| `likes` | `number \| null` | No | — |
+| `servings` | `object \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `spoonacularScore` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nutrition full type">
+
+```text
+{
+  nutrients?: {
+    name?: string | null,
+    amount?: number | null,
+    unit?: string | null,
+    percentOfDailyNeeds?: number | null
+  }[] | null,
+  caloricBreakdown?: {
+    percentProtein?: number | null,
+    percentFat?: number | null,
+    percentCarbs?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="servings full type">
+
+```text
+{
+  number?: number | null,
+  size?: number | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`menuItems.search`
+
+Search dishes of US restaurant chains.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.menuItems.search({ text: 'burger', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | What to look for. |
+| `nutrients` | `object` | No | Limits for nutrients per serving, such as &#123;"Protein": &#123;"min": 20&#125;, "Calories": &#123;"max": 500&#125;&#125;. Calories are in kcal, the rest in grams, milligrams or micrograms as on a label. |
+| `add_details` | `boolean` | No | Add more about each dish. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+| `offset` | `number` | No | Results to skip, for the next page, up to 900. |
+
+<AccordionGroup>
+<Accordion title="nutrients full type">
+
+```text
+Record<Carbs | Protein | Calories | Fat | Alcohol | Caffeine | Copper | Calcium | Choline | Cholesterol | Fluoride | SaturatedFat | VitaminA | VitaminC | VitaminD | VitaminE | VitaminK | VitaminB1 | VitaminB2 | VitaminB5 | VitaminB3 | VitaminB6 | VitaminB12 | Fiber | Folate | FolicAcid | Iodine | Iron | Magnesium | Manganese | Phosphorus | Potassium | Selenium | Sodium | Sugar | Zinc, {
+  min?: number,
+  max?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menuItems` | `object[] \| null` | No | — |
+| `totalMenuItems` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="menuItems full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  restaurantChain?: string | null,
+  image?: string | null,
+  imageType?: string | null,
+  servings?: {
+    number?: number | null,
+    size?: number | null,
+    unit?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestNames
+
+`menuItems.suggestNames`
+
+Complete the first letters of the name of a dish.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.menuItems.suggestNames({ text: 'chicke', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | First letters. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
