@@ -5,6 +5,7 @@ import type { Loose } from './shapes';
 import { list, record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
+import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -104,7 +105,11 @@ function connect(resolved: string, id: Id): Tools {
 }
 
 export async function send(resolved: string, id: Id, args: Loose) {
-	return shape(id, await perform(id, args, connect(resolved, id)));
+	const address = server(JSON.parse(resolved).baseUrl);
+	const reply = await inTurn(address, id, routes[id], args, () =>
+		perform(id, args, connect(resolved, id)),
+	);
+	return shape(id, reply);
 }
 
 /** The reply as the server sent it. Only the webhook setup needs it: it holds the signing secret. */
@@ -353,15 +358,11 @@ async function upload(args: Loose, { call }: Tools) {
 			() =>
 				` An empty record of it is left: delete attachment ${attachmentId}.`,
 		);
+		// Only the text changes: the status and the waiting time stay with the error.
 		if (error instanceof ApiError && error.status === 422)
-			throw new Error(
-				'Firefly III attachments.upload: the server does not take this kind of file, or it is too large.' +
-					left,
-			);
-		if (left)
-			throw new Error(
-				`Firefly III attachments.upload: the file could not be sent.${left}`,
-			);
+			error.message = `Firefly III attachments.upload: the server does not take this kind of file, or it is too large.${left}`;
+		else if (left && error instanceof Error)
+			error.message = `Firefly III attachments.upload: the file could not be sent.${left}`;
 		throw error;
 	}
 	return call(at, {

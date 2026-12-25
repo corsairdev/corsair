@@ -142,6 +142,7 @@ export const routes = {
 	'bills.listRules': {
 		method: 'GET',
 		path: '/bills/{billId}/rules',
+		query: ['page', 'limit'],
 		riskLevel: 'read',
 		description: 'Lists the rules that link transactions to a bill.',
 	},
@@ -202,7 +203,7 @@ export const routes = {
 	'budgetLimits.listForBudget': {
 		method: 'GET',
 		path: '/budgets/{budgetId}/limits',
-		query: ['start', 'end'],
+		query: ['start', 'end', 'page', 'limit'],
 		riskLevel: 'read',
 		description: 'Lists the amounts set aside for one budget.',
 	},
@@ -240,7 +241,7 @@ export const routes = {
 	'budgetLimits.list': {
 		method: 'GET',
 		path: '/budget-limits',
-		query: ['start', 'end'],
+		query: ['start', 'end', 'page', 'limit'],
 		riskLevel: 'read',
 		description:
 			'Lists the amounts set aside for all budgets in a period, with what was spent.',

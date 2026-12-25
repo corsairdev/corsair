@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { fireflyiiiEndpointInputSchemas as inputs } from './index';
+import {
+	fireflyiiiEndpointInputSchemas as inputs,
+	fireflyiiiEndpointOutputSchemas as outputs,
+} from './index';
 
 const ORIGIN = 'https://firefly.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
@@ -371,6 +374,7 @@ describe('files', () => {
 		replies = [record('4', {}), json({}, 422), done()];
 		const error = await failure(run('attachments.upload', args));
 		expect(error.message).toContain('does not take this kind of file');
+		expect(error).toMatchObject({ status: 422 });
 		expect(sent().at(-1)).toBe('DELETE /attachments/4');
 	});
 
@@ -378,6 +382,7 @@ describe('files', () => {
 		replies = [record('4', {}), json({}, 422), json({}, 500)];
 		const error = await failure(run('attachments.upload', args));
 		expect(error.message).toContain('delete attachment 4');
+		expect(error).toMatchObject({ status: 422 });
 	});
 });
 
@@ -463,6 +468,17 @@ test.each<[Id, object]>([
 	['transactions.create', { transactions: [] }],
 	['transactions.search', { query: 'amount_more:abc' }],
 	['transactions.search', { query: 'amount_more:' }],
+	...[
+		'-amount_more:x',
+		'(food amount_less:x)',
+		'foreign_amount_is:"a 5"',
+		'amount_more:-5',
+		'amount_more: tag_is:5',
+		'amount_more:50)',
+		'(tag_is:a)amount_more:x',
+		'tag_is:"a" amount_more:pending',
+		`amount_more:${'1'.repeat(2000)}`,
+	].map((query): [Id, object] => ['transactions.search', { query }]),
 	[
 		'rules.setTriggers',
 		{ ruleId: '1', triggers: [{ type: 'amount_more', value: 'x' }] },
@@ -485,6 +501,15 @@ test.each<[Id, object]>([
 });
 test.each<[Id, object]>([
 	['transactions.search', { query: 'amount_more:50 category_is:"Eating out"' }],
+	...[
+		'description_contains:"amount_more:pending"',
+		'"amount_more:pending"',
+		'-"the \\" amount_more:pending"',
+		'(amount_more:50) food',
+		'amount_more: 50',
+		'amount_less:"-5.50"',
+		'-amount_is:12.50',
+	].map((query): [Id, object] => ['transactions.search', { query }]),
 	[
 		'rules.setTriggers',
 		{
@@ -501,4 +526,72 @@ test.each<[Id, object]>([
 	],
 ])('%s takes %j', (id, input) => {
 	expect(inputs[id].safeParse(input).success).toBe(true);
+});
+
+test('checks a long query at once', () => {
+	const start = Date.now();
+	for (const query of [
+		'amount'.repeat(20_000),
+		'amount'.repeat(333),
+		'-('.repeat(999),
+		'"'.repeat(1999),
+		'\\"'.repeat(999),
+		'a:'.repeat(999),
+	])
+		inputs['transactions.search'].safeParse({ query });
+	expect(Date.now() - start).toBeLessThan(1000);
+});
+
+test('two changes of one piggy bank wait for each other', async () => {
+	const pig = (one: string, two: string) =>
+		json({
+			data: {
+				id: '3',
+				attributes: {
+					accounts: [
+						{ account_id: '1', current_amount: one },
+						{ account_id: '2', current_amount: two },
+					],
+				},
+			},
+		});
+	replies = [
+		pig('20', '20'),
+		pig('30', '20'),
+		pig('30', '20'),
+		pig('30', '40'),
+	];
+	await Promise.all([
+		run('piggyBanks.setSaved', {
+			piggyBankId: '3',
+			accountId: '1',
+			current_amount: '30',
+		}),
+		run('piggyBanks.setSaved', {
+			piggyBankId: '3',
+			accountId: '2',
+			current_amount: '40',
+		}),
+	]);
+	expect(calls.map(({ method }) => method)).toEqual([
+		'GET',
+		'PUT',
+		'GET',
+		'PUT',
+	]);
+	expect(calls[3]!.body).toMatchObject({
+		accounts: [
+			{ account_id: '1', current_amount: '30' },
+			{ account_id: '2', current_amount: '40' },
+		],
+	});
+});
+
+test('an answer that is no webhook is not made into one', async () => {
+	for (const data of [[null], [5], [[]]]) {
+		replies = [json({ data })];
+		const shown = await run('webhooks.list', {});
+		expect(shown).toEqual({ data });
+		expect(outputs['webhooks.list'].safeParse(shown).success).toBe(false);
+	}
 });

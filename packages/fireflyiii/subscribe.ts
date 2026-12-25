@@ -11,6 +11,7 @@ import { unshaped } from './client';
 const hook = z.object({
 	id: z.string().min(1),
 	attributes: z.object({
+		title: z.string(),
 		url: z.string(),
 		active: z.boolean(),
 		triggers: z.array(z.string()),
@@ -32,6 +33,7 @@ const SETTINGS = {
 };
 const mark = (url: string) =>
 	createHash('sha256').update(url).digest('hex').slice(0, 16);
+const name = (url: string) => `Corsair ${mark(url)}`;
 // The saved ID knows the address too, so a webhook of someone else is never touched.
 const save = ({ id, attributes }: Hook) => `${id}-${mark(attributes.url)}`;
 const armed = ({ attributes }: Hook, target: string) =>
@@ -60,7 +62,10 @@ export async function subscribe(
 		const same = (await all(ctx.key)).filter(
 			({ attributes }) => attributes.url === target,
 		);
-		const kept = same.find((one) => save(one) === current?.vendorId) ?? same[0];
+		const kept =
+			same.find((one) => save(one) === current?.vendorId) ??
+			// One that was made before its ID was saved. A webhook with another title is not ours.
+			same.find(({ attributes }) => attributes.title === name(target));
 		if (kept && armed(kept, target))
 			return { vendorId: save(kept), secret: kept.attributes.secret };
 		const { data } = one.parse(
@@ -70,7 +75,7 @@ export async function subscribe(
 						...SETTINGS,
 					})
 				: await unshaped(ctx.key, 'webhooks.create', {
-						title: `Corsair ${mark(target)}`,
+						title: name(target),
 						url: target,
 						...SETTINGS,
 					}),
@@ -100,7 +105,10 @@ export async function unsubscribe(
 		if (ours)
 			await unshaped(ctx.key, 'webhooks.delete', { webhookId: ours.id });
 	} catch (error) {
-		// Switched off for the whole server, it sends nothing either.
-		if (!(error instanceof ApiError && error.status === 404)) throw error;
+		// It sends nothing now, but would again once webhooks are switched on.
+		if (error instanceof ApiError && error.status === 404)
+			error.message =
+				'Webhooks are switched off in this Firefly III, so the webhook of Corsair could not be removed. Remove it there, or try again when they are on';
+		throw error;
 	}
 }

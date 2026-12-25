@@ -47,11 +47,35 @@ const rate = z
 	);
 const when = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 /** The server reads an amount that is no number as none at all, and then every transaction matches. */
+const oddAmount = (query: string) => {
+	// As the server reads it: signs and brackets, a field with a colon, and a value that may be in quotes.
+	const parts =
+		/[-(]*(?:([^ :"(-][^ :]*): *(?:"((?:\\"|[^"])*)"?|([^ )]*))|"(?:\\"|[^"])*"?|[^ ]+)/g;
+	for (const {
+		0: whole,
+		1: field,
+		2: quoted,
+		3: plain,
+		index,
+	} of query.matchAll(parts)) {
+		if (!field?.toLowerCase().includes('amount')) continue;
+		// Outside brackets a closing one belongs to the value.
+		const closes = query[index + whole.length] === ')';
+		if (
+			!/^-?\d+(\.\d+)?$/.test(quoted ?? plain ?? '') ||
+			(quoted === undefined &&
+				(plain!.startsWith('-') || (closes && !query.includes('('))))
+		)
+			return true;
+	}
+	return false;
+};
 const search = z
 	.string()
 	.min(1)
+	.max(2000)
 	.refine(
-		(value) => !/amount\w*:(?!\s*"?-?\d+(\.\d+)?"?(\s|$))/i.test(value),
+		(value) => !oddAmount(value),
 		'Give a number after an amount operator, such as amount_more:50',
 	);
 
@@ -217,7 +241,9 @@ export const fireflyiiiEndpointInputSchemas = {
 				),
 			currency_code: code
 				.optional()
-				.describe('Currency of the account. If left out, the primary one'),
+				.describe(
+					'Currency of the account. If left out, a new account gets the primary one and an old one keeps its own',
+				),
 			active: z
 				.boolean()
 				.optional()
@@ -341,7 +367,9 @@ export const fireflyiiiEndpointInputSchemas = {
 				),
 			currency_code: code
 				.optional()
-				.describe('Currency of the account. If left out, the primary one'),
+				.describe(
+					'Currency of the account. If left out, a new account gets the primary one and an old one keeps its own',
+				),
 			active: z
 				.boolean()
 				.optional()
@@ -499,6 +527,21 @@ export const fireflyiiiEndpointInputSchemas = {
 		),
 	'bills.listRules': z.strictObject({
 		billId: uid.describe('Id of the bill, from bills.list'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page to read, starting at 1'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(500)
+			.optional()
+			.describe(
+				'Records per page. If left out, the number in the preferences of the user, 50 at first',
+			),
 	}),
 	'bills.listTransactions': z
 		.strictObject({
@@ -580,7 +623,9 @@ export const fireflyiiiEndpointInputSchemas = {
 			amount_max: amount.describe('Most it costs'),
 			currency_code: code
 				.optional()
-				.describe('Currency of both amounts. If left out, the primary one'),
+				.describe(
+					'Currency of both amounts. If left out, a new bill gets the primary one and an old one keeps its own',
+				),
 			date: z.iso.date().describe('Day of the first payment'),
 			repeat_freq: z
 				.enum(['weekly', 'monthly', 'quarterly', 'half-year', 'yearly'])
@@ -649,7 +694,9 @@ export const fireflyiiiEndpointInputSchemas = {
 			amount_max: amount.optional().describe('Most it costs'),
 			currency_code: code
 				.optional()
-				.describe('Currency of both amounts. If left out, the primary one'),
+				.describe(
+					'Currency of both amounts. If left out, a new bill gets the primary one and an old one keeps its own',
+				),
 			date: z.iso.date().optional().describe('Day of the first payment'),
 			repeat_freq: z
 				.enum(['weekly', 'monthly', 'quarterly', 'half-year', 'yearly'])
@@ -733,6 +780,21 @@ export const fireflyiiiEndpointInputSchemas = {
 			budgetId: uid.describe('Id of the budget, from budgets.list'),
 			start: z.iso.date().optional().describe('First day'),
 			end: z.iso.date().optional().describe('Last day'),
+			page: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('Page to read, starting at 1'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(500)
+				.optional()
+				.describe(
+					'Records per page. If left out, the number in the preferences of the user, 50 at first',
+				),
 		})
 		.refine(
 			(v) => (v.start === undefined) === (v.end === undefined),
@@ -750,7 +812,9 @@ export const fireflyiiiEndpointInputSchemas = {
 			amount: amount.describe('Amount set aside'),
 			currency_code: code
 				.optional()
-				.describe('Currency of the amount. If left out, the primary one'),
+				.describe(
+					'Currency of the amount. If left out, a new limit gets the primary one and an old one keeps its own',
+				),
 			notes: z
 				.string()
 				.max(32768)
@@ -779,7 +843,9 @@ export const fireflyiiiEndpointInputSchemas = {
 			amount: amount.optional().describe('Amount set aside'),
 			currency_code: code
 				.optional()
-				.describe('Currency of the amount. If left out, the primary one'),
+				.describe(
+					'Currency of the amount. If left out, a new limit gets the primary one and an old one keeps its own',
+				),
 			notes: z
 				.string()
 				.max(32768)
@@ -808,6 +874,21 @@ export const fireflyiiiEndpointInputSchemas = {
 		.strictObject({
 			start: z.iso.date().describe('First day'),
 			end: z.iso.date().describe('Last day'),
+			page: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('Page to read, starting at 1'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(500)
+				.optional()
+				.describe(
+					'Records per page. If left out, the number in the preferences of the user, 50 at first',
+				),
 		})
 		.refine(
 			(v) => v.start === undefined || v.end === undefined || v.end >= v.start,
@@ -936,7 +1017,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			auto_budget_currency_code: code
 				.optional()
 				.describe(
-					'Currency of auto_budget_amount. If left out, the primary one',
+					'Currency of auto_budget_amount. If left out, it stays as it is, and is the primary one at first',
 				),
 			auto_budget_period: z
 				.enum([
@@ -1009,7 +1090,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			auto_budget_currency_code: code
 				.optional()
 				.describe(
-					'Currency of auto_budget_amount. If left out, the primary one',
+					'Currency of auto_budget_amount. If left out, it stays as it is, and is the primary one at first',
 				),
 			auto_budget_period: z
 				.enum([

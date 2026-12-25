@@ -67,7 +67,7 @@ function hook(value: unknown) {
 	return {
 		...rest,
 		...(Array.isArray(responses) && { response: responses[0] }),
-		url: origin(url),
+		...(typeof url === 'string' && { url: origin(url) }),
 	};
 }
 
@@ -104,7 +104,7 @@ export function shape(id: string, reply: unknown): unknown {
 	if (Array.isArray(reply)) return { data: reply.map(tidy) };
 	const { data, meta, ...rest } = record(reply);
 	if (data === undefined) return tidy(rest);
-	const one =
+	const cut =
 		id === 'webhooks.listMessages'
 			? message
 			: id === 'webhooks.listAttempts'
@@ -112,6 +112,9 @@ export function shape(id: string, reply: unknown): unknown {
 				: id.startsWith('webhooks.')
 					? hook
 					: flat;
+	// What is no record goes on as it is, and the output schema refuses it.
+	const one = (item: unknown) =>
+		item && typeof item === 'object' && !Array.isArray(item) ? cut(item) : item;
 	if (!Array.isArray(data)) return one(data);
 	const { total, per_page, current_page, total_pages } = record(
 		record(meta).pagination,

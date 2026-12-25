@@ -168,7 +168,7 @@ describe('setting up a webhook', () => {
 		type: 'webhooks',
 		id,
 		attributes: {
-			title: 'Corsair',
+			title: 'Corsair 69f5fc9d4085a93c',
 			url: target,
 			active: true,
 			triggers: ['ANY'],
@@ -249,6 +249,14 @@ describe('setting up a webhook', () => {
 		expect(calls.at(-1)).toBe('PUT webhooks/7');
 	});
 
+	it('leaves a webhook of someone else at the same address alone', async () => {
+		there = [hook('7', { title: 'Mine' })];
+		await expect(subscribe()).resolves.toMatchObject({
+			vendorId: saved('new'),
+		});
+		expect(calls).toEqual(['GET webhooks', 'POST webhooks']);
+	});
+
 	it('says who can help when the server has webhooks switched off', async () => {
 		there = [];
 		off = true;
@@ -256,10 +264,13 @@ describe('setting up a webhook', () => {
 			code: 'needs_admin',
 			message: expect.stringContaining('ALLOW_WEBHOOKS'),
 		});
-		// It sends nothing then, so there is nothing to remove.
+		// It would send again later, so this is not a success.
 		await expect(
 			contract.unsubscribe!(ctx, { vendorId: saved('7'), resource: '' }),
-		).resolves.toBeUndefined();
+		).rejects.toMatchObject({
+			status: 404,
+			message: expect.stringContaining('could not be removed'),
+		});
 	});
 
 	it('removes only its own', async () => {
