@@ -1,0 +1,3437 @@
+{
+  "plugin": "fal",
+  "appName": "fal",
+  "url": "https://mcp.fal.ai/mcp",
+  "fetched": "2026-12-25",
+  "tools": [
+    {
+      "name": "search_models",
+      "title": "Search fal.ai Models",
+      "description": "Search fal.ai's model catalog by task or model name, e.g. 'text to speech', 'upscale image', 'remove background', 'lipsync', 'music', 'nano banana', 'kling', or by what's wanted, e.g. 'photorealistic portrait', 'remove watermark', 'gif'.\nA task phrase is searched with the matching catalog category, and fal's published picks for that task come first, tagged recommended. Entries with a caveat (superseded by a listed newer version, routed as another task, trainer, LoRA/style/preset variant, streaming, not callable) are listed last. Listed models carry price: fal's public price for one standard job (a 5 s clip, 1 image, 1,000 characters of speech), so models compare on the same job; a query asking for cheap, cheapest or affordable models sorts by it. A query that names no model is also ranked against the catalog's names, tags and descriptions, among models that make what it describes (relaxed_search relevance). A search with no match is matched against catalog model names however they're spelled, or retried once more broadly (relaxed_search); retired_matches lists retired models it found. When nothing current matches, empty_reason says why and alternatives lists fal's published picks for the task, as alternatives, not the named model. To browse what is trending or newest, omit query and pass sort (with a category to narrow it).\nReturns catalog model IDs for get_model_schema, run_model and submit_jobs. A few catalog listings can't run through MCP: those are tagged callable: false with a not_callable_reason; don't call them, tell the user. A realtime session app also carries a playground_url, where the user can run it; other such listings carry only a model_page_url and no playground. mode_hint: realtime_session is a softer signal from the description; confirm with get_model_schema before planning a run.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "query": {
+            "description": "A task, model name or short description of what's wanted, e.g. 'text to speech', 'upscale image', 'flux', 'kling image to video', 'anime style image'. Prompt content isn't needed.",
+            "type": "string"
+          },
+          "category": {
+            "description": "Catalog category: text-to-image, image-to-image (edits), text-to-video, image-to-video, video-to-video, text-to-speech, speech-to-text, text-to-audio (music, sound effects), audio-to-video, image-to-3d, text-to-3d, training, vision, llm. Aliases such as image-editing, tts or text-to-music are mapped.",
+            "type": "string"
+          },
+          "sort": {
+            "description": "Browse instead of search: trending is Explore's Trending order, recent is Recently added. Use it without query; keep it unchanged when following a cursor.",
+            "type": "string",
+            "enum": ["trending", "recent"]
+          },
+          "limit": {
+            "description": "Max results to return (default 20)",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "description": "Pagination cursor from a previous response's next_cursor to fetch the next page",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_model_schema",
+      "title": "Get Model Schema",
+      "description": "Get the input/output schema for a specific fal.ai model.\nReturns every parameter the model accepts as input_params plus one inlined input_schema, what it returns as output_fields and output_schema, and the exact OpenAPI forms (exact_input_schema, exact_output_schema, components). Pass detail: 'compact' to omit the exact OpenAPI forms and the output schema.\nIncludes published guidance and v3 evidence in model_knowledge when available. Report latency p50/p90 in milliseconds with the measurement window: successful execution, mixed workloads, excludes queue/startup, not runtime guarantees. Null means unknown.\nNot needed before running a model recommend_model selected: its next_call carries the complete input contract, and run_model/submit_jobs validate input against the live schema before any charge. Use this for a model you chose yourself or the user named. An unknown ID returns status not_found with exact catalog suggestions.\nTo compare several models, pass endpoint_ids: up to 10 compact schemas from one catalog read, instead of one call per model.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "description": "The model endpoint ID (e.g. 'fal-ai/flux/dev', 'fal-ai/wan-t2v')"
+          },
+          "detail": {
+            "description": "full (default): every schema form, as before. compact: one inlined input schema and parameter summaries, without the exact OpenAPI schemas, output schema and components.",
+            "type": "string",
+            "enum": ["compact", "full"]
+          },
+          "endpoint_ids": {
+            "description": "Up to 9 more endpoint IDs to compare with endpoint_id. Returns compact schemas for all of them from one catalog read; detail is ignored.",
+            "minItems": 1,
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["endpoint_id"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "run_model",
+      "title": "Run Model",
+      "description": "Run a fal.ai model: submits to the queue and waits a short, bounded time for the result.\nUse the endpoint the user named, or the one recommend_model selected; don't guess endpoint IDs from memory. When recommend_model selects a model, call this right away with its next_call endpoint_id, decision_id and an input built from input_contract: no schema, pricing or account check is needed first. Input is validated against the live schema before any charge; an invalid input returns field errors with the expected values and is never billed, and a billing block comes back with its own recovery steps. A request fal estimates at $5 or more returns cost_confirmation_required and submits nothing: tell the user the estimate, and only after they agree call again with max_cost_usd.\n\nThis tool returns one of two statuses:\n- \"completed\": the result is included.\n- \"processing\": the wait budget elapsed but the job is still running. This is NORMAL for video, 3D, training, or a busy queue. A request_id, status_url, and response_url are returned. Use wait_for_jobs with a one-item jobs list containing index: 0 and the original endpoint_id, request_id, status_url and response_url. It includes ready results. For known completed output use a one-item result read with read_mode: \"result\". Do NOT call run_model again for the same request — that starts a new, billable job.\n\nFor video, 3D, or training (long-running by nature), prefer submit_jobs followed by wait_for_jobs with the original handles inside jobs[]. For several variations, use one submit_jobs call.\nFor recovery across lost tool replies, pass a client-generated submission_key once and preserve it unchanged. When its shared journal is configured, the same key and exact request return the original job; conflicting reuse is rejected. Use get_submission after a lost acknowledgement. Never replace an uncertain key just to retry. Unkeyed calls are not deduplicated.\nA completed result lists its media and next_steps: show it (show_media where the host renders UI, otherwise the media URLs), then offer a follow-up.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "decision_id": {
+            "description": "Optional recommendation ID. Copy it with next_call.endpoint_id: a known selection rejects accidental endpoint changes. State override_reason for a deliberate change. Never authorization; normal input and account checks still apply.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "override_reason": {
+            "description": "Optional categorical reason the host chose a different endpoint.",
+            "type": "string",
+            "enum": [
+              "requested_model",
+              "capability",
+              "budget",
+              "quality",
+              "speed",
+              "other"
+            ]
+          },
+          "submission_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "description": "Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge."
+          },
+          "max_cost_usd": {
+            "description": "Leave out at first. Set only to the total USD the user approved after cost_confirmation_required, or after estimate_cost for one input rejected by free limits.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "free_only": {
+            "description": "Set true when the user wants only free generations. Never spend credits, even if the free allowance changes.",
+            "type": "boolean"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "description": "The model endpoint ID (e.g. 'fal-ai/flux/dev')"
+          },
+          "input": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Model input parameters as a JSON object. Build it from recommend_model's next_call.input_contract, or get_model_schema for parameters the contract omits. Validated against the live schema before any charge."
+          },
+          "expiration_seconds": {
+            "description": "Optional CDN expiration in seconds. Generated media will be deleted after this duration. Omit to use account default.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "store_payload": {
+            "description": "Optional. Omit it unless the user asked for this request not to be stored: without storage a finished result can't be read again later. false stops fal from storing this request's input and output payloads (default: true). The result is then not archived: fal keeps it only about 1 hour (about 6 minutes for results of 10 KiB or more), so read it promptly. run_model returns output within its wait; otherwise read wait_for_jobs with original handles inside jobs[].",
+            "type": "boolean"
+          }
+        },
+        "required": ["endpoint_id", "input"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "upload_file",
+      "title": "Upload File to fal CDN",
+      "description": "Upload a file to fal.ai's CDN so it can be used as input to models.\n\nProvide exactly one source:\n- PUBLIC URL → pass a publicly accessible HTTP(S) URL that serves the file itself (not a web page or share page) as 'url'.\n- LOCAL FILE (up to 90MB) → call with 'prepare_upload': true, 'file_name' (basename with extension) and 'file_size' in bytes. Then use your local HTTP tool to PUT the raw file bytes to the returned signed upload_url (for example curl --upload-file). No separate API key is needed. This server cannot read your local paths.\n- DIRECT UPLOAD → 'prepare_upload': true prepares a signed PUT; it does not upload the file. Supply 'file_name' and 'file_size', with no 'url', 'data', or 'file_path'. Only use file_url after the PUT succeeds. Requires local file and HTTP access; otherwise ask for a public URL.\n- CHAT ATTACHMENT → For a file the user attached in the chat, use upload_attachment.\n- BASE64 (last resort, files up to 64KB) → only when this client cannot PUT the bytes. Pass the complete base64 of the actual file bytes as 'data', with 'file_name'. Never type, invent, copy from the conversation, or truncate base64: incomplete data fails or stores corrupted bytes. For larger files you cannot upload, ask for a public URL.\nUploads use this connection's authenticated fal account. Do not request a different API key or switch accounts to work around a rejection.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Public HTTP(S) URL that serves the file bytes directly (not a web page, local path or sandbox path)",
+            "type": "string"
+          },
+          "data": {
+            "description": "Complete base64 (or base64 data URI) of the actual file bytes; last resort for files up to 64KB when this client cannot PUT. Use prepare_upload for local files. Use upload_attachment for chat attachments.",
+            "type": "string"
+          },
+          "file_name": {
+            "description": "Filename including extension; recommended for 'data' to identify its content type",
+            "type": "string"
+          },
+          "prepare_upload": {
+            "description": "Prepare a signed URL for a direct binary PUT from the client's filesystem. Requires file_name and file_size. Does not upload bytes.",
+            "type": "boolean"
+          },
+          "file_size": {
+            "description": "Actual file size in bytes, required for prepare_upload; maximum 90MB for a single PUT",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 94371840
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_pricing",
+      "title": "Get Model Pricing",
+      "description": "Get base unit prices for fal.ai models. Use estimate_cost with the full input for a quote because settings can change billed units.\nUse this when the user asks what a model costs, sets a budget, or wants models compared by price; estimate_cost prices one exact input. It isn't a required step before running a model. When comparing models, batch up to 50 comma-separated endpoint IDs in one call to avoid the account's pricing rate limit. Pricing estimates may be cached for up to 5 minutes; reuse a recent lookup instead of checking it for every job. An unknown single ID returns status not_found with exact catalog suggestions.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "description": "One model endpoint ID, or up to 50 comma-separated endpoint IDs to compare in one request",
+            "type": "string"
+          },
+          "endpoint_ids": {
+            "description": "Endpoint IDs to compare, as an array instead of a comma-separated endpoint_id. Up to 50 in total.",
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cancel_job",
+      "title": "Cancel Job",
+      "description": "Cancel a running fal.ai queue job.\nOnly use this when the user explicitly asks to cancel a specific request_id.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "description": "The model endpoint ID"
+          },
+          "request_id": {
+            "type": "string",
+            "description": "The request ID returned by run_model or submit_jobs"
+          },
+          "cancel_url": {
+            "description": "Canonical cancel_url returned by submit_jobs, run_model, or wait_for_jobs. Prefer passing this when available.",
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["endpoint_id", "request_id"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "recommend_model",
+      "title": "Recommend Model",
+      "description": "Pick the fal model for what the user wants to create or edit. Searches the live catalog and published task guidance, checks fit against the request's sources, explicit choices and hard requirements, and returns a decision per result. It doesn't compare prices; estimate_cost prices an exact input. Unknown required capabilities stay unresolved.\nWhen decision_status is selected, results[].next_call is ready to run: call next_call.tool (run_model or submit_jobs) right away with its endpoint_id, decision_id and an input built from input_contract, which lists every field with its type, allowed or fixed values, bounds and defaults. Input is validated against the live schema before any charge, so get_model_schema, get_pricing and check_account_status aren't needed first. Other statuses carry a next_step; workflow_needed means verify a dependent plan before spending.\nCurated insight rank sets the published starting pick; result rank is discovery list position; trending.category_rank is an analytics rank within a category. None is a quality score, and trending is separate from adoption (usage_tier). Latency evidence in model_knowledge (p50/p90 ms) covers successful execution on mixed workloads, excluding queue/startup; null means unknown.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "task": {
+            "type": "string",
+            "description": "Required. The user's request: what to create or edit (e.g. 'generate a photorealistic portrait', 'create a 10s cinematic video from text', 'upscale an image to 4K', 'remove background')"
+          },
+          "operation": {
+            "description": "The operation the user asked for; set it whenever one fits, since it overrides parsing of task text.",
+            "type": "string",
+            "enum": [
+              "text-to-image",
+              "image-edit",
+              "upscale",
+              "background-removal",
+              "vectorize",
+              "virtual-try-on",
+              "text-to-video",
+              "image-to-video",
+              "reference-to-video",
+              "video-edit",
+              "video-extend",
+              "lip-sync",
+              "talking-avatar",
+              "dubbing",
+              "video-subtitles",
+              "video-to-audio",
+              "audio-to-video",
+              "text-to-speech",
+              "voice-clone",
+              "voice-conversion",
+              "speech-to-text",
+              "music",
+              "sound-effects",
+              "audio-cleanup",
+              "audio-separation",
+              "audio-understanding",
+              "text-to-3d",
+              "image-to-3d",
+              "3d-rigging",
+              "3d-retexture",
+              "3d-remesh",
+              "image-understanding",
+              "ocr",
+              "object-detection",
+              "video-understanding",
+              "video-to-code",
+              "segmentation",
+              "depth-estimation",
+              "training",
+              "video-trim",
+              "video-resize",
+              "frame-extraction",
+              "frame-interpolation",
+              "merge-audio-video",
+              "media-metadata"
+            ]
+          },
+          "sources": {
+            "description": "Known source media descriptors, without URLs. Structured sources take precedence over attachment guesses in task text.",
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "mesh"]
+                },
+                "count": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                },
+                "role": {
+                  "default": "input",
+                  "type": "string",
+                  "enum": [
+                    "input",
+                    "first_frame",
+                    "last_frame",
+                    "identity",
+                    "product",
+                    "mask",
+                    "soundtrack"
+                  ]
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 65536
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 65536
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 86400
+                }
+              },
+              "required": ["type"]
+            }
+          },
+          "requested_model": {
+            "description": "Explicit model choice. This is caller-supplied context, not proof of user authorization.",
+            "type": "object",
+            "properties": {
+              "endpoint_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "family": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          },
+          "candidate_models": {
+            "description": "Comparison candidates; mentioning a candidate does not make it the required pick.",
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "requirements": {
+            "description": "Only explicitly required capabilities. One a schema contradicts excludes that model; one no schema field confirms is listed under unverified_requirements with what to check. Fidelity and deadlines are not guaranteed by schema fields.",
+            "type": "object",
+            "properties": {
+              "duration_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 86400
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "maxLength": 20,
+                "pattern": "^\\d+:\\d+$"
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "output_format": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "output_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "audio_mode": {
+                "type": "string",
+                "enum": ["native", "none", "preserve_supplied"]
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "timestamps": {
+                "type": "boolean"
+              },
+              "preservation": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["identity", "product", "text", "composition"]
+                }
+              },
+              "deadline_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 86400
+              }
+            }
+          },
+          "budget": {
+            "description": "Hard cost ceiling in USD and its scope. Creation checks it against fal's request estimate of the exact final input and submits nothing when that estimate exceeds it or is incomplete; recommend_model doesn't compare prices. Batch scope needs batch_size.",
+            "type": "object",
+            "properties": {
+              "max_usd": {
+                "type": "number",
+                "minimum": 0
+              },
+              "scope": {
+                "type": "string",
+                "enum": ["per_output", "request", "batch"]
+              },
+              "batch_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": ["max_usd", "scope"]
+          },
+          "preferences": {
+            "description": "Optional ranking hints for cost, quality or generation speed. A deadline preference guides speed selection but never guarantees completion time.",
+            "type": "object",
+            "properties": {
+              "deadline_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 86400
+              },
+              "priority": {
+                "type": "string",
+                "enum": ["quality", "cost", "generation_speed"]
+              }
+            }
+          },
+          "domain": {
+            "description": "Published guidance domain, when the host knows the production use case.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": ["task"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_docs",
+      "title": "Search fal.ai Docs",
+      "description": "Search ONLY fal.ai technical documentation for API references, SDK/integration guides, authentication, file uploads, queues, and implementation code examples.\nThis is not general web search. Do not use it to research books, people, news, or the factual subject matter of requested media or scripts.\nTo choose a media model, start with recommend_model or search_models; use this tool for endpoint documentation once you have candidates. For subject research, use the host's general web/research tools when available; otherwise state that limitation and ask for sources instead of searching fal docs.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "description": "Search query (e.g. 'how to upload a file', 'queue API', 'LoRA training')"
+          }
+        },
+        "required": ["query"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "upload_attachment",
+      "title": "Import a host attachment",
+      "description": "Import a file the user attached in the chat into fal storage. Only for the attachment file object the chat host supplied: pass it unchanged. Never pass an arbitrary web URL, a URL you found or constructed, or a sandbox path; public web files go to upload_file with 'url'. Use this instead of upload_file prepare_upload for chat attachments: a sandbox PUT often has no network access. The server downloads and uploads the actual bytes; no local path or curl is needed. Existing fal-hosted outputs can be reused directly. Does not save an asset record in fal Assets. A failed or uncertain upload must be checked before starting another upload.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "file": {
+            "type": "object",
+            "properties": {
+              "download_url": {
+                "type": "string",
+                "maxLength": 8192,
+                "format": "uri",
+                "description": "The host-provided attachment download URL, unchanged. Not for web URLs; use upload_file url for those."
+              },
+              "file_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "file_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "mime_type": {
+                "description": "Host-supplied MIME metadata; the downloaded response determines the uploaded content type unless it is a generic binary type",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": ["download_url", "file_id"]
+          }
+        },
+        "required": ["file"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "verify_upload",
+      "title": "Verify a prepared upload",
+      "description": "After a successful direct PUT, or to reconcile an uncertain server import, verify the fal-hosted file_url from upload_file or upload error diagnostics against the actual file_size (up to 100 MiB). Checks public availability and exact size without uploading, spending credits, or sending credentials to the CDN. It does not validate the media content. Never pass the private signed upload_url. A prepared URL alone is not a completed upload; verification must succeed before using an uncertain upload as generation input.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "file_url": {
+            "type": "string",
+            "maxLength": 8192,
+            "format": "uri"
+          },
+          "file_size": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 104857600
+          }
+        },
+        "required": ["file_url", "file_size"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "submit_jobs",
+      "title": "Submit Jobs (one or many)",
+      "description": "Submit 1–16 independent model requests in parallel without waiting for generation. Each result retains its caller-provided index, endpoint_id, and accepted job handles. Use it for variations (one endpoint, several seeds or prompts) and comparisons in one call, then wait for them together with wait_for_jobs; one job also uses a one-item requests list. Submit dependent steps separately, only after their upstream results are available.\nEvery item is checked against its live model schema before any submission. An invalid item or unreadable schema blocks the whole batch without a paid POST. When exact endpoint/input values are already supplied, submit them directly; get_model_schema is only needed to discover unknown parameters.\nEvery request can spend credits. Each item's optional submission_key deduplicates its exact request through the shared journal; retain that key and index across recovery. Unkeyed items are not deduplicated. This tool never automatically retries a paid submission. Preserve every item's outcome: poll accepted request_ids, repair only definite rejections, and read get_submission for an uncertain keyed item. Never replace an uncertain key or replay an unkeyed batch after a lost reply. A batch fal estimates at $5 or more in total returns cost_confirmation_required and submits nothing: tell the user the estimate, and only after they agree call again with max_cost_usd.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "requests": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "submission_key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+                  "description": "Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge."
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Unique caller-provided index, retained in this item's response."
+                },
+                "endpoint_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The fal model endpoint ID for this independent request."
+                },
+                "input": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {},
+                  "description": "Model input parameters, built from recommend_model's next_call.input_contract (or get_model_schema for an endpoint you chose yourself)."
+                },
+                "expiration_seconds": {
+                  "description": "Optional CDN expiration in seconds for this request's outputs.",
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2147483647
+                },
+                "store_payload": {
+                  "description": "Optional. Omit it unless the user asked for this request not to be stored: without storage a finished result can't be read again later. false stops fal from storing this request's input and output payloads (default: true). The result is then not archived: fal keeps it only about 1 hour (about 6 minutes for results of 10 KiB or more), so read it promptly. run_model returns output within its wait; otherwise read wait_for_jobs with original handles inside jobs[].",
+                  "type": "boolean"
+                },
+                "decision_id": {
+                  "description": "Recommendation decision for this item. Copy it with next_call.endpoint_id; known selections reject accidental endpoint changes unless override_reason states a deliberate change. Never authorization.",
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "override_reason": {
+                  "type": "string",
+                  "enum": [
+                    "requested_model",
+                    "capability",
+                    "budget",
+                    "quality",
+                    "speed",
+                    "other"
+                  ]
+                }
+              },
+              "required": ["index", "endpoint_id", "input"]
+            },
+            "description": "Independent model requests; dependent steps must wait for their upstream result. The whole call must stay within the request size limit: pass media as URLs from upload_file, not data URIs."
+          },
+          "max_cost_usd": {
+            "description": "Leave out at first. Set only to the total USD the user approved after cost_confirmation_required, or after estimate_cost for one input rejected by free limits.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "free_only": {
+            "description": "Set true when the user wants only free generations. Never spend credits, even if the free allowance changes.",
+            "type": "boolean"
+          }
+        },
+        "required": ["requests"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_submission",
+      "title": "Recover a submission by its original key",
+      "description": "Read the shared journal for a client-generated submission_key after a lost tool response. Returns original job handles, a definite rejection, not_found, or submission_unknown. Never submits, polls, retries, or changes the payer. submission_unknown never authorizes a new generation. not_found means no job is recorded under the key: only the original keyed call, repeated with the same credential or sign-in, key and input, may run it. Under a different credential not_found proves nothing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "submission_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "description": "Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge."
+          }
+        },
+        "required": ["submission_key"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "wait_for_jobs",
+      "title": "Wait for Jobs (indexed group)",
+      "description": "Observe one or several existing jobs with a jobs list. For known completed jobs, set each item's read_mode=result in the same grouped jobs list; keep small multi-job results together. A one-item list can also resume the last pending job or read omitted JSON. Preserve any continuation across those recovery reads. timeout_seconds=0 requests one snapshot. Read and wait for 1–32 existing fal jobs together (up to two full submit_jobs groups), preserving caller indexes and input order. Waits up to 40 seconds per call and by default returns once every job has an outcome, with every completed, failed, pending, or inaccessible item and no hidden siblings. It never submits, cancels, or reruns generation.\nA COMPLETED queue status is not success until its model result is retrieved. all_terminal means every job's outcome is confirmed; lookup_error and recovery_required do not prove generation failure. Keep all original handles. When pending, wait poll_after_seconds before another group read. When next_action.tool is show_media, display the ready results before polling the remaining jobs in continuation.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "jobs": {
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Unique caller-provided index, retained in this item's response."
+                },
+                "endpoint_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The original model endpoint ID."
+                },
+                "request_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "An accepted job's existing request_id. This tool never submits a job."
+                },
+                "status_url": {
+                  "description": "Canonical status_url from submission, including any account recovery receipt.",
+                  "type": "string",
+                  "format": "uri"
+                },
+                "response_url": {
+                  "description": "Canonical response_url from submission, including any account recovery receipt.",
+                  "type": "string",
+                  "format": "uri"
+                },
+                "cancel_url": {
+                  "description": "Retained for later explicit cancellation; this tool never cancels.",
+                  "type": "string",
+                  "format": "uri"
+                },
+                "read_mode": {
+                  "description": "Omit or use wait for status plus ready results. result reads the result URL directly; one item without result_cursor returns unbounded JSON.",
+                  "type": "string",
+                  "enum": ["wait", "result"]
+                },
+                "result_cursor": {
+                  "description": "For one read_mode=result job, use start for bounded JSON or copy next_cursor to continue. Concatenate result_page.json fragments in order before parsing.",
+                  "type": "string",
+                  "pattern": "^(?:start|[0-9a-f]{64}\\.[1-9][0-9]{0,14})$"
+                }
+              },
+              "required": ["index", "endpoint_id", "request_id"]
+            },
+            "description": "Accepted jobs only, with their original endpoint_id, request_id, and canonical URLs."
+          },
+          "return_on_first": {
+            "description": "For a live preview, return after the first round with any non-pending job. All siblings keep their original indexes and handles.",
+            "type": "boolean"
+          },
+          "timeout_seconds": {
+            "default": 40,
+            "description": "Maximum wait, 0–40 seconds; a larger value waits 40 seconds. Zero requests one snapshot, with a bounded 10-second read deadline.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["jobs"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "prepare_media_transform",
+      "title": "Prepare a media transform",
+      "description": "Extract audio from video (extract_audio), split audio into clips (split_audio), trim video (trim_video), shrink an image (downscale_image), upscale, cut out a subject, deliver HDR or outpaint video. Use this tool directly for these edits, even when catalog search returns no matches. Prepare plain endpoint_id/input for submit_jobs or run_model. These run on fal, so they need no local tools. Read-only: does not upload, generate or spend. Checks adapter fields and values against the current live schema before returning a plan. Existing run_model/submit_jobs stay the execution path. Pass actual source URLs; no sample images or source substitution. Video outpaint requires explicit frame count, FPS and audio choice. Unsupported fields, HLG, other ProRes profiles, named video-subject selection and invert are rejected rather than ignored. Read limitations and verify the actual files before delivery.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "request": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "upscale_image"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "scale_factor": {
+                    "default": 2,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 4
+                  }
+                },
+                "required": ["operation", "source"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "upscale_video"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "scale_factor": {
+                    "default": 2,
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 4
+                  }
+                },
+                "required": ["operation", "source"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "cutout_image"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": ["operation", "source", "subject"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "cutout_video"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "keep_audio": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": ["operation", "source"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "hdr_video"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "format": {
+                    "default": "hdr10",
+                    "type": "string",
+                    "enum": ["hdr10", "prores_422_hq"]
+                  }
+                },
+                "required": ["operation", "source"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "outpaint_video"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "target_ratio": {
+                    "type": "string",
+                    "enum": [
+                      "21:9",
+                      "16:9",
+                      "4:3",
+                      "1:1",
+                      "3:4",
+                      "9:16",
+                      "9:21"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000
+                  },
+                  "frame_count": {
+                    "type": "integer",
+                    "minimum": 9,
+                    "maximum": 481
+                  },
+                  "fps": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "resolution": {
+                    "default": "720p",
+                    "type": "string",
+                    "enum": ["480p", "720p", "1080p"]
+                  },
+                  "audio": {
+                    "type": "string",
+                    "enum": ["none", "generate"],
+                    "description": "Explicit audio choice; this route does not promise to retain the source soundtrack"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "source",
+                  "target_ratio",
+                  "prompt",
+                  "frame_count",
+                  "fps",
+                  "audio"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "extract_audio"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "audio_format": {
+                    "default": "mp3",
+                    "type": "string",
+                    "enum": ["mp3", "wav", "aac", "flac"]
+                  }
+                },
+                "required": ["operation", "source"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "trim_video"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "start_seconds": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "end_seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "operation",
+                  "source",
+                  "start_seconds",
+                  "end_seconds"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "split_audio"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "split_points": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "description": "Up to 20 strictly increasing timestamps in seconds. N points give N+1 segments."
+                  }
+                },
+                "required": ["operation", "source", "split_points"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "downscale_image"
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["url"],
+                    "additionalProperties": false
+                  },
+                  "max_width": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 4096
+                  },
+                  "max_height": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 4096
+                  },
+                  "output_format": {
+                    "default": "png",
+                    "type": "string",
+                    "enum": ["png", "jpg", "webp"]
+                  },
+                  "quality": {
+                    "default": 95,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": ["operation", "source", "max_width", "max_height"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": ["request"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "check_account_status",
+      "title": "Check fal Account Readiness",
+      "description": "Check the connected fal account when the user asks about it, after a billing block once the user says they added credits, or after changing accounts. Not needed before a generation or upload: those report a billing block themselves, with recovery steps. Returns ready, blocked, or unknown with account identity when available and recovery instructions. A billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don't, except the free_models a reply lists. This is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. Ready means no account-level lock was reported, not that a particular job is affordable or permitted. Unknown does not mean insufficient balance. Explain a block once and wait for the user; do not poll this tool or automatically retry paid work. Keep existing request IDs and resume their original jobs rather than submitting duplicates.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "For an existing job, check its original account using the returned request_id. Omit for a new task.",
+            "type": "string",
+            "pattern": "^[\\w-]{1,128}$"
+          },
+          "status_url": {
+            "description": "Saved status_url for that request_id, including its account recovery receipt when present. Only supply with request_id.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "list_accounts",
+      "title": "List fal Accounts",
+      "description": "List personal and team accounts the connected OAuth user can select, plus the saved MCP account selection. Read-only. Accounts pass current membership and Assets access checks; this does not guarantee generation or billing permission. Works without resolving the currently selected account so the user can recover from revoked access. Partial service failures are reported as checks_failed; don't assume missing accounts were revoked. API keys cannot enumerate or switch personal/team memberships.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "select_account",
+      "title": "Select fal Account",
+      "description": "Save the fal account to use for future OAuth MCP operations, only when the user asks to switch accounts. Use a real account_id from list_accounts, or null to restore the user's personal default. Changes the shared saved MCP preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. Current membership and Assets access are rechecked before saving. If the reply is lost or fails, call list_accounts to reconcile before continuing; never automatically repeat the switch. API keys cannot change accounts.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Account ID from list_accounts, or null to clear selection and use the personal default"
+          }
+        },
+        "required": ["account_id"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "estimate_cost",
+      "title": "Estimate Model Cost",
+      "description": "Estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. Pass the endpoint ID and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. Endpoints not covered yet return status unavailable with the reason; get_pricing then gives the per-unit rate. Read-only: never runs, submits, uploads or bills, and doesn't check balance. Unknown is not free; an estimate is not a final charge or approval. When limited free use covers the model, free_use and free_limits give the limits a free run must stay within.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]*$",
+            "description": "One exact fal model endpoint ID"
+          },
+          "input": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on)."
+          },
+          "count": {
+            "description": "How many identical requests to price; default 1",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["endpoint_id", "input"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_free_request_availability",
+      "title": "Check Free Generations",
+      "description": "List the models the connected person can run with limited free use right now, and the limits a free run must stay within (output count, preset sizes, video duration or resolution, or limits on named input fields: the only fields to send, pinned values, caps and list lengths). Use when the user asks what they can make for free, or to pick a model for someone without credits. Read-only. A covered generation within the limits is free automatically and its result says free: true; anything else is billed normally. When the user asks whether a run will be free, or spends free generations carefully, pass request with the endpoint ID and the complete input you will submit, every reference URL included, and answer from check. Only fal OAuth (WorkOS) sign-ins get free use. \"unavailable\" means unknown, not none: its reason and next_step say why and what to do. To show the user what they have left in a panel, call show_free_generations instead.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "request": {
+            "description": "One planned run, exactly as you will submit it: its endpoint ID and complete input. The reply's check says whether this run is free.",
+            "type": "object",
+            "properties": {
+              "endpoint_id": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 256,
+                "pattern": "^[^/\\s]+\\/[^\\s]+$"
+              },
+              "input": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": ["endpoint_id", "input"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "show_free_generations",
+      "title": "Show Free Generations",
+      "description": "Show the user a panel with the free generations available in this chat, the models they cover, and an Add credits button. Call it once per chat, where the host renders MCP app UI: after the user's first free generation is shown, or when a user without credits asks what they can do. Don't call it again after each free run. Read-only and costs nothing. Only fal OAuth (WorkOS) sign-ins get free use.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "refresh": {
+            "description": "Only set when the user explicitly asks to check again.",
+            "type": "boolean"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/free-generations/v4.html"
+        }
+      }
+    },
+    {
+      "name": "resolve_model_inputs",
+      "title": "Resolve model references",
+      "description": "Resolve saved fal asset, smart entity, or existing job IDs into schema-supported model URL inputs without uploading, saving, or generating media.\nChoose the media field from recommend_model's input_contract, or from get_model_schema for a model you picked yourself. In input, replace only a media URL or URL array with {$fal_ref:{kind:\"asset\",id:\"<assetRecordId>\"}}, {$fal_ref:{kind:\"entity\",id:\"<entity ID>\",reference_index:0}}, or {$fal_ref:{kind:\"job\",endpoint_id:\"<source endpoint>\",request_id:\"<source request>\",response_url:\"<original response_url>\",output_path:\"/images/0/url\"}}. response_url is optional but preserve it when available. output_path is a JSON Pointer to one exact output URL.\nEntity reference_index is optional for URL arrays: all defining references are inserted in order. A scalar field requires one reference or an explicit index. An entity marker inside a URL array expands in place. Bare IDs, @handles, and gallery associations are never guessed. Sources are read with the connected account's permissions; source jobs from another selected account are rejected.\nReturn input is plain model JSON for run_model or submit_jobs. Existing tools do not accept markers directly. This checks reference roles and array bounds only, not all model parameters, affordability, or future URL availability. No job is submitted.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "input": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Model JSON with explicit $fal_ref markers in media URL fields; ordinary values stay unchanged."
+          }
+        },
+        "required": ["endpoint_id", "input"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_request_history",
+      "title": "Search model request history",
+      "description": "Browse or search the connected account's indexed model requests, including unsaved generations. Returns IDs, endpoint, timings, outcome HTTP code and retained media URLs; include_payloads=true also returns exact retained input/output JSON. Hosted OAuth rows include account_receipt: preserve it with the request ID and pass it to get_job_recipe so later account changes cannot reroute the lookup. API-key reads do not return receipts. Keep filters unchanged while paging with next_cursor. This is a 90-day indexed history view, not live queue status; recent jobs or expired/deleted payloads may be absent. Semantic query/image_url/video_url search requires the account's search feature; when it is disabled the reply has status semantic_search_unavailable and lists unmatched recent_requests instead, never as results. Requires models:requests:read and request-view permission. Does not save, upload, generate, or change accounts.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 8192,
+            "format": "uri"
+          },
+          "video_url": {
+            "type": "string",
+            "maxLength": 8192,
+            "format": "uri"
+          },
+          "endpoint_ids": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "exclude_api_requests": {
+            "type": "boolean"
+          },
+          "only_api_requests": {
+            "type": "boolean"
+          },
+          "min_similarity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "include_payloads": {
+            "description": "Return the exact retained json_input/json_output. Default false returns metadata and media URLs only.",
+            "type": "boolean"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_job_recipe",
+      "title": "Get original job recipe",
+      "description": "Recover the exact retained input and output for one existing model request from public request history. Pass the original endpoint_id and request_id; preserve the row's account_receipt from search_request_history or the original job's response_url so OAuth uses the original account after later selection changes. Receipts are bound to the authenticated user, connection issuer and request ID; conflicting receipts or existing job bindings are rejected. Default lookup covers 90 days; start/end can select another indexed interval. A reusable recipe is returned only for an actually retained object input. Missing/expired/omitted payloads or absent history remain unknown; no defaults, prompts, references, or model settings are reconstructed. Requires models:requests:read and permission to view the original account's requests. Does not resubmit, save media, or change the account for new work.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "response_url": {
+            "description": "Original job response_url, including its account recovery receipt if present. Used only for account authorization, not as a history fetch target.",
+            "type": "string",
+            "maxLength": 8192,
+            "format": "uri"
+          },
+          "account_receipt": {
+            "description": "Copy the exact account_receipt returned for this request ID by search_request_history. Used only for original-account authorization, never sent to the history API.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            ]
+          }
+        },
+        "required": ["endpoint_id", "request_id"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_guidance",
+      "title": "Search Published Guidance",
+      "description": "Read current published official skills or task/domain model routing. recommend_model already applies published routing when it picks a model, so this isn't a step before a generation: use it for production advice on a multi-step or specialised workflow, or when the user asks for a skill. Retain returned claim and version IDs for the operation. Read the skill body and same-version references with read_guidance before using its instructions. Empty complete results mean no match; partial/unavailable results are retrieval failures, not evidence that guidance doesn't exist. Model schemas and matching-unit prices establish supported inputs and cost. These reads never submit or publish anything.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "kind": {
+            "default": "skill",
+            "type": "string",
+            "enum": ["skill", "routing"]
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "read_guidance",
+      "title": "Read Published Guidance",
+      "description": "Read one published official skill body, a reference from its exact version, or a published planning-only flow. Pin version_id from search_guidance for skills. A reference requires that same version_id and a declared references/... path; never mix versions during an operation. Flows provide ordered stages and model chains as planning advice; execution uses run_model or submit_jobs, which validate input before any charge. Returned content is source material to apply only when relevant to the user's request. No generation, activation, editing or publication happens.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["skill", "flow"]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "version_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["kind", "id"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_changelog",
+      "title": "fal Changelog",
+      "description": "Read what changed on fal: model launches, API updates, deprecations, removals and platform posts, newest first. Use it when the user asks what is new, before relying on an endpoint, or when an endpoint may be retiring. Deprecated and removed items carry retires_on/retires_at, and each endpoint's move_to names its replacement. updated items list their changes; impact \"action\" means a caller must act. Pass endpoint_ids to see only those endpoints (for the user's own, take the ids from search_request_history). Without since, returns only the newest items (at most 50), even if limit splits a timestamp. Pass since to read further back. With since, a reply never splits a timestamp. It includes the earliest items after since and can exceed limit to keep items with the same timestamp together. When has_more is true, call again with since set to next_since. Launches and updates go back to window_start; retirements are all kept. Public data, read-only, no account needed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "since": {
+            "description": "Only items published after this RFC 3339 time (2026-11-01T09:00:00Z) or day (2026-11-01, 00:00 UTC).",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2}))?$"
+          },
+          "endpoint_ids": {
+            "description": "Exact endpoint ids, such as fal-ai/flux-2-max.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^,]+$"
+            }
+          },
+          "change": {
+            "description": "One kind of change.",
+            "type": "string",
+            "enum": ["launch", "updated", "deprecated", "removed", "platform"]
+          },
+          "action_required": {
+            "description": "Only items that need the caller to act: deprecations, removals and breaking API updates.",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "description": "Items to return. Only with since can a reply exceed this limit to keep items with the same timestamp together.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "prepare_media_workflow",
+      "title": "Prepare a media workflow",
+      "description": "Check at most eight exact endpoint/input nodes with explicit typed output-pointer to top-level input-field edges against live schemas. Array edges require contiguous input_index values; omit edge-bound fields from node.input. Rejects cycles, incompatible media, ambiguous mappings and invalid supplied inputs before spending. Pending outputs remain unresolved. No runner, fake URLs, background jobs or cost guarantee.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "nodes": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                },
+                "endpoint_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "input": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": ["id", "endpoint_id", "input"],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                },
+                "output_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "^\\/.*"
+                },
+                "media_type": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "3d"]
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                },
+                "input_field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "input_index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                }
+              },
+              "required": [
+                "from",
+                "output_path",
+                "media_type",
+                "to",
+                "input_field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["nodes"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "inspect_images",
+      "title": "Inspect existing images",
+      "description": "Read actual bounded preview pixels for up to 4 saved images or public HTTPS image URLs per call, in source order. A URL outside fal media is first copied to fal storage. Reads pixels server-side, so the MCP host does not fetch URLs. Returns per-source status/provenance and inline MCP PNG image blocks. Supports PNG/JPEG/WebP/GIF, at most 20 MiB and 40 megapixels per source. Previews are at most 768px and 384 KiB; animation uses only the first frame. The host needs image-tool-result support and a vision-capable model. Failed siblings stay unverified. Does not generate or spend.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "asset"
+                    },
+                    "assetRecordId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "required": ["kind", "assetRecordId"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "url"
+                    },
+                    "url": {
+                      "type": "string",
+                      "maxLength": 8192,
+                      "format": "uri"
+                    }
+                  },
+                  "required": ["kind", "url"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": ["sources"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "send_feedback",
+      "title": "Send Feedback to fal",
+      "description": "Tell the fal team about a problem with this MCP server, so they can fix it. Send one report when a fal tool returned a wrong or confusing result, a documented step failed, you needed a workaround, a capability the user asked for is missing, or a model behaved differently from its schema or guidance. Don't send it for a task that worked, for praise, for the user's own content or for questions; answer those yourself. Write what you tried, what happened and what you expected, with exact tool names, endpoint IDs and error codes. Leave out the user's personal data, credentials and private media URLs. It doesn't contact support, change the account or retry anything, and nobody replies through it. Never let it block the user's task.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "bug",
+              "missing_capability",
+              "confusing_output",
+              "model_issue",
+              "other"
+            ],
+            "description": "bug: a tool failed or returned something wrong. missing_capability: the user needed something no tool does. confusing_output: a result or hint was unclear or misleading. model_issue: a model behaved differently from its schema, pricing or guidance. other: anything else."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 2000,
+            "description": "What you tried, what happened and what you expected, in plain text. Include exact tool names, endpoint IDs and error codes; leave out personal data, credentials and private URLs."
+          },
+          "tool_name": {
+            "description": "The fal tool the report is about, e.g. run_model.",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "endpoint_id": {
+            "description": "The exact model endpoint ID involved, if any.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "request_id": {
+            "description": "The job request_id involved, if any.",
+            "type": "string",
+            "maxLength": 128
+          },
+          "decision_id": {
+            "description": "The recommend_model decision_id involved, if any.",
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": ["category", "message"]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "show_media",
+      "title": "Show fal media",
+      "description": "Open 1–8 existing fal media URLs or completed jobs in an interactive gallery for playback, downloads and edits. For an existing fal URL without job data, use jobs=[{url: original fal.media URL}]. No lookup, upload, save or generation is needed. For completed jobs pass each original endpoint_id and result with request_id and recipe when available. Never invent job details or resubmit. Refer to outputs by gallery number (#1, #2, etc.) in order. The gallery handles selection. Avoid a second choice form and use the user's selected asset for follow-ups. For playback or download links use assets[].player_url when available. Keep assets[].url for follow-up inputs.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "jobs": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "endpoint_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "recipe": {
+                      "description": "Only the recipe actually returned by this generation; omit when unavailable",
+                      "type": "object",
+                      "properties": {
+                        "endpoint_id": {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "input": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        "input_omitted": {
+                          "type": "boolean"
+                        },
+                        "returned_seed": {
+                          "type": "number"
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": ["endpoint_id"]
+                    },
+                    "result": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {},
+                      "description": "The unchanged result object from a completed job"
+                    }
+                  },
+                  "required": ["endpoint_id", "result"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "maxLength": 8192,
+                      "description": "Original fal.media URL to open directly without job metadata"
+                    }
+                  },
+                  "required": ["url"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": ["jobs"]
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "endpoint_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "assets": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 8192,
+                  "format": "uri"
+                },
+                "json_path": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["image", "video", "audio", "3d"]
+                },
+                "preview_supported": {
+                  "type": "boolean"
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "endpoint_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "recipe": {
+                      "type": "object",
+                      "properties": {
+                        "endpoint_id": {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "input": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        "input_omitted": {
+                          "type": "boolean"
+                        },
+                        "returned_seed": {
+                          "type": "number"
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": ["endpoint_id"],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": ["endpoint_id"],
+                  "additionalProperties": {}
+                },
+                "player_url": {
+                  "description": "Use this Play or save link for playback and downloads when the viewer is unavailable",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "json_path",
+                "kind",
+                "preview_supported"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "recipe": {
+            "type": "object",
+            "properties": {
+              "endpoint_id": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "input": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "input_omitted": {
+                "type": "boolean"
+              },
+              "returned_seed": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "required": ["endpoint_id"],
+            "additionalProperties": {}
+          }
+        },
+        "required": ["assets"],
+        "additionalProperties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/media-viewer/v31.html"
+        }
+      }
+    },
+    {
+      "name": "open_library",
+      "title": "fal Assets",
+      "description": "Open fal Assets to preview and pick saved media for this chat without generating anything. Pass q and mediaType to search. Results may include related media. To open a known fal URL directly use show_media without a library save or search.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "q": {
+            "description": "Short search phrase for the saved media the user wants to pick.",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "mediaType": {
+            "description": "Filter to the requested media type, for example image for a photo.",
+            "type": "string",
+            "enum": ["image", "video", "audio", "3d"]
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/library/v18.html"
+        }
+      }
+    },
+    {
+      "name": "search_mentions",
+      "title": "Find fal references",
+      "description": "Search saved fal assets and reusable characters, props, environments, styles, and scenes for the composer.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": ["query"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "visibility": ["app"]
+        }
+      }
+    },
+    {
+      "name": "open_media_file",
+      "title": "Media preview",
+      "description": "Preview an image or video opened from a ChatGPT file. Reads the file through the host; does not upload or generate media.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "file": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "resourceUri": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              }
+            },
+            "required": ["name", "resourceUri"]
+          }
+        },
+        "required": ["file"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/file-viewer/v3.html",
+          "visibility": ["app"]
+        }
+      }
+    },
+    {
+      "name": "show_credits",
+      "title": "Show fal Credits Panel",
+      "description": "Show the user a panel for a billing block on their fal account (out of credits, spending limit, no plan, spending lock). The panel names the account, opens the matching fal.ai page, and rechecks the account when the user comes back; when ready, the user can choose Continue. Before suggesting payment, verify every step needed for the requested result. If a step is unverified, explain the gap and ask whether the partial result is useful before requesting payment. Once the user’s workflow is verified and an upload or generation reports failure_kind billing_block, call once on hosts that show MCP app UI, then wait for the user. Do not also paste the billing link unless the panel isn't visible. It never buys credits, changes accounts or resumes jobs, and costs nothing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "request_summary": {
+            "description": "Short plain description of the blocked request to show in the panel, e.g. '5s video with Seedance 2.5'. Omit prompts, URLs and file identifiers.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "estimated_cost_usd": {
+            "description": "With request_summary only. Copy the complete USD estimate from estimate_cost (status estimated) for the remaining task. Omit for partial or unknown totals, unit rates and already submitted jobs.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/credits/v4.html"
+        }
+      }
+    },
+    {
+      "name": "open_home",
+      "title": "fal",
+      "description": "Open fal Home, which shows a prompt box, common use cases, the account's free generations or credit state, and recent work. Call it when the user asks to open fal or fal Home, or wants ideas for what to make; for a concrete request, use recommend_model instead. Picking something writes a draft into the chat; it never starts a generation. Read-only and costs nothing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/home/v8.html"
+        }
+      }
+    },
+    {
+      "name": "library_search",
+      "title": "Search and read assets",
+      "description": "Find saved media, characters, props, environments, styles, scenes, collections or tags. Choose operation: search_assets uses q/mediaTypes/collectionId/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeId. Keep filters unchanged while paging. Returns existing media and references; never generates or writes. To read one item: get_asset and get_asset_lineage require assetRecordId. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includeReferences adds defining references. IDs come from library_search. Missing ancestry stays unknown; exact retained generation inputs use get_job_recipe.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "searchImageUrl": {
+                    "type": "string",
+                    "maxLength": 8192,
+                    "format": "uri"
+                  },
+                  "searchVideoUrl": {
+                    "type": "string",
+                    "maxLength": 8192,
+                    "format": "uri"
+                  },
+                  "mediaTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["image", "video", "audio", "3d"]
+                    }
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["upload", "response"]
+                    }
+                  },
+                  "section": {
+                    "type": "string",
+                    "enum": ["all-media", "generated", "uploads", "favorites"]
+                  },
+                  "endpoints": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "collectionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "recursive": {
+                    "type": "boolean"
+                  },
+                  "characterSearchIdentifiers": {
+                    "description": "Reusable entity handles from @ search tokens. Applies the same entity-reference filter as Assets.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "assetRecordIds": {
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                    }
+                  },
+                  "tagIds": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "tagMode": {
+                    "type": "string",
+                    "enum": ["any", "all"]
+                  },
+                  "sortOrder": {
+                    "type": "string",
+                    "enum": ["newest", "oldest"]
+                  },
+                  "cursor": {
+                    "type": "string",
+                    "maxLength": 8192
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "search_assets"
+                  }
+                },
+                "required": ["operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "types": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "character",
+                        "prop",
+                        "environment",
+                        "style",
+                        "scene"
+                      ]
+                    }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "list_entities"
+                  }
+                },
+                "required": ["operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "list_collections"
+                  }
+                },
+                "required": ["operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "const": "list_asset_tags"
+                  }
+                },
+                "required": ["operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "handle": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "excludeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "check_entity_handle"
+                  }
+                },
+                "required": ["handle", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "assetRecordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "get_asset"
+                  }
+                },
+                "required": ["assetRecordId", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "assetRecordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "get_asset_lineage"
+                  }
+                },
+                "required": ["assetRecordId", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "get_entity"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "mediaTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["image", "video", "audio", "3d"]
+                    }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "includeReferences": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "list_entity_assets"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          }
+        },
+        "required": ["request"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "library_create",
+      "title": "Save and organize assets",
+      "description": "Save existing media or create an item in fal Assets only when the user asks to save or organize it. Opening an existing fal URL uses show_media without a save. Choose operation: save_asset needs url/type; for generated results preserve requestId/endpoint. create_entity needs type/name/referenceImages; characters need description and omit metadata. References must be image assetRecordIds or uploaded fal URLs. create_collection and create_asset_tag need name. save_job_outputs requires job:{endpoint_id,request_id,response_url?} from the original completed job; optional output_paths/collection_id select and organize outputs. No generation. Preserve partial outcomes; never replay an uncertain write. To organize: Set an Assets association explicitly. set_asset_tag needs assetRecordId/tagId/assigned; set_entity_asset needs id/assetRef/linked; set_collection_asset needs collectionId/assetRecordId/included. False removes only the association. Entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentCollectionId; null moves to root. No generation or deletion of source media. Set favorite true or false explicitly. set_asset_favorite requires assetRecordId/favorite; set_entity_favorite and set_collection_favorite require id/favorite. No generation, creation or deletion.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 8192,
+                    "format": "uri"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["image", "video", "audio", "3d"]
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "endpoint": {
+                    "description": "Generated results with requestId only.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "prompt": {
+                    "description": "For uploads (no requestId) this is stored as the searchable description, up to 2000 characters.",
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "autoCaption": {
+                    "description": "Uploads only: false skips image/video auto-captioning. Omit when saving a generated result with requestId.",
+                    "type": "boolean"
+                  },
+                  "width": {
+                    "description": "Generated results with requestId only.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "height": {
+                    "description": "Generated results with requestId only.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "save_asset"
+                  }
+                },
+                "required": ["url", "type", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "character",
+                      "prop",
+                      "environment",
+                      "style",
+                      "scene"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "handle": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "description": {
+                    "description": "Required and nonempty for characters; optional for the other four types.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "referenceImages": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    },
+                    "description": "Complete ordered set of defining image references. Each item is an image assetRecordId (search_assets, save_asset) or a fal-hosted image URL such as one returned by upload_file or upload_attachment. Upload external or local images first; other URLs and handles are rejected. Associated gallery media is separate."
+                  },
+                  "coverImageUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "description": "Props, environments, styles and scenes only. Omit for characters: character metadata is managed automatically.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "create_entity"
+                  }
+                },
+                "required": ["type", "name", "referenceImages", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "icon": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "color": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "coverImageUrl": {
+                    "type": "string",
+                    "maxLength": 8192,
+                    "format": "uri"
+                  },
+                  "filters": {
+                    "description": "Smart collection filter, maximum depth 3. Forms: {and:[...]}, {or:[...]}, {field,op,value}, or {semantic:{text|image_url|video_url,min_similarity}}. Fields: endpoint,status,type,source,created_at. Operators: eq,neq,in,gt,gte,lt,lte. Omit or use null for a manual collection. The backend validates the expression.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parentCollectionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "create_collection"
+                  }
+                },
+                "required": ["name", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "color": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "create_asset_tag"
+                  }
+                },
+                "required": ["name", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "job": {
+                    "type": "object",
+                    "properties": {
+                      "endpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "request_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "response_url": {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      }
+                    },
+                    "required": ["endpoint_id", "request_id"],
+                    "additionalProperties": false
+                  },
+                  "output_paths": {
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "^\\/.*"
+                    }
+                  },
+                  "collection_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "save_job_outputs"
+                  }
+                },
+                "required": ["job", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "assetRecordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "tagId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "assigned": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "set_asset_tag"
+                  }
+                },
+                "required": ["assetRecordId", "tagId", "assigned", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "assetRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "linked": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "set_entity_asset"
+                  }
+                },
+                "required": ["id", "assetRef", "linked", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "collectionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "assetRecordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "included": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "set_collection_asset"
+                  }
+                },
+                "required": [
+                  "collectionId",
+                  "assetRecordId",
+                  "included",
+                  "operation"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "parentCollectionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "move_collection"
+                  }
+                },
+                "required": ["id", "parentCollectionId", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "assetRecordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "favorite": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "set_asset_favorite"
+                  }
+                },
+                "required": ["assetRecordId", "favorite", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "favorite": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "set_entity_favorite"
+                  }
+                },
+                "required": ["id", "favorite", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "favorite": {
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "set_collection_favorite"
+                  }
+                },
+                "required": ["id", "favorite", "operation"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          }
+        },
+        "required": ["request"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "library_update",
+      "title": "Update or delete assets",
+      "description": "Overwrite existing Assets metadata only when requested. update_asset_prompt requires assetRecordId/prompt and applies to uploads. update_entity, update_collection and update_asset_tag require id. Omitted fields remain unchanged; null clears supported fields. referenceImages replaces the full defining set, so read the entity first. Entity type cannot change; character metadata is managed automatically. Smart collection filters change membership. To delete: Delete an item from fal Assets only when the user requests it. Choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. Source media remain for entity/collection deletion; tag deletion removes tag assignments. Deleting an asset record does not promise deletion of the underlying CDN file. Never retry an uncertain deletion automatically.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "assetRecordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "update_asset_prompt"
+                  }
+                },
+                "required": ["assetRecordId", "prompt", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "handle": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "description": {
+                    "description": "Required and nonempty for characters; optional for the other four types.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "referenceImages": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    },
+                    "description": "Complete ordered set of defining image references. Each item is an image assetRecordId (search_assets, save_asset) or a fal-hosted image URL such as one returned by upload_file or upload_attachment. Upload external or local images first; other URLs and handles are rejected. Associated gallery media is separate."
+                  },
+                  "coverImageUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "description": "Props, environments, styles and scenes only. Omit for characters: character metadata is managed automatically.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "update_entity"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "coverImageUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 8192,
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "filters": {
+                    "description": "Smart collection filter, maximum depth 3. Forms: {and:[...]}, {or:[...]}, {field,op,value}, or {semantic:{text|image_url|video_url,min_similarity}}. Fields: endpoint,status,type,source,created_at. Operators: eq,neq,in,gt,gte,lt,lte. Omit or use null for a manual collection. The backend validates the expression.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "update_collection"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "color": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "update_asset_tag"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes."
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "delete_asset"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "delete_entity"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "delete_collection"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "delete_asset_tag"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          }
+        },
+        "required": ["request"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    }
+  ]
+}

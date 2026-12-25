@@ -12,7 +12,8 @@ Video, audio and training runs usually take minutes. After submitting, `models.r
 
 **What you get:**
 
-- 14 typed API operations
+- 14 typed API operations with an API key
+- 29 [other operations](/plugins/fal/sign-in) with a sign-in, which reaches fal's MCP server
 - 1 incoming webhook event types
 
 ## Setup
@@ -49,7 +50,9 @@ import { fal } from '@corsair-dev/fal';
 
 export const corsair = createCorsair({
 	plugins: [
-		fal(),
+		fal({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -67,7 +70,20 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required: each tenant signs in to fal through Hub. A sign-in reaches fal's MCP server and not its REST API, so the plugin has [other operations](/plugins/fal/sign-in) than with an API key: model recommendations, batches of jobs and the asset library, but no usage reports and no webhooks.
+
+```ts
+fal({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
 
 Before the first authenticated call, store the fal credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
@@ -145,6 +161,9 @@ Mount your framework handler once (see [Frameworks](/frameworks/next)), then poi
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/fal/api">
     Every `fal.api.*` operation with input and output types.
+  </Card>
+  <Card title="With a sign-in" href="/plugins/fal/sign-in">
+    The operations fal has when it is connected with a sign-in.
   </Card>
   <Card title="Webhooks" href="/plugins/fal/webhooks">
     Event paths, payloads, and `webhookHooks` examples.
