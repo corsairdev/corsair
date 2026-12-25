@@ -13,7 +13,7 @@ Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lis
 
 `ai.cancelJob`
 
-Cancel an AI job.
+Cancel an AI job that still runs. What was made until then can be charged.
 
 **Risk:** `destructive`
 
@@ -26,7 +26,7 @@ await corsair.contentstudio.api.ai.cancelJob({ workspace_id: '610a1e660cb41530ca
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace_id` | `number \| string` | Yes | Workspace ID |
-| `job_id` | `number \| string` | Yes | Job ID returned by ai.generateVideo or POST .../ai/videos/tools/&#123;tool_key&#125; |
+| `job_id` | `number \| string` | Yes | From ai.generateVideo or ai.listJobs. |
 
 
 
@@ -182,7 +182,7 @@ await corsair.contentstudio.api.ai.estimateVideo({ workspace_id: '610a1e660cb415
 
 `ai.generateCarousel`
 
-Make a carousel with AI and save its slides in the content library. It can take 3 minutes: if the reply does not come in time, look in media.list before you try again. It uses AI credits.
+Make a carousel with AI and save its slides in the content library. It can take 3 minutes, and ContentStudio charges the slides it made even when nobody waits for the answer. If your side stops waiting earlier, the caption and carousel_id are lost and a second call makes and charges a second carousel: look in media.list for the slides first. ai.estimateCarousel gives the price. It uses AI credits.
 
 **Risk:** `destructive`
 
@@ -349,14 +349,19 @@ await corsair.contentstudio.api.ai.generateImage({
 
 `ai.generateVideo`
 
-Start making a video with AI. The reply has a job_id for ai.getJob. It uses AI credits.
+Start making a video with AI. The reply has a job_id for ai.getJob. The model, length and resolution decide the price: ask ai.estimateVideo with the same values first. It uses AI credits.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.contentstudio.api.ai.generateVideo({
 	workspace_id: '610a1e660cb41530ca40d372',
-	body: { prompt: 'A drone shot flying over autumn coffee fields' },
+	body: {
+		prompt: 'A drone shot flying over autumn coffee fields',
+		model: 'wan-2.7',
+		duration_seconds: 5,
+		resolution: '720p',
+	},
 });
 ```
 
@@ -434,7 +439,7 @@ await corsair.contentstudio.api.ai.getJob({ workspace_id: '610a1e660cb41530ca40d
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace_id` | `number \| string` | Yes | Workspace ID |
-| `job_id` | `number \| string` | Yes | Job ID returned by ai.generateVideo or POST .../ai/videos/tools/&#123;tool_key&#125; |
+| `job_id` | `number \| string` | Yes | From ai.generateVideo or ai.listJobs. |
 
 
 

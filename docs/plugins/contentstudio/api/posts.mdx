@@ -91,7 +91,7 @@ await corsair.contentstudio.api.posts.addComment({
 
 `posts.create`
 
-Publish a post, or schedule or queue one, on the social accounts you name. now publishes at once, for everyone to see. repeat creates more posts by itself. With approval or approval_workflow it goes to reviewers first. posts.createDraft saves one without publishing. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.
+Publish a post, or schedule or queue one, on the social accounts you name. With content_category_id it goes to every account of that category too. now publishes at once, for everyone to see, and is refused together with a review. repeat creates more posts by itself. approval or approval_workflow sends it to reviewers first. posts.createDraft saves one without publishing. ContentStudio attaches a workflow after it saves the post, and only warns when that fails. So this reads the workflow first and refuses one that is missing, a draft or without members, and it reports the post with an error when a warning comes back. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.
 
 **Risk:** `destructive`
 
@@ -492,12 +492,12 @@ await corsair.contentstudio.api.posts.create({
   labels?: string[],
   campaign_id?: number | string | null,
   approval?: {
-    approvers?: string[],
-    approve_option?: anyone | everyone,
+    approvers: string[],
+    approve_option: anyone | everyone,
     notes?: string | null
   },
   approval_workflow?: {
-    workflow_id?: number | string,
+    workflow_id: number | string,
     notes?: string | null
   }
 }
@@ -970,7 +970,7 @@ await corsair.contentstudio.api.posts.createDraft({
 
 `posts.delete`
 
-Delete a post from ContentStudio. With delete_from_social it also tries to delete it from the social networks. The reply can say that some accounts failed.
+Delete a post from ContentStudio. With delete_from_social it also tries to delete it from the social networks, on all accounts where it was published unless you name account_ids. Posts on Instagram and TikTok, Facebook stories, posts in Facebook groups and videos on Google Business Profile can only be deleted on the network itself. The reply has a result for each account, and some can fail while others are gone.
 
 **Risk:** `destructive`
 
@@ -1699,7 +1699,7 @@ await corsair.contentstudio.api.posts.review({
 
 `posts.update`
 
-Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.
+Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio attaches a workflow after it saves the post, and only warns when that fails. So this reads the workflow first and refuses one that is missing, a draft or without members, and it reports the post with an error when a warning comes back. It does not say that an approved post is reviewed again after a change: send approval or approval_workflow if it has to be. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.
 
 **Risk:** `destructive`
 
@@ -1765,8 +1765,8 @@ await corsair.contentstudio.api.posts.update({
     }
   },
   approval?: {
-    approvers?: string[],
-    approve_option?: anyone | everyone,
+    approvers: string[],
+    approve_option: anyone | everyone,
     notes?: string | null
   },
   approval_workflow?: {

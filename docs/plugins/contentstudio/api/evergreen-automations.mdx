@@ -82,7 +82,7 @@ await corsair.contentstudio.api.evergreenAutomations.addPosts({
 
 `evergreenAutomations.create`
 
-Create an automation that publishes a set of posts again and again on a schedule, by itself.
+Create an automation that publishes a set of posts again and again on a schedule, by itself. Unless its schedule has an end_time, it goes on until evergreenAutomations.setActive or delete stops it. ContentStudio does not say who sees a video that an automation publishes on YouTube or TikTok.
 
 **Risk:** `destructive`
 
@@ -96,11 +96,14 @@ await corsair.contentstudio.api.evergreenAutomations.create({
 		},
 		schedule_options: {
 			time_type: 'Recurring',
-			recurring: { type: 'Hour', value: 1 },
+			recurring: { type: 'Week', value: 1 },
+			schedule_type: 'fix',
+			start_time: '2027-01-10 09:00:00',
+			end_time: '2027-03-31 18:00:00',
 		},
 		posts: [{ title: 'How we cut build times in half', url: 'https://example.com/blog/build-times' }],
 		cycleGapStatus: true,
-		cycleGap: 1,
+		cycleGap: 7,
 	},
 });
 ```
@@ -119,7 +122,24 @@ await corsair.contentstudio.api.evergreenAutomations.create({
 {
   name: string,
   account_selection: Record<string, string[]>,
-  schedule_options: Record<string, JsonValue>,
+  schedule_options: {
+    time_type: Recurring | Custom | content_category,
+    recurring?: {
+      type: Hour | Day | Week,
+      value: number
+    },
+    custom?: {
+      days: {
+        name: Sun | Mon | Tue | Wed | Thu | Fri | Sat,
+        status: boolean,
+        times: string[]
+      }[]
+    },
+    schedule_type: continuously | fix,
+    start_time?: "" | string,
+    end_time?: "" | string,
+    posting_status?: string
+  },
   posts: {
     title: string,
     url: string,

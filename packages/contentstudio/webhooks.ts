@@ -207,21 +207,8 @@ const markOf = (target: string) =>
 	createHash('sha256').update(target).digest('hex').slice(0, 16);
 const hookRow = z.looseObject({ id: z.string(), url: z.string() });
 
-// Webhooks belong to the owner of the key, but every request names a workspace.
-async function anyWorkspace(ctx: Account) {
-	const { data } = z
-		.looseObject({ data: z.array(z.looseObject({ id: z.string() })) })
-		.parse(await sendAuthorized(ctx, 'workspaces.list', {}));
-	if (!data[0])
-		throw new WebhookSubscribeError(
-			'not_supported',
-			undefined,
-			'ContentStudio needs a workspace before it can send events.',
-		);
-	return data[0].id;
-}
 // The operation hides the addresses. Here they tell our own webhook from others.
-async function hooksOf(ctx: Account, workspace_id: string) {
+async function hooksIn(ctx: Account, workspace_id: string) {
 	const {
 		hide: _,
 		maskUrls: __,
@@ -233,6 +220,27 @@ async function hooksOf(ctx: Account, workspace_id: string) {
 			await send(ctx.key, 'webhookEndpoints.list', { workspace_id }, route),
 		);
 	return data;
+}
+// Webhooks belong to the owner of the key, but every request names a workspace. One
+// that is locked, or that this key can't use, is passed over.
+async function ownHooks(ctx: Account) {
+	const { data } = z
+		.looseObject({ data: z.array(z.looseObject({ id: z.string() })) })
+		.parse(await sendAuthorized(ctx, 'workspaces.list', {}));
+	let refused: ApiError | undefined;
+	for (const { id } of data.slice(0, 10))
+		try {
+			return { workspace_id: id, all: await hooksIn(ctx, id) };
+		} catch (error) {
+			if (!(error instanceof ApiError && error.status === 403)) throw error;
+			refused = error;
+		}
+	if (refused) throw refused;
+	throw new WebhookSubscribeError(
+		'not_supported',
+		undefined,
+		'ContentStudio needs a workspace before it can send events.',
+	);
 }
 const remove = (ctx: Account, workspace_id: string, webhook_id: string) =>
 	sendAuthorized(ctx, 'webhookEndpoints.delete', {
@@ -273,8 +281,7 @@ export const webhookContract = {
 	// The address belongs to this connection, so every webhook on it is ours. One that is
 	// there stays: it gets the events and a new secret, and never stops working for that.
 	async subscribe(ctx: Account, { target, secret }) {
-		const workspace_id = await anyWorkspace(ctx);
-		const all = await hooksOf(ctx, workspace_id);
+		const { workspace_id, all } = await ownHooks(ctx);
 		const [own, ...others] = all.filter((h) => h.url === target);
 		const { data: known } = z
 			.looseObject({ data: z.array(z.looseObject({ value: z.string() })) })
@@ -286,6 +293,12 @@ export const webhookContract = {
 		const event_types = Object.values<string>(events).filter((type) =>
 			known.some(({ value }) => value === type),
 		);
+		if (!event_types.length)
+			throw new WebhookSubscribeError(
+				'not_supported',
+				undefined,
+				'ContentStudio offers none of the events this plugin knows.',
+			);
 		if (own) {
 			await sendAuthorized(ctx, 'webhookEndpoints.update', {
 				workspace_id,
@@ -330,11 +343,13 @@ export const webhookContract = {
 		return { vendorId: data.id + '@' + markOf(target) };
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
-		const mark = vendorId.split('@')[1];
-		const workspace_id = await anyWorkspace(ctx);
-		// Only what is still on our address, also after a reconnect to another account.
-		for (const { id, url } of await hooksOf(ctx, workspace_id))
-			if (markOf(url) === mark) await remove(ctx, workspace_id, id);
+		const [wanted, mark] = vendorId.split('@');
+		const { workspace_id, all } = await ownHooks(ctx);
+		// Only this webhook, and only while it is on our address: a newer one can be there
+		// by now, or the key can belong to another account.
+		for (const { id, url } of all)
+			if (id === wanted && markOf(url) === mark)
+				await remove(ctx, workspace_id, id);
 	},
 } satisfies PluginWebhookContract;
 

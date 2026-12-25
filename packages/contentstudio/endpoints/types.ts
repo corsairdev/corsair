@@ -27,6 +27,15 @@ const day = z
 	.string()
 	.regex(/^\d{4}-\d\d-\d\d$/)
 	.refine(exists, 'Use a date that exists');
+const moment = z
+	.string()
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/,
+	)
+	.refine(
+		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
+		'Use a date that exists',
+	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const some = <T extends z.ZodType>(schema: T) =>
@@ -47,12 +56,7 @@ const retryKey = z
 	.regex(/^[\w.:-]{1,200}$/)
 	.optional();
 const inBrandColor = z.strictObject({
-	hex: z
-		.string()
-		.min(1)
-		.describe(
-			'Reusable OpenAPI schemas for the public-API brand knowledge endpoints. The brand object is returned by read, create and update, so it is described once here. It is a versioned public shape (`schema_version`), not the stored document: section `id`s, legacy v1 fields and extracted source `content` never appear.',
-		),
+	hex: z.string().min(1).describe('Such as #336699.'),
 	role: z
 		.enum(['brand', 'background', 'text', 'accent'])
 		.describe(
@@ -146,9 +150,7 @@ const workspacesUpdateInput = z.strictObject({
 		z.strictObject({
 			name: z.string().max(35).optional(),
 			logo: z.url().optional(),
-			timezone: z.string().optional(),
 			note: z.string().nullable().optional(),
-			instagram_posting_method: z.enum(['api', 'mobile']).optional(),
 			first_day: z
 				.strictObject({
 					day: z.string().optional(),
@@ -170,6 +172,20 @@ const workspacesUpdateInput = z.strictObject({
 				.describe(
 					'Report branding logo. Upload bytes via media.addFromUrl and pass the returned URL.',
 				),
+		}),
+	),
+});
+const workspacesSetPublishingInput = z.strictObject({
+	workspace_id: segment.describe('Workspace ID'),
+	body: some(
+		z.strictObject({
+			timezone: z.string().optional(),
+			instagram_posting_method: z
+				.enum(['api', 'mobile'])
+				.describe(
+					'api publishes by itself. With mobile nothing goes out by itself: a person gets a push notification for each post and has to publish it in the Instagram app. Trial reels do not work then.',
+				)
+				.optional(),
 		}),
 	),
 });
@@ -676,7 +692,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -749,7 +768,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -809,7 +831,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -862,7 +887,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -915,7 +943,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -968,7 +999,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1021,7 +1055,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1074,7 +1111,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1127,7 +1167,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1180,7 +1223,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1233,7 +1279,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1286,7 +1335,10 @@ const postsCreateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -1735,13 +1787,12 @@ const postsCreateInput = z.strictObject({
 				.strictObject({
 					approvers: z
 						.array(z.string())
-						.optional()
+						.min(1)
 						.describe(
 							'User IDs who can approve the post. Must be workspace team members and cannot include the post creator.',
 						),
 					approve_option: z
 						.enum(['anyone', 'everyone'])
-						.optional()
 						.describe(
 							'Whether any single approver or all approvers must approve',
 						),
@@ -1758,11 +1809,9 @@ const postsCreateInput = z.strictObject({
 				),
 			approval_workflow: z
 				.strictObject({
-					workflow_id: identifier
-						.optional()
-						.describe(
-							'ID of the workflow to attach (from approvalWorkflows.list).',
-						),
+					workflow_id: identifier.describe(
+						'ID of the workflow to attach (from approvalWorkflows.list).',
+					),
 					notes: z
 						.string()
 						.max(1000)
@@ -1825,6 +1874,30 @@ const postsCreateInput = z.strictObject({
 			{
 				path: ['tiktok_options', 'privacy_level'],
 				message: 'Say who can see the video',
+			},
+		)
+		.refine(
+			(v) =>
+				!v.scheduling.repeat?.enabled ||
+				(v.scheduling.repeat.type !== undefined &&
+					v.scheduling.repeat.times !== undefined &&
+					v.scheduling.repeat.gap !== undefined),
+			{
+				path: ['scheduling', 'repeat'],
+				message: 'Send type, times and gap with a repeat',
+			},
+		)
+		.refine(
+			(v) =>
+				v.scheduling.publish_type !== 'now' ||
+				(v.approval === undefined &&
+					(v.approval_workflow === undefined ||
+						('workflow_action' in v.approval_workflow &&
+							v.approval_workflow.workflow_action === 'remove'))),
+			{
+				path: ['scheduling', 'publish_type'],
+				message:
+					'A post that needs a review cannot go out now. Schedule it instead',
 			},
 		)
 		.refine(
@@ -1969,7 +2042,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2042,7 +2118,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2102,7 +2181,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2155,7 +2237,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2208,7 +2293,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2261,7 +2349,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2314,7 +2405,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2367,7 +2461,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2420,7 +2517,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2473,7 +2573,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2526,7 +2629,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -2579,7 +2685,10 @@ const postsCreateDraftInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3122,8 +3231,8 @@ const postsUpdateInput = z.strictObject({
 			}),
 			approval: z
 				.strictObject({
-					approvers: z.array(z.string()).optional(),
-					approve_option: z.enum(['anyone', 'everyone']).optional(),
+					approvers: z.array(z.string()).min(1),
+					approve_option: z.enum(['anyone', 'everyone']),
 					notes: z.string().max(1000).nullable().optional(),
 				})
 				.optional()
@@ -3219,7 +3328,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3292,7 +3404,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3352,7 +3467,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3405,7 +3523,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3458,7 +3579,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3511,7 +3635,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3564,7 +3691,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3617,7 +3747,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3670,7 +3803,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3723,7 +3859,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3776,7 +3915,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -3829,7 +3971,10 @@ const postsUpdateInput = z.strictObject({
 													"Content library IDs for this platform, the same as `content.media.media_ids`. Images join this override's `images`, videos join its media in the order sent. Works for every platform key in `platform_overrides`.",
 												),
 										})
-										.optional(),
+										.optional()
+										.describe(
+											'Replaces all common media for this network: what is not named here is missing there. Leave media out to keep the common images and video.',
+										),
 								})
 								.optional(),
 						})
@@ -4275,6 +4420,30 @@ const postsUpdateInput = z.strictObject({
 		)
 		.refine(
 			(v) =>
+				!v.scheduling.repeat?.enabled ||
+				(v.scheduling.repeat.type !== undefined &&
+					v.scheduling.repeat.times !== undefined &&
+					v.scheduling.repeat.gap !== undefined),
+			{
+				path: ['scheduling', 'repeat'],
+				message: 'Send type, times and gap with a repeat',
+			},
+		)
+		.refine(
+			(v) =>
+				v.scheduling.publish_type !== 'now' ||
+				(v.approval === undefined &&
+					(v.approval_workflow === undefined ||
+						('workflow_action' in v.approval_workflow &&
+							v.approval_workflow.workflow_action === 'remove'))),
+			{
+				path: ['scheduling', 'publish_type'],
+				message:
+					'A post that needs a review cannot go out now. Schedule it instead',
+			},
+		)
+		.refine(
+			(v) =>
 				(v.approval_workflow === undefined ||
 					(v.approval_workflow.workflow_id === undefined) !==
 						(v.approval_workflow.workflow_action === undefined)) &&
@@ -4574,9 +4743,10 @@ const categoriesCreateInput = z.strictObject({
 		]),
 		allowed_member_ids: z
 			.array(identifier)
+			.min(1)
 			.optional()
 			.describe(
-				'Restrict the category to these workspace members. Omit to leave it visible to everyone.',
+				'Only these members see the category. An empty list is refused, because ContentStudio does not say what it means.',
 			),
 		accounts: z
 			.array(z.string())
@@ -4614,7 +4784,13 @@ const categoriesUpdateInput = z.strictObject({
 					'color_20',
 				])
 				.optional(),
-			allowed_member_ids: z.array(identifier).optional(),
+			allowed_member_ids: z
+				.array(identifier)
+				.min(1)
+				.optional()
+				.describe(
+					'Only these members see the category. An empty list is refused, because ContentStudio does not say what it means.',
+				),
 			accounts: z
 				.array(z.string())
 				.optional()
@@ -4815,7 +4991,19 @@ const approvalWorkflowsCreateInput = z.strictObject({
 						.describe('Unique across the payload.'),
 					title: z.string().max(255).nullable().optional(),
 					rule: z.enum(['anyone', 'everyone']),
-					members: z.array(z.strictObject({ user_id: identifier.optional() })),
+					members: z
+						.array(
+							z.strictObject({
+								user_id: z
+									.string()
+									.min(1)
+									.describe('The user_id from team.list.'),
+							}),
+						)
+						.min(1)
+						.describe(
+							'A workflow with a level without members is a draft and reviews nothing.',
+						),
 				}),
 			)
 			.min(1)
@@ -4844,7 +5032,19 @@ const approvalWorkflowsUpdateInput = z.strictObject({
 						.describe('Unique across the payload.'),
 					title: z.string().max(255).nullable().optional(),
 					rule: z.enum(['anyone', 'everyone']),
-					members: z.array(z.strictObject({ user_id: identifier.optional() })),
+					members: z
+						.array(
+							z.strictObject({
+								user_id: z
+									.string()
+									.min(1)
+									.describe('The user_id from team.list.'),
+							}),
+						)
+						.min(1)
+						.describe(
+							'A workflow with a level without members is a draft and reviews nothing.',
+						),
 				}),
 			)
 			.min(1)
@@ -5014,6 +5214,10 @@ const shareLinksUpdateInput = z.strictObject({
 			.refine((v) => !v.is_password_protected || v.password !== undefined, {
 				path: ['password'],
 				message: 'Send the password too',
+			})
+			.refine((v) => v.scope !== 'selection' || v.calendar_date === undefined, {
+				path: ['calendar_date'],
+				message: 'A selection takes no calendar_date',
 			}),
 	),
 });
@@ -5316,10 +5520,87 @@ const evergreenAutomationsCreateInput = z.strictObject({
 					'Platform => account ids the automation posts to. Ids are the `id` accounts.list returns (the platform identifier); any other value is refused with 422 INVALID_ACCOUNT_ID.',
 				),
 			schedule_options: z
-				.record(z.string(), z.json())
-				.describe(
-					"Posting schedule for the recycling cycle. `time_type` is `Recurring` (every `recurring.value` `recurring.type`, Hour|Day|Week), `Custom` (weekly slots: `custom.days` lists all seven days in order Sun..Sat, each with `status` and `times` as HH:MM) or `content_category` (posts land in `content_category_id`'s slots; the id is then required).",
-				),
+				.strictObject({
+					time_type: z
+						.enum(['Recurring', 'Custom', 'content_category'])
+						.describe(
+							'Recurring uses recurring, Custom uses custom, and content_category uses the times of content_category_id.',
+						),
+					recurring: z
+						.strictObject({
+							type: z.enum(['Hour', 'Day', 'Week']),
+							value: z.number().int().min(1),
+						})
+						.optional()
+						.describe('How much time lies between two posts.'),
+					custom: z
+						.strictObject({
+							days: z
+								.array(
+									z.strictObject({
+										name: z.enum([
+											'Sun',
+											'Mon',
+											'Tue',
+											'Wed',
+											'Thu',
+											'Fri',
+											'Sat',
+										]),
+										status: z.boolean(),
+										times: z.array(
+											z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+										),
+									}),
+								)
+								.length(7),
+						})
+						.optional()
+						.describe('All seven days, from Sun to Sat.'),
+					schedule_type: z
+						.enum(['continuously', 'fix'])
+						.describe(
+							'continuously never ends by itself. fix runs from start_time to end_time, and without an end_time until someone stops it.',
+						),
+					start_time: z
+						.union([
+							z.literal(''),
+							z
+								.string()
+								.regex(/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
+								.refine(exists, 'Use a date that exists'),
+						])
+						.optional()
+						.describe('Such as 2027-01-10 09:00:00. Needed with fix.'),
+					end_time: z
+						.union([
+							z.literal(''),
+							z
+								.string()
+								.regex(/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
+								.refine(exists, 'Use a date that exists'),
+						])
+						.optional()
+						.describe(
+							'Such as 2027-03-31 18:00:00. An empty one means no end.',
+						),
+					posting_status: z.string().optional(),
+				})
+				.refine(
+					(v) => v.time_type !== 'Recurring' || v.recurring !== undefined,
+					{
+						path: ['recurring'],
+						message: 'Send recurring with this time_type',
+					},
+				)
+				.refine((v) => v.time_type !== 'Custom' || v.custom !== undefined, {
+					path: ['custom'],
+					message: 'Send custom with this time_type',
+				})
+				.refine((v) => v.schedule_type !== 'fix' || Boolean(v.start_time), {
+					path: ['start_time'],
+					message: 'Send start_time with fix',
+				}),
 			posts: z
 				.array(
 					z.strictObject({
@@ -5341,6 +5622,7 @@ const evergreenAutomationsCreateInput = z.strictObject({
 							),
 					}),
 				)
+				.min(1)
 				.describe(
 					"The pool of posts to recycle. Each item becomes one pool entry, stored as a single variation in the product's own shape (see the `posts` example on the response). Same item shape as posts.create.",
 				),
@@ -5370,6 +5652,15 @@ const evergreenAutomationsCreateInput = z.strictObject({
 					'Required when `schedule_options.time_type` is `content_category`; must belong to the workspace.',
 				),
 		})
+		.refine(
+			(v) =>
+				v.schedule_options.time_type !== 'content_category' ||
+				v.content_category_id != null,
+			{
+				path: ['content_category_id'],
+				message: 'Send content_category_id with this time_type',
+			},
+		)
 		.refine((v) => !v.cycleGapStatus || v.cycleGap != null, {
 			path: ['cycleGap'],
 			message: 'Send cycleGap with cycleGapStatus',
@@ -5464,9 +5755,9 @@ const inboxUpdateItemsInput = z.strictObject({
 			status: z.enum(['done', 'pending']).optional(),
 			archived: z.boolean().optional(),
 		})
-		.refine((v) => v.status !== undefined || v.archived !== undefined, {
+		.refine((v) => (v.status !== undefined) !== (v.archived !== undefined), {
 			path: ['status'],
-			message: 'Send status or archived',
+			message: 'Send either status or archived',
 		}),
 });
 const inboxMarkReadInput = z.strictObject({
@@ -5476,7 +5767,7 @@ const inboxMarkReadInput = z.strictObject({
 const inboxListMessagesInput = z.strictObject({
 	workspace_id: segment,
 	conversation_id: segment.describe(
-		"The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted.",
+		'The element_id of the conversation, from inbox.search.',
 	),
 	page: z.number().int().optional().describe('The default is 1.'),
 	limit: z.number().int().max(200).optional().describe('The default is 10.'),
@@ -5485,27 +5776,27 @@ const inboxListMessagesInput = z.strictObject({
 const inboxSendMessageInput = z.strictObject({
 	workspace_id: segment,
 	conversation_id: segment.describe(
-		"The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted.",
+		'The element_id of the conversation, from inbox.search.',
 	),
 	body: z.strictObject({
 		platform_type: z.enum(['facebook', 'instagram']),
 		platform_id: identifier,
-		message: z.string(),
+		message: z.string().refine((v) => v.trim() !== '', 'Send a text'),
 	}),
 	idempotency_key: retryKey.describe(
-		'Your own text for this message. The same one again does not send it twice.',
+		'Your own text for this message. When you try again after an answer or an error, it is not sent twice. Two calls at the same moment can both be delivered.',
 	),
 });
 const inboxListNotesInput = z.strictObject({
 	workspace_id: segment,
 	conversation_id: segment.describe(
-		"The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted.",
+		'The element_id of the conversation, from inbox.search.',
 	),
 });
 const inboxAddNoteInput = z.strictObject({
 	workspace_id: segment,
 	conversation_id: segment.describe(
-		"The conversation element's element_id from /elements/search (provider thread id, e.g. t_2254239152032015). Its element_ref is also accepted.",
+		'The element_id of the conversation, from inbox.search.',
 	),
 	body: z.strictObject({
 		message: z.string().min(1),
@@ -5525,7 +5816,7 @@ const inboxAddCommentInput = z.strictObject({
 	body: z.strictObject({
 		platform_type: z.string().min(1),
 		platform_id: identifier,
-		message: z.string(),
+		message: z.string().refine((v) => v.trim() !== '', 'Send a text'),
 		comment_id: identifier
 			.optional()
 			.describe('Set to reply to a specific comment'),
@@ -5540,7 +5831,7 @@ const inboxSendPrivateReplyInput = z.strictObject({
 	body: z.strictObject({
 		platform_type: z.literal('facebook'),
 		platform_id: identifier,
-		message: z.string(),
+		message: z.string().refine((v) => v.trim() !== '', 'Send a text'),
 		comment_id: identifier.describe('Set to reply to a specific comment'),
 		is_private_reply: z
 			.literal(true)
@@ -5761,10 +6052,22 @@ const aiGenerateVideoInput = z.strictObject({
 				.nullable()
 				.optional()
 				.describe(
-					'Must be one of the models returned by the models endpoint; omitted uses `gemini-omni-flash-1.1`.',
+					'A key from ai.listVideoModels. Left out, it is gemini-omni-flash-1.1.',
 				),
-			duration_seconds: z.number().nullable().optional(),
-			resolution: z.string().nullable().optional(),
+			duration_seconds: z
+				.number()
+				.nullable()
+				.optional()
+				.describe(
+					'In seconds, as far as the model allows. Left out, ContentStudio chooses, and with it the price.',
+				),
+			resolution: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Such as 720p, as far as the model allows. Left out, ContentStudio chooses, and with it the price.',
+				),
 			aspect_ratio: z.string().nullable().optional(),
 			enable_audio: z.boolean().nullable().optional(),
 			enhance_prompt: z.boolean().nullable().optional(),
@@ -5938,15 +6241,11 @@ const aiListJobsInput = z.strictObject({
 });
 const aiGetJobInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
-	job_id: segment.describe(
-		'Job ID returned by ai.generateVideo or POST .../ai/videos/tools/{tool_key}',
-	),
+	job_id: segment.describe('From ai.generateVideo or ai.listJobs.'),
 });
 const aiCancelJobInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
-	job_id: segment.describe(
-		'Job ID returned by ai.generateVideo or POST .../ai/videos/tools/{tool_key}',
-	),
+	job_id: segment.describe('From ai.generateVideo or ai.listJobs.'),
 });
 const brandGetInput = z.strictObject({
 	workspace_id: segment.describe('Workspace ID'),
@@ -6675,9 +6974,7 @@ const competitorsListReportsInput = z.strictObject({
 });
 const competitorsGetReportInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
-	report_id: segment.describe(
-		'From list_competitor_reports. This is the same id passed as competitor_report_id to the comparison endpoints.',
-	),
+	report_id: segment.describe('From competitors.listReports.'),
 });
 const competitorsCreateReportInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
@@ -6702,9 +6999,7 @@ const competitorsCreateReportInput = z.strictObject({
 });
 const competitorsUpdateReportInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
-	report_id: segment.describe(
-		'From list_competitor_reports. This is the same id passed as competitor_report_id to the comparison endpoints.',
-	),
+	report_id: segment.describe('From competitors.listReports.'),
 	body: z.strictObject({
 		name: z.string().min(1),
 		platform_type: z.enum(['facebook', 'instagram', 'youtube']),
@@ -6726,9 +7021,7 @@ const competitorsUpdateReportInput = z.strictObject({
 });
 const competitorsDeleteReportInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
-	report_id: segment.describe(
-		'From list_competitor_reports. This is the same id passed as competitor_report_id to the comparison endpoints.',
-	),
+	report_id: segment.describe('From competitors.listReports.'),
 });
 const competitorsCompareInput = z.strictObject({
 	workspace_id: segment.describe('Workspace Id'),
@@ -6978,6 +7271,7 @@ export const contentstudioEndpointInputSchemas: {
 	'workspaces.list': typeof workspacesListInput;
 	'workspaces.create': typeof workspacesCreateInput;
 	'workspaces.update': typeof workspacesUpdateInput;
+	'workspaces.setPublishing': typeof workspacesSetPublishingInput;
 	'workspaces.delete': typeof workspacesDeleteInput;
 	'workspaces.getSettings': typeof workspacesGetSettingsInput;
 	'workspaces.getLimits': typeof workspacesGetLimitsInput;
@@ -7158,6 +7452,7 @@ export const contentstudioEndpointInputSchemas: {
 	'workspaces.list': workspacesListInput,
 	'workspaces.create': workspacesCreateInput,
 	'workspaces.update': workspacesUpdateInput,
+	'workspaces.setPublishing': workspacesSetPublishingInput,
 	'workspaces.delete': workspacesDeleteInput,
 	'workspaces.getSettings': workspacesGetSettingsInput,
 	'workspaces.getLimits': workspacesGetLimitsInput,
@@ -7394,6 +7689,19 @@ const workspacesCreateOutput = z.looseObject({
 	data: z.record(z.string(), z.json()).nullish(),
 });
 const workspacesUpdateOutput = z.looseObject({
+	status: z.boolean().nullish(),
+	message: z.string().nullish(),
+	data: z.record(z.string(), z.json()).nullish(),
+	timezone_change: z
+		.looseObject({
+			from: z.string().nullish(),
+			to: z.string().nullish(),
+			scheduled_posts_affected: numeric.nullish(),
+			notice: z.string().nullish(),
+		})
+		.nullish(),
+});
+const workspacesSetPublishingOutput = z.looseObject({
 	status: z.boolean().nullish(),
 	message: z.string().nullish(),
 	data: z.record(z.string(), z.json()).nullish(),
@@ -11272,6 +11580,7 @@ export const contentstudioEndpointOutputSchemas: {
 	'workspaces.list': typeof workspacesListOutput;
 	'workspaces.create': typeof workspacesCreateOutput;
 	'workspaces.update': typeof workspacesUpdateOutput;
+	'workspaces.setPublishing': typeof workspacesSetPublishingOutput;
 	'workspaces.delete': typeof workspacesDeleteOutput;
 	'workspaces.getSettings': typeof workspacesGetSettingsOutput;
 	'workspaces.getLimits': typeof workspacesGetLimitsOutput;
@@ -11452,6 +11761,7 @@ export const contentstudioEndpointOutputSchemas: {
 	'workspaces.list': workspacesListOutput,
 	'workspaces.create': workspacesCreateOutput,
 	'workspaces.update': workspacesUpdateOutput,
+	'workspaces.setPublishing': workspacesSetPublishingOutput,
 	'workspaces.delete': workspacesDeleteOutput,
 	'workspaces.getSettings': workspacesGetSettingsOutput,
 	'workspaces.getLimits': workspacesGetLimitsOutput,

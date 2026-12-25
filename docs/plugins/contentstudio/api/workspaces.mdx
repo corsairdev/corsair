@@ -1,7 +1,7 @@
 ---
 title: "ContentStudio API: Workspaces"
 sidebarTitle: "Workspaces"
-description: "ContentStudio API reference for Workspaces: 8 `contentstudio.api.*` operations with input and output types."
+description: "ContentStudio API reference for Workspaces: 9 `contentstudio.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -403,27 +403,81 @@ await corsair.contentstudio.api.workspaces.resumePosting({
 
 ---
 
+## setPublishing
+
+`workspaces.setPublishing`
+
+Change the time zone of a workspace, or how all its Instagram posts go out. Posts that are scheduled keep their moment after a new time zone, but the times of queues and categories are read in it, so posts that are queued from then on go out at another moment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.workspaces.setPublishing({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { timezone: 'Europe/London' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timezone?: string,
+  instagram_posting_method?: api | mobile
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `timezone_change` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timezone_change full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  scheduled_posts_affected?: number | string | null,
+  notice?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `workspaces.update`
 
-Change the name, logo, time zone or report branding of a workspace. Fields you leave out stay. A new time zone does not move posts that are scheduled: they go out at the same moment as before.
+Change the name, logo, note, first day of the week or report branding of a workspace. Fields you leave out stay. workspaces.setPublishing changes the time zone and how Instagram posts go out.
 
 **Risk:** `write`
 
 ```ts
 await corsair.contentstudio.api.workspaces.update({
 	workspace_id: '610a1e660cb41530ca40d372',
-	body: {
-		name: 'Acme Marketing',
-		logo: 'https://logo.clearbit.com/contentstudio.io',
-		timezone: 'Asia/Karachi',
-		note: 'Updated note',
-		instagram_posting_method: 'api',
-		first_day: { day: 'Monday', key: 1 },
-		company_name: 'Acme Inc',
-		company_logo: 'https://storage.googleapis.com/lumotive-web-storage/analytics/companies/610a1d92b11ba161ce1cd372/company.jpg',
-	},
+	body: { name: 'Acme Marketing' },
 });
 ```
 
@@ -441,9 +495,7 @@ await corsair.contentstudio.api.workspaces.update({
 {
   name?: string,
   logo?: string,
-  timezone?: string,
   note?: string | null,
-  instagram_posting_method?: api | mobile,
   first_day?: {
     day?: string,
     key?: number

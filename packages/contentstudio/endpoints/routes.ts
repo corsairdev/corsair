@@ -18,6 +18,8 @@ export type Route = {
 	quoted?: readonly string[];
 	/** Query fields sent as one JSON text. */
 	json?: readonly string[];
+	/** Milliseconds to wait for the answer. One minute unless set. */
+	timeout?: number;
 	/** Input field, and the name the vendor gives it in the query. */
 	rename?: Readonly<Record<string, string>>;
 	/** Values this operation always sends, so a riskier one can't be passed. */
@@ -33,6 +35,8 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** A finished change answers with at least one of these fields. */
+	tells?: readonly string[];
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -74,7 +78,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, logo, time zone or report branding of a workspace. Fields you leave out stay. A new time zone does not move posts that are scheduled: they go out at the same moment as before.',
+			'Change the name, logo, note, first day of the week or report branding of a workspace. Fields you leave out stay. workspaces.setPublishing changes the time zone and how Instagram posts go out.',
+	},
+	'workspaces.setPublishing': {
+		method: 'PUT',
+		path: '/api/v1/workspaces/{workspace_id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Change the time zone of a workspace, or how all its Instagram posts go out. Posts that are scheduled keep their moment after a new time zone, but the times of queues and categories are read in it, so posts that are queued from then on go out at another moment.',
 	},
 	'workspaces.delete': {
 		method: 'DELETE',
@@ -218,7 +230,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Publish a post, or schedule or queue one, on the social accounts you name. now publishes at once, for everyone to see. repeat creates more posts by itself. With approval or approval_workflow it goes to reviewers first. posts.createDraft saves one without publishing. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
+			'Publish a post, or schedule or queue one, on the social accounts you name. With content_category_id it goes to every account of that category too. now publishes at once, for everyone to see, and is refused together with a review. repeat creates more posts by itself. approval or approval_workflow sends it to reviewers first. posts.createDraft saves one without publishing. ContentStudio attaches a workflow after it saves the post, and only warns when that fails. So this reads the workflow first and refuses one that is missing, a draft or without members, and it reports the post with an error when a warning comes back. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
 	},
 	'posts.createDraft': {
 		method: 'POST',
@@ -234,7 +246,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
+			'Replace a post that is not published yet: its text, accounts, schedule and options. Send the whole post, because what you leave out is removed. posts.get names some of it differently (common.content for content, campaign for campaign_id) and does not show the TikTok and Instagram overrides, collaborators on Facebook, trial reels, or the TikTok cover, organic and commercial settings: ask the person before you replace a post that may have them. now publishes it at once. A repeat that is enabled adds more posts, also if the post repeats already. approval_workflow can also restart or remove a review. ContentStudio attaches a workflow after it saves the post, and only warns when that fails. So this reads the workflow first and refuses one that is missing, a draft or without members, and it reports the post with an error when a warning comes back. It does not say that an approved post is reviewed again after a change: send approval or approval_workflow if it has to be. ContentStudio does not name the defaults for who can see a YouTube or TikTok video, so a post to one of those has to say it in youtube_options.privacy_status or tiktok_options.privacy_level. The plugin looks up the accounts first when it is missing.',
 	},
 	'posts.delete': {
 		method: 'DELETE',
@@ -242,7 +254,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a post from ContentStudio. With delete_from_social it also tries to delete it from the social networks. The reply can say that some accounts failed.',
+			'Delete a post from ContentStudio. With delete_from_social it also tries to delete it from the social networks, on all accounts where it was published unless you name account_ids. Posts on Instagram and TikTok, Facebook stories, posts in Facebook groups and videos on Google Business Profile can only be deleted on the network itself. The reply has a result for each account, and some can fail while others are gone.',
 	},
 	'posts.review': {
 		method: 'POST',
@@ -613,6 +625,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Invite a person to the workspace by email. They get the role and rights you send.',
+		mayBeEmpty: true,
 	},
 	'team.update': {
 		method: 'PUT',
@@ -673,7 +686,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an automation that posts new items of an RSS feed to the accounts by itself, from now on. With review_content the posts wait for a review first.',
+			'Create an automation that posts new items of an RSS feed to the accounts by itself, from now on. With review_content the posts wait for a review first. ContentStudio does not say who sees a video that an automation publishes on YouTube or TikTok.',
 	},
 	'rssAutomations.update': {
 		method: 'PUT',
@@ -743,7 +756,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an automation that publishes a set of posts again and again on a schedule, by itself.',
+			'Create an automation that publishes a set of posts again and again on a schedule, by itself. Unless its schedule has an end_time, it goes on until evergreenAutomations.setActive or delete stops it. ContentStudio does not say who sees a video that an automation publishes on YouTube or TikTok.',
 	},
 	'evergreenAutomations.addPosts': {
 		method: 'POST',
@@ -790,7 +803,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Mark up to 100 inbox items as done or pending, archive them, or bring them back.',
+			'Mark up to 100 inbox items as done or pending, or archive them or bring them back: one of the two in a call. The reply can name items that were not found.',
+		mayBeEmpty: true,
 	},
 	'inbox.markRead': {
 		method: 'PUT',
@@ -798,6 +812,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Mark an inbox item as read.',
+		mayBeEmpty: true,
 	},
 	'inbox.listMessages': {
 		method: 'GET',
@@ -831,6 +846,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add an internal note to a conversation. Only the team sees it.',
+		mayBeEmpty: true,
 	},
 	'inbox.listComments': {
 		method: 'GET',
@@ -865,6 +881,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Hide a comment on Facebook or Instagram from other people.',
+		mayBeEmpty: true,
 	},
 	'inbox.showComment': {
 		method: 'DELETE',
@@ -872,6 +889,7 @@ export const routes = {
 		query: ['platform_type', 'platform_id'],
 		riskLevel: 'destructive',
 		description: 'Show a hidden comment again.',
+		mayBeEmpty: true,
 	},
 	'inbox.deleteComment': {
 		method: 'DELETE',
@@ -879,6 +897,7 @@ export const routes = {
 		query: ['platform_type', 'platform_id'],
 		riskLevel: 'destructive',
 		description: 'Delete a comment from the social network.',
+		mayBeEmpty: true,
 	},
 	'inbox.setReviewReply': {
 		method: 'PUT',
@@ -887,6 +906,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Answer a review in public, or replace the answer that is there.',
+		mayBeEmpty: true,
 	},
 	'inbox.deleteReviewReply': {
 		method: 'DELETE',
@@ -894,6 +914,7 @@ export const routes = {
 		query: ['platform_id'],
 		riskLevel: 'destructive',
 		description: 'Delete the public answer to a review.',
+		mayBeEmpty: true,
 	},
 	'inbox.getContact': {
 		method: 'GET',
@@ -916,6 +937,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a tag for inbox items.',
+		mayBeEmpty: true,
 	},
 	'inbox.addTags': {
 		method: 'POST',
@@ -923,6 +945,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Put tags on an inbox item.',
+		mayBeEmpty: true,
 	},
 	'inbox.removeTag': {
 		method: 'DELETE',
@@ -930,6 +953,7 @@ export const routes = {
 		query: ['platform_id', 'inbox_type'],
 		riskLevel: 'write',
 		description: 'Take a tag off an inbox item.',
+		mayBeEmpty: true,
 	},
 	'ai.listImageModels': {
 		method: 'GET',
@@ -976,7 +1000,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Start making a video with AI. The reply has a job_id for ai.getJob. It uses AI credits.',
+			'Start making a video with AI. The reply has a job_id for ai.getJob. The model, length and resolution decide the price: ask ai.estimateVideo with the same values first. It uses AI credits.',
 	},
 	'ai.listCarouselTemplates': {
 		method: 'GET',
@@ -999,7 +1023,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Make a carousel with AI and save its slides in the content library. It can take 3 minutes: if the reply does not come in time, look in media.list before you try again. It uses AI credits.',
+			'Make a carousel with AI and save its slides in the content library. It can take 3 minutes, and ContentStudio charges the slides it made even when nobody waits for the answer. If your side stops waiting earlier, the caption and carousel_id are lost and a second call makes and charges a second carousel: look in media.list for the slides first. ai.estimateCarousel gives the price. It uses AI credits.',
+		timeout: 300000,
 	},
 	'ai.listJobs': {
 		method: 'GET',
@@ -1020,7 +1045,8 @@ export const routes = {
 		path: '/api/v1/workspaces/{workspace_id}/ai/jobs/{job_id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Cancel an AI job.',
+		description:
+			'Cancel an AI job that still runs. What was made until then can be charged.',
 	},
 	'brand.get': {
 		method: 'GET',
@@ -1346,6 +1372,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Save a report with up to 5 competitors. Take them from competitors.search.',
+		mayBeEmpty: true,
 	},
 	'competitors.updateReport': {
 		method: 'PUT',
@@ -1354,6 +1381,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace a competitor report. A competitor you leave out is removed.',
+		mayBeEmpty: true,
 	},
 	'competitors.deleteReport': {
 		method: 'DELETE',
@@ -1361,6 +1389,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a competitor report.',
+		mayBeEmpty: true,
 	},
 	'competitors.compare': {
 		method: 'GET',
@@ -1420,6 +1449,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a public link to the analytics of an account. Anyone who has it can read them without an account, unless you set a password. With expires_at null it never ends.',
+		mayBeEmpty: true,
 	},
 	'analyticsLinks.delete': {
 		method: 'DELETE',
@@ -1427,6 +1457,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a public link to analytics. It stops working at once.',
+		mayBeEmpty: true,
 	},
 	'reports.list': {
 		method: 'GET',
@@ -1465,6 +1496,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a report.',
+		mayBeEmpty: true,
 	},
 	'reportSchedules.list': {
 		method: 'GET',
@@ -1489,6 +1521,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make and email a report every day, week or month, from now on. For a week send day_of_week, 0 is Sunday. For a month send day_of_month.',
+		mayBeEmpty: true,
 	},
 	'reportSchedules.setActive': {
 		method: 'PUT',
@@ -1496,6 +1529,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Pause a report schedule, or let it email reports again.',
+		mayBeEmpty: true,
 	},
 	'reportSchedules.runNow': {
 		method: 'POST',
@@ -1504,6 +1538,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make the report of a schedule now and email it to its recipients. The next planned run stays.',
+		mayBeEmpty: true,
 	},
 	'reportSchedules.delete': {
 		method: 'DELETE',
@@ -1511,6 +1546,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Stop a report schedule for good. Reports it made stay.',
+		mayBeEmpty: true,
 	},
 	'webhookEndpoints.listEventTypes': {
 		method: 'GET',

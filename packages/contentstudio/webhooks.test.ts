@@ -264,6 +264,7 @@ describe('setting itself up', () => {
 	const vendor = (
 		rows: ReturnType<typeof row>[],
 		workspaces = [{ id: 'w1' }],
+		types = ['post.published', 'post.new'],
 	) => {
 		const seen: string[] = [];
 		let next = 900;
@@ -274,10 +275,15 @@ describe('setting itself up', () => {
 			);
 			if (init?.method !== 'GET') seen.push(init?.method + ' ' + path);
 			if (path === '') return Response.json({ status: true, data: workspaces });
+			if (path.startsWith('/locked'))
+				return Response.json(
+					{ status: false, error_code: 'WORKSPACE_LOCKED' },
+					{ status: 403 },
+				);
 			if (path === '/w1/webhooks/event-types')
 				return Response.json({
 					status: true,
-					data: [{ value: 'post.published' }, { value: 'post.new' }],
+					data: types.map((value) => ({ value })),
 				});
 			if (init?.method === 'DELETE') {
 				const at = rows.findIndex((r) => path === '/w1/webhooks/' + r.id);
@@ -363,6 +369,30 @@ describe('setting itself up', () => {
 			resource: '',
 		});
 		expect(seen).toEqual(['DELETE /w1/webhooks/1']);
+	});
+	it('passes over a workspace that is locked', async () => {
+		const seen = vendor([], [{ id: 'locked' }, { id: 'w1' }]);
+		await webhookContract.subscribe(ctx, ask);
+		expect(seen).toEqual(['POST /w1/webhooks']);
+		vendor([], [{ id: 'locked' }]);
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toMatchObject({
+			status: 403,
+		});
+	});
+	it('says so when ContentStudio offers none of its events', async () => {
+		const seen = vendor([], [{ id: 'w1' }], ['post.new']);
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toMatchObject({
+			code: 'not_supported',
+		});
+		expect(seen).toEqual([]);
+	});
+	it('leaves the newer webhook on the same address alone', async () => {
+		const seen = vendor([row('2')]);
+		await webhookContract.unsubscribe(ctx, {
+			vendorId: '1' + mark,
+			resource: '',
+		});
+		expect(seen).toEqual([]);
 	});
 	it('says so when the account has no workspace', async () => {
 		vendor([], []);

@@ -106,6 +106,17 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// Every reply to a change that ContentStudio documents has the status true. Where it
+// documents none, a blank answer is fine too. A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route) {
+	// Anything but an object goes on to the schema of the reply.
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return true;
+	if ('status' in value) return value.status === true;
+	return Boolean(route.mayBeEmpty) && !Object.keys(value).length;
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -247,7 +258,7 @@ export async function send(
 			headers,
 			body,
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
 	} catch {
 		throw new Error('ContentStudio ' + id + ' connection failed.' + warning);
@@ -288,7 +299,9 @@ export async function send(
 	} catch {
 		malformed = true;
 	}
-	const refused = response.ok && saysNo(value, route.empty);
+	// 207 has a result for each account or item. Some are done, whatever its status says.
+	const mixed = response.status === 207 && value !== null;
+	const refused = response.ok && !mixed && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
 		throw new ApiError(
@@ -318,17 +331,14 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
-		if (value !== null && value !== true && typeof value !== 'object')
-			throw new Error(
-				'ContentStudio answered ' +
-					id +
-					' in a way it does not document.' +
-					warning,
-			);
-		return null;
-	}
+	if (route.riskLevel !== 'read' && !mixed && !saysDone(value, route))
+		throw new Error(
+			'ContentStudio answered ' +
+				id +
+				' in a way it does not document.' +
+				warning,
+		);
+	if (route.empty) return null;
 	if (route.maskUrls && value && typeof value === 'object')
 		for (const path of route.maskUrls) mask(value, path.split('.'));
 
@@ -338,9 +348,10 @@ export async function send(
 }
 
 type Caller = { key: string };
+const accountId = z.union([z.string(), z.number()]).transform(String);
 const accountPage = z.looseObject({
-	data: z.array(z.looseObject({ id: z.string(), platform: z.string() })),
-	last_page: z.number().nullish(),
+	data: z.array(z.looseObject({ id: accountId, platform: z.string() })),
+	last_page: z.coerce.number().int().nullish(),
 });
 const categoryReply = z.looseObject({
 	data: z.looseObject({ accounts: z.array(z.json()).nullish() }),
@@ -372,8 +383,8 @@ async function checkVideos(ctx: Caller, id: Id, args: Fields) {
 		// The list holds IDs, or records with an ID.
 		for (const account of found.data.accounts ?? [])
 			chosen.add(
-				account && typeof account === 'object' && 'id' in account
-					? String(account.id)
+				account && typeof account === 'object' && !Array.isArray(account)
+					? String(account.id ?? account._id)
 					: String(account),
 			);
 	}
@@ -400,13 +411,66 @@ async function checkVideos(ctx: Caller, id: Id, args: Fields) {
 			);
 	}
 }
+const reviewed = z.looseObject({
+	approval: z.json().optional(),
+	approval_workflow: z
+		.looseObject({ workflow_id: z.string().optional() })
+		.optional(),
+});
+const workflowReply = z.looseObject({
+	data: z.looseObject({
+		is_draft: z.boolean(),
+		levels: z
+			.array(z.looseObject({ members: z.array(z.json()).min(1) }))
+			.min(1),
+	}),
+});
+// ContentStudio saves a post also when its workflow can't be attached, and the post
+// could go out without the review.
+async function checkReview(ctx: Caller, id: Id, args: Fields) {
+	const { approval, approval_workflow } = reviewed.parse(args.body);
+	const workflow_id = approval_workflow?.workflow_id;
+	if (workflow_id !== undefined) {
+		const { workspace_id } = args;
+		const found = workflowReply.safeParse(
+			await sendAuthorized(ctx, 'approvalWorkflows.get', {
+				workspace_id,
+				workflow_id,
+			}),
+		);
+		if (!found.success || found.data.data.is_draft)
+			throw new Error(
+				'Invalid ContentStudio ' +
+					id +
+					' input at body.approval_workflow.workflow_id. This workflow is a draft or has nobody who can approve. Nothing was posted.',
+			);
+	}
+	return approval !== undefined || workflow_id !== undefined;
+}
+const savedPost = z.looseObject({
+	data: z.looseObject({
+		id: z.string().nullish(),
+		warning: z.string().nullish(),
+	}),
+});
 export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
 	args: Fields,
 	// The reply depends on the operation, which checks it.
 ): Promise<Unchecked> {
-	if (id === 'posts.create' || id === 'posts.update')
-		await checkVideos(ctx, id, args);
-	return send(ctx.key, id, args, routes[id]);
+	if (id !== 'posts.create' && id !== 'posts.update')
+		return send(ctx.key, id, args, routes[id]);
+	const review = await checkReview(ctx, id, args);
+	await checkVideos(ctx, id, args);
+	const reply = await send(ctx.key, id, args, routes[id]);
+	const post = savedPost.safeParse(reply).data?.data;
+	if (review && post?.warning)
+		throw new Error(
+			'ContentStudio accepted ' +
+				id +
+				(/^\w{1,64}$/.test(post.id ?? '') ? ' as post ' + post.id : '') +
+				', but with a warning: the review was perhaps not attached, and the post can go out without it. Read the post with posts.get and send the review with posts.update. Check the outcome before retrying.',
+		);
+	return reply;
 }

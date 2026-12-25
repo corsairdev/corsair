@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { ApiError } from 'corsair/http';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
 	endpointMeta,
 	endpointSchemas,
@@ -24,6 +24,8 @@ type Case = {
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
+	/** What the operation looks up before its change. */
+	before?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -48,7 +50,14 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
 const byRisk = (risk: string) =>
-	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
+	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
+// Lets every look-up before a change succeed, then answers the change itself.
+function answer(c: Case, response: Response) {
+	const spy = mock();
+	for (const look of c.before ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy.mockResolvedValueOnce(response);
+}
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
 	call(c.id, c.args).then(
@@ -66,18 +75,18 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock();
-	// Before a post goes out, the plugin looks for accounts on YouTube and TikTok.
-	const reads = ['posts.create', 'posts.update'].includes(c.id) ? 1 : 0;
-	if (reads)
-		spy.mockResolvedValueOnce(Response.json({ status: true, data: [] }));
-	spy.mockResolvedValueOnce(
+	const spy = answer(
+		c,
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(reads + 1);
+	expect(
+		spy.mock.calls
+			.slice(0, -1)
+			.map(([url, init]) => [init?.method, String(url)]),
+	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
@@ -174,6 +183,25 @@ describe('who can see a video', () => {
 			true,
 		);
 	});
+	it('reads account IDs in every form they come in', async () => {
+		mock()
+			.mockResolvedValueOnce(
+				Response.json({
+					status: true,
+					data: { id: 'c1', accounts: [{ _id: 7 }] },
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({
+					status: true,
+					data: [{ id: 7, platform: 'youtube' }],
+					last_page: '1',
+				}),
+			);
+		await expect(
+			call('posts.create', post({ content_category_id: 'c1' })),
+		).rejects.toThrow('input at body.youtube_options.privacy_status');
+	});
 	it('counts the accounts of a category too', async () => {
 		mock()
 			.mockResolvedValueOnce(
@@ -219,6 +247,105 @@ describe('who can see a video', () => {
 		});
 		expect(spy).toHaveBeenCalledTimes(1);
 	});
+});
+describe('a post for review', () => {
+	const post = (review: object, publish_type = 'scheduled') => ({
+		workspace_id: 'w1',
+		body: {
+			content: { text: 'Hi' },
+			accounts: ['fb1'],
+			scheduling: { publish_type, scheduled_at: '2027-01-10 15:30:00' },
+			...review,
+		},
+	});
+	const workflow = (extra: object = {}) =>
+		Response.json({
+			status: true,
+			data: {
+				id: 'f1',
+				is_draft: false,
+				levels: [{ members: [{ user_id: 'u1' }] }],
+				...extra,
+			},
+		});
+	const none = () => Response.json({ status: true, data: [] });
+	const attached = { approval_workflow: { workflow_id: 'f1' } };
+	const posts = (spy: ReturnType<typeof mock>) =>
+		spy.mock.calls.filter(([, init]) => init?.method !== 'GET').length;
+	it('reads its workflow first and stops when that cannot review', async () => {
+		for (const odd of [
+			workflow({ is_draft: true }),
+			workflow({ levels: [] }),
+			workflow({ levels: [{ members: [] }] }),
+			Response.json({ status: true, data: {} }),
+			Response.json({ status: false }, { status: 404 }),
+		]) {
+			const spy = mock().mockReset().mockResolvedValueOnce(odd);
+			await expect(call('posts.create', post(attached))).rejects.toThrow();
+			expect(posts(spy)).toBe(0);
+		}
+	});
+	it('is an error when a warning comes back with it', async () => {
+		const warned = { id: 'p77', warning: 'private' };
+		for (const review of [
+			attached,
+			{ approval: { approvers: ['u1'], approve_option: 'anyone' } },
+		]) {
+			const spy = mock().mockReset();
+			if ('approval_workflow' in review) spy.mockResolvedValueOnce(workflow());
+			spy
+				.mockResolvedValueOnce(none())
+				.mockResolvedValueOnce(Response.json({ status: true, data: warned }));
+			const { message } = await call('posts.create', post(review)).then(
+				String,
+				(error) => error,
+			);
+			expect(message).toContain('accepted posts.create as post p77');
+			expect(message).toContain('the review was perhaps not attached');
+			expect(message).not.toContain('private');
+		}
+	});
+	it('goes out with its workflow, and a warning alone is no error', async () => {
+		const spy = mock()
+			.mockResolvedValueOnce(workflow())
+			.mockResolvedValueOnce(none())
+			.mockResolvedValueOnce(
+				Response.json({ status: true, data: { id: 'p1' } }),
+			);
+		await call('posts.create', post(attached));
+		expect(posts(spy)).toBe(1);
+		spy
+			.mockResolvedValueOnce(none())
+			.mockResolvedValueOnce(
+				Response.json({ status: true, data: { id: 'p1', warning: 'bitrate' } }),
+			);
+		await expect(call('posts.create', post({}))).resolves.toBeTruthy();
+	});
+});
+it('returns the result for each account when only some could be deleted', async () => {
+	const mixed = {
+		status: false,
+		accounts: { a1: { status: 'deleted' }, a2: { status: 'error' } },
+	};
+	mock().mockResolvedValueOnce(Response.json(mixed, { status: 207 }));
+	expect(
+		await call('posts.delete', {
+			workspace_id: 'w1',
+			post_id: 'p1',
+			body: { delete_from_social: true },
+		}),
+	).toEqual(mixed);
+});
+it('shows no note of the vendor to itself', () => {
+	const text = JSON.stringify([
+		Object.values(endpointMeta).map((meta) => meta.description),
+		Object.values(endpointSchemas).map(({ input }) =>
+			z.toJSONSchema(input, { io: 'input', unrepresentable: 'any' }),
+		),
+	]);
+	expect(text).not.toMatch(
+		/Reusable OpenAPI|@OA|list_competitor_reports|\/elements\/search|videos\/tools/,
+	);
 });
 it('takes a picture without a word, and overrides for every network', async () => {
 	const { input } = endpointSchemas['posts.createDraft'];
@@ -330,7 +457,7 @@ it('does not take an empty answer or a refused token for a working sign-in', asy
 });
 it('never reports a finished change as failed', async () => {
 	const change = cases.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
 	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
@@ -349,7 +476,7 @@ it('never reports a finished change as failed', async () => {
 it('does not return a refusal inside a 200 as a record', async () => {
 	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
 	const write = some.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
 	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
 	for (const c of [write, read])
@@ -366,8 +493,40 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			expect(error.message).not.toContain('private');
 		}
 });
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		else if (!mayBeEmpty) words.push('{}');
+		for (const body of words) {
+			answer(c, new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+it('waits longer where the vendor asks for it', async () => {
+	const timer = jest.spyOn(AbortSignal, 'timeout');
+	const slow = cases.filter((x) => byId[x.id]!.timeout);
+	expect(slow.length).toBeGreaterThan(0);
+	for (const c of [...slow, byRisk('read')]) {
+		answer(c, reply(c.response));
+		await call(c.id, c.args);
+		expect(timer).toHaveBeenLastCalledWith(byId[c.id]!.timeout ?? 60_000);
+	}
+});
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'workspaces.setPublishing',
 	'posts.create',
 	'posts.update',
 	'posts.review',
@@ -406,6 +565,273 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+				approval_workflow: { notes: 'check please' },
+			},
+		},
+		'body.approval_workflow.workflow_id',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+				approval: {},
+			},
+		},
+		'body.approval.approvers',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+				},
+				approval: { approvers: [], approve_option: 'anyone' },
+			},
+		},
+		'body.approval.approvers',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: { publish_type: 'now' },
+				approval_workflow: { workflow_id: 'w1' },
+			},
+		},
+		'body.scheduling.publish_type',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: { publish_type: 'now' },
+				approval: { approvers: ['u1'], approve_option: 'anyone' },
+			},
+		},
+		'body.scheduling.publish_type',
+	],
+	[
+		'posts.update',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: { publish_type: 'now' },
+				approval_workflow: { workflow_id: 'w1' },
+			},
+			post_id: 'p1',
+		},
+		'body.scheduling.publish_type',
+	],
+	[
+		'posts.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				content: { text: 'Hi' },
+				accounts: ['1'],
+				scheduling: {
+					publish_type: 'scheduled',
+					scheduled_at: '2027-01-10 15:30:00',
+					repeat: { enabled: true },
+				},
+			},
+		},
+		'body.scheduling.repeat',
+	],
+	[
+		'workspaces.update',
+		{
+			workspace_id: 'w1',
+			body: { name: 'a', instagram_posting_method: 'mobile' },
+		},
+		'body',
+	],
+	[
+		'workspaces.update',
+		{ workspace_id: 'w1', body: { name: 'a', timezone: 'Europe/London' } },
+		'body',
+	],
+	['workspaces.setPublishing', { workspace_id: 'w1', body: {} }, 'body'],
+	[
+		'inbox.updateItems',
+		{
+			workspace_id: 'w1',
+			body: { element_refs: ['e1'], status: 'done', archived: true },
+		},
+		'body.status',
+	],
+	[
+		'inbox.sendMessage',
+		{
+			workspace_id: 'w1',
+			conversation_id: 'c1',
+			body: { platform_type: 'facebook', platform_id: '1', message: ' ' },
+		},
+		'body.message',
+	],
+	[
+		'inbox.addComment',
+		{
+			workspace_id: 'w1',
+			post_id: 'p1',
+			body: { platform_type: 'facebook', platform_id: '1', message: '' },
+		},
+		'body.message',
+	],
+	[
+		'inbox.sendPrivateReply',
+		{
+			workspace_id: 'w1',
+			post_id: 'p1',
+			body: {
+				platform_type: 'facebook',
+				platform_id: '1',
+				message: '',
+				comment_id: '1',
+				is_private_reply: true,
+			},
+		},
+		'body.message',
+	],
+	[
+		'approvalWorkflows.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				levels: [{ level_number: 1, rule: 'anyone', members: [] }],
+			},
+		},
+		'body.levels.0.members',
+	],
+	[
+		'approvalWorkflows.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				levels: [{ level_number: 1, rule: 'anyone', members: [{}] }],
+			},
+		},
+		'body.levels.0.members.0.user_id',
+	],
+	[
+		'categories.update',
+		{ workspace_id: 'w1', category_id: 'c1', body: { allowed_member_ids: [] } },
+		'body.allowed_member_ids',
+	],
+	[
+		'evergreenAutomations.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				account_selection: { facebook: ['1'] },
+				schedule_options: {
+					time_type: 'Recurring',
+					recurring: { type: 'Week', value: 1 },
+					schedule_type: 'fix',
+					start_time: '2027-01-10 09:00:00',
+				},
+				posts: [],
+				cycleGapStatus: false,
+			},
+		},
+		'body.posts',
+	],
+	[
+		'evergreenAutomations.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				account_selection: { facebook: ['1'] },
+				schedule_options: {},
+				posts: [{ title: 'a', url: 'https://example.com' }],
+				cycleGapStatus: false,
+			},
+		},
+		'body.schedule_options.time_type',
+	],
+	[
+		'evergreenAutomations.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				account_selection: { facebook: ['1'] },
+				schedule_options: {
+					time_type: 'Recurring',
+					recurring: { type: 'Week', value: 1 },
+					schedule_type: 'fix',
+					start_time: '',
+				},
+				posts: [{ title: 'a', url: 'https://example.com' }],
+				cycleGapStatus: false,
+			},
+		},
+		'body.schedule_options.start_time',
+	],
+	[
+		'evergreenAutomations.create',
+		{
+			workspace_id: 'w1',
+			body: {
+				name: 'a',
+				account_selection: { facebook: ['1'] },
+				schedule_options: {
+					time_type: 'Recurring',
+					recurring: { type: 'Week', value: 1 },
+					schedule_type: 'fix',
+					start_time: '2027-01-10 09:00:00',
+					end_time: '2027-02-30 09:00:00',
+				},
+				posts: [{ title: 'a', url: 'https://example.com' }],
+				cycleGapStatus: false,
+			},
+		},
+		'body.schedule_options.end_time',
+	],
+	[
+		'shareLinks.update',
+		{
+			workspace_id: 'w1',
+			link_id: 'l1',
+			body: { scope: 'selection', calendar_date: '2026-01-01 - 2026-03-31' },
+		},
+		'body.calendar_date',
+	],
 	[
 		'inbox.sendMessage',
 		{

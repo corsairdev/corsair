@@ -13,7 +13,8 @@ connect:
   check:
     op: account.get
 overviewNote: 'Generate the key in ContentStudio under Settings, then API Keys. It works with the rights of the person who made it, in every workspace they belong to. The plan
-  sets how many API requests you have each month: `workspaces.getLimits` shows what is left. Events that reach a webhook count too.
+  sets how many API requests you have each month: `workspaces.getLimits` shows what is left. **Every event that ContentStudio sends counts as one of them.** The connection
+  asks for all events of this page, so a busy inbox can use up the month. If that happens, `webhookEndpoints.update` can take events off.
 
 
   Start with `workspaces.list`, then `accounts.list` for the IDs of the social accounts. Every post, queue and report takes those account IDs.
@@ -21,10 +22,19 @@ overviewNote: 'Generate the key in ContentStudio under Settings, then API Keys. 
 
   What this plugin publishes is public. `posts.create` publishes, schedules or queues a post, and `posts.createDraft` saves one that nobody outside ContentStudio sees. To change
   a scheduled post, send the whole post to `posts.update`: what you leave out is removed. `posts.get` shows most of a post, and the text of `posts.update` names what it leaves
-  out. Every reply in the inbox, except notes, goes to a person or to the public.
+  out. A post for review can''t go out with `now`. ContentStudio saves a post even when it can''t attach the review, and only warns. The plugin therefore reads the approval
+  workflow first, and gives an error with the ID of the post when a warning comes back. ContentStudio doesn''t say that an approved post is reviewed again after a change, so
+  send the review again if it has to be.
 
 
-  RSS and evergreen automations publish by themselves once they are on. `workspaces.pausePosting` stops everything in a workspace, and automations stay locked after you resume.
+  With `workspaces.setPublishing`, Instagram posts can be set to `mobile`: a person then has to publish each one by hand after a push notification.
+
+
+  Every reply in the inbox, except notes, goes to a person or to the public.
+
+
+  RSS and evergreen automations publish by themselves once they are on, and an evergreen one goes on until its `end_time` or until someone stops it. ContentStudio doesn''t
+  say who sees a video that an automation puts on YouTube or TikTok. `workspaces.pausePosting` stops everything in a workspace, and automations stay locked after you resume.
 
 
   Addresses of public links are left out of the lists, because anyone who has one can open it. Files are added to the library from a public link. Uploading a file from your
@@ -60,15 +70,11 @@ apiExamples:
       workspace_id: 610a1e660cb41530ca40d372
       body:
         name: Acme Marketing
-        logo: https://logo.clearbit.com/contentstudio.io
-        timezone: Asia/Karachi
-        note: Updated note
-        instagram_posting_method: api
-        first_day:
-          day: Monday
-          key: 1
-        company_name: Acme Inc
-        company_logo: https://storage.googleapis.com/lumotive-web-storage/analytics/companies/610a1d92b11ba161ce1cd372/company.jpg
+  workspaces.setPublishing:
+    args:
+      workspace_id: 610a1e660cb41530ca40d372
+      body:
+        timezone: Europe/London
   workspaces.delete:
     args:
       workspace_id: 610a1e660cb41530ca40d372
@@ -388,14 +394,22 @@ apiExamples:
         name: Marketing Approval
         levels:
         - level_number: 1
+          title: Editors
           rule: anyone
           members:
-          - {}
+          - user_id: 627a078300a7d866600e7d02
   approvalWorkflows.update:
     args:
       workspace_id: 610a1e660cb41530ca40d372
       workflow_id: 66a1f2e4c8b9a1234567890d
       body:
+        name: Marketing Approval
+        levels:
+        - level_number: 1
+          title: Editors
+          rule: anyone
+          members:
+          - user_id: 627a078300a7d866600e7d02
         confirmed: false
   approvalWorkflows.setDefault:
     args:
@@ -443,20 +457,7 @@ apiExamples:
       workspace_id: 610a1e660cb41530ca40d372
       link_id: 66c1d2e3f4a5b61234567890
       body:
-        name: Q1 Client Recap Final
         is_disabled: true
-        scope: selection
-        view: list
-        calendar_date: 2026-01-01 - 2026-03-31
-        notes:
-        - Notes
-        show_notes: true
-        is_password_protected: true
-        password: Password
-        allow_external_comments: true
-        allow_external_approval_actions: true
-        approval_flow: true
-        approval_option: anyone
   shareLinks.delete:
     args:
       workspace_id: 610a1e660cb41530ca40d372
@@ -595,13 +596,16 @@ apiExamples:
         schedule_options:
           time_type: Recurring
           recurring:
-            type: Hour
+            type: Week
             value: 1
+          schedule_type: fix
+          start_time: '2027-01-10 09:00:00'
+          end_time: '2027-03-31 18:00:00'
         posts:
         - title: How we cut build times in half
           url: https://example.com/blog/build-times
         cycleGapStatus: true
-        cycleGap: 1
+        cycleGap: 7
   evergreenAutomations.addPosts:
     args:
       workspace_id: 610a1e660cb41530ca40d372
@@ -782,6 +786,9 @@ apiExamples:
       workspace_id: 610a1e660cb41530ca40d372
       body:
         prompt: A drone shot flying over autumn coffee fields
+        model: wan-2.7
+        duration_seconds: 5
+        resolution: 720p
   ai.listCarouselTemplates:
     args:
       workspace_id: 610a1e660cb41530ca40d372
