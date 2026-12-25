@@ -81,7 +81,7 @@ await corsair.uniprot.api.proteins.export({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND reviewed:true. * finds everything. fields.listSearch lists the fields. |
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND reviewed:true. Small ones are read as words. * finds everything. fields.listSearch lists the fields. |
 | `format` | `tsv \| fasta \| list \| gff` | No | tsv is a table, fasta the sequences, list only accessions, gff the sequence features. The default is tsv. |
 | `fields` | `string[]` | No | Return only these parts, such as accession, gene_names or length, for tsv only. fields.listReturn lists them. |
 | `sort` | `string` | No | Order, such as length desc. The best match comes first without it. |
@@ -97,6 +97,7 @@ await corsair.uniprot.api.proteins.export({
 | `text` | `string` | Yes | — |
 | `total` | `number \| null` | Yes | — |
 | `next_cursor` | `string \| null` | Yes | — |
+| `note` | `string` | No | — |
 
 
 
@@ -106,7 +107,7 @@ await corsair.uniprot.api.proteins.export({
 
 `proteins.get`
 
-Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence.
+Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence. An entry that was split or deleted comes back with entryType Inactive, the reason, and for a split one the new accessions in mergeDemergeTo. sequence.length counts amino acids, and molWeight is in daltons.
 
 **Risk:** `read`
 
@@ -879,7 +880,7 @@ await corsair.uniprot.api.proteins.get({
 
 `proteins.getFile`
 
-Download one protein as a FASTA, GFF or UniProt text file.
+Download one protein as a FASTA, GFF or UniProt text file. An entry that was split or deleted has no file: proteins.get says why.
 
 **Risk:** `read`
 
@@ -892,7 +893,7 @@ await corsair.uniprot.api.proteins.getFile({ accession: 'P05067' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `accession` | `string` | Yes | UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became. |
-| `format` | `fasta \| gff \| txt` | No | fasta is the sequence, gff the features on it, txt the whole entry. The default is fasta. |
+| `format` | `fasta \| gff \| txt` | No | fasta is the sequence, gff the features on it, txt the whole entry. The default is fasta. A gff file with only its first line means that the entry has no features or is no longer active. |
 
 
 
@@ -918,7 +919,7 @@ await corsair.uniprot.api.proteins.getFile({ accession: 'P05067' });
 
 `proteins.getMany`
 
-Read up to 1,000 proteins by accession. Numbers that are merged or deleted are missing from the reply.
+Read up to 1,000 proteins by accession. It returns 25 of them unless you set size. Accessions that were merged, split or deleted are missing from the reply, and total still counts them, so compare the accessions and read the missing ones with proteins.get.
 
 **Risk:** `read`
 
@@ -947,6 +948,7 @@ await corsair.uniprot.api.proteins.getMany({
 | `results` | `object[]` | Yes | — |
 | `total` | `number \| null` | No | — |
 | `next_cursor` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
@@ -1606,7 +1608,7 @@ await corsair.uniprot.api.proteins.getMany({
 
 `proteins.getStatus`
 
-Read what happened to an accession: which ones it replaced, or what it was merged into.
+Read what happened to an accession: which ones it replaced, what it was merged into, or when and why it was deleted.
 
 **Risk:** `read`
 
@@ -1716,6 +1718,7 @@ await corsair.uniprot.api.proteins.listPublications({ accession: 'P05067', size:
 | `results` | `object[]` | Yes | — |
 | `total` | `number \| null` | No | — |
 | `next_cursor` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
@@ -1841,7 +1844,7 @@ await corsair.uniprot.api.proteins.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND organism_id:9606 AND reviewed:true. * finds everything. fields.listSearch lists the fields. |
+| `query` | `string` | Yes | What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND organism_id:9606 AND reviewed:true. Small ones are read as words. * finds everything. fields.listSearch lists the fields. |
 | `fields` | `string[]` | No | Return only these parts, such as accession, protein_name, gene_names, organism_name, length or cc_function. fields.listReturn lists them. |
 | `sort` | `string` | No | Order, such as length desc. The best match comes first without it. |
 | `include_isoforms` | `boolean` | No | Also search the isoforms of each protein. |
@@ -1857,6 +1860,7 @@ await corsair.uniprot.api.proteins.search({
 | `results` | `object[]` | Yes | — |
 | `total` | `number \| null` | No | — |
 | `next_cursor` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">

@@ -124,6 +124,11 @@ export async function request({
 			`UniProt answered ${status}. ${explain(status, bytes.toString('utf8'))}`,
 			{ retryAfter: retryDelay(headers.get('retry-after')) },
 		);
+	// UniProt sends an empty file for an entry that was split or deleted.
+	if (file && !bytes.length)
+		throw new Error(
+			'UniProt has no file for this entry, because it was split or deleted. proteins.get says why and names the new accessions.',
+		);
 	if (file)
 		return toFileOutput(bytes, 'text/plain', { filename: file, maxBytes });
 	const total = headers.get('x-total-results');

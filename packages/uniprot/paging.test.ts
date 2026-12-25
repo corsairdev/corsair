@@ -58,11 +58,17 @@ it('downloads the file of the entry that a merged one became', async () => {
 	);
 });
 it('takes the accession of an isoform', async () => {
+	const protein = { primaryAccession: 'P05067-2' };
 	const sent = jest
 		.spyOn(globalThis, 'fetch')
-		.mockImplementation(async () => Response.json({ results: [] }));
-	await api.proteins.getMany({ accessions: ['P05067-2'] });
-	await api.proteins.get({ accession: 'p05067-2' }).catch(() => {});
+		.mockResolvedValueOnce(Response.json({ results: [protein] }))
+		.mockResolvedValueOnce(Response.json(protein));
+	await expect(
+		api.proteins.getMany({ accessions: ['P05067-2'] }),
+	).resolves.toEqual({ results: [protein] });
+	await expect(api.proteins.get({ accession: 'p05067-2' })).resolves.toEqual(
+		protein,
+	);
 	expect(sent.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(
 		['/uniprotkb/accessions', '/uniprotkb/P05067-2'],
 	);
@@ -111,4 +117,50 @@ it.each([
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json({ messages: [message] }, { status: 400 }));
 	await expect(api.proteins.search({ query: 'x' })).rejects.toThrow(advice);
+});
+// UniProt's own answers for P29358, which was split into two entries, seen on 2026-12-25.
+it('returns why an entry is inactive, and no empty file', async () => {
+	const split = {
+		entryType: 'Inactive',
+		primaryAccession: 'P29358',
+		inactiveReason: {
+			inactiveReasonType: 'DEMERGED',
+			mergeDemergeTo: ['P68250', 'P68251'],
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(split))
+		.mockResolvedValueOnce(new Response(''));
+	await expect(api.proteins.get({ accession: 'P29358' })).resolves.toEqual(
+		split,
+	);
+	await expect(api.proteins.getFile({ accession: 'P29358' })).rejects.toThrow(
+		'split or deleted',
+	);
+});
+it.each([
+	'gene:APP or gene:BRCA1',
+	'gene:APP not (reviewed:true)',
+	'not gene:APP',
+])(
+	'refuses the small operator in %s, which UniProt reads as a word',
+	async (query) => {
+		const sent = jest.spyOn(globalThis, 'fetch');
+		await expect(api.proteins.search({ query })).rejects.toThrow('in capitals');
+		await expect(api.proteins.export({ query })).rejects.toThrow('in capitals');
+		expect(sent).not.toHaveBeenCalled();
+	},
+);
+it('says in an empty reply what to check', async () => {
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ results: [] }, { headers: { 'x-total-results': '0' } }),
+		);
+	const query = 'cc_function:"this or that:x" OR salt and pepper';
+	const { note } = await api.proteins.search({ query });
+	expect(note).toContain('check the spelling');
+	expect((await api.proteins.export({ query })).note).toBe(note);
+	expect(sent).toHaveBeenCalledTimes(2);
 });

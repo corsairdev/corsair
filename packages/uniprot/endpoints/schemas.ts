@@ -863,11 +863,13 @@ export const listOf = <T extends z.ZodType>(record: T) =>
 		results: record.array(),
 		total: z.number().nullish(),
 		next_cursor: z.string().nullish(),
+		note: z.string().nullish(),
 	});
 export const Exported = z.object({
 	text: z.string(),
 	total: z.number().nullable(),
 	next_cursor: z.string().nullable(),
+	note: z.string().optional(),
 });
 export const VersionDiff = z.looseObject({
 	accession: z.string(),

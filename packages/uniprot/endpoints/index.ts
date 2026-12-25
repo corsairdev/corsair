@@ -30,6 +30,16 @@ import {
 } from './schemas';
 
 const words = z.string().trim().min(1);
+/** A small operator before a field:value term, outside quotes. UniProt reads it as a word, and then finds nothing or something else. */
+const smallOperator = /(?:^|[\s)])(?:and|or|not)\s+\(*\w+:/;
+const query = words.refine(
+	(text) => !smallOperator.test(text.replace(/"[^"]*"/g, '""')),
+	'write AND, OR and NOT in capitals',
+);
+const nothingFound = (reply: { total?: number | null }) =>
+	reply.total === 0
+		? 'UniProt found nothing. An unknown field gives an error, but an unknown value does not, so check the spelling of names and values before you say that there is none. All plain words have to match, and small and, or and not are read as words.'
+		: undefined;
 const names = z
 	.string()
 	.regex(/^[\w.-]+$/, 'use a field name such as accession')
@@ -79,8 +89,8 @@ const operations = {
 	'proteins.search': operation(
 		'Search proteins by name, gene, organism, function, disease, sequence length and many more fields. A full entry is about 35 KB, so name the fields you need.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND organism_id:9606 AND reviewed:true. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND organism_id:9606 AND reviewed:true. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -126,9 +136,10 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'proteins.get': operation(
-		'Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence.',
+		'Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence. An entry that was split or deleted comes back with entryType Inactive, the reason, and for a split one the new accessions in mergeDemergeTo. sequence.length counts amino acids, and molWeight is in daltons.',
 		z.strictObject({
 			accession: accession.describe(
 				'UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became.',
@@ -146,7 +157,7 @@ const operations = {
 		}),
 	),
 	'proteins.getMany': operation(
-		'Read up to 1,000 proteins by accession. Numbers that are merged or deleted are missing from the reply.',
+		'Read up to 1,000 proteins by accession. It returns 25 of them unless you set size. Accessions that were merged, split or deleted are missing from the reply, and total still counts them, so compare the accessions and read the missing ones with proteins.get.',
 		z.strictObject({
 			accessions: isoform
 				.array()
@@ -187,8 +198,8 @@ const operations = {
 	'proteins.export': operation(
 		'Search proteins and get the page as text: a table with the columns you name, sequences in FASTA, or a list of accessions.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND reviewed:true. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND reviewed:true. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			format: z
 				.enum(['tsv', 'fasta', 'list', 'gff'])
@@ -236,9 +247,10 @@ const operations = {
 			},
 			accept: `text/plain; format=${format}`,
 		}),
+		nothingFound,
 	),
 	'proteins.getFile': operation(
-		'Download one protein as a FASTA, GFF or UniProt text file.',
+		'Download one protein as a FASTA, GFF or UniProt text file. An entry that was split or deleted has no file: proteins.get says why.',
 		z.strictObject({
 			accession: accession.describe(
 				'UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became.',
@@ -247,7 +259,7 @@ const operations = {
 				.enum(['fasta', 'gff', 'txt'])
 				.default('fasta')
 				.describe(
-					'fasta is the sequence, gff the features on it, txt the whole entry. The default is fasta.',
+					'fasta is the sequence, gff the features on it, txt the whole entry. The default is fasta. A gff file with only its first line means that the entry has no features or is no longer active.',
 				),
 		}),
 		FileOutputSchema,
@@ -332,7 +344,7 @@ const operations = {
 		}),
 	),
 	'proteins.getStatus': operation(
-		'Read what happened to an accession: which ones it replaced, or what it was merged into.',
+		'Read what happened to an accession: which ones it replaced, what it was merged into, or when and why it was deleted.',
 		z.strictObject({
 			accession: plainAccession.describe('UniProt accession, such as P05067.'),
 		}),
@@ -342,8 +354,8 @@ const operations = {
 	'clusters.search': operation(
 		'Search clusters of similar proteins (UniRef) at 100, 90 or 50 percent identity.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:insulin AND identity:0.9. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:insulin AND identity:0.9. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -384,9 +396,10 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'clusters.get': operation(
-		'Read one cluster of similar proteins, with its representative and the first members.',
+		'Read one cluster of similar proteins, with its representative and the first members. Clusters are made anew with each release, so an old cluster ID may be gone: search with uniprot_id and the accession of a member.',
 		z.strictObject({
 			cluster_id: z
 				.string()
@@ -431,8 +444,8 @@ const operations = {
 	'sequences.search': operation(
 		'Search every known protein sequence (UniParc), also those that are deleted or in other databases.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP AND organism_id:9606. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND organism_id:9606. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -473,6 +486,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'sequences.get': operation(
 		'Read one sequence with its length, checksum, domains and how many databases hold it.',
@@ -524,8 +538,8 @@ const operations = {
 	'proteomes.search': operation(
 		'Search the sets of proteins that whole genomes make.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as organism_name:cerevisiae AND proteome_type:REFERENCE. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as organism_name:cerevisiae AND proteome_type:REFERENCE. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -566,6 +580,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'proteomes.get': operation(
 		'Read one proteome: organism, genome assembly, chromosomes, number of proteins and completeness.',
@@ -583,8 +598,8 @@ const operations = {
 	'genes.search': operation(
 		'Search the genes of reference proteomes, each with its main protein and the related ones.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as gene:APP. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -614,6 +629,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'genes.get': operation(
 		'Read the gene group of a protein: the main protein and the related ones.',
@@ -654,8 +670,8 @@ const operations = {
 	'taxonomy.search': operation(
 		'Search organisms and groups of organisms.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as scientific:"Danio rerio". * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as scientific:"Danio rerio". Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -685,6 +701,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'taxonomy.get': operation(
 		'Read one organism or group: names, rank, parents and number of proteins.',
@@ -701,8 +718,8 @@ const operations = {
 	'keywords.search': operation(
 		'Search the UniProt keywords for function, process, disease and more.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:kinase. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:kinase. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -732,6 +749,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'keywords.get': operation(
 		'Read one keyword, with the ones above and below it.',
@@ -748,8 +766,8 @@ const operations = {
 	'locations.search': operation(
 		'Search places in the cell where proteins are found.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:membrane. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:membrane. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -779,6 +797,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'locations.get': operation(
 		'Read one place in the cell, with the ones it belongs to.',
@@ -795,8 +814,8 @@ const operations = {
 	'diseases.search': operation(
 		'Search human diseases that involve proteins.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as name:alzheimer. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:alzheimer. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -826,6 +845,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'diseases.get': operation(
 		'Read one disease, with links to OMIM and other databases.',
@@ -842,8 +862,8 @@ const operations = {
 	'citations.search': operation(
 		'Search the publications that UniProt cites or links.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as title:insulin AND author:sanger. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as title:insulin AND author:sanger. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -873,6 +893,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'citations.get': operation(
 		'Read one publication.',
@@ -889,8 +910,8 @@ const operations = {
 	'databases.search': operation(
 		'Search the databases that UniProt links to.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as category:"3D structure databases". * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as category:"3D structure databases". Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -920,6 +941,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'databases.get': operation(
 		'Read one database that UniProt links to.',
@@ -936,8 +958,8 @@ const operations = {
 	'rules.search': operation(
 		'Search the rules written by experts that annotate unreviewed proteins.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as taxonomy:bacteria. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as taxonomy:bacteria. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -967,6 +989,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'rules.get': operation(
 		'Read one expert rule, with its conditions and what it adds.',
@@ -983,8 +1006,8 @@ const operations = {
 	'automaticRules.search': operation(
 		'Search the rules made by machine learning (ARBA) that annotate unreviewed proteins.',
 		z.strictObject({
-			query: words.describe(
-				'What to find. Plain words, or field:value joined with AND, OR and NOT, such as keyword:membrane. * finds everything. fields.listSearch lists the fields.',
+			query: query.describe(
+				'What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as keyword:membrane. Small ones are read as words. * finds everything. fields.listSearch lists the fields.',
 			),
 			fields: names
 				.optional()
@@ -1014,6 +1037,7 @@ const operations = {
 				cursor: a.cursor,
 			},
 		}),
+		nothingFound,
 	),
 	'automaticRules.get': operation(
 		'Read one machine-made rule, with its conditions and what it adds.',
@@ -1049,7 +1073,9 @@ const operations = {
 				.int()
 				.positive()
 				.optional()
-				.describe('Only for gene names: the organism, such as 9606 for human.'),
+				.describe(
+					'Only for gene names: the organism, such as 9606 for human. Without it a gene name is matched in every organism.',
+				),
 		}),
 		z.looseObject({ jobId: z.string() }),
 		({ from, to, ids, taxon_id }) => ({
@@ -1074,7 +1100,7 @@ const operations = {
 		({ job_id }) => ({ path: `/idmapping/status/${segment(job_id)}` }),
 	),
 	'idMapping.results': operation(
-		'Read the results of a finished ID mapping. failedIds holds the IDs without a match.',
+		'Read the results of a finished ID mapping. failedIds holds the IDs without a match, also those that are misspelled or from another database than from.',
 		z.strictObject({
 			job_id: z
 				.string()
