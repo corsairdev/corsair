@@ -46,6 +46,67 @@ it.each([
 		'https://api-' + wanted + '.pydantic.dev/api/v1/projects/',
 	);
 });
+it('refuses a key of a region it does not know', async () => {
+	const spy = mock();
+	const app = createCorsair({
+		plugins: [logfire({ authType: 'api_key', key: 'pylf_v1_au_a' })],
+	});
+	await expect(app.logfire.api.projects.list({})).rejects.toThrow('us or eu');
+	expect(spy).not.toHaveBeenCalled();
+});
+it('uses a read token for queries and for nothing else', async () => {
+	const spy = mock();
+	const app = createCorsair({
+		plugins: [
+			logfire({
+				authType: 'api_key',
+				key: 'pylf_v1_eu_key',
+				readToken: 'pylf_v1_eu_read',
+			}),
+		],
+	});
+	await app.logfire.api.projects.list({});
+	await app.logfire.api.query.run(query);
+	expect(
+		spy.mock.calls.map(([url, init]) => [
+			String(url),
+			new Headers(init?.headers).get('Authorization'),
+		]),
+	).toEqual([
+		['https://api-eu.pydantic.dev/api/v1/projects/', 'Bearer pylf_v1_eu_key'],
+		['https://logfire-eu.pydantic.dev/v2/query', 'Bearer pylf_v1_eu_read'],
+	]);
+});
+it('puts a saved read token beside an OAuth sign-in', async () => {
+	const plugin = logfire({ authType: 'oauth_2' });
+	const ctx = {
+		authType: 'oauth_2',
+		tenantId: 'default',
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'test',
+			signingSecret: 'test',
+		},
+		keys: {
+			get_access_token: async () => 'access',
+			get_refresh_token: async () => null,
+			get_expires_at: async () => String(Date.now() + 3_600_000),
+			get_integration_credentials: async () => ({}),
+			get_read_token: async () => 'reader',
+		},
+	};
+	// The test supplies only what the key builder reads from the bound context.
+	const key = await plugin.keyBuilder!(ctx as never, 'endpoint');
+	const spy = mock();
+	const send = { key } as never;
+	await plugin.endpoints!.projects.list(send, {});
+	await plugin.endpoints!.query.run(send, query);
+	expect(
+		spy.mock.calls.map(([, init]) =>
+			new Headers(init?.headers).get('Authorization'),
+		),
+	).toEqual(['Bearer access', 'Bearer reader']);
+});
 it('reads the region that is saved beside the key', async () => {
 	const db = createTestDatabase();
 	const spy = mock();
@@ -64,10 +125,18 @@ it('reads the region that is saved beside the key', async () => {
 		expect(String(spy.mock.calls.at(-1)![0])).toBe(
 			'https://api-eu.pydantic.dev/api/v1/projects/',
 		);
+		await app.logfire.keys.set_read_token('reader');
+		await app.logfire.api.query.run(query);
+		expect(String(spy.mock.calls.at(-1)![0])).toBe(
+			'https://logfire-eu.pydantic.dev/v2/query',
+		);
+		expect(
+			new Headers(spy.mock.calls.at(-1)![1]?.headers).get('Authorization'),
+		).toBe('Bearer reader');
 		// The key goes to one of the two addresses and nowhere else.
 		await app.logfire.keys.set_region('eu.example.org/');
 		await expect(app.logfire.api.projects.list({})).rejects.toThrow('us or eu');
-		expect(spy).toHaveBeenCalledTimes(1);
+		expect(spy).toHaveBeenCalledTimes(2);
 	} finally {
 		db.cleanup();
 	}
@@ -87,6 +156,8 @@ it('accepts a query that reads', async () => {
 		"SELECT attributes->>'db.statement' FROM records WHERE otel_scope_name = 'it''s; fine'",
 		'(SELECT 1) UNION (SELECT 2)',
 		'EXPLAIN SELECT 1',
+		'SELECT message FROM records WHERE is_exception AND (call IS NULL)',
+		'SELECT message FROM records WHERE (merge IN (1, 2))',
 		'EXPLAIN ANALYZE SELECT 1',
 		'SELECT $$drop table x; delete from y$$ FROM records',
 		"SELECT E'it\\'s; fine' FROM records",

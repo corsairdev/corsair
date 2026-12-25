@@ -8,6 +8,8 @@ export type Unchecked = unknown;
 type Id = keyof typeof routes;
 // Each operation has its own input, checked by its schema before it gets here.
 type Fields = Record<string, Unchecked>;
+// No key can hold this character.
+export const READER = '\0';
 const MAX_REPLY = 32 * 1024 * 1024;
 
 export function retryAfter(headers: Headers) {
@@ -91,6 +93,19 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route) {
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return !route.empty || value === null || value === true;
+	const names = Object.entries(value)
+		.filter(([, item]) => item !== null && item !== false && item !== '')
+		.map(([name]) => name);
+	if (route.empty || !Object.keys(value).length)
+		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	return !route.tells || names.some((name) => route.tells?.includes(name));
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -160,9 +175,12 @@ export async function send(
 	route: Route,
 	// The reply's shape depends on the operation, which checks it.
 ): Promise<Unchecked> {
-	// The key builder puts eu: before a key of the EU region.
-	const region = key.startsWith('eu:') ? 'eu' : 'us';
-	const token = region === 'eu' ? key.slice(3) : key;
+	// The key builder puts eu: before a key of the EU region, and a read token for
+	// queries behind the key.
+	const [main = '', reader] = key.split(READER);
+	const chosen = (route.reader && reader) || main;
+	const region = chosen.startsWith('eu:') ? 'eu' : 'us';
+	const token = region === 'eu' ? chosen.slice(3) : chosen;
 	if (!token || /[^!-~]/.test(token))
 		throw new AuthMissingError('logfire', 'access_token');
 	const url = new URL(
@@ -228,7 +246,7 @@ export async function send(
 			headers,
 			body,
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
 	} catch {
 		throw new Error('Pydantic Logfire ' + id + ' connection failed.' + warning);
@@ -282,7 +300,10 @@ export async function send(
 				' failed with ' +
 				status +
 				'. ' +
-				(reasons[status] ??
+				((route.reader && (status === 401 || status === 403)
+					? 'Queries need a read token of the project in the read_token field, or a key or sign-in that is limited to one project and may query telemetry'
+					: undefined) ??
+					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), token) +
 				refusedFields(value) +
@@ -300,17 +321,14 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
-		if (value !== null && value !== true && typeof value !== 'object')
-			throw new Error(
-				'Pydantic Logfire answered ' +
-					id +
-					' in a way it does not document.' +
-					warning,
-			);
-		return null;
-	}
+	if (route.riskLevel !== 'read' && !saysDone(value, route))
+		throw new Error(
+			'Pydantic Logfire answered ' +
+				id +
+				' in a way it does not document.' +
+				warning,
+		);
+	if (route.empty) return null;
 	if (route.maskUrls && value && typeof value === 'object')
 		for (const path of route.maskUrls) mask(value, path.split('.'));
 

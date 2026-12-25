@@ -18,6 +18,8 @@ export type Route = {
 	quoted?: readonly string[];
 	/** Query fields sent as one JSON text. */
 	json?: readonly string[];
+	/** Milliseconds to wait for the answer. One minute unless set. */
+	timeout?: number;
 	/** Input field, and the name the vendor gives it in the query. */
 	rename?: Readonly<Record<string, string>>;
 	/** Values this operation always sends, so a riskier one can't be passed. */
@@ -31,8 +33,12 @@ export type Route = {
 	hide?: readonly string[];
 	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
 	maskUrls?: readonly string[];
+	/** Takes the read token of the connection when it has one. */
+	reader?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** A finished change answers with at least one of these fields. */
+	tells?: readonly string[];
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -51,8 +57,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read traces, logs and metrics with SQL. The tables are records for spans and logs, and metrics. Write a query that reads, in the PostgreSQL style: anything that changes data is refused. An API key needs the Query telemetry right and belongs to one project then. Each plan has a daily budget for queries, so keep the period short. Rows can hold what users of the app typed.',
+			'Read traces, logs and metrics with SQL. The tables are records for spans and logs, and metrics. Write a query that reads, in the PostgreSQL style: anything that changes data is refused. It needs the read token of a project, or a key or sign-in for one project that may query telemetry. An organization-wide one cannot query. Each plan has a daily budget for queries, so keep the period short. Rows can hold what users of the app typed.',
 		host: 'https://logfire-us.pydantic.dev',
+		reader: true,
 	},
 	'organization.get': {
 		method: 'GET',
@@ -82,6 +89,13 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a project. A public project can be seen by everyone in the organization, so say which one it is.',
+		tells: [
+			'id',
+			'project_name',
+			'created_at',
+			'description',
+			'organization_name',
+		],
 	},
 	'projects.update': {
 		method: 'PUT',
@@ -90,6 +104,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Rename a project, or change its description or who can see it. A new name changes its address.',
+		tells: [
+			'id',
+			'project_name',
+			'created_at',
+			'description',
+			'organization_name',
+		],
 	},
 	'projects.delete': {
 		method: 'DELETE',
@@ -120,6 +141,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a dashboard from a definition.',
+		tells: ['id', 'project_id', 'created_at', 'updated_at', 'created_by_name'],
 	},
 	'dashboards.update': {
 		method: 'PUT',
@@ -128,6 +150,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the name or the whole definition of a dashboard. A definition replaces the old one, also on a dashboard that Terraform or another tool manages. Send the version you read, so that you do not overwrite a newer one. dashboards.restoreVersion takes it back.',
+		tells: ['id', 'project_id', 'created_at', 'updated_at', 'created_by_name'],
 	},
 	'dashboards.delete': {
 		method: 'DELETE',
@@ -159,6 +182,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make an earlier version of a dashboard the current one. The present one stays in the versions. Saved panel positions are lost.',
+		tells: ['id', 'project_id', 'created_at', 'updated_at', 'created_by_name'],
 	},
 	'alerts.list': {
 		method: 'GET',
@@ -189,6 +213,7 @@ export const routes = {
 			'Create an alert that runs an SQL query again and again. It runs by itself and notifies the people behind its channels. With active false it waits until you turn it on.',
 		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
 		maskUrls: ['channels.*.config.url'],
+		tells: ['id', 'organization_id', 'project_id', 'slo_id', 'integration_id'],
 	},
 	'alerts.update': {
 		method: 'PUT',
@@ -196,9 +221,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an alert, or turn it on or off. Fields you leave out stay. channel_assignments replaces the channels. It runs by itself and notifies the people behind its channels.',
+			'Change an alert, or turn it on or off. Fields you leave out stay. To silence an alert, set active to false: an alert with routes still notifies the channels of its routes when channel_assignments is empty. It runs by itself and notifies the people behind its channels.',
 		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
 		maskUrls: ['channels.*.config.url'],
+		tells: ['id', 'organization_id', 'project_id', 'slo_id', 'integration_id'],
 	},
 	'alerts.delete': {
 		method: 'DELETE',
@@ -228,7 +254,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create an SLO, a target such as 99.9 percent of requests without an error. Logfire makes three alerts for it. It runs by itself and notifies the people behind its channels.',
+			'Create an SLO, a target such as 99.9 percent of requests without an error. It counts spans: one on metrics has to be made in Logfire. Logfire makes three alerts for it. It runs by itself and notifies the people behind its channels.',
+		tells: ['id', 'project_id', 'scope_kind', 'scope_value', 'name'],
 	},
 	'slos.update': {
 		method: 'PATCH',
@@ -237,6 +264,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an SLO. Logfire makes its three alerts again. It runs by itself and notifies the people behind its channels. Fields you leave out stay.',
+		tells: ['id', 'project_id', 'scope_kind', 'scope_value', 'name'],
 	},
 	'slos.delete': {
 		method: 'DELETE',
@@ -274,6 +302,7 @@ export const routes = {
 			'Create a channel. Alerts that use it send what they find to it, and that can be data of the app.',
 		hide: ['config.auth_key', 'config.routing_key'],
 		maskUrls: ['config.url'],
+		tells: ['id', 'organization_id', 'label', 'active', 'created_at'],
 	},
 	'channels.update': {
 		method: 'PUT',
@@ -284,6 +313,7 @@ export const routes = {
 			'Change a channel, or turn it on or off. A config replaces the old one. While it is off, its alerts tell nobody.',
 		hide: ['config.auth_key', 'config.routing_key'],
 		maskUrls: ['config.url'],
+		tells: ['id', 'organization_id', 'label', 'active', 'created_at'],
 	},
 	'channels.delete': {
 		method: 'DELETE',
@@ -309,6 +339,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a notification window. It counts once an alert uses it.',
+		tells: ['id', 'organization_id', 'label', 'timezone', 'windows'],
 	},
 	'notificationWindows.update': {
 		method: 'PUT',
@@ -317,6 +348,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a notification window. Alerts outside the new hours do not notify through it.',
+		tells: ['id', 'organization_id', 'label', 'timezone', 'windows'],
 	},
 	'notificationWindows.delete': {
 		method: 'DELETE',
@@ -346,9 +378,10 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/projects/{project_id}/variables/',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a managed variable. Apps read it once their code asks for it.',
+			'Create a managed variable. An app whose code already asks for this name takes the value over the default in its code, at once when it is connected or at its next check.',
+		tells: ['id', 'project_id', 'type_id', 'type_name', 'kind'],
 	},
 	'variables.setRollout': {
 		method: 'PUT',
@@ -356,7 +389,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change which versions of a variable apps get, and how often. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute.',
+			'Replace which versions of a variable apps get, and how often. Labels and a latest_weight that you leave out are gone. Without any share, every app falls back to the default in its code: that needs confirmReset. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute.',
+		tells: ['id', 'project_id', 'type_id', 'type_name', 'kind'],
 	},
 	'variables.delete': {
 		method: 'DELETE',
@@ -382,6 +416,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a token that can send data to a project. The reply shows it once, and whoever has it can use it.',
+		tells: ['token'],
 	},
 	'writeTokens.revoke': {
 		method: 'DELETE',
@@ -407,6 +442,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a token that can read all data of a project. The reply shows it once, and whoever has it can use it.',
+		tells: ['token'],
 	},
 	'readTokens.revoke': {
 		method: 'DELETE',
@@ -455,5 +491,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a link with which people can join the organization. Anyone who has it can use it, up to max_usage_count people.',
+		tells: ['invite_url'],
 	},
 } as const satisfies Record<string, Route>;

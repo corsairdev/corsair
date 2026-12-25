@@ -16,7 +16,7 @@ pnpm add @corsair-dev/logfire
 | `alerts.delete` | `logfire.api.alerts.delete` | `destructive` | Delete an alert. Nobody is told about the problem any more. |
 | `alerts.get` | `logfire.api.alerts.get` | `read` | Read one alert with its query and channels, without the keys of the channels. |
 | `alerts.list` | `logfire.api.alerts.list` | `read` | List the alerts of a project. Of their channels, keys are left out and only the host of each address shows. |
-| `alerts.update` | `logfire.api.alerts.update` | `destructive` | Change an alert, or turn it on or off. Fields you leave out stay. channel_assignments replaces the channels. It runs by itself and notifies the people behind its channels. |
+| `alerts.update` | `logfire.api.alerts.update` | `destructive` | Change an alert, or turn it on or off. Fields you leave out stay. To silence an alert, set active to false: an alert with routes still notifies the channels of its routes when channel_assignments is empty. It runs by itself and notifies the people behind its channels. |
 | `channels.create` | `logfire.api.channels.create` | `destructive` | Create a channel. Alerts that use it send what they find to it, and that can be data of the app. |
 | `channels.delete` | `logfire.api.channels.delete` | `destructive` | Delete a channel. Alerts that use it no longer reach anyone through it. |
 | `channels.get` | `logfire.api.channels.get` | `read` | Read one notification channel, without its keys. |
@@ -45,20 +45,20 @@ pnpm add @corsair-dev/logfire
 | `projects.get` | `logfire.api.projects.get` | `read` | Read one project. |
 | `projects.list` | `logfire.api.projects.list` | `read` | List the projects. |
 | `projects.update` | `logfire.api.projects.update` | `destructive` | Rename a project, or change its description or who can see it. A new name changes its address. |
-| `query.run` | `logfire.api.query.run` | `read` | Read traces, logs and metrics with SQL. The tables are records for spans and logs, and metrics. Write a query that reads, in the PostgreSQL style: anything that changes data is refused. An API key needs the Query telemetry right and belongs to one project then. Each plan has a daily budget for queries, so keep the period short. Rows can hold what users of the app typed. |
+| `query.run` | `logfire.api.query.run` | `read` | Read traces, logs and metrics with SQL. The tables are records for spans and logs, and metrics. Write a query that reads, in the PostgreSQL style: anything that changes data is refused. It needs the read token of a project, or a key or sign-in for one project that may query telemetry. An organization-wide one cannot query. Each plan has a daily budget for queries, so keep the period short. Rows can hold what users of the app typed. |
 | `readTokens.create` | `logfire.api.readTokens.create` | `destructive` | Make a token that can read all data of a project. The reply shows it once, and whoever has it can use it. |
 | `readTokens.list` | `logfire.api.readTokens.list` | `read` | List the tokens that read all data of a project. The tokens themselves are not shown. |
 | `readTokens.revoke` | `logfire.api.readTokens.revoke` | `destructive` | End a token at once. Everything that uses it stops working. |
-| `slos.create` | `logfire.api.slos.create` | `destructive` | Create an SLO, a target such as 99.9 percent of requests without an error. Logfire makes three alerts for it. It runs by itself and notifies the people behind its channels. |
+| `slos.create` | `logfire.api.slos.create` | `destructive` | Create an SLO, a target such as 99.9 percent of requests without an error. It counts spans: one on metrics has to be made in Logfire. Logfire makes three alerts for it. It runs by itself and notifies the people behind its channels. |
 | `slos.delete` | `logfire.api.slos.delete` | `destructive` | Delete an SLO with its alerts. |
 | `slos.get` | `logfire.api.slos.get` | `read` | Read one SLO. |
 | `slos.list` | `logfire.api.slos.list` | `read` | List the service level objectives (SLOs) of a project. |
 | `slos.update` | `logfire.api.slos.update` | `destructive` | Change an SLO. Logfire makes its three alerts again. It runs by itself and notifies the people behind its channels. Fields you leave out stay. |
-| `variables.create` | `logfire.api.variables.create` | `write` | Create a managed variable. Apps read it once their code asks for it. |
+| `variables.create` | `logfire.api.variables.create` | `destructive` | Create a managed variable. An app whose code already asks for this name takes the value over the default in its code, at once when it is connected or at its next check. |
 | `variables.delete` | `logfire.api.variables.delete` | `destructive` | Delete a managed variable. Apps that read it fall back to the value in their code. |
 | `variables.get` | `logfire.api.variables.get` | `read` | Read one managed variable with its versions and rollout. |
 | `variables.list` | `logfire.api.variables.list` | `read` | List the managed variables of a project, such as prompts and settings that running apps read. |
-| `variables.setRollout` | `logfire.api.variables.setRollout` | `destructive` | Change which versions of a variable apps get, and how often. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute. |
+| `variables.setRollout` | `logfire.api.variables.setRollout` | `destructive` | Replace which versions of a variable apps get, and how often. Labels and a latest_weight that you leave out are gone. Without any share, every app falls back to the default in its code: that needs confirmReset. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute. |
 | `writeTokens.create` | `logfire.api.writeTokens.create` | `destructive` | Make a token that can send data to a project. The reply shows it once, and whoever has it can use it. |
 | `writeTokens.list` | `logfire.api.writeTokens.list` | `read` | List the tokens that send data to a project. The tokens themselves are not shown. |
 | `writeTokens.revoke` | `logfire.api.writeTokens.revoke` | `destructive` | End a token at once. Everything that uses it stops working. Logfire refuses for the token of a frontend application. |

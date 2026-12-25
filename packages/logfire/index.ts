@@ -12,12 +12,13 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 
+import { READER } from './client';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { LogfireSchema } from './schema';
 export const logfireAuthConfig = {
-	api_key: { account: ['region'] as const },
-	oauth_2: {},
+	api_key: { account: ['region', 'read_token'] as const },
+	oauth_2: { account: ['read_token'] as const },
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://logfire-us.pydantic.dev/api/oauth/token';
@@ -26,6 +27,8 @@ export type LogfirePluginOptions = {
 	key?: string;
 	/** Only for a key that doesn't name its region, as pylf_v1_eu_… does. The default is us. */
 	region?: 'us' | 'eu';
+	/** A read token of one project. Only query.run uses it, in place of the key. */
+	readToken?: string;
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 
 	hooks?: LogfirePlugin<LogfirePluginOptions>['hooks'];
@@ -52,6 +55,23 @@ export type LogfirePlugin<T extends LogfirePluginOptions> = CorsairPlugin<
 >;
 
 export { endpointSchemas as logfireEndpointSchemas };
+
+// A key names its region, so the two can't come apart: pylf_v1_eu_…. The region that is
+// saved or set beside it is for a key that doesn't.
+function placed(key: string, beside?: string | null) {
+	const region =
+		/^pylf_v\d+_([a-z]+)_/.exec(key)?.[1] ??
+		(beside || 'us').trim().toLowerCase();
+	if (region !== 'us' && region !== 'eu')
+		throw new Error('The Logfire region has to be us or eu.');
+	return region === 'eu' ? 'eu:' + key : key;
+}
+function withReader(main: string, reader?: string | null) {
+	if (!reader) return main;
+	if (/[^!-~]/.test(reader))
+		throw new AuthMissingError('logfire', 'read_token');
+	return main + READER + placed(reader, main.startsWith('eu:') ? 'eu' : 'us');
+}
 
 export function logfire<const T extends LogfirePluginOptions>(
 	// Every option can be left out, so an empty object fits any T.
@@ -127,20 +147,23 @@ export function logfire<const T extends LogfirePluginOptions>(
 			if (options.authType === 'oauth_2' || ctx.authType === 'oauth_2') {
 				if (ctx.authType !== 'oauth_2' || !ctx.keys)
 					throw new AuthMissingError('logfire', 'oauth_2');
-				return getOAuthAccessToken(ctx, {
+				const token = await getOAuthAccessToken(ctx, {
 					plugin: 'logfire',
 					tokenUrl,
 					tokenAuthMethod: 'basic',
 				});
+				return withReader(token, await ctx.keys.get_read_token?.());
 			}
 			// Without a database there is no stored auth type, only the options.
 			if (options.authType !== 'api_key')
 				throw new AuthMissingError('logfire', 'api_key');
 			let saved: string | null | undefined;
 			let area: string | null | undefined;
+			let reader: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();
 				area = await ctx.keys?.get_region?.();
+				reader = await ctx.keys?.get_read_token?.();
 			} catch (error) {
 				if (!(error instanceof Error && /no dek found/i.test(error.message)))
 					throw error;
@@ -152,17 +175,9 @@ export function logfire<const T extends LogfirePluginOptions>(
 					: undefined);
 			if (!value || /[^!-~]/.test(value))
 				throw new AuthMissingError('logfire', 'api_key');
-			// A key names its region, so the two can't come apart: pylf_v1_eu_…. The region that
-			// is saved beside the key, or stands beside it in the options, is for one that doesn't.
-			const region = (
-				/^pylf_v\d+_(us|eu)_/.exec(value)?.[1] ??
-				((saved ? area : options.region) || 'us')
-			)
-				.trim()
-				.toLowerCase();
-			if (region !== 'us' && region !== 'eu')
-				throw new Error('The Logfire region has to be us or eu.');
-			return region === 'eu' ? 'eu:' + value : value;
+			// The saved region and read token go with the saved key, the options with their own.
+			const main = placed(value, saved ? area : options.region);
+			return withReader(main, saved ? reader : options.readToken);
 		},
 	};
 }

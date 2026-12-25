@@ -13,9 +13,9 @@ Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists 
 
 `variables.create`
 
-Create a managed variable. Apps read it once their code asks for it.
+Create a managed variable. An app whose code already asks for this name takes the value over the default in its code, at once when it is connected or at its next check.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.logfire.api.variables.create({
@@ -49,9 +49,18 @@ await corsair.logfire.api.variables.create({
   description: string | null,
   json_schema: Record<string, JsonValue> | null,
   rollout: {
-    labels: Record<string, number>
+    labels: Record<string, number>,
+    latest_weight?: number
   },
-  overrides: Record<string, JsonValue>[],
+  overrides: {
+    name?: string | null,
+    description?: string | null,
+    conditions: Record<string, JsonValue>[],
+    rollout: {
+      labels: Record<string, number>,
+      latest_weight?: number
+    }
+  }[],
   initial_serialized_value?: string
 }
 ```
@@ -118,7 +127,7 @@ Delete a managed variable. Apps that read it fall back to the value in their cod
 **Risk:** `destructive`
 
 ```ts
-await corsair.logfire.api.variables.delete({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', name: 'checkout-prompt' });
+await corsair.logfire.api.variables.delete({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', name: 'checkout_prompt' });
 ```
 
 **Input**
@@ -144,7 +153,7 @@ Read one managed variable with its versions and rollout.
 **Risk:** `read`
 
 ```ts
-await corsair.logfire.api.variables.get({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', name: 'checkout-prompt' });
+await corsair.logfire.api.variables.get({ project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11', name: 'checkout_prompt' });
 ```
 
 **Input**
@@ -252,14 +261,14 @@ Record<string, {
 
 `variables.setRollout`
 
-Change which versions of a variable apps get, and how often. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute.
+Replace which versions of a variable apps get, and how often. Labels and a latest_weight that you leave out are gone. Without any share, every app falls back to the default in its code: that needs confirmReset. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.logfire.api.variables.setRollout({
 	project_id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11',
-	name: 'checkout-prompt',
+	name: 'checkout_prompt',
 	body: {
 		rollout: {
 			labels: { production: 1 },
@@ -275,6 +284,7 @@ await corsair.logfire.api.variables.setRollout({
 | `project_id` | `number \| string` | Yes | — |
 | `name` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
+| `confirmReset` | `true` | No | Only to take the variable away from every app. It is not sent to Logfire. |
 
 <AccordionGroup>
 <Accordion title="body full type">

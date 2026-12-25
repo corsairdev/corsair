@@ -30,6 +30,24 @@ const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 	);
 };
 
+// What is wrong, in our own words. Values and the messages about them stay out.
+const reason = (issue?: z.core.$ZodIssue) => {
+	if (issue?.code === 'custom' && issue.message !== 'Invalid input')
+		return ' ' + issue.message + '.';
+	if (issue?.code !== 'unrecognized_keys') return '';
+	const names = issue.keys.filter((name) =>
+		/^[A-Za-z][A-Za-z_]{1,40}$/.test(name),
+	);
+	return names.length
+		? ' It does not take ' + names.slice(0, 5).join(', ') + '.'
+		: '';
+};
+
+const queried = z.looseObject({ data: z.array(z.json()) });
+const queryLimit = z.looseObject({
+	body: z.looseObject({ limit: z.number().optional() }),
+});
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<LogfireContext, Input<K>, Output<K>> {
@@ -41,7 +59,8 @@ function operation<K extends Id>(
 					id +
 					' input at ' +
 					place(inputs[id], input.error.issues[0]) +
-					'.',
+					'.' +
+					reason(input.error.issues[0]),
 			);
 		const raw = await sendAuthorized(
 			ctx,
@@ -49,6 +68,11 @@ function operation<K extends Id>(
 			// Every input schema is an object. The client reads the fields its route names.
 			input.data as Record<string, unknown>,
 		);
+		// Logfire cuts at the limit without a word. Its schema leaves data a list.
+		const rows = id === 'query.run' && queried.safeParse(raw).data?.data.length;
+		const { limit = 100 } = queryLimit.safeParse(input.data).data?.body ?? {};
+		if (rows && rows >= limit)
+			Object.assign(raw as object, { may_have_more: true });
 		const route: Route = routes[id];
 		const output = outputs[id].safeParse(raw);
 		// Fields can be missing from a record, but a read that returns none has failed.

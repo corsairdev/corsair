@@ -23,15 +23,20 @@ const exists = (v: string) => {
 		date.toISOString().startsWith(v.slice(0, 10))
 	);
 };
+const day = z
+	.string()
+	.regex(/^\d{4}-\d\d-\d\d$/)
+	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
 	.regex(
-		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/,
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)$/,
 	)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
-	);
+	)
+	.describe('A time with its offset, such as 2027-01-04T12:00:00Z.');
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const some = <T extends z.ZodType>(schema: T) =>
@@ -63,7 +68,7 @@ const bare = (sql: string) =>
 // INTO only stands in a statement that writes. The second group is a statement that
 // starts after a bracket or after EXPLAIN.
 const CHANGES =
-	/\b(into|update\s[\s\S]*?\bset|delete\s+from|(create|drop|alter|truncate)\s+(or\s+replace\s+)?(\w+\s+)?(table|view|schema|database|function|index|catalog|role|user)|copy\s*(\(|\S+\s+to)|grant\s+\w+\s+on|revoke\s+\w+\s+on)\b|([()]|\bexplain|\banaly[sz]e|\bverbose)\s*(insert|update|delete|merge|create|drop|alter|truncate|copy|grant|revoke|call|execute)\s+\w/i;
+	/\b(into|update\s[\s\S]*?\bset|delete\s+from|(create|drop|alter|truncate)\s+(or\s+replace\s+)?(\w+\s+)?(table|view|schema|database|function|index|catalog|role|user)|copy\s*(\(|\S+\s+to)|grant\s+\w+\s+on|revoke\s+\w+\s+on)\b|([()]|\bexplain|\banaly[sz]e|\bverbose)\s*(insert|update|delete|merge|create|drop|alter|truncate|copy|grant|revoke|call|execute)\s+(?!(is|in|not|and|or|like|ilike|between|as|asc|desc|then|else|end)\b)\w/i;
 const select = z
 	.string()
 	.min(1)
@@ -76,6 +81,25 @@ const select = z
 		(sql) => !bare(sql).includes(';') && !CHANGES.test(bare(sql)),
 		'Only one query that reads is accepted',
 	);
+// Logfire puts this into a query of its own, so it has to stay one expression.
+const condition = z
+	.string()
+	.min(1)
+	.refine((sql) => {
+		const text = bare(sql);
+		let depth = 0;
+		for (const char of text) {
+			if (char === '(') depth++;
+			if (char === ')' && --depth < 0) return false;
+		}
+		return (
+			depth === 0 &&
+			!/--|\/\*/.test(sql.replace(/'(?:[^']|'')*'/g, "''")) &&
+			!text.includes(';') &&
+			!CHANGES.test(text) &&
+			!/\b(select|union)\b/i.test(text)
+		);
+	}, 'Only a condition such as is_exception is accepted');
 // ISO 8601, such as PT5M.
 const duration = z
 	.string()
@@ -110,6 +134,34 @@ const windows = z
 const hookUrl = z
 	.url({ protocol: /^https$/ })
 	.refine((v) => !/(\*\*\*|%2a%2a%2a)/i.test(v), 'This address is masked');
+const share = z.number().min(0).max(1);
+const rollout = z.strictObject({
+	labels: z
+		.record(z.string(), share)
+		.describe(
+			'The share of apps that gets each label, such as {"production":1}. When all shares add up to less than 1, the rest gets the default in the code.',
+		),
+	latest_weight: share
+		.optional()
+		.describe(
+			'The share that gets the newest version. Logfire does not explain this field.',
+		),
+});
+// Whether any app still gets a saved value.
+const reaches = (v: z.infer<typeof rollout>) =>
+	Object.values(v.labels).some((x) => x > 0) || (v.latest_weight ?? 0) > 0;
+const override = z.strictObject({
+	name: z.string().nullable().optional(),
+	description: z.string().nullable().optional(),
+	// The reference leaves the value of a condition open.
+	conditions: z
+		.array(z.record(z.string(), z.json()))
+		.min(1)
+		.describe(
+			'Such as [{"kind":"value-equals","attribute":"plan","value":"pro"}].',
+		),
+	rollout,
+});
 const channelConfig = z.union([
 	z.strictObject({
 		type: z.literal('webhook'),
@@ -124,7 +176,12 @@ const channelConfig = z.union([
 		type: z.literal('slack-integration'),
 		install_id: z.string().min(1),
 		channel_id: z.string().min(1),
-		include_agent_prompt: z.boolean().optional(),
+		include_agent_prompt: z
+			.boolean()
+			.optional()
+			.describe(
+				'Adds a prompt to each message that asks an AI agent to look into the problem. The default is true.',
+			),
 	}),
 	z.strictObject({
 		type: z.literal('pagerduty-integration'),
@@ -156,7 +213,7 @@ const queryRunInput = z.strictObject({
 			.max(10000)
 			.optional()
 			.describe(
-				'How many rows to return, up to 10000. The default is 100, and Logfire cuts the rest without saying so. If that many rows come back, there can be more.',
+				'How many rows to return, up to 10000. The default is 100, and Logfire cuts the rest without saying so. If that many rows come back, there can be more, and the reply says so in may_have_more.',
 			),
 		timezone: z.string().min(1).optional().describe('Such as Europe/Paris.'),
 		deployment_environment: z
@@ -284,8 +341,12 @@ const alertsCreateInput = z.strictObject({
 		query: select.describe(
 			'A query that returns rows when something is wrong.',
 		),
-		time_window: duration.describe('How far back it looks, such as PT5M.'),
-		frequency: duration.describe('How often it runs, such as PT5M.'),
+		time_window: duration.describe(
+			'How far back it looks, such as PT10M. At most four times the frequency.',
+		),
+		frequency: duration.describe(
+			'How often it runs, such as PT10M. The shortest is 10 minutes on the Personal plan and 5 on Team and Growth. The longest is a day.',
+		),
 		watermark: duration.describe(
 			'How long it waits for late data, such as PT1M.',
 		),
@@ -313,12 +374,29 @@ const alertsUpdateInput = z.strictObject({
 	body: some(
 		z.strictObject({
 			name: z.string().min(1).optional(),
-			query: select.optional(),
-			time_window: duration.optional(),
-			frequency: duration.optional(),
-			watermark: duration.optional(),
-			active: z.boolean().optional(),
-			channel_assignments: z.array(assignment).optional(),
+			query: select
+				.describe('A query that returns rows when something is wrong.')
+				.optional(),
+			time_window: duration
+				.describe(
+					'How far back it looks, such as PT10M. At most four times the frequency.',
+				)
+				.optional(),
+			frequency: duration
+				.describe(
+					'How often it runs, such as PT10M. The shortest is 10 minutes on the Personal plan and 5 on Team and Growth. The longest is a day.',
+				)
+				.optional(),
+			watermark: duration
+				.describe('How long it waits for late data, such as PT1M.')
+				.optional(),
+			active: z.boolean().optional().describe('false silences the alert.'),
+			channel_assignments: z
+				.array(assignment)
+				.optional()
+				.describe(
+					'Replaces the channels for rows that match none of the routes of the alert. Rows that match a route still go to the channels of that route. alerts.get shows the routes, which can only be changed in Logfire.',
+				),
 			notify_when: z
 				.enum([
 					'has_matches',
@@ -363,18 +441,12 @@ const slosCreateInput = z.strictObject({
 			),
 		name: z.string().min(1).max(200),
 		description: z.string().nullable().optional(),
-		total_query: z
-			.string()
-			.min(1)
-			.describe(
-				'SQL boolean expression evaluated against the SLO source table.',
-			),
-		bad_query: z
-			.string()
-			.min(1)
-			.describe(
-				"SQL boolean expression evaluated against the SLO source table. Required for every mode except 'histogram_threshold', which uses 'threshold'/'comparison' instead.",
-			),
+		total_query: condition.describe(
+			'A condition on spans that picks what counts.',
+		),
+		bad_query: condition.describe(
+			'A condition that picks the bad ones among them.',
+		),
 		target_percent: z
 			.string()
 			.regex(/^\d{1,2}(\.\d+)?$/)
@@ -404,8 +476,24 @@ const slosUpdateInput = z.strictObject({
 		z.strictObject({
 			name: z.string().min(1).max(200).optional(),
 			description: z.string().nullable().optional(),
-			total_query: z.string().min(1).optional(),
-			bad_query: z.string().min(1).optional(),
+			total_query: condition.optional(),
+			bad_query: condition.optional(),
+			alerts: z
+				.strictObject({
+					fast: z
+						.strictObject({ channel_assignments: z.array(assignment) })
+						.optional(),
+					medium: z
+						.strictObject({ channel_assignments: z.array(assignment) })
+						.optional(),
+					slow: z
+						.strictObject({ channel_assignments: z.array(assignment) })
+						.optional(),
+				})
+				.optional()
+				.describe(
+					'New channels for an alert. One you leave out keeps its channels, and an empty list tells nobody.',
+				),
 			target_percent: z
 				.string()
 				.regex(/^\d{1,2}(\.\d+)?$/)
@@ -470,28 +558,35 @@ const variablesCreateInput = z.strictObject({
 		name: z.string().min(1),
 		description: z.string().max(500).nullable(),
 		json_schema: z.record(z.string(), z.json()).nullable(),
-		rollout: z.looseObject({ labels: z.record(z.string(), z.number()) }),
-		overrides: z.array(z.record(z.string(), z.json())),
+		rollout: rollout.describe(
+			'Who gets it. With no shares every app keeps the default in its code.',
+		),
+		overrides: z
+			.array(override)
+			.describe('Other shares for apps that meet a condition. Usually empty.'),
 		initial_serialized_value: z
 			.string()
 			.optional()
 			.describe('The first value, as JSON text.'),
 	}),
 });
-const variablesSetRolloutInput = z.strictObject({
-	project_id: segment,
-	name: segment,
-	body: z.strictObject({
-		rollout: z
-			.looseObject({
-				labels: z.record(z.string(), z.number().min(0).max(1)),
-				latest_weight: z.number().min(0).max(1).optional(),
-			})
+const variablesSetRolloutInput = z
+	.strictObject({
+		project_id: segment,
+		name: segment,
+		body: z.strictObject({ rollout }),
+		confirmReset: z
+			.literal(true)
+			.optional()
 			.describe(
-				'The share of each label, such as {"labels":{"production":1}}.',
+				'Only to take the variable away from every app. It is not sent to Logfire.',
 			),
-	}),
-});
+	})
+	.refine((v) => v.confirmReset || reaches(v.body.rollout), {
+		path: ['confirmReset'],
+		message:
+			'No app would get the variable any more. Send confirmReset true if that is meant',
+	});
 const variablesDeleteInput = z.strictObject({
 	project_id: segment,
 	name: segment,
@@ -654,6 +749,12 @@ const queryRunOutput = z.looseObject({
 		})
 		.nullish(),
 	data: z.array(z.record(z.string(), z.json())),
+	may_have_more: z
+		.literal(true)
+		.optional()
+		.describe(
+			'Added by this plugin: as many rows as the limit came back. Raise the limit or narrow the period.',
+		),
 });
 const organizationGetOutput = z.looseObject({
 	id: reference.nullish(),

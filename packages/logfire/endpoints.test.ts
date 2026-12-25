@@ -24,6 +24,8 @@ type Case = {
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
+	/** What the operation looks up before its change. */
+	before?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -48,7 +50,14 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
 const byRisk = (risk: string) =>
-	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
+	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
+// Lets every look-up before a change succeed, then answers the change itself.
+function answer(c: Case, response: Response) {
+	const spy = mock();
+	for (const look of c.before ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy.mockResolvedValueOnce(response);
+}
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
 	call(c.id, c.args).then(
@@ -66,14 +75,19 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = answer(
+		c,
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(
+		spy.mock.calls
+			.slice(0, -1)
+			.map(([url, init]) => [init?.method, String(url)]),
+	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -205,6 +219,65 @@ it('leaves the keys of a channel and invitation links out', async () => {
 		expect(alerts).not.toContain('private');
 	}
 });
+it('says what a query needs when the connection cannot query', async () => {
+	const run = cases.find((c) => c.id === 'query.run')!;
+	for (const status of [401, 403]) {
+		mock().mockResolvedValueOnce(
+			Response.json({ detail: 'private' }, { status }),
+		);
+		expect((await refusal(run)).message).toContain(
+			'Queries need a read token of the project',
+		);
+	}
+});
+it('says when there can be more rows than came back', async () => {
+	const { args } = cases.find((c) => c.id === 'query.run')!;
+	const body = args.body as Json;
+	const rows = (count: number) =>
+		Response.json({ data: Array.from({ length: count }, () => ({ a: 1 })) });
+	mock()
+		.mockResolvedValueOnce(rows(2))
+		.mockResolvedValueOnce(rows(1))
+		.mockResolvedValueOnce(rows(100));
+	expect(
+		await call('query.run', { body: { ...body, limit: 2 } }),
+	).toMatchObject({ may_have_more: true });
+	expect(
+		await call('query.run', { body: { ...body, limit: 2 } }),
+	).not.toHaveProperty('may_have_more');
+	const { limit: _, ...open } = body;
+	expect(await call('query.run', { body: open })).toMatchObject({
+		may_have_more: true,
+	});
+});
+it('takes a variable away from every app only when that is confirmed', async () => {
+	const { args, response } = cases.find(
+		(c) => c.id === 'variables.setRollout',
+	)!;
+	const spy = mock().mockResolvedValueOnce(reply(response));
+	await call('variables.setRollout', {
+		...args,
+		body: { rollout: { labels: {} } },
+		confirmReset: true,
+	});
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual({
+		rollout: { labels: {} },
+	});
+	expect(String(spy.mock.calls[0]![0])).not.toContain('confirmReset');
+});
+it('does not lose a new token that Logfire did not show', async () => {
+	for (const id of [
+		'readTokens.create',
+		'writeTokens.create',
+		'invitations.create',
+	]) {
+		const { args } = cases.find((c) => c.id === id)!;
+		mock().mockResolvedValueOnce(Response.json({ id: 't1' }));
+		await expect(call(id, args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+	}
+});
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
 	const c = byRisk('read');
@@ -274,7 +347,7 @@ it('does not take an empty answer or a refused token for a working sign-in', asy
 });
 it('never reports a finished change as failed', async () => {
 	const change = cases.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
 	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
@@ -293,7 +366,7 @@ it('never reports a finished change as failed', async () => {
 it('does not return a refusal inside a 200 as a record', async () => {
 	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
 	const write = some.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
 	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
 	for (const c of [write, read])
@@ -309,6 +382,40 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			expect(error.message).not.toContain('private');
 		}
 });
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		else if (!mayBeEmpty) words.push('{}');
+		for (const body of words) {
+			answer(c, new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+it('keeps a saved record whose own status is a failure', async () => {
+	const saved = cases.filter(
+		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+	);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		// Every reply here is an object, which the filter above can't tell TypeScript.
+		const { status: _, ...record } = c.response as Json;
+		answer(c, Response.json({ ...record, state: 'failed' }));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+	}
+});
+
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
 	'projects.update',
@@ -322,6 +429,7 @@ it.each([
 	'channels.create',
 	'channels.update',
 	'notificationWindows.update',
+	'variables.create',
 	'variables.setRollout',
 	'writeTokens.create',
 	'readTokens.create',
@@ -333,6 +441,77 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'variables.create',
+		{
+			project_id: 'p1',
+			body: {
+				name: 'a',
+				description: null,
+				json_schema: null,
+				rollout: { labels: {}, weight: 1 },
+				overrides: [],
+			},
+		},
+		'body.rollout',
+	],
+	[
+		'variables.create',
+		{
+			project_id: 'p1',
+			body: {
+				name: 'a',
+				description: null,
+				json_schema: null,
+				rollout: { labels: {} },
+				overrides: [{ rollout: { labels: {} } }],
+			},
+		},
+		'body.overrides.0.conditions',
+	],
+	[
+		'variables.setRollout',
+		{ project_id: 'p1', name: 'v1', body: { rollout: { labels: {} } } },
+		'confirmReset',
+	],
+	[
+		'variables.setRollout',
+		{
+			project_id: 'p1',
+			name: 'v1',
+			body: { rollout: { labels: { production: 0 } } },
+		},
+		'confirmReset',
+	],
+	[
+		'slos.update',
+		{
+			project_id: 'p1',
+			slo_id: 's1',
+			body: { bad_query: 'true); DELETE FROM records; --' },
+		},
+		'body.bad_query',
+	],
+	[
+		'slos.update',
+		{ project_id: 'p1', slo_id: 's1', body: { total_query: 'true) OR (true' } },
+		'body.total_query',
+	],
+	[
+		'slos.update',
+		{ project_id: 'p1', slo_id: 's1', body: { total_query: 'true -- and' } },
+		'body.total_query',
+	],
+	[
+		'query.run',
+		{ body: { sql: 'SELECT 1', min_timestamp: '2027-01-04T00:00:00' } },
+		'body.min_timestamp',
+	],
+	[
+		'readTokens.create',
+		{ project_id: 'p1', body: { expires_at: '2027-06-30T00:00:00' } },
+		'body.expires_at',
+	],
 	['query.run', { body: { sql: 'SELECT 1' } }, 'body.min_timestamp'],
 	[
 		'query.run',
@@ -504,9 +683,9 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
-	const change = cases.find((c) => byId[c.id]!.empty)!;
-	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
+it('takes a blank answer where the reply says nothing', async () => {
+	const change = cases.find((c) => byId[c.id]!.empty && !c.before)!;
+	for (const body of ['', ' ', '{}', 'true', 'null']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
 	}
