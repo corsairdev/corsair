@@ -70,6 +70,26 @@ it('turns limits for nutrients and lists into inputs of the API', async () => {
 		offset: '10',
 	});
 });
+it('takes the instructions of a recipe as a list or as an object', async () => {
+	const parts = [{ name: '', steps: [{ number: 1, step: 'Stir.' }] }];
+	for (const body of [parts, { parsedInstructions: parts }]) {
+		jest.restoreAllMocks();
+		answer(body);
+		await expect(
+			sdk().recipes.getInstructions({ recipe_id: 1 }),
+		).resolves.toEqual(body);
+	}
+});
+it('refuses limits that a search of groceries does not have', async () => {
+	const sent = answer({ products: [] });
+	await sdk().products.search({ text: 'soup', nutrients: { Fat: { max: 5 } } });
+	expect(String(sent.mock.lastCall?.[0])).toContain('maxFat=5');
+	const sodium: object = { Sodium: { max: 200 } };
+	await expect(
+		sdk().products.search({ text: 'soup', nutrients: sodium }),
+	).rejects.toThrow('at nutrients');
+	expect(sent).toHaveBeenCalledTimes(1);
+});
 it('names the goal of a search by ingredients', async () => {
 	const sent = answer([]);
 	await sdk().recipes.findByIngredients({

@@ -262,7 +262,7 @@ Read a recipe from a web page: title, ingredients, instructions and picture.
 **Risk:** `read`
 
 ```ts
-await corsair.spoonacular.api.recipes.extract({ page_url: 'https://example.com/recipe' });
+await corsair.spoonacular.api.recipes.extract({ page_url: 'https://foodista.com/recipe/ZHK4KPB6/chocolate-crinkle-cookies' });
 ```
 
 **Input**
@@ -396,7 +396,6 @@ await corsair.spoonacular.api.recipes.findByIngredients({
 | `ingredients` | `string[]` | Yes | Ingredients at hand. |
 | `prefer` | `use more \| miss less` | No | Use as many of them as possible, or need as few others as possible. |
 | `ignore_pantry` | `boolean` | No | Leave out things that most kitchens have, such as water, salt and flour. |
-| `open_license` | `boolean` | No | Only recipes with a license that allows showing them with attribution. |
 | `limit` | `number` | No | Results, up to 100. The default is 10. |
 
 
@@ -486,7 +485,6 @@ await corsair.spoonacular.api.recipes.findByNutrients({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `nutrients` | `object` | Yes | Limits per serving, such as &#123;"Protein": &#123;"min": 20&#125;, "Calories": &#123;"max": 500&#125;&#125;. |
-| `open_license` | `boolean` | No | Only recipes with a license that allows showing them with attribution. |
 | `limit` | `number` | No | Results, up to 100. The default is 10. |
 | `offset` | `number` | No | Results to skip, for the next page, up to 900. |
 
@@ -792,16 +790,10 @@ await corsair.spoonacular.api.recipes.getInstructions({ recipe_id: 716429 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parsedInstructions` | `object[] \| null` | No | — |
-| `ingredients` | `object[] \| null` | No | — |
-| `equipment` | `object[] \| null` | No | — |
+**Output:** `object[] \| object`
 
 <AccordionGroup>
-<Accordion title="parsedInstructions full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -822,31 +814,38 @@ await corsair.spoonacular.api.recipes.getInstructions({ recipe_id: 716429 });
       image?: string | null
     }[] | null
   }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="ingredients full type">
-
-```text
-{
-  id?: number | null,
-  name?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="equipment full type">
-
-```text
-{
-  id?: number | null,
-  name?: string | null
-}[] | null
+}[] | {
+  parsedInstructions?: {
+    name?: string | null,
+    steps?: {
+      number?: number | null,
+      step?: string | null,
+      ingredients?: {
+        id?: number | null,
+        name?: string | null,
+        localizedName?: string | null,
+        image?: string | null
+      }[] | null,
+      equipment?: {
+        id?: number | null,
+        name?: string | null,
+        localizedName?: string | null,
+        image?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  ingredients?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  equipment?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1263,7 +1262,7 @@ await corsair.spoonacular.api.recipes.listRandom({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tags` | `string[]` | No | Diets, meal types, cuisines or intolerances that all of them have to match. |
-| `open_license` | `boolean` | No | Only recipes with a license that allows showing them with attribution. |
+| `without_tags` | `string[]` | No | Diets, meal types, cuisines or intolerances that none of them may match. |
 | `limit` | `number` | No | Results, up to 100. The default is 10. |
 
 
@@ -1379,7 +1378,6 @@ await corsair.spoonacular.api.recipes.listSimilar({ recipe_id: 715538, limit: 2 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
-| `open_license` | `boolean` | No | Only recipes with a license that allows showing them with attribution. |
 | `limit` | `number` | No | Results, up to 100. The default is 10. |
 
 
@@ -1529,7 +1527,6 @@ await corsair.spoonacular.api.recipes.search({
 | `add_information` | `boolean` | No | Add time, servings, diets, source and more to each recipe. Costs more points. |
 | `add_nutrition` | `boolean` | No | Add nutrition to each recipe. Costs more points. |
 | `add_ingredients` | `boolean` | No | Add which ingredients are used and which are missing. |
-| `open_license` | `boolean` | No | Only recipes with a license that allows showing them with attribution. |
 | `sort` | `popularity \| healthiness \| price \| time \| random \| max-used-ingredients \| min-missing-ingredients \| calories \| protein \| total-fat \| carbs \| sugar` | No | What to sort by. Left out, the best matches come first. |
 | `direction` | `asc \| desc` | No | Order of the sort. |
 | `limit` | `number` | No | Results, up to 100. The default is 10. |

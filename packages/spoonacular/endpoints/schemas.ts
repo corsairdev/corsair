@@ -236,31 +236,21 @@ export const Taste = z.looseObject({
 	fattiness: z.number().nullish(),
 	spiciness: z.number().nullish(),
 });
-const InstructionSetParsedInstructionsStepsIngredients = z.looseObject({
+const InstructionPartStepsIngredients = z.looseObject({
 	id: z.number().nullish(),
 	name: z.string().nullish(),
 	localizedName: z.string().nullish(),
 	image: z.string().nullish(),
 });
-const InstructionSetParsedInstructionsSteps = z.looseObject({
+const InstructionPartSteps = z.looseObject({
 	number: z.number().nullish(),
 	step: z.string().nullish(),
-	ingredients:
-		InstructionSetParsedInstructionsStepsIngredients.array().nullish(),
-	equipment: InstructionSetParsedInstructionsStepsIngredients.array().nullish(),
+	ingredients: InstructionPartStepsIngredients.array().nullish(),
+	equipment: InstructionPartStepsIngredients.array().nullish(),
 });
-const InstructionSetParsedInstructions = z.looseObject({
+const InstructionPart = z.looseObject({
 	name: z.string().nullish(),
-	steps: InstructionSetParsedInstructionsSteps.array().nullish(),
-});
-const InstructionSetIngredients = z.looseObject({
-	id: z.number().nullish(),
-	name: z.string().nullish(),
-});
-export const InstructionSet = z.looseObject({
-	parsedInstructions: InstructionSetParsedInstructions.array().nullish(),
-	ingredients: InstructionSetIngredients.array().nullish(),
-	equipment: InstructionSetIngredients.array().nullish(),
+	steps: InstructionPartSteps.array().nullish(),
 });
 export const RecipeSummary = z.looseObject({
 	id: z.number().nullish(),
@@ -268,6 +258,15 @@ export const RecipeSummary = z.looseObject({
 	title: z.string().nullish(),
 });
 export const RecipeCard = z.looseObject({ url: z.string().nullish() });
+const AnalyzedInstructionsIngredients = z.looseObject({
+	id: z.number().nullish(),
+	name: z.string().nullish(),
+});
+export const AnalyzedInstructions = z.looseObject({
+	parsedInstructions: InstructionPart.array().nullish(),
+	ingredients: AnalyzedInstructionsIngredients.array().nullish(),
+	equipment: AnalyzedInstructionsIngredients.array().nullish(),
+});
 export const Cuisine = z.looseObject({
 	cuisine: z.string().nullish(),
 	cuisines: z.string().array().nullish(),
@@ -658,3 +657,8 @@ export const VideoPage = z.looseObject({
 	totalResults: z.number().nullish(),
 });
 export const RandomText = z.looseObject({ text: z.string().nullish() });
+// The docs show a list of parts here, and the older OpenAPI file an object.
+export const Instructions = z.union([
+	InstructionPart.array(),
+	AnalyzedInstructions,
+]);

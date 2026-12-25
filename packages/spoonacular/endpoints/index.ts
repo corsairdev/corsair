@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { operation } from './operation';
 import {
+	AnalyzedInstructions,
 	ComparableProducts,
 	Conversion,
 	Cuisine,
@@ -13,7 +14,7 @@ import {
 	IngredientList,
 	IngredientName,
 	IngredientPage,
-	InstructionSet,
+	Instructions,
 	MealPlan,
 	MenuItem,
 	MenuItemPage,
@@ -70,6 +71,11 @@ const lines = z
 	.min(1)
 	.max(100);
 const bound = z.number().min(0).optional();
+const range = z.strictObject({ min: bound, max: bound });
+const basicNutrients = z.partialRecord(
+	z.enum(['Calories', 'Carbs', 'Protein', 'Fat']),
+	range,
+);
 const nutrients = z.partialRecord(
 	z.enum([
 		'Carbs',
@@ -109,7 +115,7 @@ const nutrients = z.partialRecord(
 		'Sugar',
 		'Zinc',
 	]),
-	z.strictObject({ min: bound, max: bound }),
+	range,
 );
 /** { Fat: { max: 25 } } becomes maxFat=25. */
 const limits = (
@@ -193,12 +199,6 @@ const operations = {
 				.boolean()
 				.optional()
 				.describe('Add which ingredients are used and which are missing.'),
-			open_license: z
-				.boolean()
-				.optional()
-				.describe(
-					'Only recipes with a license that allows showing them with attribution.',
-				),
 			sort: z
 				.enum([
 					'popularity',
@@ -253,7 +253,6 @@ const operations = {
 				addRecipeInformation: a.add_information,
 				addRecipeNutrition: a.add_nutrition,
 				fillIngredients: a.add_ingredients,
-				limitLicense: a.open_license,
 				sort: a.sort,
 				sortDirection: a.direction,
 				number: a.limit,
@@ -279,12 +278,6 @@ const operations = {
 				.describe(
 					'Leave out things that most kitchens have, such as water, salt and flour.',
 				),
-			open_license: z
-				.boolean()
-				.optional()
-				.describe(
-					'Only recipes with a license that allows showing them with attribution.',
-				),
 			limit: z
 				.number()
 				.int()
@@ -300,7 +293,6 @@ const operations = {
 				ingredients: a.ingredients,
 				ranking: a.prefer,
 				ignorePantry: a.ignore_pantry,
-				limitLicense: a.open_license,
 				number: a.limit,
 			},
 		}),
@@ -311,12 +303,6 @@ const operations = {
 			nutrients: nutrients.describe(
 				'Limits per serving, such as {"Protein": {"min": 20}, "Calories": {"max": 500}}.',
 			),
-			open_license: z
-				.boolean()
-				.optional()
-				.describe(
-					'Only recipes with a license that allows showing them with attribution.',
-				),
 			limit: z
 				.number()
 				.int()
@@ -335,12 +321,7 @@ const operations = {
 		NutrientMatch.array(),
 		(a) => ({
 			path: '/recipes/findByNutrients',
-			query: {
-				limitLicense: a.open_license,
-				number: a.limit,
-				offset: a.offset,
-				...limits(a.nutrients),
-			},
+			query: { number: a.limit, offset: a.offset, ...limits(a.nutrients) },
 		}),
 	),
 	'recipes.get': operation(
@@ -382,12 +363,6 @@ const operations = {
 		'List recipes similar to one.',
 		z.strictObject({
 			recipe_id: id.describe('ID of the recipe, from recipes.search.'),
-			open_license: z
-				.boolean()
-				.optional()
-				.describe(
-					'Only recipes with a license that allows showing them with attribution.',
-				),
 			limit: z
 				.number()
 				.int()
@@ -399,7 +374,7 @@ const operations = {
 		SimilarRecipe.array(),
 		(a) => ({
 			path: `/recipes/${a.recipe_id}/similar`,
-			query: { limitLicense: a.open_license, number: a.limit },
+			query: { number: a.limit },
 		}),
 	),
 	'recipes.listRandom': operation(
@@ -410,11 +385,10 @@ const operations = {
 				.describe(
 					'Diets, meal types, cuisines or intolerances that all of them have to match.',
 				),
-			open_license: z
-				.boolean()
+			without_tags: list
 				.optional()
 				.describe(
-					'Only recipes with a license that allows showing them with attribution.',
+					'Diets, meal types, cuisines or intolerances that none of them may match.',
 				),
 			limit: z
 				.number()
@@ -427,7 +401,11 @@ const operations = {
 		RandomRecipes,
 		(a) => ({
 			path: '/recipes/random',
-			query: { tags: a.tags, limitLicense: a.open_license, number: a.limit },
+			query: {
+				'include-tags': a.tags,
+				'exclude-tags': a.without_tags,
+				number: a.limit,
+			},
 		}),
 	),
 	'recipes.suggestNames': operation(
@@ -497,7 +475,7 @@ const operations = {
 				.optional()
 				.describe('Break long steps into smaller ones.'),
 		}),
-		InstructionSet,
+		Instructions,
 		(a) => ({
 			path: `/recipes/${a.recipe_id}/analyzedInstructions`,
 			query: { stepBreakdown: a.split_steps },
@@ -574,7 +552,7 @@ const operations = {
 		z.strictObject({
 			instructions: words.describe('Instructions as plain text.'),
 		}),
-		InstructionSet,
+		AnalyzedInstructions,
 		(form) => ({ path: '/recipes/analyzeInstructions', form }),
 	),
 	'recipes.classifyCuisine': operation(
@@ -804,10 +782,10 @@ const operations = {
 		'Search packaged groceries sold in the United States.',
 		z.strictObject({
 			text: words.describe('What to look for.'),
-			nutrients: nutrients
+			nutrients: basicNutrients
 				.optional()
 				.describe(
-					'Limits for nutrients per serving, such as {"Protein": {"min": 20}, "Calories": {"max": 500}}. Calories are in kcal, the rest in grams, milligrams or micrograms as on a label.',
+					'Limits per serving for Calories, Carbs, Protein or Fat, such as {"Calories": {"max": 500}}. Calories are in kcal, the rest in grams.',
 				),
 			add_details: z
 				.boolean()
@@ -919,10 +897,10 @@ const operations = {
 		'Search dishes of US restaurant chains.',
 		z.strictObject({
 			text: words.describe('What to look for.'),
-			nutrients: nutrients
+			nutrients: basicNutrients
 				.optional()
 				.describe(
-					'Limits for nutrients per serving, such as {"Protein": {"min": 20}, "Calories": {"max": 500}}. Calories are in kcal, the rest in grams, milligrams or micrograms as on a label.',
+					'Limits per serving for Calories, Carbs, Protein or Fat, such as {"Calories": {"max": 500}}. Calories are in kcal, the rest in grams.',
 				),
 			add_details: z.boolean().optional().describe('Add more about each dish.'),
 			limit: z
