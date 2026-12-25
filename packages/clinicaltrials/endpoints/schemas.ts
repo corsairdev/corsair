@@ -605,7 +605,7 @@ export const EnumStats = z.looseObject({
 	missingStudiesCount: z.number().nullish(),
 	piece: z.string(),
 	topValues: ValueCount.array().nullish(),
-	type: z.string().nullish(),
+	type: z.literal('ENUM'),
 	uniqueValuesCount: z.number().nullish(),
 });
 const LongestString = z.looseObject({
@@ -619,7 +619,7 @@ export const StringStats = z.looseObject({
 	missingStudiesCount: z.number().nullish(),
 	piece: z.string(),
 	topValues: ValueCount.array().nullish(),
-	type: z.string().nullish(),
+	type: z.literal('STRING'),
 	uniqueValuesCount: z.number().nullish(),
 });
 export const DateStats = z.looseObject({
@@ -629,7 +629,7 @@ export const DateStats = z.looseObject({
 	min: z.string().nullish(),
 	missingStudiesCount: z.number().nullish(),
 	piece: z.string(),
-	type: z.string().nullish(),
+	type: z.literal('DATE'),
 });
 export const IntegerStats = z.looseObject({
 	avg: z.number().nullish(),
@@ -638,7 +638,7 @@ export const IntegerStats = z.looseObject({
 	min: z.number().nullish(),
 	missingStudiesCount: z.number().nullish(),
 	piece: z.string(),
-	type: z.string().nullish(),
+	type: z.enum(['INTEGER', 'NUMBER']),
 });
 export const BooleanStats = z.looseObject({
 	falseCount: z.number().nullish(),
@@ -646,7 +646,7 @@ export const BooleanStats = z.looseObject({
 	missingStudiesCount: z.number().nullish(),
 	piece: z.string(),
 	trueCount: z.number().nullish(),
-	type: z.string().nullish(),
+	type: z.literal('BOOLEAN'),
 });
 const ListSize = z.looseObject({
 	size: z.number().nullish(),

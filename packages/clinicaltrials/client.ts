@@ -20,6 +20,17 @@ export function segment(value: string | number) {
 	return encodeURIComponent(text);
 }
 
+/** The old number of a merged study answers with the address of the study it became. The format and fields stay. */
+function currentStudy(url: URL, location: string | null) {
+	if (!location) return undefined;
+	const next = new URL(location, url);
+	next.search = url.search;
+	return next.origin === url.origin &&
+		/^\/api\/v2\/studies\/NCT\d{8}$/.test(next.pathname)
+		? next
+		: undefined;
+}
+
 function retryDelay(value: string | null) {
 	if (!value) return undefined;
 	const ms = /^\d+$/.test(value)
@@ -72,13 +83,11 @@ export async function request({
 			signal: AbortSignal.timeout(60_000),
 		};
 		response = await fetch(url, init);
-		const next = response.headers.get('location');
-		// The old number of a merged study answers with the address of the study it became.
-		if (response.status === 301 && next?.startsWith('/api/v2/studies/NCT')) {
-			const moved = new URL(next, url);
-			moved.search ||= url.search;
-			response = await fetch(moved, init);
-		}
+		const next =
+			response.status === 301
+				? currentStudy(url, response.headers.get('location'))
+				: undefined;
+		if (next) response = await fetch(next, init);
 		text = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;

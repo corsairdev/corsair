@@ -20,6 +20,12 @@ import {
 } from './schemas';
 
 const words = z.string().trim().min(1);
+/** The API does not read numbers such as 1e-7. */
+const decimal = (value: number) =>
+	value.toLocaleString('en-US', {
+		useGrouping: false,
+		maximumFractionDigits: 20,
+	});
 const nctId = z
 	.string()
 	.trim()
@@ -91,7 +97,10 @@ const operations = {
 					longitude: z.number().min(-180).max(180),
 					miles: z.number().positive(),
 				})
-				.transform((n) => `distance(${n.latitude},${n.longitude},${n.miles}mi)`)
+				.transform(
+					(n) =>
+						`distance(${decimal(n.latitude)},${decimal(n.longitude)},${decimal(n.miles)}mi)`,
+				)
 				.optional()
 				.describe(
 					'Only studies with a site within this many miles of a point.',
@@ -287,7 +296,13 @@ const operations = {
 				.describe('Only fields of these types.'),
 		}),
 		z
-			.union([EnumStats, StringStats, DateStats, IntegerStats, BooleanStats])
+			.discriminatedUnion('type', [
+				EnumStats,
+				StringStats,
+				DateStats,
+				IntegerStats,
+				BooleanStats,
+			])
 			.array(),
 		(a) => ({
 			path: '/stats/field/values',
