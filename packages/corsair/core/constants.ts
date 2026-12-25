@@ -818,6 +818,7 @@ export const BaseProviders = [
 	'sierrainteractive',
 	'signoz',
 	'simplybook',
+	'snovio',
 	'slicktext',
 	'smoobu',
 	'strapi',
@@ -2713,6 +2714,7 @@ export const ProviderDisplayNames = {
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
+	snovio: 'Snov.io',
 	slicktext: 'SlickText',
 	smoobu: 'Smoobu',
 	strapi: 'Strapi',
@@ -4615,6 +4617,7 @@ export type AllProviders =
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'simplybook'
+	| 'snovio'
 	| 'slicktext'
 	| 'smoobu'
 	| 'strapi'
