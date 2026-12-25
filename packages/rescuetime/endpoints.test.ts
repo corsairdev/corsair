@@ -11,11 +11,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;

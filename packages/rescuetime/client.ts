@@ -202,6 +202,7 @@ const offlineKinds = {
 	meeting: 'meeting',
 	other: 'other_work',
 } as const;
+// Each operation has checked its own input before it gets here, so the field is read by name.
 function offlineKind(args: Record<string, unknown>) {
 	return offlineKinds[args.kind as keyof typeof offlineKinds];
 }

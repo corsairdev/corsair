@@ -113,7 +113,7 @@ pnpm add @corsair-dev/rescuetime
 | `projects.restore` | `rescuetime.api.projects.restore` | `write` | Bring back an archived project. |
 | `projects.update` | `rescuetime.api.projects.update` | `write` | Change the name, rate or other details of a project. |
 | `projectTimes.create` | `rescuetime.api.projectTimes.create` | `write` | Log time on a project. An entry with the same start and project is refused. |
-| `projectTimes.list` | `rescuetime.api.projectTimes.list` | `read` | List the time on projects. Today if you name no period. RescueTime may first write suggestions for the day: while is_complete is false, ask again with the returned job_id. |
+| `projectTimes.list` | `rescuetime.api.projectTimes.list` | `write` | List the time on projects. Today if you name no period. If the day has no timesheet yet, RescueTime first writes suggestions for it as drafts: while is_complete is false, ask again with the returned job_id. |
 | `projectTimes.listUnreviewedDays` | `rescuetime.api.projectTimes.listUnreviewedDays` | `read` | List the days with project time you have not reviewed. |
 | `projectTimes.merge` | `rescuetime.api.projectTimes.merge` | `destructive` | Join two entries that follow each other on the same project. Both are deleted and one new entry takes their place. |
 | `projectTimes.remove` | `rescuetime.api.projectTimes.remove` | `destructive` | Delete time from a project. Days that are finalized are refused. |

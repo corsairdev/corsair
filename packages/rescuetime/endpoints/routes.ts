@@ -679,8 +679,8 @@ export const routes = {
 		path: '/api/resource/labeled_time_project_times',
 		query: ['date', 'start_time', 'end_time', 'job_id'],
 		description:
-			'List the time on projects. Today if you name no period. RescueTime may first write suggestions for the day: while is_complete is false, ask again with the returned job_id.',
-		riskLevel: 'read',
+			'List the time on projects. Today if you name no period. If the day has no timesheet yet, RescueTime first writes suggestions for it as drafts: while is_complete is false, ask again with the returned job_id.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'projectTimes.create': {
