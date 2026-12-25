@@ -44,9 +44,11 @@ const annotationType = z.enum([
 	'Cell Line',
 	'Chemicals',
 	'Clinical Drug',
+	'Disease Drug Relationship',
 	'Diseases',
 	'Experimental Methods',
 	'Gene Disease OpenTargets',
+	'Gene Drug Relationship',
 	'Gene Function',
 	'Gene Mutations',
 	'Gene Ontology',
@@ -391,7 +393,7 @@ const operations = {
 			type: annotationType
 				.optional()
 				.describe(
-					'Only this kind of thing. Relationships between a gene and a disease or drug come only without it.',
+					'Only this kind of thing. Leave it out to also get Gene Disease Relationship, which Europe PMC does not find by type.',
 				),
 			section: words
 				.optional()

@@ -37,7 +37,11 @@ it('never returns the note about a closed book as its text', async () => {
 });
 
 it('refuses a page that is not XML instead of saving it as a paper', async () => {
-	for (const page of ['', 'Temporarily unavailable']) {
+	for (const page of [
+		'',
+		'Temporarily unavailable',
+		'<!-- x --><html lang="en">',
+	]) {
 		reply(page);
 		await expect(articles.getFullText({ pmcid: 'PMC2231364' })).rejects.toThrow(
 			'did not send an XML document',

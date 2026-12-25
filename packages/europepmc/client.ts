@@ -107,7 +107,8 @@ export async function request({
 	if (!response.ok) throw refused(response.status);
 	if (file && isRefusal(bytes)) throw refused(404);
 	// A file is XML. Anything else is not the document, even in a 200.
-	if (file && !/^\uFEFF?\s*</.test(bytes.subarray(0, 100).toString('utf8')))
+	const start = bytes.subarray(0, 1000).toString('utf8');
+	if (file && (!/^\uFEFF?\s*</.test(start) || /<html[\s>]/i.test(start)))
 		throw new Error(
 			'Europe PMC did not send an XML document. Try again later.',
 		);
