@@ -330,6 +330,44 @@ it('reads yes and no as true, as 1 and in a changed session', async () => {
 	}
 });
 
+it('takes the related records of a session where expand puts them', async () => {
+	const api = connect();
+	token();
+	const plain = { id: 5, name: 'Opening', track: null, location: 'Hall 1' };
+	const expanded = {
+		id: 5,
+		name: 'Opening',
+		track_id: 7,
+		track: { id: 7, name: 'Design', event_id: 1 },
+		location_id: 8,
+		location: { id: 8, name: 'Hall 1', address: null },
+		speakers: [{ id: 9, first_name: 'Ada' }],
+	};
+	for (const session of [plain, expanded]) {
+		answer(session);
+		expect(
+			await api.sessions.get({
+				session_id: 5,
+				expand: 'track,location,speakers',
+			}),
+		).toEqual(session);
+		expect(last().url.searchParams.get('expand')).toBe(
+			'track,location,speakers',
+		);
+		answer({ items: [session] });
+		expect(
+			await api.sessions.list({
+				event_id: 1,
+				expand: 'track,location,speakers',
+			}),
+		).toEqual({ items: [session] });
+	}
+	answer({ id: 5, track: { id: 7, name: ['Design'] } });
+	await expect(api.sessions.get({ session_id: 5 })).rejects.toThrow(
+		'sessions.get',
+	);
+});
+
 it('declares every field a call asks for in its reply', () => {
 	const asking = Object.entries(routes).filter(
 		([, route]) => 'standard' in route,

@@ -6399,9 +6399,19 @@ export const swoogoEndpointOutputSchemas = {
 				timezone: text.nullish(),
 				capacity: count.nullish(),
 				notes: open.nullish(),
-				location: text.nullish(),
+				location: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), name: text.nullish() }),
+					])
+					.nullish(),
 				location_id: text.nullish(),
-				track: text.nullish(),
+				track: z
+					.union([
+						text,
+						z.looseObject({ id: text.nullish(), name: text.nullish() }),
+					])
+					.nullish(),
 				track_id: text.nullish(),
 				session_included: flag.nullish(),
 				locked_when_saved: flag.nullish(),
@@ -6458,8 +6468,18 @@ export const swoogoEndpointOutputSchemas = {
 		custom_fields: map.nullish(),
 		times_with_timezone: text.nullish(),
 		notes: open.nullish(),
-		location: text.nullish(),
-		track: text.nullish(),
+		location: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), name: text.nullish() }),
+			])
+			.nullish(),
+		track: z
+			.union([
+				text,
+				z.looseObject({ id: text.nullish(), name: text.nullish() }),
+			])
+			.nullish(),
 		session_included: flag.nullish(),
 		type_id: text.nullish(),
 		direct_link: text.nullish(),
