@@ -28,6 +28,12 @@ export function navPages(node) {
 	return [...new Set(found)];
 }
 
+/** The navigation's pages, less those docs.json redirects (exact paths; it has no wildcard redirects). */
+export function listedPages({ navigation, redirects = [] }) {
+	const redirected = new Set(redirects.map(({ source }) => source));
+	return navPages(navigation).filter((page) => !redirected.has(`/${page}`));
+}
+
 /** Whether a page's front matter keeps it out of search. */
 export function isNoindex(mdx) {
 	const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(mdx)?.[1] ?? '';
@@ -37,13 +43,16 @@ export function isNoindex(mdx) {
 }
 
 export function sitemapXml(pages) {
-	const urls = pages.map((page) => `<url><loc>${SITE_URL}/${page}</loc></url>`);
+	const urls = pages.map(
+		(page) =>
+			`<url><loc>${SITE_URL}/${encodeURI(page).replaceAll('&', '&amp;')}</loc></url>`,
+	);
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-	const { navigation } = JSON.parse(readFileSync('docs/docs.json', 'utf8'));
-	const pages = navPages(navigation).filter((page) => {
+	const docs = JSON.parse(readFileSync('docs/docs.json', 'utf8'));
+	const pages = listedPages(docs).filter((page) => {
 		const file = `docs/${page}.mdx`;
 		return existsSync(file) && !isNoindex(readFileSync(file, 'utf8'));
 	});
