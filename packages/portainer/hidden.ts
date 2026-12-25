@@ -1,4 +1,4 @@
-import type { Pair, YAMLMap } from 'yaml';
+import type { Document, YAMLMap } from 'yaml';
 import {
 	isAlias,
 	isMap,
@@ -24,9 +24,14 @@ type Spot = {
 	/** Where the value is in the text. */
 	from: number;
 	to: number;
-	/** Which value it is: its resource, its place and its name. Without one it cannot be told from others. */
-	path?: string;
+	/**
+	 * Which values it is: resource, place and name of each. An anchor makes one text the value of several.
+	 * Without a path it cannot be told from others.
+	 */
+	paths: (string | undefined)[];
 	value: string;
+	/** Set for a number, true or false. */
+	bare?: boolean;
 	/** Set in a list of NAME=value lines. */
 	name?: string;
 };
@@ -38,13 +43,45 @@ const HOLDS = new Set(
 
 export class Unreadable extends Error {}
 
+// A number is taken as it is written: 1.10 and a very long one would change otherwise.
 const text = (node: unknown) =>
 	isScalar(node) && node.value !== null && node.value !== undefined
-		? String(node.value)
+		? typeof node.value === 'string'
+			? node.value
+			: (node.source ?? String(node.value))
 		: undefined;
 
-/** Finds the values of variables, build arguments, secrets and ConfigMaps in a Compose or Kubernetes file. */
-function spots(file: string): Spot[] {
+/**
+ * Tells whether a part of the file could be a Secret without looking like one: in Kubernetes a
+ * merge can bring in the kind, and so can a key that is given twice or is no plain word.
+ */
+function unclear(document: Document) {
+	let kube = false;
+	let merge = false;
+	let odd = false;
+	visit(document, {
+		Map(_, map) {
+			const keys = new Set<string>();
+			for (const { key } of map.items) {
+				const name =
+					isScalar(key) && typeof key.value !== 'symbol'
+						? text(key)
+						: undefined;
+				if (name === undefined || keys.has(name)) odd = true;
+				else keys.add(name);
+			}
+			kube ||= keys.has('kind');
+			merge ||= keys.has('<<');
+		},
+	});
+	return { kube, unsure: odd || (kube && merge) };
+}
+
+/**
+ * Finds the values of variables, build arguments, secrets and ConfigMaps in a Compose or Kubernetes file.
+ * Where that cannot be told for certain it finds every value, and `sure` is false.
+ */
+function spots(file: string): { found: Spot[]; sure: boolean } {
 	if (file.length > MOST.letters) throw new Unreadable();
 	let steps = 0;
 	let aliases = 0;
@@ -56,9 +93,24 @@ function spots(file: string): Spot[] {
 		logLevel: 'silent',
 	});
 	const found = new Map<number, Spot>();
-	if (!Array.isArray(documents)) return [];
+	let sure = true;
+	if (!Array.isArray(documents)) return { found: [], sure };
 	for (const document of documents) {
 		if (document.errors.length) throw new Unreadable();
+		// Kubernetes fills in no variables, so there `$NAME` is the value itself.
+		const { kube, unsure } = unclear(document);
+		if (unsure) {
+			sure = false;
+			visit(document, {
+				Scalar(key, node) {
+					const value = text(node);
+					if (key === 'key' || !node.range || !value) return;
+					const [from, to] = node.range;
+					found.set(from, { from, to, paths: [undefined], value });
+				},
+			});
+			continue;
+		}
 		const real = (node: unknown) => {
 			if (!isAlias(node)) return node;
 			if (++aliases > MOST.aliases) throw new Unreadable();
@@ -83,8 +135,11 @@ function spots(file: string): Spot[] {
 			path === undefined || name === undefined
 				? undefined
 				: `${path}/${JSON.stringify(name)}`;
-		// Kubernetes fills in no variables, so there `$NAME` is the value itself.
-		let literal = false;
+		const keep = (spot: Omit<Spot, 'paths'>, path: string | undefined) => {
+			const same = found.get(spot.from);
+			if (same) same.paths.push(path);
+			else found.set(spot.from, { ...spot, paths: [path] });
+		};
 		const add = (
 			entry: unknown,
 			path: string | undefined,
@@ -96,24 +151,21 @@ function spots(file: string): Spot[] {
 			const value = text(node);
 			if (!isScalar(node) || !node.range || !value) return;
 			const [from, to] = node.range;
-			if (found.has(from)) return;
 			if (!line) {
-				if (literal || !NAME_ONLY.test(value))
-					found.set(from, { from, to, path: join(path, name), value });
+				if (kube || !NAME_ONLY.test(value))
+					keep(
+						{ from, to, value, bare: typeof node.value !== 'string' },
+						join(path, name),
+					);
 				return;
 			}
 			const at = value.indexOf('=');
 			// A name without a value takes it from the machine.
 			if (at < 0) return;
 			const rest = value.slice(at + 1);
-			if (rest && (literal || !NAME_ONLY.test(rest)))
-				found.set(from, {
-					from,
-					to,
-					path: join(path, value.slice(0, at)),
-					value: rest,
-					name: value.slice(0, at),
-				});
+			const label = value.slice(0, at);
+			if (rest && (kube || !NAME_ONLY.test(rest)))
+				keep({ from, to, value: rest, name: label }, join(path, label));
 		};
 		// Everything below a node that holds variables, whatever form it has.
 		const all = (entry: unknown, path: string | undefined, depth = 0): void => {
@@ -151,7 +203,6 @@ function spots(file: string): Spot[] {
 				if (!HOLDS.has(key ?? '')) return;
 				const holder = parents.at(-1);
 				const kind = isMap(holder) ? field(holder, 'kind') : undefined;
-				literal = parents.some((node) => isMap(node) && node.has('kind'));
 				let path: string | undefined = '';
 				for (const [n, node] of parents.entries())
 					if (isPair(node)) path = join(path, text(node.key));
@@ -161,30 +212,19 @@ function spots(file: string): Spot[] {
 				if (key === 'env') named(pair.value, path);
 				else if (key === 'environment' || key === 'args') {
 					// `args` of a container in Kubernetes is its command, and not a set of values.
-					if (
-						key === 'environment' ||
-						!isSeq(pair.value) ||
-						parents.some((node) => isPair(node) && text(node.key) === 'build')
-					)
+					if (key === 'environment' || !kube || !isSeq(real(pair.value)))
 						all(pair.value, path);
 				} else if (
 					(kind === 'Secret' || kind === 'ConfigMap') &&
 					['data', 'stringData', 'binaryData'].includes(key ?? '')
 				)
 					all(pair.value, path);
-				else if (
-					key === 'content' &&
-					parents.some(
-						(node) =>
-							isPair(node) &&
-							['configs', 'secrets'].includes(text(node.key) ?? ''),
-					)
-				)
-					add(pair.value, path, '');
+				// The text of a config or secret in a Compose file.
+				else if (key === 'content' && !kube) add(pair.value, path, '');
 			},
 		});
 	}
-	return [...found.values()].sort((a, b) => a.from - b.from);
+	return { found: [...found.values()].sort((a, b) => a.from - b.from), sure };
 }
 
 /** Puts new text in the places found. */
@@ -202,7 +242,7 @@ function put(file: string, changes: readonly (Spot & { text: string })[]) {
 
 /** The file without its passwords, for people and agents to read. */
 export function hide(file: string) {
-	const found = spots(file);
+	const { found } = spots(file);
 	const masked = put(
 		file,
 		found.map((spot) => ({
@@ -236,7 +276,25 @@ function known(
 /** Puts the values of the old file back where the new one says <hidden>. */
 export function restore(file: string, old: string) {
 	if (!file.includes(HIDDEN)) return file;
-	const value = known(spots(old).map((spot) => [spot.path, spot.value]));
+	const before = spots(old);
+	const after = spots(file);
+	if (!before.sure || !after.sure) throw new Unreadable();
+	const value = known(
+		before.found.flatMap(({ paths, value, bare }) =>
+			paths.map(
+				(path) => [path, JSON.stringify([value, bare === true])] as const,
+			),
+		),
+	);
+	/** One text can stand for several values, and then all of them have to be the same. */
+	const again = ({ paths, name }: Spot) => {
+		const [first, ...rest] = paths.map(value);
+		if (first === undefined || rest.some((other) => other !== first))
+			throw new Unreadable();
+		const [text, bare] = JSON.parse(first) as [string, boolean];
+		if (name !== undefined) return JSON.stringify(`${name}=${text}`);
+		return bare ? text : JSON.stringify(text);
+	};
 	// Only for the same user at the same host.
 	const login = known(
 		[...old.matchAll(LOGIN)].map(([, start, password, host]) => [
@@ -246,16 +304,9 @@ export function restore(file: string, old: string) {
 	);
 	const back = put(
 		file,
-		spots(file)
+		after.found
 			.filter((spot) => spot.value === HIDDEN)
-			.map((spot) => ({
-				...spot,
-				text: JSON.stringify(
-					spot.name === undefined
-						? value(spot.path)
-						: `${spot.name}=${value(spot.path)}`,
-				),
-			})),
+			.map((spot) => ({ ...spot, text: again(spot) })),
 	).replace(LOGIN, (whole, start: string, password: string, host: string) =>
 		password === HIDDEN ? `${start}${login(`${start}${host}`)}${host}` : whole,
 	);

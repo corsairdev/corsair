@@ -156,6 +156,7 @@ const plain: [Id, object, string, object, unknown][] = [
 		{},
 		{ Name: 'shop', IPAM: { Config: [{ Subnet: '10.2.0.0/24' }] } },
 	],
+	['customTemplates.list', {}, 'GET /api/custom_templates', {}, undefined],
 	[
 		'environments.list',
 		{ search: 'a' },
@@ -251,41 +252,203 @@ const plain: [Id, object, string, object, unknown][] = [
 		undefined,
 	],
 	[
-		'kubernetes.deleteNamespaces',
-		{ environmentId: 2, names: ['shop'] },
-		'DELETE /api/kubernetes/2/namespaces',
+		'registries.update',
+		{ registryId: 3, Username: 'kim', Password: 'made-up' },
+		'PUT /api/registries/3',
 		{},
-		['shop'],
+		{ Username: 'kim', Password: 'made-up', Authentication: true },
 	],
 	[
-		'kubernetes.deleteVolumeClaims',
-		{ environmentId: 2, namespace: 'shop', names: ['a', 'b'] },
-		'POST /api/kubernetes/2/persistent_volume_claims/delete',
+		'registries.update',
+		{ registryId: 3, Name: 'Team' },
+		'PUT /api/registries/3',
 		{},
-		[
-			{ name: 'a', namespace: 'shop' },
-			{ name: 'b', namespace: 'shop' },
-		],
+		{ Name: 'Team' },
 	],
-	...(['Jobs', 'CronJobs', 'Services', 'Ingresses'] as const).map(
-		(kind): [Id, object, string, object, unknown] => [
-			`kubernetes.delete${kind}`,
-			{ environmentId: 2, namespace: 'shop', names: ['a'] },
-			`POST /api/kubernetes/2/${kind === 'CronJobs' ? 'cron_jobs' : kind.toLowerCase()}/delete`,
-			{},
-			{ shop: ['a'] },
-		],
-	),
 ];
+// Replies as the server gives them. The rest are lists.
+const REPLIES: Partial<Record<Id, unknown>> = {
+	'containers.list': [
+		{
+			Id: 'c1',
+			Names: ['/web'],
+			Image: 'nginx:1',
+			State: 'running',
+			Status: 'Up 2 hours',
+		},
+	],
+	'containers.getUsage': {
+		id: 'c1',
+		name: '/web',
+		memory_stats: { usage: 5_000_000, limit: 100_000_000 },
+	},
+	'images.deleteUnused': {
+		ImagesDeleted: [{ Deleted: 'sha256:0f1e' }],
+		SpaceReclaimed: 100,
+	},
+	'volumes.deleteUnused': { VolumesDeleted: ['old'], SpaceReclaimed: 100 },
+	'volumes.list': {
+		Volumes: [{ Name: 'shop_data', Driver: 'local' }],
+		Warnings: null,
+	},
+	'services.listTasks': [
+		{
+			ID: 't1',
+			ServiceID: 'abc',
+			DesiredState: 'running',
+			Status: { State: 'running' },
+		},
+	],
+	'networks.create': { Id: 'n1', Warning: '' },
+	'environments.list': [{ Id: 1, Name: 'workshop', Type: 1, Status: 1 }],
+	'customTemplates.list': [
+		{ Id: 2, Title: 'Web server', Type: 2, Platform: 1 },
+	],
+	'stacks.create': { Id: 4, Name: 'shop', Type: 2, EndpointId: 1, Status: 3 },
+	'stacks.createOnSwarm': {
+		Id: 5,
+		Name: 'shop',
+		Type: 1,
+		EndpointId: 1,
+		Status: 3,
+	},
+	'stacks.createFromGit': {
+		Id: 6,
+		Name: 'shop',
+		Type: 2,
+		EndpointId: 1,
+		Status: 3,
+	},
+	'stacks.createOnKubernetes': { Output: '' },
+	'kubernetes.createNamespace': {
+		Id: 'u1',
+		Name: 'shop',
+		Status: { phase: 'Active' },
+	},
+	'kubernetes.listApplications': [
+		{
+			Id: 'a1',
+			Name: 'web',
+			ResourcePool: 'shop',
+			Image: 'nginx:1',
+			RunningPodsCount: 1,
+			TotalPodsCount: 1,
+		},
+	],
+	'kubernetes.listSecrets': [
+		{ Name: 'shop', Namespace: 'shop', SecretType: 'Opaque' },
+	],
+	'kubernetes.listConfigMaps': [{ Name: 'shop', Namespace: 'shop' }],
+	'registries.update': {
+		Id: 3,
+		Name: 'Team',
+		Type: 3,
+		URL: 'registry.example.org',
+		Authentication: true,
+		Username: 'kim',
+	},
+};
 test.each(plain)('%s sends %j', async (id, args, call, asked, body) => {
-	replies = [json([])];
+	replies = [json(REPLIES[id] ?? [])];
 	expect(inputs[id].safeParse(args).error).toBeUndefined();
-	await run(id, args);
+	expect(outputs[id].safeParse(await run(id, args)).error).toBeUndefined();
 	expect(calls).toHaveLength(1);
 	const [{ method, url, body: sent }] = calls as [(typeof calls)[number]];
 	expect(`${method} ${url.split('?')[0]}`).toBe(call);
 	expect(query(url)).toEqual(asked);
 	expect(sent).toEqual(body);
+});
+
+const removals = [
+	['Jobs', 'jobs', '/api/kubernetes/2/jobs/delete', { shop: ['a', 'b'] }],
+	[
+		'CronJobs',
+		'cron_jobs',
+		'/api/kubernetes/2/cron_jobs/delete',
+		{ shop: ['a', 'b'] },
+	],
+	[
+		'Services',
+		'services',
+		'/api/kubernetes/2/services/delete',
+		{ shop: ['a', 'b'] },
+	],
+	[
+		'Ingresses',
+		'ingresses',
+		'/api/kubernetes/2/ingresses/delete',
+		{ shop: ['a', 'b'] },
+	],
+	[
+		'VolumeClaims',
+		'persistent_volume_claims',
+		'/api/kubernetes/2/persistent_volume_claims/delete',
+		[
+			{ name: 'a', namespace: 'shop' },
+			{ name: 'b', namespace: 'shop' },
+		],
+	],
+	['Namespaces', 'namespaces', '/api/kubernetes/2/namespaces', ['a', 'b']],
+] as const;
+test.each(removals)(
+	'deletes %s of a cluster only when all of them are there',
+	async (kind, list, url, body) => {
+		const id = `kubernetes.delete${kind}` as const;
+		const args = {
+			environmentId: 2,
+			...(kind !== 'Namespaces' && { namespace: 'shop' }),
+			names: ['a', 'b'],
+		};
+		expect(inputs[id].safeParse(args).error).toBeUndefined();
+		const item = (name: string, namespace = 'shop') =>
+			kind === 'VolumeClaims'
+				? { name, namespace }
+				: { Name: name, Namespace: namespace };
+		replies = [
+			json([item('a'), item('b'), item('c')]),
+			kind === 'Namespaces' ? json(['a', 'b']) : done(),
+		];
+		expect(await run(id, args)).toBeNull();
+		expect(calls[0]!.url.split('?')[0]).toBe(`/api/kubernetes/2/${list}`);
+		expect(calls[1]).toEqual({
+			method: kind === 'Namespaces' ? 'DELETE' : 'POST',
+			url,
+			body,
+		});
+		const other = kind === 'Namespaces' ? [] : [item('b', 'other')];
+		for (const there of [[item('a'), ...other], [], null, {}]) {
+			calls = [];
+			replies = [json(there), done()];
+			expect((await failure(run(id, args))).message).toContain(
+				'Nothing was changed',
+			);
+			expect(calls).toHaveLength(1);
+		}
+	},
+);
+
+test('takes no hidden value for a real one', async () => {
+	const file = 'services: { a: { environment: { KEY: <hidden> } } }';
+	for (const [id, args] of [
+		[
+			'stacks.create',
+			{ environmentId: 1, Name: 'shop', StackFileContent: file },
+		],
+		['stacks.update', { stackId: 4, content: file, set: { KEY: '<hidden>' } }],
+		['customTemplates.update', { templateId: 2, Note: '<hidden>' }],
+		[
+			'containers.runCommand',
+			{ environmentId: 1, containerId: 'web', command: ['login', '<hidden>'] },
+		],
+		[
+			'registries.update',
+			{ registryId: 3, Username: 'kim', Password: '<hidden>' },
+		],
+	] as const)
+		expect((await failure(run(id, args))).message).toContain(
+			'Give the value itself',
+		);
+	expect(calls).toEqual([]);
 });
 
 test('lists the stacks of every kind on one environment', async () => {
@@ -460,7 +623,7 @@ test('creates a container without rights on the host, and starts it on request',
 	];
 	const error = await failure(run('containers.create', args));
 	expect(error.message).toContain('c2 was created but did not start');
-	expect(error).toHaveProperty('status');
+	expect(error).toHaveProperty('status', 500);
 	expect(error.message).toContain('the port is in use already');
 	const free = {
 		environmentId: 1,
@@ -490,7 +653,20 @@ test('a container that is in the state already is no fault', async () => {
 			headers: new Headers(),
 			body: null,
 		} as Response);
-		expect(await run(id, { environmentId: 1, containerId: 'web' })).toBeNull();
+		expect(await run(id, { environmentId: 1, containerId: 'web' })).toEqual({
+			changed: false,
+		});
+		replies = [done()];
+		expect(await run(id, { environmentId: 1, containerId: 'web' })).toEqual({
+			changed: true,
+		});
+		for (const odd of [{ message: 'Not saved' }, false, 'Failed', ['x']]) {
+			replies = [json(odd)];
+			expect(
+				(await failure(run(id, { environmentId: 1, containerId: 'web' })))
+					.message,
+			).toContain('Check the outcome before retrying');
+		}
 	}
 	replies = [json({ message: 'No such container: private' }, 404)];
 	expect(
@@ -574,11 +750,13 @@ const service = {
 };
 test('scaling a service sends the rest of it back', async () => {
 	replies = [json(service), json({ Warnings: null })];
-	await run('services.scale', {
-		environmentId: 1,
-		serviceId: 'abc',
-		Replicas: 0,
-	});
+	expect(
+		await run('services.scale', {
+			environmentId: 1,
+			serviceId: 'abc',
+			Replicas: 0,
+		}),
+	).toBeNull();
 	expect(calls[1]).toEqual({
 		method: 'POST',
 		url: `${HOME}/services/abc/update?version=7`,
@@ -774,7 +952,7 @@ test('stopping, starting and deleting go to the environment of the stack', async
 		['stacks.delete', 'DELETE /api/stacks/4'],
 	] as const) {
 		calls = [];
-		replies = [json(stack), json(stack)];
+		replies = [json(stack), id === 'stacks.delete' ? done() : json(stack)];
 		await run(id, { stackId: 4 });
 		expect(`${calls[1]!.method} ${calls[1]!.url}`).toBe(`${call}?endpointId=9`);
 	}

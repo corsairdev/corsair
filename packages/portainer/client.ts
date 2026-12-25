@@ -225,6 +225,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (found[name] !== want) stop('the current values could not be read');
 		return found;
 	};
+	// The file of a stack or template may name them: those are put back from the current one.
+	const { content, ...values } = args;
+	if (
+		routes[id].riskLevel !== 'read' &&
+		JSON.stringify(
+			id === 'stacks.update' || id === 'customTemplates.update' ? values : args,
+		).includes(HIDDEN)
+	)
+		stop(
+			`${HIDDEN} stands for a value that was left out. Give the value itself`,
+		);
 	const reply = await inTurn(target.base, id, routes[id], args, () =>
 		perform(id, args, { call, before, read, stop }),
 	);
@@ -257,7 +268,7 @@ function whole(content: unknown, old: unknown, stop: Tools['stop']) {
 		return typeof content === 'string' ? restore(content, old) : old;
 	} catch {
 		return stop(
-			`the file cannot be read as YAML, or it says ${HIDDEN} for a value that the current file does not have in that place, or has more than once. Write the value itself there`,
+			`${HIDDEN} stands for a value that the current file does not have in that place or has more than once, or one of the two files cannot be read with certainty. Write the values themselves`,
 		);
 	}
 }
@@ -359,10 +370,16 @@ async function perform(
 		case 'containers.start':
 		case 'containers.stop':
 			try {
-				return await call(args);
+				const reply = await call(args, { empty: true });
+				if (typeof reply !== 'object' || Object.keys(reply ?? {}).length)
+					throw new Error(
+						`Portainer ${id}: the server gave an answer that is not known. Check the outcome before retrying.`,
+					);
+				return { changed: true };
 			} catch (error) {
 				// Docker answers 304 when the container is in that state already.
-				if (error instanceof ApiError && error.status === 304) return null;
+				if (error instanceof ApiError && error.status === 304)
+					return { changed: false };
 				throw error;
 			}
 		case 'containers.getUsage':
@@ -457,7 +474,7 @@ async function perform(
 				);
 			if (typeof version !== 'number')
 				stop('the current values could not be read');
-			return call(
+			const reply = await call(
 				{
 					environmentId,
 					serviceId,
@@ -467,6 +484,8 @@ async function perform(
 				},
 				{ query: ['version'], empty: true },
 			);
+			// Docker says yes with its warnings, or null for none.
+			return Object.keys(record(reply)).join() === 'Warnings' ? null : reply;
 		}
 		case 'stacks.list': {
 			// The filter of the server itself leaves out the stacks on Swarm and Kubernetes.
@@ -568,9 +587,26 @@ async function perform(
 		case 'kubernetes.listConfigMaps':
 		case 'kubernetes.listSecrets':
 			return call({ ...args, isUsed: true }, { query: ['isUsed'] });
-		case 'kubernetes.deleteNamespaces':
-			return call({ environmentId, body: args.names }, { whole: true });
+		case 'registries.update':
+			// Without this the server keeps the old sign-in and says nothing.
+			return call({
+				...args,
+				...(args.Username !== undefined && { Authentication: true }),
+			});
+		case 'kubernetes.deleteNamespaces': {
+			await present(id, args, { read, stop });
+			const reply = await call(
+				{ environmentId, body: args.names },
+				{ whole: true },
+			);
+			// The server repeats the names it took.
+			return Array.isArray(reply) &&
+				reply.every((name) => (args.names as string[]).includes(name))
+				? null
+				: reply;
+		}
 		case 'kubernetes.deleteVolumeClaims':
+			await present(id, args, { read, stop });
 			return call(
 				{
 					environmentId,
@@ -585,12 +621,49 @@ async function perform(
 		case 'kubernetes.deleteCronJobs':
 		case 'kubernetes.deleteServices':
 		case 'kubernetes.deleteIngresses':
+			await present(id, args, { read, stop });
 			return call(
 				{ environmentId, body: { [String(args.namespace)]: args.names } },
 				{ whole: true },
 			);
 	}
 	return call(args);
+}
+
+const LISTS = {
+	'kubernetes.deleteNamespaces': 'kubernetes.listNamespaces',
+	'kubernetes.deleteVolumeClaims': 'kubernetes.listVolumeClaims',
+	'kubernetes.deleteJobs': 'kubernetes.listJobs',
+	'kubernetes.deleteCronJobs': 'kubernetes.listCronJobs',
+	'kubernetes.deleteServices': 'kubernetes.listServices',
+	'kubernetes.deleteIngresses': 'kubernetes.listIngresses',
+} as const satisfies Partial<Record<Id, Id>>;
+
+/** The server passes over a name that is not there, or stops halfway, so all are looked up first. */
+async function present(
+	id: keyof typeof LISTS,
+	args: Loose,
+	{ read, stop }: Pick<Tools, 'read' | 'stop'>,
+) {
+	const { environmentId, namespace } = args;
+	const list =
+		(await read(LISTS[id], {
+			environmentId,
+			...(id === 'kubernetes.deleteJobs' && { includeCronJobChildren: true }),
+		})) ?? [];
+	if (!Array.isArray(list)) return stop('the current list could not be read');
+	const there = list
+		.map(record)
+		.filter(
+			(item) =>
+				namespace === undefined ||
+				(item.Namespace ?? item.namespace) === namespace,
+		)
+		.map((item) => item.Name ?? item.name);
+	const missing = (args.names as string[]).filter(
+		(name) => !there.includes(name),
+	);
+	if (missing.length) stop(`there is no ${missing.join(', ')}`);
 }
 
 async function create(args: Loose, call: Tools['call']) {
@@ -667,7 +740,7 @@ async function create(args: Loose, call: Tools['call']) {
 	try {
 		await call(
 			{ environmentId, containerId: Id },
-			{ ...routes['containers.start'], body: undefined },
+			{ ...routes['containers.start'], body: undefined, empty: true },
 		);
 	} catch (error) {
 		// The kind of the error says when to try again.

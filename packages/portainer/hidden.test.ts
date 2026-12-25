@@ -229,6 +229,74 @@ test('hides a value that is written in another place', () => {
 	expect(restore(shown, file)).toContain('"A=private"');
 });
 
+// In each of these a Secret does not look like one where its values are.
+test.each([
+	[
+		'a kind from a merge',
+		'base: &base { kind: Secret, metadata: { name: x } }\none:\n  <<: *base\n  stringData: { TOKEN: private }\n',
+	],
+	[
+		'a kind given twice',
+		'kind: Role\nkind: Secret\nmetadata: { name: x }\nstringData: { TOKEN: private }\n',
+	],
+	[
+		'a key from an anchor',
+		'word: &word kind\nmetadata: { name: x }\n*word : Secret\nstringData: { TOKEN: private }\n',
+	],
+	[
+		'a key that is a list',
+		'kind: Secret\nmetadata: { name: x }\n? [a, b]\n: { TOKEN: private }\n',
+	],
+	[
+		'the merge of YAML 1.1',
+		'%YAML 1.1\n---\nbase: &base { kind: Secret }\none:\n  <<: *base\n  stringData: { TOKEN: private }\n',
+	],
+])(
+	'hides every value of a file with %s, and takes no edit with a hidden one',
+	(_, file) => {
+		const shown = hide(file);
+		expect(shown).not.toMatch(/private|Secret/);
+		expect(shown).toContain(HIDDEN);
+		expect(() => restore(shown, file)).toThrow();
+		expect(() =>
+			restore(secret('x').replace('of-x-a', HIDDEN), file),
+		).toThrow();
+		expect(() => restore(shown, secret('x'))).toThrow();
+		// A whole new file without a hidden value needs nothing from the old one.
+		expect(restore('kind: Pod\n', file)).toBe('kind: Pod\n');
+	},
+);
+
+const two = (a: string, b: string) =>
+	`services:\n  a: { environment: { TOKEN: ${a} } }\n  b: { environment: { TOKEN: ${b} } }\n`;
+test('gives one text back to two places only when both had the same value', () => {
+	expect(() =>
+		restore(two(`&t ${HIDDEN}`, '*t'), two('one', 'other')),
+	).toThrow();
+	expect(restore(two(`&t ${HIDDEN}`, '*t'), two('one', 'one'))).toBe(
+		two('&t "one"', '*t'),
+	);
+	expect(() =>
+		restore(
+			two(`&t ${HIDDEN}`, '*t'),
+			'services: { a: { environment: { TOKEN: one } } }',
+		),
+	).toThrow();
+});
+
+test('hides build arguments and texts that come in through an anchor', () => {
+	const file =
+		'x-build: &build { context: ., args: [TOKEN=private] }\nx-configs: &configs { app: { content: private } }\nservices: { a: { build: *build } }\nconfigs: *configs\n';
+	expect(hide(file)).not.toContain('private');
+	expect(restore(hide(file), file)).toContain('"TOKEN=private"');
+});
+
+test('gives a number back as it was written', () => {
+	const file = two('1.10', '12345678901234567890');
+	expect(hide(file)).not.toMatch(/\d/);
+	expect(restore(hide(file), file)).toBe(file);
+});
+
 test('gives up on a file that repeats itself without end', () => {
 	const levels = Array.from(
 		{ length: 15 },

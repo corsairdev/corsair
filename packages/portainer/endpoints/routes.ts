@@ -22,7 +22,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a template. Only what you give is changed, and values shown as <hidden> stay as they are. Stacks made from it stay as they are. A template from Git is refused.',
+			'Changes a template. Only what you give is changed, and values shown as <hidden> stay as they are. If someone else changes it at the same moment, that change can be undone. Stacks made from it stay as they are. A template from Git is refused.',
 	},
 	'customTemplates.delete': {
 		method: 'DELETE',
@@ -100,7 +100,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a group. Its environments move to the group Unassigned, and access that came from the group ends.',
+			'Deletes a group. Its environments move to the group Unassigned, and access that came from the group ends. The tags of the group no longer count for them, which can stop edge stacks there.',
 	},
 	'environmentGroups.addEnvironment': {
 		method: 'PUT',
@@ -108,7 +108,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Moves an environment into a group. The people and teams of that group get access to it, and those of the old group lose theirs.',
+			'Moves an environment into a group. The people and teams of that group get access to it, and those of the old group lose theirs. The tags of the group count for it too, and decide which edge stacks run on it.',
 	},
 	'environmentGroups.removeEnvironment': {
 		method: 'DELETE',
@@ -265,7 +265,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes scheduled jobs of a namespace. They no longer run. A name that is not there is passed over without an error.',
+			'Deletes scheduled jobs of a namespace. They no longer run. If one of the names is not there, nothing is deleted.',
 	},
 	'kubernetes.getSummary': {
 		method: 'GET',
@@ -289,7 +289,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes ingresses of a namespace. Their host names no longer lead to an application. A name that is not there is passed over without an error.',
+			'Deletes ingresses of a namespace. Their host names no longer lead to an application. If one of the names is not there, nothing is deleted.',
 	},
 	'kubernetes.listJobs': {
 		method: 'GET',
@@ -307,7 +307,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes jobs of a namespace with their pods and logs. A running job ends. A name that is not there is passed over without an error.',
+			'Deletes jobs of a namespace with their pods and logs. A running job ends. If one of the names is not there, nothing is deleted.',
 	},
 	'kubernetes.getNodeUsage': {
 		method: 'GET',
@@ -339,7 +339,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data.',
+			'DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data. If one of the names is not there, nothing is deleted. The cluster goes on deleting after the answer: see kubernetes.listNamespaces.',
 	},
 	'kubernetes.listDeployments': {
 		method: 'GET',
@@ -428,7 +428,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. A name that is not there is passed over without an error.',
+			'DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. If one of the names is not there, nothing is deleted.',
 	},
 	'kubernetes.listSecrets': {
 		method: 'GET',
@@ -452,7 +452,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes services of a namespace. Whoever reaches an application through one can no longer do so. A name that is not there is passed over without an error.',
+			'Deletes services of a namespace. Whoever reaches an application through one can no longer do so. If one of the names is not there, nothing is deleted.',
 	},
 	'kubernetes.getVersion': {
 		method: 'GET',
@@ -537,7 +537,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as <hidden> stay as they are, and so do variables you don't name. A stack from Git is refused, because this would cut it off from its repository.",
+			"Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as <hidden> stay as they are, and so do variables you don't name. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.",
 	},
 	'stacks.delete': {
 		method: 'DELETE',
@@ -561,7 +561,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Fetches the file of a stack from its Git repository again and deploys it. Variables you don't name stay as they are.",
+			"Fetches the file of a stack from its Git repository again and deploys it. Variables you don't name stay as they are. A change someone else makes to them at the same moment can be undone.",
 	},
 	'stacks.start': {
 		method: 'POST',
@@ -639,7 +639,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a tag and takes it off every environment and group.',
+		description:
+			'Deletes a tag and takes it off every environment and group. Edge groups that asked for it no longer do: their edge stacks can then run on more environments, or on none if it was the only tag.',
 	},
 	'teams.addMember': {
 		method: 'POST',
@@ -807,18 +808,17 @@ export const routes = {
 	'containers.start': {
 		method: 'POST',
 		path: '/endpoints/{environmentId}/docker/containers/{containerId}/start',
-		empty: true,
 		riskLevel: 'write',
-		description: 'Starts a stopped container. One that runs already goes on.',
+		description:
+			'Starts a stopped container. One that runs already goes on, and changed is false.',
 	},
 	'containers.stop': {
 		method: 'POST',
 		path: '/endpoints/{environmentId}/docker/containers/{containerId}/stop',
 		query: ['t'],
-		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Stops a container. What it serves is offline until it starts again.',
+			'Stops a container. What it serves is offline until it starts again. For one that is stopped already changed is false.',
 	},
 	'containers.restart': {
 		method: 'POST',

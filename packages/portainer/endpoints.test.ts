@@ -14,8 +14,7 @@ type Case = {
 	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
-	path: string;
-	query: string[][];
+	url: string;
 	// Request and reply bodies differ per operation.
 	body: unknown;
 	encode: string;
@@ -26,11 +25,21 @@ type Case = {
 	// Set when the plugin leaves something out of the reply on purpose.
 	expected?: unknown;
 	risk: string;
+	/** Every request of an operation that takes several or builds its own. The case itself shows the one that counts. */
+	steps?: Step[];
+};
+type Step = Pick<Case, 'method' | 'url' | 'body' | 'accept' | 'status'> & {
+	// Reply bodies differ per operation. A reply that is no JSON is text, or bytes as base64.
+	response?: unknown;
+	text?: string;
+	base64?: string;
+	headers?: Record<string, string>;
 };
 // wire.json is made from the API reference, not from the plugin's routes.
-const wire: Case[] = JSON.parse(
+const every: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
 );
+const wire = every.filter((c) => !c.steps);
 // Request and reply bodies differ per operation.
 const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
@@ -97,27 +106,35 @@ function form(name: string, value: unknown): unknown[] {
 	return Object.entries(value).flatMap(([k, v]) => form(`${name}[${k}]`, v));
 }
 
-it.each(wire)('$id sends $method $path', async (c) => {
-	const plain =
-		typeof c.response === 'string' && c.accept !== 'application/json';
-	mock.mockResolvedValueOnce(
-		new Response(
-			c.response === null
-				? null
-				: plain
-					? String(c.response)
-					: JSON.stringify(c.response),
-			{ status: c.status, headers: { 'Content-Type': c.accept } },
-		),
+const isPlain = (c: Pick<Case, 'accept' | 'response'>) =>
+	typeof c.response === 'string' && c.accept !== 'application/json';
+const answer = (c: Case | Step) =>
+	new Response(
+		'base64' in c
+			? Buffer.from(String(c.base64), 'base64')
+			: 'text' in c
+				? c.text
+				: c.response === null
+					? null
+					: 'risk' in c && isPlain(c)
+						? String(c.response)
+						: JSON.stringify(c.response),
+		{
+			status: c.status,
+			headers: 'headers' in c ? c.headers : { 'Content-Type': c.accept },
+		},
 	);
+
+it.each(wire)('$id sends $method $url', async (c) => {
+	const plain = isPlain(c);
+	mock.mockResolvedValueOnce(answer(c));
 	const reply = await call(c.id, c.args);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [address, init] = mock.mock.calls[0]!;
 	const url = new URL(String(address));
-	expect(url.origin + url.pathname).toBe(
-		`https://portainer.example.org${c.path}`,
-	);
-	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
+	const wanted = new URL(c.url);
+	expect(url.origin + url.pathname).toBe(wanted.origin + wanted.pathname);
+	expect([...url.searchParams].sort()).toEqual([...wanted.searchParams].sort());
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('error');
 	const headers = new Headers(init?.headers);
@@ -139,12 +156,50 @@ it.each(wire)('$id sends $method $path', async (c) => {
 });
 
 it('covers every operation', () => {
-	expect(wire.map((c) => c.id).sort()).toEqual(
-		Object.keys(portainerEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
-			.sort(),
+	expect(every.map((c) => c.id).sort()).toEqual(
+		Object.keys(portainerEndpointSchemas).sort(),
 	);
 });
+
+it.each(every.filter((c) => c.steps))(
+	'$id sends its requests in order',
+	async (c) => {
+		const steps = c.steps!;
+		// The time and the waits between two requests are fixed here.
+		const now = globalThis.setTimeout;
+		const fixed = [
+			jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000),
+			jest
+				.spyOn(globalThis, 'setTimeout')
+				.mockImplementation((then: () => void) => now(then, 0)),
+		];
+		for (const step of steps) mock.mockResolvedValueOnce(answer(step));
+		try {
+			const reply = await call(c.id, c.args);
+			expect(reply).toEqual(c.expected);
+		} finally {
+			for (const one of fixed) one.mockRestore();
+		}
+		expect(
+			await Promise.all(
+				mock.mock.calls.map(async ([url, init]) => ({
+					method: init?.method,
+					url: String(url),
+					body: await sent(init),
+					accept: new Headers(init?.headers).get('Accept'),
+				})),
+			),
+		).toEqual(
+			steps.map(({ method, url, body, accept }) => ({
+				method,
+				url,
+				body,
+				accept,
+			})),
+		);
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	},
+);
 
 it('accepts every example in the API reference', () => {
 	for (const example of examples) {
@@ -160,7 +215,7 @@ it('accepts every example in the API reference', () => {
 });
 
 it('refuses an unknown argument and a path that leaves its place', async () => {
-	for (const c of wire) {
+	for (const c of every) {
 		await expect(call(c.id, { ...c.args, notAField: 1 })).rejects.toThrow(
 			'notAField',
 		);
@@ -193,24 +248,21 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'null',
-		]) {
+		for (const body of ['', ' \n', '{}', '[]', 'null']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
 		for (const [body, words] of [
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
-			['false', 'its reply has a shape'],
-			['0', 'its reply has a shape'],
+			...[
+				'false',
+				'true',
+				'0',
+				'["done"]',
+				'{"status":"rejected"}',
+				'{"message":"Not saved"}',
+			].map((odd) => [odd, 'its reply has a shape'] as const),
 			['"Failed"', 'its reply has a shape'],
 			['{"error":"private"}', 'the answer reports an error'],
 		] as const) {
@@ -298,9 +350,18 @@ it('uses options only for the default account and refuses a broken key', async (
 		{},
 		{ hasExplicitAccount: true },
 		{ hasExplicitAccount: false, tenantId: 'other' },
-		{ hasExplicitAccount: false, keys: { get_api_key: async () => 'a\nb' } },
 	])
 		await expect(build(scope)).rejects.toThrow();
+	// The address is good here, so only the key can be at fault.
+	await expect(
+		build({
+			hasExplicitAccount: false,
+			keys: {
+				get_base_url: async () => 'https://a.example',
+				get_api_key: async () => 'a\nb',
+			},
+		}),
+	).rejects.toThrow('api_key');
 	expect(mock).not.toHaveBeenCalled();
 });
 
@@ -415,44 +476,3 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'services.listTasks': ['environmentId'],
 	'services.listNodes': ['environmentId'],
 };
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'environments.setAccess',
-	'docker.listEvents',
-	'containers.list',
-	'containers.getLogs',
-	'services.getLogs',
-	'kubernetes.getPodLogs',
-	'containers.getUsage',
-	'containers.create',
-	'containers.runCommand',
-	'images.pull',
-	'images.deleteUnused',
-	'volumes.deleteUnused',
-	'volumes.list',
-	'services.listTasks',
-	'networks.create',
-	'services.scale',
-	'stacks.list',
-	'stacks.create',
-	'stacks.createOnSwarm',
-	'stacks.createFromGit',
-	'stacks.createOnKubernetes',
-	'stacks.update',
-	'stacks.redeployFromGit',
-	'stacks.start',
-	'stacks.stop',
-	'stacks.delete',
-	'customTemplates.update',
-	'customTemplates.list',
-	'kubernetes.createNamespace',
-	'kubernetes.listApplications',
-	'kubernetes.listConfigMaps',
-	'kubernetes.listSecrets',
-	'kubernetes.deleteNamespaces',
-	'kubernetes.deleteVolumeClaims',
-	'kubernetes.deleteJobs',
-	'kubernetes.deleteCronJobs',
-	'kubernetes.deleteServices',
-	'kubernetes.deleteIngresses',
-];
