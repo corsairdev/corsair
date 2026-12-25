@@ -488,7 +488,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Checks that a conversation can reach the app. It uses no tool there. ok is false when it cannot, and error says why.',
+			'Checks that a conversation can reach the app. It uses no tool there. ok is false when it cannot, and error can hold the reason.',
 	},
 	'connectors.reconnect': {
 		method: 'POST',

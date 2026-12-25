@@ -11,7 +11,12 @@ type Id = keyof typeof routes;
 
 // What Tavus says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
-	// A short wait helps here, unlike with the limits of a plan below.
+	// First, as such a text can speak of a rate limit as well.
+	[
+		/(daily|monthly|per (day|month))[^.]{0,40}(quota|limit)|(quota|limit)[^.]{0,40}(daily|monthly|per (day|month))/i,
+		'the minutes or limits of your plan are used up, or it does not have this',
+	],
+	// A short wait helps here, unlike with the limits of a plan.
 	[
 		/rate.?limit|too many requests|per (second|minute)/i,
 		'too many requests, wait before the next one',
@@ -99,16 +104,25 @@ function refuseHidden(value: unknown, name = ''): void {
 			'A value holds [hidden] or ***, which stands for something the reply left out. Nothing was sent. Give the real value or leave the field out.',
 		);
 }
-/** What another service said, without keys and without what stands behind its server in an address. */
+// A value behind the name of a secret, in quotes or without.
+const NAMED =
+	/((?:key|secret|token|password|passwd|credentials?|authorization|signature|sig|session[-_ ]?id)[\\"']*(?: (?:provided|given|value|is))?\s*[=:]\s*)(\\*"[^"]*"?|\\*'[^']*'?|(?:(?:Basic|Bearer|Digest|Token)\s+)?[^\s"']*[^\s"',;])/gi;
+/** Words that say what is wrong with a key and are none themselves. */
+const STATE =
+	/^[\\"']*(expired|invalid|missing|required|revoked|rejected|denied|unknown|not|no|none|null)[\\"'.,;)}\]]*$/i;
+/** What another service said, without keys and email addresses and without what stands behind its server in an address. */
 const told = (text: string) =>
 	text
 		.slice(0, 500)
-		.replace(/\bhttps?:\/\/[^\s"'<>]+/gi, address)
+		.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]+/gi, address)
+		.replace(/(cookie["']?\s*[=:]\s*).+/gi, `$1${HIDDEN}`)
 		.replace(/\b(Bearer )[^\s"']+/gi, `$1${HIDDEN}`)
-		.replace(
-			/((?:key|secret|token|password)["']?\s?[=:]\s?["']?)(?=[^\s"',;]*\d)[^\s"',;]{8,}/gi,
-			`$1${HIDDEN}`,
-		);
+		.replace(NAMED, (part, name, value) =>
+			STATE.test(value) ? part : name + HIDDEN,
+		)
+		.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, HIDDEN)
+		// Long mixes of letters and digits are keys or ids, also without a name.
+		.replace(/\b(?=[\w-]*\d)(?=[\w-]*[a-z])[\w-]{20,}/gi, HIDDEN);
 /** Keeps the names and hides the values. */
 // A part of a reply, which can have any shape before its schema has seen it.
 function names(part: unknown) {

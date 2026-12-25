@@ -1143,6 +1143,7 @@ test('gives a failed check of a connection with its reason', async () => {
 test('tries again after a short limit, and not when the plan is used up', async () => {
 	for (const [said, maxRetries] of [
 		[{ message: 'You are out of conversational credits' }, 0],
+		[{ message: 'Rate limit exceeded: monthly quota exhausted' }, 0],
 		[{}, 3],
 		[
 			{
@@ -1174,6 +1175,34 @@ test('gives the reason of a failed check without the keys in it', async () => {
 				'Status 401 from https://mcp.example.org/[hidden] with Bearer [hidden] and api_key=[hidden], token: expired',
 		},
 	});
+});
+
+test.each([
+	['api_key=abcdefghijk', 'api_key=[hidden]'],
+	['token=abc1 and more', 'token=[hidden] and more'],
+	['password: hunter', 'password: [hidden]'],
+	[
+		'{"client_secret":"two words","code":401}',
+		'{"client_secret":[hidden],"code":401}',
+	],
+	['{\\"api_key\\":\\"abc\\"}', '{\\"api_key\\":[hidden]}'],
+	['Incorrect API key provided: abc', 'Incorrect API key provided: [hidden]'],
+	['Authorization: Basic c2Ft', 'Authorization: [hidden]'],
+	['Set-Cookie: a=b; c=d', 'Set-Cookie: [hidden]'],
+	['postgres://sam:pw@db.example.org/x', 'postgres://db.example.org/[hidden]'],
+	['No access for sam.lee@example.org.', 'No access for [hidden].'],
+	['Key live_abcdef0123456789xyz is wrong', 'Key [hidden] is wrong'],
+	['token: expired', 'token: expired'],
+	['API key: not found', 'API key: not found'],
+	[
+		'Error retrieving tool list. Http status code: 424',
+		'Error retrieving tool list. Http status code: 424',
+	],
+])('shows %s of a failed check as %s', async (said, shown) => {
+	replies = [json({ ok: false, error: { http_status: 401, message: said } })];
+	expect(
+		await send(options, 'connectors.check', { connector_id: 'c8-1' }),
+	).toMatchObject({ error: { message: shown } });
 });
 
 test('keeps app_message of a tool that has it beside an address', async () => {
