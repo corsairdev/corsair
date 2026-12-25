@@ -21,6 +21,8 @@ type Case = {
 	encode: string;
 	accept: string;
 	status: number;
+	/** The reply is bare text, without the quotes of JSON. */
+	plain?: boolean;
 	// Request and reply bodies differ per operation.
 	response: unknown;
 	// Set when the plugin leaves something out of the reply on purpose.
@@ -121,7 +123,8 @@ function form(name: string, value: unknown): unknown[] {
 
 it.each(wire)('$id sends $method $path', async (c) => {
 	const plain =
-		typeof c.response === 'string' && c.accept !== 'application/json';
+		c.plain ||
+		(typeof c.response === 'string' && c.accept !== 'application/json');
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.response === null
@@ -156,7 +159,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 			? Object.entries(c.body as object).flatMap(([k, v]) => form(k, v))
 			: c.body,
 	);
-	if (plain && !c.expected && typeof reply === 'object')
+	if (plain && !c.plain && !c.expected && typeof reply === 'object')
 		expect(reply).toMatchObject({ byteLength: 5, contentType: c.accept });
 	else expect(reply).toEqual(c.expected ?? c.response);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -171,6 +174,7 @@ it('covers every operation', () => {
 });
 
 it('accepts every example in the API reference', () => {
+	expect(examples.length).toBeGreaterThan(0);
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
 		// Read as plain schemas: the union of every operation is too large to infer.
@@ -191,7 +195,20 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'a%2Fb',
+				'a%252Fb',
+				'a?b',
+				'a#b',
+				'a[set]',
+				'a b',
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -201,6 +218,7 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 
 it('refuses a list reply without its list', async () => {
 	const lists = wire.filter((c) => (LISTS as readonly string[]).includes(c.id));
+	expect(lists.length).toBeGreaterThan(0);
 	for (const c of lists) {
 		mock.mockResolvedValueOnce(Response.json({}));
 		await expect(call(c.id, c.args)).rejects.toThrow('shape');
@@ -214,31 +232,25 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'"done"',
-			'null',
-		]) {
+		for (const body of ['', ' \n', '{}']) {
 			mock.mockResolvedValueOnce(new Response(body));
-			await expect(call(c.id, c.args)).resolves.toBeDefined();
+			await expect(call(c.id, c.args)).resolves.toBeNull();
 		}
 		for (const [body, words] of [
-			['<html></html>', 'its reply could not be read'],
-			['{"id":', 'its reply could not be read'],
-			['{"error":"private"}', 'the answer reports an error'],
+			['<html></html>', /its reply could not be read/],
+			['{"id":', /its reply could not be read/],
+			['{"error":"private"}', /the answer reports an error/],
+			['false', /its reply (has a shape|could not be read)/],
+			['0', /its reply (has a shape|could not be read)/],
+			['"Failed"', /its reply (has a shape|could not be read)/],
+			['{"status":"rejected"}', /its reply (has a shape|could not be read)/],
 		] as const) {
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
 				(e) => e,
 			);
-			expect(error.message).toContain(words);
+			expect(error.message).toMatch(words);
 			expect(error.message).toContain('Check the outcome before retrying.');
 			expect(error.message).not.toContain('private');
 		}

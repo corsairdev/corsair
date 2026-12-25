@@ -1,3 +1,4 @@
+import { AuthMissingError } from 'corsair/core';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -37,10 +38,36 @@ function problem(status: number, body: unknown, id: string): Problem {
 }
 
 /** Where an operation signs in with a key of its own. */
-const KEYS: Record<string, { name: string; label: string; word: string }> = {
-	mail: { name: 'mailKey', label: 'Adapty Mail secret key', word: 'Bearer' },
-	web: { name: 'publicKey', label: 'public SDK key', word: 'Api-Key' },
+const KEYS: Record<
+	string,
+	{ name: string; stored: string; label: string; word: string }
+> = {
+	mail: {
+		name: 'mailKey',
+		stored: 'mail_key',
+		label: 'Adapty Mail secret key',
+		word: 'Bearer',
+	},
+	web: {
+		name: 'publicKey',
+		stored: 'public_key',
+		label: 'public SDK key',
+		word: 'Api-Key',
+	},
 };
+
+const MAIN = 'https://api.adapty.io/';
+/** The address on the servers of the account. A key never goes to the servers of another region. */
+function address(id: Id, region: string) {
+	const { path } = routes[id];
+	if (region === 'us') return path;
+	if (region !== 'eu') throw new AuthMissingError('adapty', 'region');
+	if (!path.startsWith(MAIN))
+		throw new Error(
+			`Adapty ${id} is not possible for an account on the EU servers, because Adapty documents no EU address for ${id.startsWith('mail.') ? 'Adapty Mail' : 'analytics'}. Nothing was sent.`,
+		);
+	return path.replace(MAIN, 'https://api-eu.adapty.io/');
+}
 
 const HEADERS = {
 	customer_user_id: 'adapty-customer-user-id',
@@ -63,13 +90,16 @@ function split(args: Loose) {
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const keys = JSON.parse(resolved);
-	const route: Route = routes[id];
+	const region = (keys.region || 'us').toLowerCase();
+	const route: Route = { ...routes[id], path: address(id, region) };
 	const other = KEYS[id.split('.')[0]!];
 	const key = other ? keys[other.name] : keys.key;
 	if (!key)
 		throw new Error(
 			`Adapty ${id} needs the ${other?.label}. Add it to the Adapty connection.`,
 		);
+	if (other && /[^!-~]/.test(key))
+		throw new AuthMissingError('adapty', other.stored);
 	const query: Record<string, string> = {};
 	let headers: Record<string, string> = {};
 	let given = args;
@@ -77,7 +107,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		given = {
 			data: { type: 'stripe_receipt_validation_result', attributes: args },
 		};
-	else if (!other && id !== 'purchases.importPaddle') {
+	else if (id === 'mail.saveProfile' && args.email_consent === null) {
+		// Adapty keeps the stored answer only when the field is not there.
+		const { email_consent: _, ...rest } = args;
+		given = rest;
+	} else if (!other && id !== 'purchases.importPaddle') {
 		const { rest, headers: more } = split(args);
 		headers = more;
 		given = rest;

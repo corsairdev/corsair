@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+/** The reply of a change that may also stay blank. It has to carry one of the names the API documents. */
+const told = <S extends z.ZodRawShape>(shape: S) =>
+	z
+		.looseObject(shape)
+		.refine(
+			(value) => Object.keys(shape).some((name) => name in value),
+			'Not a documented reply',
+		);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -431,9 +439,7 @@ export const adaptyEndpointInputSchemas = {
 			analytics_disabled: z
 				.boolean()
 				.optional()
-				.describe(
-					'true opts the user out of external analytics. Ask before you change it',
-				),
+				.describe('true opts the user out of external analytics'),
 			custom_attributes: z
 				.array(
 					z.strictObject({
@@ -523,12 +529,6 @@ export const adaptyEndpointInputSchemas = {
 				.describe(
 					'App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized',
 				),
-			analytics_disabled: z
-				.boolean()
-				.optional()
-				.describe(
-					'true opts the user out of external analytics. Ask before you change it',
-				),
 			custom_attributes: z
 				.array(
 					z.strictObject({
@@ -598,6 +598,53 @@ export const adaptyEndpointInputSchemas = {
 				),
 			'Give at least one value to save',
 		),
+	'profiles.setAnalyticsDisabled': z
+		.strictObject({
+			analytics_disabled: z
+				.boolean()
+				.describe('true opts the user out, false opts the user in again'),
+			installation_meta: z
+				.strictObject({
+					device_id: z.uuid(),
+					device: z.string().optional(),
+					locale: z.string().optional(),
+					os: z.string().optional(),
+					platform: z
+						.enum(['iOS', 'macOS', 'iPadOS', 'Android', 'visionOS', 'web'])
+						.optional(),
+					timezone: z.string().optional(),
+					user_agent: z.string().optional(),
+					app_build: z.string().optional(),
+					app_version: z.string().optional(),
+					adapty_sdk_version: z.string().optional(),
+					idfa: z.string().optional(),
+					idfv: z.string().optional(),
+					advertising_id: z.string().optional(),
+					android_id: z.string().optional(),
+					android_app_set_id: z.string().optional(),
+				})
+				.optional()
+				.describe(
+					'Installation of the app. Adapty documents it as required here too: if a change is refused without it, ask the user for the device_id, a UUID',
+				),
+			customer_user_id: headerText()
+				.optional()
+				.describe('Your own ID of the user. Give this or profile_id'),
+			profile_id: z
+				.uuid()
+				.optional()
+				.describe('Adapty ID of the profile. Give this or customer_user_id'),
+			platform: z
+				.enum(['iOS', 'macOS', 'iPadOS', 'visionOS', 'Android', 'web'])
+				.optional()
+				.describe('Platform the user has the app on'),
+		})
+		.refine(
+			(value) =>
+				(value.customer_user_id === undefined) !==
+				(value.profile_id === undefined),
+			'Give customer_user_id or profile_id, one of the two',
+		),
 	'profiles.delete': z
 		.strictObject({
 			customer_user_id: headerText()
@@ -625,8 +672,8 @@ export const adaptyEndpointInputSchemas = {
 				.describe('When the access starts, at once if you leave it out'),
 			expires_at: z.iso
 				.datetime({ offset: true })
-				.optional()
-				.describe('When it ends. Leave out for access for life'),
+				.nullable()
+				.describe('When it ends. null gives access for life'),
 			customer_user_id: headerText()
 				.optional()
 				.describe('Your own ID of the user. Give this or profile_id'),
@@ -701,7 +748,7 @@ export const adaptyEndpointInputSchemas = {
 				.strictObject({
 					country: z.string().regex(/^[A-Z]{2}$/),
 					currency: z.string().regex(/^[A-Z]{3}$/),
-					value: z.number(),
+					value: z.number().min(0),
 					fee_amount: z.number().min(0).optional(),
 					tax_amount: z.number().min(0).optional(),
 				})
@@ -718,12 +765,15 @@ export const adaptyEndpointInputSchemas = {
 					'fee_amount and tax_amount together must be less than value',
 				)
 				.describe(
-					'What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither',
+					'What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither. Repeat them on updates, refunds and second tries: with another value and without them, Adapty goes back to its default fee and no tax',
 				),
 			purchased_at: z.iso
 				.datetime({ offset: true })
 				.describe('When the purchase was made'),
-			variation_id: id.optional().describe('Variation of the A/B test'),
+			variation_id: id
+				.nullable()
+				.optional()
+				.describe('Variation of the A/B test'),
 			offer: z
 				.strictObject({
 					category: z.enum([
@@ -740,10 +790,12 @@ export const adaptyEndpointInputSchemas = {
 					(offer) => offer.category === 'introductory' || offer.id,
 					'Every offer except an introductory one needs its id',
 				)
+				.nullable()
 				.optional()
 				.describe('Offer the user bought with'),
 			refunded_at: z.iso
 				.datetime({ offset: true })
+				.nullable()
 				.optional()
 				.describe(
 					'When the purchase was refunded. This records a refund, it does not make one',
@@ -761,6 +813,7 @@ export const adaptyEndpointInputSchemas = {
 					'voluntarily_cancelled',
 					'adapty_revoked',
 				])
+				.nullable()
 				.optional()
 				.describe('Why it was cancelled'),
 			customer_user_id: headerText()
@@ -807,7 +860,7 @@ export const adaptyEndpointInputSchemas = {
 				.strictObject({
 					country: z.string().regex(/^[A-Z]{2}$/),
 					currency: z.string().regex(/^[A-Z]{3}$/),
-					value: z.number(),
+					value: z.number().min(0),
 					fee_amount: z.number().min(0).optional(),
 					tax_amount: z.number().min(0).optional(),
 				})
@@ -824,12 +877,15 @@ export const adaptyEndpointInputSchemas = {
 					'fee_amount and tax_amount together must be less than value',
 				)
 				.describe(
-					'What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither',
+					'What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither. Repeat them on updates, refunds and second tries: with another value and without them, Adapty goes back to its default fee and no tax',
 				),
 			purchased_at: z.iso
 				.datetime({ offset: true })
 				.describe('When the purchase was made'),
-			variation_id: id.optional().describe('Variation of the A/B test'),
+			variation_id: id
+				.nullable()
+				.optional()
+				.describe('Variation of the A/B test'),
 			offer: z
 				.strictObject({
 					category: z.enum([
@@ -846,10 +902,12 @@ export const adaptyEndpointInputSchemas = {
 					(offer) => offer.category === 'introductory' || offer.id,
 					'Every offer except an introductory one needs its id',
 				)
+				.nullable()
 				.optional()
 				.describe('Offer the user bought with'),
 			refunded_at: z.iso
 				.datetime({ offset: true })
+				.nullable()
 				.optional()
 				.describe(
 					'When the purchase was refunded. This records a refund, it does not make one',
@@ -867,6 +925,7 @@ export const adaptyEndpointInputSchemas = {
 					'voluntarily_cancelled',
 					'adapty_revoked',
 				])
+				.nullable()
 				.optional()
 				.describe('Why it was cancelled'),
 			originally_purchased_at: z.iso
@@ -878,14 +937,17 @@ export const adaptyEndpointInputSchemas = {
 			renew_status: z.boolean().describe('Whether it will renew'),
 			renew_status_changed_at: z.iso
 				.datetime({ offset: true })
+				.nullable()
 				.optional()
 				.describe('When renew_status changed'),
 			billing_issue_detected_at: z.iso
 				.datetime({ offset: true })
+				.nullable()
 				.optional()
-				.describe('When a payment failed'),
+				.describe('When a payment failed. null when it is solved'),
 			grace_period_expires_at: z.iso
 				.datetime({ offset: true })
+				.nullable()
 				.optional()
 				.describe('When the grace period ends'),
 			customer_user_id: headerText()
@@ -907,6 +969,10 @@ export const adaptyEndpointInputSchemas = {
 				Date.parse(value.originally_purchased_at) <=
 				Date.parse(value.purchased_at),
 			'originally_purchased_at is after purchased_at',
+		)
+		.refine(
+			(value) => Date.parse(value.expires_at) >= Date.parse(value.purchased_at),
+			'expires_at is before purchased_at',
 		),
 	'purchases.importStripe': z.strictObject({
 		customer_user_id: id.describe('Your own ID of the user'),
@@ -1216,7 +1282,6 @@ export const adaptyEndpointInputSchemas = {
 				.describe('Adapty ID of the profile. Give this or customer_user_id'),
 			idempotency_key: z
 				.uuidv4()
-				.optional()
 				.describe(
 					'A new random UUID v4 for this change. Use the same one only to repeat it',
 				),
@@ -1470,8 +1535,7 @@ export const adaptyEndpointInputSchemas = {
 				'date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses',
 			),
 		from_period: z
-			.string()
-			.min(1)
+			.union([z.string().min(1), z.number()])
 			.nullable()
 			.describe(
 				'State to start from, as the Conversion page of Adapty numbers it. 1 is the first payment. Adapty lists no other values',
@@ -1801,9 +1865,9 @@ export const adaptyEndpointInputSchemas = {
 			.describe('Country of the app store account'),
 		email_consent: z
 			.boolean()
-			.optional()
+			.nullable()
 			.describe(
-				'What the person answered about marketing email: true for yes, false for no. Never guess it. Left out, the stored answer stays',
+				'What the person answered about marketing email: true for yes, false for no. Never guess it. null leaves the stored answer as it is, and a person without one gets marketing email',
 			),
 		custom_attributes: z
 			.record(z.string().min(1), z.union([z.string(), z.number()]))
@@ -1857,7 +1921,7 @@ export const adaptyEndpointInputSchemas = {
 				])
 				.describe('What happened'),
 			event_id: id.describe(
-				'Your own ID of this event. Use a new one for each event',
+				'Your own ID of this event. Use a new one for each event, and the same one when you repeat a call',
 			),
 			event_datetime: z.iso
 				.datetime({ offset: true })
@@ -2095,12 +2159,13 @@ export const adaptyEndpointOutputSchemas = {
 	'profiles.get': z.looseObject({ data: srvProfileReply }),
 	'profiles.create': z.looseObject({ data: srvProfileReply }),
 	'profiles.update': z.looseObject({ data: srvProfileReply }),
+	'profiles.setAnalyticsDisabled': z.looseObject({ data: srvProfileReply }),
 	'profiles.delete': z.null(),
 	'accessLevels.grant': z.looseObject({ data: srvProfileReply }),
 	'accessLevels.revoke': z.looseObject({ data: srvProfileReply }),
 	'purchases.recordOneTime': z.looseObject({ data: srvProfileReply }),
 	'purchases.recordSubscription': z.looseObject({ data: srvProfileReply }),
-	'purchases.importStripe': open.nullable(),
+	'purchases.importStripe': told({ data: open.nullish() }).nullable(),
 	'purchases.importPaddle': z.looseObject({ data: srvProfileReply }),
 	'refundSaver.get': z.looseObject({
 		profile_id: id.nullish(),
@@ -2252,9 +2317,9 @@ export const adaptyEndpointOutputSchemas = {
 		value_type: text.nullish(),
 	}),
 	'analytics.listPlacements': anaPlacementInfoResponseReply,
-	'mail.saveProfile': open.nullable(),
+	'mail.saveProfile': z.null(),
 	'mail.deleteProfile': z.null(),
-	'mail.sendTransactionEvent': open.nullable(),
+	'mail.sendTransactionEvent': z.null(),
 	'mail.sendCustomEvent': z.null(),
 	'web.getPaywall': z.looseObject({
 		placement_id: id.nullish(),
@@ -2265,6 +2330,6 @@ export const adaptyEndpointOutputSchemas = {
 		products: z.array(webProductReply).nullish(),
 		remote_config: webRemoteConfigReply.nullish(),
 	}),
-	'web.recordPaywallView': open.nullable(),
-	'web.addAttribution': open.nullable(),
+	'web.recordPaywallView': z.null(),
+	'web.addAttribution': z.null(),
 };

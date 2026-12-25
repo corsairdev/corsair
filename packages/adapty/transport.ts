@@ -17,6 +17,8 @@ export type Route = {
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
 	empty?: boolean;
+	/** Plain words, in small letters, the API answers a change with once it is done. */
+	words?: readonly string[];
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
@@ -114,7 +116,8 @@ function segment(name: string, value: unknown) {
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		text.includes('[set]') ||
+		/^\.{1,2}$|[\\/%?#\u0000-\u001f\u007f]/.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -137,6 +140,21 @@ function* pairs(name: string, value: unknown): Generator<[string, string]> {
 	else yield [name, String(value)];
 }
 
+async function readFile(input: FileInput) {
+	try {
+		return await resolveFileInput(input, {
+			maxBytes: 100 * MB,
+			httpsOnly: true,
+		});
+	} catch (error) {
+		// The error of a download can hold the whole address with its key, so only the sentences of core go on.
+		const said = error instanceof Error ? error.message : '';
+		throw new Error(
+			`${/^(The file|Could not) /.test(said) ? said : 'The file could not be read.'} Nothing was sent.`,
+		);
+	}
+}
+
 async function encode(
 	route: Route,
 	// Arguments are typed per operation; here they are looked up by name.
@@ -154,10 +172,7 @@ async function encode(
 	}
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
-		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
-			httpsOnly: true,
-		});
+		const file = await readFile(whole as FileInput);
 		headers['Content-Type'] = file.contentType;
 		return new Uint8Array(file.bytes);
 	}
@@ -178,12 +193,7 @@ async function encode(
 			form.append(
 				many ? `${name}[]` : name,
 				// The input schema for a file field is FileInputSchema.
-				(
-					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
-						httpsOnly: true,
-					})
-				).file,
+				(await readFile(item as FileInput)).file,
 			);
 	}
 	return form;
@@ -314,12 +324,22 @@ export async function run(
 		});
 	}
 	const text = bytes.toString('utf8');
+	const said = text.trim();
+	if (route.empty && (!said || (warning && said === '{}'))) return null;
+	let data = parse(text);
 	if (route.reply === 'text') {
-		checked(parse(text));
-		return text;
+		checked(data);
+		// Where a sentence says that a change is done, JSON or a page is another answer.
+		if (
+			!route.empty ||
+			!warning ||
+			(data === undefined && !/^[<{[]/.test(said))
+		)
+			return text;
+		data = undefined;
 	}
-	if (route.empty && !text.trim()) return null;
-	const data = parse(text);
+	if (data === undefined && route.words?.includes(said.toLowerCase()))
+		return said;
 	if (data === undefined)
 		throw new Error(
 			warning

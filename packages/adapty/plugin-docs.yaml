@@ -20,6 +20,10 @@ connect:
       optional: true
       label: Public SDK key
       placeholder: Only for the web operations, public_live_…
+    region:
+      optional: true
+      label: Region
+      placeholder: Leave empty for the US servers, or type eu
   check:
     op: paywalls.list
     args:
@@ -31,9 +35,10 @@ overviewNote: 'In Adapty, open App settings > General, find the API keys card an
 
   One connection covers one app. The secret key is enough for profiles, purchases, paywalls and analytics. Two other
   keys are optional: the Adapty Mail secret key for the mail operations, and the public SDK key for the web operations.
-  Name a user by customer_user_id, your own ID, or by profile_id, the ID Adapty gave. Purchases are recorded, never
-  charged. refundSaver.update decides what Adapty asks the stores to do with refund requests. Access levels, transactions
-  and virtual currency change what a real user can use.
+  If you log in to Adapty at app.adapty.io/eu-login, set the region to eu. Adapty documents no EU address for analytics
+  and Adapty Mail, so those operations do not work there. Name a user by customer_user_id, your own ID, or by profile_id,
+  the ID Adapty gave. Purchases are recorded, never charged. refundSaver.update decides what Adapty asks the stores
+  to do with refund requests. Access levels, transactions and virtual currency change what a real user can use.
 
 
   [Adapty API reference](https://adapty.io/docs/api-adapty)'
@@ -66,12 +71,17 @@ apiExamples:
     args:
       first_name: Jane
       customer_user_id: user-123
+  profiles.setAnalyticsDisabled:
+    args:
+      analytics_disabled: true
+      customer_user_id: user-123
   profiles.delete:
     args:
       customer_user_id: user-123
   accessLevels.grant:
     args:
       access_level_id: premium
+      expires_at: '2027-12-31T23:59:59Z'
       customer_user_id: user-123
   accessLevels.revoke:
     args:
@@ -152,6 +162,7 @@ apiExamples:
       - currency_code: COINS
         amount: 500
       customer_user_id: user-123
+      idempotency_key: 7b0a3c52-2f0e-4c67-9a53-0d7d1c1f5b11
   analytics.getChart:
     args:
       chart_id: revenue
@@ -217,6 +228,7 @@ apiExamples:
       external_profile_id: user_12345
       external_created_at: '2026-06-01T10:30:00Z'
       email: jane@example.com
+      email_consent: false
   mail.deleteProfile:
     args:
       external_profile_id: user_12345

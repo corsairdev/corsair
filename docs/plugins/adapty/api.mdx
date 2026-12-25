@@ -14,12 +14,12 @@ description: "API reference for the Adapty plugin in Corsair: every `adapty.api.
 
 `accessLevels.grant`
 
-Give a user paid access without a purchase, at once or from a date. Without expires_at it lasts for life. Adapty sends it to your webhook, not to analytics.
+Give a user paid access without a purchase, at once or from a date. expires_at null gives it for life. Adapty sends it to your webhook, not to analytics.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adapty.api.accessLevels.grant({ access_level_id: 'premium', customer_user_id: 'user-123' });
+await corsair.adapty.api.accessLevels.grant({ access_level_id: 'premium', expires_at: '2027-12-31T23:59:59Z', customer_user_id: 'user-123' });
 ```
 
 **Input**
@@ -28,7 +28,7 @@ await corsair.adapty.api.accessLevels.grant({ access_level_id: 'premium', custom
 |------|------|----------|-------------|
 | `access_level_id` | `string \| number` | Yes | ID of the access level, from the Access Levels page |
 | `starts_at` | `string` | No | When the access starts, at once if you leave it out |
-| `expires_at` | `string` | No | When it ends. Leave out for access for life |
+| `expires_at` | `string \| null` | Yes | When it ends. null gives access for life |
 | `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
 | `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
 
@@ -495,7 +495,7 @@ await corsair.adapty.api.analytics.getConversion({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
-| `from_period` | `string \| null` | Yes | State to start from, as the Conversion page of Adapty numbers it. 1 is the first payment. Adapty lists no other values |
+| `from_period` | `string \| number \| null` | Yes | State to start from, as the Conversion page of Adapty numbers it. 1 is the first payment. Adapty lists no other values |
 | `to_period` | `string` | Yes | State to reach, such as 6+ for more than 6 periods |
 | `period_unit` | `day \| week \| month \| quarter \| year` | No | Size of one step |
 | `date_type` | `purchase_date \| profile_install_date` | No | Count by the day of the purchase or by the day of the install |
@@ -967,7 +967,7 @@ await corsair.adapty.api.analytics.listPlacements({ placement_type: 'paywall' })
 
 `currency.createTransaction`
 
-Add virtual currency to a user with a positive amount, or take it with a negative one. All items are applied, or none. Give an idempotency_key: after an unclear outcome, the same key within an hour does not count twice.
+Add virtual currency to a user with a positive amount, or take it with a negative one. All items are applied, or none. Added currency never expires. After an unclear outcome, repeat the call with the same idempotency_key within an hour: it does not count twice.
 
 **Risk:** `destructive`
 
@@ -975,6 +975,7 @@ Add virtual currency to a user with a positive amount, or take it with a negativ
 await corsair.adapty.api.currency.createTransaction({
 	items: [{ currency_code: 'COINS', amount: 500 }],
 	customer_user_id: 'user-123',
+	idempotency_key: '7b0a3c52-2f0e-4c67-9a53-0d7d1c1f5b11',
 });
 ```
 
@@ -993,7 +994,7 @@ await corsair.adapty.api.currency.createTransaction({
 | `store_transaction_id` | `string` | No | Transaction ID of that purchase |
 | `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
 | `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
-| `idempotency_key` | `string` | No | A new random UUID v4 for this change. Use the same one only to repeat it |
+| `idempotency_key` | `string` | Yes | A new random UUID v4 for this change. Use the same one only to repeat it |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -1280,7 +1281,7 @@ await corsair.adapty.api.integrationIds.set({ mixpanel_user_id: 'mixpanel-123', 
 
 `mail.deleteProfile`
 
-Erase the personal data of one person in Adapty Mail and cancel their scheduled emails. It cannot be taken back. Adapty Mail looks by external_profile_id first, then customer_user_id, then email. The address is not blocked afterwards.
+Erase the personal data of one person in Adapty Mail and cancel their scheduled emails. It cannot be taken back. Adapty Mail looks by external_profile_id first, then customer_user_id, then email. Afterwards nobody can be saved with the same external_profile_id or customer_user_id, but the address is not blocked: with new IDs it makes a new person.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1307,12 +1308,17 @@ await corsair.adapty.api.mail.deleteProfile({ external_profile_id: 'user_12345' 
 
 `mail.saveProfile`
 
-Add or update a person in Adapty Mail. This can start email sequences: a person without email_consent gets marketing email. The email address is fixed once saved.
+Add or update a person in Adapty Mail. This can start email sequences: a person without an answer in email_consent gets marketing email, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adapty.api.mail.saveProfile({ external_profile_id: 'user_12345', external_created_at: '2026-06-01T10:30:00Z', email: 'jane@example.com' });
+await corsair.adapty.api.mail.saveProfile({
+	external_profile_id: 'user_12345',
+	external_created_at: '2026-06-01T10:30:00Z',
+	email: 'jane@example.com',
+	email_consent: false,
+});
 ```
 
 **Input**
@@ -1329,7 +1335,7 @@ await corsair.adapty.api.mail.saveProfile({ external_profile_id: 'user_12345', e
 | `birthday` | `string` | No | Birthday, for birthday emails |
 | `country` | `string` | No | Country, two letters |
 | `store_country` | `string` | No | Country of the app store account |
-| `email_consent` | `boolean` | No | What the person answered about marketing email: true for yes, false for no. Never guess it. Left out, the stored answer stays |
+| `email_consent` | `boolean \| null` | Yes | What the person answered about marketing email: true for yes, false for no. Never guess it. null leaves the stored answer as it is, and a person without one gets marketing email |
 | `custom_attributes` | `Record<string, string \| number>` | No | Attributes for segments |
 | `device_info` | `object` | No | Device. locale picks the language of emails, timezone the hour |
 
@@ -1351,7 +1357,7 @@ await corsair.adapty.api.mail.saveProfile({ external_profile_id: 'user_12345', e
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---
@@ -1422,7 +1428,7 @@ await corsair.adapty.api.mail.sendTransactionEvent({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_type` | `subscription_started \| subscription_renewed \| subscription_renewal_cancelled \| subscription_renewal_reactivated \| billing_issue_detected \| entered_grace_period \| subscription_refunded \| subscription_expired \| non_subscription_purchase \| non_subscription_purchase_refunded` | Yes | What happened |
-| `event_id` | `string \| number` | Yes | Your own ID of this event. Use a new one for each event |
+| `event_id` | `string \| number` | Yes | Your own ID of this event. Use a new one for each event, and the same one when you repeat a call |
 | `event_datetime` | `string` | Yes | When it was recorded |
 | `external_profile_id` | `string \| number` | Yes | Stable ID of the user in your app. Never a per-install ID |
 | `customer_user_id` | `string \| number` | No | ID of the user in your own system, if Adapty knows it too |
@@ -1470,7 +1476,7 @@ await corsair.adapty.api.mail.sendTransactionEvent({
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---
@@ -1760,7 +1766,7 @@ await corsair.adapty.api.profiles.create({
 | `store` | `app_store \| play_store \| stripe \| adapty \| paddle` | No | Where the user makes purchases |
 | `store_account_token` | `string` | No | Store account token |
 | `att_status` | `0 \| 1 \| 2 \| 3` | No | App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized |
-| `analytics_disabled` | `boolean` | No | true opts the user out of external analytics. Ask before you change it |
+| `analytics_disabled` | `boolean` | No | true opts the user out of external analytics |
 | `custom_attributes` | `object[]` | No | Up to 30 attributes of your own. A value is text up to 50 characters, or a number |
 | `installation_meta` | `object` | Yes | Installation of the app. device_id is the UUID of the user device in your own data, so ask for it if you have none |
 | `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
@@ -2029,6 +2035,144 @@ await corsair.adapty.api.profiles.get({ customer_user_id: 'user-123' });
 
 ---
 
+### setAnalyticsDisabled
+
+`profiles.setAnalyticsDisabled`
+
+Opt a user out of external analytics, or back in. false sends the data of the user to other tools again, so do that only when the user asked for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.profiles.setAnalyticsDisabled({ analytics_disabled: true, customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analytics_disabled` | `boolean` | Yes | true opts the user out, false opts the user in again |
+| `installation_meta` | `object` | No | Installation of the app. Adapty documents it as required here too: if a change is refused without it, ask the user for the device_id, a UUID |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+| `platform` | `iOS \| macOS \| iPadOS \| visionOS \| Android \| web` | No | Platform the user has the app on |
+
+<AccordionGroup>
+<Accordion title="installation_meta full type">
+
+```text
+{
+  device_id: string,
+  device?: string,
+  locale?: string,
+  os?: string,
+  platform?: iOS | macOS | iPadOS | Android | visionOS | web,
+  timezone?: string,
+  user_agent?: string,
+  app_build?: string,
+  app_version?: string,
+  adapty_sdk_version?: string,
+  idfa?: string,
+  idfv?: string,
+  advertising_id?: string,
+  android_id?: string,
+  android_app_set_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `profiles.update`
@@ -2057,7 +2201,6 @@ await corsair.adapty.api.profiles.update({ first_name: 'Jane', customer_user_id:
 | `store` | `app_store \| play_store \| stripe \| adapty \| paddle` | No | Where the user makes purchases |
 | `store_account_token` | `string` | No | Store account token |
 | `att_status` | `0 \| 1 \| 2 \| 3` | No | App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized |
-| `analytics_disabled` | `boolean` | No | true opts the user out of external analytics. Ask before you change it |
 | `custom_attributes` | `object[]` | No | Up to 30 attributes of your own. A value is text up to 50 characters, or a number |
 | `installation_meta` | `object` | No | Installation of the app. Adapty documents it as required here too: if a change is refused without it, ask the user for the device_id, a UUID |
 | `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
@@ -2323,7 +2466,12 @@ await corsair.adapty.api.purchases.importStripe({ customer_user_id: 'user-123', 
 
 
 
-**Output:** `JsonValue \| null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue \| null` | No | — |
+
 
 
 ---
@@ -2332,7 +2480,7 @@ await corsair.adapty.api.purchases.importStripe({ customer_user_id: 'user-123', 
 
 `purchases.recordOneTime`
 
-Record a one-time purchase of a user and give the access that comes with the product. It counts in analytics and goes to every connected app. No money moves.
+Record a one-time purchase of a user and give the access that comes with the product. It counts in analytics and goes to every connected app. No money moves. Adapty does not say what happens to a field you leave out when the ID exists, so give the whole transaction again, with null for what no longer holds.
 
 **Risk:** `destructive`
 
@@ -2359,12 +2507,12 @@ await corsair.adapty.api.purchases.recordOneTime({
 | `store_transaction_id` | `string` | Yes | ID of this transaction in the store. A new ID counts as a new transaction |
 | `store_original_transaction_id` | `string \| number` | Yes | ID of the first transaction of the chain. The same as store_transaction_id for a first purchase |
 | `is_family_shared` | `boolean` | No | Bought through family sharing |
-| `price` | `object` | Yes | What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither |
+| `price` | `object` | Yes | What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither. Repeat them on updates, refunds and second tries: with another value and without them, Adapty goes back to its default fee and no tax |
 | `purchased_at` | `string` | Yes | When the purchase was made |
-| `variation_id` | `string \| number` | No | Variation of the A/B test |
-| `offer` | `object` | No | Offer the user bought with |
-| `refunded_at` | `string` | No | When the purchase was refunded. This records a refund, it does not make one |
-| `cancellation_reason` | `billing_error \| cancelled_by_developer \| new_subscription_replace \| price_increase \| product_was_not_available \| refund \| unknown \| upgraded \| voluntarily_cancelled \| adapty_revoked` | No | Why it was cancelled |
+| `variation_id` | `string \| number \| null` | No | Variation of the A/B test |
+| `offer` | `object \| null` | No | Offer the user bought with |
+| `refunded_at` | `string \| null` | No | When the purchase was refunded. This records a refund, it does not make one |
+| `cancellation_reason` | `billing_error \| cancelled_by_developer \| new_subscription_replace \| price_increase \| product_was_not_available \| refund \| unknown \| upgraded \| voluntarily_cancelled \| adapty_revoked \| null` | No | Why it was cancelled |
 | `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
 | `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
 
@@ -2389,7 +2537,7 @@ await corsair.adapty.api.purchases.recordOneTime({
   category: introductory | promotional | offer_code | win_back | retention,
   type: free_trial | pay_as_you_go | pay_up_front,
   id?: string
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2489,7 +2637,7 @@ await corsair.adapty.api.purchases.recordOneTime({
 
 `purchases.recordSubscription`
 
-Record a subscription payment or change of a user and give the access that comes with it. It counts in analytics and goes to every connected app. No money moves. A new store_transaction_id is a renewal; to change dates only, use the ID that exists.
+Record a subscription payment or change of a user and give the access that comes with it. It counts in analytics and goes to every connected app. No money moves. A new store_transaction_id is a renewal; to change dates only, use the ID that exists. Adapty does not say what happens to a field you leave out when the ID exists, so give the whole transaction again, with null for what no longer holds.
 
 **Risk:** `destructive`
 
@@ -2519,18 +2667,18 @@ await corsair.adapty.api.purchases.recordSubscription({
 | `store_transaction_id` | `string` | Yes | ID of this transaction in the store. A new ID counts as a new transaction |
 | `store_original_transaction_id` | `string \| number` | Yes | ID of the first transaction of the chain. The same as store_transaction_id for a first purchase |
 | `is_family_shared` | `boolean` | No | Bought through family sharing |
-| `price` | `object` | Yes | What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither |
+| `price` | `object` | Yes | What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither. Repeat them on updates, refunds and second tries: with another value and without them, Adapty goes back to its default fee and no tax |
 | `purchased_at` | `string` | Yes | When the purchase was made |
-| `variation_id` | `string \| number` | No | Variation of the A/B test |
-| `offer` | `object` | No | Offer the user bought with |
-| `refunded_at` | `string` | No | When the purchase was refunded. This records a refund, it does not make one |
-| `cancellation_reason` | `billing_error \| cancelled_by_developer \| new_subscription_replace \| price_increase \| product_was_not_available \| refund \| unknown \| upgraded \| voluntarily_cancelled \| adapty_revoked` | No | Why it was cancelled |
+| `variation_id` | `string \| number \| null` | No | Variation of the A/B test |
+| `offer` | `object \| null` | No | Offer the user bought with |
+| `refunded_at` | `string \| null` | No | When the purchase was refunded. This records a refund, it does not make one |
+| `cancellation_reason` | `billing_error \| cancelled_by_developer \| new_subscription_replace \| price_increase \| product_was_not_available \| refund \| unknown \| upgraded \| voluntarily_cancelled \| adapty_revoked \| null` | No | Why it was cancelled |
 | `originally_purchased_at` | `string` | Yes | When the subscription first started |
 | `expires_at` | `string` | Yes | When the paid period ends |
 | `renew_status` | `boolean` | Yes | Whether it will renew |
-| `renew_status_changed_at` | `string` | No | When renew_status changed |
-| `billing_issue_detected_at` | `string` | No | When a payment failed |
-| `grace_period_expires_at` | `string` | No | When the grace period ends |
+| `renew_status_changed_at` | `string \| null` | No | When renew_status changed |
+| `billing_issue_detected_at` | `string \| null` | No | When a payment failed. null when it is solved |
+| `grace_period_expires_at` | `string \| null` | No | When the grace period ends |
 | `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
 | `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
 
@@ -2555,7 +2703,7 @@ await corsair.adapty.api.purchases.recordSubscription({
   category: introductory | promotional | offer_code | win_back | retention,
   type: free_trial | pay_as_you_go | pay_up_front,
   id?: string
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2773,7 +2921,7 @@ await corsair.adapty.api.web.addAttribution({ status: 'organic', customer_user_i
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---
@@ -2874,7 +3022,7 @@ await corsair.adapty.api.web.recordPaywallView({ store: 'stripe', variation_id: 
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `null`
 
 
 ---

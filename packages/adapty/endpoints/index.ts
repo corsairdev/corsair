@@ -27,12 +27,9 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, and the transport has already
-		// refused an error, so any other answer means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
-			return null as Output<K>;
+		// An answer nobody documented is no proof that a change is done.
 		if (!output.success) {
+			const { riskLevel }: Route = routes[id];
 			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(
 				riskLevel === 'read'
@@ -64,6 +61,7 @@ export const endpoints = {
 		get: operation('profiles.get'),
 		create: operation('profiles.create'),
 		update: operation('profiles.update'),
+		setAnalyticsDisabled: operation('profiles.setAnalyticsDisabled'),
 		delete: operation('profiles.delete'),
 	},
 	accessLevels: {

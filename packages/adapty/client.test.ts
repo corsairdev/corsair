@@ -85,6 +85,7 @@ it('explains what Adapty documents and leaves other words out', async () => {
 	});
 	const spend = app().currency.createTransaction({
 		customer_user_id: 'a',
+		idempotency_key: '7b0a3c52-2f0e-4c67-9a53-0d7d1c1f5b11',
 		items: [{ currency_code: 'COINS', amount: -10 }],
 	});
 	await expect(spend).rejects.toThrow(
@@ -116,6 +117,96 @@ it('reports a wrong key as 401', async () => {
 it('says to check the outcome when an answer is lost', async () => {
 	mock.mockResolvedValueOnce(new Response('<html>'));
 	await expect(
-		app().accessLevels.grant({ customer_user_id: 'a', access_level_id: 'b' }),
+		app().accessLevels.grant({
+			customer_user_id: 'a',
+			access_level_id: 'b',
+			expires_at: null,
+		}),
 	).rejects.toThrow('Check the outcome before retrying');
 });
+
+const at = '2026-12-10T10:00:00Z';
+const person = {
+	external_profile_id: 'u',
+	external_created_at: at,
+	email: 'a@example.com',
+};
+
+it('goes to the servers of the region', async () => {
+	mock.mockImplementation(async () => Response.json({ data: [] }));
+	const hosts = async (region?: string) => {
+		mock.mockClear();
+		await app({ region }).paywalls.list({});
+		return mock.mock.calls.map(([url]) => new URL(String(url)).host);
+	};
+	expect(await hosts()).toEqual(['api.adapty.io']);
+	expect(await hosts('')).toEqual(['api.adapty.io']);
+	expect(await hosts('US')).toEqual(['api.adapty.io']);
+	expect(await hosts('eu')).toEqual(['api-eu.adapty.io']);
+	await expect(hosts('asia')).rejects.toThrow('region');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('never sends an EU key to an address Adapty does not document', async () => {
+	const eu = app({ region: 'eu', mailKey: 'mail', publicKey: 'web' });
+	await expect(
+		eu.analytics.getChart({
+			chart_id: 'mrr',
+			filters: { date: ['2026-12-01'] },
+		}),
+	).rejects.toThrow('no EU address for analytics. Nothing was sent');
+	await expect(
+		eu.mail.deleteProfile({ email: 'a@example.com' }),
+	).rejects.toThrow('no EU address for Adapty Mail. Nothing was sent');
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(new Response(null, { status: 201 }));
+	await eu.web.addAttribution({ status: 'organic', customer_user_id: 'a' });
+	expect(new URL(String(mock.mock.calls[0]?.[0])).host).toBe(
+		'api-eu.adapty.io',
+	);
+});
+
+it('stops only mail when the mail key is no key', async () => {
+	const other = app({ mailKey: 'not a key' });
+	mock.mockResolvedValueOnce(Response.json({ data: [] }));
+	await other.paywalls.list({});
+	await expect(
+		other.mail.deleteProfile({ email: 'a@example.com' }),
+	).rejects.toThrow('mail_key');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	[null, undefined],
+	[false, false],
+])('saves the consent %s as %s', async (email_consent, sent) => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	await app({ mailKey: 'mail' }).mail.saveProfile({ ...person, email_consent });
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).email_consent).toBe(
+		sent,
+	);
+});
+
+it('sends null for a value that no longer holds', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: {} }));
+	await app()
+		.accessLevels.grant({
+			customer_user_id: 'a',
+			access_level_id: 'b',
+			expires_at: null,
+		})
+		.catch(() => undefined);
+	expect(mock.mock.calls[0]?.[1]?.body).toBe(
+		'{"access_level_id":"b","expires_at":null}',
+	);
+});
+
+it.each(['Failed', 'false', '{"status":"rejected"}'])(
+	'does not take %s for an erased user',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(
+			app().profiles.delete({ customer_user_id: 'a' }),
+		).rejects.toThrow('Check the outcome before retrying');
+	},
+);

@@ -18,7 +18,20 @@ const buy = {
 	price,
 	purchased_at: at,
 };
-const coins = (...items: object[]) => ({ ...who, items });
+const idempotency_key = '7b0a3c52-2f0e-4c67-9a53-0d7d1c1f5b11';
+const coins = (...items: object[]) => ({ ...who, idempotency_key, items });
+const renewal = {
+	...buy,
+	originally_purchased_at: at,
+	expires_at: at,
+	renew_status: true,
+};
+const person = {
+	external_profile_id: 'u',
+	external_created_at: at,
+	email: 'a@example.com',
+};
+const period = { filters: { date: ['2026-12-01'] }, to_period: '6+' };
 const one = { currency_code: 'COINS', amount: 5 };
 const paywall_id = 'fd891d4f-5906-45b9-97c1-13cc3dc665df';
 const config = { locale: 'en', data: '{"a":1}' };
@@ -58,6 +71,23 @@ test.each([
 		{ chart_id: 'mrr', filters: { date: ['2026-12-01'] } },
 	],
 	['mail.sendTransactionEvent', { ...event, expires_at: at }],
+	['accessLevels.grant', { ...who, access_level_id: 'a', expires_at: null }],
+	['profiles.setAnalyticsDisabled', { ...who, analytics_disabled: true }],
+	[
+		'purchases.recordOneTime',
+		{ ...buy, offer: null, refunded_at: null, cancellation_reason: null },
+	],
+	[
+		'purchases.recordSubscription',
+		{
+			...renewal,
+			billing_issue_detected_at: null,
+			grace_period_expires_at: null,
+		},
+	],
+	['analytics.getConversion', { ...period, from_period: 1 }],
+	['analytics.getConversion', { ...period, from_period: null }],
+	['mail.saveProfile', { ...person, email_consent: null }],
 	[
 		'mail.sendTransactionEvent',
 		{ ...event, event_type: 'non_subscription_purchase' },
@@ -77,6 +107,19 @@ test.each([
 	['mail.deleteProfile', {}],
 	['mail.deleteProfile', { external_profile_id: 'a', email: 'a@example.com' }],
 	['web.recordPaywallView', { store: 'stripe', variation_id: paywall_id }],
+	// What has an effect for life, on privacy or on money is always said.
+	['accessLevels.grant', { ...who, access_level_id: 'a' }],
+	['mail.saveProfile', person],
+	[
+		'profiles.update',
+		{ ...who, first_name: 'Jane', analytics_disabled: false },
+	],
+	['currency.createTransaction', { ...who, items: [one] }],
+	['purchases.recordOneTime', { ...buy, price: { ...price, value: -9.99 } }],
+	[
+		'purchases.recordSubscription',
+		{ ...renewal, expires_at: '2026-12-09T10:00:00Z' },
+	],
 	// Nothing to save.
 	['profiles.update', who],
 	['refundSaver.update', who],

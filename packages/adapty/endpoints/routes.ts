@@ -25,6 +25,14 @@ export const routes = {
 		description:
 			'Change details of a user. Only the fields you give are sent. Adapty does not say whether custom_attributes replace the ones the profile has, so read the profile first and give all that must stay.',
 	},
+	'profiles.setAnalyticsDisabled': {
+		method: 'PATCH',
+		path: 'https://api.adapty.io/api/v2/server-side-api/profile/',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Opt a user out of external analytics, or back in. false sends the data of the user to other tools again, so do that only when the user asked for it.',
+	},
 	'profiles.delete': {
 		method: 'DELETE',
 		path: 'https://api.adapty.io/api/v2/server-side-api/profile/',
@@ -40,7 +48,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Give a user paid access without a purchase, at once or from a date. Without expires_at it lasts for life. Adapty sends it to your webhook, not to analytics.',
+			'Give a user paid access without a purchase, at once or from a date. expires_at null gives it for life. Adapty sends it to your webhook, not to analytics.',
 	},
 	'accessLevels.revoke': {
 		method: 'POST',
@@ -56,7 +64,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record a one-time purchase of a user and give the access that comes with the product. It counts in analytics and goes to every connected app. No money moves.',
+			'Record a one-time purchase of a user and give the access that comes with the product. It counts in analytics and goes to every connected app. No money moves. Adapty does not say what happens to a field you leave out when the ID exists, so give the whole transaction again, with null for what no longer holds.',
 	},
 	'purchases.recordSubscription': {
 		method: 'POST',
@@ -64,7 +72,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record a subscription payment or change of a user and give the access that comes with it. It counts in analytics and goes to every connected app. No money moves. A new store_transaction_id is a renewal; to change dates only, use the ID that exists.',
+			'Record a subscription payment or change of a user and give the access that comes with it. It counts in analytics and goes to every connected app. No money moves. A new store_transaction_id is a renewal; to change dates only, use the ID that exists. Adapty does not say what happens to a field you leave out when the ID exists, so give the whole transaction again, with null for what no longer holds.',
 	},
 	'purchases.importStripe': {
 		method: 'POST',
@@ -159,7 +167,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add virtual currency to a user with a positive amount, or take it with a negative one. All items are applied, or none. Give an idempotency_key: after an unclear outcome, the same key within an hour does not count twice.',
+			'Add virtual currency to a user with a positive amount, or take it with a negative one. All items are applied, or none. Added currency never expires. After an unclear outcome, repeat the call with the same idempotency_key within an hour: it does not count twice.',
 	},
 	'analytics.getChart': {
 		method: 'POST',
@@ -224,7 +232,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Add or update a person in Adapty Mail. This can start email sequences: a person without email_consent gets marketing email. The email address is fixed once saved.',
+			'Add or update a person in Adapty Mail. This can start email sequences: a person without an answer in email_consent gets marketing email, and every later save counts as Profile updated, which can start a sequence again. The email address is fixed once saved. For a person erased with mail.deleteProfile the reply is the same, but nobody is saved.',
 	},
 	'mail.deleteProfile': {
 		method: 'POST',
@@ -234,7 +242,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Erase the personal data of one person in Adapty Mail and cancel their scheduled emails. It cannot be taken back. Adapty Mail looks by external_profile_id first, then customer_user_id, then email. The address is not blocked afterwards.',
+			'Erase the personal data of one person in Adapty Mail and cancel their scheduled emails. It cannot be taken back. Adapty Mail looks by external_profile_id first, then customer_user_id, then email. Afterwards nobody can be saved with the same external_profile_id or customer_user_id, but the address is not blocked: with new IDs it makes a new person.',
 	},
 	'mail.sendTransactionEvent': {
 		method: 'POST',

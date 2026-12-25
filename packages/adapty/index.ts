@@ -15,7 +15,7 @@ import { errorHandlers } from './error-handlers';
 import { AdaptySchema } from './schema';
 
 export const adaptyAuthConfig = {
-	api_key: { account: ['mail_key', 'public_key'] as const },
+	api_key: { account: ['mail_key', 'public_key', 'region'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type AdaptyPluginOptions = {
@@ -23,6 +23,7 @@ export type AdaptyPluginOptions = {
 	key?: string;
 	mailKey?: string;
 	publicKey?: string;
+	region?: string;
 	hooks?: AdaptyPlugin<AdaptyPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -107,14 +108,15 @@ export function adapty<const T extends AdaptyPluginOptions>(
 			const mailKey = own
 				? own.mailKey
 				: await storedValue(() => ctx.keys?.get_mail_key?.());
-			if (mailKey && /[^!-~]/.test(mailKey))
-				throw new AuthMissingError('adapty', 'mail_key');
 			const publicKey = own
 				? own.publicKey
 				: await storedValue(() => ctx.keys?.get_public_key?.());
-			if (publicKey && /[^!-~]/.test(publicKey))
-				throw new AuthMissingError('adapty', 'public_key');
-			return JSON.stringify({ key, mailKey, publicKey });
+			const region = own
+				? own.region
+				: await storedValue(() => ctx.keys?.get_region?.());
+			if (region && /[^!-~]/.test(region))
+				throw new AuthMissingError('adapty', 'region');
+			return JSON.stringify({ key, mailKey, publicKey, region });
 		},
 	};
 }
