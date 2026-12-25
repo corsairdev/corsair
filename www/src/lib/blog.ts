@@ -60,9 +60,22 @@ function toPostMeta(row: MetaRow): BlogPostMeta {
 		title: row.title,
 		description: row.description,
 		author: row.author,
-		// Never null on a published post (blog_post_published_at_check).
+		// Null only on a draft (blog_post_published_at_check).
 		publishedAt: (row.publishedAt ?? row.updatedAt).toISOString(),
 		updatedAt: row.updatedAt.toISOString(),
+	};
+}
+
+function toPost(row: typeof blogPost.$inferSelect): BlogPost {
+	return {
+		...toPostMeta(row),
+		body: row.body,
+		metaTitle: row.metaTitle ?? undefined,
+		metaDescription: row.metaDescription ?? undefined,
+		keywords: row.keywords,
+		shareImage: row.shareImage ?? row.coverImage ?? undefined,
+		coverImage: row.coverImage ?? undefined,
+		faqs: row.faqs.map((faq, index) => ({ id: `faq-${index}`, ...faq })),
 	};
 }
 
@@ -155,20 +168,17 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 				return null;
 			}
 
-			return {
-				...toPostMeta(row),
-				body: row.body,
-				metaTitle: row.metaTitle ?? undefined,
-				metaDescription: row.metaDescription ?? undefined,
-				keywords: row.keywords,
-				shareImage: row.shareImage ?? row.coverImage ?? undefined,
-				coverImage: row.coverImage ?? undefined,
-				faqs: row.faqs.map((faq, index) => ({ id: `faq-${index}`, ...faq })),
-			};
+			return toPost(row);
 		},
 		['blog-post', slug],
 		cached,
 	)();
+}
+
+/** A post as it is saved now, a draft too. Only for its preview. */
+export async function getSavedPost(slug: string): Promise<BlogPost | null> {
+	const [row] = await db.select().from(blogPost).where(eq(blogPost.slug, slug));
+	return row ? toPost(row) : null;
 }
 
 /** The posts to build ahead of time. */

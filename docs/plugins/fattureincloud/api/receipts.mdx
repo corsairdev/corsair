@@ -1,0 +1,644 @@
+---
+title: "Fatture in Cloud API: Receipts"
+sidebarTitle: "Receipts"
+description: "Fatture in Cloud API reference for Receipts: 7 `fattureincloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fatture in Cloud API reference](/plugins/fattureincloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`receipts.create`
+
+Record a receipt or the till total of a day.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.receipts.create({
+	company_id: '12345',
+	body: {
+		data: {
+			date: '2021-08-19',
+			number: 6,
+			numeration: 'REC006',
+			amount_net: 8.2,
+			amount_vat: 1.8,
+			type: 'sales_receipt',
+			description: 'cassa 1',
+			rc_center: '',
+			payment_account: { id: 555, name: 'contanti' },
+			items_list: [{
+				id: 888,
+				amount_net: 8.2,
+				amount_vat: 1.8,
+				category: 'altro',
+				vat: { id: 0, value: 22, description: 'iva' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    date?: string | null,
+    number?: number | null,
+    numeration?: string | null,
+    amount_net?: number | null,
+    amount_vat?: number | null,
+    amount_gross?: number | null,
+    use_gross_prices?: boolean | null,
+    type?: till_receipt | sales_receipt,
+    description?: string | null,
+    rc_center?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null,
+    items_list?: {
+      id?: number | string | null,
+      amount_net?: number | null,
+      amount_gross?: number | null,
+      category?: string | null,
+      vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null
+    }[] | null
+  },
+  autocomplete_number?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  number?: number | string | null,
+  numeration?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_gross?: number | string | null,
+  use_gross_prices?: boolean | null,
+  type?: string | null,
+  description?: string | null,
+  rc_center?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  items_list?: {
+    id?: number | string | null,
+    amount_net?: number | string | null,
+    amount_gross?: number | string | null,
+    category?: string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`receipts.delete`
+
+Delete a receipt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.receipts.delete({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`receipts.get`
+
+Read one receipt with its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receipts.get({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  number?: number | string | null,
+  numeration?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_gross?: number | string | null,
+  use_gross_prices?: boolean | null,
+  type?: string | null,
+  description?: string | null,
+  rc_center?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  items_list?: {
+    id?: number | string | null,
+    amount_net?: number | string | null,
+    amount_gross?: number | string | null,
+    category?: string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreateInfo
+
+`receipts.getCreateInfo`
+
+Read the numbering, categories and accounts you need before you record a receipt.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receipts.getCreateInfo({ company_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  numerations?: Record<string, Record<string, number | string | Record<string, JsonValue> | null>> | null,
+  numerations_list?: string[] | null,
+  rc_centers_list?: string[] | null,
+  payment_accounts_list?: (
+    {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  )[] | null,
+  categories_list?: string[] | null,
+  vat_types_list?: (
+    {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMonthlyTotals
+
+`receipts.getMonthlyTotals`
+
+Read the receipt totals of each month of a year.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receipts.getMonthlyTotals({ company_id: '12345', type: 'sales_receipt', year: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `type` | `sales_receipt \| till_receipt` | Yes | — |
+| `year` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  net?: number | string | null,
+  gross?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`receipts.list`
+
+List receipts and till totals. Raise page up to last_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receipts.list({ company_id: '12345', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `first_page_url` | `string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `last_page_url` | `string \| null` | No | — |
+| `next_page_url` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `prev_page_url` | `string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  number?: number | string | null,
+  numeration?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_gross?: number | string | null,
+  use_gross_prices?: boolean | null,
+  type?: string | null,
+  description?: string | null,
+  rc_center?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  items_list?: {
+    id?: number | string | null,
+    amount_net?: number | string | null,
+    amount_gross?: number | string | null,
+    category?: string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`receipts.update`
+
+Change a receipt. The items you send replace the saved ones. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.receipts.update({
+	company_id: '12345',
+	document_id: 1,
+	body: {
+		data: {
+			date: '2021-08-19',
+			number: 6,
+			numeration: 'REC006',
+			amount_net: 8.2,
+			amount_vat: 1.8,
+			type: 'sales_receipt',
+			description: 'cassa 1',
+			rc_center: '',
+			payment_account: { id: 555, name: 'contanti' },
+			items_list: [{
+				id: 888,
+				amount_net: 8.2,
+				amount_vat: 1.8,
+				category: 'altro',
+				vat: { id: 0, value: 22, description: 'iva' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    date?: string | null,
+    number?: number | null,
+    numeration?: string | null,
+    amount_net?: number | null,
+    amount_vat?: number | null,
+    amount_gross?: number | null,
+    use_gross_prices?: boolean | null,
+    type?: till_receipt | sales_receipt,
+    description?: string | null,
+    rc_center?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null,
+    items_list?: {
+      id?: number | string | null,
+      amount_net?: number | null,
+      amount_gross?: number | null,
+      category?: string | null,
+      vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  number?: number | string | null,
+  numeration?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_gross?: number | string | null,
+  use_gross_prices?: boolean | null,
+  type?: string | null,
+  description?: string | null,
+  rc_center?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  items_list?: {
+    id?: number | string | null,
+    amount_net?: number | string | null,
+    amount_gross?: number | string | null,
+    category?: string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
