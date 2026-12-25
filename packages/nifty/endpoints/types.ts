@@ -6360,7 +6360,7 @@ export const niftyEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Rows per page, 1 to 200. Default: 50.'),
+			.describe('Rows per page, 1 to 100. Default: 100.'),
 		cursor: z.string().optional().describe('nextCursor of the page before.'),
 	}),
 	'projects.createFromTemplate': z.strictObject({
@@ -9542,7 +9542,7 @@ export const niftyEndpointInputSchemas = {
 			.min(1)
 			.max(50)
 			.optional()
-			.describe('Rows per page, 1 to 200. Default: 50.'),
+			.describe('Rows per page, 1 to 50. Default: 20.'),
 	}),
 	'taskRequests.listSent': z.strictObject({
 		cursor: z.string().optional().describe('nextCursor of the page before.'),
@@ -9552,7 +9552,7 @@ export const niftyEndpointInputSchemas = {
 			.min(1)
 			.max(50)
 			.optional()
-			.describe('Rows per page, 1 to 200. Default: 50.'),
+			.describe('Rows per page, 1 to 50. Default: 20.'),
 		status: z
 			.enum(['held', 'open', 'needsInfo', 'answered', 'withdrawn'])
 			.optional(),
@@ -9989,7 +9989,7 @@ export const niftyEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Rows per page, 1 to 200. Default: 50.'),
+			.describe('Rows per page, 1 to 100. Default: 25.'),
 	}),
 	'webhooks.restore': z.strictObject({
 		id: segment.describe('Id of the Webhook.'),

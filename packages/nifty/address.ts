@@ -15,7 +15,7 @@ export function hidden(raw: unknown) {
 	if (typeof raw !== 'string' || !raw) return raw;
 	const url = URL.canParse(raw) ? new URL(raw) : undefined;
 	if (!url || url.origin === 'null') return MARK;
-	return url.href === `${url.origin}/` ? raw : `${url.origin}/${MARK}`;
+	return url.href === `${url.origin}/` ? url.origin : `${url.origin}/${MARK}`;
 }
 
 /** Refuses a change that would save the mark in place of the real value. */

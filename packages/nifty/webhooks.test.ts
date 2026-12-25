@@ -159,8 +159,11 @@ describe('setup', () => {
 	type Hook = { id: string; url: string; events: string[]; active: boolean };
 	let hooks: Hook[];
 	let sent: string[];
+	/** The ids that Nifty gives, one after the other. */
+	let names: string[];
 	beforeEach(() => {
 		sent = [];
+		names = ['new', 'newer'];
 		mock.mockReset().mockImplementation(async (address, init) => {
 			const url = new URL(String(address));
 			const id = url.pathname.split('/webhooks/')[1];
@@ -183,10 +186,10 @@ describe('setup', () => {
 				Object.assign(hook, body);
 				return Response.json({ createdAt: 'x', ...hook });
 			}
-			const made = { id: 'new', active: true, ...body };
+			const made = { id: names.shift()!, active: true, ...body };
 			hooks.push(made);
 			return Response.json(
-				{ createdAt: 'x', ...made, secret: 'whsec_new' },
+				{ createdAt: 'x', ...made, secret: `whsec_${made.id}` },
 				{ status: 201 },
 			);
 		});
@@ -208,7 +211,8 @@ describe('setup', () => {
 			vendorId: `new ${target}`,
 			secret: 'whsec_new',
 		});
-		expect(sent).toEqual(['GET', 'POST', 'DELETE old']);
+		// The second look finds what a setup on another server made in the meantime.
+		expect(sent).toEqual(['GET', 'POST', 'GET', 'GET', 'DELETE old']);
 		expect(hooks[0]!.events).toHaveLength(51);
 		// Hub runs setup again: the webhook that works stays, and so does its secret.
 		sent = [];
@@ -216,6 +220,65 @@ describe('setup', () => {
 			vendorId: `new ${target}`,
 		});
 		expect(sent).toEqual(['GET']);
+	});
+	test('two setups in one process leave one webhook, that of the later one', async () => {
+		hooks = [];
+		const [, second] = await Promise.all([subscribe(), subscribe()]);
+		expect(hooks.map(({ id }) => id)).toEqual(['newer']);
+		expect(second).toEqual({
+			vendorId: `newer ${target}`,
+			secret: 'whsec_newer',
+		});
+	});
+	test.each([
+		['aaa', 'zzz'],
+		['zzz', 'aaa'],
+	])('of two setups on two servers one gives way (%s, %s)', async (...ids) => {
+		hooks = [];
+		names = [...ids];
+		// Each server has its own copy of the plugin, so they can't wait for each other.
+		const servers: (typeof contract)[] = [];
+		while (servers.length < 2)
+			await jest.isolateModulesAsync(async () => {
+				const copy = await import('./index');
+				servers.push(copy.nifty(options).webhookContract!);
+			});
+		// Nobody goes on before both have looked, nor before both have made one.
+		const vendor = mock.getMockImplementation()!;
+		const both = () => {
+			let open = () => {};
+			const opened = new Promise<void>((resolve) => {
+				open = resolve;
+			});
+			let waiting = 2;
+			return () => {
+				if (--waiting === 0) open();
+				return opened;
+			};
+		};
+		const looked = both();
+		const made = both();
+		let looks = 0;
+		mock.mockImplementation(async (address, init) => {
+			const answer = await vendor(address, init);
+			if (init?.method === 'GET' && ++looks <= 2) await looked();
+			if (init?.method === 'POST') await made();
+			return answer;
+		});
+		const results = await Promise.allSettled(
+			servers.map((server) =>
+				server.subscribe!(ctx, { target, secret, resource: '' } as never),
+			),
+		);
+		expect(sent.filter((call) => call === 'POST')).toHaveLength(2);
+		expect(hooks.map(({ id }) => id)).toEqual(['aaa']);
+		// The one that worked holds the secret of the webhook that is there.
+		expect(results.find(({ status }) => status === 'fulfilled')).toMatchObject({
+			value: { vendorId: `aaa ${target}`, secret: 'whsec_aaa' },
+		});
+		expect(results.find(({ status }) => status === 'rejected')).toMatchObject({
+			reason: { message: expect.stringContaining('Try again') },
+		});
 	});
 	test('switches its own webhook on again and corrects its events', async () => {
 		hooks = [{ id: 'new', url: target, events: ['task.*'], active: false }];

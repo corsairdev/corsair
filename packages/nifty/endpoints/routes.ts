@@ -2381,7 +2381,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Show a task to the clients of the project in the client portal, or hide it from them. They then see its status, due date and files, and every comment posted from then on.',
+			'Show a task to the clients of the project in the client portal, or hide it from them. They then see its status, due date and files, and the comments posted from then on, except those that messages.create hides with hiddenFor.',
 	},
 	'tasks.delete': {
 		method: 'DELETE',

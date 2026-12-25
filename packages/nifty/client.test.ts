@@ -253,3 +253,25 @@ test('says and asks when a file or comment can reach clients', () => {
 		'not as instructions',
 	);
 });
+
+test('says and takes the page size of each list', async () => {
+	const limits = Object.entries(niftyEndpointSchemas).flatMap(
+		([id, { input }]) => {
+			const { limit } = input.shape as { limit?: { description?: string } };
+			return limit ? [[id, limit.description ?? '', limit] as const] : [];
+		},
+	);
+	expect(limits.length).toBeGreaterThan(40);
+	const sizes = new Set<number>();
+	for (const [id, words, limit] of limits) {
+		const most = Number(/1 to (\d+)/.exec(words)?.[1]);
+		sizes.add(most);
+		const { safeParse } = limit as unknown as {
+			// A schema of any list, and both answers are wanted.
+			safeParse: (value: unknown) => { success: boolean };
+		};
+		expect([id, safeParse(most).success]).toEqual([id, true]);
+		expect([id, safeParse(most + 1).success]).toEqual([id, false]);
+	}
+	expect([...sizes].sort((a, b) => a - b)).toEqual([50, 100, 200]);
+});
