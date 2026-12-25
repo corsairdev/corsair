@@ -787,6 +787,7 @@ export const BaseProviders = [
 	'clinicaltrials',
 	'confluent',
 	'eia',
+	'ensembl',
 	'europepmc',
 	'gbif',
 	'hotmart',
@@ -2723,6 +2724,7 @@ export const ProviderDisplayNames = {
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
 	eia: 'EIA Open Data',
+	ensembl: 'Ensembl',
 	europepmc: 'Europe PMC',
 	gbif: 'GBIF',
 	hotmart: 'Hotmart',
@@ -4666,6 +4668,7 @@ export type AllProviders =
 	| 'clinicaltrials'
 	| 'confluent'
 	| 'eia'
+	| 'ensembl'
 	| 'europepmc'
 	| 'gbif'
 	| 'hotmart'
