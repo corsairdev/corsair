@@ -1,0 +1,3956 @@
+{
+  "id": "memos",
+  "displayName": "Memos",
+  "description": "Work with notes on your own Memos server: write, find, change and comment on memos, attach files, share them by link or with a space, and get events when memos change.",
+  "npmPackageName": "@corsair-dev/memos",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 67,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://memos.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Access token",
+        "placeholder": "memos_pat_..., from Settings > My Account"
+      }
+    },
+    "check": {
+      "op": "user.get"
+    }
+  },
+  "api": [
+    {
+      "path": "memos.api.attachments.delete",
+      "shortPath": "attachments.delete",
+      "description": "Deletes a file of yours for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file, from attachments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.attachments.deleteMany",
+      "shortPath": "attachments.deleteMany",
+      "description": "Deletes several files for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 files. If one cannot be deleted, none is"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.attachments.download",
+      "shortPath": "attachments.download",
+      "description": "Gives a file. One that is kept as a link to another site gets no answer: attachments.get has its externalLink.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file, from attachments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.attachments.get",
+      "shortPath": "attachments.get",
+      "description": "Gives the details of a file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file, from attachments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalLink",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "motionMedia",
+            "optional": true,
+            "type": "{ family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "mediaMetadata",
+            "optional": true,
+            "type": "{ width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null"
+          },
+          {
+            "key": "memo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.attachments.list",
+      "shortPath": "attachments.list",
+      "description": "Lists the files you can see, those without a memo among them. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Such as mime_type == \"image/png\", filename.contains(\"menu\"), memo_id == null for files without a memo, or create_time > timestamp(\"2026-01-01T00:00:00Z\")"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.attachments.rename",
+      "shortPath": "attachments.rename",
+      "description": "Changes the name of a file. On a public memo, anyone sees the new name at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file, from attachments.list"
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "New file name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalLink",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "motionMedia",
+            "optional": true,
+            "type": "{ family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "mediaMetadata",
+            "optional": true,
+            "type": "{ width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null"
+          },
+          {
+            "key": "memo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Uploads a file, for a memo or to use in one later. A public memo is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file. The server sets its own limit for the size"
+          },
+          {
+            "key": "memo",
+            "optional": true,
+            "type": "string",
+            "description": "Memo of yours it goes to. Left out, it waits for a memo that takes it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalLink",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "motionMedia",
+            "optional": true,
+            "type": "{ family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "mediaMetadata",
+            "optional": true,
+            "type": "{ width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null"
+          },
+          {
+            "key": "memo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Comments on a memo. The author is told, if the comment is not private. People it mentions are told if they can read it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Memo to comment on"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The text, in Markdown. A word with # is a tag, and @ with a username tells that person, by email as well where the server is set up for it"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string",
+            "description": "Space it goes into, from spaces.list"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "Files from attachments.upload. A file belongs to one memo"
+          },
+          {
+            "key": "relatedMemos",
+            "optional": true,
+            "type": "string[]",
+            "description": "Memos it refers to"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number, placeholder?: string }",
+            "description": "Where it was written"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string",
+            "description": "When it was written. Left out, now"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "PROTECTED | SPACE | PRIVATE",
+            "description": "Who can read the comment. It does not follow the memo: with PRIVATE the author of the memo does not see it. PRIVATE is only for you and the administrators, SPACE for the members of its space, PROTECTED for everyone with an account on the server"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Lists the comments on a memo that you can read. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by: pinned, create_time, update_time or name, each with desc if wanted, such as pinned desc, update_time desc. Left out, the newest first"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "NORMAL | ARCHIVED",
+            "description": "NORMAL, or ARCHIVED for your own archived memos. Left out, NORMAL"
+          },
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Memo with the comments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memos",
+            "optional": false,
+            "type": "{ name?: string | number | null, creator?: string | number | null, space?: string | number | null, content?: string | number | null, location?: { placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null, visibility?: string | number | null, state?: string | number | null, pinned?: boolean | number | string | null, attachments?: { name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null, relations?: { memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null, reactions?: { name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null, parent?: string | number | null, tags?: (string | number)[] | null, property?: { title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null, snippet?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null, commentCount?: number | string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.invitations.accept",
+      "shortPath": "invitations.accept",
+      "description": "Accepts an invitation you got. You are in the space from then on.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Invites a person with an account on the server to a space. They are told, and can read it once they accept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the space, from spaces.list"
+          },
+          {
+            "key": "invitee",
+            "optional": false,
+            "type": "string",
+            "description": "Person to invite"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "USER | ADMIN",
+            "description": "What the person will be. ADMIN may also change the space, invite and remove people, and delete it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "invitee",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "{ name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.invitations.decline",
+      "shortPath": "invitations.decline",
+      "description": "Turns down an invitation you got.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.invitations.get",
+      "shortPath": "invitations.get",
+      "description": "Gives one open invitation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "invitee",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "{ name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "Lists the open invitations to a space. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the space, from spaces.list"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceInvitations",
+            "optional": true,
+            "type": "{ name?: string | number | null, invitee?: string | number | null, role?: string | number | null, space?: { name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.invitations.listMine",
+      "shortPath": "invitations.listMine",
+      "description": "Lists the open invitations you got. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceInvitations",
+            "optional": true,
+            "type": "{ name?: string | number | null, invitee?: string | number | null, role?: string | number | null, space?: { name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.invitations.revoke",
+      "shortPath": "invitations.revoke",
+      "description": "Takes back an open invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the invitation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.links.getManyMetadata",
+      "shortPath": "links.getManyMetadata",
+      "description": "Gives the title, description and picture of up to 10 web pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "Addresses of up to 10 pages"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkMetadata",
+            "optional": false,
+            "type": "{ url?: string | number | null, title?: string | number | null, description?: string | number | null, image?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.links.getMetadata",
+      "shortPath": "links.getMetadata",
+      "description": "Gives the title, description and picture of a web page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.create",
+      "shortPath": "memos.create",
+      "description": "Writes a memo, a private one unless visibility says otherwise. A text that mentions someone is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The text, in Markdown. A word with # is a tag. @ with a username is refused here, because it tells that person"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string",
+            "description": "Space it goes into, from spaces.list"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "Files from attachments.upload. A file belongs to one memo"
+          },
+          {
+            "key": "relatedMemos",
+            "optional": true,
+            "type": "string[]",
+            "description": "Memos it refers to"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number, placeholder?: string }",
+            "description": "Where it was written"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string",
+            "description": "When it was written. Left out, now"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "PRIVATE | SPACE | PROTECTED",
+            "description": "PRIVATE is only for you and the administrators, SPACE for the members of its space, PROTECTED for everyone with an account on the server. Left out, PRIVATE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.createPublic",
+      "shortPath": "memos.createPublic",
+      "description": "Publishes a memo, or a comment with parent. Anyone can read it at once. People it mentions are told if they can read it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The text, in Markdown. A word with # is a tag, and @ with a username tells that person, by email as well where the server is set up for it"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string",
+            "description": "Space it goes into, from spaces.list"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "Files from attachments.upload. A file belongs to one memo"
+          },
+          {
+            "key": "relatedMemos",
+            "optional": true,
+            "type": "string[]",
+            "description": "Memos it refers to"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number, placeholder?: string }",
+            "description": "Where it was written"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string",
+            "description": "When it was written. Left out, now"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string",
+            "description": "Memo it is a comment on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.createWithMention",
+      "shortPath": "memos.createWithMention",
+      "description": "Writes a memo that can mention people with @ and their username. People it mentions are told if they can read it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The text, in Markdown. A word with # is a tag, and @ with a username tells that person, by email as well where the server is set up for it"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string",
+            "description": "Space it goes into, from spaces.list"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "Files from attachments.upload. A file belongs to one memo"
+          },
+          {
+            "key": "relatedMemos",
+            "optional": true,
+            "type": "string[]",
+            "description": "Memos it refers to"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number, placeholder?: string }",
+            "description": "Where it was written"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string",
+            "description": "When it was written. Left out, now"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "PROTECTED | SPACE | PRIVATE",
+            "description": "Who can read it. A person it mentions is only told if they can. PRIVATE is only for you and the administrators, SPACE for the members of its space, PROTECTED for everyone with an account on the server"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.delete",
+      "shortPath": "memos.delete",
+      "description": "Deletes a memo for good, with its files and all comments under it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.memos.get",
+      "shortPath": "memos.get",
+      "description": "Gives one memo with its files, relations and reactions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.list",
+      "shortPath": "memos.list",
+      "description": "Finds memos you can read, comments among them, by words, tags, dates and more. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and ||. Examples: \"work\" in tags; content.contains(\"roadmap\") && created_ts > now - duration(\"168h\"); parent == null for memos that are no comments; space == \"spaces/team\""
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by: pinned, create_time, update_time or name, each with desc if wanted, such as pinned desc, update_time desc. Left out, the newest first"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "NORMAL | ARCHIVED",
+            "description": "NORMAL, or ARCHIVED for your own archived memos. Left out, NORMAL"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memos",
+            "optional": false,
+            "type": "{ name?: string | number | null, creator?: string | number | null, space?: string | number | null, content?: string | number | null, location?: { placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null, visibility?: string | number | null, state?: string | number | null, pinned?: boolean | number | string | null, attachments?: { name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null, relations?: { memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null, reactions?: { name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null, parent?: string | number | null, tags?: (string | number)[] | null, property?: { title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null, snippet?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null, commentCount?: number | string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.listAttachments",
+      "shortPath": "memos.listAttachments",
+      "description": "Lists the files of a memo.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.listRelations",
+      "shortPath": "memos.listRelations",
+      "description": "Lists the memos a memo refers to and the ones that refer to it. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relations",
+            "optional": false,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.setAttachments",
+      "shortPath": "memos.setAttachments",
+      "description": "Gives a memo exactly these files. The ones left out are deleted for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "string[]",
+            "description": "All files the memo should have. The ones it has already have to be in the list to stay. A live photo is a picture and a video: with only one of them in the list, both are deleted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.memos.setRelations",
+      "shortPath": "memos.setRelations",
+      "description": "Makes a memo refer to exactly these memos. Links from other memos to it stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "relatedMemos",
+            "optional": false,
+            "type": "string[]",
+            "description": "All memos it should refer to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.memos.setVisibility",
+      "shortPath": "memos.setVisibility",
+      "description": "Changes who can read a memo, and moves it into or out of a space. PRIVATE and PROTECTED are refused while the memo has a share link that works, because the link would still open it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "PROTECTED | PRIVATE | SPACE | PUBLIC",
+            "description": "PRIVATE is only for you and the administrators, SPACE for the members of its space, PROTECTED for everyone with an account on the server, PUBLIC for anyone"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | null",
+            "description": "Space it goes into. null takes it out of its space. Left out, it stays where it is"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.update",
+      "shortPath": "memos.update",
+      "description": "Changes a memo of yours. Fields left out stay. A public memo is refused, and so is a text that mentions someone. People with a share link see the change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "The whole new text, in Markdown. @ with a username is refused here, because it tells that person"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean",
+            "description": "true pins it to the top"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "ARCHIVED | NORMAL",
+            "description": "ARCHIVED puts it into the archive, where only you see it. NORMAL takes it out"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number, placeholder?: string } | null",
+            "description": "Where it was written. null removes it"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string",
+            "description": "When it was written"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.memos.updatePublic",
+      "shortPath": "memos.updatePublic",
+      "description": "Changes a memo of yours, also a public one, where anyone sees the change. Fields left out stay. People it mentions for the first time are told if they can read it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "The whole new text, in Markdown, and @ with a username tells that person, by email as well where the server is set up for it"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean",
+            "description": "true pins it to the top"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "ARCHIVED | NORMAL",
+            "description": "ARCHIVED puts it into the archive, where only you see it. NORMAL takes it out"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number, placeholder?: string } | null",
+            "description": "Where it was written. null removes it"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string",
+            "description": "When it was written"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.notifications.delete",
+      "shortPath": "notifications.delete",
+      "description": "Deletes a notification.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notification",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the notification, from notifications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "Lists your notifications: comments, mentions and invitations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ name?: string | number | null, sender?: string | number | null, senderUser?: { name?: string | number | null, username?: string | number | null, displayName?: string | number | null, email?: string | number | null, avatarUrl?: string | number | null, description?: string | number | null, role?: string | number | null, state?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null } | null, type?: string | number | null, memoComment?: { memo?: string | number | null, relatedMemo?: string | number | null, memoSnippet?: string | number | null, relatedMemoSnippet?: string | number | null } | null, memoMention?: { memo?: string | number | null, relatedMemo?: string | number | null, memoSnippet?: string | number | null, relatedMemoSnippet?: string | number | null } | null, spaceInvitation?: { spaceInvitation?: string | number | null, space?: { name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null } | null, role?: string | number | null, state?: string | number | null } | null, status?: string | number | null, createTime?: string | number | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.notifications.setStatus",
+      "shortPath": "notifications.setStatus",
+      "description": "Marks a notification as done or as new.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notification",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the notification, from notifications.list"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ARCHIVED | UNREAD",
+            "description": "ARCHIVED marks it as done, UNREAD brings it back"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "senderUser",
+            "optional": true,
+            "type": "{ name?: string | number | null, username?: string | number | null, displayName?: string | number | null, email?: string | number | null, avatarUrl?: string | number | null, description?: string | number | null, role?: string | number | null, state?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null } | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memoComment",
+            "optional": true,
+            "type": "{ memo?: string | number | null, relatedMemo?: string | number | null, memoSnippet?: string | number | null, relatedMemoSnippet?: string | number | null } | null"
+          },
+          {
+            "key": "memoMention",
+            "optional": true,
+            "type": "{ memo?: string | number | null, relatedMemo?: string | number | null, memoSnippet?: string | number | null, relatedMemoSnippet?: string | number | null } | null"
+          },
+          {
+            "key": "spaceInvitation",
+            "optional": true,
+            "type": "{ spaceInvitation?: string | number | null, space?: { name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null } | null, role?: string | number | null, state?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.reactions.add",
+      "shortPath": "reactions.add",
+      "description": "Reacts to a memo.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "reactionType",
+            "optional": false,
+            "type": "string",
+            "description": "The reaction, such as an emoji"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reactionType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.reactions.delete",
+      "shortPath": "reactions.delete",
+      "description": "Takes back a reaction of yours. An administrator can remove any.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reaction",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the reaction, from reactions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.reactions.list",
+      "shortPath": "reactions.list",
+      "description": "Lists the reactions to a memo.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reactions",
+            "optional": false,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.server.getInfo",
+      "shortPath": "server.getInfo",
+      "description": "Gives the version of the server and whether visitors may read public memos.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commit",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "demo",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "instanceUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "accessMode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "needsSetup",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "{ name?: string | number | null, username?: string | number | null, displayName?: string | number | null, email?: string | number | null, avatarUrl?: string | number | null, description?: string | number | null, role?: string | number | null, state?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null } | null"
+          },
+          {
+            "key": "challenge",
+            "optional": true,
+            "type": "{ provider?: string | number | null, siteKey?: string | number | null } | null"
+          },
+          {
+            "key": "aiFeatures",
+            "optional": true,
+            "type": "{ transcription?: boolean | number | string | null, tagSuggestions?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.shares.create",
+      "shortPath": "shares.create",
+      "description": "Makes a link that lets anyone read a memo without an account. The link is the server address, /memos/shares/, and the last part of the name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          },
+          {
+            "key": "expireTime",
+            "optional": false,
+            "type": "string | null",
+            "description": "When the link stops working. null means never"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expireTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.shares.delete",
+      "shortPath": "shares.delete",
+      "description": "Deletes a share link. It stops working at once.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "share",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the link, from shares.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.shares.getMemo",
+      "shortPath": "shares.getMemo",
+      "description": "Gives the memo behind a share link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareToken",
+            "optional": false,
+            "type": "string | number",
+            "description": "The last part of the link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "space",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ placeholder?: string | number | null, latitude?: number | string | null, longitude?: number | string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, filename?: string | number | null, type?: string | number | null, externalLink?: string | number | null, motionMedia?: { family?: string | number | null, role?: string | number | null, groupId?: string | number | null, presentationTimestampUs?: string | number | null, hasEmbeddedVideo?: boolean | number | string | null } | null, mediaMetadata?: { width?: number | string | null, height?: number | string | null, photo?: { captureTime?: { localDateTime?: string | number | null, utcOffset?: string | number | null } | null, location?: { latitude?: number | string | null, longitude?: number | string | null, altitudeMeters?: number | string | null } | null, sourceExifOrientation?: number | string | null, cameraMake?: string | number | null, cameraModel?: string | number | null, lensModel?: string | number | null, fNumber?: number | string | null, exposureTimeSeconds?: number | string | null, iso?: number | string | null, focalLengthMm?: number | string | null } | null, video?: { durationSeconds?: number | string | null } | null } | null, memo?: string | number | null, size?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "relations",
+            "optional": true,
+            "type": "{ memo?: { name?: string | number | null, snippet?: string | number | null } | null, relatedMemo?: { name?: string | number | null, snippet?: string | number | null } | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{ name?: string | number | null, creator?: string | number | null, reactionType?: string | number | null, createTime?: string | number | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "property",
+            "optional": true,
+            "type": "{ title?: string | number | null, hasLink?: boolean | number | string | null, hasCode?: boolean | number | string | null, hasTaskList?: boolean | number | string | null, hasIncompleteTasks?: boolean | number | string | null, hasInlineImage?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commentCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.shares.list",
+      "shortPath": "shares.list",
+      "description": "Shows the share links of a memo. Each one opens the memo for anyone, without an account: the last part of its name is the key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the memo"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memoShares",
+            "optional": false,
+            "type": "{ name?: string | number | null, createTime?: string | number | null, expireTime?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaceMembers.get",
+      "shortPath": "spaceMembers.get",
+      "description": "Gives one member of a space with their role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the membership, from spaceMembers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaceMembers.list",
+      "shortPath": "spaceMembers.list",
+      "description": "Lists the people in a space. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the space, from spaces.list"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceMembers",
+            "optional": true,
+            "type": "{ name?: string | number | null, user?: string | number | null, role?: string | number | null }[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaceMembers.remove",
+      "shortPath": "spaceMembers.remove",
+      "description": "Takes a person out of a space. Their memos stay in it, and they can no longer read the ones for members only. With your own name you leave it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the membership, from spaceMembers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.spaceMembers.setRole",
+      "shortPath": "spaceMembers.setRole",
+      "description": "Changes what a person may do in a space.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the membership, from spaceMembers.list"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "USER | ADMIN",
+            "description": "ADMIN may also change the space, invite and remove people, and delete it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaces.create",
+      "shortPath": "spaces.create",
+      "description": "Adds a space with you as its administrator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string, lucide?: string }",
+            "description": "Icon to show"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string | number | null, lucide?: string | number | null } | null"
+          },
+          {
+            "key": "currentUserRole",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaces.delete",
+      "shortPath": "spaces.delete",
+      "description": "Deletes a space for good, with every memo in it, also those of other people.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the space, from spaces.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.spaces.get",
+      "shortPath": "spaces.get",
+      "description": "Gives one space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the space, from spaces.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string | number | null, lucide?: string | number | null } | null"
+          },
+          {
+            "key": "currentUserRole",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaces.list",
+      "shortPath": "spaces.list",
+      "description": "Lists the spaces you are in. Gives 50 at a time unless pageSize says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken of the page before. The other inputs have to stay the same"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaces",
+            "optional": false,
+            "type": "{ name?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null, currentUserRole?: string | number | null, memberCount?: number | string | null }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.spaces.update",
+      "shortPath": "spaces.update",
+      "description": "Changes the name, description or icon of a space. Fields left out stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the space, from spaces.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string, lucide?: string } | null",
+            "description": "Icon to show. null brings the usual one back"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string | number | null, lucide?: string | number | null } | null"
+          },
+          {
+            "key": "currentUserRole",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.user.get",
+      "shortPath": "user.get",
+      "description": "Gives the user the token belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ name?: string | number | null, username?: string | number | null, displayName?: string | number | null, email?: string | number | null, avatarUrl?: string | number | null, description?: string | number | null, role?: string | number | null, state?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.user.getUsage",
+      "shortPath": "user.getUsage",
+      "description": "Gives how many memos and how much storage you use, with your limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memoCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "storageBytes",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ memoCount?: string | number | null, memoContentBytes?: string | number | null, storageBytes?: string | number | null, uploadBytes?: string | number | null } | null"
+          },
+          {
+            "key": "limitIndex",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.users.get",
+      "shortPath": "users.get",
+      "description": "Gives one person by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the person"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatarUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.users.getMany",
+      "shortPath": "users.getMany",
+      "description": "Gives several people by name. A name nobody has is left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 people by name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ name?: string | number | null, username?: string | number | null, displayName?: string | number | null, email?: string | number | null, avatarUrl?: string | number | null, description?: string | number | null, role?: string | number | null, state?: string | number | null, createTime?: string | number | null, updateTime?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.users.getStats",
+      "shortPath": "users.getStats",
+      "description": "Counts the memos of a person that you can read, with their tags, pinned memos and dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the person"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and ||. Examples: \"work\" in tags; content.contains(\"roadmap\") && created_ts > now - duration(\"168h\"); parent == null for memos that are no comments; space == \"spaces/team\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "totalMemoCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "memoTypeStats",
+            "optional": true,
+            "type": "{ linkCount?: number | string | null, codeCount?: number | string | null, todoCount?: number | string | null, undoCount?: number | string | null } | null"
+          },
+          {
+            "key": "tagCounts",
+            "optional": true,
+            "type": "Record<string, number | string> | null"
+          },
+          {
+            "key": "pinnedMemos",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "memoCreatedTimestamps",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "memoUpdatedTimestamps",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "attachmentStorageBytes",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.users.listStats",
+      "shortPath": "users.listStats",
+      "description": "Counts the memos you can read for each person who wrote one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and ||. Examples: \"work\" in tags; content.contains(\"roadmap\") && created_ts > now - duration(\"168h\"); parent == null for memos that are no comments; space == \"spaces/team\""
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "NORMAL | ARCHIVED",
+            "description": "NORMAL, or ARCHIVED for your own archived memos. Left out, NORMAL"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userStats",
+            "optional": false,
+            "type": "{ name?: string | number | null, totalMemoCount?: number | string | null, memoTypeStats?: { linkCount?: number | string | null, codeCount?: number | string | null, todoCount?: number | string | null, undoCount?: number | string | null } | null, tagCounts?: Record<string, number | string> | null, pinnedMemos?: (string | number)[] | null, memoCreatedTimestamps?: (string | number)[] | null, memoUpdatedTimestamps?: (string | number)[] | null, attachmentStorageBytes?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.views.create",
+      "shortPath": "views.create",
+      "description": "Saves a filter as a view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "filter",
+            "optional": false,
+            "type": "string",
+            "description": "Which memos it shows. Fields: content, creator, created_ts, updated_ts, pinned, visibility, space, parent, tags, name, has_task_list, has_incomplete_tasks, has_link, has_code, has_location, has_attachments and has_image. Combine with && and ||. Examples: \"work\" in tags; content.contains(\"roadmap\") && created_ts > now - duration(\"168h\"); parent == null for memos that are no comments; space == \"spaces/team\""
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string, lucide?: string }",
+            "description": "Icon to show"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string | number | null, lucide?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.views.delete",
+      "shortPath": "views.delete",
+      "description": "Deletes a view. The memos stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the view, from views.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.views.get",
+      "shortPath": "views.get",
+      "description": "Gives one view.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the view, from views.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string | number | null, lucide?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.views.list",
+      "shortPath": "views.list",
+      "description": "Lists your views, which are saved filters. memos.list takes the filter of a view.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memoViews",
+            "optional": false,
+            "type": "{ name?: string | number | null, title?: string | number | null, filter?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.views.reorder",
+      "shortPath": "views.reorder",
+      "description": "Puts your views in a new order.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          },
+          {
+            "key": "views",
+            "optional": false,
+            "type": "string[]",
+            "description": "All your views in the order they should have"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memoViews",
+            "optional": false,
+            "type": "{ name?: string | number | null, title?: string | number | null, filter?: string | number | null, icon?: { emoji?: string | number | null, lucide?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.views.update",
+      "shortPath": "views.update",
+      "description": "Changes a view. Fields left out stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the view, from views.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Which memos it shows, written as in views.create"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string, lucide?: string } | null",
+            "description": "Icon to show. null brings the usual one back"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "{ emoji?: string | number | null, lucide?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Sends every new, changed and deleted memo of yours, and every comment on them, to an address with the whole text.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address that gets the events"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "signingSecret",
+            "optional": true,
+            "type": "string",
+            "description": "Secret the events are signed with. It is not shown again. Left out, the server makes one that you find in the settings of Memos"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "signingSecretSet",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Deletes a webhook. The address gets no more events.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the webhook, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "memos.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Lists your webhooks. Only the server of each address is shown, because the rest can hold a secret.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name, from user.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ name?: string | number | null, displayName?: string | number | null, url?: string | number | null, signingSecretSet?: boolean | number | string | null, createTime?: string | number | null, updateTime?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "memos.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Changes the address or the name of a webhook. Its secret stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the webhook, from webhooks.list"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "New address"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "signingSecretSet",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "memos.webhooks.comment.created",
+      "shortPath": "comment.created",
+      "description": "A memo of yours got a comment, from you or someone else. memos.get with the name gives the text.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "memos.memo.comment.created"
+          },
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created, memo: string, parent: string | null, creator: string | null, space: string | null, visibility: string | null, state: string | null, createTime: string | null, updateTime: string | null }",
+      "usageExample": "memos({\n    webhookHooks: {\n        comment: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memos.webhooks.memo.created",
+      "shortPath": "memo.created",
+      "description": "You wrote a memo. A comment does not count. memos.get with the name gives the text.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "memos.memo.created"
+          },
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created, memo: string, parent: string | null, creator: string | null, space: string | null, visibility: string | null, state: string | null, createTime: string | null, updateTime: string | null }",
+      "usageExample": "memos({\n    webhookHooks: {\n        memo: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memos.webhooks.memo.deleted",
+      "shortPath": "memo.deleted",
+      "description": "A memo or comment of yours was deleted, with the comments under it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "memos.memo.deleted"
+          },
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created, memo: string, parent: string | null, creator: string | null, space: string | null, visibility: string | null, state: string | null, createTime: string | null, updateTime: string | null }",
+      "usageExample": "memos({\n    webhookHooks: {\n        memo: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "memos.webhooks.memo.updated",
+      "shortPath": "memo.updated",
+      "description": "A memo or comment of yours changed. memos.get with the name gives the text.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "memos.memo.updated"
+          },
+          {
+            "key": "memo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "space",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "updateTime",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: memos.memo.created | memos.memo.updated | memos.memo.deleted | memos.memo.comment.created, memo: string, parent: string | null, creator: string | null, space: string | null, visibility: string | null, state: string | null, createTime: string | null, updateTime: string | null }",
+      "usageExample": "memos({\n    webhookHooks: {\n        memo: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

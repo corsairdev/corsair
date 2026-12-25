@@ -1,0 +1,4178 @@
+{
+  "id": "ensembl",
+  "displayName": "Ensembl",
+  "description": "Look up genes, transcripts, variants and sequences for humans and thousands of other species, and predict what a variant does.",
+  "npmPackageName": "@corsair-dev/ensembl",
+  "authTypes": [],
+  "counts": {
+    "api": 64,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "ensembl.api.coordinates.convertAssembly",
+      "shortPath": "coordinates.convertAssembly",
+      "description": "Convert a place from one version of a genome to another, such as GRCh37 to GRCh38. Parts without a match in the other version are left out, so compare `original` with what you asked for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Version the place is given in, such as GRCh37, which is hg19."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string",
+            "description": "Place, as chromosome:start-end."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "Version to convert to, such as GRCh38, which is hg38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "{ mapped?: { coord_system?: string | null, seq_region_name?: string | null, end?: number | string | null, start?: number | string | null, assembly?: string | null, strand?: number | string | null } | null, original?: { assembly?: string | null, strand?: number | string | null, seq_region_name?: string | null, coord_system?: string | null, end?: number | string | null, start?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.coordinates.fromCdna",
+      "shortPath": "coordinates.fromCdna",
+      "description": "Convert positions in the transcript to positions in the genome, for human on GRCh38 unless assembly says GRCh37. A row with gap 1 is not a place in the genome: its numbers are the ones you sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the transcript, such as ENST00000288602. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "First and last position, such as 100-300, or 5-5 for one."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "{ coord_system?: string | null, rank?: number | string | null, strand?: number | string | null, start?: number | string | null, seq_region_name?: string | null, assembly_name?: string | null, end?: number | string | null, gap?: number | string | null }[] | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.coordinates.fromCds",
+      "shortPath": "coordinates.fromCds",
+      "description": "Convert positions in the coding part of a transcript to positions in the genome, for human on GRCh38 unless assembly says GRCh37. A row with gap 1 is not a place in the genome: its numbers are the ones you sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the transcript, such as ENST00000288602. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "First and last position, such as 1-1000, or 5-5 for one."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "{ coord_system?: string | null, rank?: number | string | null, strand?: number | string | null, start?: number | string | null, seq_region_name?: string | null, assembly_name?: string | null, end?: number | string | null, gap?: number | string | null }[] | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.coordinates.fromProtein",
+      "shortPath": "coordinates.fromProtein",
+      "description": "Convert positions in a protein to positions in the genome, for human on GRCh38 unless assembly says GRCh37. A row with gap 1 is not a place in the genome: its numbers are the ones you sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the protein, such as ENSP00000288602. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "First and last position, such as 100-300, or 5-5 for one."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "{ coord_system?: string | null, rank?: number | string | null, strand?: number | string | null, start?: number | string | null, seq_region_name?: string | null, assembly_name?: string | null, end?: number | string | null, gap?: number | string | null }[] | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.findByReference",
+      "shortPath": "genes.findByReference",
+      "description": "Find the Ensembl records linked to a name or to an ID of another database, such as a synonym, a RefSeq or a UniProt ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string",
+            "description": "Name, synonym or ID in another database."
+          },
+          {
+            "key": "external_db",
+            "optional": true,
+            "type": "string",
+            "description": "Only links from this database."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ type?: string | null, id?: number | string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.findBySymbol",
+      "shortPath": "genes.findBySymbol",
+      "description": "Find a gene by its current official name in one species, such as TP53. For an older name or a synonym such as p53, use genes.findByReference.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the gene, such as BRCA2."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the transcripts, exons and protein of a gene. The default is false."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "species",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "strand",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "logic_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seq_region_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canonical_transcript",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Transcript",
+            "optional": true,
+            "type": "{ biotype?: string | null, is_canonical?: number | string | null, object_type?: string | null, MANE?: { db_type?: string | null, id?: number | string | null, strand?: number | string | null, object_type?: string | null, assembly_name?: string | null, type?: string | null, start?: number | string | null, version?: number | string | null, Parent?: string | null, species?: string | null, end?: number | string | null, refseq_match?: string | null, seq_region_name?: string | null }[] | null, Exon?: { object_type?: string | null, strand?: number | string | null, assembly_name?: string | null, db_type?: string | null, id?: number | string | null, end?: number | string | null, species?: string | null, seq_region_name?: string | null, start?: number | string | null, version?: number | string | null }[] | null, db_type?: string | null, seq_region_name?: string | null, end?: number | string | null, logic_name?: string | null, version?: number | string | null, Translation?: { object_type?: string | null, id?: number | string | null, length?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, version?: number | string | null } | null, ens_canon_extended?: number | string | null, display_name?: string | null, assembly_name?: string | null, strand?: number | string | null, id?: number | string | null, gencode_primary?: number | string | null, length?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, source?: string | null }[] | null"
+          },
+          {
+            "key": "object_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "biotype",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phenotypes",
+            "optional": true,
+            "type": "{ variants?: any | null, source?: string | null, genes?: any | null, ontology_accessions?: string[] | null, trait?: string | null }[] | null"
+          },
+          {
+            "key": "Parent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UTR",
+            "optional": true,
+            "type": "{ id?: number | string | null, strand?: number | string | null, source?: string | null, assembly_name?: string | null, type?: string | null, Parent?: string | null, start?: number | string | null, end?: number | string | null, db_type?: string | null, species?: string | null, seq_region_name?: string | null, object_type?: string | null }[] | null"
+          },
+          {
+            "key": "Exon",
+            "optional": true,
+            "type": "{ start?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, object_type?: string | null, seq_region_name?: string | null, version?: number | string | null, strand?: number | string | null, id?: number | string | null, assembly_name?: string | null }[] | null"
+          },
+          {
+            "key": "ens_canon_extended",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "gencode_primary",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "MANE",
+            "optional": true,
+            "type": "{ type?: string | null, Parent?: string | null, assembly_name?: string | null, id?: number | string | null, strand?: number | string | null, version?: number | string | null, seq_region_name?: string | null, object_type?: string | null, species?: string | null, refseq_match?: string | null, end?: number | string | null, db_type?: string | null, start?: number | string | null }[] | null"
+          },
+          {
+            "key": "is_canonical",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Translation",
+            "optional": true,
+            "type": "{ Parent?: string | null, id?: number | string | null, species?: string | null, object_type?: string | null, version?: number | string | null, start?: number | string | null, length?: number | string | null, end?: number | string | null, db_type?: string | null } | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.findManyBySymbol",
+      "shortPath": "genes.findManyBySymbol",
+      "description": "Find up to 1000 genes by their current official names in one species. `missing` holds the names that were not found: genes.findByReference finds synonyms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "symbols",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names of the genes, such as BRCA2."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the transcripts, exons and protein of a gene. The default is false."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, { source?: string | null, start?: number | string | null, description?: string | null, species?: string | null, id?: number | string | null, strand?: number | string | null, assembly_name?: string | null, display_name?: string | null, version?: number | string | null, end?: number | string | null, logic_name?: string | null, seq_region_name?: string | null, db_type?: string | null, canonical_transcript?: string | null, Transcript?: { biotype?: string | null, is_canonical?: number | string | null, object_type?: string | null, MANE?: { db_type?: string | null, id?: number | string | null, strand?: number | string | null, object_type?: string | null, assembly_name?: string | null, type?: string | null, start?: number | string | null, version?: number | string | null, Parent?: string | null, species?: string | null, end?: number | string | null, refseq_match?: string | null, seq_region_name?: string | null }[] | null, Exon?: { object_type?: string | null, strand?: number | string | null, assembly_name?: string | null, db_type?: string | null, id?: number | string | null, end?: number | string | null, species?: string | null, seq_region_name?: string | null, start?: number | string | null, version?: number | string | null }[] | null, db_type?: string | null, seq_region_name?: string | null, end?: number | string | null, logic_name?: string | null, version?: number | string | null, Translation?: { object_type?: string | null, id?: number | string | null, length?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, version?: number | string | null } | null, ens_canon_extended?: number | string | null, display_name?: string | null, assembly_name?: string | null, strand?: number | string | null, id?: number | string | null, gencode_primary?: number | string | null, length?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, source?: string | null }[] | null, object_type?: string | null, biotype?: string | null, phenotypes?: { variants?: any | null, source?: string | null, genes?: any | null, ontology_accessions?: string[] | null, trait?: string | null }[] | null, Parent?: string | null, UTR?: { id?: number | string | null, strand?: number | string | null, source?: string | null, assembly_name?: string | null, type?: string | null, Parent?: string | null, start?: number | string | null, end?: number | string | null, db_type?: string | null, species?: string | null, seq_region_name?: string | null, object_type?: string | null }[] | null, Exon?: { start?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, object_type?: string | null, seq_region_name?: string | null, version?: number | string | null, strand?: number | string | null, id?: number | string | null, assembly_name?: string | null }[] | null, ens_canon_extended?: number | string | null, gencode_primary?: number | string | null, MANE?: { type?: string | null, Parent?: string | null, assembly_name?: string | null, id?: number | string | null, strand?: number | string | null, version?: number | string | null, seq_region_name?: string | null, object_type?: string | null, species?: string | null, refseq_match?: string | null, end?: number | string | null, db_type?: string | null, start?: number | string | null }[] | null, is_canonical?: number | string | null, Translation?: { Parent?: string | null, id?: number | string | null, species?: string | null, object_type?: string | null, version?: number | string | null, start?: number | string | null, length?: number | string | null, end?: number | string | null, db_type?: string | null } | null, length?: number | string | null } | null>"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.getLatestVersion",
+      "shortPath": "genes.getLatestVersion",
+      "description": "Read the latest version of an Ensembl ID, whether it is still in use, and what may replace it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_current",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "possible_replacement",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "peptide",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.getLatestVersions",
+      "shortPath": "genes.getLatestVersions",
+      "description": "Read the latest version of up to 1000 Ensembl IDs. `missing` holds the IDs that Ensembl does not know.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ensembl IDs."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ is_current?: string | null, latest?: string | null, possible_replacement?: any[] | null, id?: number | string | null, type?: string | null, version?: number | string | null, assembly?: string | null, release?: number | string | null, peptide?: any | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.listPhenotypes",
+      "shortPath": "genes.listPhenotypes",
+      "description": "List phenotypes and diseases linked to a gene, with the source of each link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "gene",
+            "optional": false,
+            "type": "string",
+            "description": "Name or Ensembl ID of the gene."
+          },
+          {
+            "key": "include_associated",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include phenotypes of the variants reported for the gene."
+          },
+          {
+            "key": "include_overlap",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include phenotypes of everything that overlaps the gene."
+          },
+          {
+            "key": "include_pubmed_id",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include PubMed IDs of the papers."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Gene?: string | null, location?: string | null, description?: string | null, ontology_accessions?: string[] | null, source?: string | null, attributes?: Record<string, any> | null, Variation?: string | null, mapped_to_accession?: string | null, SupportingStructuralVariation?: string | null, StructuralVariation?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.listReferences",
+      "shortPath": "genes.listReferences",
+      "description": "List the records of other databases for a gene, transcript or protein, such as HGNC, UniProt or NCBI Gene.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, transcript or protein, such as ENSG00000157764. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "all_levels",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also list the records of the transcripts and proteins of a gene. Without it only those of the ID itself."
+          },
+          {
+            "key": "external_db",
+            "optional": true,
+            "type": "string",
+            "description": "Only this database, such as HGNC or Uniprot_gn, as species.listDatabases writes it."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ info_text?: string | null, synonyms?: string[] | null, db_display_name?: string | null, primary_id?: string | null, description?: string | null, dbname?: string | null, display_id?: string | null, version?: number | string | null, info_type?: string | null, ensembl_identity?: number | string | null, xref_identity?: number | string | null, ensembl_start?: number | string | null, cigar_line?: string | null, xref_start?: number | string | null, ensembl_end?: number | string | null, evalue?: any | null, xref_end?: number | string | null, score?: number | string | null, linkage_types?: string[] | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.lookup",
+      "shortPath": "genes.lookup",
+      "description": "Read what an Ensembl ID stands for: gene, transcript, exon or protein, with its name, place and biotype.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, transcript, exon or protein, such as ENSG00000157764. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the transcripts, exons and protein of a gene. The default is false."
+          },
+          {
+            "key": "mane",
+            "optional": true,
+            "type": "boolean",
+            "description": "With expand, mark the MANE transcripts, the agreed reference for clinical use."
+          },
+          {
+            "key": "utr",
+            "optional": true,
+            "type": "boolean",
+            "description": "With expand, include the untranslated regions."
+          },
+          {
+            "key": "phenotypes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include phenotypes and diseases. Only for genes."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "species",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "strand",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "logic_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seq_region_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "db_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canonical_transcript",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Transcript",
+            "optional": true,
+            "type": "{ biotype?: string | null, is_canonical?: number | string | null, object_type?: string | null, MANE?: { db_type?: string | null, id?: number | string | null, strand?: number | string | null, object_type?: string | null, assembly_name?: string | null, type?: string | null, start?: number | string | null, version?: number | string | null, Parent?: string | null, species?: string | null, end?: number | string | null, refseq_match?: string | null, seq_region_name?: string | null }[] | null, Exon?: { object_type?: string | null, strand?: number | string | null, assembly_name?: string | null, db_type?: string | null, id?: number | string | null, end?: number | string | null, species?: string | null, seq_region_name?: string | null, start?: number | string | null, version?: number | string | null }[] | null, db_type?: string | null, seq_region_name?: string | null, end?: number | string | null, logic_name?: string | null, version?: number | string | null, Translation?: { object_type?: string | null, id?: number | string | null, length?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, version?: number | string | null } | null, ens_canon_extended?: number | string | null, display_name?: string | null, assembly_name?: string | null, strand?: number | string | null, id?: number | string | null, gencode_primary?: number | string | null, length?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, source?: string | null }[] | null"
+          },
+          {
+            "key": "object_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "biotype",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phenotypes",
+            "optional": true,
+            "type": "{ variants?: any | null, source?: string | null, genes?: any | null, ontology_accessions?: string[] | null, trait?: string | null }[] | null"
+          },
+          {
+            "key": "Parent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UTR",
+            "optional": true,
+            "type": "{ id?: number | string | null, strand?: number | string | null, source?: string | null, assembly_name?: string | null, type?: string | null, Parent?: string | null, start?: number | string | null, end?: number | string | null, db_type?: string | null, species?: string | null, seq_region_name?: string | null, object_type?: string | null }[] | null"
+          },
+          {
+            "key": "Exon",
+            "optional": true,
+            "type": "{ start?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, object_type?: string | null, seq_region_name?: string | null, version?: number | string | null, strand?: number | string | null, id?: number | string | null, assembly_name?: string | null }[] | null"
+          },
+          {
+            "key": "ens_canon_extended",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "gencode_primary",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "MANE",
+            "optional": true,
+            "type": "{ type?: string | null, Parent?: string | null, assembly_name?: string | null, id?: number | string | null, strand?: number | string | null, version?: number | string | null, seq_region_name?: string | null, object_type?: string | null, species?: string | null, refseq_match?: string | null, end?: number | string | null, db_type?: string | null, start?: number | string | null }[] | null"
+          },
+          {
+            "key": "is_canonical",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Translation",
+            "optional": true,
+            "type": "{ Parent?: string | null, id?: number | string | null, species?: string | null, object_type?: string | null, version?: number | string | null, start?: number | string | null, length?: number | string | null, end?: number | string | null, db_type?: string | null } | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.lookupMany",
+      "shortPath": "genes.lookupMany",
+      "description": "Read up to 1000 Ensembl IDs at once. `missing` holds the IDs that came back without a record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ensembl IDs without the version at the end."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the transcripts, exons and protein of a gene. The default is false."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, { source?: string | null, start?: number | string | null, description?: string | null, species?: string | null, id?: number | string | null, strand?: number | string | null, assembly_name?: string | null, display_name?: string | null, version?: number | string | null, end?: number | string | null, logic_name?: string | null, seq_region_name?: string | null, db_type?: string | null, canonical_transcript?: string | null, Transcript?: { biotype?: string | null, is_canonical?: number | string | null, object_type?: string | null, MANE?: { db_type?: string | null, id?: number | string | null, strand?: number | string | null, object_type?: string | null, assembly_name?: string | null, type?: string | null, start?: number | string | null, version?: number | string | null, Parent?: string | null, species?: string | null, end?: number | string | null, refseq_match?: string | null, seq_region_name?: string | null }[] | null, Exon?: { object_type?: string | null, strand?: number | string | null, assembly_name?: string | null, db_type?: string | null, id?: number | string | null, end?: number | string | null, species?: string | null, seq_region_name?: string | null, start?: number | string | null, version?: number | string | null }[] | null, db_type?: string | null, seq_region_name?: string | null, end?: number | string | null, logic_name?: string | null, version?: number | string | null, Translation?: { object_type?: string | null, id?: number | string | null, length?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, version?: number | string | null } | null, ens_canon_extended?: number | string | null, display_name?: string | null, assembly_name?: string | null, strand?: number | string | null, id?: number | string | null, gencode_primary?: number | string | null, length?: number | string | null, species?: string | null, Parent?: string | null, start?: number | string | null, source?: string | null }[] | null, object_type?: string | null, biotype?: string | null, phenotypes?: { variants?: any | null, source?: string | null, genes?: any | null, ontology_accessions?: string[] | null, trait?: string | null }[] | null, Parent?: string | null, UTR?: { id?: number | string | null, strand?: number | string | null, source?: string | null, assembly_name?: string | null, type?: string | null, Parent?: string | null, start?: number | string | null, end?: number | string | null, db_type?: string | null, species?: string | null, seq_region_name?: string | null, object_type?: string | null }[] | null, Exon?: { start?: number | string | null, db_type?: string | null, end?: number | string | null, species?: string | null, object_type?: string | null, seq_region_name?: string | null, version?: number | string | null, strand?: number | string | null, id?: number | string | null, assembly_name?: string | null }[] | null, ens_canon_extended?: number | string | null, gencode_primary?: number | string | null, MANE?: { type?: string | null, Parent?: string | null, assembly_name?: string | null, id?: number | string | null, strand?: number | string | null, version?: number | string | null, seq_region_name?: string | null, object_type?: string | null, species?: string | null, refseq_match?: string | null, end?: number | string | null, db_type?: string | null, start?: number | string | null }[] | null, is_canonical?: number | string | null, Translation?: { Parent?: string | null, id?: number | string | null, species?: string | null, object_type?: string | null, version?: number | string | null, start?: number | string | null, length?: number | string | null, end?: number | string | null, db_type?: string | null } | null, length?: number | string | null } | null>"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.genes.searchReferences",
+      "shortPath": "genes.searchReferences",
+      "description": "Read what other databases say about a gene name: their ID, description and synonyms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name or ID in the other database, such as BRCA2."
+          },
+          {
+            "key": "external_db",
+            "optional": true,
+            "type": "string",
+            "description": "Only this database, such as HGNC."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ info_text?: string | null, synonyms?: string[] | null, db_display_name?: string | null, primary_id?: string | null, description?: string | null, dbname?: string | null, display_id?: string | null, version?: number | string | null, info_type?: string | null, ensembl_identity?: number | string | null, xref_identity?: number | string | null, ensembl_start?: number | string | null, cigar_line?: string | null, xref_start?: number | string | null, ensembl_end?: number | string | null, evalue?: any | null, xref_end?: number | string | null, score?: number | string | null, linkage_types?: string[] | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.geneTrees.get",
+      "shortPath": "geneTrees.get",
+      "description": "Read the family tree of a gene across species, by the ID of the tree.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the tree, such as ENSGT00390000003602."
+          },
+          {
+            "key": "prune_species",
+            "optional": true,
+            "type": "string",
+            "description": "Only this species."
+          },
+          {
+            "key": "prune_taxon",
+            "optional": true,
+            "type": "number",
+            "description": "Only species below this NCBI taxon ID, such as 9443 for primates. Trees are large, so give it when you can."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "none | cdna | protein",
+            "description": "Which sequences to include. The default here is none."
+          },
+          {
+            "key": "aligned",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return them aligned."
+          },
+          {
+            "key": "compara",
+            "optional": true,
+            "type": "string",
+            "description": "Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tree",
+            "optional": true,
+            "type": "{ confidence?: { bootstrap?: number | string | null, duplication_confidence_score?: number | string | null } | null, taxonomy?: { scientific_name?: string | null, common_name?: string | null, timetree_mya?: number | string | null, id?: number | string | null } | null, events?: { type?: string | null } | null, children?: any[] | null, branch_length?: number | string | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rooted",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.geneTrees.getByGene",
+      "shortPath": "geneTrees.getByGene",
+      "description": "Read the family tree of a gene across species, by the ID of a gene in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, such as ENSG00000157764. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "prune_species",
+            "optional": true,
+            "type": "string",
+            "description": "Only this species."
+          },
+          {
+            "key": "prune_taxon",
+            "optional": true,
+            "type": "number",
+            "description": "Only species below this NCBI taxon ID, such as 9443 for primates. Trees are large, so give it when you can."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "none | cdna | protein",
+            "description": "Which sequences to include. The default here is none."
+          },
+          {
+            "key": "aligned",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return them aligned."
+          },
+          {
+            "key": "compara",
+            "optional": true,
+            "type": "string",
+            "description": "Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tree",
+            "optional": true,
+            "type": "{ confidence?: { bootstrap?: number | string | null, duplication_confidence_score?: number | string | null } | null, taxonomy?: { scientific_name?: string | null, common_name?: string | null, timetree_mya?: number | string | null, id?: number | string | null } | null, events?: { type?: string | null } | null, children?: any[] | null, branch_length?: number | string | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rooted",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.geneTrees.getBySymbol",
+      "shortPath": "geneTrees.getBySymbol",
+      "description": "Read the family tree of a gene across species, by the name of a gene in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the gene, such as BRCA2."
+          },
+          {
+            "key": "prune_species",
+            "optional": true,
+            "type": "string",
+            "description": "Only this species."
+          },
+          {
+            "key": "prune_taxon",
+            "optional": true,
+            "type": "number",
+            "description": "Only species below this NCBI taxon ID, such as 9443 for primates. Trees are large, so give it when you can."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "none | cdna | protein",
+            "description": "Which sequences to include. The default here is none."
+          },
+          {
+            "key": "aligned",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return them aligned."
+          },
+          {
+            "key": "compara",
+            "optional": true,
+            "type": "string",
+            "description": "Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tree",
+            "optional": true,
+            "type": "{ confidence?: { bootstrap?: number | string | null, duplication_confidence_score?: number | string | null } | null, taxonomy?: { scientific_name?: string | null, common_name?: string | null, timetree_mya?: number | string | null, id?: number | string | null } | null, events?: { type?: string | null } | null, children?: any[] | null, branch_length?: number | string | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rooted",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.homology.listByGene",
+      "shortPath": "homology.listByGene",
+      "description": "List related genes in the same or in other species, by the ID of a gene.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, such as ENSG00000157764. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "orthologues | paralogues | projections | all",
+            "description": "orthologues are the same gene in other species, paralogues are copies in the same one. The default is all."
+          },
+          {
+            "key": "target_species",
+            "optional": true,
+            "type": "string",
+            "description": "Only this other species, such as mouse."
+          },
+          {
+            "key": "target_taxon",
+            "optional": true,
+            "type": "number",
+            "description": "Only species below this NCBI taxon ID."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "full | condensed",
+            "description": "full adds the aligned sequences. The default here is condensed."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "none | cdna | protein",
+            "description": "With full, which sequences to include. The default is protein."
+          },
+          {
+            "key": "compara",
+            "optional": true,
+            "type": "string",
+            "description": "Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ homologies?: { method_link_type?: string | null, taxonomy_level?: string | null, type?: string | null, species?: string | null, protein_id?: string | null, id?: number | string | null, target?: { perc_pos?: number | string | null, align_seq?: string | null, cigar_line?: string | null, species?: string | null, protein_id?: string | null, taxon_id?: number | string | null, id?: number | string | null, perc_id?: number | string | null } | null, source?: { perc_id?: number | string | null, taxon_id?: number | string | null, id?: number | string | null, protein_id?: string | null, species?: string | null, perc_pos?: number | string | null, cigar_line?: string | null, align_seq?: string | null } | null, dn_ds?: any | null }[] | null, id?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.homology.listBySymbol",
+      "shortPath": "homology.listBySymbol",
+      "description": "List related genes in the same or in other species, by the name of a gene.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the gene, such as BRCA2."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "orthologues | paralogues | projections | all",
+            "description": "orthologues are the same gene in other species, paralogues are copies in the same one. The default is all."
+          },
+          {
+            "key": "target_species",
+            "optional": true,
+            "type": "string",
+            "description": "Only this other species, such as mouse."
+          },
+          {
+            "key": "target_taxon",
+            "optional": true,
+            "type": "number",
+            "description": "Only species below this NCBI taxon ID."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "full | condensed",
+            "description": "full adds the aligned sequences. The default here is condensed."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "none | cdna | protein",
+            "description": "With full, which sequences to include. The default is protein."
+          },
+          {
+            "key": "compara",
+            "optional": true,
+            "type": "string",
+            "description": "Database to search: vertebrates, plants, fungi, metazoa, protists or pan_homology. The default is vertebrates."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ homologies?: { method_link_type?: string | null, taxonomy_level?: string | null, type?: string | null, species?: string | null, protein_id?: string | null, id?: number | string | null, target?: { perc_pos?: number | string | null, align_seq?: string | null, cigar_line?: string | null, species?: string | null, protein_id?: string | null, taxon_id?: number | string | null, id?: number | string | null, perc_id?: number | string | null } | null, source?: { perc_id?: number | string | null, taxon_id?: number | string | null, id?: number | string | null, protein_id?: string | null, species?: string | null, perc_pos?: number | string | null, cigar_line?: string | null, align_seq?: string | null } | null, dn_ds?: any | null }[] | null, id?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.linkage.getPair",
+      "shortPath": "linkage.getPair",
+      "description": "Read how strongly two variants are inherited together. An empty list does not mean that they are not linked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "id1",
+            "optional": false,
+            "type": "string",
+            "description": "First variant, such as rs6792369."
+          },
+          {
+            "key": "id2",
+            "optional": false,
+            "type": "string",
+            "description": "Second variant."
+          },
+          {
+            "key": "population",
+            "optional": true,
+            "type": "string",
+            "description": "Population, such as 1000GENOMES:phase_3:KHV. species.listPopulations has them."
+          },
+          {
+            "key": "r2",
+            "optional": true,
+            "type": "number",
+            "description": "Only pairs with at least this r²."
+          },
+          {
+            "key": "d_prime",
+            "optional": true,
+            "type": "number",
+            "description": "Only pairs with at least this D'."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ r2?: string | null, variation2?: string | null, variation1?: string | null, population_name?: string | null, d_prime?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.linkage.listAround",
+      "shortPath": "linkage.listAround",
+      "description": "List variants that are inherited together with one variant in a population. An empty list does not mean that nothing is linked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the variant, such as rs1042779, COSV or a ClinVar ID. An rs ID that was merged leads to the new one."
+          },
+          {
+            "key": "population",
+            "optional": false,
+            "type": "string",
+            "description": "Population, such as 1000GENOMES:phase_3:KHV. species.listPopulations with LD shows them."
+          },
+          {
+            "key": "window_size",
+            "optional": true,
+            "type": "number",
+            "description": "How far to look, in thousands of bases, up to 500. The default is 500."
+          },
+          {
+            "key": "r2",
+            "optional": true,
+            "type": "number",
+            "description": "Only pairs with at least this r²."
+          },
+          {
+            "key": "d_prime",
+            "optional": true,
+            "type": "number",
+            "description": "Only pairs with at least this D'."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ r2?: string | null, variation2?: string | null, variation1?: string | null, population_name?: string | null, d_prime?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.linkage.listInRegion",
+      "shortPath": "linkage.listInRegion",
+      "description": "List pairs of variants in a place in the genome that are inherited together. Human positions are on GRCh38 unless assembly says GRCh37. An empty list does not mean that nothing is linked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string",
+            "description": "Place in the genome, as chromosome:start-end, such as 6:25837556-25843455. At most 500,000 bases."
+          },
+          {
+            "key": "population",
+            "optional": false,
+            "type": "string",
+            "description": "Population, such as 1000GENOMES:phase_3:KHV."
+          },
+          {
+            "key": "r2",
+            "optional": true,
+            "type": "number",
+            "description": "Only pairs with at least this r²."
+          },
+          {
+            "key": "d_prime",
+            "optional": true,
+            "type": "number",
+            "description": "Only pairs with at least this D'."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ r2?: string | null, variation2?: string | null, variation1?: string | null, population_name?: string | null, d_prime?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.ontologies.findTerms",
+      "shortPath": "ontologies.findTerms",
+      "description": "Find ontology terms by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the term. % stands for any text."
+          },
+          {
+            "key": "ontology",
+            "optional": true,
+            "type": "string",
+            "description": "Only this ontology, such as GO."
+          },
+          {
+            "key": "simple",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the parent and child terms."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ subsets?: string[] | null, synonyms?: string[] | null, ontology?: string | null, accession?: string | null, parents?: { subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null, children?: { subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null, namespace?: string | null, definition?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.ontologies.getTerm",
+      "shortPath": "ontologies.getTerm",
+      "description": "Read a term of an ontology such as GO, SO or EFO, with its definition and the terms around it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the term, such as GO:0005667."
+          },
+          {
+            "key": "simple",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the parent and child terms."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subsets",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "ontology",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parents",
+            "optional": true,
+            "type": "{ subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "{ subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.ontologies.listAncestors",
+      "shortPath": "ontologies.listAncestors",
+      "description": "List all broader terms above an ontology term, up to the root.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the term, such as GO:0005667."
+          },
+          {
+            "key": "ontology",
+            "optional": true,
+            "type": "string",
+            "description": "Only this ontology, such as GO."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ subsets?: string[] | null, synonyms?: string[] | null, ontology?: string | null, accession?: string | null, parents?: { subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null, children?: { subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null, namespace?: string | null, definition?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.ontologies.listDescendants",
+      "shortPath": "ontologies.listDescendants",
+      "description": "List all narrower terms below an ontology term, at every level. ontologies.getTerm has only the ones right below.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the term, such as GO:0005667."
+          },
+          {
+            "key": "ontology",
+            "optional": true,
+            "type": "string",
+            "description": "Only this ontology, such as GO."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ subsets?: string[] | null, synonyms?: string[] | null, ontology?: string | null, accession?: string | null, parents?: { subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null, children?: { subsets?: string[] | null, namespace?: string | null, ontology?: string | null, name?: string | null, definition?: string | null, synonyms?: string[] | null, accession?: string | null }[] | null, namespace?: string | null, definition?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.phenotypes.listByAccession",
+      "shortPath": "phenotypes.listByAccession",
+      "description": "List variants and genes linked to a phenotype or disease, by the ontology ID, such as EFO:0003900 or HP:0001943.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "Ontology ID, such as EFO:0003900 or HP:0001943."
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include narrower terms below it."
+          },
+          {
+            "key": "include_pubmed_id",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include PubMed IDs of the papers."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Only links from this source, such as ClinVar."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Gene?: string | null, location?: string | null, description?: string | null, ontology_accessions?: string[] | null, source?: string | null, attributes?: Record<string, any> | null, Variation?: string | null, mapped_to_accession?: string | null, SupportingStructuralVariation?: string | null, StructuralVariation?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.phenotypes.listByTerm",
+      "shortPath": "phenotypes.listByTerm",
+      "description": "List variants and genes linked to a phenotype or disease, by the name of a phenotype or disease. The whole name has to match, as Ensembl writes it: coffee finds nothing. ontologies.findTerms has names and IDs, and phenotypes.listByAccession takes an ID. A common disease can take longer than a minute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "term",
+            "optional": false,
+            "type": "string",
+            "description": "Name of a phenotype or disease."
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include narrower terms below it."
+          },
+          {
+            "key": "include_pubmed_id",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include PubMed IDs of the papers."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Only links from this source, such as ClinVar."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Gene?: string | null, location?: string | null, description?: string | null, ontology_accessions?: string[] | null, source?: string | null, attributes?: Record<string, any> | null, Variation?: string | null, mapped_to_accession?: string | null, SupportingStructuralVariation?: string | null, StructuralVariation?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.reference.getRelease",
+      "shortPath": "reference.getRelease",
+      "description": "Read which Ensembl data release the service uses now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "releases",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.reference.listCompareMethods",
+      "shortPath": "reference.listCompareMethods",
+      "description": "List the methods used to compare genomes and genes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string",
+            "description": "Only this class, such as GenomicAlign or Homology."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string[]>"
+      }
+    },
+    {
+      "path": "ensembl.api.reference.listConsequences",
+      "shortPath": "reference.listConsequences",
+      "description": "List every effect that a variant can have, with its Sequence Ontology ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add how severe each is, 1 for the most severe."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ consequence_ranking?: string | null, description?: string | null, SO_term?: string | null, label?: string | null, SO_accession?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.reference.listSpeciesSets",
+      "shortPath": "reference.listSpeciesSets",
+      "description": "List the groups of species that were compared with one method.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "method",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the method, from reference.listCompareMethods, such as EPO."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ species_set_group?: string | null, method?: string | null, species_set?: string[] | null, name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regions.getAlignment",
+      "shortPath": "regions.getAlignment",
+      "description": "Compare a place in the genome with other species: aligned sequences in blocks. Human positions are on GRCh38.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string",
+            "description": "Place in the genome, as chromosome:start-end, such as 2:106040000-106040050. At most 10 million bases."
+          },
+          {
+            "key": "species_set_group",
+            "optional": true,
+            "type": "mammals | primates | amniotes | fish | sauropsids | murinae",
+            "description": "Group of species to compare with. The default is mammals."
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "EPO | EPO_EXTENDED | PECAN | LASTZ_NET | BLASTZ_NET | TRANSLATED_BLAT_NET | CACTUS_HAL | CACTUS_HAL_PW",
+            "description": "How the genomes were aligned. The default is EPO."
+          },
+          {
+            "key": "compact",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the parts of the tree that hold one sequence. The default is true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ alignments?: { species?: string | null, seq?: string | null, strand?: number | string | null, start?: number | string | null, seq_region?: string | null, description?: string | null, end?: number | string | null }[] | null, tree?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regions.listFeatures",
+      "shortPath": "regions.listFeatures",
+      "description": "List genes, transcripts, variants, regulatory elements and other features in a place in the genome. Human positions are on GRCh38 unless assembly says GRCh37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string",
+            "description": "Place in the genome, as chromosome:start-end, such as 7:140719327-140724764. At most 5 million bases."
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "(band | gene | transcript | cds | exon | repeat | simple | misc | variation | somatic_variation | structural_variation | somatic_structural_variation | constrained | regulatory | motif | mane)[]",
+            "description": "What to list. variation can return very many records, so keep the region small."
+          },
+          {
+            "key": "biotype",
+            "optional": true,
+            "type": "string",
+            "description": "Only genes or transcripts of this biotype, in the exact form of species.listBiotypes, such as protein_coding."
+          },
+          {
+            "key": "consequence",
+            "optional": true,
+            "type": "string",
+            "description": "Only variants with this effect, as the exact Sequence Ontology term, such as missense_variant or SO:0001583. reference.listConsequences has them."
+          },
+          {
+            "key": "variant_set",
+            "optional": true,
+            "type": "string",
+            "description": "Only variants in this set, such as ClinVar or 1kg_3."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ gene_id?: string | null, strand?: number | string | null, assembly_name?: string | null, start?: number | string | null, source?: string | null, id?: number | string | null, canonical_transcript?: string | null, logic_name?: string | null, description?: string | null, biotype?: string | null, feature_type?: string | null, end?: number | string | null, external_name?: string | null, version?: number | string | null, seq_region_name?: string | null, is_canonical?: number | string | null, ccdsid?: string | null, tag?: string[] | null, transcript_support_level?: string | null, transcript_id?: string | null, Parent?: string | null, protein_id?: string | null, phase?: number | string | null, rank?: number | string | null, constitutive?: number | string | null, ensembl_phase?: number | string | null, ensembl_end_phase?: number | string | null, exon_id?: string | null, alleles?: string[] | null, consequence_type?: string | null, clinical_significance?: string[] | null, refseq_match?: string | null, type?: string | null, extended_start?: number | string | null, extended_end?: number | string | null, ID?: number | string | null, score?: number | string | null, stain?: string | null, binding_matrix_stable_id?: string | null, transcription_factor_complex?: string | null, stable_id?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regions.listFeaturesAt",
+      "shortPath": "regions.listFeaturesAt",
+      "description": "List features that overlap a gene, transcript or other Ensembl ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, transcript or exon, such as ENSG00000157764. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "(band | gene | transcript | cds | exon | repeat | simple | misc | variation | somatic_variation | structural_variation | somatic_structural_variation | constrained | regulatory | motif | mane)[]",
+            "description": "What to list. variation can return very many records, so keep the region small."
+          },
+          {
+            "key": "biotype",
+            "optional": true,
+            "type": "string",
+            "description": "Only genes or transcripts of this biotype, in the exact form of species.listBiotypes, such as protein_coding."
+          },
+          {
+            "key": "consequence",
+            "optional": true,
+            "type": "string",
+            "description": "Only variants with this effect, as the exact Sequence Ontology term, such as missense_variant or SO:0001583. reference.listConsequences has them."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ gene_id?: string | null, strand?: number | string | null, assembly_name?: string | null, start?: number | string | null, source?: string | null, id?: number | string | null, canonical_transcript?: string | null, logic_name?: string | null, description?: string | null, biotype?: string | null, feature_type?: string | null, end?: number | string | null, external_name?: string | null, version?: number | string | null, seq_region_name?: string | null, is_canonical?: number | string | null, ccdsid?: string | null, tag?: string[] | null, transcript_support_level?: string | null, transcript_id?: string | null, Parent?: string | null, protein_id?: string | null, phase?: number | string | null, rank?: number | string | null, constitutive?: number | string | null, ensembl_phase?: number | string | null, ensembl_end_phase?: number | string | null, exon_id?: string | null, alleles?: string[] | null, consequence_type?: string | null, clinical_significance?: string[] | null, refseq_match?: string | null, type?: string | null, extended_start?: number | string | null, extended_end?: number | string | null, ID?: number | string | null, score?: number | string | null, stain?: string | null, binding_matrix_stable_id?: string | null, transcription_factor_complex?: string | null, stable_id?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regions.listPhenotypes",
+      "shortPath": "regions.listPhenotypes",
+      "description": "List phenotypes and diseases linked to variants and genes in a place in the genome. Human positions are on GRCh38 unless assembly says GRCh37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string",
+            "description": "Place in the genome, as chromosome:start-end, such as 9:22125500-22136000. At most 5 million bases."
+          },
+          {
+            "key": "feature_type",
+            "optional": true,
+            "type": "Variation | StructuralVariation | Gene | QTL",
+            "description": "Only phenotypes of this kind of feature."
+          },
+          {
+            "key": "include_pubmed_id",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include PubMed IDs of the papers."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ phenotype_associations?: { description?: string | null, location?: string | null, source?: string | null, ontology_accessions?: string[] | null, attributes?: { external_reference?: string | null, p_value?: string | null, risk_allele?: string | null, beta_coefficient?: string | null, associated_gene?: string | null, odds_ratio?: string | null, external_id?: string | null, clinical_significance?: string | null, pubmed_ids?: string[] | null, MIM?: string | null } | null }[] | null, id?: number | string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regions.listProteinFeatures",
+      "shortPath": "regions.listProteinFeatures",
+      "description": "List the domains and other features of a protein, or the variants in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the protein, such as ENSP00000493543."
+          },
+          {
+            "key": "feature",
+            "optional": true,
+            "type": "protein_feature | transcript_variation | somatic_transcript_variation | residue_overlap | translation_exon",
+            "description": "What to list. The default is protein_feature."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Only from this source or of this effect, such as Pfam or missense_variant."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ hseqname?: string | null, interpro?: string | null, feature_type?: string | null, align_type?: any | null, id?: number | string | null, cigar_string?: string | null, translation_id?: number | string | null, description?: string | null, end?: number | string | null, Parent?: string | null, hit_end?: number | string | null, seq_region_name?: string | null, hit_start?: number | string | null, type?: string | null, start?: number | string | null, polyphen?: number | string | null, sift?: number | string | null, minor_allele_frequency?: number | string | null, allele?: string | null, clinical_significance?: string[] | null, translation?: string | null, residues?: string | null, codons?: string | null, rank?: number | string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regulation.getBindingMatrix",
+      "shortPath": "regulation.getBindingMatrix",
+      "description": "Read the binding matrix of a transcription factor: how often each base occurs at each position.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "matrix_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the matrix, such as ENSPFM0001."
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "frequencies | probabilities | bits",
+            "description": "Unit of the numbers. The default is frequencies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "associated_transcription_factor_complexes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "Record<string, Record<string, number | string>> | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_position_sum",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "threshold",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "elements_string",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stable_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.regulation.listHaplotypes",
+      "shortPath": "regulation.listHaplotypes",
+      "description": "List the versions of a transcript and its protein that occur in people, with their frequency. Slow for long transcripts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the transcript, such as ENST00000288602. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the sequences."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_haplotype_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cds_haplotypes",
+            "optional": true,
+            "type": "{ name?: string | null, population_counts?: Record<string, number | string> | null, hex?: string | null, has_indel?: number | string | null, other_hexes?: Record<string, any> | null, contributing_variants?: string[] | null, type?: string | null, frequency?: number | string | null, population_frequencies?: Record<string, number | string> | null, diffs?: { variation_feature_id?: number | string | null, variation_feature?: string | null, diff?: string | null }[] | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "protein_haplotypes",
+            "optional": true,
+            "type": "{ other_hexes?: Record<string, any> | null, has_indel?: number | string | null, contributing_variants?: any[] | null, type?: string | null, population_frequencies?: Record<string, number | string> | null, frequency?: number | string | null, diffs?: { diff?: string | null, polyphen_prediction?: string | null, sift_score?: number | string | null, sift_prediction?: string | null, polyphen_score?: number | string | null }[] | null, count?: number | string | null, flags?: any[] | null, population_counts?: Record<string, number | string> | null, name?: string | null, hex?: string | null }[] | null"
+          },
+          {
+            "key": "total_population_counts",
+            "optional": true,
+            "type": "Record<string, number | string> | null"
+          },
+          {
+            "key": "transcript_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.sequences.get",
+      "shortPath": "sequences.get",
+      "description": "Read the sequence of a gene, transcript, exon or protein.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensembl ID of the gene, transcript, exon or protein, such as ENSP00000493543. Leave out the version at the end, such as .16."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "genomic | cdna | cds | protein",
+            "description": "cdna is the spliced transcript, cds only its coding part, protein the translation. The default is genomic, or protein for a protein ID."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Where to begin within it, from 1. Not together with the expand inputs."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number",
+            "description": "Where to stop within it."
+          },
+          {
+            "key": "expand_5prime",
+            "optional": true,
+            "type": "number",
+            "description": "Extra bases before it."
+          },
+          {
+            "key": "expand_3prime",
+            "optional": true,
+            "type": "number",
+            "description": "Extra bases after it."
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "hard | soft",
+            "description": "hard writes repeats as N, soft in small letters. Only for genomic."
+          },
+          {
+            "key": "multiple_sequences",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return every sequence when there is more than one, such as the proteins of a gene."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ query?: string | null, seq?: string | null, desc?: any | null, molecule?: string | null, id?: number | string | null, version?: number | string | null } | { query?: string | null, seq?: string | null, desc?: any | null, molecule?: string | null, id?: number | string | null, version?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "ensembl.api.sequences.getMany",
+      "shortPath": "sequences.getMany",
+      "description": "Read the sequences of up to 50 IDs. `missing` holds the IDs without a sequence of this type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ensembl IDs."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "genomic | cdna | cds | protein",
+            "description": "cdna is the spliced transcript, cds only its coding part, protein the translation. The default is genomic, or protein for a protein ID."
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "hard | soft",
+            "description": "hard writes repeats as N, soft in small letters. Only for genomic."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ query?: string | null, seq?: string | null, desc?: any | null, molecule?: string | null, id?: number | string | null, version?: number | string | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.sequences.getRegion",
+      "shortPath": "sequences.getRegion",
+      "description": "Read the DNA of a place in the genome, on the forward strand unless the region ends in :-1. sequences.get reads a gene on its own strand instead. Human positions are on GRCh38 unless assembly says GRCh37. `note` says when the end of the chromosome cut the sequence short.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string",
+            "description": "Place in the genome, as chromosome:start-end, or with :-1 at the end for the reverse strand, such as X:1000000-1000100:-1. At most 10 million bases."
+          },
+          {
+            "key": "expand_5prime",
+            "optional": true,
+            "type": "number",
+            "description": "Extra bases before it."
+          },
+          {
+            "key": "expand_3prime",
+            "optional": true,
+            "type": "number",
+            "description": "Extra bases after it."
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "hard | soft",
+            "description": "hard writes repeats as N, soft in small letters. Only for genomic."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seq",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "molecule",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.sequences.getRegions",
+      "shortPath": "sequences.getRegions",
+      "description": "Read the DNA of up to 50 places in the genome of one species, on the forward strand unless a region ends in :-1. Human positions are on GRCh38 unless assembly says GRCh37. `missing` holds the places that do not exist, and `cut` the ones that go past the end of a chromosome.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "regions",
+            "optional": false,
+            "type": "string[]",
+            "description": "Places, as chromosome:start-end, such as X:1000000-1000100."
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "hard | soft",
+            "description": "hard writes repeats as N, soft in small letters. Only for genomic."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ query?: string | null, seq?: string | null, desc?: any | null, molecule?: string | null, id?: number | string | null, version?: number | string | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "cut",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.findGenomeByAssembly",
+      "shortPath": "species.findGenomeByAssembly",
+      "description": "Find the genome with an INSDC assembly accession.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "Accession, such as GCA_000001735.1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_variations",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "url_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_ucsc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "species_taxonomy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organism_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scientific_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "taxonomy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly_accession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serotype",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "has_peptide_compara",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_default",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_pan_compara",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_genome_alignments",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "strain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "division",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "genebuild",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_microarray",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_synteny",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "base_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_other_alignments",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data_release_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "website_packed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organism",
+            "optional": true,
+            "type": "{ serotype?: any | null, display_name?: string | null, name?: string | null, scientific_name?: string | null, species_taxonomy_id?: number | string | null, url_name?: string | null, strain?: any | null, reference?: any | null, taxonomy_id?: number | string | null } | null"
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "{ base_count?: number | string | null, assembly_name?: string | null, assembly_accession?: string | null, assembly_level?: string | null, assembly_default?: string | null, assembly_ucsc?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.findGenomesByTaxon",
+      "shortPath": "species.findGenomesByTaxon",
+      "description": "Find genomes of a taxon and everything below it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taxon",
+            "optional": false,
+            "type": "number | string",
+            "description": "NCBI taxon ID or scientific name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ has_variations?: number | string | null, url_name?: string | null, assembly_ucsc?: string | null, species_taxonomy_id?: number | string | null, organism_id?: number | string | null, name?: string | null, scientific_name?: string | null, taxonomy_id?: number | string | null, assembly_accession?: string | null, serotype?: any | null, has_peptide_compara?: number | string | null, display_name?: string | null, assembly_default?: string | null, assembly_level?: string | null, has_pan_compara?: number | string | null, has_genome_alignments?: number | string | null, strain?: string | null, assembly_name?: string | null, division?: string | null, reference?: any | null, genebuild?: string | null, assembly_id?: number | string | null, has_microarray?: number | string | null, has_synteny?: number | string | null, base_count?: number | string | null, has_other_alignments?: number | string | null, data_release_id?: number | string | null, website_packed?: number | string | null, organism?: { serotype?: any | null, display_name?: string | null, name?: string | null, scientific_name?: string | null, species_taxonomy_id?: number | string | null, url_name?: string | null, strain?: any | null, reference?: any | null, taxonomy_id?: number | string | null } | null, assembly?: { base_count?: number | string | null, assembly_name?: string | null, assembly_accession?: string | null, assembly_level?: string | null, assembly_default?: string | null, assembly_ucsc?: string | null } | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.getAssembly",
+      "shortPath": "species.getAssembly",
+      "description": "Read the assembly of a species: its version, chromosomes and their lengths.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "bands",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the bands of each chromosome."
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include other names of each sequence."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assembly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "genebuild_last_geneset_update",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "genebuild_initial_release_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "genebuild_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_coord_system_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_accession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "golden_path",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "genebuild_start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "coord_system_versions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "karyotype",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "top_level_region",
+            "optional": true,
+            "type": "{ name?: string | null, length?: number | string | null, coord_system?: string | null, synonyms?: { name?: string | null, dbname?: string | null }[] | null, bands?: { strand?: number | string | null, stain?: string | null, start?: number | string | null, assembly_name?: string | null, seq_region_name?: string | null, end?: number | string | null, id?: number | string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.getChromosome",
+      "shortPath": "species.getChromosome",
+      "description": "Read one chromosome or other top-level sequence: length and other facts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "chromosome",
+            "optional": false,
+            "type": "string",
+            "description": "Its name, such as X."
+          },
+          {
+            "key": "bands",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include its bands."
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include its other names."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "coordinate_system",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_circular",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly_exception_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "{ dbname?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "is_chromosome",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "karyotype_band",
+            "optional": true,
+            "type": "{ stain?: string | null, strand?: number | string | null, id?: number | string | null, assembly_name?: string | null, seq_region_name?: string | null, end?: number | string | null, start?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.getGenome",
+      "shortPath": "species.getGenome",
+      "description": "Read about one genome: assembly, gene build, source and statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the genome as `name` in species.list, such as arabidopsis_thaliana."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_variations",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "url_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_ucsc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "species_taxonomy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organism_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scientific_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "taxonomy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assembly_accession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serotype",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "has_peptide_compara",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_default",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_pan_compara",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_genome_alignments",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "strain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "division",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "genebuild",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assembly_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_microarray",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_synteny",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "base_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_other_alignments",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data_release_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "website_packed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "organism",
+            "optional": true,
+            "type": "{ serotype?: any | null, display_name?: string | null, name?: string | null, scientific_name?: string | null, species_taxonomy_id?: number | string | null, url_name?: string | null, strain?: any | null, reference?: any | null, taxonomy_id?: number | string | null } | null"
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "{ base_count?: number | string | null, assembly_name?: string | null, assembly_accession?: string | null, assembly_level?: string | null, assembly_default?: string | null, assembly_ucsc?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.list",
+      "shortPath": "species.list",
+      "description": "List the species in one division, with their names, taxon IDs and assemblies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "division",
+            "optional": true,
+            "type": "EnsemblVertebrates | EnsemblPlants | EnsemblFungi | EnsemblMetazoa | EnsemblProtists | EnsemblBacteria",
+            "description": "Part of the tree of life. The default is EnsemblVertebrates."
+          },
+          {
+            "key": "hide_strain_info",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out details of strains."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": true,
+            "type": "{ groups?: string[] | null, strain_collection?: string | null, aliases?: string[] | null, display_name?: string | null, assembly?: string | null, taxon_id?: string | null, division?: string | null, strain?: string | null, release?: number | string | null, name?: string | null, common_name?: string | null, accession?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.listBiotypes",
+      "shortPath": "species.listBiotypes",
+      "description": "List the biotypes of genes and transcripts in a species, such as protein_coding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ objects?: string[] | null, groups?: string[] | null, biotype?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.listDatabases",
+      "shortPath": "species.listDatabases",
+      "description": "List the outside databases that Ensembl links to for a species.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Only names like this one. % stands for any text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ description?: string | null, release?: number | string | null, name?: string | null, display_name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.listPopulations",
+      "shortPath": "species.listPopulations",
+      "description": "List the populations with variant data for a species.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "LD",
+            "description": "LD returns only the populations that the linkage operations take. Leave it out for all of them, which is a long list."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ size?: number | string | null, name?: string | null, description?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.species.listVariantSources",
+      "shortPath": "species.listVariantSources",
+      "description": "List the sources of variants for a species, such as dbSNP and ClinVar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Only this source."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ data_types?: string[] | null, name?: string | null, somatic_status?: string | null, version?: number | string | null, description?: string | null, url?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.taxonomy.find",
+      "shortPath": "taxonomy.find",
+      "description": "Find a taxon by a common name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Common name, such as human. % stands for any text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ parent?: { id?: number | string | null, leaf?: number | string | null, name?: string | null, scientific_name?: string | null, tags?: Record<string, string[]> | null } | null, leaf?: number | string | null, id?: number | string | null, children?: { leaf?: number | string | null, id?: number | string | null, tags?: Record<string, string[]> | null, scientific_name?: string | null, name?: string | null }[] | null, scientific_name?: string | null, tags?: Record<string, string[]> | null, name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.taxonomy.get",
+      "shortPath": "taxonomy.get",
+      "description": "Read a taxon: scientific and common names, parent and children.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "NCBI taxon ID or scientific name, such as 9606 or Homo sapiens."
+          },
+          {
+            "key": "simple",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the parent and child terms."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ id?: number | string | null, leaf?: number | string | null, name?: string | null, scientific_name?: string | null, tags?: Record<string, string[]> | null } | null"
+          },
+          {
+            "key": "leaf",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "{ leaf?: number | string | null, id?: number | string | null, tags?: Record<string, string[]> | null, scientific_name?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "scientific_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, string[]> | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.taxonomy.listAncestors",
+      "shortPath": "taxonomy.listAncestors",
+      "description": "List the taxa above one, up to the root.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "NCBI taxon ID or scientific name, such as 9606 or Homo sapiens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ parent?: { id?: number | string | null, leaf?: number | string | null, name?: string | null, scientific_name?: string | null, tags?: Record<string, string[]> | null } | null, leaf?: number | string | null, id?: number | string | null, children?: { leaf?: number | string | null, id?: number | string | null, tags?: Record<string, string[]> | null, scientific_name?: string | null, name?: string | null }[] | null, scientific_name?: string | null, tags?: Record<string, string[]> | null, name?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.convertNames",
+      "shortPath": "variants.convertNames",
+      "description": "Turn variant IDs, HGVS or SPDI names into every other name for the same variants. Up to 200 at a time. `missing` holds the names that could not be read. If none can be read, the call fails with the reason. Human positions are on GRCh38 unless assembly says GRCh37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names of the variants, such as rs56116432, ENST00000646891.2:c.1799T>A or NC_000001.11:230710047:A:G."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Only these kinds of name, joined with commas: id, hgvsg, hgvsc, hgvsp, spdi, var_synonyms or vcf_string."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, { input?: string | null, id?: string[] | null, hgvsg?: string[] | null, hgvsc?: string[] | null, hgvsp?: string[] | null, spdi?: string[] | null, vcf_string?: string[] | null, var_synonyms?: Record<string, any> | null } | string[]>[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.get",
+      "shortPath": "variants.get",
+      "description": "Read a known variant: alleles, place, worst effect, frequency, clinical significance and synonyms. An rs ID that was merged into another comes back under the new one, with the old one in `synonyms`. Human positions are on GRCh38 unless assembly says GRCh37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the variant, such as rs1042779, COSV or a ClinVar ID. An rs ID that was merged leads to the new one."
+          },
+          {
+            "key": "phenotypes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include phenotypes and diseases."
+          },
+          {
+            "key": "populations",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include how often it occurs in each population."
+          },
+          {
+            "key": "genotypes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the genotype of each sampled person in public studies. Can be long."
+          },
+          {
+            "key": "population_genotypes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include genotype frequencies for each population."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "minor_allele",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ambiguity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "most_severe_consequence",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "evidence",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "var_class",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "MAF",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "{ seq_region_name?: string | null, location?: string | null, end?: number | string | null, coord_system?: string | null, start?: number | string | null, assembly_name?: string | null, allele_string?: string | null, ancestral_allele?: string | null, strand?: number | string | null }[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "phenotypes",
+            "optional": true,
+            "type": "{ ontology_accessions?: string[] | null, genes?: string | null, source?: string | null, risk_allele?: string | null, variants?: string | null, trait?: string | null, study?: string | null, pvalue?: string | null, beta_coefficient?: string | null }[] | null"
+          },
+          {
+            "key": "populations",
+            "optional": true,
+            "type": "{ population?: string | null, allele_count?: number | string | null, frequency?: number | string | null, allele?: string | null }[] | null"
+          },
+          {
+            "key": "clinical_significance",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "population_genotypes",
+            "optional": true,
+            "type": "{ count?: number | string | null, genotype?: string | null, population?: string | null, frequency?: number | string | null }[] | null"
+          },
+          {
+            "key": "genotypes",
+            "optional": true,
+            "type": "{ sample?: string | null, gender?: string | null, genotype?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.getMany",
+      "shortPath": "variants.getMany",
+      "description": "Read up to 200 known variants of one species. An rs ID that was merged comes back under its new ID, and `renamed` says which. `missing` holds the IDs that Ensembl does not know. Human positions are on GRCh38 unless assembly says GRCh37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of the variants, such as rs56116432."
+          },
+          {
+            "key": "phenotypes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include phenotypes and diseases."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, { minor_allele?: string | null, ambiguity?: string | null, most_severe_consequence?: string | null, source?: string | null, evidence?: string[] | null, var_class?: string | null, MAF?: number | string | null, mappings?: { seq_region_name?: string | null, location?: string | null, end?: number | string | null, coord_system?: string | null, start?: number | string | null, assembly_name?: string | null, allele_string?: string | null, ancestral_allele?: string | null, strand?: number | string | null }[] | null, name?: string | null, synonyms?: string[] | null, phenotypes?: { ontology_accessions?: string[] | null, genes?: string | null, source?: string | null, risk_allele?: string | null, variants?: string | null, trait?: string | null, study?: string | null, pvalue?: string | null, beta_coefficient?: string | null }[] | null, populations?: { population?: string | null, allele_count?: number | string | null, frequency?: number | string | null, allele?: string | null }[] | null, clinical_significance?: string[] | null, population_genotypes?: { count?: number | string | null, genotype?: string | null, population?: string | null, frequency?: number | string | null }[] | null, genotypes?: { sample?: string | null, gender?: string | null, genotype?: string | null }[] | null } | null>"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "renamed",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.listByPmcId",
+      "shortPath": "variants.listByPmcId",
+      "description": "List the variants that a paper mentions, by its PubMed Central ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "pmcid",
+            "optional": false,
+            "type": "string",
+            "description": "PubMed Central ID of the paper."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ minor_allele?: string | null, ambiguity?: string | null, most_severe_consequence?: string | null, source?: string | null, evidence?: string[] | null, var_class?: string | null, MAF?: number | string | null, mappings?: { seq_region_name?: string | null, location?: string | null, end?: number | string | null, coord_system?: string | null, start?: number | string | null, assembly_name?: string | null, allele_string?: string | null, ancestral_allele?: string | null, strand?: number | string | null }[] | null, name?: string | null, synonyms?: string[] | null, phenotypes?: { ontology_accessions?: string[] | null, genes?: string | null, source?: string | null, risk_allele?: string | null, variants?: string | null, trait?: string | null, study?: string | null, pvalue?: string | null, beta_coefficient?: string | null }[] | null, populations?: { population?: string | null, allele_count?: number | string | null, frequency?: number | string | null, allele?: string | null }[] | null, clinical_significance?: string[] | null, population_genotypes?: { count?: number | string | null, genotype?: string | null, population?: string | null, frequency?: number | string | null }[] | null, genotypes?: { sample?: string | null, gender?: string | null, genotype?: string | null }[] | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.listByPubmedId",
+      "shortPath": "variants.listByPubmedId",
+      "description": "List the variants that a paper mentions, by its PubMed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "pmid",
+            "optional": false,
+            "type": "string",
+            "description": "PubMed ID of the paper."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ minor_allele?: string | null, ambiguity?: string | null, most_severe_consequence?: string | null, source?: string | null, evidence?: string[] | null, var_class?: string | null, MAF?: number | string | null, mappings?: { seq_region_name?: string | null, location?: string | null, end?: number | string | null, coord_system?: string | null, start?: number | string | null, assembly_name?: string | null, allele_string?: string | null, ancestral_allele?: string | null, strand?: number | string | null }[] | null, name?: string | null, synonyms?: string[] | null, phenotypes?: { ontology_accessions?: string[] | null, genes?: string | null, source?: string | null, risk_allele?: string | null, variants?: string | null, trait?: string | null, study?: string | null, pvalue?: string | null, beta_coefficient?: string | null }[] | null, populations?: { population?: string | null, allele_count?: number | string | null, frequency?: number | string | null, allele?: string | null }[] | null, clinical_significance?: string[] | null, population_genotypes?: { count?: number | string | null, genotype?: string | null, population?: string | null, frequency?: number | string | null }[] | null, genotypes?: { sample?: string | null, gender?: string | null, genotype?: string | null }[] | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.predictByHgvs",
+      "shortPath": "variants.predictByHgvs",
+      "description": "Predict what variants do to genes and proteins, from their HGVS names. Up to 200 at a time. `missing` holds the names that could not be read, or whose reference base is not the one in the genome. If no name can be used, the call fails with the reason. Human names with a chromosome are on GRCh38 unless assembly says GRCh37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "notations",
+            "optional": false,
+            "type": "string[]",
+            "description": "HGVS names, such as ENST00000646891.2:c.1799T>A or 9:g.22125504G>C."
+          },
+          {
+            "key": "canonical",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the canonical transcripts."
+          },
+          {
+            "key": "hgvs",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the HGVS names of the effect."
+          },
+          {
+            "key": "mane",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the MANE transcripts, the agreed reference for clinical use."
+          },
+          {
+            "key": "protein",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the ID of the protein."
+          },
+          {
+            "key": "uniprot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include UniProt IDs."
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include protein domains that it touches."
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the numbers of the exons and introns."
+          },
+          {
+            "key": "variant_class",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the kind of variant, such as SNV or deletion."
+          },
+          {
+            "key": "pick",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return one effect for each variant instead of one for each transcript."
+          },
+          {
+            "key": "alpha_missense",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include AlphaMissense scores (CC BY 4.0)."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ allele_string?: string | null, input?: string | null, transcript_consequences?: { variant_allele?: string | null, impact?: string | null, sift_score?: number | string | null, amino_acids?: string | null, polyphen_prediction?: string | null, gene_symbol?: string | null, transcript_id?: string | null, hgnc_id?: string | null, biotype?: string | null, cdna_end?: number | string | null, gene_id?: string | null, gene_symbol_source?: string | null, codons?: string | null, cdna_start?: number | string | null, sift_prediction?: string | null, protein_end?: number | string | null, consequence_terms?: string[] | null, cds_start?: number | string | null, polyphen_score?: number | string | null, protein_start?: number | string | null, strand?: number | string | null, cds_end?: number | string | null, protein_id?: string | null, trembl?: string[] | null, uniparc?: string[] | null, domains?: { name?: number | string | null, db?: string | null }[] | null, hgvsc?: string | null, hgvsp?: string | null, exon?: string | null, flags?: string[] | null, intron?: string | null, mane_plus_clinical?: string | null, mane?: string[] | null, canonical?: number | string | null, swissprot?: string[] | null, mane_select?: string | null, distance?: number | string | null, alphamissense?: { am_pathogenicity?: number | string | null, am_class?: string | null } | null }[] | null, assembly_name?: string | null, colocated_variants?: { phenotype_or_disease?: number | string | null, start?: number | string | null, strand?: number | string | null, clinvar_somatic_classification?: string | null, id?: number | string | null, seq_region_name?: string | null, end?: number | string | null, allele_string?: string | null, somatic?: number | string | null, var_synonyms?: Record<string, (number | string)[]> | null, frequencies?: Record<string, any> | null, clin_sig_allele?: string | null, pubmed?: (number | string)[] | null, clin_sig?: string[] | null, clin_sig_ref_allele?: string | null, variation_id?: number | string | null }[] | null, end?: number | string | null, most_severe_consequence?: string | null, strand?: number | string | null, seq_region_name?: string | null, start?: number | string | null, id?: number | string | null, variant_class?: string | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.predictById",
+      "shortPath": "variants.predictById",
+      "description": "Predict what known variants do to genes and proteins, from their IDs. Up to 200 at a time. `missing` holds the IDs that Ensembl does not know. If it knows none, the call fails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of the variants, such as rs56116432."
+          },
+          {
+            "key": "canonical",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the canonical transcripts."
+          },
+          {
+            "key": "hgvs",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the HGVS names of the effect."
+          },
+          {
+            "key": "mane",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the MANE transcripts, the agreed reference for clinical use."
+          },
+          {
+            "key": "protein",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the ID of the protein."
+          },
+          {
+            "key": "uniprot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include UniProt IDs."
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include protein domains that it touches."
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the numbers of the exons and introns."
+          },
+          {
+            "key": "variant_class",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the kind of variant, such as SNV or deletion."
+          },
+          {
+            "key": "pick",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return one effect for each variant instead of one for each transcript."
+          },
+          {
+            "key": "alpha_missense",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include AlphaMissense scores (CC BY 4.0)."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ allele_string?: string | null, input?: string | null, transcript_consequences?: { variant_allele?: string | null, impact?: string | null, sift_score?: number | string | null, amino_acids?: string | null, polyphen_prediction?: string | null, gene_symbol?: string | null, transcript_id?: string | null, hgnc_id?: string | null, biotype?: string | null, cdna_end?: number | string | null, gene_id?: string | null, gene_symbol_source?: string | null, codons?: string | null, cdna_start?: number | string | null, sift_prediction?: string | null, protein_end?: number | string | null, consequence_terms?: string[] | null, cds_start?: number | string | null, polyphen_score?: number | string | null, protein_start?: number | string | null, strand?: number | string | null, cds_end?: number | string | null, protein_id?: string | null, trembl?: string[] | null, uniparc?: string[] | null, domains?: { name?: number | string | null, db?: string | null }[] | null, hgvsc?: string | null, hgvsp?: string | null, exon?: string | null, flags?: string[] | null, intron?: string | null, mane_plus_clinical?: string | null, mane?: string[] | null, canonical?: number | string | null, swissprot?: string[] | null, mane_select?: string | null, distance?: number | string | null, alphamissense?: { am_pathogenicity?: number | string | null, am_class?: string | null } | null }[] | null, assembly_name?: string | null, colocated_variants?: { phenotype_or_disease?: number | string | null, start?: number | string | null, strand?: number | string | null, clinvar_somatic_classification?: string | null, id?: number | string | null, seq_region_name?: string | null, end?: number | string | null, allele_string?: string | null, somatic?: number | string | null, var_synonyms?: Record<string, (number | string)[]> | null, frequencies?: Record<string, any> | null, clin_sig_allele?: string | null, pubmed?: (number | string)[] | null, clin_sig?: string[] | null, clin_sig_ref_allele?: string | null, variation_id?: number | string | null }[] | null, end?: number | string | null, most_severe_consequence?: string | null, strand?: number | string | null, seq_region_name?: string | null, start?: number | string | null, id?: number | string | null, variant_class?: string | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ensembl.api.variants.predictByPosition",
+      "shortPath": "variants.predictByPosition",
+      "description": "Predict what variants do to genes and proteins, from their place and alleles. Up to 200 at a time. Human positions are on GRCh38 unless assembly says GRCh37. `missing` holds the variants without an answer, such as those at a place that does not exist. The plugin compares the reference allele with the genome: `wrong_reference` holds the variants where it differs, which mostly means that the position is from the other assembly, and no effect is given for them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "species",
+            "optional": false,
+            "type": "string",
+            "description": "Species, as homo_sapiens or an alias such as human or mouse. species.list has them all."
+          },
+          {
+            "key": "variants",
+            "optional": false,
+            "type": "string[]",
+            "description": "Each as chromosome, start, ID or a dot, reference allele and new allele, such as 21 25587758 rs116645811 G A."
+          },
+          {
+            "key": "canonical",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the canonical transcripts."
+          },
+          {
+            "key": "hgvs",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the HGVS names of the effect."
+          },
+          {
+            "key": "mane",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark the MANE transcripts, the agreed reference for clinical use."
+          },
+          {
+            "key": "protein",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the ID of the protein."
+          },
+          {
+            "key": "uniprot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include UniProt IDs."
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include protein domains that it touches."
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the numbers of the exons and introns."
+          },
+          {
+            "key": "variant_class",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the kind of variant, such as SNV or deletion."
+          },
+          {
+            "key": "pick",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return one effect for each variant instead of one for each transcript."
+          },
+          {
+            "key": "alpha_missense",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include AlphaMissense scores (CC BY 4.0)."
+          },
+          {
+            "key": "assembly",
+            "optional": true,
+            "type": "GRCh38 | GRCh37",
+            "description": "For human only: GRCh37 (hg19) asks the older genome. The default is the current one, GRCh38."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ allele_string?: string | null, input?: string | null, transcript_consequences?: { variant_allele?: string | null, impact?: string | null, sift_score?: number | string | null, amino_acids?: string | null, polyphen_prediction?: string | null, gene_symbol?: string | null, transcript_id?: string | null, hgnc_id?: string | null, biotype?: string | null, cdna_end?: number | string | null, gene_id?: string | null, gene_symbol_source?: string | null, codons?: string | null, cdna_start?: number | string | null, sift_prediction?: string | null, protein_end?: number | string | null, consequence_terms?: string[] | null, cds_start?: number | string | null, polyphen_score?: number | string | null, protein_start?: number | string | null, strand?: number | string | null, cds_end?: number | string | null, protein_id?: string | null, trembl?: string[] | null, uniparc?: string[] | null, domains?: { name?: number | string | null, db?: string | null }[] | null, hgvsc?: string | null, hgvsp?: string | null, exon?: string | null, flags?: string[] | null, intron?: string | null, mane_plus_clinical?: string | null, mane?: string[] | null, canonical?: number | string | null, swissprot?: string[] | null, mane_select?: string | null, distance?: number | string | null, alphamissense?: { am_pathogenicity?: number | string | null, am_class?: string | null } | null }[] | null, assembly_name?: string | null, colocated_variants?: { phenotype_or_disease?: number | string | null, start?: number | string | null, strand?: number | string | null, clinvar_somatic_classification?: string | null, id?: number | string | null, seq_region_name?: string | null, end?: number | string | null, allele_string?: string | null, somatic?: number | string | null, var_synonyms?: Record<string, (number | string)[]> | null, frequencies?: Record<string, any> | null, clin_sig_allele?: string | null, pubmed?: (number | string)[] | null, clin_sig?: string[] | null, clin_sig_ref_allele?: string | null, variation_id?: number | string | null }[] | null, end?: number | string | null, most_severe_consequence?: string | null, strand?: number | string | null, seq_region_name?: string | null, start?: number | string | null, id?: number | string | null, variant_class?: string | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "wrong_reference",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

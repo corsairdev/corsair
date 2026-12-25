@@ -1,0 +1,2654 @@
+{
+  "id": "formio",
+  "displayName": "Form.io",
+  "description": "Build forms, read and change their entries, and set up actions and roles on your own Form.io server.",
+  "npmPackageName": "@corsair-dev/formio",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 40,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://forms.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From API_KEYS or Settings > API Keys"
+      }
+    },
+    "check": {
+      "op": "roles.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "formio.api.access.get",
+      "shortPath": "access.get",
+      "description": "Show all roles, and for every form which roles can do what.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "Record<string, { _id?: string | number | null, title?: string | number | null, description?: string | number | null, default?: boolean | number | string | null, admin?: boolean | number | string | null, machineName?: string | number | null, created?: string | number | null, modified?: string | number | null }>"
+          },
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "Record<string, { _id?: string | number | null, title?: string | number | null, name?: string | number | null, path?: string | number | null, type?: string | number | null, display?: string | number | null, action?: string | number | null, owner?: string | number | null, machineName?: string | number | null, revisions?: string | number | null, submissionRevisions?: string | number | null, created?: string | number | null, modified?: string | number | null, tags?: (string | number)[] | null, components?: Record<string, JsonValue>[] | null, access?: { type?: string | number | null, roles?: (string | number)[] | null }[] | null, submissionAccess?: { type?: string | number | null, roles?: (string | number)[] | null }[] | null, settings?: Record<string, JsonValue> | null, properties?: Record<string, JsonValue> | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.actions.create",
+      "shortPath": "actions.create",
+      "description": "Add an action to a form: every later entry can send an email, call a webhook, give a role or sign someone in. The password and headers of a webhook and the path of its address are shown as [set].",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Kind of action, from actions.listTypes."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "handler",
+            "optional": false,
+            "type": "(before | after)[]",
+            "description": "When to run: before or after the entry is saved."
+          },
+          {
+            "key": "method",
+            "optional": false,
+            "type": "(create | update | delete | read | index | form)[]",
+            "description": "What it reacts to."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number",
+            "description": "Higher runs first."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings of the action, as actions.getType shows them."
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "When to run it, by the values of the entry."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "handler",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.actions.delete",
+      "shortPath": "actions.delete",
+      "description": "Remove an action from a form. Without Save Submission a form no longer stores its entries.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "actionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "formio.api.actions.getType",
+      "shortPath": "actions.getType",
+      "description": "Get one kind of action with the settings it takes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name of the kind, from actions.listTypes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "defaults",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "settingsForm",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.actions.list",
+      "shortPath": "actions.list",
+      "description": "List what a form does when an entry comes in, changes or is deleted. The open source server gives an API key no ids of actions, so _id is missing there. The password and headers of a webhook and the path of its address are shown as [set].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, title?: string | number | null, name?: string | number | null, priority?: number | string | null, form?: string | number | null, machineName?: string | number | null, handler?: (string | number)[] | null, method?: (string | number)[] | null, settings?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.actions.listTypes",
+      "shortPath": "actions.listTypes",
+      "description": "List the kinds of action a form can run, such as email, webhook, role and login.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, title?: string | number | null, description?: string | number | null, priority?: number | string | null, defaults?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.actions.update",
+      "shortPath": "actions.update",
+      "description": "Change an action. settings is replaced as a whole, the rest stays when it is not given. The password and headers of a webhook and the path of its address are shown as [set].",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "actionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the action."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "handler",
+            "optional": true,
+            "type": "(before | after)[]",
+            "description": "When to run: before or after the entry is saved."
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "(create | update | delete | read | index | form)[]",
+            "description": "What it reacts to."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings of the action, as actions.getType shows them."
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "handler",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.configure",
+      "shortPath": "forms.configure",
+      "description": "Change the fields, address or access of a form that people may be using. components is the complete list: a field that is left out is gone from the form, and its value is dropped when an entry is saved again. Access rules decide who can read and send entries. What is not given stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Fields of the form, each with type, key, label and input true. Types include textfield, textarea, number, email, checkbox, select, radio, datetime, file, container, datagrid and button. Add a button with action submit."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Links to the old path stop working."
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "form | wizard | pdf"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type: string, roles: string[] }[]",
+            "description": "Who can read, change and delete the form itself. This is the complete list: a rule that is left out is gone, so read forms.get first."
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type: string, roles: string[] }[]",
+            "description": "Who can create, read, change and delete entries. This is the complete list: a rule that is left out is gone, so read forms.get first."
+          },
+          {
+            "key": "fieldMatchAccess",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Rules that depend on the value of a field."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "All settings of the form."
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets the entries in place of this server."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "current | original",
+            "description": "Keep versions of the form, Enterprise only."
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "true",
+            "description": "Keep versions of entries, Enterprise only."
+          },
+          {
+            "key": "_vnote",
+            "optional": true,
+            "type": "string",
+            "description": "Note for the version, Enterprise only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Create a form or a resource that stores its entries. Every role can read its fields, visitors who are not signed in too, and only administrators can send entries until forms.configure sets submissionAccess.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Unique name in letters, digits, hyphens and slashes."
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Unique path of the form, in the same characters."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "form | resource",
+            "description": "form without it."
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "form | wizard | pdf",
+            "description": "wizard shows each panel as a page."
+          },
+          {
+            "key": "components",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Fields of the form, each with type, key, label and input true. Types include textfield, textarea, number, email, checkbox, select, radio, datetime, file, container, datagrid and button. Add a button with action submit."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Own values to keep with the form."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Delete a form with all its entries and actions. It is only marked as deleted: the data stays in the database of the server.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "formio.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Get a form with its fields and access rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.getDraft",
+      "shortPath": "forms.getDraft",
+      "description": "Get the unpublished draft of a form. Needs the Enterprise server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.getFields",
+      "shortPath": "forms.getFields",
+      "description": "List all fields of a form in one flat list, without the layout.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | number | null, type?: string | number | null, label?: string | number | null, input?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.forms.getVersion",
+      "shortPath": "forms.getVersion",
+      "description": "Get one version of a form. Needs the Enterprise server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string | number",
+            "description": "Number of the version, the _vid in forms.listVersions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List forms and resources. A resource is a table of records, such as users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 10 without it."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip. When fewer than limit come back, that was the last page."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, comma-separated. A minus sorts downwards."
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, all of them without it."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "What to match, by field: title, name, path, type (form or resource), tags, display, owner, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, title?: string | number | null, name?: string | number | null, path?: string | number | null, type?: string | number | null, display?: string | number | null, action?: string | number | null, owner?: string | number | null, machineName?: string | number | null, revisions?: string | number | null, submissionRevisions?: string | number | null, created?: string | number | null, modified?: string | number | null, tags?: (string | number)[] | null, components?: Record<string, JsonValue>[] | null, access?: { type?: string | number | null, roles?: (string | number)[] | null }[] | null, submissionAccess?: { type?: string | number | null, roles?: (string | number)[] | null }[] | null, settings?: Record<string, JsonValue> | null, properties?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.forms.listVersions",
+      "shortPath": "forms.listVersions",
+      "description": "List the published versions of a form. Needs the Enterprise server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, title?: string | number | null, name?: string | number | null, path?: string | number | null, type?: string | number | null, display?: string | number | null, action?: string | number | null, owner?: string | number | null, machineName?: string | number | null, revisions?: string | number | null, submissionRevisions?: string | number | null, created?: string | number | null, modified?: string | number | null, tags?: (string | number)[] | null, components?: Record<string, JsonValue>[] | null, access?: { type?: string | number | null, roles?: (string | number)[] | null }[] | null, submissionAccess?: { type?: string | number | null, roles?: (string | number)[] | null }[] | null, settings?: Record<string, JsonValue> | null, properties?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.forms.saveDraft",
+      "shortPath": "forms.saveDraft",
+      "description": "Save a draft of a form without publishing it. An earlier draft is replaced. Publish with forms.configure. Needs the Enterprise server.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "components",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Fields of the form, each with type, key, label and input true. Types include textfield, textarea, number, email, checkbox, select, radio, datetime, file, container, datagrid and button. Add a button with action submit."
+          },
+          {
+            "key": "_vnote",
+            "optional": true,
+            "type": "string",
+            "description": "Note for the draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.forms.update",
+      "shortPath": "forms.update",
+      "description": "Change the title, tags or own values of a form. The rest stays.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "All tags the form should have."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "All own values the form should have."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissionRevisions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "submissionAccess",
+            "optional": true,
+            "type": "{ type?: string | number | null, roles?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.project.export",
+      "shortPath": "project.export",
+      "description": "Export all forms, resources, actions and roles as one template, without entries. The password and headers of a webhook and the path of its address are shown as [set].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.project.import",
+      "shortPath": "project.import",
+      "description": "Put forms, resources, actions and roles from a template on the server. Those with the same name or path are overwritten, with their fields and access. Each form in the template loses all actions it has on the server, and only those in actions come back: emails, webhooks, and Save Submission, without which a form takes entries and stores nothing. One with a resource in its settings stores a copy there and nothing in the form. A webhook needs its real address, which project.export hides.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template",
+            "optional": false,
+            "type": "{ title: string, version: string, name: string, roles: Record<string, JsonValue>, forms: Record<string, JsonValue>, resources: Record<string, JsonValue>, actions: Record<string, JsonValue> }"
+          },
+          {
+            "key": "withoutSaving",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true when a form in the template would store no entries: it has no Save Submission action with create in method, before in handler and no resource in settings."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "formio.api.reports.run",
+      "shortPath": "reports.run",
+      "description": "Run a MongoDB aggregation over the entries of all forms. Stages that write, $out and $merge, are refused. Needs the Enterprise server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "The stages. Start with a $match on form, the id of a form."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "formio.api.roles.create",
+      "shortPath": "roles.create",
+      "description": "Create a role. It can read the fields of every form, and nothing else until a form gives it access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Unique title."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.roles.delete",
+      "shortPath": "roles.delete",
+      "description": "Delete a role. People and forms lose the access it gave. The default and administrator roles can not be deleted.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the role, the _id in roles.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "formio.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Get one role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the role, the _id in roles.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List the roles people can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 10 without it."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip. When fewer than limit come back, that was the last page."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, comma-separated. A minus sorts downwards."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, title?: string | number | null, description?: string | number | null, default?: boolean | number | string | null, admin?: boolean | number | string | null, machineName?: string | number | null, created?: string | number | null, modified?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.roles.update",
+      "shortPath": "roles.update",
+      "description": "Change a role. admin gives everyone who has it full access to the server, default is the role of visitors who are not signed in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the role, the _id in roles.list."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "machineName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.check",
+      "shortPath": "submissions.check",
+      "description": "Check values against the rules of a form without saving them or running its actions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field key. forms.get shows the fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.create",
+      "shortPath": "submissions.create",
+      "description": "Add an entry to a form that only stores its entries. A form that also sends messages, gives roles, or holds passwords or another form is refused, see submissions.submit. A field the form does not have is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field key. forms.get shows the fields."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Own values to keep beside the entry, such as where it came from."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.createMany",
+      "shortPath": "submissions.createMany",
+      "description": "Add entries to a form that only stores its entries, in one call. Those that fail the rules of the form are listed under failures, the others are saved.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>, metadata?: Record<string, JsonValue> }[]",
+            "description": "The entries."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "insertedCount",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "successes",
+            "optional": true,
+            "type": "{ submission?: { _id?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "failures",
+            "optional": true,
+            "type": "{ originalIndex?: number | string | null, errors?: Record<string, JsonValue>[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.delete",
+      "shortPath": "submissions.delete",
+      "description": "Delete an entry. Actions of the form that listen to deletions run. It is only marked as deleted: the data stays in the database of the server.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the entry, the _id in submissions.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "formio.api.submissions.deleteAll",
+      "shortPath": "submissions.deleteAll",
+      "description": "Delete every entry of a form. The form stays. It is only marked as deleted: the data stays in the database of the server.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "formio.api.submissions.export",
+      "shortPath": "submissions.export",
+      "description": "Export the entries of a form as a JSON or CSV file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv",
+            "description": "json without it."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "What to match, by field: data.KEY, metadata.KEY, owner, roles, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.get",
+      "shortPath": "submissions.get",
+      "description": "Get one entry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the entry, the _id in submissions.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "List the entries of a form or the records of a resource, with filters, sorting and paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 10 without it."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip. When fewer than limit come back, that was the last page."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, comma-separated. A minus sorts downwards."
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, all of them without it."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "What to match, by field: data.KEY, such as data.email, metadata.KEY, owner, roles, created or modified. Add __ne, __gt, __gte, __lt, __lte, __in, __nin (comma-separated values), __exists (true or false) or __regex to a name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, form?: string | number | null, created?: string | number | null, modified?: string | number | null, owner?: string | number | null, roles?: (string | number)[] | null, access?: Record<string, JsonValue>[] | null, metadata?: Record<string, JsonValue> | null, data?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.submissions.listVersions",
+      "shortPath": "submissions.listVersions",
+      "description": "List the versions of an entry. Needs the Enterprise server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the entry, the _id in submissions.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, form?: string | number | null, created?: string | number | null, modified?: string | number | null, owner?: string | number | null, roles?: (string | number)[] | null, access?: Record<string, JsonValue>[] | null, metadata?: Record<string, JsonValue> | null, data?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "formio.api.submissions.replace",
+      "shortPath": "submissions.replace",
+      "description": "Replace all values of an entry. A value that is not given is lost. The actions of the form run, and those of forms nested in it: emails, webhooks, roles, sign-ins and copies into other resources. On the open source server an API key gets a 401 for a form that saves another one with it, and nothing is stored. It also sets who owns an entry and who can use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the entry, the _id in submissions.list."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "All values of the entry, by field key."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "All own values beside the entry."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[]",
+            "description": "Roles the account keeps. Others are taken away, and new ones can not be added here. The server ignores an empty list, so the last role can not be taken away."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.replaceMany",
+      "shortPath": "submissions.replaceMany",
+      "description": "Replace all values of many entries, and add those whose _id is new or missing. A value that is not given is lost. Those that fail the rules of the form are listed under failures. Actions that run before an entry is saved do run, those after it do not.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ _id?: string | number, data: Record<string, JsonValue>, metadata?: Record<string, JsonValue> }[]",
+            "description": "The entries."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upsertedCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "modifiedCount",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "upserted",
+            "optional": true,
+            "type": "{ submission?: { _id?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "{ submission?: { _id?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "failures",
+            "optional": true,
+            "type": "{ originalIndex?: number | string | null, errors?: Record<string, JsonValue>[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.submit",
+      "shortPath": "submissions.submit",
+      "description": "Send an entry in as a visitor would. The actions of the form run, and those of forms nested in it: emails, webhooks, roles, sign-ins and copies into other resources. On the open source server an API key gets a 401 for a form that saves another one with it, and nothing is stored. Use it for accounts too, whose password goes in data. When the form has no Save Submission action, nothing is stored and the answer has no _id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field key. forms.get shows the fields."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Own values to keep beside the entry, such as where it came from."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "Id of the entry of the person who owns it."
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Who else can use this entry, each with type and resources."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.submissions.update",
+      "shortPath": "submissions.update",
+      "description": "Change values of an entry on a form that only stores its entries. Other values stay, also those beside a given field of a container. A grid or a list is replaced as a whole, so give all its rows. A form that also sends messages, or holds passwords or another form, is refused, see submissions.replace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the form or resource, the _id in forms.list."
+          },
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the entry, the _id in submissions.list."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field key. forms.get shows the fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formio.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Create a token that opens the given paths with full rights for a limited time, for a link or an app. It can not be taken back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allow",
+            "optional": false,
+            "type": "{ method: GET | POST | PUT | PATCH | DELETE, path: string }[]",
+            "description": "What the token opens."
+          },
+          {
+            "key": "seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long it works, 3600 without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

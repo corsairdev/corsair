@@ -1,0 +1,960 @@
+{
+  "id": "mindee",
+  "displayName": "Mindee",
+  "description": "Read invoices, receipts, identity papers and other documents with your Mindee models: fields, text, kinds of document, crops and splits.",
+  "npmPackageName": "@corsair-dev/mindee",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From Settings > API Keys"
+      }
+    },
+    "check": {
+      "op": "models.list",
+      "args": {
+        "per_page": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "mindee.api.documents.classify",
+      "shortPath": "documents.classify",
+      "description": "Tell what kind of document a file is, with a classification model. Pages that go on to a chained extraction model cost credits of extraction instead. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getClassification with the id at the end of result_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the model, from models.list. Its model_type has to fit this operation."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string",
+            "description": "Your own name for this file. It comes back with the job and the result."
+          },
+          {
+            "key": "webhook_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included."
+          },
+          {
+            "key": "replace_classes",
+            "optional": true,
+            "type": "{ classification_values: { name: string, guidelines?: string | null, chained_model_id?: string | number | null }[] }",
+            "description": "Kinds of document for this file only, in place of the ones of the model. chained_model_id names an extraction model to run on each."
+          },
+          {
+            "key": "extraction_text_context",
+            "optional": true,
+            "type": "string",
+            "description": "Hints for the extraction model that runs after this one, such as what the documents are about."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.documents.crop",
+      "shortPath": "documents.crop",
+      "description": "Find the separate documents on a photo or scan, with a crop model. When the model or chained_model_id runs an extraction model on the crops, each crop costs a page of extraction as well: 37 receipts on 23 pages cost 37 pages more. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getCrops with the id at the end of result_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the model, from models.list. Its model_type has to fit this operation."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string",
+            "description": "Your own name for this file. It comes back with the job and the result."
+          },
+          {
+            "key": "webhook_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included."
+          },
+          {
+            "key": "replace_classes",
+            "optional": true,
+            "type": "{ classification_values: { name: string, guidelines?: string | null, chained_model_id?: string | number | null }[] }",
+            "description": "Kinds of document for this file only, in place of the ones of the model. chained_model_id names an extraction model to run on each."
+          },
+          {
+            "key": "extraction_text_context",
+            "optional": true,
+            "type": "string",
+            "description": "Hints for the extraction model that runs after this one, such as what the documents are about."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.documents.extract",
+      "shortPath": "documents.extract",
+      "description": "Read the fields of a document, such as the totals of an invoice, with an extraction model. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getExtraction with the id at the end of result_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the model, from models.list. Its model_type has to fit this operation."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string",
+            "description": "Your own name for this file. It comes back with the job and the result."
+          },
+          {
+            "key": "webhook_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included."
+          },
+          {
+            "key": "replace_fields",
+            "optional": true,
+            "type": "{ fields: { title: string, name: string, is_array: boolean, unique_values?: boolean, description: string, guidelines?: string | null, classification_values?: string[], type: string | number | date | boolean | classification | nested_object | object_detection | barcode, item_span_pages?: boolean, nested_fields?: { title: string, name: string, is_array: boolean, unique_values?: boolean, description: string, guidelines?: string | null, classification_values?: string[], type: string | number | date | boolean | classification }[] }[] }",
+            "description": "Fields to look for in this file only, in place of the ones of the model."
+          },
+          {
+            "key": "raw_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return the whole text of the document. Left out, the setting of the model counts."
+          },
+          {
+            "key": "polygon",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return where on the page each value is. Left out, the setting of the model counts."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return how sure each value is. Left out, the setting of the model counts."
+          },
+          {
+            "key": "rag",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the active example documents of the model, see ragDocuments.list. Left out, the setting of the model counts."
+          },
+          {
+            "key": "text_context",
+            "optional": true,
+            "type": "string",
+            "description": "Hints for this file, such as: this is a receipt from a grocery store."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.documents.readText",
+      "shortPath": "documents.readText",
+      "description": "Read all words of a document and their place, with an OCR model. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getText with the id at the end of result_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the model, from models.list. Its model_type has to fit this operation."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string",
+            "description": "Your own name for this file. It comes back with the job and the result."
+          },
+          {
+            "key": "webhook_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.documents.split",
+      "shortPath": "documents.split",
+      "description": "Find where each document starts and ends in a file with several of them, with a split model. Pages that go on to a chained extraction model cost credits of extraction instead. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getSplits with the id at the end of result_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the model, from models.list. Its model_type has to fit this operation."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string",
+            "description": "Your own name for this file. It comes back with the job and the result."
+          },
+          {
+            "key": "webhook_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included."
+          },
+          {
+            "key": "replace_classes",
+            "optional": true,
+            "type": "{ classification_values: { name: string, guidelines?: string | null, chained_model_id?: string | number | null }[] }",
+            "description": "Kinds of document for this file only, in place of the ones of the model. chained_model_id names an extraction model to run on each."
+          },
+          {
+            "key": "extraction_text_context",
+            "optional": true,
+            "type": "string",
+            "description": "Hints for the extraction model that runs after this one, such as what the documents are about."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.documents.verifyIdentity",
+      "shortPath": "documents.verifyIdentity",
+      "description": "Check a photo of an identity document for signs of fraud, with an ID verification model. Only for people who know and agree. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getIdentity with the id at the end of result_url.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the model, from models.list. Its model_type has to fit this operation."
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Both sides of the document, in one file or two, with at most 6 pages."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string",
+            "description": "Your own name for this file. It comes back with the job and the result."
+          },
+          {
+            "key": "webhook_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included."
+          },
+          {
+            "key": "declarative_data",
+            "optional": true,
+            "type": "{ given_names?: string, surnames?: string, customary_name?: string, date_of_birth?: string, place_of_birth?: string, sex?: F | M | X, nationality?: string, id_number?: string, date_of_issue?: string, date_of_expiry?: string, authority?: string }",
+            "description": "What the person says about themselves. Each value is compared with the document."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get the state of a file that was sent: Processing, Processed or Failed. Wait 3 seconds before the first call and a second between calls. result_url ends with the id of the result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "job.id of the reply that took the file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, alias?: string | number | null, created_at?: string | number | null, completed_at?: string | number | null, status?: string | number | null, polling_url?: string | number | null, result_url?: string | number | null, webhooks?: { id?: string | number | null, created_at?: string | number | null, status?: string | number | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null, attempts_count?: number | string | null }[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null, status?: number | string | null, errors?: { pointer?: string | number | null, detail?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.models.list",
+      "shortPath": "models.list",
+      "description": "List the models of the organization, with their webhooks. Only the host of a webhook address is shown, as the rest can hold a token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name."
+          },
+          {
+            "key": "model_type",
+            "optional": true,
+            "type": "extraction | classification | crop | split | ocr | id_verification"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "How many a page, 50 without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, model_type?: string | number | null, webhooks?: { id?: string | number | null, name?: string | number | null, url?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ per_page?: number | string | null, page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.ragDocuments.delete",
+      "shortPath": "ragDocuments.delete",
+      "description": "Delete an example document. Later extractions no longer use it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the example document, from ragDocuments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "mindee.api.ragDocuments.get",
+      "shortPath": "ragDocuments.get",
+      "description": "Get an example document with its annotation, the right value of each field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the example document, from ragDocuments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_matches",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_match_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "annotation",
+            "optional": true,
+            "type": "{ fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null, selected?: boolean | number | string | null, guidelines?: string | number | null } | { fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | null }> | null, selected?: boolean | number | string | null, guidelines?: string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | { fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | null }> | null }[] | null, selected?: boolean | number | string | null, guidelines?: string | number | null }> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.ragDocuments.list",
+      "shortPath": "ragDocuments.list",
+      "description": "List the example documents of an extraction model. Extractions with rag use the active ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the extraction model, from models.list."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the file name."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "How many a page, 50 without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rag_documents",
+            "optional": false,
+            "type": "{ id?: string | number | null, model_id?: string | number | null, filename?: string | number | null, created_at?: string | number | null, total_matches?: number | string | null, last_match_at?: string | number | null, status?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ per_page?: number | string | null, page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.ragDocuments.update",
+      "shortPath": "ragDocuments.update",
+      "description": "Change the annotation of an example document, or switch it between Draft and Active. Later extractions with rag follow the active ones. Activating needs at least one selected field and takes a while, see status in ragDocuments.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the example document, from ragDocuments.list."
+          },
+          {
+            "key": "annotation",
+            "optional": true,
+            "type": "{ fields: Record<string, { value: boolean | number | number | string | null, selected: boolean, guidelines?: string | null } | { fields: Record<string, { value: boolean | number | number | string | null } | { items: { value: boolean | number | number | string | null }[] }>, selected: boolean, guidelines?: string | null } | { items: { value: boolean | number | number | string | null }[] | { fields: Record<string, { value: boolean | number | number | string | null } | { items: { value: boolean | number | number | string | null }[] }> }[], selected: boolean, guidelines?: string | null }> }",
+            "description": "The right values, as ragDocuments.get shows them. All annotation data must be updated in a single call, so give every field of the document. selected decides whether a field is used for later extractions."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Draft | Active"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_matches",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_match_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "annotation",
+            "optional": true,
+            "type": "{ fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null, selected?: boolean | number | string | null, guidelines?: string | number | null } | { fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | null }> | null, selected?: boolean | number | string | null, guidelines?: string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | { fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | null }> | null }[] | null, selected?: boolean | number | string | null, guidelines?: string | number | null }> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.ragDocuments.upload",
+      "shortPath": "ragDocuments.upload",
+      "description": "Add an example document to an extraction model. Mindee reads it within seconds, and it stays a draft that changes nothing until ragDocuments.update activates it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the extraction model, from models.list."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The example document."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "model_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_matches",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_match_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "annotation",
+            "optional": true,
+            "type": "{ fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null, selected?: boolean | number | string | null, guidelines?: string | number | null } | { fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | null }> | null, selected?: boolean | number | string | null, guidelines?: string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | { fields?: Record<string, { value?: boolean | number | string | number | string | string | number | null } | { items?: { value?: boolean | number | string | number | string | string | number | null }[] | null }> | null }[] | null, selected?: boolean | number | string | null, guidelines?: string | number | null }> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mindee.api.results.getClassification",
+      "shortPath": "results.getClassification",
+      "description": "Get the kind of document found by documents.classify. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inference_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the result: the last part of result_url in jobs.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inference: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { classification?: { document_type?: string | number | null, extraction_response?: { inference?: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null }[] | null, confidence?: string | number | null }> | null, raw_text?: { pages?: { content?: string | number | null }[] | null } | null, rag?: { retrieved_document_id?: string | number | null } | null, computed_fields?: Record<string, { value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { items?: ({ value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null })[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null }> | null } | null, active_options?: { raw_text?: boolean | number | string | null, polygon?: boolean | number | string | null, confidence?: boolean | number | string | null, rag?: boolean | number | string | null, text_context?: boolean | number | string | null, data_schema?: { replace?: boolean | number | string | null } | null } | null } | null } | null } | null } | null } } | { inference: { id: string, result: Record<string, JsonValue> } }"
+      }
+    },
+    {
+      "path": "mindee.api.results.getCrops",
+      "shortPath": "results.getCrops",
+      "description": "Get the documents found by documents.crop, with their place on the page. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inference_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the result: the last part of result_url in jobs.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inference: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { crops?: { object_type?: string | number | null, location?: { polygon?: JsonValue[][] | null, page?: number | string | null } | null, extraction_response?: { inference?: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null }[] | null, confidence?: string | number | null }> | null, raw_text?: { pages?: { content?: string | number | null }[] | null } | null, rag?: { retrieved_document_id?: string | number | null } | null, computed_fields?: Record<string, { value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { items?: ({ value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null })[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null }> | null } | null, active_options?: { raw_text?: boolean | number | string | null, polygon?: boolean | number | string | null, confidence?: boolean | number | string | null, rag?: boolean | number | string | null, text_context?: boolean | number | string | null, data_schema?: { replace?: boolean | number | string | null } | null } | null } | null } | null }[] | null } | null } } | { inference: { id: string, result: Record<string, JsonValue> } }"
+      }
+    },
+    {
+      "path": "mindee.api.results.getExtraction",
+      "shortPath": "results.getExtraction",
+      "description": "Get the fields read by documents.extract. Each has a value, items or fields. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inference_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the result: the last part of result_url in jobs.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inference: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null }[] | null, confidence?: string | number | null }> | null, raw_text?: { pages?: { content?: string | number | null }[] | null } | null, rag?: { retrieved_document_id?: string | number | null } | null, computed_fields?: Record<string, { value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { items?: ({ value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null })[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null }> | null } | null, active_options?: { raw_text?: boolean | number | string | null, polygon?: boolean | number | string | null, confidence?: boolean | number | string | null, rag?: boolean | number | string | null, text_context?: boolean | number | string | null, data_schema?: { replace?: boolean | number | string | null } | null } | null } } | { inference: { id: string, result: Record<string, JsonValue> } }"
+      }
+    },
+    {
+      "path": "mindee.api.results.getIdentity",
+      "shortPath": "results.getIdentity",
+      "description": "Get the checks made by documents.verifyIdentity. is_accepted is a hint: read the triggered checks before deciding about a person. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inference_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the result: the last part of result_url in jobs.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inference: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, files?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null }[] | null, result?: { checks?: { name?: string | number | null, code?: string | number | null, is_triggered?: boolean | number | string | null, severity?: string | number | null, details?: { name?: string | number | null, value?: string | number | number | string | boolean | number | string | null }[] | null }[] | null, extractions?: { location?: { polygon?: JsonValue[][] | null, page?: number | string | null } | null, extraction_response?: { inference?: { file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null }[] | null, confidence?: string | number | null }> | null, raw_text?: { pages?: { content?: string | number | null }[] | null } | null, rag?: { retrieved_document_id?: string | number | null } | null, computed_fields?: Record<string, { value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { items?: ({ value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null })[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null }> | null } | null } | null } | null }[] | null, is_accepted?: boolean | number | string | null } | null } } | { inference: { id: string, result: Record<string, JsonValue> } }"
+      }
+    },
+    {
+      "path": "mindee.api.results.getSplits",
+      "shortPath": "results.getSplits",
+      "description": "Get the page ranges found by documents.split. Page numbers start at 0. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inference_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the result: the last part of result_url in jobs.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inference: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { splits?: { page_range?: (number | string)[] | null, document_type?: string | number | null, extraction_response?: { inference?: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, fields?: Record<string, { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null } | { items?: { locations?: { polygon?: JsonValue[][] | null, page?: number | string | null }[] | null, confidence?: string | number | null, value?: boolean | number | string | number | string | string | number | null }[] | null, confidence?: string | number | null }> | null }[] | null, confidence?: string | number | null }> | null, raw_text?: { pages?: { content?: string | number | null }[] | null } | null, rag?: { retrieved_document_id?: string | number | null } | null, computed_fields?: Record<string, { value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null } | { items?: ({ value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null } | { fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null })[] | null, error?: { detail?: string | number | null, title?: string | number | null, code?: string | number | null } | null }> | null } | null, active_options?: { raw_text?: boolean | number | string | null, polygon?: boolean | number | string | null, confidence?: boolean | number | string | null, rag?: boolean | number | string | null, text_context?: boolean | number | string | null, data_schema?: { replace?: boolean | number | string | null } | null } | null } | null } | null }[] | null } | null } } | { inference: { id: string, result: Record<string, JsonValue> } }"
+      }
+    },
+    {
+      "path": "mindee.api.results.getText",
+      "shortPath": "results.getText",
+      "description": "Get the text and words read by documents.readText. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inference_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the result: the last part of result_url in jobs.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ inference: { id?: string | number | null, job?: { id?: string | number | null } | null, model?: { id?: string | number | null } | null, file?: { name?: string | number | null, alias?: string | number | null, page_count?: number | string | null, mime_type?: string | number | null } | null, result?: { pages?: { words?: { content?: string | number | null, polygon?: JsonValue[][] | null }[] | null, content?: string | number | null }[] | null } | null } } | { inference: { id: string, result: Record<string, JsonValue> } }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "mindee.webhooks.documents.failed",
+      "shortPath": "documents.failed",
+      "description": "Mindee could not process a file, with the reason.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "failed"
+          },
+          {
+            "key": "inferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ name: string | null, alias: string | null }[]"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code: string | null, title: string | null, detail: string | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event: processed | failed, inferenceId: string, jobId: string | null, modelId: string, files: { name: string | null, alias: string | null }[], result?: Record<string, any>, error?: { code: string | null, title: string | null, detail: string | null } | null }",
+      "usageExample": "mindee({\n    webhookHooks: {\n        documents: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mindee.webhooks.documents.processed",
+      "shortPath": "documents.processed",
+      "description": "Mindee has finished a file. Carries the result, in the form the results operations give it. For an identity check it carries only the ids, so read that one with results.getIdentity, and do not let the model delete results once fetched.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "processed"
+          },
+          {
+            "key": "inferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ name: string | null, alias: string | null }[]"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code: string | null, title: string | null, detail: string | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event: processed | failed, inferenceId: string, jobId: string | null, modelId: string, files: { name: string | null, alias: string | null }[], result?: Record<string, any>, error?: { code: string | null, title: string | null, detail: string | null } | null }",
+      "usageExample": "mindee({\n    webhookHooks: {\n        documents: {\n            processed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

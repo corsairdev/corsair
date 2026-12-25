@@ -1,0 +1,1917 @@
+{
+  "id": "artic",
+  "displayName": "Art Institute of Chicago",
+  "description": "Search the collection of the Art Institute of Chicago: artworks, artists, exhibitions, galleries and images.",
+  "npmPackageName": "@corsair-dev/artic",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 29,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Your project and contact email address",
+        "placeholder": "Example Research (admin@example.org)",
+        "example": "Fixture Tests (team@museum-fixture.org)"
+      }
+    },
+    "check": {
+      "op": "artworks.list",
+      "args": {
+        "fields": ["id", "title"],
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "artic.api.artists.get",
+      "shortPath": "artists.get",
+      "description": "Read one artist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the artist, from artists.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | sort_title | alt_titles | is_artist | agent_type_id | agent_type_title | birth_date | death_date | description | ulan_id | vocab_ids | wikidata_id | archives | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, sort_title?: string | null, alt_titles?: string[] | null, is_artist?: boolean | null, agent_type_id?: number | null, agent_type_title?: string | null, birth_date?: number | null, death_date?: number | null, description?: string | null, ulan_id?: number | null, vocab_ids?: any[] | null, wikidata_id?: any | null, archives?: any[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_all?: { input?: string[] | null, weight?: number | null, contexts?: { groupings?: string[] | null } | null } | null, suggest_autocomplete_boosted?: { input?: string[] | null, weight?: number | null } | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.artists.list",
+      "shortPath": "artists.list",
+      "description": "List artists, makers and cultures, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | sort_title | alt_titles | is_artist | agent_type_id | agent_type_title | birth_date | death_date | description | ulan_id | vocab_ids | wikidata_id | archives | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, sort_title?: string | null, alt_titles?: string[] | null, is_artist?: boolean | null, agent_type_id?: number | null, agent_type_title?: string | null, birth_date?: number | null, death_date?: number | null, description?: string | null, ulan_id?: number | null, vocab_ids?: any[] | null, wikidata_id?: any | null, archives?: any[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_all?: { input?: string[] | null, weight?: number | null, contexts?: { groupings?: string[] | null } | null } | null, suggest_autocomplete_boosted?: { input?: string[] | null, weight?: number | null } | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.artists.search",
+      "shortPath": "artists.search",
+      "description": "Search artists, makers and cultures.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | sort_title | alt_titles | is_artist | agent_type_id | agent_type_title | birth_date | death_date | description | ulan_id | vocab_ids | wikidata_id | archives | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, sort_title?: string | null, alt_titles?: string[] | null, is_artist?: boolean | null, agent_type_id?: number | null, agent_type_title?: string | null, birth_date?: number | null, death_date?: number | null, description?: string | null, ulan_id?: number | null, vocab_ids?: any[] | null, wikidata_id?: any | null, archives?: any[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_all?: { input?: string[] | null, weight?: number | null, contexts?: { groupings?: string[] | null } | null } | null, suggest_autocomplete_boosted?: { input?: string[] | null, weight?: number | null } | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.artworks.get",
+      "shortPath": "artworks.get",
+      "description": "Read one artwork. It has everything the museum publishes about it: history, provenance, artists, styles and image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the artwork, from artworks.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | alt_titles | thumbnail | main_reference_number | date_start | date_end | date_display | date_qualifier_title | date_qualifier_id | artist_display | place_of_origin | description | short_description | dimensions | dimensions_detail | medium_display | inscriptions | credit_line | catalogue_display | publication_history | exhibition_history | provenance_text | edition | publishing_verification_level | fiscal_year | is_public_domain | is_zoomable | max_zoom_window_size | copyright_notice | has_multimedia_resources | has_educational_resources | has_advanced_imaging | colorfulness | color | latitude | longitude | latlon | is_on_view | on_loan_display | gallery_title | gallery_id | nomisma_id | artwork_type_title | artwork_type_id | department_title | department_id | artist_id | artist_title | alt_artist_ids | artist_ids | artist_titles | category_ids | category_titles | term_titles | style_id | style_title | alt_style_ids | style_ids | style_titles | classification_id | classification_title | alt_classification_ids | classification_ids | classification_titles | subject_id | alt_subject_ids | subject_ids | subject_titles | material_id | alt_material_ids | material_ids | material_titles | technique_id | alt_technique_ids | technique_ids | technique_titles | theme_titles | image_id | alt_image_ids | document_ids | sound_ids | video_ids | text_ids | section_ids | section_titles | site_ids | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, is_boosted?: boolean | null, title?: string | null, alt_titles?: any[] | null, thumbnail?: { lqip?: string | null, width?: number | null, height?: number | null, alt_text?: string | null } | null, main_reference_number?: string | null, has_not_been_viewed_much?: boolean | null, boost_rank?: number | null, date_start?: number | null, date_end?: number | null, date_display?: string | null, date_qualifier_title?: string | null, date_qualifier_id?: number | null, artist_display?: string | null, place_of_origin?: string | null, description?: string | null, short_description?: string | null, dimensions?: string | null, dimensions_detail?: { depth?: number | null, width?: number | null, height?: number | null, diameter?: number | null, clarification?: string | null }[] | null, medium_display?: string | null, inscriptions?: string | null, credit_line?: string | null, catalogue_display?: string | null, publication_history?: string | null, exhibition_history?: string | null, provenance_text?: string | null, edition?: string | null, publishing_verification_level?: string | null, internal_department_id?: number | null, fiscal_year?: number | null, fiscal_year_deaccession?: any | null, is_public_domain?: boolean | null, is_zoomable?: boolean | null, max_zoom_window_size?: number | null, copyright_notice?: string | null, has_multimedia_resources?: boolean | null, has_educational_resources?: boolean | null, has_advanced_imaging?: boolean | null, colorfulness?: number | null, color?: { h?: number | null, l?: number | null, s?: number | null, percentage?: number | null, population?: number | null } | null, latitude?: number | null, longitude?: number | null, latlon?: string | null, is_on_view?: boolean | null, on_loan_display?: string | null, gallery_title?: string | null, gallery_id?: number | null, nomisma_id?: any | null, artwork_type_title?: string | null, artwork_type_id?: number | null, department_title?: string | null, department_id?: string | null, artist_id?: number | null, artist_title?: string | null, alt_artist_ids?: any[] | null, artist_ids?: number[] | null, artist_titles?: string[] | null, category_ids?: string[] | null, category_titles?: string[] | null, term_titles?: string[] | null, style_id?: string | null, style_title?: string | null, alt_style_ids?: string[] | null, style_ids?: string[] | null, style_titles?: string[] | null, classification_id?: string | null, classification_title?: string | null, alt_classification_ids?: string[] | null, classification_ids?: string[] | null, classification_titles?: string[] | null, subject_id?: string | null, alt_subject_ids?: string[] | null, subject_ids?: string[] | null, subject_titles?: string[] | null, material_id?: string | null, alt_material_ids?: string[] | null, material_ids?: string[] | null, material_titles?: string[] | null, technique_id?: string | null, alt_technique_ids?: string[] | null, technique_ids?: string[] | null, technique_titles?: string[] | null, theme_titles?: string[] | null, image_id?: string | null, alt_image_ids?: string[] | null, document_ids?: string[] | null, sound_ids?: string[] | null, video_ids?: any[] | null, text_ids?: string[] | null, section_ids?: number[] | null, section_titles?: string[] | null, site_ids?: number[] | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null, weight?: number | null }[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_boosted?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.artworks.getManifest",
+      "shortPath": "artworks.getManifest",
+      "description": "Read the IIIF manifest of an artwork, which image viewers open.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the artwork, from artworks.search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "@type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "{ value?: string | null, language?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ label?: string | null, value?: string | number | string[] | null }[] | null"
+          },
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sequences",
+            "optional": true,
+            "type": "{ canvases?: { @id?: string | null, label?: string | null, width?: number | null, height?: number | null, images?: { resource?: { @id?: string | null, width?: number | null, height?: number | null } | null }[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.artworks.list",
+      "shortPath": "artworks.list",
+      "description": "List artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | alt_titles | thumbnail | main_reference_number | date_start | date_end | date_display | date_qualifier_title | date_qualifier_id | artist_display | place_of_origin | description | short_description | dimensions | dimensions_detail | medium_display | inscriptions | credit_line | catalogue_display | publication_history | exhibition_history | provenance_text | edition | publishing_verification_level | fiscal_year | is_public_domain | is_zoomable | max_zoom_window_size | copyright_notice | has_multimedia_resources | has_educational_resources | has_advanced_imaging | colorfulness | color | latitude | longitude | latlon | is_on_view | on_loan_display | gallery_title | gallery_id | nomisma_id | artwork_type_title | artwork_type_id | department_title | department_id | artist_id | artist_title | alt_artist_ids | artist_ids | artist_titles | category_ids | category_titles | term_titles | style_id | style_title | alt_style_ids | style_ids | style_titles | classification_id | classification_title | alt_classification_ids | classification_ids | classification_titles | subject_id | alt_subject_ids | subject_ids | subject_titles | material_id | alt_material_ids | material_ids | material_titles | technique_id | alt_technique_ids | technique_ids | technique_titles | theme_titles | image_id | alt_image_ids | document_ids | sound_ids | video_ids | text_ids | section_ids | section_titles | site_ids | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, is_boosted?: boolean | null, title?: string | null, alt_titles?: any[] | null, thumbnail?: { lqip?: string | null, width?: number | null, height?: number | null, alt_text?: string | null } | null, main_reference_number?: string | null, has_not_been_viewed_much?: boolean | null, boost_rank?: number | null, date_start?: number | null, date_end?: number | null, date_display?: string | null, date_qualifier_title?: string | null, date_qualifier_id?: number | null, artist_display?: string | null, place_of_origin?: string | null, description?: string | null, short_description?: string | null, dimensions?: string | null, dimensions_detail?: { depth?: number | null, width?: number | null, height?: number | null, diameter?: number | null, clarification?: string | null }[] | null, medium_display?: string | null, inscriptions?: string | null, credit_line?: string | null, catalogue_display?: string | null, publication_history?: string | null, exhibition_history?: string | null, provenance_text?: string | null, edition?: string | null, publishing_verification_level?: string | null, internal_department_id?: number | null, fiscal_year?: number | null, fiscal_year_deaccession?: any | null, is_public_domain?: boolean | null, is_zoomable?: boolean | null, max_zoom_window_size?: number | null, copyright_notice?: string | null, has_multimedia_resources?: boolean | null, has_educational_resources?: boolean | null, has_advanced_imaging?: boolean | null, colorfulness?: number | null, color?: { h?: number | null, l?: number | null, s?: number | null, percentage?: number | null, population?: number | null } | null, latitude?: number | null, longitude?: number | null, latlon?: string | null, is_on_view?: boolean | null, on_loan_display?: string | null, gallery_title?: string | null, gallery_id?: number | null, nomisma_id?: any | null, artwork_type_title?: string | null, artwork_type_id?: number | null, department_title?: string | null, department_id?: string | null, artist_id?: number | null, artist_title?: string | null, alt_artist_ids?: any[] | null, artist_ids?: number[] | null, artist_titles?: string[] | null, category_ids?: string[] | null, category_titles?: string[] | null, term_titles?: string[] | null, style_id?: string | null, style_title?: string | null, alt_style_ids?: string[] | null, style_ids?: string[] | null, style_titles?: string[] | null, classification_id?: string | null, classification_title?: string | null, alt_classification_ids?: string[] | null, classification_ids?: string[] | null, classification_titles?: string[] | null, subject_id?: string | null, alt_subject_ids?: string[] | null, subject_ids?: string[] | null, subject_titles?: string[] | null, material_id?: string | null, alt_material_ids?: string[] | null, material_ids?: string[] | null, material_titles?: string[] | null, technique_id?: string | null, alt_technique_ids?: string[] | null, technique_ids?: string[] | null, technique_titles?: string[] | null, theme_titles?: string[] | null, image_id?: string | null, alt_image_ids?: string[] | null, document_ids?: string[] | null, sound_ids?: string[] | null, video_ids?: any[] | null, text_ids?: string[] | null, section_ids?: number[] | null, section_titles?: string[] | null, site_ids?: number[] | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null, weight?: number | null }[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_boosted?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.artworks.search",
+      "shortPath": "artworks.search",
+      "description": "Search artworks by words and filters. Plain words only sort the works and leave none out: `total` counts every work that the filters allow, and later results may not have the words at all. Words in quotes have to be there, and with `sort` at least one of the words. So do not report total as the number of works found, check the titles, and use the filters to narrow the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to sort by: the best matches come first. Plain words leave nothing out. A phrase in quotes, such as \"water lilies\", and a word that starts with a digit have to be in the record."
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the artist, such as Claude Monet."
+          },
+          {
+            "key": "artist_id",
+            "optional": true,
+            "type": "number",
+            "description": "ID of the artist, from artists.search."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Kind of work, such as Painting, Print or Photograph."
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string",
+            "description": "Department by its exact name, such as Arts of Asia. Asian Art finds nothing. categories.search has the names."
+          },
+          {
+            "key": "place",
+            "optional": true,
+            "type": "string",
+            "description": "Place of origin, such as Japan."
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "Style, such as Impressionism. It also finds longer names with these words, such as Post-Impressionism."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject, such as landscapes."
+          },
+          {
+            "key": "material",
+            "optional": true,
+            "type": "string",
+            "description": "Material, such as oil paint."
+          },
+          {
+            "key": "from_year",
+            "optional": true,
+            "type": "number",
+            "description": "Made in this year or later. Works that took several years count when any of those years is in the range. Years BCE are negative."
+          },
+          {
+            "key": "to_year",
+            "optional": true,
+            "type": "number",
+            "description": "Made in this year or earlier, counted in the same way."
+          },
+          {
+            "key": "public_domain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the work is free of copyright."
+          },
+          {
+            "key": "on_view",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it hangs in the museum now."
+          },
+          {
+            "key": "has_image",
+            "optional": true,
+            "type": "true",
+            "description": "Only works with an image."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "oldest | newest",
+            "description": "Sort by the first year of the work. newest leaves out works with a year in the future, which are typing errors of the museum. Left out, the best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | alt_titles | thumbnail | main_reference_number | date_start | date_end | date_display | date_qualifier_title | date_qualifier_id | artist_display | place_of_origin | description | short_description | dimensions | dimensions_detail | medium_display | inscriptions | credit_line | catalogue_display | publication_history | exhibition_history | provenance_text | edition | publishing_verification_level | fiscal_year | is_public_domain | is_zoomable | max_zoom_window_size | copyright_notice | has_multimedia_resources | has_educational_resources | has_advanced_imaging | colorfulness | color | latitude | longitude | latlon | is_on_view | on_loan_display | gallery_title | gallery_id | nomisma_id | artwork_type_title | artwork_type_id | department_title | department_id | artist_id | artist_title | alt_artist_ids | artist_ids | artist_titles | category_ids | category_titles | term_titles | style_id | style_title | alt_style_ids | style_ids | style_titles | classification_id | classification_title | alt_classification_ids | classification_ids | classification_titles | subject_id | alt_subject_ids | subject_ids | subject_titles | material_id | alt_material_ids | material_ids | material_titles | technique_id | alt_technique_ids | technique_ids | technique_titles | theme_titles | image_id | alt_image_ids | document_ids | sound_ids | video_ids | text_ids | section_ids | section_titles | site_ids | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields. Left out, the most useful ones come back."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, is_boosted?: boolean | null, title?: string | null, alt_titles?: any[] | null, thumbnail?: { lqip?: string | null, width?: number | null, height?: number | null, alt_text?: string | null } | null, main_reference_number?: string | null, has_not_been_viewed_much?: boolean | null, boost_rank?: number | null, date_start?: number | null, date_end?: number | null, date_display?: string | null, date_qualifier_title?: string | null, date_qualifier_id?: number | null, artist_display?: string | null, place_of_origin?: string | null, description?: string | null, short_description?: string | null, dimensions?: string | null, dimensions_detail?: { depth?: number | null, width?: number | null, height?: number | null, diameter?: number | null, clarification?: string | null }[] | null, medium_display?: string | null, inscriptions?: string | null, credit_line?: string | null, catalogue_display?: string | null, publication_history?: string | null, exhibition_history?: string | null, provenance_text?: string | null, edition?: string | null, publishing_verification_level?: string | null, internal_department_id?: number | null, fiscal_year?: number | null, fiscal_year_deaccession?: any | null, is_public_domain?: boolean | null, is_zoomable?: boolean | null, max_zoom_window_size?: number | null, copyright_notice?: string | null, has_multimedia_resources?: boolean | null, has_educational_resources?: boolean | null, has_advanced_imaging?: boolean | null, colorfulness?: number | null, color?: { h?: number | null, l?: number | null, s?: number | null, percentage?: number | null, population?: number | null } | null, latitude?: number | null, longitude?: number | null, latlon?: string | null, is_on_view?: boolean | null, on_loan_display?: string | null, gallery_title?: string | null, gallery_id?: number | null, nomisma_id?: any | null, artwork_type_title?: string | null, artwork_type_id?: number | null, department_title?: string | null, department_id?: string | null, artist_id?: number | null, artist_title?: string | null, alt_artist_ids?: any[] | null, artist_ids?: number[] | null, artist_titles?: string[] | null, category_ids?: string[] | null, category_titles?: string[] | null, term_titles?: string[] | null, style_id?: string | null, style_title?: string | null, alt_style_ids?: string[] | null, style_ids?: string[] | null, style_titles?: string[] | null, classification_id?: string | null, classification_title?: string | null, alt_classification_ids?: string[] | null, classification_ids?: string[] | null, classification_titles?: string[] | null, subject_id?: string | null, alt_subject_ids?: string[] | null, subject_ids?: string[] | null, subject_titles?: string[] | null, material_id?: string | null, alt_material_ids?: string[] | null, material_ids?: string[] | null, material_titles?: string[] | null, technique_id?: string | null, alt_technique_ids?: string[] | null, technique_ids?: string[] | null, technique_titles?: string[] | null, theme_titles?: string[] | null, image_id?: string | null, alt_image_ids?: string[] | null, document_ids?: string[] | null, sound_ids?: string[] | null, video_ids?: any[] | null, text_ids?: string[] | null, section_ids?: number[] | null, section_titles?: string[] | null, site_ids?: number[] | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null, weight?: number | null }[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_boosted?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Read one category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the category, from categories.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | subtype | parent_id | usage_count | aat_id | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, subtype?: string | null, parent_id?: any | null, usage_count?: number | null, aat_id?: any | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null } | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "List categories, such as styles, subjects, materials and departments, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | subtype | parent_id | usage_count | aat_id | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, subtype?: string | null, parent_id?: any | null, usage_count?: number | null, aat_id?: any | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null } | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.categories.search",
+      "shortPath": "categories.search",
+      "description": "Search categories, such as styles, subjects, materials and departments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | subtype | parent_id | usage_count | aat_id | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, subtype?: string | null, parent_id?: any | null, usage_count?: number | null, aat_id?: any | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null } | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.exhibitions.get",
+      "shortPath": "exhibitions.get",
+      "description": "Read one exhibition.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the exhibition, from exhibitions.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | is_featured | position | short_description | web_url | image_url | status | aic_start_at | aic_end_at | gallery_id | gallery_title | artwork_ids | artwork_titles | artist_ids | site_ids | image_id | alt_image_ids | document_ids | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, is_featured?: boolean | null, position?: number | null, short_description?: string | null, web_url?: string | null, image_url?: string | null, status?: string | null, aic_start_at?: string | null, aic_end_at?: string | null, gallery_id?: number | null, gallery_title?: string | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, artist_ids?: number[] | null, site_ids?: number[] | null, image_id?: string | null, alt_image_ids?: string[] | null, document_ids?: string[] | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null } | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_boosted?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.exhibitions.list",
+      "shortPath": "exhibitions.list",
+      "description": "List exhibitions since 1883, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | is_featured | position | short_description | web_url | image_url | status | aic_start_at | aic_end_at | gallery_id | gallery_title | artwork_ids | artwork_titles | artist_ids | site_ids | image_id | alt_image_ids | document_ids | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, is_featured?: boolean | null, position?: number | null, short_description?: string | null, web_url?: string | null, image_url?: string | null, status?: string | null, aic_start_at?: string | null, aic_end_at?: string | null, gallery_id?: number | null, gallery_title?: string | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, artist_ids?: number[] | null, site_ids?: number[] | null, image_id?: string | null, alt_image_ids?: string[] | null, document_ids?: string[] | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null } | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_boosted?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.exhibitions.search",
+      "shortPath": "exhibitions.search",
+      "description": "Search exhibitions since 1883 by words and filters. Plain words only sort them and leave none out: `total` counts every exhibition that the filters allow, and later results may not have the words at all. Words in quotes have to be there.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to sort by: the best matches come first. Plain words leave nothing out. A phrase in quotes, such as \"water lilies\", and a word that starts with a digit have to be in the record."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Opened on or after this date."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Opened on or before this date."
+          },
+          {
+            "key": "open_on",
+            "optional": true,
+            "type": "string",
+            "description": "Open to visitors on this date. Use the date of today for what is on now. Exhibitions without a closing date are left out."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | is_featured | position | short_description | web_url | image_url | status | aic_start_at | aic_end_at | gallery_id | gallery_title | artwork_ids | artwork_titles | artist_ids | site_ids | image_id | alt_image_ids | document_ids | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, is_featured?: boolean | null, position?: number | null, short_description?: string | null, web_url?: string | null, image_url?: string | null, status?: string | null, aic_start_at?: string | null, aic_end_at?: string | null, gallery_id?: number | null, gallery_title?: string | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, artist_ids?: number[] | null, site_ids?: number[] | null, image_id?: string | null, alt_image_ids?: string[] | null, document_ids?: string[] | null, suggest_autocomplete_all?: { input?: string[] | null, contexts?: { groupings?: string[] | null } | null } | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, suggest_autocomplete_boosted?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.galleries.get",
+      "shortPath": "galleries.get",
+      "description": "Read one gallery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the gallery, from galleries.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | latitude | longitude | tgn_id | is_closed | number | floor | latlon | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, latitude?: number | null, longitude?: number | null, tgn_id?: any | null, is_closed?: boolean | null, number?: string | null, floor?: string | null, latlon?: string | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.galleries.list",
+      "shortPath": "galleries.list",
+      "description": "List galleries in the museum, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | latitude | longitude | tgn_id | is_closed | number | floor | latlon | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, latitude?: number | null, longitude?: number | null, tgn_id?: any | null, is_closed?: boolean | null, number?: string | null, floor?: string | null, latlon?: string | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.galleries.search",
+      "shortPath": "galleries.search",
+      "description": "Search galleries in the museum. The search of the museum knows only some of them, so nothing found does not mean that there is none: `galleries.list` has them all.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | latitude | longitude | tgn_id | is_closed | number | floor | latlon | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, latitude?: number | null, longitude?: number | null, tgn_id?: any | null, is_closed?: boolean | null, number?: string | null, floor?: string | null, latlon?: string | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.images.get",
+      "shortPath": "images.get",
+      "description": "Read one image. An image does not say whether it is free to use, so read is_public_domain and copyright_notice of its artwork first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the image, from images.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | display_title | type | alt_text | content | is_multimedia_resource | is_educational_resource | is_teacher_resource | credit_line | iiif_url | width | height | colorfulness | color | artwork_ids | artwork_titles | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: any | null, type?: string | null, alt_text?: any | null, content?: any | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, iiif_url?: string | null, width?: number | null, height?: number | null, lqip?: string | null, colorfulness?: number | null, color?: { h?: number | null, l?: number | null, s?: number | null, percentage?: number | null, population?: number | null } | null, fingerprint?: { ahash?: string | null, dhash?: string | null, phash?: string | null, whash?: string | null } | null, ahash?: { hash_0?: boolean | null, hash_1?: boolean | null, hash_2?: boolean | null, hash_3?: boolean | null, hash_4?: boolean | null, hash_5?: boolean | null, hash_6?: boolean | null, hash_7?: boolean | null, hash_8?: boolean | null, hash_9?: boolean | null, hash_10?: boolean | null, hash_11?: boolean | null, hash_12?: boolean | null, hash_13?: boolean | null, hash_14?: boolean | null, hash_15?: boolean | null, hash_16?: boolean | null, hash_17?: boolean | null, hash_18?: boolean | null, hash_19?: boolean | null, hash_20?: boolean | null, hash_21?: boolean | null, hash_22?: boolean | null, hash_23?: boolean | null, hash_24?: boolean | null, hash_25?: boolean | null, hash_26?: boolean | null, hash_27?: boolean | null, hash_28?: boolean | null, hash_29?: boolean | null, hash_30?: boolean | null, hash_31?: boolean | null, hash_32?: boolean | null, hash_33?: boolean | null, hash_34?: boolean | null, hash_35?: boolean | null, hash_36?: boolean | null, hash_37?: boolean | null, hash_38?: boolean | null, hash_39?: boolean | null, hash_40?: boolean | null, hash_41?: boolean | null, hash_42?: boolean | null, hash_43?: boolean | null, hash_44?: boolean | null, hash_45?: boolean | null, hash_46?: boolean | null, hash_47?: boolean | null, hash_48?: boolean | null, hash_49?: boolean | null, hash_50?: boolean | null, hash_51?: boolean | null, hash_52?: boolean | null, hash_53?: boolean | null, hash_54?: boolean | null, hash_55?: boolean | null, hash_56?: boolean | null, hash_57?: boolean | null, hash_58?: boolean | null, hash_59?: boolean | null, hash_60?: boolean | null, hash_61?: boolean | null, hash_62?: boolean | null, hash_63?: boolean | null } | null, phash?: { hash_0?: boolean | null, hash_1?: boolean | null, hash_2?: boolean | null, hash_3?: boolean | null, hash_4?: boolean | null, hash_5?: boolean | null, hash_6?: boolean | null, hash_7?: boolean | null, hash_8?: boolean | null, hash_9?: boolean | null, hash_10?: boolean | null, hash_11?: boolean | null, hash_12?: boolean | null, hash_13?: boolean | null, hash_14?: boolean | null, hash_15?: boolean | null, hash_16?: boolean | null, hash_17?: boolean | null, hash_18?: boolean | null, hash_19?: boolean | null, hash_20?: boolean | null, hash_21?: boolean | null, hash_22?: boolean | null, hash_23?: boolean | null, hash_24?: boolean | null, hash_25?: boolean | null, hash_26?: boolean | null, hash_27?: boolean | null, hash_28?: boolean | null, hash_29?: boolean | null, hash_30?: boolean | null, hash_31?: boolean | null, hash_32?: boolean | null, hash_33?: boolean | null, hash_34?: boolean | null, hash_35?: boolean | null, hash_36?: boolean | null, hash_37?: boolean | null, hash_38?: boolean | null, hash_39?: boolean | null, hash_40?: boolean | null, hash_41?: boolean | null, hash_42?: boolean | null, hash_43?: boolean | null, hash_44?: boolean | null, hash_45?: boolean | null, hash_46?: boolean | null, hash_47?: boolean | null, hash_48?: boolean | null, hash_49?: boolean | null, hash_50?: boolean | null, hash_51?: boolean | null, hash_52?: boolean | null, hash_53?: boolean | null, hash_54?: boolean | null, hash_55?: boolean | null, hash_56?: boolean | null, hash_57?: boolean | null, hash_58?: boolean | null, hash_59?: boolean | null, hash_60?: boolean | null, hash_61?: boolean | null, hash_62?: boolean | null, hash_63?: boolean | null } | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.images.list",
+      "shortPath": "images.list",
+      "description": "List images of artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have. An image does not say whether it is free to use, so read is_public_domain and copyright_notice of its artwork first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | display_title | type | alt_text | content | is_multimedia_resource | is_educational_resource | is_teacher_resource | credit_line | iiif_url | width | height | colorfulness | color | artwork_ids | artwork_titles | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: any | null, type?: string | null, alt_text?: any | null, content?: any | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, iiif_url?: string | null, width?: number | null, height?: number | null, lqip?: string | null, colorfulness?: number | null, color?: { h?: number | null, l?: number | null, s?: number | null, percentage?: number | null, population?: number | null } | null, fingerprint?: { ahash?: string | null, dhash?: string | null, phash?: string | null, whash?: string | null } | null, ahash?: { hash_0?: boolean | null, hash_1?: boolean | null, hash_2?: boolean | null, hash_3?: boolean | null, hash_4?: boolean | null, hash_5?: boolean | null, hash_6?: boolean | null, hash_7?: boolean | null, hash_8?: boolean | null, hash_9?: boolean | null, hash_10?: boolean | null, hash_11?: boolean | null, hash_12?: boolean | null, hash_13?: boolean | null, hash_14?: boolean | null, hash_15?: boolean | null, hash_16?: boolean | null, hash_17?: boolean | null, hash_18?: boolean | null, hash_19?: boolean | null, hash_20?: boolean | null, hash_21?: boolean | null, hash_22?: boolean | null, hash_23?: boolean | null, hash_24?: boolean | null, hash_25?: boolean | null, hash_26?: boolean | null, hash_27?: boolean | null, hash_28?: boolean | null, hash_29?: boolean | null, hash_30?: boolean | null, hash_31?: boolean | null, hash_32?: boolean | null, hash_33?: boolean | null, hash_34?: boolean | null, hash_35?: boolean | null, hash_36?: boolean | null, hash_37?: boolean | null, hash_38?: boolean | null, hash_39?: boolean | null, hash_40?: boolean | null, hash_41?: boolean | null, hash_42?: boolean | null, hash_43?: boolean | null, hash_44?: boolean | null, hash_45?: boolean | null, hash_46?: boolean | null, hash_47?: boolean | null, hash_48?: boolean | null, hash_49?: boolean | null, hash_50?: boolean | null, hash_51?: boolean | null, hash_52?: boolean | null, hash_53?: boolean | null, hash_54?: boolean | null, hash_55?: boolean | null, hash_56?: boolean | null, hash_57?: boolean | null, hash_58?: boolean | null, hash_59?: boolean | null, hash_60?: boolean | null, hash_61?: boolean | null, hash_62?: boolean | null, hash_63?: boolean | null } | null, phash?: { hash_0?: boolean | null, hash_1?: boolean | null, hash_2?: boolean | null, hash_3?: boolean | null, hash_4?: boolean | null, hash_5?: boolean | null, hash_6?: boolean | null, hash_7?: boolean | null, hash_8?: boolean | null, hash_9?: boolean | null, hash_10?: boolean | null, hash_11?: boolean | null, hash_12?: boolean | null, hash_13?: boolean | null, hash_14?: boolean | null, hash_15?: boolean | null, hash_16?: boolean | null, hash_17?: boolean | null, hash_18?: boolean | null, hash_19?: boolean | null, hash_20?: boolean | null, hash_21?: boolean | null, hash_22?: boolean | null, hash_23?: boolean | null, hash_24?: boolean | null, hash_25?: boolean | null, hash_26?: boolean | null, hash_27?: boolean | null, hash_28?: boolean | null, hash_29?: boolean | null, hash_30?: boolean | null, hash_31?: boolean | null, hash_32?: boolean | null, hash_33?: boolean | null, hash_34?: boolean | null, hash_35?: boolean | null, hash_36?: boolean | null, hash_37?: boolean | null, hash_38?: boolean | null, hash_39?: boolean | null, hash_40?: boolean | null, hash_41?: boolean | null, hash_42?: boolean | null, hash_43?: boolean | null, hash_44?: boolean | null, hash_45?: boolean | null, hash_46?: boolean | null, hash_47?: boolean | null, hash_48?: boolean | null, hash_49?: boolean | null, hash_50?: boolean | null, hash_51?: boolean | null, hash_52?: boolean | null, hash_53?: boolean | null, hash_54?: boolean | null, hash_55?: boolean | null, hash_56?: boolean | null, hash_57?: boolean | null, hash_58?: boolean | null, hash_59?: boolean | null, hash_60?: boolean | null, hash_61?: boolean | null, hash_62?: boolean | null, hash_63?: boolean | null } | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.images.search",
+      "shortPath": "images.search",
+      "description": "Search images of artworks by their own title and text, which many leave empty. An empty list does not mean that the museum has no such image: search artworks and use image_id. An image does not say whether it is free to use, so read is_public_domain and copyright_notice of its artwork first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | display_title | type | alt_text | content | is_multimedia_resource | is_educational_resource | is_teacher_resource | credit_line | iiif_url | width | height | colorfulness | color | artwork_ids | artwork_titles | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: any | null, type?: string | null, alt_text?: any | null, content?: any | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, iiif_url?: string | null, width?: number | null, height?: number | null, lqip?: string | null, colorfulness?: number | null, color?: { h?: number | null, l?: number | null, s?: number | null, percentage?: number | null, population?: number | null } | null, fingerprint?: { ahash?: string | null, dhash?: string | null, phash?: string | null, whash?: string | null } | null, ahash?: { hash_0?: boolean | null, hash_1?: boolean | null, hash_2?: boolean | null, hash_3?: boolean | null, hash_4?: boolean | null, hash_5?: boolean | null, hash_6?: boolean | null, hash_7?: boolean | null, hash_8?: boolean | null, hash_9?: boolean | null, hash_10?: boolean | null, hash_11?: boolean | null, hash_12?: boolean | null, hash_13?: boolean | null, hash_14?: boolean | null, hash_15?: boolean | null, hash_16?: boolean | null, hash_17?: boolean | null, hash_18?: boolean | null, hash_19?: boolean | null, hash_20?: boolean | null, hash_21?: boolean | null, hash_22?: boolean | null, hash_23?: boolean | null, hash_24?: boolean | null, hash_25?: boolean | null, hash_26?: boolean | null, hash_27?: boolean | null, hash_28?: boolean | null, hash_29?: boolean | null, hash_30?: boolean | null, hash_31?: boolean | null, hash_32?: boolean | null, hash_33?: boolean | null, hash_34?: boolean | null, hash_35?: boolean | null, hash_36?: boolean | null, hash_37?: boolean | null, hash_38?: boolean | null, hash_39?: boolean | null, hash_40?: boolean | null, hash_41?: boolean | null, hash_42?: boolean | null, hash_43?: boolean | null, hash_44?: boolean | null, hash_45?: boolean | null, hash_46?: boolean | null, hash_47?: boolean | null, hash_48?: boolean | null, hash_49?: boolean | null, hash_50?: boolean | null, hash_51?: boolean | null, hash_52?: boolean | null, hash_53?: boolean | null, hash_54?: boolean | null, hash_55?: boolean | null, hash_56?: boolean | null, hash_57?: boolean | null, hash_58?: boolean | null, hash_59?: boolean | null, hash_60?: boolean | null, hash_61?: boolean | null, hash_62?: boolean | null, hash_63?: boolean | null } | null, phash?: { hash_0?: boolean | null, hash_1?: boolean | null, hash_2?: boolean | null, hash_3?: boolean | null, hash_4?: boolean | null, hash_5?: boolean | null, hash_6?: boolean | null, hash_7?: boolean | null, hash_8?: boolean | null, hash_9?: boolean | null, hash_10?: boolean | null, hash_11?: boolean | null, hash_12?: boolean | null, hash_13?: boolean | null, hash_14?: boolean | null, hash_15?: boolean | null, hash_16?: boolean | null, hash_17?: boolean | null, hash_18?: boolean | null, hash_19?: boolean | null, hash_20?: boolean | null, hash_21?: boolean | null, hash_22?: boolean | null, hash_23?: boolean | null, hash_24?: boolean | null, hash_25?: boolean | null, hash_26?: boolean | null, hash_27?: boolean | null, hash_28?: boolean | null, hash_29?: boolean | null, hash_30?: boolean | null, hash_31?: boolean | null, hash_32?: boolean | null, hash_33?: boolean | null, hash_34?: boolean | null, hash_35?: boolean | null, hash_36?: boolean | null, hash_37?: boolean | null, hash_38?: boolean | null, hash_39?: boolean | null, hash_40?: boolean | null, hash_41?: boolean | null, hash_42?: boolean | null, hash_43?: boolean | null, hash_44?: boolean | null, hash_45?: boolean | null, hash_46?: boolean | null, hash_47?: boolean | null, hash_48?: boolean | null, hash_49?: boolean | null, hash_50?: boolean | null, hash_51?: boolean | null, hash_52?: boolean | null, hash_53?: boolean | null, hash_54?: boolean | null, hash_55?: boolean | null, hash_56?: boolean | null, hash_57?: boolean | null, hash_58?: boolean | null, hash_59?: boolean | null, hash_60?: boolean | null, hash_61?: boolean | null, hash_62?: boolean | null, hash_63?: boolean | null } | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.places.get",
+      "shortPath": "places.get",
+      "description": "Read one place.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the place, from places.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | tgn_id | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, tgn_id?: any | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.places.list",
+      "shortPath": "places.list",
+      "description": "List places that artworks come from, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | tgn_id | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, tgn_id?: any | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.places.search",
+      "shortPath": "places.search",
+      "description": "Search places that artworks come from.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | tgn_id | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, tgn_id?: any | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.reference.list",
+      "shortPath": "reference.list",
+      "description": "List the terms the museum uses, such as kinds of artwork or roles of artists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "artwork-types | agent-types | agent-roles | artwork-place-qualifiers | artwork-date-qualifiers",
+            "description": "Which list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: number | null, api_model?: string | null, api_link?: string | null, title?: string | null, aat_id?: number | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.sounds.get",
+      "shortPath": "sounds.get",
+      "description": "Read one sound.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the sound, from sounds.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | source_updated_at | updated_at | timestamp | display_title | content | type | alt_text | credit_line | artwork_ids | artwork_titles)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: string | null, type?: string | null, alt_text?: any | null, content?: string | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.sounds.list",
+      "shortPath": "sounds.list",
+      "description": "List audio recordings about artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | source_updated_at | updated_at | timestamp | display_title | content | type | alt_text | credit_line | artwork_ids | artwork_titles)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: string | null, type?: string | null, alt_text?: any | null, content?: string | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.sounds.search",
+      "shortPath": "sounds.search",
+      "description": "Search audio recordings about artworks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | source_updated_at | updated_at | timestamp | display_title | content | type | alt_text | credit_line | artwork_ids | artwork_titles)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: string | null, type?: string | null, alt_text?: any | null, content?: string | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, artwork_ids?: number[] | null, artwork_titles?: string[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.texts.get",
+      "shortPath": "texts.get",
+      "description": "Read one text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the text, from texts.search."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | display_title | type | alt_text | content | is_multimedia_resource | is_educational_resource | is_teacher_resource | credit_line | artwork_ids | artwork_titles | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: any | null, type?: string | null, alt_text?: any | null, content?: string | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, artwork_ids?: any[] | null, artwork_titles?: any[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.texts.list",
+      "shortPath": "texts.list",
+      "description": "List texts about artworks, the last changed first, or read several by ID. `missing` names the IDs that the museum does not have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | display_title | type | alt_text | content | is_multimedia_resource | is_educational_resource | is_teacher_resource | credit_line | artwork_ids | artwork_titles | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: any | null, type?: string | null, alt_text?: any | null, content?: string | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, artwork_ids?: any[] | null, artwork_titles?: any[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "artic.api.texts.search",
+      "shortPath": "texts.search",
+      "description": "Search texts about artworks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for. The best matches come first."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(id | title | display_title | type | alt_text | content | is_multimedia_resource | is_educational_resource | is_teacher_resource | credit_line | artwork_ids | artwork_titles | source_updated_at | updated_at | timestamp)[]",
+            "description": "Only these fields."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 100. The default is 12, or 10 in a search."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit: number, offset: number, total_pages: number, current_page: number }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, lake_guid?: string | null, api_model?: string | null, api_link?: string | null, title?: string | null, display_title?: any | null, type?: string | null, alt_text?: any | null, content?: string | null, is_multimedia_resource?: boolean | null, is_educational_resource?: boolean | null, is_teacher_resource?: boolean | null, credit_line?: any | null, content_e_tag?: string | null, artwork_ids?: any[] | null, artwork_titles?: any[] | null, source_updated_at?: string | null, updated_at?: string | null, timestamp?: string | null, _score?: number | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ license_text?: string | null, license_links?: string[] | null, version?: string | null }"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ iiif_url?: string | null, website_url?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

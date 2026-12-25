@@ -1,0 +1,2191 @@
+{
+  "id": "pocketbase",
+  "displayName": "PocketBase",
+  "description": "Read and change the records, files, accounts and collections of your own PocketBase server.",
+  "npmPackageName": "@corsair-dev/pocketbase",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 42,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://pocketbase.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Superuser token",
+        "placeholder": "From _superusers > Impersonate"
+      }
+    },
+    "check": {
+      "op": "collections.list",
+      "args": {
+        "perPage": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "pocketbase.api.accounts.create",
+      "shortPath": "accounts.create",
+      "description": "Create an account that can sign in. In _superusers it is an administrator of the whole server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address to sign in with."
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "New password, at least 8 characters unless the collection says otherwise."
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the email address counts as confirmed."
+          },
+          {
+            "key": "emailVisibility",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether others who may read the account see its email address."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field name. collections.get shows the fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "collectionName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.accounts.createToken",
+      "shortPath": "accounts.createToken",
+      "description": "Create a token that acts as an account. It can not be renewed, and works until it runs out or the password changes. For _superusers it opens the whole server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the account, from records.list."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds the token works. The time set in the collection counts without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "record",
+            "optional": false,
+            "type": "{ id?: string | number | null, collectionId?: string | number | null, collectionName?: string | number | null, expand?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.accounts.getSignInMethods",
+      "shortPath": "accounts.getSignInMethods",
+      "description": "Show how people can sign in to an auth collection: password, one-time code, second step and providers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "password",
+            "optional": false,
+            "type": "{ enabled?: boolean | number | string | null, identityFields?: (string | number)[] | null }"
+          },
+          {
+            "key": "oauth2",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, providers?: { name?: string | number | null, displayName?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "mfa",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, duration?: number | string | null } | null"
+          },
+          {
+            "key": "otp",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, duration?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.accounts.sendCode",
+      "shortPath": "accounts.sendCode",
+      "description": "Email a one-time code to sign in with, where the collection allows codes. The answer has an id also when no account has the address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "otpId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.accounts.sendPasswordReset",
+      "shortPath": "accounts.sendPasswordReset",
+      "description": "Email a link to choose a new password. The answer is the same when no account has the address, or one was sent in the last two minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.accounts.sendVerification",
+      "shortPath": "accounts.sendVerification",
+      "description": "Email a link to confirm the address of an account. The answer is the same when no account has the address, or one was sent in the last two minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Change how an account signs in. A new password or email address signs it out everywhere, and ends its tokens. For _superusers that includes the token this connection uses, when it belongs to that account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of an auth collection, such as users."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the account, from records.list."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address to sign in with."
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "New password, at least 8 characters unless the collection says otherwise."
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the email address counts as confirmed."
+          },
+          {
+            "key": "emailVisibility",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether others who may read the account see its email address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "collectionName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Make a backup of all data and files. With S3 storage on, files are not in it. Changes wait until it is ready, which takes a while on a large server. The plugin waits 60 seconds and the server goes on, so look in backups.list before trying again.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "File name in lowercase letters, digits, - and _, ending in .zip. The server makes one up without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.backups.delete",
+      "shortPath": "backups.delete",
+      "description": "Delete a backup.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string | number",
+            "description": "File name of the backup, from backups.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "List the backups on the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | number | null, modified?: string | number | null, size?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "pocketbase.api.backups.restore",
+      "shortPath": "backups.restore",
+      "description": "Put a backup in place of all data and files, and restart the server. What changed after the backup is lost. Accounts, superusers, passwords and settings come from the backup too, so the token of this connection may stop working. Files in S3 storage are not in a backup. It does not work on Windows. The answer comes before the work is done, so check with server.getHealth and a read.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string | number",
+            "description": "File name of the backup, from backups.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.backups.upload",
+      "shortPath": "backups.upload",
+      "description": "Store a backup file on the server. Nothing is restored.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A .zip backup of PocketBase, up to 100 MB. Its name has to be new and in lowercase letters, digits, - and _."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Create a collection. Only superusers can read and change it until collections.update sets its access rules. Views have collections.createView.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Letters, digits and underscores."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "base | auth",
+            "description": "base holds records, auth holds accounts that sign in."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them."
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "string[]",
+            "description": "CREATE INDEX statements. Each is one statement without a semicolon."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleteRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "authRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "manageRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, system?: boolean | number | string | null, required?: boolean | number | string | null, hidden?: boolean | number | string | null, presentable?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "viewQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.createView",
+      "shortPath": "collections.createView",
+      "description": "Create a view, a collection that shows the result of a query. The query can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it. Only superusers can read it until collections.update sets its access rules.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Letters, digits and underscores."
+          },
+          {
+            "key": "viewQuery",
+            "optional": false,
+            "type": "string",
+            "description": "SELECT statement. It has to give an id, such as SELECT id, name FROM clients."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleteRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "authRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "manageRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, system?: boolean | number | string | null, required?: boolean | number | string | null, hidden?: boolean | number | string | null, presentable?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "viewQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "Delete a collection with all its records and files.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Get a collection with its fields, indexes and access rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleteRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "authRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "manageRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, system?: boolean | number | string | null, required?: boolean | number | string | null, hidden?: boolean | number | string | null, presentable?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "viewQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.getTemplates",
+      "shortPath": "collections.getTemplates",
+      "description": "Get an empty base, auth and view collection with the fields and settings a new one starts with.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": false,
+            "type": "{ type?: string | number | null, listRule?: string | number | null, viewRule?: string | number | null, createRule?: string | number | null, updateRule?: string | number | null, deleteRule?: string | number | null, fields?: Record<string, JsonValue>[] | null }"
+          },
+          {
+            "key": "auth",
+            "optional": false,
+            "type": "{ type?: string | number | null, listRule?: string | number | null, viewRule?: string | number | null, createRule?: string | number | null, updateRule?: string | number | null, deleteRule?: string | number | null, fields?: Record<string, JsonValue>[] | null }"
+          },
+          {
+            "key": "view",
+            "optional": false,
+            "type": "{ type?: string | number | null, listRule?: string | number | null, viewRule?: string | number | null, createRule?: string | number | null, updateRule?: string | number | null, deleteRule?: string | number | null, fields?: Record<string, JsonValue>[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.import",
+      "shortPath": "collections.import",
+      "description": "Create and change many collections at once, from definitions as collections.list gives them. With deleteMissing true, collections and fields that are not in the list are deleted with their data. It also sets the access rules, and an empty rule lets everyone in. The query of a view can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ indexes?: string[] }[]",
+            "description": "The collections, each with name, type and fields."
+          },
+          {
+            "key": "deleteMissing",
+            "optional": false,
+            "type": "boolean",
+            "description": "Delete what is not in the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "List the collections with their fields and access rules. A rule is null when only superusers may, empty when everyone may.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "Rows on a page, at most 1000. The server gives 30 without it."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, such as name or -created."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "What to match, such as type = \"auth\" or name ~ \"client\"."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "skipTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip counting. It is faster, and totalItems and totalPages come back as -1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, system?: boolean | number | string | null, listRule?: string | number | null, viewRule?: string | number | null, createRule?: string | number | null, updateRule?: string | number | null, deleteRule?: string | number | null, authRule?: string | number | null, manageRule?: string | number | null, fields?: { id?: string | number | null, name?: string | number | null, type?: string | number | null, system?: boolean | number | string | null, required?: boolean | number | string | null, hidden?: boolean | number | string | null, presentable?: boolean | number | string | null }[] | null, viewQuery?: string | number | null, created?: string | number | null, updated?: string | number | null, indexes?: (string | number)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.listProviders",
+      "shortPath": "collections.listProviders",
+      "description": "List the sign-in providers an auth collection can use. Needs PocketBase 0.37.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, displayName?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.truncate",
+      "shortPath": "collections.truncate",
+      "description": "Delete all records of a collection with their files. Records in other collections that need them go too, where cascade delete is on.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "Change a collection. fields and indexes are complete lists: a field that is left out is deleted with everything stored in it. Read the collection first and send its fields back with their ids. Rules decide who can read and change the records. For a view: The query can read every table of the server, also password hashes and token keys, and the view then shows them to whoever may read it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]",
+            "description": "All fields the collection should have, as collections.get shows them."
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "string[]",
+            "description": "All CREATE INDEX statements it should have. Each is one statement without a semicolon."
+          },
+          {
+            "key": "listRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who can list records. null means only superusers, an empty text means everyone."
+          },
+          {
+            "key": "viewRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who can read one record. null means only superusers, an empty text means everyone."
+          },
+          {
+            "key": "createRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who can create records. null means only superusers, an empty text means everyone."
+          },
+          {
+            "key": "updateRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who can change records. null means only superusers, an empty text means everyone."
+          },
+          {
+            "key": "deleteRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "Who can delete records. null means only superusers, an empty text means everyone."
+          },
+          {
+            "key": "viewQuery",
+            "optional": true,
+            "type": "string",
+            "description": "SELECT statement of a view."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ authRule?: string | null, manageRule?: string | null, authAlert?: { enabled?: boolean, emailTemplate?: { subject?: string, body?: string } }, oauth2?: { enabled?: boolean, providers?: { pkce?: boolean | null, extra?: Record<string, JsonValue> | null, name: string, clientId?: string | number, clientSecret?: string, authURL?: string, tokenURL?: string, userInfoURL?: string, displayName?: string }[], mappedFields?: { id?: string, name?: string, username?: string, avatarURL?: string } }, passwordAuth?: { enabled?: boolean, identityFields?: string[] }, mfa?: { enabled?: boolean, duration?: number, rule?: string }, otp?: { enabled?: boolean, duration?: number, length?: number, emailTemplate?: { subject?: string, body?: string } }, authToken?: { secret?: string, duration?: number }, passwordResetToken?: { secret?: string, duration?: number }, emailChangeToken?: { secret?: string, duration?: number }, verificationToken?: { secret?: string, duration?: number }, fileToken?: { secret?: string, duration?: number }, verificationTemplate?: { subject?: string, body?: string }, resetPasswordTemplate?: { subject?: string, body?: string }, confirmEmailChangeTemplate?: { subject?: string, body?: string } }",
+            "description": "Settings of an auth collection. oauth2.providers is a complete list: a provider that is left out is gone. The client secret of one that stays is kept when it is not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "listRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updateRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleteRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "authRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "manageRule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, system?: boolean | number | string | null, required?: boolean | number | string | null, hidden?: boolean | number | string | null, presentable?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "viewQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.crons.list",
+      "shortPath": "crons.list",
+      "description": "List the scheduled jobs. Needs PocketBase 0.24.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, expression?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "pocketbase.api.crons.run",
+      "shortPath": "crons.run",
+      "description": "Run a scheduled job now. The answer comes before it is done. Needs PocketBase 0.24.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the job, from crons.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a file of a record, also from a protected field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the record."
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name of the file, as the field of the record gives it."
+          },
+          {
+            "key": "thumb",
+            "optional": true,
+            "type": "string",
+            "description": "A smaller picture: 100x100 cuts to the size, 100x100f fits it, 0x300 keeps the ratio. The field has to list the size, or the whole picture comes back."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.logs.clear",
+      "shortPath": "logs.clear",
+      "description": "Delete all log entries. Needs PocketBase 0.40.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.logs.count",
+      "shortPath": "logs.count",
+      "description": "Count log entries by hour.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "What to match, such as level > 0 or data.status >= 400."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | number | null, total?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "pocketbase.api.logs.get",
+      "shortPath": "logs.get",
+      "description": "Get one log entry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the entry, from logs.list."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.logs.list",
+      "shortPath": "logs.list",
+      "description": "List what the server logged, requests included. Entries appear after a few seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "Rows on a page, at most 1000. The server gives 30 without it."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, such as -created or level."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "What to match, such as level > 0 or data.status >= 400."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "skipTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip counting. It is faster, and totalItems and totalPages come back as -1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, created?: string | number | null, message?: string | number | null, level?: number | string | null, data?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.records.batch",
+      "shortPath": "records.batch",
+      "description": "Create, update and delete records in many collections in one go. When one fails, nothing is changed. It also reaches accounts, their passwords and files, which are not checked here: a new password signs the account out. Collections of the server itself, such as _superusers, are refused. The settings of the server have to allow batch requests, see batch in settings.get. Unknown fields are ignored by the server.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ method: POST | PUT | PATCH | DELETE, url: string, body?: Record<string, JsonValue> }[]",
+            "description": "The calls, in order. The server takes 50 unless its settings say otherwise."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: number | string | null, body?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "pocketbase.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create a record, also with files. A field the collection does not have is refused, and accounts are made with accounts.create. Where the rules of the collection let everyone read, the record is public at once. Hooks on the server may run, and could message someone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field name. collections.get shows the fields."
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "Record<string, string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | (string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]>",
+            "description": "Files by file field, one file or a list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "collectionName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Delete a record and its files. Records that point to it with cascade delete go too, and other relations lose the link. On an auth collection the account is gone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the record, from records.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.records.get",
+      "shortPath": "records.get",
+      "description": "Get one record. File fields hold names, which files.download takes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the record, from records.list."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "collectionName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.records.list",
+      "shortPath": "records.list",
+      "description": "List records of a collection, with a filter, sorting and paging. A new page has the same filter and sort.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "Rows on a page, at most 1000. The server gives 30 without it."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, such as -created,name. A minus sorts downwards, @random mixes them."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "What to match, such as status = 'open' && created >= '2026-12-01'. ~ means contains, ?= means any of a list, && and || combine."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "skipTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip counting. It is faster, and totalItems and totalPages come back as -1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, collectionId?: string | number | null, collectionName?: string | number | null, expand?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.records.update",
+      "shortPath": "records.update",
+      "description": "Change fields of a record. The rest stays. name+ and name- add to and take from a number or a list, and +name puts items in front. Files go through records.updateFiles and sign-in fields through accounts.update. Hooks on the server may run, and could message someone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the record, from records.list."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values by field name. collections.get shows the fields."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "collectionName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.records.updateFiles",
+      "shortPath": "records.updateFiles",
+      "description": "Add, replace or remove files of a record. A file that is replaced or removed is deleted from the server.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number",
+            "description": "Name or id of the collection, from collections.list."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the record, from records.list."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          },
+          {
+            "key": "add",
+            "optional": true,
+            "type": "Record<string, string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | (string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]>",
+            "description": "Files by file field. In a field for one file the new one takes the place of the old one, and in a field for more it is added."
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Names of files to delete, by file field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "collectionName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.server.getHealth",
+      "shortPath": "server.getHealth",
+      "description": "Check that the server is up, and whether a backup or restore is running.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Get the settings of the server. The mail and S3 passwords are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. A single record always has its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "smtp",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "s3",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "backups",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "logs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "rateLimits",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "trustedProxy",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "superuserIPs",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.settings.sendTestEmail",
+      "shortPath": "settings.sendTestEmail",
+      "description": "Send a test email with one of the templates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Who gets it."
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "verification | password-reset | email-change | otp | login-alert"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "Auth collection whose template it is, _superusers without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.settings.testStorage",
+      "shortPath": "settings.testStorage",
+      "description": "Check the S3 settings by writing a small test file and deleting it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filesystem",
+            "optional": false,
+            "type": "storage | backups",
+            "description": "storage for files of records, backups for backups."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pocketbase.api.settings.update",
+      "shortPath": "settings.update",
+      "description": "Change settings of the server. Settings that are left out stay, but a list such as rateLimits.rules is replaced. Wrong mail or storage settings stop emails and files.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ appName?: string, appURL?: string, senderName?: string, senderAddress?: string, hideControls?: boolean, accentColor?: string }",
+            "description": "appURL is the address in the links of emails."
+          },
+          {
+            "key": "smtp",
+            "optional": true,
+            "type": "{ enabled?: boolean, host?: string, port?: number, username?: string, password?: string, tls?: boolean, authMethod?: string, localName?: string }",
+            "description": "The mail server."
+          },
+          {
+            "key": "s3",
+            "optional": true,
+            "type": "{ enabled?: boolean, bucket?: string, region?: string, endpoint?: string, accessKey?: string, secret?: string, forcePathStyle?: boolean }",
+            "description": "Storage of files. Files that are already uploaded do not move, so copy them first or they can not be found."
+          },
+          {
+            "key": "backups",
+            "optional": true,
+            "type": "{ cron?: string, cronMaxKeep?: number, s3?: { enabled?: boolean, bucket?: string, region?: string, endpoint?: string, accessKey?: string, secret?: string, forcePathStyle?: boolean } }",
+            "description": "cron makes backups by itself, and cronMaxKeep says how many stay."
+          },
+          {
+            "key": "logs",
+            "optional": true,
+            "type": "{ maxDays?: number, minLevel?: number, logIP?: boolean, logAuthId?: boolean, maxDataSize?: number }",
+            "description": "maxDays 0 keeps no logs."
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "{ enabled?: boolean, maxRequests?: number, timeout?: number, maxBodySize?: number }",
+            "description": "timeout is in seconds, maxBodySize in bytes."
+          },
+          {
+            "key": "rateLimits",
+            "optional": true,
+            "type": "{ enabled?: boolean, rules?: { label: string, audience?: string, duration: number, maxRequests: number }[], excludedIPs?: string[] }",
+            "description": "rules is a complete list."
+          },
+          {
+            "key": "trustedProxy",
+            "optional": true,
+            "type": "{ headers?: string[], useLeftmostIP?: boolean }",
+            "description": "How the address of a visitor is found."
+          },
+          {
+            "key": "superuserIPs",
+            "optional": true,
+            "type": "string[]",
+            "description": "Addresses superusers may come from. A list without the address of this connection shuts it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "smtp",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "s3",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "backups",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "logs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "rateLimits",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "trustedProxy",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "superuserIPs",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pocketbase.api.sql.run",
+      "shortPath": "sql.run",
+      "description": "Run SQL on the database of the server. It can change or delete anything, also after a SELECT, and it reads tables with password hashes and token keys. Rows deleted this way skip hooks and cascades and leave their files behind. Rows are cut at 1000, values come back as text, and only the last statement gives rows. Use records.list for ordinary reads. Needs PocketBase 0.39.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "SQLite statement, at most 5000 characters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "affectedRows",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, nullable?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "(string | number | null)[][]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
