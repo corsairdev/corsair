@@ -1,5 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { rezdyEndpointOutputSchemas as outputs } from './endpoints/types';
 import type { Problem } from './transport';
 import { run } from './transport';
 
@@ -60,6 +61,7 @@ const kept = (value: unknown) =>
 	value !== null &&
 	value !== '' &&
 	!(Array.isArray(value) && !value.length);
+// The same goes for its lists.
 const list = (value: unknown): Loose[] =>
 	Array.isArray(value) ? value.map(Object) : [];
 
@@ -79,14 +81,15 @@ function forgotten(was: Loose, now: Loose) {
 	/** Answers are lists of a label with a value, so one can be missing from the list. */
 	const answers = (place: string, before: Loose, after: Loose) => {
 		check(place, before, after, ['fields']);
-		const sent = list(after.fields).map(({ label }) => label);
-		if (
-			sent.length &&
-			list(before.fields).some(
-				({ label, value }) => kept(value) && !sent.includes(label),
-			)
-		)
-			found.push(`${place}fields`);
+		const sent = list(after.fields);
+		if (!sent.length) return;
+		// A label can be there twice, so each answer of the booking uses up one of the update.
+		const lost = list(before.fields).some(({ label, value }) => {
+			const at = sent.findIndex((answer) => answer.label === label);
+			const [answer] = at < 0 ? [] : sent.splice(at, 1);
+			return kept(value) && answer?.value === undefined;
+		});
+		if (lost) found.push(`${place}fields`);
 	};
 	const customer: Loose = Object(was.customer);
 	// Rezdy makes `name` from the first and last name.
@@ -103,9 +106,13 @@ function forgotten(was: Loose, now: Loose) {
 		}
 		check(`items.${place}.`, item, next, ['pickupLocation']);
 		const people = list(next.participants);
-		for (const [n, person] of list(item.participants).entries())
-			if (people[n])
-				answers(`items.${place}.participants.${n}.`, person, people[n]);
+		// null and an empty list remove everyone on purpose.
+		if (!people.length) continue;
+		for (const [n, person] of list(item.participants).entries()) {
+			const name = `items.${place}.participants.${n}`;
+			if (people[n]) answers(`${name}.`, person, people[n]);
+			else found.push(name);
+		}
 	}
 	return found;
 }
@@ -119,10 +126,14 @@ export async function send(
 	const { key } = JSON.parse(resolved);
 	let sent = args;
 	if (id === 'bookings.update') {
-		const { booking: stored } = Object(
+		const stored = outputs['bookings.get'].safeParse(
 			await send(resolved, 'bookings.get', { orderNumber: args.orderNumber }),
 		);
-		const lost = forgotten(Object(stored), Object(args.body));
+		if (!stored.success || !stored.data.booking)
+			throw new Error(
+				'Rezdy bookings.update was not sent, because the booking could not be read first.',
+			);
+		const lost = forgotten(stored.data.booking, Object(args.body));
 		if (lost.length)
 			throw new Error(
 				`Rezdy bookings.update was not sent. Rezdy would delete ${lost.join(', ')}. Send them as bookings.get shows them, or null to clear one.`,
@@ -130,6 +141,22 @@ export async function send(
 		// Rezdy does not change the card, and the one that was read is not complete.
 		const { creditCard, ...body } = Object(args.body);
 		sent = { ...args, body };
+	}
+	if (id === 'products.update') {
+		// Rezdy documents neither the id of a price option nor the value of a field here.
+		const without = (records: unknown, name: string) =>
+			Array.isArray(records)
+				? list(records).map(({ [name]: _, ...rest }) => rest)
+				: records;
+		sent = {
+			...args,
+			...('priceOptions' in args && {
+				priceOptions: without(args.priceOptions, 'id'),
+			}),
+			...('bookingFields' in args && {
+				bookingFields: without(args.bookingFields, 'value'),
+			}),
+		};
 	}
 	let reply: unknown;
 	try {

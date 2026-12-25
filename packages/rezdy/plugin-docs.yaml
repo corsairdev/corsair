@@ -32,7 +32,11 @@ overviewNote: 'In Rezdy, open Integrations > Rezdy API and choose Request API Ke
 
   Some updates replace everything. bookings.update and pickups.update delete what you leave out, and products.update
   removes price options and booking fields you leave out, so read the record first and send all of it back. For
-  extras.update Rezdy does not say, so do the same there.
+  extras.update Rezdy does not say, so do the same there. The record goes back as it was read: products.update({
+  ...product, sessionUpdateMode: ''PRODUCT_ONLY'' }) with the product of products.get, extras.update({ ...extra,
+  extraId: extra.id }), pickups.update({ ...pickupList, pickupListId: pickupList.id }), and bookings.update with
+  the booking of bookings.get as body. Fields that only the read has are accepted and not sent, so changing them
+  does nothing.
 
 
   Rezdy does not document a signature for its webhooks, so this plugin has no events.

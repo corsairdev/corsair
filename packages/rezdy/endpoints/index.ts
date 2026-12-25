@@ -36,10 +36,20 @@ function operation<K extends Id>(
 				`Invalid Rezdy ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
-		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		// Every input schema is an object. An argument given as undefined counts as left out.
+		// A record that was read comes back whole: what only the read has, and its empty values, stay here.
+		const route: Route = routes[id];
+		const given = Object.fromEntries(
+			Object.entries(input.data as Record<string, unknown>).filter(
+				([name, value]) =>
+					value !== undefined &&
+					!route.readOnly?.includes(name) &&
+					!(value === null && route.noNull?.includes(name)),
+			),
+		);
+		const raw = await send(ctx.key, id, given);
 		const output = outputs[id].safeParse(raw);
-		const { riskLevel }: Route = routes[id];
+		const { riskLevel } = route;
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
 			throw new Error(

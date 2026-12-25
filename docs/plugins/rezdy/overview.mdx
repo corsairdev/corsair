@@ -12,7 +12,7 @@ Products have codes such as P12345. To book, find the product with products.list
 
 Times come in pairs. startTimeLocal is in the time zone of the supplier, written 2027-01-15 09:00:00, and is the easier one. startTime is a point in time such as 2027-01-14T22:00:00Z, and wins when both are given. Most lists take limit (up to 100) and offset: ask for the next offset until a page has fewer than limit. extras.list, pickups.list and rates.list have no pages. Rezdy allows 100 calls a minute for each key.
 
-Some updates replace everything. bookings.update and pickups.update delete what you leave out, and products.update removes price options and booking fields you leave out, so read the record first and send all of it back. For extras.update Rezdy does not say, so do the same there.
+Some updates replace everything. bookings.update and pickups.update delete what you leave out, and products.update removes price options and booking fields you leave out, so read the record first and send all of it back. For extras.update Rezdy does not say, so do the same there. The record goes back as it was read: products.update(&#123; ...product, sessionUpdateMode: 'PRODUCT_ONLY' &#125;) with the product of products.get, extras.update(&#123; ...extra, extraId: extra.id &#125;), pickups.update(&#123; ...pickupList, pickupListId: pickupList.id &#125;), and bookings.update with the booking of bookings.get as body. Fields that only the read has are accepted and not sent, so changing them does nothing.
 
 Rezdy does not document a signature for its webhooks, so this plugin has no events.
 

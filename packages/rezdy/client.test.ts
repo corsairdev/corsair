@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { rezdy } from './index';
 
@@ -86,8 +88,8 @@ test('gives a booking back the way it was read, without card data', async () => 
 		.mockImplementation(async () => Response.json({ requestStatus, booking }));
 	await api.bookings.update({
 		orderNumber: 'RSQ6K2F',
-		// What was read is accepted as it is.
-		body: read.booking as never,
+		// What was read is accepted as it is, also by its type.
+		body: read.booking,
 	});
 	const { creditCard, ...rest } = booking;
 	expect(body()).toEqual(rest);
@@ -95,6 +97,21 @@ test('gives a booking back the way it was read, without card data', async () => 
 
 test('refuses an update that would delete participants', async () => {
 	const { participants, ...item } = booking.items[0]!;
+	const [{ quantities, ...bare }] = booking.items as [
+		(typeof booking.items)[number],
+	];
+	const { customer, items, ...rest } = booking;
+	for (const [body, name] of [
+		[{ ...booking, items: [bare] }, 'quantities'],
+		[{ ...booking, items: [{ ...bare, quantities: [{}] }] }, 'quantities'],
+		[{ ...booking, items: [{ participants, quantities }] }, 'productCode'],
+		[{ ...rest, items }, 'customer'],
+		[{ ...rest, customer }, 'items'],
+		[{ ...booking, items: [] }, 'items'],
+	] as const)
+		await expect(
+			api.bookings.update({ orderNumber: 'RSQ6K2F', body: body as never }),
+		).rejects.toThrow(name);
 	await expect(
 		api.bookings.update({
 			orderNumber: 'RSQ6K2F',
@@ -177,8 +194,7 @@ test('takes a booking back as it was read, also with empty parts', async () => {
 	mock.mockClear();
 	await api.bookings.update({
 		orderNumber: 'RSQ6K2F',
-		// What was read is accepted as it is.
-		body: got as never,
+		body: got,
 	});
 	expect(body()).toEqual(JSON.parse(JSON.stringify(read)));
 });
@@ -222,6 +238,26 @@ test('refuses an update that leaves out what Rezdy would delete', async () => {
 			{ ...whole, items: [{ ...item, participants: [{}] }] },
 			'items.0.participants.0.fields',
 		],
+		// The label alone is no answer.
+		[
+			{
+				...whole,
+				fields: [{ label: 'Special Requirements' }, whole.fields[1]],
+			},
+			'fields',
+		],
+		[
+			{
+				...whole,
+				items: [
+					{
+						...item,
+						participants: [{ fields: [{ label: 'First Name' }] }],
+					},
+				],
+			},
+			'items.0.participants.0.fields',
+		],
 	] as const) {
 		const failed = change(sent);
 		await expect(failed).rejects.toThrow(`Rezdy would delete ${names}.`);
@@ -246,4 +282,87 @@ test('sends a whole booking, and null for what is cleared on purpose', async () 
 	mock.mockReset().mockRejectedValue(new Error('offline'));
 	await expect(change(whole)).rejects.toThrow('bookings.get');
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+test('refuses an update that drops one of two participants', async () => {
+	const person = (value: string) => ({
+		fields: [{ label: 'First Name', value }],
+	});
+	const [item] = whole.items;
+	const two = {
+		...whole,
+		items: [{ ...item, participants: [person('Rick'), person('Morty')] }],
+	};
+	mock.mockImplementation(async () =>
+		Response.json({ requestStatus, booking: two }),
+	);
+	const sent = (participants: object[] | null) =>
+		change({ ...two, items: [{ ...item, participants }] });
+	await expect(sent([person('Rick')])).rejects.toThrow(
+		'Rezdy would delete items.0.participants.1.',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+	for (const meant of [[], null, [person('Rick'), person('Summer')]])
+		await expect(sent(meant)).resolves.toBeDefined();
+});
+
+test('sends no update when the booking could not be read first', async () => {
+	for (const reply of [
+		{},
+		{ requestStatus },
+		{ requestStatus, booking: null },
+		{ requestStatus, booking: 'x' },
+	]) {
+		mock.mockReset().mockImplementation(async () => Response.json(reply));
+		await expect(change(whole)).rejects.toThrow('was not sent');
+		expect(mock).toHaveBeenCalledTimes(1);
+	}
+});
+
+test('takes a product, an extra and a pickup list back as they were read', async () => {
+	const wire: { id: string; response: Record<string, object> }[] = JSON.parse(
+		readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+	);
+	const reply = (id: string) => wire.find((c) => c.id === id)!.response;
+	mock
+		.mockResolvedValueOnce(Response.json(reply('products.get')))
+		.mockResolvedValueOnce(Response.json({ requestStatus }));
+	// The whole product of Rezdy's own example, with a Phone field and price options with ids.
+	const { product } = await api.products.get({ productCode: 'PWQF1Y' });
+	expect(product.bookingFields?.some((f) => f.fieldType === 'Phone')).toBe(
+		true,
+	);
+	await api.products.update({
+		...product,
+		productCode: 'PWQF1Y',
+		sessionUpdateMode: 'PRODUCT_ONLY',
+	} as never);
+	const sent = body();
+	expect(sent.bookingFields).toEqual(product.bookingFields);
+	expect(sent.priceOptions).toEqual(
+		product.priceOptions?.map(({ id, ...option }) => option),
+	);
+	expect(sent.name).toBe(product.name);
+	for (const name of ['productType', 'supplierId', 'images', 'timezone'])
+		expect(sent).not.toHaveProperty(name);
+
+	mock
+		.mockResolvedValueOnce(Response.json({ requestStatus, extra: { id: 7 } }))
+		.mockResolvedValueOnce(Response.json({ requestStatus }));
+	const extra = { id: 7, name: 'Camera', description: null, price: 15 };
+	await api.extras.update({ ...extra, extraId: 7 }).catch(() => undefined);
+	expect(body()).toEqual({ name: 'Camera', price: 15 });
+	const list = {
+		id: 12,
+		name: 'Hotels',
+		pickupLocations: [{ locationName: 'Harbour Hotel' }],
+	};
+	mock.mockReset().mockResolvedValue(Response.json({ requestStatus }));
+	await api.pickups
+		.update({ ...list, pickupListId: 12 })
+		.catch(() => undefined);
+	expect(body()).toEqual({
+		name: 'Hotels',
+		pickupLocations: list.pickupLocations,
+	});
 });

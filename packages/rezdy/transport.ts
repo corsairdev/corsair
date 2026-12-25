@@ -17,6 +17,10 @@ export type Route = {
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
 	empty?: boolean;
+	/** Fields of the record that the read has and the change does not take. */
+	readOnly?: readonly string[];
+	/** Fields that are left out when they are null, as the read gives them. */
+	noNull?: readonly string[];
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
@@ -318,6 +322,8 @@ export async function run(
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {
 		checked(parse(text));
+		if (!text.trim())
+			throw new Error(`Rezdy ${id}: the answer is empty.${warning}`);
 		return text;
 	}
 	if (route.empty && !text.trim()) return null;

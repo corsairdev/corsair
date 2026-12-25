@@ -8,6 +8,8 @@ const segment = z
 		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+// unknown: a value from the read, of any type, that is not sent.
+const readOnly = z.unknown().optional();
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -36,59 +38,125 @@ const card = z.strictObject({
 			'Token from the payment provider of the supplier, such as tok_123',
 		),
 });
-/** Rezdy deletes what is missing from an update, so the parts it updates have to be there. */
-const wholeBooking = z.looseObject({
-	customer: z
-		.looseObject({})
-		.refine((value) => Object.keys(value).length > 0, 'Give the whole customer')
-		.describe(
-			'The whole customer, as it was read. Rezdy deletes the details you leave out',
-		),
-	items: z
-		.array(
-			z.looseObject({
-				productCode: z.string().min(1),
-				quantities: z
-					.array(
-						z.looseObject({ value: z.union([z.number(), z.string().min(1)]) }),
-					)
-					.nullable(),
-				participants: z
-					.array(z.looseObject({}))
-					.nullable()
-					.describe(
-						'Every participant, in the order they were read. Leaving one out deletes it',
-					),
-				pickupLocation: z
-					.looseObject({ locationName: z.string().nullish() })
-					.nullish()
-					.describe('Rezdy deletes the pickup when it is left out'),
-			}),
-		)
-		.min(1)
-		.describe('Every item, in the order they were read'),
-	fields: z
-		.array(
-			z.looseObject({
-				label: z.string().nullish(),
-				value: z.string().nullish(),
-			}),
-		)
-		.nullish()
-		.describe(
-			'Answers for the whole booking, such as Special Requirements. Rezdy deletes them when they are left out',
-		),
-	resellerComments: z
-		.string()
-		.nullish()
-		.describe(
-			'Comments of the agent. Rezdy deletes them when they are left out',
-		),
-	resellerReference: z
-		.string()
-		.nullish()
-		.describe('Reference of the agent. Rezdy deletes it when it is left out'),
-});
+/** Parts that are typed as the read gives them, and checked here, since Rezdy deletes what is missing. */
+const wholeBooking = z
+	.looseObject({
+		customer: z
+			.looseObject({})
+			.nullish()
+			.describe(
+				'The whole customer, as it was read. Rezdy deletes the details you leave out',
+			),
+		items: z
+			.array(
+				z
+					.looseObject({
+						productCode: text.nullish().describe('Product code of the item'),
+						quantities: z
+							.array(
+								z.looseObject({
+									value: count.nullish(),
+								}),
+							)
+							.nullish()
+							.describe('Quantities by price option, as they were read'),
+						participants: z
+							.array(z.looseObject({}))
+							.nullish()
+							.describe(
+								'Every participant, in the order they were read. Rezdy deletes the ones you leave out. An empty list or null removes them on purpose',
+							),
+						pickupLocation: z
+							.looseObject({ locationName: text.nullish() })
+							.nullish()
+							.describe('Rezdy deletes the pickup when it is left out'),
+					})
+					.superRefine((item, issue) => {
+						const need = (name: string, there: boolean) =>
+							there ||
+							issue.addIssue({
+								code: 'custom',
+								path: [name],
+								message: `Give the ${name} as they were read`,
+							});
+						need('productCode', Boolean(item.productCode));
+						need(
+							'quantities',
+							item.quantities === null ||
+								Boolean(
+									item.quantities?.every(
+										({ value }) => value != null && value !== '',
+									),
+								),
+						);
+						need('participants', item.participants !== undefined);
+					}),
+			)
+			.nullish()
+			.describe('Every item, in the order they were read'),
+		fields: z
+			.array(z.looseObject({ label: text.nullish(), value: text.nullish() }))
+			.nullish()
+			.describe(
+				'Answers for the whole booking, such as Special Requirements. Rezdy deletes them when they are left out',
+			),
+		resellerComments: text
+			.nullish()
+			.describe(
+				'Comments of the agent. Rezdy deletes them when they are left out',
+			),
+		resellerReference: text
+			.nullish()
+			.describe('Reference of the agent. Rezdy deletes it when it is left out'),
+	})
+	.superRefine((booking, issue) => {
+		if (!Object.keys(booking.customer ?? {}).length)
+			issue.addIssue({
+				code: 'custom',
+				path: ['customer'],
+				message: 'Give the whole customer',
+			});
+		if (!booking.items?.length)
+			issue.addIssue({
+				code: 'custom',
+				path: ['items'],
+				message: 'Give every item',
+			});
+	});
+/** Price options and booking fields the way products.get gives them. */
+const productPriceOptions = z.array(
+	z.looseObject({
+		id: id
+			.nullish()
+			.describe('Accepted as products.get gives it, and not sent'),
+		label: text.nullish().describe('Label such as Adult or Child'),
+		price: count.nullish().describe('Price, such as 200.00'),
+		seatsUsed: count.nullish().describe('Seats one of this option takes'),
+		minQuantity: count
+			.nullish()
+			.describe('Smallest quantity, for a fixed or group price'),
+		maxQuantity: count
+			.nullish()
+			.describe('Largest quantity, for a fixed or group price'),
+		priceGroupType: text.nullish().describe('EACH or TOTAL, for a group price'),
+		productCode: text.nullish().describe('Product code'),
+	}),
+);
+const productBookingFields = z.array(
+	z.looseObject({
+		label: text.nullish().describe('Label that customers see'),
+		requiredPerParticipant: flag.nullish(),
+		requiredPerBooking: flag.nullish(),
+		visiblePerParticipant: flag.nullish(),
+		visiblePerBooking: flag.nullish(),
+		fieldType: text
+			.nullish()
+			.describe(
+				'Type such as String, List, Boolean, Hidden, or another one products.get gives',
+			),
+		listOptions: text.nullish().describe('Choices of a List'),
+	}),
+);
 
 const priceOptionInput = z.strictObject({
 	price: z.number().optional().describe('Price amount (I.e. "200.00")'),
@@ -1767,18 +1835,19 @@ export const rezdyEndpointInputSchemas = {
 	'extras.get': z.strictObject({ extraId: segment.describe('Extra ID') }),
 	'extras.update': z.strictObject({
 		extraId: segment.describe('Extra ID'),
-		name: z.string().optional().describe('Name of the extra'),
-		description: z.string().optional().describe('Description of the extra'),
+		name: z.string().nullish().describe('Name of the extra'),
+		description: z.string().nullish().describe('Description of the extra'),
 		price: z
 			.number()
-			.optional()
+			.nullish()
 			.describe('Price for a single quantity of this extra'),
 		extraPriceType: z
 			.enum(['ANY', 'FIXED', 'QUANTITY'])
-			.optional()
+			.nullish()
 			.describe(
 				'Price type for this extra. Defines what quantities are allowed and how their price is calculated',
 			),
+		id: readOnly.describe('Read only: it is not sent'),
 	}),
 	'extras.delete': z.strictObject({ extraId: segment.describe('Extra ID') }),
 	'checkins.getItem': z
@@ -1941,17 +2010,18 @@ export const rezdyEndpointInputSchemas = {
 		name: z.string().describe('Name of the pickup location list'),
 		additionalNotes: z
 			.string()
-			.optional()
+			.nullish()
 			.describe('Global additional instructions for this pick up list'),
 		otherLocationInstructions: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				"Instructions for other locations that are not available in the pickupLocations list. E.g. For customer pick up location requests, a sample instruction for this field would be: 'We will contact you to confirm your pickup location'",
 			),
 		pickupLocations: z
 			.array(pickupLocationInput)
 			.describe('List of all associated pickup locations for this list'),
+		id: readOnly.describe('Read only: it is not sent'),
 	}),
 	'pickups.delete': z.strictObject({
 		pickupListId: segment.describe('Pickup ID'),
@@ -2236,7 +2306,7 @@ export const rezdyEndpointInputSchemas = {
 			.describe(
 				"Controls how the update is applied to the product's existing sessions (availability).",
 			),
-		name: z.string().optional().describe('Product name'),
+		name: z.string().nullish().describe('Product name'),
 		shortDescription: z
 			.string()
 			.describe('Product description is between 15 and 240 characters.'),
@@ -2247,13 +2317,13 @@ export const rezdyEndpointInputSchemas = {
 			),
 		advertisedPrice: z
 			.number()
-			.optional()
+			.nullish()
 			.describe(
 				'General price indication for this product. It represents a display price only, therefore it does not affect a real booking price, which is calculated based on the price options.',
 			),
 		terms: z
 			.string()
-			.optional()
+			.nullish()
 			.describe('Specific terms and conditions for this product.'),
 		confirmMode: z
 			.enum(['MANUAL', 'AUTOCONFIRM', 'MANUAL_THEN_AUTO', 'AUTO_THEN_MANUAL'])
@@ -2263,40 +2333,80 @@ export const rezdyEndpointInputSchemas = {
 		confirmModeMinParticipants: z
 			.number()
 			.int()
-			.optional()
+			.nullish()
 			.describe(
 				'If confirmMode is MANUAL_THEN_AUTO or AUTO_THEN_MANUAL, determines the minimum number of participants per booking to trigger the change.',
 			),
 		minimumNoticeMinutes: z
 			.number()
 			.int()
-			.optional()
+			.nullish()
 			.describe('Minimum book ahead interval for he product in minutes.'),
 		durationMinutes: z
 			.number()
 			.int()
-			.optional()
+			.nullish()
 			.describe('Duration of the product in minutes.'),
-		pickupId: id.optional().describe('Pickup ID for this product.'),
-		bookingFields: z
-			.array(bookingFieldCreateInput)
-			.describe('List of booking fields required for this product.'),
-		priceOptions: z
-			.array(priceOptionCreateInput)
-			.optional()
+		pickupId: id.nullish().describe('Pickup ID for this product.'),
+		bookingFields: productBookingFields.describe(
+			'List of booking fields required for this product.',
+		),
+		priceOptions: productPriceOptions
+			.nullish()
 			.describe('List of price options for this product.'),
 		internalCode: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'Supplier-defined product code, used internally by the supplier.',
 			),
 		barcodeOutputType: z
 			.enum(['PARTICIPANT', 'ORDER'])
-			.optional()
+			.nullish()
 			.describe(
 				'Specifies how to output the barcodes when this product is booked. Valid types are: PARTICIPANT: Barcodes will be generated by rezdy for each participant when an booking is created for this product ORDER: Barcodes will be generated by rezdy per booking',
 			),
+		productType: readOnly.describe('Read only: it is not sent'),
+		supplierId: readOnly.describe('Read only: it is not sent'),
+		supplierAlias: readOnly.describe('Read only: it is not sent'),
+		supplierName: readOnly.describe('Read only: it is not sent'),
+		timezone: readOnly.describe('Read only: it is not sent'),
+		currency: readOnly.describe('Read only: it is not sent'),
+		unitLabel: readOnly.describe('Read only: it is not sent'),
+		unitLabelPlural: readOnly.describe('Read only: it is not sent'),
+		quantityRequired: readOnly.describe('Read only: it is not sent'),
+		quantityRequiredMin: readOnly.describe('Read only: it is not sent'),
+		quantityRequiredMax: readOnly.describe('Read only: it is not sent'),
+		images: readOnly.describe('Read only: it is not sent'),
+		videos: readOnly.describe('Read only: it is not sent'),
+		bookingMode: readOnly.describe('Read only: it is not sent'),
+		charter: readOnly.describe('Read only: it is not sent'),
+		generalTerms: readOnly.describe('Read only: it is not sent'),
+		extras: readOnly.describe('Read only: it is not sent'),
+		xeroAccount: readOnly.describe('Read only: it is not sent'),
+		agentPaymentType: readOnly.describe('Read only: it is not sent'),
+		maxCommissionPercent: readOnly.describe('Read only: it is not sent'),
+		maxCommissionNetRate: readOnly.describe('Read only: it is not sent'),
+		commissionIncludesExtras: readOnly.describe('Read only: it is not sent'),
+		cancellationPolicyDays: readOnly.describe('Read only: it is not sent'),
+		dateCreated: readOnly.describe('Read only: it is not sent'),
+		dateUpdated: readOnly.describe('Read only: it is not sent'),
+		locationAddress: readOnly.describe('Read only: it is not sent'),
+		additionalInformation: readOnly.describe('Read only: it is not sent'),
+		languages: readOnly.describe('Read only: it is not sent'),
+		tags: readOnly.describe('Read only: it is not sent'),
+		taxes: readOnly.describe('Read only: it is not sent'),
+		productSeoTags: readOnly.describe('Read only: it is not sent'),
+		waitListingEnabled: readOnly.describe('Read only: it is not sent'),
+		qrCodeType: readOnly.describe('Read only: it is not sent'),
+		bookingUrl: readOnly.describe('Read only: it is not sent'),
+		apiBookingSupported: readOnly.describe('Read only: it is not sent'),
+		multiProductBookingSupported: readOnly.describe(
+			'Read only: it is not sent',
+		),
+		latitude: readOnly.describe('Read only: it is not sent'),
+		longitude: readOnly.describe('Read only: it is not sent'),
+		isApiBookingSupported: readOnly.describe('Read only: it is not sent'),
 	}),
 	'products.delete': z.strictObject({
 		productCode: segment.describe('Product code'),
