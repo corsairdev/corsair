@@ -176,6 +176,7 @@ const operations = {
 				tags_lc: a.tags_lc,
 				knowledge_panels_included: a.knowledge_panels_included?.join(','),
 			},
+			sisters: a.product_type !== undefined && a.product_type !== 'food',
 		}),
 	),
 	'products.search': operation(

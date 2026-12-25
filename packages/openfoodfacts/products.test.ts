@@ -112,13 +112,29 @@ describe('products.get', () => {
 			address(sent).href.replace('openfoodfacts', 'openbeautyfacts'),
 		);
 	});
+	it.each([undefined, 'food' as const])(
+		'stays with food when product_type is %s',
+		async (product_type) => {
+			const sent = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValue(
+					redirect(
+						'https://world.openbeautyfacts.org/api/v3.6/product/12345678',
+					),
+				);
+			await expect(
+				api.products.get({ barcode: '12345678', product_type }),
+			).rejects.toThrow('answered 302');
+			expect(sent).toHaveBeenCalledTimes(1);
+		},
+	);
 	it('follows no other redirect', async () => {
 		const sent = jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => redirect('https://example.com/api'));
-		await expect(api.products.get({ barcode: '12345678' })).rejects.toThrow(
-			'answered 302',
-		);
+		await expect(
+			api.products.get({ barcode: '12345678', product_type: 'all' }),
+		).rejects.toThrow('answered 302');
 		expect(sent).toHaveBeenCalledTimes(1);
 	});
 	// The first is recorded, the others are written in the server's code.
@@ -152,4 +168,17 @@ it('names the lists when one does not exist', async () => {
 	await expect(api.taxonomies.suggest({ list: 'x' })).rejects.toThrow(
 		'no list with this name',
 	);
+});
+it.each([
+	[{ nutrients: { 'a@example.com': '<5' } }, 'use an ID from nutrients.list'],
+	[{ nutrients: { 'a@example.com': 'x' } }, 'nutrients: '],
+	[{ 'a@example.com': 1 }, 'does not exist'],
+])('never repeats a made-up name: %#', async (input, reason) => {
+	const sent = jest.spyOn(globalThis, 'fetch');
+	const error = await api.products
+		.search(input as object)
+		.catch((e: Error) => e);
+	expect(String(error)).toContain(reason);
+	expect(String(error)).not.toContain('example.com');
+	expect(sent).not.toHaveBeenCalled();
 });

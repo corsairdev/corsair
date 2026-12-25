@@ -5,6 +5,8 @@ type QueryValue = string | number | boolean | undefined;
 export type Request = {
 	path: string;
 	query?: Record<string, QueryValue>;
+	/** The caller asked for products that are not food, so a sister database may answer. */
+	sisters?: boolean;
 };
 
 const base = 'https://world.openfoodfacts.org';
@@ -67,7 +69,7 @@ function sister(url: URL, location: string | null) {
 
 // The reply can be any JSON. Each operation checks it with its own output schema.
 export async function request(
-	{ path, query = {} }: Request,
+	{ path, query = {}, sisters: allowed }: Request,
 	contact: string,
 ): Promise<unknown> {
 	const url = new URL(base + path);
@@ -91,7 +93,7 @@ export async function request(
 	try {
 		response = await send(url);
 		const next =
-			response.status === 302
+			allowed && response.status === 302
 				? sister(url, response.headers.get('location'))
 				: undefined;
 		if (next) {
