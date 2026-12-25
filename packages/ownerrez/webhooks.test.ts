@@ -96,7 +96,7 @@ test.each([
 		).toBe(`${group}.${verb}`);
 });
 
-test('reads a removed app, and has no event for the test delivery', () => {
+test('reads a removed app and the test delivery, and nothing else', () => {
 	expect(
 		contract.eventName(
 			delivery({
@@ -106,8 +106,17 @@ test('reads a removed app, and has no event for the test delivery', () => {
 			}),
 		),
 	).toBe('application.revoked');
+	// The delivery of "Send a Test Webhook" in the reference.
+	expect(
+		contract.eventName(
+			delivery({
+				...documented,
+				action: 'webhook_test',
+				entity_type: 'api_application',
+			}),
+		),
+	).toBe('application.tested');
 	for (const other of [
-		{ ...documented, action: 'webhook_test', entity_type: 'api_application' },
 		{ ...documented, entity_type: 'constructor' },
 		{ ...documented, id: undefined },
 	])

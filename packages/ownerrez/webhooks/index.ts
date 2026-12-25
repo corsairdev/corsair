@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import type {
 	BeforeHookResult,
 	CorsairWebhook,
@@ -49,6 +49,7 @@ const events = {
 	'note.entity_update': 'note.updated',
 	'note.entity_delete': 'note.deleted',
 	application_authorization_revoked: 'application.revoked',
+	'api_application.webhook_test': 'application.tested',
 } as const;
 type Event = keyof typeof events;
 
@@ -91,6 +92,8 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'note.deleted': 'A note was deleted.',
 	'application.revoked':
 		'The account removed the OAuth app, so its sign-in no longer works.',
+	'application.tested':
+		'OwnerRez sent the test delivery that you asked for in the settings of the OAuth app.',
 };
 
 const incoming = z.looseObject({
@@ -154,8 +157,6 @@ type Delivery = { headers: RawWebhookRequest['headers']; rawBody?: string };
 const marked = (headers: RawWebhookRequest['headers']) =>
 	/^Basic [\w+/]+=*$/i.test(header(headers, 'authorization') ?? '');
 
-const hash = (text: string) => createHash('sha256').update(text).digest();
-
 /** OwnerRez sends the user name and password from the settings of the OAuth app. */
 function verify({ headers }: Pick<Delivery, 'headers'>, secret: string) {
 	if (!marked(headers) || !secret.trim()) return false;
@@ -163,9 +164,11 @@ function verify({ headers }: Pick<Delivery, 'headers'>, secret: string) {
 		header(headers, 'authorization')!.slice('Basic '.length),
 		'base64',
 	).toString('utf8');
-	const password = sent.slice(sent.indexOf(':') + 1);
+	if (!sent.includes(':')) return false;
+	const password = Buffer.from(sent.slice(sent.indexOf(':') + 1));
+	const expected = Buffer.from(secret.trim());
 	return (
-		sent.includes(':') && timingSafeEqual(hash(password), hash(secret.trim()))
+		password.length === expected.length && timingSafeEqual(password, expected)
 	);
 }
 
@@ -261,7 +264,10 @@ export const webhooks = {
 		updated: receive('note.entity_update'),
 		deleted: receive('note.entity_delete'),
 	},
-	application: { revoked: receive('application_authorization_revoked') },
+	application: {
+		revoked: receive('application_authorization_revoked'),
+		tested: receive('api_application.webhook_test'),
+	},
 };
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [

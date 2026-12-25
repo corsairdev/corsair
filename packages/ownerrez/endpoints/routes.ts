@@ -156,7 +156,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a contact. Only what you send changes. OwnerRez does not say whether a list of emails, phones or addresses replaces the stored one, so send all of them with their ids, as contacts.get returns them.',
+			'Change a contact. Only what you send changes. OwnerRez does not say whether a list of emails, phones or addresses replaces the stored one or adds to it, so compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress.',
 	},
 	'contacts.setConsent': {
 		method: 'PATCH',

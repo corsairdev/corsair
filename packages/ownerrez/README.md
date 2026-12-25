@@ -36,7 +36,7 @@ pnpm add @corsair-dev/ownerrez
 | `contacts.get` | `ownerrez.api.contacts.get` | `read` | Get one contact with emails, phones, addresses, tags and custom fields. |
 | `contacts.list` | `ownerrez.api.contacts.list` | `read` | List contacts, newest first: guests, owners and vendors. q finds every contact whose details hold each of its words, so compare the email yourself. |
 | `contacts.setConsent` | `ownerrez.api.contacts.setConsent` | `destructive` | Set whether a contact gets marketing emails, marketing texts and booking texts, or ban them. Change it only when the person asked for it. |
-| `contacts.update` | `ownerrez.api.contacts.update` | `write` | Change a contact. Only what you send changes. OwnerRez does not say whether a list of emails, phones or addresses replaces the stored one, so send all of them with their ids, as contacts.get returns them. |
+| `contacts.update` | `ownerrez.api.contacts.update` | `write` | Change a contact. Only what you send changes. OwnerRez does not say whether a list of emails, phones or addresses replaces the stored one or adds to it, so compare with contacts.get afterwards. To take one away, use contacts.deleteEmail, contacts.deletePhone or contacts.deleteAddress. |
 | `deposits.get` | `ownerrez.api.deposits.get` | `read` | Get one security deposit. |
 | `deposits.list` | `ownerrez.api.deposits.list` | `read` | List security deposits, newest first. |
 | `discounts.create` | `ownerrez.api.discounts.create` | `destructive` | Create a discount. Unless active is false, it can lower the price of new quotes and bookings at once. |
@@ -141,7 +141,7 @@ Sign in with OAuth. In OwnerRez, open Settings > Developer/API, create an OAuth 
 
 ## Webhooks
 
-Handles 37 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 38 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

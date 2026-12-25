@@ -108,9 +108,7 @@ const entityCriteriaViewModelInput = z.strictObject({
 	friendly_summary: z
 		.string()
 		.optional()
-		.describe(
-			'A readable summary of the condition. Ignored on POST and PATCH.',
-		),
+		.describe('A readable summary of the condition. Ignored in changes.'),
 	operator: z
 		.enum([
 			'equal_to',
@@ -155,7 +153,7 @@ const entityCriteriaViewModelInput = z.strictObject({
 		.array(z.string())
 		.optional()
 		.describe(
-			"The condition's list of values, such as property IDs or status names like paid_in_full. A Stay Date entry carries its excluded nights here as yyyy-MM-dd dates. POST and PATCH read this list for Stay Date and Booking Type. Booking Type takes guest or owner; a single selection can also be sent in value.",
+			"The condition's list of values, such as property IDs or status names like paid_in_full. A Stay Date entry carries its excluded nights here as yyyy-MM-dd dates. Creates and updates read this list for Stay Date and Booking Type. Booking Type takes guest or owner; a single selection can also be sent in value.",
 		),
 });
 const surchargeAmountModelInput = z.strictObject({
@@ -222,7 +220,7 @@ const surchargeIncrementModelInput = z.strictObject({
 const attachmentEditModelInput = z.strictObject({
 	caption: z.string().nullable().optional().describe('An optional caption.'),
 	file_id: id.describe(
-		'The Id of a file uploaded through POST /v2/files with a matching entity_type.',
+		'The Id of a file uploaded through files.upload with a matching entity_type.',
 	),
 });
 const agreementViewModelReply = z.looseObject({
@@ -1285,9 +1283,7 @@ export const ownerrezEndpointInputSchemas = {
 		active: z
 			.boolean()
 			.optional()
-			.describe(
-				'Filter by active status. Default is null (active and inactive).',
-			),
+			.describe('Filter by active status. Both when it is left out.'),
 		limit: z
 			.number()
 			.int()
@@ -1326,7 +1322,7 @@ export const ownerrezEndpointInputSchemas = {
 		entity_id: id.describe('The parent record Id.'),
 		caption: z.string().nullable().optional().describe('An optional caption.'),
 		file_id: id.describe(
-			'The Id of a file uploaded through POST /v2/files with a matching entity_type.',
+			'The Id of a file uploaded through files.upload with a matching entity_type.',
 		),
 	}),
 	'attachments.get': z.strictObject({
@@ -1352,13 +1348,13 @@ export const ownerrezEndpointInputSchemas = {
 			.date()
 			.optional()
 			.describe(
-				'Filter for bookings that depart on or after the supplied calendar date (in property timezone). Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 filters from March 1, just like 2026-03-01.',
+				'Filter for bookings that depart on or after the supplied calendar date (in property timezone).',
 			),
 		to: z.iso
 			.date()
 			.optional()
 			.describe(
-				'Filter for bookings that arrive on or before the supplied calendar date (in property timezone). Time and UTC offset components are ignored.',
+				'Filter for bookings that arrive on or before the supplied calendar date (in property timezone).',
 			),
 		since_utc: z.iso
 			.datetime({ offset: true, local: true })
@@ -1583,7 +1579,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'bookings.changeStay': z
@@ -1642,7 +1639,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		)
 		.refine(
@@ -1662,12 +1660,12 @@ export const ownerrezEndpointInputSchemas = {
 			from: z.iso
 				.date()
 				.describe(
-					'Required. Start of the date range (property-local calendar date, inclusive). The range may not exceed 90 days. Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01.',
+					'Start of the date range (property-local calendar date, inclusive). The range may not exceed 90 days.',
 				),
 			to: z.iso
 				.date()
 				.describe(
-					'Required. End of the date range (property-local calendar date, inclusive). The range may not exceed 90 days. Time and UTC offset components are ignored.',
+					'End of the date range (property-local calendar date, inclusive). The range may not exceed 90 days.',
 				),
 			property_ids: z
 				.array(id)
@@ -1709,12 +1707,12 @@ export const ownerrezEndpointInputSchemas = {
 			from: z.iso
 				.date()
 				.describe(
-					'Required. Start of the date range (property-local calendar date, inclusive). The range may not exceed 366 days. Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01.',
+					'Start of the date range (property-local calendar date, inclusive). The range may not exceed 366 days.',
 				),
 			to: z.iso
 				.date()
 				.describe(
-					'Required. End of the date range (property-local calendar date, inclusive). The range may not exceed 366 days. Time and UTC offset components are ignored.',
+					'End of the date range (property-local calendar date, inclusive). The range may not exceed 366 days.',
 				),
 			since_utc: z.iso
 				.datetime({ offset: true, local: true })
@@ -1758,7 +1756,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'contacts.setConsent': z
@@ -1770,7 +1769,8 @@ export const ownerrezEndpointInputSchemas = {
 			opt_out_transactional_sms: z.boolean().optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'contacts.delete': z.strictObject({
@@ -2027,7 +2027,9 @@ export const ownerrezEndpointInputSchemas = {
 		amounts: z
 			.array(surchargeAmountModelInput)
 			.optional()
-			.describe('Tiered amount rules. On PATCH, replaces all existing tiers.'),
+			.describe(
+				'Tiered amount rules. In an update, replaces all existing tiers.',
+			),
 		auto_generate_description: z
 			.boolean()
 			.optional()
@@ -2130,7 +2132,7 @@ export const ownerrezEndpointInputSchemas = {
 			.enum(['none', 'split', 'all'])
 			.optional()
 			.describe(
-				'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. On PATCH, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
+				'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
 			),
 		expense_category_id: id
 			.nullable()
@@ -2266,7 +2268,7 @@ export const ownerrezEndpointInputSchemas = {
 			])
 			.optional()
 			.describe(
-				'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. PATCH accepts the stored type and refuses any other.',
+				'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
 			),
 		discount_code: z
 			.string()
@@ -2310,7 +2312,7 @@ export const ownerrezEndpointInputSchemas = {
 				.array(surchargeAmountModelInput)
 				.optional()
 				.describe(
-					'Tiered amount rules. On PATCH, replaces all existing tiers.',
+					'Tiered amount rules. In an update, replaces all existing tiers.',
 				),
 			auto_generate_description: z
 				.boolean()
@@ -2420,7 +2422,7 @@ export const ownerrezEndpointInputSchemas = {
 				.enum(['none', 'split', 'all'])
 				.optional()
 				.describe(
-					'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. On PATCH, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
+					'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
 				),
 			expense_category_id: id
 				.nullable()
@@ -2552,7 +2554,7 @@ export const ownerrezEndpointInputSchemas = {
 				])
 				.optional()
 				.describe(
-					'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. PATCH accepts the stored type and refuses any other.',
+					'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
 				),
 			discount_code: z
 				.string()
@@ -2568,7 +2570,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'discounts.delete': z.strictObject({
@@ -2639,7 +2642,7 @@ export const ownerrezEndpointInputSchemas = {
 			.datetime({ offset: true, local: true })
 			.optional()
 			.describe(
-				'Only expenses created or updated on or after this date and time (UTC). A renamed category or vendor does not return its expenses; sync /v2/expensecategories and /v2/contacts for those changes.',
+				'Only expenses created or updated on or after this date and time (UTC). A renamed category or vendor does not return its expenses; read expenseCategories.list and contacts.list for those changes.',
 			),
 		voided: z
 			.boolean()
@@ -2661,15 +2664,11 @@ export const ownerrezEndpointInputSchemas = {
 		from: z.iso
 			.date()
 			.optional()
-			.describe(
-				'Only expenses dated on or after this calendar date; time and offset components are ignored.',
-			),
+			.describe('Only expenses dated on or after this calendar date.'),
 		to: z.iso
 			.date()
 			.optional()
-			.describe(
-				'Only expenses dated on or before this calendar date; time and offset components are ignored.',
-			),
+			.describe('Only expenses dated on or before this calendar date.'),
 		vendor_id: id.optional().describe('Only expenses for this vendor contact.'),
 		limit: z
 			.number()
@@ -2784,7 +2783,8 @@ export const ownerrezEndpointInputSchemas = {
 				.describe('The Id of the vendor contact, if any.'),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'expenses.delete': z.strictObject({
@@ -2855,7 +2855,8 @@ export const ownerrezEndpointInputSchemas = {
 				.describe('The type of records to which this field applies.'),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'fieldDefinitions.delete': z.strictObject({
@@ -2919,7 +2920,7 @@ export const ownerrezEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Filter to only these properties. (Comma separated integers.)'),
+			.describe('Filter to only these properties.'),
 		since_utc: z.iso
 			.datetime({ offset: true, local: true })
 			.optional()
@@ -3021,13 +3022,13 @@ export const ownerrezEndpointInputSchemas = {
 	}),
 	'messages.list': z.strictObject({
 		thread_id: id.describe(
-			'The thread to read: an id from GET /v2/threads, or from thread_ids on a booking, inquiry or quote.',
+			'The thread to read: an id from threads.list, or from thread_ids on a booking, inquiry or quote.',
 		),
 		since_utc: z.iso
 			.datetime({ offset: true, local: true })
 			.optional()
 			.describe(
-				'Only messages after a specific date/time, or null for all messages.',
+				'Only messages after a specific date/time. All messages when it is left out.',
 			),
 		include_drafts: z
 			.boolean()
@@ -3055,7 +3056,7 @@ export const ownerrezEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Files to attach to the message, each previously uploaded via POST /v2/files with entity_type=message.',
+					'Files to attach to the message, each previously uploaded via files.upload with entity_type=message.',
 				),
 			body: z.string().nullable().optional().describe('The message text.'),
 			thread_id: id.describe(
@@ -3140,7 +3141,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'notes.delete': z.strictObject({
@@ -3202,13 +3204,13 @@ export const ownerrezEndpointInputSchemas = {
 			.date()
 			.optional()
 			.describe(
-				'Filter by availability start date (calendar date in property timezone). Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01.',
+				'Filter by availability start date (calendar date in property timezone).',
 			),
 		availability_end_date: z.iso
 			.date()
 			.optional()
 			.describe(
-				'Filter by availability end date (calendar date in property timezone). Time and UTC offset components are ignored.',
+				'Filter by availability end date (calendar date in property timezone).',
 			),
 		active: z.boolean().optional().describe('Filter by status.'),
 		include_tags: z
@@ -3248,65 +3250,56 @@ export const ownerrezEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe("Property ID's to filter, or null."),
+			.describe("Property ID's to filter."),
 		available_from: z.iso
 			.date()
 			.optional()
 			.describe(
-				'Start of availability range (calendar date in property timezone). Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01.',
+				'Start of availability range (calendar date in property timezone).',
 			),
 		available_to: z.iso
 			.date()
 			.optional()
 			.describe(
-				'End of availability range (calendar date in property timezone). Time and UTC offset components are ignored.',
+				'End of availability range (calendar date in property timezone).',
 			),
 		guests_min: z
 			.number()
 			.int()
 			.optional()
-			.describe('Start of guest range to check, or null.'),
+			.describe('Start of guest range to check.'),
 		guests_max: z
 			.number()
 			.int()
 			.optional()
-			.describe('End of guest range to check, or null.'),
-		pets_allowed: z
-			.boolean()
-			.optional()
-			.describe('Filter by pets allowed, or null.'),
+			.describe('End of guest range to check.'),
+		pets_allowed: z.boolean().optional().describe('Filter by pets allowed.'),
 		children_allowed: z
 			.boolean()
 			.optional()
-			.describe('Filter by children allowed, or null.'),
+			.describe('Filter by children allowed.'),
 		bedrooms_min: z
 			.number()
 			.int()
 			.optional()
-			.describe('Start of bedrooms range to check, or null.'),
+			.describe('Start of bedrooms range to check.'),
 		bedrooms_max: z
 			.number()
 			.int()
 			.optional()
-			.describe('End of bedrooms range to check, or null.'),
-		rate_min: z
-			.number()
-			.optional()
-			.describe('Start of rate range to check, or null.'),
-		rate_max: z
-			.number()
-			.optional()
-			.describe('End of rate range to check, or null.'),
+			.describe('End of bedrooms range to check.'),
+		rate_min: z.number().optional().describe('Start of rate range to check.'),
+		rate_max: z.number().optional().describe('End of rate range to check.'),
 		include_tag_ids: z
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Tag IDs to include, or null.'),
+			.describe('Tag IDs to include.'),
 		exclude_tag_ids: z
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Tag IDs to exclude, or null.'),
+			.describe('Tag IDs to exclude.'),
 		evaluate_rules: z
 			.boolean()
 			.optional()
@@ -3329,7 +3322,7 @@ export const ownerrezEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Filter to only these properties. (Comma separated integers.)'),
+			.describe('Filter to only these properties.'),
 		since_utc: z.iso
 			.datetime({ offset: true, local: true })
 			.optional()
@@ -3403,16 +3396,16 @@ export const ownerrezEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays).',
+					'The date this quote expires (UTC). Omit to use property default (QuoteExpirationDays).',
 				),
 			generate_charges: z
 				.boolean()
 				.optional()
 				.describe(
-					'Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset).',
+					'false leaves the quote without charges. Otherwise OwnerRez calculates them',
 				),
 			guest_id: id.describe(
-				"The ID of the guest this quote was created for. Required unless test is true. A PATCH can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with POST /v2/guests, which needs no fields.",
+				"The ID of the guest this quote was created for. Required unless test is true. An update can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with contacts.create, which needs no fields.",
 			),
 			infants: z
 				.number()
@@ -3494,7 +3487,7 @@ export const ownerrezEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset).',
+					'Whether to generate charges on the quote. Default is true. In an update, when true, charges will be regenerated (reset).',
 				),
 			infants: z
 				.number()
@@ -3571,18 +3564,18 @@ export const ownerrezEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays).',
+					'The date this quote expires (UTC). Omit to use property default (QuoteExpirationDays).',
 				),
 			generate_charges: z
 				.boolean()
 				.optional()
 				.describe(
-					'Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset).',
+					'Whether to generate charges on the quote. Default is true. In an update, when true, charges will be regenerated (reset).',
 				),
 			guest_id: id
 				.optional()
 				.describe(
-					"The ID of the guest this quote was created for. Required unless test is true. A PATCH can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with POST /v2/guests, which needs no fields.",
+					"The ID of the guest this quote was created for. Required unless test is true. An update can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with contacts.create, which needs no fields.",
 				),
 			infants: z
 				.number()
@@ -3617,7 +3610,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		)
 		.refine(
@@ -3632,12 +3626,12 @@ export const ownerrezEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays).',
+				'When the quote expires, and its hold with it, in UTC. Needed to hold a quote that has expired',
 			),
 		hold_dates: z
 			.boolean()
 			.describe(
-				"Whether the quote holds its dates on the calendar with a quote_hold. On create, true adds the hold. Default is false. On update, true adds a hold to an open quote, and false deletes the quote's hold. Omit it and the hold follows the quote: it moves with the quote's dates, is canceled when the quote expires or its dates are taken, and comes back if the quote reopens.",
+				'true closes the dates of the quote on the calendar, false opens them again',
 			),
 	}),
 	'quotes.delete': z.strictObject({
@@ -3676,9 +3670,7 @@ export const ownerrezEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe(
-				'One or more property ids (comma-separated) to filter reviews by.',
-			),
+			.describe('One or more property ids to filter reviews by.'),
 		property_id: id
 			.optional()
 			.describe(
@@ -3714,19 +3706,19 @@ export const ownerrezEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Property IDs to include, or null for all accessible properties.',
+				'Property IDs to include. All accessible properties when it is left out.',
 			),
 		from: z.iso
 			.date()
 			.optional()
 			.describe(
-				'Earliest override date (property-local calendar date, inclusive), or null. Time and UTC offset components are ignored: 2026-03-01T00:00:00-05:00 is March 1, just like 2026-03-01.',
+				'Earliest override date (property-local calendar date, inclusive).',
 			),
 		to: z.iso
 			.date()
 			.optional()
 			.describe(
-				'Latest override date (property-local calendar date, inclusive), or null. Time and UTC offset components are ignored.',
+				'Latest override date (property-local calendar date, inclusive).',
 			),
 		limit: z
 			.number()
@@ -3767,8 +3759,10 @@ export const ownerrezEndpointInputSchemas = {
 		.refine(
 			(value) =>
 				value.rates.every((night) =>
-					Object.keys(night).some(
-						(name) => !['property_id', 'date', 'currency'].includes(name),
+					Object.entries(night).some(
+						([name, item]) =>
+							item !== undefined &&
+							!['property_id', 'date', 'currency'].includes(name),
 					),
 				),
 			'Give at least one value for each night',
@@ -3802,7 +3796,7 @@ export const ownerrezEndpointInputSchemas = {
 				.array(surchargeAmountModelInput)
 				.optional()
 				.describe(
-					'Tiered amount rules. On PATCH, replaces all existing tiers.',
+					'Tiered amount rules. In an update, replaces all existing tiers.',
 				),
 			auto_generate_description: z
 				.boolean()
@@ -3912,7 +3906,7 @@ export const ownerrezEndpointInputSchemas = {
 				.enum(['none', 'split', 'all'])
 				.optional()
 				.describe(
-					'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. On PATCH, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
+					'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
 				),
 			expense_category_id: id
 				.nullable()
@@ -4044,11 +4038,12 @@ export const ownerrezEndpointInputSchemas = {
 				])
 				.optional()
 				.describe(
-					'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. PATCH accepts the stored type and refuses any other.',
+					'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'surcharges.delete': z.strictObject({
@@ -4208,7 +4203,9 @@ export const ownerrezEndpointInputSchemas = {
 		amounts: z
 			.array(surchargeAmountModelInput)
 			.optional()
-			.describe('Tiered amount rules. On PATCH, replaces all existing tiers.'),
+			.describe(
+				'Tiered amount rules. In an update, replaces all existing tiers.',
+			),
 		auto_generate_description: z
 			.boolean()
 			.optional()
@@ -4311,7 +4308,7 @@ export const ownerrezEndpointInputSchemas = {
 			.enum(['none', 'split', 'all'])
 			.optional()
 			.describe(
-				'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. On PATCH, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
+				'How the surcharge is allocated as an expense: none, split, or all. Sending a nonzero expense_amount requires split. On create, omitting this field with a nonzero expense_amount defaults to split. In an update, sending a nonzero expense_amount changes an omitted none calculation to split; other omitted calculations are preserved.',
 			),
 		expense_category_id: id
 			.nullable()
@@ -4447,7 +4444,7 @@ export const ownerrezEndpointInputSchemas = {
 			])
 			.optional()
 			.describe(
-				'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. PATCH accepts the stored type and refuses any other.',
+				'The type of surcharge (e.g., Complex, RateAdjustment, GuestFee, CleaningFee, etc.). Required on create. An update accepts the stored type and refuses any other.',
 			),
 	}),
 	'tagDefinitions.list': z.strictObject({
@@ -4481,7 +4478,8 @@ export const ownerrezEndpointInputSchemas = {
 			title: z.string().optional(),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'tagDefinitions.delete': z.strictObject({
@@ -4531,7 +4529,7 @@ export const ownerrezEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'The name of the tag. For POST, only used if tag_definition_id is not speicified.',
+					'The name of the tag. Only used if tag_definition_id is not specified.',
 				),
 			tag_definition_id: id
 				.optional()
@@ -4822,7 +4820,8 @@ export const ownerrezEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => Object.keys(value).length > 1,
+			(value) =>
+				Object.values(value).filter((item) => item !== undefined).length > 1,
 			'Give at least one value to change',
 		),
 	'tasks.delete': z.strictObject({
@@ -4968,7 +4967,7 @@ export const ownerrezEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The category of changes to send to this webhook URL. Null for all changes. Requires Type to be exactly one of booking, guest or property, and an unknown name is rejected. application_authorization_revoked checks Category the same way and stores none. (See /v2/webhooksubscriptions/categories for a list of possible values; it lists guest categories under Contact.)',
+				'Only changes of this category, from webhookSubscriptions.listCategories. All changes when it is left out. It works for the types booking, guest and property',
 			),
 		type: z
 			.enum([
@@ -4988,7 +4987,7 @@ export const ownerrezEndpointInputSchemas = {
 				'thread',
 			])
 			.describe(
-				'The record types an entity action sends, combined as flags: booking, guest, property, message, quote, inquiry, surcharge, discount, review, thread, task, expense and note. Undefined bits are ignored. An entity action needs at least one of these types; application_authorization_revoked accepts any type and stores none.',
+				'Kind of record to send, one for each subscription. none goes with application_authorization_revoked',
 			),
 		webhook_url: z
 			.string()

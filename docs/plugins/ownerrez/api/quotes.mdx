@@ -38,9 +38,9 @@ await corsair.ownerrez.api.quotes.create({
 | `children` | `number` | No | The quoted number of children. |
 | `departure` | `string` | Yes | The quoted date of departure in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
 | `discount_code` | `string \| null` | No | Optional discount code to apply to the quote. |
-| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays). |
-| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset). |
-| `guest_id` | `string \| number` | Yes | The ID of the guest this quote was created for. Required unless test is true. A PATCH can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with POST /v2/guests, which needs no fields. |
+| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit to use property default (QuoteExpirationDays). |
+| `generate_charges` | `boolean` | No | false leaves the quote without charges. Otherwise OwnerRez calculates them |
+| `guest_id` | `string \| number` | Yes | The ID of the guest this quote was created for. Required unless test is true. An update can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with contacts.create, which needs no fields. |
 | `infants` | `number` | No | The quoted number of infants. |
 | `listing_site_id` | `string \| number \| null` | No | The listing site this quote is attributed to. Use the Id from the listing sites endpoints. |
 | `notes` | `string \| null` | No | Notes about this quote. |
@@ -248,7 +248,7 @@ await corsair.ownerrez.api.quotes.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `property_ids` | `(string \| number)[]` | No | Filter to only these properties. (Comma separated integers.) |
+| `property_ids` | `(string \| number)[]` | No | Filter to only these properties. |
 | `since_utc` | `string` | No | Filter for quotes created or changed since a specific date (UTC). |
 | `include_tags` | `boolean` | No | Include tags collection on results. |
 | `include_guest` | `boolean` | No | Include partial guest details on results. |
@@ -352,7 +352,7 @@ await corsair.ownerrez.api.quotes.preview({
 | `children` | `number` | No | The quoted number of children. |
 | `departure` | `string` | Yes | The quoted date of departure in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
 | `discount_code` | `string \| null` | No | Optional discount code to apply to the quote. |
-| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset). |
+| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. In an update, when true, charges will be regenerated (reset). |
 | `infants` | `number` | No | The quoted number of infants. |
 | `listing_site_id` | `string \| number \| null` | No | The listing site this quote is attributed to. Use the Id from the listing sites endpoints. |
 | `pets` | `number` | No | The quoted number of pets. |
@@ -446,8 +446,8 @@ await corsair.ownerrez.api.quotes.setHold({ id: 1201, hold_dates: true });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | The Id of the quote to update. |
-| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays). |
-| `hold_dates` | `boolean` | Yes | Whether the quote holds its dates on the calendar with a quote_hold. On create, true adds the hold. Default is false. On update, true adds a hold to an open quote, and false deletes the quote's hold. Omit it and the hold follows the quote: it moves with the quote's dates, is canceled when the quote expires or its dates are taken, and comes back if the quote reopens. |
+| `expires_utc` | `string \| null` | No | When the quote expires, and its hold with it, in UTC. Needed to hold a quote that has expired |
+| `hold_dates` | `boolean` | Yes | true closes the dates of the quote on the calendar, false opens them again |
 
 
 
@@ -543,9 +543,9 @@ await corsair.ownerrez.api.quotes.update({ id: 1201, expires_utc: '2027-02-01T00
 | `children` | `number` | No | The quoted number of children. |
 | `departure` | `string` | No | The quoted date of departure in property time zone in yyyy-MM-dd format, e.g. 2024-10-31. |
 | `discount_code` | `string \| null` | No | Optional discount code to apply to the quote. |
-| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit or null to use property default (QuoteExpirationDays). |
-| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. For PATCH, when true, charges will be regenerated (reset). |
-| `guest_id` | `string \| number` | No | The ID of the guest this quote was created for. Required unless test is true. A PATCH can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with POST /v2/guests, which needs no fields. |
+| `expires_utc` | `string \| null` | No | The date this quote expires (UTC). Omit to use property default (QuoteExpirationDays). |
+| `generate_charges` | `boolean` | No | Whether to generate charges on the quote. Default is true. In an update, when true, charges will be regenerated (reset). |
+| `guest_id` | `string \| number` | No | The ID of the guest this quote was created for. Required unless test is true. An update can change the guest but not remove it. For a visitor whose details aren't known yet, create the guest first with contacts.create, which needs no fields. |
 | `infants` | `number` | No | The quoted number of infants. |
 | `listing_site_id` | `string \| number \| null` | No | The listing site this quote is attributed to. Use the Id from the listing sites endpoints. |
 | `notes` | `string \| null` | No | Notes about this quote. |
