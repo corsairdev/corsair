@@ -311,6 +311,35 @@ it.each<[string, Json, string]>([
 				webhook: {
 					url: 'https://example.org',
 					subscriptions: ['client_created'],
+				},
+			},
+		},
+		'body.webhook.include_confidential_content',
+	],
+	[
+		'webhooks.update',
+		{
+			webhook_id: 'wbh_1',
+			body: { webhook: { url: 'https://example.org/***' } },
+		},
+		'body.webhook.url',
+	],
+	[
+		'comments.reply',
+		{
+			request_id: 'req_1',
+			field_id: 'fld_1',
+			body: { comment: { text: 'a', internal: true } },
+		},
+		'body.comment.internal',
+	],
+	[
+		'webhooks.create',
+		{
+			body: {
+				webhook: {
+					url: 'https://example.org',
+					subscriptions: ['client_created'],
 					include_confidential_content: true,
 				},
 			},
@@ -337,6 +366,12 @@ it('takes any readable answer where the reply says nothing', async () => {
 	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
+	}
+	for (const body of ['false', '0', '"Failed"']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'in a way it does not document. Check the outcome before retrying',
+		);
 	}
 	for (const body of ['<html>', '{"id":']) {
 		mock().mockResolvedValueOnce(new Response(body));

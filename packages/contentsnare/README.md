@@ -109,9 +109,9 @@ pnpm add @corsair-dev/contentsnare
 | `teamMembers.update` | `contentsnare.api.teamMembers.update` | `destructive` | Change the role of a team member, or turn their access on or off. |
 | `webhooks.create` | `contentsnare.api.webhooks.create` | `destructive` | Send events of the company to an address of yours. Names and answers go to it from then on. Content Snare does not sign them. |
 | `webhooks.delete` | `contentsnare.api.webhooks.delete` | `destructive` | Delete a webhook. |
-| `webhooks.get` | `contentsnare.api.webhooks.get` | `read` | Read one webhook. |
+| `webhooks.get` | `contentsnare.api.webhooks.get` | `read` | Read one webhook. Only the host of its address shows, because the rest can hold a key. |
 | `webhooks.getExamples` | `contentsnare.api.webhooks.getExamples` | `read` | Read example payloads of an event. Nothing is sent. They can hold real data of the company. |
-| `webhooks.list` | `contentsnare.api.webhooks.list` | `read` | List the webhooks of the company. |
+| `webhooks.list` | `contentsnare.api.webhooks.list` | `read` | List the webhooks of the company. Only the host of each address shows, because the rest can hold a key. |
 | `webhooks.update` | `contentsnare.api.webhooks.update` | `destructive` | Change the address or events of a webhook, or turn it on or off. |
 
 ## Auth

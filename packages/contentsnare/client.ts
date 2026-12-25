@@ -94,6 +94,28 @@ function innerStatus(value: Unchecked) {
 	return status >= 400 && status < 600 ? status : 400;
 }
 
+// A webhook address can hold a key in its login, path or query.
+function maskUrl(value: Unchecked) {
+	if (typeof value !== 'string' || !value) return value;
+	try {
+		const url = new URL(value);
+		const bare = !url.username && !url.password && !url.search;
+		return bare && url.pathname === '/' ? value : url.origin + '/***';
+	} catch {
+		return '***';
+	}
+}
+function mask(node: object, [head, ...rest]: string[]): void {
+	if (!head) return;
+	const names = head === '*' ? Object.keys(node) : [head];
+	for (const name of names) {
+		const child = Reflect.get(node, name);
+		if (!rest.length) {
+			if (child !== undefined) Reflect.set(node, name, maskUrl(child));
+		} else if (child && typeof child === 'object') mask(child, rest);
+	}
+}
+
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -243,7 +265,20 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
+	if (route.empty) {
+		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
+		if (value !== null && value !== true && typeof value !== 'object')
+			throw new Error(
+				'Content Snare answered ' +
+					id +
+					' in a way it does not document.' +
+					warning,
+			);
+		return null;
+	}
+	if (route.maskUrls && value && typeof value === 'object')
+		for (const path of route.maskUrls) mask(value, path.split('.'));
+
 	return value;
 }
 

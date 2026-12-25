@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// z.json() stands where the reference gives no shape, or where people choose the
+// names of the fields themselves.
+
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
@@ -3091,7 +3094,7 @@ export const contentsnareEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Specifies whether to include fields marked as internal in the response. Accepted values are `true`, `false`, `yes` and `no` in any case. Surrounding whitespace is ignored. Other values return HTTP 422.',
+				'Specifies whether to include fields marked as internal in the response.',
 			),
 	}),
 	'requests.create': z.strictObject({
@@ -3843,7 +3846,14 @@ export const contentsnareEndpointInputSchemas = {
 	'comments.reply': z.strictObject({
 		request_id: segment,
 		field_id: segment,
-		body: z.strictObject({ comment: z.strictObject({ text }) }),
+		body: z.strictObject({
+			comment: z.strictObject({
+				text,
+				internal: z
+					.literal(false)
+					.describe('Always false, so that the client sees it.'),
+			}),
+		}),
 	}),
 	'comments.addNote': z.strictObject({
 		request_id: segment,
@@ -3879,9 +3889,7 @@ export const contentsnareEndpointInputSchemas = {
 		include_external: z
 			.boolean()
 			.optional()
-			.describe(
-				'Specifies whether to return clients from external sources. Accepted values are `true`, `false`, `yes` and `no` in any case. Surrounding whitespace is ignored. Other values return HTTP 422.',
-			),
+			.describe('Specifies whether to return clients from external sources.'),
 		q: z
 			.string()
 			.optional()
@@ -4003,7 +4011,7 @@ export const contentsnareEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Specifies whether to include fields marked as internal in the response. Accepted values are `true`, `false`, `yes` and `no` in any case. Surrounding whitespace is ignored. Other values return HTTP 422.',
+				'Specifies whether to include fields marked as internal in the response.',
 			),
 	}),
 	'pageTemplates.list': z.strictObject({
@@ -4036,7 +4044,7 @@ export const contentsnareEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Specifies whether to include fields marked as internal in the response. Accepted values are `true`, `false`, `yes` and `no` in any case. Surrounding whitespace is ignored. Other values return HTTP 422.',
+				'Specifies whether to include fields marked as internal in the response.',
 			),
 	}),
 	'sectionTemplates.list': z.strictObject({
@@ -4069,7 +4077,7 @@ export const contentsnareEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Specifies whether to include fields marked as internal in the response. Accepted values are `true`, `false`, `yes` and `no` in any case. Surrounding whitespace is ignored. Other values return HTTP 422.',
+				'Specifies whether to include fields marked as internal in the response.',
 			),
 	}),
 	'requestTemplates.create': z.strictObject({
@@ -4253,9 +4261,19 @@ export const contentsnareEndpointInputSchemas = {
 	'webhooks.create': z.strictObject({
 		body: z.strictObject({
 			webhook: z.strictObject({
-				url: z.url({ protocol: /^https$/ }),
+				url: z
+					.url({ protocol: /^https$/ })
+					.refine(
+						(v) => !v.includes('***'),
+						'Enter the real address. *** stands for a hidden part',
+					),
 				subscriptions: z.array(event).min(1),
 				enabled: z.boolean().optional(),
+				include_confidential_content: z
+					.literal(false)
+					.describe(
+						'Always false, so that restricted answers stay in Content Snare.',
+					),
 			}),
 		}),
 	}),
@@ -4263,7 +4281,13 @@ export const contentsnareEndpointInputSchemas = {
 		webhook_id: segment,
 		body: z.strictObject({
 			webhook: some({
-				url: z.url({ protocol: /^https$/ }).optional(),
+				url: z
+					.url({ protocol: /^https$/ })
+					.refine(
+						(v) => !v.includes('***'),
+						'Enter the real address. *** stands for a hidden part',
+					)
+					.optional(),
 				subscriptions: z.array(event).min(1).optional(),
 				enabled: z.boolean().optional(),
 			}),

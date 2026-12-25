@@ -25,8 +25,17 @@ export type Route = {
 	empty?: true;
 	/** Credentials in the reply, left out by path. * stands for every item or key. */
 	hide?: readonly string[];
+	/** Webhook addresses in the reply. People put keys in them, so only the host shows. */
+	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** JSON:API: the type of the record, the path field with its ID, and the input
+	 * fields that name other records, each with its relationship and type. */
+	jsonapi?: {
+		type: string;
+		id?: string;
+		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
+	};
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -941,16 +950,20 @@ export const routes = {
 		path: '/partner_api/v1/webhooks',
 		query: ['limit', 'offset'],
 		riskLevel: 'read',
-		description: 'List the webhooks of the company.',
+		description:
+			'List the webhooks of the company. Only the host of each address shows, because the rest can hold a key.',
 		lists: 'brackets',
+		maskUrls: ['results.*.url', 'url'],
 	},
 	'webhooks.get': {
 		method: 'GET',
 		path: '/partner_api/v1/webhooks/{webhook_id}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one webhook.',
+		description:
+			'Read one webhook. Only the host of its address shows, because the rest can hold a key.',
 		lists: 'brackets',
+		maskUrls: ['results.*.url', 'url'],
 	},
 	'webhooks.getExamples': {
 		method: 'POST',
@@ -969,6 +982,7 @@ export const routes = {
 		description:
 			'Send events of the company to an address of yours. Names and answers go to it from then on. Content Snare does not sign them.',
 		lists: 'brackets',
+		maskUrls: ['results.*.url', 'url'],
 	},
 	'webhooks.update': {
 		method: 'PUT',
@@ -978,6 +992,7 @@ export const routes = {
 		description:
 			'Change the address or events of a webhook, or turn it on or off.',
 		lists: 'brackets',
+		maskUrls: ['results.*.url', 'url'],
 	},
 	'webhooks.delete': {
 		method: 'DELETE',
