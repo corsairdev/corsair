@@ -229,6 +229,131 @@ it("refuses to send a workflow's data to another bridge", async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
+it('publishes one named workflow, and never reads an empty list as everything', async () => {
+	const mock = intercept();
+	const target = { targetEnvironmentId: 'e1' };
+	for (const resources of [[], [{ resourceType: 'REGULAR', resourceId: 'x' }]])
+		await expect(
+			call('environments.publish', {
+				...target,
+				body: { dryRun: false, resources },
+			}),
+		).rejects.toThrow('Invalid Novu');
+	for (const filter of [
+		{ data: '' },
+		{ data: '{}' },
+		{ contextKeys: [] },
+		{ tags: [] },
+	])
+		for (const id of [
+			'inbox.removeAll',
+			'inbox.archiveAll',
+			'inbox.markAllRead',
+		] as const)
+			await expect(
+				call(id, { subscriberId: 's1', body: filter }),
+			).rejects.toThrow('Invalid Novu');
+	for (const body of [{}, { name: 'News' }])
+		await expect(
+			call('topics.subscribe', { topicKey: 't', body }),
+		).rejects.toThrow('Give');
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(
+		Response.json(wire.find((t) => t.id === 'environments.publish')!.response),
+	);
+	const body = {
+		dryRun: false,
+		resources: [{ resourceType: 'workflow', resourceId: 'order-shipped' }],
+	};
+	await call('environments.publish', { ...target, body });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(body);
+});
+it('asks whether a replaced workflow stays on', async () => {
+	const mock = intercept();
+	const sample = wire.find((t) => t.id === 'workflows.replace')!;
+	const { active: _, ...body } = sample.args.body as { active: boolean };
+	await expect(
+		call('workflows.replace', { ...sample.args, body }),
+	).rejects.toThrow('active');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('reads request logs and platform replies the way the server sends them', async () => {
+	const mock = intercept();
+	const log = wire.find((t) => t.id === 'requestLogs.list')!.response as {
+		data: object[];
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({
+			...log,
+			data: [{ ...log.data[0], transactionId: 'tx-1' }],
+		}),
+	);
+	expect(await call('requestLogs.list', {})).toMatchObject({
+		data: [{ transactionId: 'tx-1' }],
+	});
+	const sample = wire.find((t) => t.id === 'agents.callPlatform')!;
+	for (const body of [['a'], 'ok', null, { ok: true }]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				data: { ...(sample.response as { data: object }).data, body },
+			}),
+		);
+		expect(await call('agents.callPlatform', sample.args)).toMatchObject({
+			data: { body },
+		});
+	}
+});
+it('returns null for a topic subscription that is not there', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(
+		await call('topics.getSubscription', { topicKey: 't', identifier: 'i' }),
+	).toBeNull();
+});
+it('keeps device tokens out of the step log, and the reason in it', async () => {
+	const mock = intercept();
+	const run = wire.find((t) => t.id === 'activity.get')!.response as {
+		data: { jobs: object[] };
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: {
+				...run.data,
+				jobs: [
+					{
+						...run.data.jobs[0],
+						executionDetails: [
+							{
+								raw: JSON.stringify({
+									deviceToken: 'secret"token',
+									providerError: 'Unregistered',
+								}),
+							},
+						],
+					},
+				],
+			},
+		}),
+	);
+	const said = JSON.stringify(
+		await call('activity.get', { notificationId: 'n1' }),
+	);
+	expect(said).not.toMatch(/secret/);
+	expect(said).toContain('Unregistered');
+});
+it('takes provider overrides such as fcm', async () => {
+	const mock = intercept();
+	const sample = wire.find((t) => t.id === 'events.trigger')!;
+	mock.mockResolvedValueOnce(Response.json(sample.response));
+	const overrides = { fcm: { data: { key: 'value' } } };
+	await call('events.trigger', {
+		body: { ...(sample.args.body as object), overrides },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).overrides).toEqual(
+		overrides,
+	);
+});
+
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'subscribers.list')!;
 	const mock = intercept();

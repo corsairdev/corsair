@@ -9,7 +9,7 @@ const segment = identifier.refine(
 );
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
-const dateTime = z.iso.datetime({ offset: true, local: true });
+const dateTime = z.iso.datetime({ offset: true });
 
 // Open JSON: the API leaves the shape to the customer or does not document it.
 const stepsOverridesInput = z.strictObject({
@@ -116,7 +116,7 @@ const subscriberPayloadDtoInput = z.strictObject({
 		.describe('An optional array of subscriber channels.'),
 });
 const topicPayloadDtoInput = z.strictObject({
-	topicKey: z.string(),
+	topicKey: z.string().min(1),
 	type: z.enum(['Subscriber', 'Topic']),
 	exclude: z
 		.array(z.string())
@@ -155,7 +155,7 @@ const triggerEventRequestDtoInput = z.strictObject({
 			'The payload object is used to pass additional custom information that could be used to render the workflow, or perform routing rules based on it. This data will also be available when fetching the notifications feed from the API to display certain parts of the UI.',
 		),
 	overrides: z
-		.strictObject({
+		.looseObject({
 			steps: z
 				.record(z.string(), stepsOverridesInput)
 				.optional()
@@ -232,9 +232,13 @@ const triggerEventRequestDtoInput = z.strictObject({
 	to: z
 		.union([
 			z.array(
-				z.union([subscriberPayloadDtoInput, topicPayloadDtoInput, z.string()]),
+				z.union([
+					subscriberPayloadDtoInput,
+					topicPayloadDtoInput,
+					z.string().min(1),
+				]),
 			),
-			z.string(),
+			z.string().min(1),
 			subscriberPayloadDtoInput,
 			topicPayloadDtoInput,
 		])
@@ -436,7 +440,6 @@ const activityNotificationResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
-// Open JSON in transactionId: the API leaves the shape to the customer or does not document it.
 const requestLogResponseDtoRecord = z.looseObject({
 	id: anyId.nullish(),
 	createdAt: z.string().nullish(),
@@ -446,7 +449,7 @@ const requestLogResponseDtoRecord = z.looseObject({
 	statusCode: z.union([z.number(), z.string()]).nullish(),
 	path: z.string().nullish(),
 	hostname: z.string().nullish(),
-	transactionId: z.record(z.string(), z.json()).nullish(),
+	transactionId: anyId.nullish(),
 	apiKeyLast4: z.string().nullish(),
 	ip: z.string().nullish(),
 	userAgent: z.string().nullish(),
@@ -466,24 +469,22 @@ const requestLogResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
-// Open JSON in message, rawData, userId, externalSubscriberId, subscriberId: the API leaves the shape to the customer or does not document it.
 const traceResponseDtoRecord = z.looseObject({
 	id: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	eventType: z.string().nullish(),
 	title: z.string().nullish(),
-	message: z.record(z.string(), z.json()).nullish(),
-	rawData: z.record(z.string(), z.json()).nullish(),
+	message: z.string().nullish(),
+	rawData: z.string().nullish(),
 	status: z.string().nullish(),
 	entityType: z.string().nullish(),
 	entityId: anyId.nullish(),
 	organizationId: anyId.nullish(),
 	environmentId: anyId.nullish(),
-	userId: z.record(z.string(), z.json()).nullish(),
-	externalSubscriberId: z.record(z.string(), z.json()).nullish(),
-	subscriberId: z.record(z.string(), z.json()).nullish(),
+	userId: anyId.nullish(),
+	externalSubscriberId: anyId.nullish(),
+	subscriberId: anyId.nullish(),
 });
-// Open JSON in transactionId: the API leaves the shape to the customer or does not document it.
 const getRequestResponseDtoRecord = z.looseObject({
 	request: z
 		.looseObject({
@@ -495,7 +496,7 @@ const getRequestResponseDtoRecord = z.looseObject({
 			statusCode: z.union([z.number(), z.string()]).nullish(),
 			path: z.string().nullish(),
 			hostname: z.string().nullish(),
-			transactionId: z.record(z.string(), z.json()).nullish(),
+			transactionId: anyId.nullish(),
 			apiKeyLast4: z.string().nullish(),
 			ip: z.string().nullish(),
 			userAgent: z.string().nullish(),
@@ -2490,12 +2491,14 @@ const inAppControlDtoInput = z.strictObject({
 		),
 	body: z
 		.string()
+		.min(1)
 		.optional()
 		.describe(
 			'Content/body of the in-app message. Required if subject is empty.',
 		),
 	subject: z
 		.string()
+		.min(1)
 		.optional()
 		.describe(
 			'Subject/title of the in-app message. Required if body is empty.',
@@ -2595,7 +2598,7 @@ const emailControlDtoInput = z.strictObject({
 		.describe(
 			'JSONLogic filter conditions for conditionally skipping the step execution. Supports complex logical operations with AND, OR, and comparison operators. See https://jsonlogic.com/ for full typing reference.',
 		),
-	subject: z.string().describe('Subject of the email.'),
+	subject: z.string().min(1).describe('Subject of the email.'),
 	body: z
 		.string()
 		.describe(
@@ -3676,10 +3679,10 @@ const diffEnvironmentResponseDtoRecord = z.looseObject({
 });
 const resourceToPublishDtoInput = z.strictObject({
 	resourceType: z
-		.enum(['REGULAR', 'ECHO', 'BRIDGE'])
-		.describe('Type of resource to publish'),
+		.enum(['workflow', 'layout', 'agent'])
+		.describe('What to publish.'),
 	resourceId: identifier.describe(
-		'Unique identifier of the resource to publish',
+		'Its identifier, such as the workflowId from workflows.list.',
 	),
 });
 const syncedWorkflowDtoRecord = z.looseObject({
@@ -4431,6 +4434,7 @@ const createPagerDutyServiceEndpointDtoInput = z.strictObject({
 		.strictObject({
 			routingKey: z
 				.string()
+				.min(1)
 				.describe(
 					'PagerDuty Events API v2 integration key (32-character alphanumeric string). Encrypted at rest on the channel endpoint (`endpoint` field).',
 				),
@@ -4757,7 +4761,7 @@ const testDomainRouteWebhookResultDtoRecord = z.looseObject({
 const testDomainRouteAgentResultDtoRecord = z.looseObject({
 	agentId: anyId.nullish(),
 	httpStatus: z.union([z.number(), z.string()]).nullish(),
-	agentReply: z.record(z.string(), z.json()).nullish(),
+	agentReply: z.json().nullish(),
 	latencyMs: z.union([z.number(), z.string()]).nullish(),
 });
 // Open JSON in payload: the API leaves the shape to the customer or does not document it.
@@ -4833,14 +4837,13 @@ const agentResponseDtoRecord = z.looseObject({
 	integrations: z.array(agentIntegrationSummaryDtoRecord).nullish(),
 	exceedsPlanLimit: z.boolean().nullish(),
 });
-// Open JSON in version: the API leaves the shape to the customer or does not document it.
 const agentSkillInputDtoInput = z.strictObject({
 	type: z.enum(['anthropic', 'custom']),
 	skillId: identifier.describe(
 		'Skill identifier, e.g. "xlsx" or "skill_01XJ5..."',
 	),
 	version: z
-		.record(z.string(), z.json())
+		.string()
 		.nullable()
 		.optional()
 		.describe('Version to pin. Omit for latest.'),
@@ -4918,14 +4921,13 @@ const agentIntegrationResponseIntegrationDtoRecord = z.looseObject({
 	defaultSenderName: z.string().nullish(),
 	sharedInboxDisabled: z.boolean().nullish(),
 });
-// Open JSON in connectedAt: the API leaves the shape to the customer or does not document it.
 const agentIntegrationResponseDtoRecord = z.looseObject({
 	_id: anyId.nullish(),
 	_agentId: anyId.nullish(),
 	integration: agentIntegrationResponseIntegrationDtoRecord.nullish(),
 	_environmentId: anyId.nullish(),
 	_organizationId: anyId.nullish(),
-	connectedAt: z.record(z.string(), z.json()).nullish(),
+	connectedAt: z.string().nullish(),
 	platformEvents: z
 		.looseObject({ forward: z.array(z.string().nullable()).nullish() })
 		.nullish(),
@@ -4938,7 +4940,7 @@ const agentIntegrationResponseDtoRecord = z.looseObject({
 const platformApiProxyResponseDtoRecord = z.looseObject({
 	status: z.union([z.number(), z.string()]).nullish(),
 	headers: z.record(z.string(), z.json()).nullish(),
-	body: z.record(z.string(), z.json()).nullish(),
+	body: z.json().nullish(),
 });
 export const novuEndpointInputSchemas = {
 	// Open JSON in payload, email, push, sms, chat, data: the API leaves the shape to the customer or does not document it.
@@ -4956,7 +4958,7 @@ export const novuEndpointInputSchemas = {
 					'The payload object is used to pass additional custom information that could be used to render the workflow, or perform routing rules based on it. This data will also be available when fetching the notifications feed from the API to display certain parts of the UI.',
 				),
 			overrides: z
-				.strictObject({
+				.looseObject({
 					steps: z
 						.record(z.string(), stepsOverridesInput)
 						.optional()
@@ -5036,10 +5038,10 @@ export const novuEndpointInputSchemas = {
 						z.union([
 							subscriberPayloadDtoInput,
 							topicPayloadDtoInput,
-							z.string(),
+							z.string().min(1),
 						]),
 					),
-					z.string(),
+					z.string().min(1),
 					subscriberPayloadDtoInput,
 					topicPayloadDtoInput,
 				])
@@ -5297,6 +5299,7 @@ export const novuEndpointInputSchemas = {
 			.describe('Filter by HTTP method'),
 		apiKeyLast4: z
 			.string()
+			.min(1)
 			.optional()
 			.describe(
 				'Filter by the last 4 characters of the secret key that made the request',
@@ -5425,48 +5428,53 @@ export const novuEndpointInputSchemas = {
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.update': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			firstName: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('First name of the subscriber'),
-			lastName: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Last name of the subscriber'),
-			email: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Email address of the subscriber'),
-			phone: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Phone number of the subscriber'),
-			avatar: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Avatar URL or identifier'),
-			locale: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Locale of the subscriber'),
-			timezone: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Timezone of the subscriber'),
-			data: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe('Additional custom data associated with the subscriber'),
-		}),
+		body: z
+			.strictObject({
+				firstName: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('First name of the subscriber'),
+				lastName: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Last name of the subscriber'),
+				email: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Email address of the subscriber'),
+				phone: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Phone number of the subscriber'),
+				avatar: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Avatar URL or identifier'),
+				locale: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Locale of the subscriber'),
+				timezone: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Timezone of the subscriber'),
+				data: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe('Additional custom data associated with the subscriber'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'subscribers.remove': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
@@ -5747,120 +5755,128 @@ export const novuEndpointInputSchemas = {
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'preferences.update': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			channels: z
-				.strictObject({
-					email: z.boolean().optional().describe('Email channel preference'),
-					sms: z.boolean().optional().describe('SMS channel preference'),
-					in_app: z.boolean().optional().describe('In-app channel preference'),
-					push: z.boolean().optional().describe('Push channel preference'),
-					chat: z.boolean().optional().describe('Chat channel preference'),
-					tool: z.boolean().optional().describe('Tool channel preference'),
-				})
-				.optional()
-				.describe('Channel-specific preference settings'),
-			workflowId: identifier
-				.optional()
-				.describe(
-					'Workflow internal _id, identifier or slug. If provided, update workflow specific preferences, otherwise update global preferences',
-				),
-			schedule: z
-				.strictObject({
-					isEnabled: z.boolean().describe('Schedule enabled'),
-					weeklySchedule: z
-						.strictObject({
-							monday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Monday schedule'),
-							tuesday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Tuesday schedule'),
-							wednesday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Wednesday schedule'),
-							thursday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Thursday schedule'),
-							friday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Friday schedule'),
-							saturday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Saturday schedule'),
-							sunday: z
-								.strictObject({
-									isEnabled: z.boolean().describe('Day schedule enabled'),
-									hours: z
-										.array(timeRangeDtoInput)
-										.optional()
-										.describe('Hours'),
-								})
-								.optional()
-								.describe('Sunday schedule'),
-						})
-						.optional()
-						.describe('Weekly schedule'),
-				})
-				.optional()
-				.describe('Subscriber schedule'),
-			context: z
-				.record(
-					z.string(),
-					z.union([
+		body: z
+			.strictObject({
+				channels: z
+					.strictObject({
+						email: z.boolean().optional().describe('Email channel preference'),
+						sms: z.boolean().optional().describe('SMS channel preference'),
+						in_app: z
+							.boolean()
+							.optional()
+							.describe('In-app channel preference'),
+						push: z.boolean().optional().describe('Push channel preference'),
+						chat: z.boolean().optional().describe('Chat channel preference'),
+						tool: z.boolean().optional().describe('Tool channel preference'),
+					})
+					.optional()
+					.describe('Channel-specific preference settings'),
+				workflowId: identifier
+					.optional()
+					.describe(
+						'Workflow internal _id, identifier or slug. If provided, update workflow specific preferences, otherwise update global preferences',
+					),
+				schedule: z
+					.strictObject({
+						isEnabled: z.boolean().describe('Schedule enabled'),
+						weeklySchedule: z
+							.strictObject({
+								monday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Monday schedule'),
+								tuesday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Tuesday schedule'),
+								wednesday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Wednesday schedule'),
+								thursday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Thursday schedule'),
+								friday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Friday schedule'),
+								saturday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Saturday schedule'),
+								sunday: z
+									.strictObject({
+										isEnabled: z.boolean().describe('Day schedule enabled'),
+										hours: z
+											.array(timeRangeDtoInput)
+											.optional()
+											.describe('Hours'),
+									})
+									.optional()
+									.describe('Sunday schedule'),
+							})
+							.optional()
+							.describe('Weekly schedule'),
+					})
+					.optional()
+					.describe('Subscriber schedule'),
+				context: z
+					.record(
 						z.string(),
-						z.strictObject({
-							id: identifier,
-							data: z
-								.record(z.string(), z.json())
-								.optional()
-								.describe('Optional additional context data'),
-						}),
-					]),
-				)
-				.optional(),
-		}),
+						z.union([
+							z.string(),
+							z.strictObject({
+								id: identifier,
+								data: z
+									.record(z.string(), z.json())
+									.optional()
+									.describe('Optional additional context data'),
+							}),
+						]),
+					)
+					.optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'preferences.updateMany': z.strictObject({
@@ -6048,111 +6064,140 @@ export const novuEndpointInputSchemas = {
 	}),
 	'inbox.markSeen': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			notificationIds: z
-				.array(z.string())
-				.optional()
-				.describe('Specific notification IDs to mark as seen'),
-			tags: z
-				.union([
-					z.array(z.string()).min(1),
-					z.strictObject({
-						and: z
-							.array(z.strictObject({ or: z.array(z.string()).min(1) }))
-							.min(1),
-					}),
-				])
-				.optional()
-				.describe(
-					'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
-				),
-			data: z
-				.string()
-				.optional()
-				.describe('Filter notifications by data attributes (JSON string)'),
-			contextKeys: z
-				.array(z.string())
-				.optional()
-				.describe('Context keys for filtering notifications'),
-		}),
+		body: z
+			.strictObject({
+				notificationIds: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Specific notification IDs to mark as seen'),
+				tags: z
+					.union([
+						z.array(z.string()).min(1),
+						z.strictObject({
+							and: z
+								.array(z.strictObject({ or: z.array(z.string()).min(1) }))
+								.min(1),
+						}),
+					])
+					.optional()
+					.describe(
+						'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
+					),
+				data: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Filter notifications by data attributes (JSON string)'),
+				contextKeys: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Context keys for filtering notifications'),
+			})
+			.refine(
+				(body) => body.data === undefined || /\{\s*"/.test(body.data),
+				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+			),
 	}),
 	'inbox.markAllRead': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			tags: z
-				.union([
-					z.array(z.string()).min(1),
-					z.strictObject({
-						and: z
-							.array(z.strictObject({ or: z.array(z.string()).min(1) }))
-							.min(1),
-					}),
-				])
-				.optional()
-				.describe(
-					'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
-				),
-			data: z
-				.string()
-				.optional()
-				.describe('Filter notifications by data attributes (JSON string)'),
-			contextKeys: z
-				.array(z.string())
-				.optional()
-				.describe('Context keys for filtering notifications'),
-		}),
+		body: z
+			.strictObject({
+				tags: z
+					.union([
+						z.array(z.string()).min(1),
+						z.strictObject({
+							and: z
+								.array(z.strictObject({ or: z.array(z.string()).min(1) }))
+								.min(1),
+						}),
+					])
+					.optional()
+					.describe(
+						'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
+					),
+				data: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Filter notifications by data attributes (JSON string)'),
+				contextKeys: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Context keys for filtering notifications'),
+			})
+			.refine(
+				(body) => body.data === undefined || /\{\s*"/.test(body.data),
+				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+			),
 	}),
 	'inbox.archiveAll': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			tags: z
-				.union([
-					z.array(z.string()).min(1),
-					z.strictObject({
-						and: z
-							.array(z.strictObject({ or: z.array(z.string()).min(1) }))
-							.min(1),
-					}),
-				])
-				.optional()
-				.describe(
-					'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
-				),
-			data: z
-				.string()
-				.optional()
-				.describe('Filter notifications by data attributes (JSON string)'),
-			contextKeys: z
-				.array(z.string())
-				.optional()
-				.describe('Context keys for filtering notifications'),
-		}),
+		body: z
+			.strictObject({
+				tags: z
+					.union([
+						z.array(z.string()).min(1),
+						z.strictObject({
+							and: z
+								.array(z.strictObject({ or: z.array(z.string()).min(1) }))
+								.min(1),
+						}),
+					])
+					.optional()
+					.describe(
+						'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
+					),
+				data: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Filter notifications by data attributes (JSON string)'),
+				contextKeys: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Context keys for filtering notifications'),
+			})
+			.refine(
+				(body) => body.data === undefined || /\{\s*"/.test(body.data),
+				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+			),
 	}),
 	'inbox.archiveRead': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			tags: z
-				.union([
-					z.array(z.string()).min(1),
-					z.strictObject({
-						and: z
-							.array(z.strictObject({ or: z.array(z.string()).min(1) }))
-							.min(1),
-					}),
-				])
-				.optional()
-				.describe(
-					'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
-				),
-			data: z
-				.string()
-				.optional()
-				.describe('Filter notifications by data attributes (JSON string)'),
-			contextKeys: z
-				.array(z.string())
-				.optional()
-				.describe('Context keys for filtering notifications'),
-		}),
+		body: z
+			.strictObject({
+				tags: z
+					.union([
+						z.array(z.string()).min(1),
+						z.strictObject({
+							and: z
+								.array(z.strictObject({ or: z.array(z.string()).min(1) }))
+								.min(1),
+						}),
+					])
+					.optional()
+					.describe(
+						'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
+					),
+				data: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Filter notifications by data attributes (JSON string)'),
+				contextKeys: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Context keys for filtering notifications'),
+			})
+			.refine(
+				(body) => body.data === undefined || /\{\s*"/.test(body.data),
+				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+			),
 	}),
 	'inbox.remove': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
@@ -6164,29 +6209,36 @@ export const novuEndpointInputSchemas = {
 	}),
 	'inbox.removeAll': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
-		body: z.strictObject({
-			tags: z
-				.union([
-					z.array(z.string()).min(1),
-					z.strictObject({
-						and: z
-							.array(z.strictObject({ or: z.array(z.string()).min(1) }))
-							.min(1),
-					}),
-				])
-				.optional()
-				.describe(
-					'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
-				),
-			data: z
-				.string()
-				.optional()
-				.describe('Filter notifications by data attributes (JSON string)'),
-			contextKeys: z
-				.array(z.string())
-				.optional()
-				.describe('Context keys for filtering notifications'),
-		}),
+		body: z
+			.strictObject({
+				tags: z
+					.union([
+						z.array(z.string()).min(1),
+						z.strictObject({
+							and: z
+								.array(z.strictObject({ or: z.array(z.string()).min(1) }))
+								.min(1),
+						}),
+					])
+					.optional()
+					.describe(
+						'Workflow tags. A list matches any of them. {and:[{or:[...]},{or:[...]}]} asks for one from each group.',
+					),
+				data: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('Filter notifications by data attributes (JSON string)'),
+				contextKeys: z
+					.array(z.string())
+					.min(1)
+					.optional()
+					.describe('Context keys for filtering notifications'),
+			})
+			.refine(
+				(body) => body.data === undefined || /\{\s*"/.test(body.data),
+				'data is a JSON object with at least one key, such as {"orderId":"1001"}.',
+			),
 	}),
 	'messages.list': z.strictObject({
 		channel: z
@@ -6252,6 +6304,7 @@ export const novuEndpointInputSchemas = {
 		body: z.strictObject({
 			key: z
 				.string()
+				.min(1)
 				.describe(
 					'The unique key identifier for the topic. The key must contain only alphanumeric characters (a-z, A-Z, 0-9), hyphens (-), underscores (_), colons (:), or be a valid email address.',
 				),
@@ -6268,16 +6321,21 @@ export const novuEndpointInputSchemas = {
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.update': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
-		body: z.strictObject({
-			name: z.string().optional().describe('The display name for the topic'),
-			data: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe(
-					'Additional custom data associated with the topic. Flat key-value pairs of scalars (string, number, boolean, string[]). Maximum size: 64KB. Pass null to clear.',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('The display name for the topic'),
+				data: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe(
+						'Additional custom data associated with the topic. Flat key-value pairs of scalars (string, number, boolean, string[]). Maximum size: 64KB. Pass null to clear.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'topics.remove': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
@@ -6329,92 +6387,111 @@ export const novuEndpointInputSchemas = {
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.subscribe': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
-		body: z.strictObject({
-			subscriberIds: z
-				.array(z.string())
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'List of subscriber IDs to subscribe to the topic (max: 100). @deprecated Use the "subscriptions" property instead.',
-				),
-			subscriptions: z
-				.array(z.union([z.string(), topicSubscriberIdentifierDtoInput]))
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'List of subscriptions to subscribe to the topic (max: 100). Can be either a string array of subscriber IDs or an array of objects with identifier and subscriberId',
-				),
-			name: z.string().optional().describe('The name of the topic'),
-			context: z
-				.record(
-					z.string(),
-					z.union([
+		body: z
+			.strictObject({
+				subscriberIds: z
+					.array(z.string())
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'List of subscriber IDs to subscribe to the topic (max: 100). @deprecated Use the "subscriptions" property instead.',
+					),
+				subscriptions: z
+					.array(z.union([z.string(), topicSubscriberIdentifierDtoInput]))
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'List of subscriptions to subscribe to the topic (max: 100). Can be either a string array of subscriber IDs or an array of objects with identifier and subscriberId',
+					),
+				name: z.string().optional().describe('The name of the topic'),
+				context: z
+					.record(
 						z.string(),
-						z.strictObject({
-							id: identifier,
-							data: z
-								.record(z.string(), z.json())
-								.optional()
-								.describe('Optional additional context data'),
-						}),
-					]),
-				)
-				.optional(),
-			preferences: z
-				.array(
-					z.union([
-						z.string(),
-						workflowPreferenceRequestDtoInput,
-						groupPreferenceFilterDtoInput,
-					]),
-				)
-				.optional()
-				.describe(
-					'The preferences of the topic. Can be a simple workflow ID string, workflow preference object, or group filter object',
-				),
-		}),
+						z.union([
+							z.string(),
+							z.strictObject({
+								id: identifier,
+								data: z
+									.record(z.string(), z.json())
+									.optional()
+									.describe('Optional additional context data'),
+							}),
+						]),
+					)
+					.optional(),
+				preferences: z
+					.array(
+						z.union([
+							z.string(),
+							workflowPreferenceRequestDtoInput,
+							groupPreferenceFilterDtoInput,
+						]),
+					)
+					.optional()
+					.describe(
+						'The preferences of the topic. Can be a simple workflow ID string, workflow preference object, or group filter object',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			)
+			.refine(
+				(body) => Boolean(body.subscriptions || body.subscriberIds),
+				'Give subscriptions: who to add.',
+			),
 	}),
 	'topics.updateSubscription': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
 		identifier: segment.describe('The unique identifier of the subscription'),
-		body: z.strictObject({
-			name: z.string().optional().describe('The name of the subscription'),
-			preferences: z
-				.array(
-					z.union([
-						z.string(),
-						workflowPreferenceRequestDtoInput,
-						groupPreferenceFilterDtoInput,
-					]),
-				)
-				.optional()
-				.describe(
-					'The preferences of the topic. Can be a simple workflow ID string, workflow preference object, or group filter object',
-				),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('The name of the subscription'),
+				preferences: z
+					.array(
+						z.union([
+							z.string(),
+							workflowPreferenceRequestDtoInput,
+							groupPreferenceFilterDtoInput,
+						]),
+					)
+					.optional()
+					.describe(
+						'The preferences of the topic. Can be a simple workflow ID string, workflow preference object, or group filter object',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'topics.unsubscribe': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
-		body: z.strictObject({
-			subscriberIds: z
-				.array(z.string())
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'List of subscriber identifiers to unsubscribe from the topic (max: 100). @deprecated Use the "subscriptions" property instead.',
-				),
-			subscriptions: z
-				.array(z.union([z.string(), deleteTopicSubscriberIdentifierDtoInput]))
-				.min(1)
-				.max(100)
-				.optional()
-				.describe(
-					'List of subscriptions to unsubscribe from the topic (max: 100). Can be either a string array of subscriber IDs or an array of objects with identifier and/or subscriberId. If only subscriberId is provided, all subscriptions for that subscriber within the topic will be deleted.',
-				),
-		}),
+		body: z
+			.strictObject({
+				subscriberIds: z
+					.array(z.string())
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'List of subscriber identifiers to unsubscribe from the topic (max: 100). @deprecated Use the "subscriptions" property instead.',
+					),
+				subscriptions: z
+					.array(z.union([z.string(), deleteTopicSubscriberIdentifierDtoInput]))
+					.min(1)
+					.max(100)
+					.optional()
+					.describe(
+						'List of subscriptions to unsubscribe from the topic (max: 100). Can be either a string array of subscriber IDs or an array of objects with identifier and/or subscriberId. If only subscriberId is provided, all subscriptions for that subscriber within the topic will be deleted.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workflows.list': z.strictObject({
 		limit: z
@@ -6786,39 +6863,49 @@ export const novuEndpointInputSchemas = {
 	// Open JSON in payloadSchema: the API leaves the shape to the customer or does not document it.
 	'workflows.update': z.strictObject({
 		workflowId: segment,
-		body: z.strictObject({
-			active: z
-				.boolean()
-				.optional()
-				.describe('Activate or deactivate the workflow'),
-			payloadSchema: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe('The payload JSON Schema for the workflow'),
-			validatePayload: z
-				.boolean()
-				.optional()
-				.describe('Enable or disable payload schema validation'),
-			isTranslationEnabled: z
-				.boolean()
-				.optional()
-				.describe('Enable or disable translations for this workflow'),
-		}),
+		body: z
+			.strictObject({
+				active: z
+					.boolean()
+					.optional()
+					.describe('Activate or deactivate the workflow'),
+				payloadSchema: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe('The payload JSON Schema for the workflow'),
+				validatePayload: z
+					.boolean()
+					.optional()
+					.describe('Enable or disable payload schema validation'),
+				isTranslationEnabled: z
+					.boolean()
+					.optional()
+					.describe('Enable or disable translations for this workflow'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workflows.updateDetails': z.strictObject({
 		workflowId: segment,
-		body: z.strictObject({
-			name: z.string().optional().describe('New name for the workflow'),
-			description: z
-				.string()
-				.optional()
-				.describe('Updated description of the workflow'),
-			tags: z
-				.array(z.string())
-				.optional()
-				.describe('Tags associated with the workflow'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('New name for the workflow'),
+				description: z
+					.string()
+					.optional()
+					.describe('Updated description of the workflow'),
+				tags: z
+					.array(z.string())
+					.optional()
+					.describe('Tags associated with the workflow'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'workflows.replace': z.strictObject({
 		workflowId: segment,
@@ -6826,7 +6913,11 @@ export const novuEndpointInputSchemas = {
 			.looseObject({
 				name: z.string(),
 				steps: z.array(z.looseObject({ name: z.string(), type: z.string() })),
-				active: z.boolean().optional(),
+				active: z
+					.boolean()
+					.describe(
+						'The value from workflows.get, unless you want to switch it.',
+					),
 				description: z.string().nullable().optional(),
 				tags: z.array(z.string()).optional(),
 				severity: z.string().optional(),
@@ -7083,188 +7174,198 @@ export const novuEndpointInputSchemas = {
 	'integrations.listActive': z.strictObject({}),
 	// Open JSON in tlsOptions, rules: the API leaves the shape to the customer or does not document it.
 	'integrations.create': z.strictObject({
-		body: z.strictObject({
-			name: z.string().optional().describe('The name of the integration'),
-			identifier: z
-				.string()
-				.optional()
-				.describe('The unique identifier for the integration'),
-			_environmentId: identifier
-				.optional()
-				.describe('The ID of the associated environment'),
-			providerId: identifier
-				.optional()
-				.describe('The provider ID for the integration'),
-			channel: z
-				.enum(['in_app', 'email', 'sms', 'chat', 'push', 'tool'])
-				.optional()
-				.describe(
-					'The channel type for the integration. Not required for agent-kind integrations.',
-				),
-			kind: z
-				.enum(['delivery', 'agent'])
-				.optional()
-				.describe(
-					'Distinguishes delivery integrations from agent-runtime integrations. Defaults to "delivery". Agent integrations do not require a channel.',
-				),
-			credentials: z
-				.strictObject({
-					apiKey: z.string().optional(),
-					user: z.string().optional(),
-					secretKey: z.string().optional(),
-					hmacSecretKeyEncoding: z
-						.enum(['text', 'base64', 'hex'])
-						.optional()
-						.describe(
-							'Email webhook: how `secretKey` is interpreted when signing webhook calls. `text` signs with the raw UTF-8 bytes; `base64`/`hex` decode it to binary first (e.g. for AWS KMS).',
-						),
-					authMethod: z
-						.enum(['apiKey', 'smtp'])
-						.optional()
-						.describe(
-							"Twilio: `apiKey` authenticates with `apiKey` (API Key SID) and `secretKey` (API Key Secret) on behalf of `accountSid`. When omitted, `token` (Auth Token) is used. Amazon SES: `smtp` sends through SES SMTP with `user` and `password` (SMTP credentials) at `host`, or at the region's SES SMTP endpoint. When omitted, `apiKey` and `secretKey` (IAM access key) are used.",
-						),
-					domain: z.string().optional(),
-					password: z.string().optional(),
-					host: z.string().optional(),
-					port: z.string().optional(),
-					secure: z.boolean().optional(),
-					region: z.string().optional(),
-					accountSid: z.string().optional(),
-					messageProfileId: identifier.optional(),
-					token: z.string().optional(),
-					from: z.string().optional(),
-					senderName: z.string().optional(),
-					projectName: z.string().optional(),
-					applicationId: identifier.optional(),
-					clientId: identifier.optional(),
-					requireTls: z.boolean().optional(),
-					ignoreTls: z.boolean().optional(),
-					tlsOptions: z.record(z.string(), z.json()).optional(),
-					baseUrl: z.string().optional(),
-					webhookUrl: z.string().optional(),
-					redirectUrl: z.string().optional(),
-					hmac: z.boolean().optional(),
-					serviceAccount: z.string().optional(),
-					ipPoolName: z.string().optional(),
-					configurationSetName: z.string().optional(),
-					apiKeyRequestHeader: z.string().optional(),
-					secretKeyRequestHeader: z.string().optional(),
-					idPath: z.string().optional(),
-					datePath: z.string().optional(),
-					apiToken: z.string().optional(),
-					authenticateByToken: z.boolean().optional(),
-					authenticationTokenKey: z.string().optional(),
-					instanceId: identifier.optional(),
-					alertUid: identifier.optional(),
-					title: z.string().optional(),
-					imageUrl: z.string().optional(),
-					state: z.string().optional(),
-					externalLink: z.string().optional(),
-					channelId: identifier.optional(),
-					phoneNumberIdentification: z.string().optional(),
-					accessKey: z.string().optional(),
-					appSid: z.string().optional(),
-					senderId: identifier.optional(),
-					tenantId: identifier.optional(),
-					AppIOBaseUrl: z.string().optional(),
-					signingSecret: z.string().optional(),
-					outboundIntegrationId: identifier.optional(),
-					outboundConnectedAt: z.string().optional(),
-					whatsNextCompletedAt: z
-						.string()
-						.optional()
-						.describe(
-							"ISO timestamp marking Layer-2 What's next completion (Connected badge + guide hide). WhatsApp Business: stamped on post-connect Access Token rotation or manual confirm.",
-						),
-					useFromAddressOverride: z.boolean().optional(),
-					fromAddressOverride: z.string().optional(),
-					emailSlugPrefix: z
-						.string()
-						.optional()
-						.describe(
-							'Agent default shared inbox slug prefix used in `{emailSlugPrefix}-{agentId}@<shared-domain>`. Only meaningful on the NovuAgent email integration.',
-						),
-					externalEnvironmentId: identifier
-						.optional()
-						.describe(
-							'Claude Managed Agents: ID of the Anthropic environment tied to this integration. Hydrated by the API at integration provisioning time.',
-						),
-					externalVaultId: identifier
-						.optional()
-						.describe(
-							'Claude Managed Agents: ID of the Anthropic vault (`vlt_…`) tied to this integration. Hydrated by the API at integration provisioning time and used to push OAuth-completed MCP credentials to the per-vault credentials API.',
-						),
-					externalWorkspaceId: identifier
-						.optional()
-						.describe(
-							"Claude Managed Agents: id of the Anthropic workspace used in console deep links. Defaults to `'default'` (the Default Workspace). Set this when the API key is scoped to a custom workspace (e.g. `wrkspc_…`).",
-						),
-				})
-				.optional()
-				.describe('The credentials for the integration'),
-			active: z
-				.boolean()
-				.optional()
-				.describe(
-					'If the integration is active, the validation on the credentials field will run',
-				),
-			check: z
-				.boolean()
-				.optional()
-				.describe('Flag to check the integration status'),
-			conditions: z
-				.array(stepFilterDtoInput)
-				.optional()
-				.describe(
-					'Legacy StepFilter conditions. Ignored when `rules` is also set.',
-				),
-			rules: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe(
-					'JSONLogic used at send time to select this integration. Takes precedence over `conditions`.',
-				),
-			configurations: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe('Configurations for the integration'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional().describe('The name of the integration'),
+				identifier: z
+					.string()
+					.optional()
+					.describe('The unique identifier for the integration'),
+				_environmentId: identifier
+					.optional()
+					.describe('The ID of the associated environment'),
+				providerId: identifier
+					.optional()
+					.describe('The provider ID for the integration'),
+				channel: z
+					.enum(['in_app', 'email', 'sms', 'chat', 'push', 'tool'])
+					.optional()
+					.describe(
+						'The channel type for the integration. Not required for agent-kind integrations.',
+					),
+				kind: z
+					.enum(['delivery', 'agent'])
+					.optional()
+					.describe(
+						'Distinguishes delivery integrations from agent-runtime integrations. Defaults to "delivery". Agent integrations do not require a channel.',
+					),
+				credentials: z
+					.strictObject({
+						apiKey: z.string().optional(),
+						user: z.string().optional(),
+						secretKey: z.string().optional(),
+						hmacSecretKeyEncoding: z
+							.enum(['text', 'base64', 'hex'])
+							.optional()
+							.describe(
+								'Email webhook: how `secretKey` is interpreted when signing webhook calls. `text` signs with the raw UTF-8 bytes; `base64`/`hex` decode it to binary first (e.g. for AWS KMS).',
+							),
+						authMethod: z
+							.enum(['apiKey', 'smtp'])
+							.optional()
+							.describe(
+								"Twilio: `apiKey` authenticates with `apiKey` (API Key SID) and `secretKey` (API Key Secret) on behalf of `accountSid`. When omitted, `token` (Auth Token) is used. Amazon SES: `smtp` sends through SES SMTP with `user` and `password` (SMTP credentials) at `host`, or at the region's SES SMTP endpoint. When omitted, `apiKey` and `secretKey` (IAM access key) are used.",
+							),
+						domain: z.string().optional(),
+						password: z.string().optional(),
+						host: z.string().optional(),
+						port: z.string().optional(),
+						secure: z.boolean().optional(),
+						region: z.string().optional(),
+						accountSid: z.string().optional(),
+						messageProfileId: identifier.optional(),
+						token: z.string().optional(),
+						from: z.string().optional(),
+						senderName: z.string().optional(),
+						projectName: z.string().optional(),
+						applicationId: identifier.optional(),
+						clientId: identifier.optional(),
+						requireTls: z.boolean().optional(),
+						ignoreTls: z.boolean().optional(),
+						tlsOptions: z.record(z.string(), z.json()).optional(),
+						baseUrl: z.string().optional(),
+						webhookUrl: z.string().optional(),
+						redirectUrl: z.string().optional(),
+						hmac: z.boolean().optional(),
+						serviceAccount: z.string().optional(),
+						ipPoolName: z.string().optional(),
+						configurationSetName: z.string().optional(),
+						apiKeyRequestHeader: z.string().optional(),
+						secretKeyRequestHeader: z.string().optional(),
+						idPath: z.string().optional(),
+						datePath: z.string().optional(),
+						apiToken: z.string().optional(),
+						authenticateByToken: z.boolean().optional(),
+						authenticationTokenKey: z.string().optional(),
+						instanceId: identifier.optional(),
+						alertUid: identifier.optional(),
+						title: z.string().optional(),
+						imageUrl: z.string().optional(),
+						state: z.string().optional(),
+						externalLink: z.string().optional(),
+						channelId: identifier.optional(),
+						phoneNumberIdentification: z.string().optional(),
+						accessKey: z.string().optional(),
+						appSid: z.string().optional(),
+						senderId: identifier.optional(),
+						tenantId: identifier.optional(),
+						AppIOBaseUrl: z.string().optional(),
+						signingSecret: z.string().optional(),
+						outboundIntegrationId: identifier.optional(),
+						outboundConnectedAt: z.string().optional(),
+						whatsNextCompletedAt: z
+							.string()
+							.optional()
+							.describe(
+								"ISO timestamp marking Layer-2 What's next completion (Connected badge + guide hide). WhatsApp Business: stamped on post-connect Access Token rotation or manual confirm.",
+							),
+						useFromAddressOverride: z.boolean().optional(),
+						fromAddressOverride: z.string().optional(),
+						emailSlugPrefix: z
+							.string()
+							.optional()
+							.describe(
+								'Agent default shared inbox slug prefix used in `{emailSlugPrefix}-{agentId}@<shared-domain>`. Only meaningful on the NovuAgent email integration.',
+							),
+						externalEnvironmentId: identifier
+							.optional()
+							.describe(
+								'Claude Managed Agents: ID of the Anthropic environment tied to this integration. Hydrated by the API at integration provisioning time.',
+							),
+						externalVaultId: identifier
+							.optional()
+							.describe(
+								'Claude Managed Agents: ID of the Anthropic vault (`vlt_…`) tied to this integration. Hydrated by the API at integration provisioning time and used to push OAuth-completed MCP credentials to the per-vault credentials API.',
+							),
+						externalWorkspaceId: identifier
+							.optional()
+							.describe(
+								"Claude Managed Agents: id of the Anthropic workspace used in console deep links. Defaults to `'default'` (the Default Workspace). Set this when the API key is scoped to a custom workspace (e.g. `wrkspc_…`).",
+							),
+					})
+					.optional()
+					.describe('The credentials for the integration'),
+				active: z
+					.boolean()
+					.optional()
+					.describe(
+						'If the integration is active, the validation on the credentials field will run',
+					),
+				check: z
+					.boolean()
+					.optional()
+					.describe('Flag to check the integration status'),
+				conditions: z
+					.array(stepFilterDtoInput)
+					.optional()
+					.describe(
+						'Legacy StepFilter conditions. Ignored when `rules` is also set.',
+					),
+				rules: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe(
+						'JSONLogic used at send time to select this integration. Takes precedence over `conditions`.',
+					),
+				configurations: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe('Configurations for the integration'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	// Open JSON in rules: the API leaves the shape to the customer or does not document it.
 	'integrations.update': z.strictObject({
 		integrationId: segment,
-		body: z.strictObject({
-			name: z.string().optional(),
-			identifier: z.string().optional(),
-			_environmentId: identifier.optional(),
-			active: z
-				.boolean()
-				.optional()
-				.describe(
-					'If the integration is active the validation on the credentials field will run',
-				),
-			credentials: credentialsDtoInput.optional(),
-			check: z.boolean().optional(),
-			conditions: z
-				.array(stepFilterDtoInput)
-				.optional()
-				.describe(
-					'Legacy StepFilter conditions. Ignored when `rules` is also set.',
-				),
-			rules: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe(
-					'JSONLogic used at send time to select this integration. Takes precedence over `conditions`.',
-				),
-			configurations: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe('Configurations for the integration'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional(),
+				identifier: z.string().optional(),
+				_environmentId: identifier.optional(),
+				active: z
+					.boolean()
+					.optional()
+					.describe(
+						'If the integration is active the validation on the credentials field will run',
+					),
+				credentials: credentialsDtoInput.optional(),
+				check: z.boolean().optional(),
+				conditions: z
+					.array(stepFilterDtoInput)
+					.optional()
+					.describe(
+						'Legacy StepFilter conditions. Ignored when `rules` is also set.',
+					),
+				rules: z
+					.record(z.string(), z.json())
+					.nullable()
+					.optional()
+					.describe(
+						'JSONLogic used at send time to select this integration. Takes precedence over `conditions`.',
+					),
+				configurations: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe('Configurations for the integration'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'integrations.setPrimary': z.strictObject({ integrationId: segment }),
 	'integrations.autoConfigure': z.strictObject({ integrationId: segment }),
@@ -7286,14 +7387,19 @@ export const novuEndpointInputSchemas = {
 	}),
 	'environments.update': z.strictObject({
 		environmentId: segment.describe('The unique identifier of the environment'),
-		body: z.strictObject({
-			name: z.string().optional(),
-			identifier: z.string().optional(),
-			parentId: identifier.optional(),
-			color: z.string().optional(),
-			dns: inBoundParseDomainDtoInput.optional(),
-			bridge: bridgeConfigurationDtoInput.optional(),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional(),
+				identifier: z.string().optional(),
+				parentId: identifier.optional(),
+				color: z.string().optional(),
+				dns: inBoundParseDomainDtoInput.optional(),
+				bridge: bridgeConfigurationDtoInput.optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'environments.remove': z.strictObject({
 		environmentId: segment.describe('The unique identifier of the environment'),
@@ -7325,10 +7431,9 @@ export const novuEndpointInputSchemas = {
 				.describe('Perform a dry run without making actual changes'),
 			resources: z
 				.array(resourceToPublishDtoInput)
+				.min(1)
 				.optional()
-				.describe(
-					'Array of specific resources to publish. If not provided, all resources will be published.',
-				),
+				.describe('Only these. Without it, everything is published.'),
 		}),
 	}),
 	'variables.list': z.strictObject({
@@ -7368,17 +7473,25 @@ export const novuEndpointInputSchemas = {
 		variableKey: segment.describe(
 			'The unique key of the environment variable (e.g. BASE_URL)',
 		),
-		body: z.strictObject({
-			key: z
-				.string()
-				.optional()
-				.describe(
-					'Unique key for the variable. Must start with a letter and contain only letters, digits, and underscores.',
-				),
-			type: z.enum(['string']).optional().describe('The type of the variable'),
-			isSecret: z.boolean().optional(),
-			values: z.array(environmentVariableValueDtoInput).optional(),
-		}),
+		body: z
+			.strictObject({
+				key: z
+					.string()
+					.optional()
+					.describe(
+						'Unique key for the variable. Must start with a letter and contain only letters, digits, and underscores.',
+					),
+				type: z
+					.enum(['string'])
+					.optional()
+					.describe('The type of the variable'),
+				isSecret: z.boolean().optional(),
+				values: z.array(environmentVariableValueDtoInput).optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'variables.remove': z.strictObject({
 		variableKey: segment.describe(
@@ -7429,6 +7542,7 @@ export const novuEndpointInputSchemas = {
 		body: z.strictObject({
 			type: z
 				.string()
+				.min(1)
 				.describe(
 					'Context type (e.g., tenant, app, workspace). Must be lowercase alphanumeric with optional separators.',
 				),
@@ -7916,14 +8030,19 @@ export const novuEndpointInputSchemas = {
 	}),
 	'domains.update': z.strictObject({
 		domain: segment,
-		body: z.strictObject({
-			data: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					'Replaces domain metadata when provided (max 10 keys, 500 characters total for keys+values).',
-				),
-		}),
+		body: z
+			.strictObject({
+				data: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'Replaces domain metadata when provided (max 10 keys, 500 characters total for keys+values).',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'domains.remove': z.strictObject({ domain: segment }),
 	'domainRoutes.list': z.strictObject({
@@ -7981,20 +8100,25 @@ export const novuEndpointInputSchemas = {
 	'domainRoutes.update': z.strictObject({
 		domain: segment,
 		address: segment,
-		body: z.strictObject({
-			agentId: identifier
-				.optional()
-				.describe(
-					'Agent identifier; required when type is agent, ignored when type is webhook.',
-				),
-			type: z.enum(['agent', 'webhook']).optional(),
-			data: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					'Replaces route metadata when provided (max 10 keys, 500 characters total for keys+values).',
-				),
-		}),
+		body: z
+			.strictObject({
+				agentId: identifier
+					.optional()
+					.describe(
+						'Agent identifier; required when type is agent, ignored when type is webhook.',
+					),
+				type: z.enum(['agent', 'webhook']).optional(),
+				data: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						'Replaces route metadata when provided (max 10 keys, 500 characters total for keys+values).',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'domainRoutes.remove': z.strictObject({ domain: segment, address: segment }),
 	'domainRoutes.test': z.strictObject({
@@ -8066,24 +8190,29 @@ export const novuEndpointInputSchemas = {
 	}),
 	'agents.update': z.strictObject({
 		identifier: segment,
-		body: z.strictObject({
-			name: z.string().optional(),
-			description: z.string().optional(),
-			active: z.boolean().optional(),
-			behavior: agentBehaviorDtoInput.optional(),
-			bridgeUrl: z
-				.string()
-				.optional()
-				.describe('Production bridge URL for this agent'),
-			devBridgeUrl: z
-				.string()
-				.optional()
-				.describe('Development bridge URL (set by npx novu dev)'),
-			devBridgeActive: z
-				.boolean()
-				.optional()
-				.describe('Whether the dev bridge override is active'),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional(),
+				description: z.string().optional(),
+				active: z.boolean().optional(),
+				behavior: agentBehaviorDtoInput.optional(),
+				bridgeUrl: z
+					.string()
+					.optional()
+					.describe('Production bridge URL for this agent'),
+				devBridgeUrl: z
+					.string()
+					.optional()
+					.describe('Development bridge URL (set by npx novu dev)'),
+				devBridgeActive: z
+					.boolean()
+					.optional()
+					.describe('Whether the dev bridge override is active'),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'agents.remove': z.strictObject({
 		identifier: segment,
@@ -8127,43 +8256,53 @@ export const novuEndpointInputSchemas = {
 	}),
 	'agents.addIntegration': z.strictObject({
 		identifier: segment,
-		body: z.strictObject({
-			integrationIdentifier: z
-				.string()
-				.optional()
-				.describe(
-					'The integration identifier (same as in the integration store), not the internal document _id.',
-				),
-			providerId: identifier
-				.optional()
-				.describe(
-					'Provider ID to auto-create a dedicated integration (e.g. novu-agent-email). When set, the server creates the integration if one does not already exist for this agent.',
-				),
-		}),
+		body: z
+			.strictObject({
+				integrationIdentifier: z
+					.string()
+					.optional()
+					.describe(
+						'The integration identifier (same as in the integration store), not the internal document _id.',
+					),
+				providerId: identifier
+					.optional()
+					.describe(
+						'Provider ID to auto-create a dedicated integration (e.g. novu-agent-email). When set, the server creates the integration if one does not already exist for this agent.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'agents.updateIntegration': z.strictObject({
 		identifier: segment,
 		agentIntegrationId: segment,
-		body: z.strictObject({
-			integrationIdentifier: z
-				.string()
-				.optional()
-				.describe(
-					'The integration identifier this link should point to (not the internal document _id).',
-				),
-			platformEvents: z
-				.strictObject({
-					forward: z
-						.array(z.string())
-						.describe(
-							'Platform-native event types forwarded to the agent bridge as `onPlatformEvent` (e.g. Slack `link_shared`), or `["*"]` for every event Novu does not handle. An empty list forwards nothing.',
-						),
-				})
-				.optional()
-				.describe(
-					'Platform events Novu does not handle that are forwarded to the agent bridge. Available for agents connected through your own app.',
-				),
-		}),
+		body: z
+			.strictObject({
+				integrationIdentifier: z
+					.string()
+					.optional()
+					.describe(
+						'The integration identifier this link should point to (not the internal document _id).',
+					),
+				platformEvents: z
+					.strictObject({
+						forward: z
+							.array(z.string())
+							.describe(
+								'Platform-native event types forwarded to the agent bridge as `onPlatformEvent` (e.g. Slack `link_shared`), or `["*"]` for every event Novu does not handle. An empty list forwards nothing.',
+							),
+					})
+					.optional()
+					.describe(
+						'Platform events Novu does not handle that are forwarded to the agent bridge. Available for agents connected through your own app.',
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'agents.removeIntegration': z.strictObject({
 		identifier: segment,
@@ -8346,9 +8485,9 @@ export const novuEndpointOutputSchemas = {
 		totalCount: z.union([z.number(), z.string()]).nullish(),
 		totalCountCapped: z.boolean().nullish(),
 	}),
-	'topics.getSubscription': z.looseObject({
-		data: subscriptionDetailsResponseDtoRecord.nullish(),
-	}),
+	'topics.getSubscription': z
+		.looseObject({ data: subscriptionDetailsResponseDtoRecord.nullish() })
+		.nullable(),
 	'topics.hasSubscriber': z.looseObject({
 		data: topicSubscriberDtoRecord.nullish(),
 	}),

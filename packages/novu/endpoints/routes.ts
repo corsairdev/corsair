@@ -4,7 +4,7 @@ export const routes = {
 		path: '/v1/events/trigger',
 		query: [],
 		description:
-			'Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Send transactionId: Novu ignores a repeat of it for as long as the plan keeps it.',
+			'Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Only a reply with status processed was queued: a workflow that is off or has no steps is acknowledged and sends nothing. A person given as an object in to or actor is saved over their stored profile. Send transactionId: Novu ignores a later repeat of it for as long as the plan keeps it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -140,8 +140,8 @@ export const routes = {
 		path: '/v1/subscribers/bulk',
 		query: [],
 		description:
-			'Create up to 500 subscribers. IDs that exist are updated with the fields you send. The reply lists the ones created, updated and failed.',
-		riskLevel: 'write',
+			'Create up to 500 subscribers. IDs that exist are updated: later messages go to the new email or phone, and data replaces the old data. The reply lists the ones created, updated and failed.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'subscribers.update': {
@@ -406,7 +406,7 @@ export const routes = {
 		path: '/v2/subscribers/{subscriberId}/notifications/delete',
 		query: [],
 		description:
-			"Delete every matching notification. Without a filter it empties the whole inbox. This can't be undone.",
+			"Delete every notification that matches all the filters you give. Without a filter it empties the whole inbox. This can't be undone.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -522,9 +522,10 @@ export const routes = {
 		method: 'GET',
 		path: '/v2/topics/{topicKey}/subscriptions/{identifier}',
 		query: [],
-		description: 'Get one topic subscription by its identifier.',
+		description:
+			'Get one topic subscription by its identifier. The reply is null when there is none.',
 		riskLevel: 'read',
-		empty: false,
+		empty: true,
 	},
 	'topics.hasSubscriber': {
 		method: 'GET',
@@ -540,7 +541,7 @@ export const routes = {
 		path: '/v2/topics/{topicKey}/subscriptions',
 		query: [],
 		description:
-			'Add up to 100 subscribers to a topic. They get what is sent to the topic from now on.',
+			"Add up to 100 subscribers to a topic. They get what is sent to the topic from now on. A topic key that doesn't exist creates a new topic, and name renames one that does.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -549,8 +550,8 @@ export const routes = {
 		path: '/v2/topics/{topicKey}/subscriptions/{identifier}',
 		query: [],
 		description:
-			'Rename a topic subscription or change its conditions and preferences.',
-		riskLevel: 'write',
+			'Rename a topic subscription or change what it brings. preferences replaces the choices this person stored for the topic, and an empty list erases them, so change it only when they asked.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'topics.unsubscribe': {
@@ -584,7 +585,7 @@ export const routes = {
 		path: '/v2/workflows/{workflowId}',
 		query: ['environmentId'],
 		description:
-			'Get one workflow with its steps, content and the payload it expects.',
+			'Get one workflow with its steps, content and the payload it expects. An HTTP request step shows its headers as stored, so keep tokens there in a secret variable.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -641,7 +642,7 @@ export const routes = {
 		path: '/v2/workflows/{workflowId}',
 		query: [],
 		description:
-			'Replace a workflow. Steps you leave out are deleted, so read it with workflows.get, change that record and send it back whole. The next trigger uses the new content.',
+			'Replace a workflow. Steps you leave out are deleted, and tags, severity, payloadSchema, validatePayload and preferences you leave out are reset. So read it with workflows.get, change that record and send it back whole. The next trigger uses the new content.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -760,8 +761,8 @@ export const routes = {
 		path: '/v2/translations',
 		query: [],
 		description:
-			'Save the texts of a workflow or layout in one language. Texts that exist for it are replaced.',
-		riskLevel: 'write',
+			'Save the texts of a workflow or layout in one language. Texts that exist for it are replaced, and the next messages use the new ones.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'translations.import': {
@@ -845,9 +846,14 @@ export const routes = {
 		path: '/v1/integrations/{integrationId}/auto-configure',
 		query: [],
 		description:
-			"Set up a provider's webhook to Novu, so delivery and opens are tracked. It makes a signing key at the provider.",
+			"Set up a provider's webhook to Novu, so delivery and opens are tracked. It makes a signing key at the provider. The webhook address is left out.",
 		riskLevel: 'destructive',
 		empty: false,
+		hide: [
+			'data.webhookUrl',
+			'data.integration.credentials',
+			'data.integration.configurations.inboundWebhookSigningKey',
+		],
 	},
 	'integrations.remove': {
 		method: 'DELETE',
@@ -921,7 +927,7 @@ export const routes = {
 		path: '/v2/environments/{targetEnvironmentId}/publish',
 		query: [],
 		description:
-			'Publish workflows and layouts from Development to another environment, all of them unless you name some. Set dryRun to see the changes first. Use the secret key of the target environment.',
+			'Publish workflows, layouts and agents from Development to another environment, all of them unless you name some in resources. What Development no longer has is deleted there. Set dryRun to see the changes first. Use the secret key of the target environment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

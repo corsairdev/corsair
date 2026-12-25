@@ -1,6 +1,21 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+// The log of a push step quotes the device it went to. The rest of the log says why a message failed, so it stays.
+function maskLog(node: object): void {
+	for (const [name, value] of Object.entries(node)) {
+		if (name === 'raw' && typeof value === 'string')
+			Reflect.set(
+				node,
+				name,
+				value.replace(
+					/("deviceTokens?":\s*)(?:"(?:[^"\\]|\\.)*"|\[[^\]]*\])/g,
+					'$1"***"',
+				),
+			);
+		else if (value && typeof value === 'object') maskLog(value);
+	}
+}
 // People paste their dashboard address, an API address with a version, or their own server.
 function address(raw: string) {
 	let url: URL;
@@ -166,6 +181,8 @@ export async function send(
 			}
 			if ('hide' in route && data && typeof data === 'object')
 				for (const path of route.hide) drop(data, path.split('.'));
+			if (id.startsWith('activity.') && data && typeof data === 'object')
+				maskLog(data);
 
 			return data;
 		} catch (e) {

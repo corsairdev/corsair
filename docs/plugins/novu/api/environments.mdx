@@ -313,14 +313,17 @@ await corsair.novu.api.environments.listTags({ environmentId: '507f1f77bcf86cd79
 
 `environments.publish`
 
-Publish workflows and layouts from Development to another environment, all of them unless you name some. Set dryRun to see the changes first. Use the secret key of the target environment.
+Publish workflows, layouts and agents from Development to another environment, all of them unless you name some in resources. What Development no longer has is deleted there. Set dryRun to see the changes first. Use the secret key of the target environment.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.novu.api.environments.publish({
 	targetEnvironmentId: '507f1f77bcf86cd799439011',
-	body: { dryRun: true },
+	body: {
+		dryRun: true,
+		resources: [{ resourceType: 'workflow', resourceId: 'order-shipped' }],
+	},
 });
 ```
 
@@ -339,7 +342,7 @@ await corsair.novu.api.environments.publish({
   sourceEnvironmentId?: string | number,
   dryRun: boolean,
   resources?: {
-    resourceType: REGULAR | ECHO | BRIDGE,
+    resourceType: workflow | layout | agent,
     resourceId: string | number
   }[]
 }
