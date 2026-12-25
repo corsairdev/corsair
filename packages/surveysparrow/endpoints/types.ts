@@ -598,11 +598,11 @@ export const surveysparrowEndpointInputSchemas = {
 									.describe('Icon type for rating'),
 								rating_scale: z
 									.number()
-									.min(3)
+									.min(1)
 									.max(10)
 									.optional()
 									.describe(
-										'Rating scale. Should be between 1-5 for rating type question. Should be between 3-10 for group rating question.',
+										'How many steps: 1 to 5 for a Rating question, 3 to 10 for a GroupRating question.',
 									),
 								slider_type: z
 									.enum([
@@ -1535,11 +1535,11 @@ export const surveysparrowEndpointInputSchemas = {
 														.describe('Icon type for rating'),
 													rating_scale: z
 														.number()
-														.min(3)
+														.min(1)
 														.max(10)
 														.optional()
 														.describe(
-															'Rating scale. Should be between 1-5 for rating type question. Should be between 3-10 for group rating question.',
+															'How many steps: 1 to 5 for a Rating question, 3 to 10 for a GroupRating question.',
 														),
 													slider_type: z
 														.enum([
@@ -2971,7 +2971,7 @@ export const surveysparrowEndpointInputSchemas = {
 		}),
 	}),
 	'reminders.remove': z.strictObject({
-		id: segment.describe('Id of the channel'),
+		id: segment.describe('Reminder ID, from reminders.list.'),
 		survey_id: identifier.describe('Id of the survey'),
 		channel_id: identifier.describe('Id of the channel'),
 	}),
@@ -3336,7 +3336,7 @@ export const surveysparrowEndpointInputSchemas = {
 			.enum(['Promoters', 'Passives', 'Detractors'])
 			.optional()
 			.describe(
-				'Metric category based survey type: NPS (detractors, passives, promoters), CES (lowEfforts, highEfforts, neutral), CSAT (satisfied, neutral, dissatisfied)',
+				'Only these answers of an NPS survey. SurveySparrow lists no values for CSAT and CES, so leave it out there.',
 			),
 	}),
 	'reports.getQuestion': z.strictObject({
@@ -3496,6 +3496,7 @@ export const surveysparrowEndpointInputSchemas = {
 				assignee_id: identifier.optional().describe("Ticket agent's user id"),
 				team_id: identifier.optional().describe("Ticket team's id"),
 				parent_ticket_id: identifier
+					.nullable()
 					.optional()
 					.describe(
 						'Links the current ticket to a parent ticket when a valid ticket ID is provided. Removes the parent-child relationship if null is provided.',

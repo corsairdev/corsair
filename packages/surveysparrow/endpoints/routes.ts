@@ -31,7 +31,7 @@ export const routes = {
 		path: '/v3/surveys',
 		query: [],
 		description:
-			'Create an empty survey. Add questions with questions.create, then send it with channels.create.',
+			'Create an empty survey that everyone in the account can see. Add questions with questions.create, then send it with channels.create.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -220,7 +220,7 @@ export const routes = {
 		path: '/v3/survey_folders',
 		query: ['limit', 'page', 'enable_subfolders'],
 		description:
-			'List survey folders. For more, raise page while has_next_page is true.',
+			'List survey folders. For more, raise page until one comes back empty.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -695,7 +695,7 @@ export const routes = {
 			'category',
 		],
 		description:
-			'List the responses behind a score, such as the detractors of an NPS survey. For more, raise page while has_next_page is true.',
+			'List the responses behind a score, such as the detractors of an NPS survey. For more, raise page until one comes back empty.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -948,7 +948,7 @@ export const routes = {
 		path: '/v3/survey/subjects',
 		query: ['survey_id', 'limit', 'page', 'email'],
 		description:
-			'List the people a 360 survey is about. For more, raise page while has_next_page is true.',
+			'List the people a 360 survey is about. For more, raise page until count is reached.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -957,7 +957,7 @@ export const routes = {
 		path: '/v3/survey/subject/evaluators',
 		query: ['survey_id', 'subject_id', 'limit', 'page'],
 		description:
-			'List who evaluates one person. For more, raise page while has_next_page is true.',
+			'List who evaluates one person. For more, raise page until count is reached.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -966,7 +966,7 @@ export const routes = {
 		path: '/v3/survey/approvers',
 		query: ['survey_id', 'limit', 'page'],
 		description:
-			'List the approvers of a 360 survey. For more, raise page while has_next_page is true.',
+			'List the approvers of a 360 survey. For more, raise page until count is reached.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1088,7 +1088,7 @@ export const routes = {
 		path: '/v3/webhooks',
 		query: ['limit', 'page', 'survey_id'],
 		description:
-			'List webhooks. Header values, and passwords and query values in the address, are masked. For more, raise page while has_next_page is true.',
+			'List webhooks. Header values are masked, and of the address only the host is shown. For more, raise page while has_next_page is true.',
 		riskLevel: 'read',
 		empty: false,
 	},

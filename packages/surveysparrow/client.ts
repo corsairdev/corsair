@@ -212,11 +212,11 @@ function hostOf(region: string | undefined) {
 }
 // A saved address can carry a password or a token, and headers often do, so those values are masked.
 function masked(value: string) {
-	const [front = '', query] = value.split('?', 2);
-	return (
-		front.replace(/^([a-z]+:\/\/[^/:@]*):[^/@]*@/i, '$1:***@') +
-		(query ? '?' + query.replace(/=[^&#]*/g, '=***') : '')
-	);
+	// A password, a query value or a part of the path can be a secret, so only the host is shown.
+	const host = /^(https?:\/\/)(?:[^/@]*@)?([^/?#]+)(.*)$/i.exec(value);
+	return host
+		? host[1] + host[2]! + (host[3] || value.includes('@') ? '/***' : '')
+		: '***';
 }
 type Hook = {
 	url?: string;
@@ -232,6 +232,7 @@ function maskHook(hook: Hook | undefined) {
 	else if (hook.headers)
 		for (const k of Object.keys(hook.headers)) hook.headers[k] = '***';
 }
+// The reply is unknown until the schema of its operation has read it.
 function maskHooks(data: unknown) {
 	const v = data as Hook & { data?: Hook | Hook[]; events?: Hook[] };
 	for (const part of [v, v.data, v.events])
@@ -270,6 +271,7 @@ async function read(response: Response) {
 	}
 }
 
+// Each operation has checked its own input before it gets here, so the fields are read by name.
 async function payload(
 	route: (typeof routes)[Id],
 	args: Record<string, unknown>,

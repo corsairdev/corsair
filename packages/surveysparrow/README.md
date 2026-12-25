@@ -46,22 +46,22 @@ pnpm add @corsair-dev/surveysparrow
 | `emailThemes.list` | `surveysparrow.api.emailThemes.list` | `read` | List email themes, to use in an email channel. |
 | `employee360.getReport` | `surveysparrow.api.employee360.getReport` | `read` | Get the 360 report of one person. |
 | `employee360.invite` | `surveysparrow.api.employee360.invite` | `destructive` | Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule. |
-| `employee360.listApprovers` | `surveysparrow.api.employee360.listApprovers` | `read` | List the approvers of a 360 survey. For more, raise page while has_next_page is true. |
-| `employee360.listEvaluators` | `surveysparrow.api.employee360.listEvaluators` | `read` | List who evaluates one person. For more, raise page while has_next_page is true. |
+| `employee360.listApprovers` | `surveysparrow.api.employee360.listApprovers` | `read` | List the approvers of a 360 survey. For more, raise page until count is reached. |
+| `employee360.listEvaluators` | `surveysparrow.api.employee360.listEvaluators` | `read` | List who evaluates one person. For more, raise page until count is reached. |
 | `employee360.listRelations` | `surveysparrow.api.employee360.listRelations` | `read` | List the relations of a 360 survey, such as Peer or Manager. |
-| `employee360.listSubjects` | `surveysparrow.api.employee360.listSubjects` | `read` | List the people a 360 survey is about. For more, raise page while has_next_page is true. |
+| `employee360.listSubjects` | `surveysparrow.api.employee360.listSubjects` | `read` | List the people a 360 survey is about. For more, raise page until count is reached. |
 | `employee360.updateEvaluators` | `surveysparrow.api.employee360.updateEvaluators` | `destructive` | Change the evaluators of one person in a 360 survey. New ones may be invited by email. |
 | `expressions.list` | `surveysparrow.api.expressions.list` | `read` | List the calculated expressions of a survey. For more, raise page while has_next_page is true. |
 | `folders.create` | `surveysparrow.api.folders.create` | `write` | Create a private survey folder. Open it to others with folders.share. |
 | `folders.get` | `surveysparrow.api.folders.get` | `read` | Get one survey folder. |
-| `folders.list` | `surveysparrow.api.folders.list` | `read` | List survey folders. For more, raise page while has_next_page is true. |
+| `folders.list` | `surveysparrow.api.folders.list` | `read` | List survey folders. For more, raise page until one comes back empty. |
 | `folders.remove` | `surveysparrow.api.folders.remove` | `destructive` | Delete a survey folder. Check what is in it first. |
 | `folders.rename` | `surveysparrow.api.folders.rename` | `write` | Rename a survey folder. |
 | `folders.share` | `surveysparrow.api.folders.share` | `destructive` | Set who can open a survey folder: everyone in the account, or only some teams and users. The lists you send replace the old ones. |
 | `languages.create` | `surveysparrow.api.languages.create` | `write` | Add a custom language to the account. |
 | `languages.list` | `surveysparrow.api.languages.list` | `read` | List the languages a survey can be translated to, with their codes. |
 | `metrics.get` | `surveysparrow.api.metrics.get` | `read` | Get the NPS, CSAT or CES score of a survey, or of all such surveys if you name none. |
-| `metrics.listResponses` | `surveysparrow.api.metrics.listResponses` | `read` | List the responses behind a score, such as the detractors of an NPS survey. For more, raise page while has_next_page is true. |
+| `metrics.listResponses` | `surveysparrow.api.metrics.listResponses` | `read` | List the responses behind a score, such as the detractors of an NPS survey. For more, raise page until one comes back empty. |
 | `questions.create` | `surveysparrow.api.questions.create` | `write` | Add a question to a survey. |
 | `questions.list` | `surveysparrow.api.questions.list` | `read` | List the questions of a survey with their IDs and choices. For more, raise page while has_next_page is true. |
 | `questions.remove` | `surveysparrow.api.questions.remove` | `destructive` | Delete a question from its survey. |
@@ -95,7 +95,7 @@ pnpm add @corsair-dev/surveysparrow
 | `sections.remove` | `surveysparrow.api.sections.remove` | `destructive` | Delete a section of a survey. |
 | `sections.update` | `surveysparrow.api.sections.update` | `write` | Change the name, position or settings of a section. |
 | `surveys.clone` | `surveysparrow.api.surveys.clone` | `write` | Copy a survey. Nothing is sent. |
-| `surveys.create` | `surveysparrow.api.surveys.create` | `write` | Create an empty survey. Add questions with questions.create, then send it with channels.create. |
+| `surveys.create` | `surveysparrow.api.surveys.create` | `write` | Create an empty survey that everyone in the account can see. Add questions with questions.create, then send it with channels.create. |
 | `surveys.get` | `surveysparrow.api.surveys.get` | `read` | Get one survey with its settings. |
 | `surveys.list` | `surveysparrow.api.surveys.list` | `read` | List surveys. Filter by type, folder, archived or date. For more, raise page while has_next_page is true. |
 | `surveys.update` | `surveysparrow.api.surveys.update` | `write` | Change the name, theme, welcome text or thank-you pages of a survey. People who open it see the change at once. The thank-you list you send replaces the old one. |
@@ -132,7 +132,7 @@ pnpm add @corsair-dev/surveysparrow
 | `variables.list` | `surveysparrow.api.variables.list` | `read` | List the custom variables of a survey. For more, raise page while has_next_page is true. |
 | `variables.remove` | `surveysparrow.api.variables.remove` | `destructive` | Delete a custom variable of a survey. |
 | `webhooks.create` | `surveysparrow.api.webhooks.create` | `destructive` | Send the responses of a survey to an address from now on. They are not signed, so put a secret in a header that only you know. |
-| `webhooks.list` | `surveysparrow.api.webhooks.list` | `read` | List webhooks. Header values, and passwords and query values in the address, are masked. For more, raise page while has_next_page is true. |
+| `webhooks.list` | `surveysparrow.api.webhooks.list` | `read` | List webhooks. Header values are masked, and of the address only the host is shown. For more, raise page while has_next_page is true. |
 | `webhooks.remove` | `surveysparrow.api.webhooks.remove` | `destructive` | Delete a webhook. |
 | `webhooks.update` | `surveysparrow.api.webhooks.update` | `destructive` | Change the address, headers or body of a webhook. |
 

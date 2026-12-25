@@ -14,11 +14,12 @@ type Sample = {
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
+	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
+	expected?: unknown;
 	url: string;
 	method: string;
 	status: number;
 	risk: string;
-	expected?: unknown;
 	sent?: string;
 	type?: string | null;
 	accept?: string;
@@ -193,7 +194,7 @@ it('masks webhook secrets and refuses to save the mask', async () => {
 		payload: { token: '{answer}' },
 	};
 	mock.mockResolvedValueOnce(Response.json({ data: [hook] }));
-	const url = 'https://me:***@example.com/hook?token=***';
+	const url = 'https://example.com/***';
 	expect(await call('webhooks.list', {})).toEqual({
 		data: [{ ...hook, url, headers: [{ key: 'Authorization', value: '***' }] }],
 	});
@@ -253,6 +254,27 @@ it('keeps custom answers whole, whatever their keys are called', async () => {
 	mock.mockResolvedValueOnce(Response.json({ data: { id: 1, variables } }));
 	expect(await call('responses.get', { id: 1, survey_id: 2 })).toMatchObject({
 		data: { variables },
+	});
+});
+it('takes the values the reference allows', async () => {
+	const mock = intercept();
+	for (const rating_scale of [1, 5, 10]) {
+		mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
+		await call('questions.create', {
+			body: {
+				survey_id: 1,
+				question: {
+					text: 'How was it?',
+					type: 'Rating',
+					properties: { data: { rating_scale } },
+				},
+			},
+		});
+	}
+	mock.mockResolvedValueOnce(Response.json({ data: { id: 1 } }));
+	await call('tickets.update', { id: 1, body: { parent_ticket_id: null } });
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
+		parent_ticket_id: null,
 	});
 });
 it('refuses dates that do not exist', async () => {
