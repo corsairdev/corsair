@@ -1,0 +1,127 @@
+---
+title: "Portainer API: Access Controls"
+sidebarTitle: "Access Controls"
+description: "Portainer API reference for Access Controls: 3 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accessControls.create`
+
+Sets who may see and manage one container, service, volume, network or stack that has no access control yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.accessControls.create({
+	ResourceID: '1_shop',
+	Type: 6,
+	AdministratorsOnly: false,
+	Public: false,
+	Users: [3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceID` | `string` | Yes | For a container, service or network its id; for a volume or stack the id Portainer uses for it, such as 1_shop |
+| `Type` | `1 \| 2 \| 3 \| 4 \| 6` | Yes | 1 is a container, 2 a service, 3 a volume, 4 a network, 6 a stack |
+| `AdministratorsOnly` | `boolean` | Yes | true keeps it for administrators |
+| `Public` | `boolean` | Yes | true opens it to everyone who can use the environment |
+| `Users` | `number[]` | No | Users who may use it |
+| `Teams` | `number[]` | No | Teams that may use it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Public` | `boolean \| number \| string \| null` | No | — |
+| `AdministratorsOnly` | `boolean \| number \| string \| null` | No | — |
+| `userIds` | `(number \| string)[] \| null` | No | — |
+| `teamIds` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`accessControls.delete`
+
+Removes the access control of a resource. Only administrators can use it afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.accessControls.delete({ controlId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controlId` | `number` | Yes | Id of the access control: access.Id of the resource |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`accessControls.update`
+
+Changes who may see and manage a resource. The lists replace the ones it has, and whoever is missing loses access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.accessControls.update({
+	controlId: 1,
+	AdministratorsOnly: false,
+	Public: false,
+	Users: [3],
+	Teams: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controlId` | `number` | Yes | Id of the access control: access.Id of the resource |
+| `AdministratorsOnly` | `boolean` | Yes | true keeps it for administrators |
+| `Public` | `boolean` | Yes | true opens it to everyone who can use the environment |
+| `Users` | `number[]` | Yes | All users who may use it |
+| `Teams` | `number[]` | Yes | All teams that may use it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Public` | `boolean \| number \| string \| null` | No | — |
+| `AdministratorsOnly` | `boolean \| number \| string \| null` | No | — |
+| `userIds` | `JsonValue[] \| null` | No | — |
+| `teamIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+

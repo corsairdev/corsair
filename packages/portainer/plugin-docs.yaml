@@ -1,0 +1,581 @@
+displayName: Portainer
+domain: portainer.io
+description: 'Run Docker and Kubernetes through your own Portainer: see containers and why they stopped, read logs,
+  start, stop and recreate containers, deploy and change stacks, look after images, volumes and networks, scale
+  applications, and manage registries, users and access.'
+category: cloud
+readmeAuthLine: In Portainer, open My account, and under Access tokens add a token for Corsair. The server address
+  is the one you open Portainer at, such as https://portainer.example.org. Corsair has to reach your own server
+  over HTTPS from the internet, with a certificate it can check.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://portainer.example.org
+    api_key:
+      required: true
+      label: Access token
+      placeholder: From My account > Access tokens
+  check:
+    op: users.getMe
+overviewNote: 'In Portainer, open My account, and under Access tokens add a token for Corsair. The server address
+  is the one you open Portainer at, such as https://portainer.example.org. Corsair has to reach your own server
+  over HTTPS from the internet, with a certificate it can check.
+
+
+  Made for Portainer 2.45 and later, Community or Business Edition. The token can do what its user can, so an administrator
+  token controls every machine behind Portainer: whoever runs a container or a stack there can reach the files of
+  the host. A token of a standard user with access to a few environments is safer. Values of environment variables,
+  passwords of registries, values of secrets and commands of containers are never shown. Most operations need an
+  environmentId from environments.list. In a Docker swarm, containers.* reaches the containers on the machine of
+  the environment; use services.* for the rest. Building images, Edge devices, terminals, backups and the settings
+  of Portainer itself are not covered.
+
+
+  [Portainer API reference](https://docs.portainer.io/api/docs)'
+examples:
+  read:
+    path: containers.getLogs
+    title: See why a container stopped
+    args:
+      environmentId: 1
+      containerId: web
+      tail: 50
+  write:
+    path: containers.start
+    title: Start a container
+    args:
+      environmentId: 1
+      containerId: web
+apiExamples:
+  customTemplates.list:
+    args: {}
+  customTemplates.get:
+    args:
+      templateId: 1
+  customTemplates.update:
+    args:
+      templateId: 1
+      Title: Web server
+  customTemplates.delete:
+    args:
+      templateId: 1
+  customTemplates.getFile:
+    args:
+      templateId: 1
+  customTemplates.create:
+    args:
+      Title: Web server
+      Description: A web server with one volume
+      Type: 2
+      Platform: 1
+      FileContent: "services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - \"8080:80\"\n"
+  containers.recreate:
+    args:
+      environmentId: 1
+      containerId: web
+      PullImage: true
+  docker.getSummary:
+    args:
+      environmentId: 1
+  images.list:
+    args:
+      environmentId: 1
+  environmentGroups.list:
+    args: {}
+  environmentGroups.create:
+    args:
+      Name: Production
+  environmentGroups.update:
+    args:
+      groupId: 2
+      Name: Production
+  environmentGroups.delete:
+    args:
+      groupId: 2
+  environmentGroups.addEnvironment:
+    args:
+      groupId: 2
+      environmentId: 1
+  environmentGroups.removeEnvironment:
+    args:
+      groupId: 2
+      environmentId: 1
+  environments.list:
+    args: {}
+  environments.get:
+    args:
+      environmentId: 1
+  environments.update:
+    args:
+      environmentId: 1
+      Name: Workshop
+  environments.setAccess:
+    args:
+      environmentId: 1
+      userIds:
+      - 3
+      teamIds: []
+  environments.delete:
+    args:
+      environmentId: 1
+  services.redeploy:
+    args:
+      environmentId: 1
+      ServiceID: k3v9x1m2q8r7
+      PullImage: true
+  helm.listReleases:
+    args:
+      environmentId: 1
+  helm.install:
+    args:
+      environmentId: 1
+      name: web
+      namespace: shop
+      chart: podinfo
+      repo: https://stefanprodan.github.io/podinfo
+  helm.getRelease:
+    args:
+      environmentId: 1
+      release: web
+      namespace: shop
+  helm.uninstall:
+    args:
+      environmentId: 1
+      release: web
+      namespace: shop
+  helm.listRevisions:
+    args:
+      environmentId: 1
+      release: web
+      namespace: shop
+  helm.rollback:
+    args:
+      environmentId: 1
+      release: web
+      namespace: shop
+  environments.refresh:
+    args:
+      environmentId: 1
+  environments.getSummary:
+    args: {}
+  gitSources.list:
+    args: {}
+  kubernetes.listApplications:
+    args:
+      environmentId: 1
+      namespace: shop
+  kubernetes.listConfigMaps:
+    args:
+      environmentId: 1
+  kubernetes.listCronJobs:
+    args:
+      environmentId: 1
+  kubernetes.deleteCronJobs:
+    args:
+      environmentId: 1
+      namespace: shop
+      names:
+      - nightly
+  kubernetes.getSummary:
+    args:
+      environmentId: 1
+  kubernetes.listIngresses:
+    args:
+      environmentId: 1
+  kubernetes.deleteIngresses:
+    args:
+      environmentId: 1
+      namespace: shop
+      names:
+      - web
+  kubernetes.listJobs:
+    args:
+      environmentId: 1
+  kubernetes.deleteJobs:
+    args:
+      environmentId: 1
+      namespace: shop
+      names:
+      - import-1
+  kubernetes.getNodeUsage:
+    args:
+      environmentId: 1
+  kubernetes.listNamespaces:
+    args:
+      environmentId: 1
+  kubernetes.createNamespace:
+    args:
+      environmentId: 1
+      Name: shop
+  kubernetes.deleteNamespaces:
+    args:
+      environmentId: 1
+      names:
+      - shop-test
+  kubernetes.listDeployments:
+    args:
+      environmentId: 1
+      namespace: shop
+  kubernetes.deleteDeployment:
+    args:
+      environmentId: 1
+      namespace: shop
+      deployment: web
+  kubernetes.rollbackDeployment:
+    args:
+      environmentId: 1
+      namespace: shop
+      deployment: web
+  kubernetes.scaleDeployment:
+    args:
+      environmentId: 1
+      namespace: shop
+      deployment: web
+      replicas: 2
+  kubernetes.listEvents:
+    args:
+      environmentId: 1
+      namespace: shop
+  kubernetes.listPods:
+    args:
+      environmentId: 1
+      namespace: shop
+  kubernetes.deletePod:
+    args:
+      environmentId: 1
+      namespace: shop
+      pod: web-6d4cf56db6-x7k2p
+  kubernetes.getPodLogs:
+    args:
+      environmentId: 1
+      namespace: shop
+      pod: web-6d4cf56db6-x7k2p
+  kubernetes.listNodes:
+    args:
+      environmentId: 1
+  kubernetes.listVolumeClaims:
+    args:
+      environmentId: 1
+  kubernetes.deleteVolumeClaims:
+    args:
+      environmentId: 1
+      namespace: shop
+      names:
+      - web-data
+  kubernetes.listSecrets:
+    args:
+      environmentId: 1
+  kubernetes.listServices:
+    args:
+      environmentId: 1
+  kubernetes.deleteServices:
+    args:
+      environmentId: 1
+      namespace: shop
+      names:
+      - web
+  kubernetes.getVersion:
+    args:
+      environmentId: 1
+  registries.list:
+    args: {}
+  registries.create:
+    args:
+      Name: Team registry
+      Type: 3
+      URL: registry.example.org
+      Authentication: true
+      Username: builder
+      Password: made-up-pass
+  registries.update:
+    args:
+      registryId: 1
+      Name: Team registry
+  registries.delete:
+    args:
+      registryId: 1
+  accessControls.create:
+    args:
+      ResourceID: 1_shop
+      Type: 6
+      AdministratorsOnly: false
+      Public: false
+      Users:
+      - 3
+  accessControls.update:
+    args:
+      controlId: 1
+      AdministratorsOnly: false
+      Public: false
+      Users:
+      - 3
+      Teams:
+      - 1
+  accessControls.delete:
+    args:
+      controlId: 1
+  stacks.list:
+    args: {}
+  stacks.get:
+    args:
+      stackId: 4
+  stacks.update:
+    args:
+      stackId: 4
+      content: "services:\n  web:\n    image: nginx:1.29-alpine\n"
+  stacks.delete:
+    args:
+      stackId: 4
+  stacks.getFile:
+    args:
+      stackId: 4
+  stacks.redeployFromGit:
+    args:
+      stackId: 4
+  stacks.start:
+    args:
+      stackId: 4
+  stacks.stop:
+    args:
+      stackId: 4
+  stacks.createOnKubernetes:
+    args:
+      environmentId: 1
+      StackName: shop
+      Namespace: shop
+      StackFileContent: "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: shop\n"
+  stacks.createFromGit:
+    args:
+      environmentId: 1
+      Name: shop
+      RepositoryURL: https://github.com/docker/awesome-compose
+  stacks.create:
+    args:
+      environmentId: 1
+      Name: shop
+      StackFileContent: "services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - \"8080:80\"\n"
+  stacks.createOnSwarm:
+    args:
+      environmentId: 1
+      Name: shop
+      SwarmID: jpofkc0i9uo9wtx1zesuk649w
+      StackFileContent: "services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - \"8080:80\"\n"
+  server.getStatus:
+    args: {}
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      Name: berlin
+  tags.delete:
+    args:
+      tagId: 1
+  teams.addMember:
+    args:
+      UserID: 3
+      TeamID: 1
+      Role: 2
+  teams.removeMember:
+    args:
+      membershipId: 1
+  teams.list:
+    args: {}
+  teams.create:
+    args:
+      Name: Support
+  teams.rename:
+    args:
+      teamId: 1
+      Name: Support
+  teams.delete:
+    args:
+      teamId: 1
+  teams.listMembers:
+    args:
+      teamId: 1
+  appTemplates.list:
+    args: {}
+  helm.searchCharts:
+    args:
+      repo: https://stefanprodan.github.io/podinfo
+  users.list:
+    args: {}
+  users.create:
+    args:
+      Username: kim
+      Password: made-up-Pass-1234
+      Role: 2
+  users.setRole:
+    args:
+      userId: 3
+      Role: 2
+  users.delete:
+    args:
+      userId: 3
+  users.listAccess:
+    args:
+      userId: 3
+  users.getMe:
+    args: {}
+  docker.getInfo:
+    args:
+      environmentId: 1
+  docker.listEvents:
+    args:
+      environmentId: 1
+      since: '2026-12-24T08:00:00Z'
+  containers.list:
+    args:
+      environmentId: 1
+  containers.get:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.getLogs:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.getUsage:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.create:
+    args:
+      environmentId: 1
+      name: web
+      Image: nginx:1.29-alpine
+      start: true
+  containers.start:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.stop:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.restart:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.kill:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.pause:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.unpause:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.rename:
+    args:
+      environmentId: 1
+      containerId: web
+      name: web-old
+  containers.setLimits:
+    args:
+      environmentId: 1
+      containerId: web
+      Memory: 268435456
+  containers.runCommand:
+    args:
+      environmentId: 1
+      containerId: web
+      command:
+      - ls
+      - -la
+      - /data
+  containers.delete:
+    args:
+      environmentId: 1
+      containerId: web
+  containers.deleteStopped:
+    args:
+      environmentId: 1
+  images.pull:
+    args:
+      environmentId: 1
+      image: nginx:1.29-alpine
+  images.delete:
+    args:
+      environmentId: 1
+      imageId: sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0
+  images.deleteUnused:
+    args:
+      environmentId: 1
+      all: false
+  volumes.list:
+    args:
+      environmentId: 1
+  volumes.create:
+    args:
+      environmentId: 1
+      Name: web-data
+  volumes.delete:
+    args:
+      environmentId: 1
+      volume: web-data
+  volumes.deleteUnused:
+    args:
+      environmentId: 1
+      all: false
+  networks.list:
+    args:
+      environmentId: 1
+  networks.get:
+    args:
+      environmentId: 1
+      networkId: shop
+  networks.delete:
+    args:
+      environmentId: 1
+      networkId: shop
+  networks.create:
+    args:
+      environmentId: 1
+      Name: shop
+  networks.connect:
+    args:
+      environmentId: 1
+      networkId: shop
+      Container: web
+  networks.disconnect:
+    args:
+      environmentId: 1
+      networkId: shop
+      Container: web
+  networks.deleteUnused:
+    args:
+      environmentId: 1
+  services.list:
+    args:
+      environmentId: 1
+  services.get:
+    args:
+      environmentId: 1
+      serviceId: k3v9x1m2q8r7
+  services.delete:
+    args:
+      environmentId: 1
+      serviceId: k3v9x1m2q8r7
+  services.getLogs:
+    args:
+      environmentId: 1
+      serviceId: k3v9x1m2q8r7
+  services.scale:
+    args:
+      environmentId: 1
+      serviceId: k3v9x1m2q8r7
+      Replicas: 3
+  services.listTasks:
+    args:
+      environmentId: 1
+      serviceId: shop_web
+  services.listNodes:
+    args:
+      environmentId: 1

@@ -1,0 +1,232 @@
+---
+title: "Portainer API: Teams"
+sidebarTitle: "Teams"
+description: "Portainer API reference for Teams: 7 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`teams.addMember`
+
+Adds a user to a team. They get every right of the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.teams.addMember({ UserID: 3, TeamID: 1, Role: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserID` | `number` | Yes | Id of the user, from users.list |
+| `TeamID` | `number` | Yes | Id of the team, from teams.list |
+| `Role` | `1 \| 2` | Yes | 1 leads the team and can add members, 2 is a member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `UserID` | `number \| string \| null` | No | — |
+| `TeamID` | `number \| string \| null` | No | — |
+| `Role` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Creates a team without members.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.teams.create({ Name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Name of the team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `DenyPortainerAccess` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes a team. Its members lose the rights they had through it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.teams.delete({ teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | Id of the team, from teams.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists the teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | number | null,
+  DenyPortainerAccess?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+Lists the members of a team by the id of the user, with their role in the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.teams.listMembers({ teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | Id of the team, from teams.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  UserID?: number | string | null,
+  TeamID?: number | string | null,
+  Role?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Takes a user out of a team. They lose the rights they had through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.teams.removeMember({ membershipId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membershipId` | `number` | Yes | Id of the membership, from teams.listMembers |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`teams.rename`
+
+Changes the name of a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.teams.rename({ teamId: 1, Name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | Id of the team, from teams.list |
+| `Name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+
+
+
+---
+

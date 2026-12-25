@@ -1,0 +1,332 @@
+---
+title: "Portainer API: Services"
+sidebarTitle: "Services"
+description: "Portainer API reference for Services: 8 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`services.delete`
+
+Deletes a swarm service and stops its copies. Volumes stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.services.delete({ environmentId: 1, serviceId: 'k3v9x1m2q8r7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `serviceId` | `string` | Yes | Id of the service, from services.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`services.get`
+
+Gives one swarm service. Environment variables are shown by name only.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.services.get({ environmentId: 1, serviceId: 'k3v9x1m2q8r7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `serviceId` | `string` | Yes | Id of the service, from services.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| number \| null` | No | — |
+| `CreatedAt` | `string \| number \| null` | No | — |
+| `UpdatedAt` | `string \| number \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `Replicas` | `number \| string \| null` | No | — |
+| `variableNames` | `(string \| number)[] \| null` | No | — |
+| `mounts` | `JsonValue[] \| null` | No | — |
+| `secretNames` | `JsonValue[] \| null` | No | — |
+| `ports` | `JsonValue[] \| null` | No | — |
+| `restartPolicy` | `Record<string, JsonValue> \| null` | No | — |
+| `stack` | `string \| number \| null` | No | — |
+| `labelNames` | `(string \| number)[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: JsonValue[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`services.getLogs`
+
+Gives the last lines that each copy of a swarm service wrote, 200 per copy unless tail says otherwise. Logs can hold personal data and passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.services.getLogs({ environmentId: 1, serviceId: 'k3v9x1m2q8r7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `serviceId` | `string` | Yes | Id of the service, from services.list |
+| `tail` | `number` | No | Number of lines from the end, 200 if left out |
+| `since` | `string` | No | Only lines from then on |
+| `timestamps` | `boolean` | No | true puts the time before each line |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`services.list`
+
+Lists the services of a Docker swarm with their image, ports and number of copies.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.services.list({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | number | null,
+  CreatedAt?: string | number | null,
+  UpdatedAt?: string | number | null,
+  Name?: string | number | null,
+  image?: string | number | null,
+  mode?: string | number | null,
+  Replicas?: number | string | null,
+  variableNames?: (string | number)[] | null,
+  mounts?: JsonValue[] | null,
+  secretNames?: JsonValue[] | null,
+  ports?: JsonValue[] | null,
+  restartPolicy?: Record<string, JsonValue> | null,
+  stack?: string | number | null,
+  labelNames?: (string | number)[] | null,
+  access?: {
+    Id?: number | string | null,
+    Type?: number | string | null,
+    Public?: boolean | number | string | null,
+    AdministratorsOnly?: boolean | number | string | null,
+    userIds?: JsonValue[] | null,
+    teamIds?: JsonValue[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNodes
+
+`services.listNodes`
+
+Lists the machines of a Docker swarm with their role and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.services.listNodes({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | number | null,
+  Role?: string | number | null,
+  Availability?: string | number | null,
+  state?: string | number | null,
+  address?: string | number | null,
+  hostname?: string | number | null,
+  engine?: string | number | null,
+  NanoCPUs?: number | string | null,
+  MemoryBytes?: number | string | null,
+  leader?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTasks
+
+`services.listTasks`
+
+Lists the copies of a swarm service: where each one runs, its state and why one failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.services.listTasks({ environmentId: 1, serviceId: 'shop_web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `serviceId` | `string` | Yes | Id or name of the service, from services.list |
+| `running` | `boolean` | No | true leaves out copies that stopped or failed |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | number | null,
+  ServiceID?: string | number | null,
+  NodeID?: string | number | null,
+  Slot?: number | string | null,
+  CreatedAt?: string | number | null,
+  UpdatedAt?: string | number | null,
+  DesiredState?: string | number | null,
+  State?: string | number | null,
+  Message?: string | number | null,
+  Timestamp?: string | number | null,
+  image?: string | number | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## redeploy
+
+`services.redeploy`
+
+Starts every copy of a swarm service anew, with a fresh download of the image if PullImage is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.services.redeploy({ environmentId: 1, ServiceID: 'k3v9x1m2q8r7', PullImage: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `ServiceID` | `string` | Yes | Id of the service, from services.list |
+| `PullImage` | `boolean` | Yes | true looks for a newer image of the same name |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## scale
+
+`services.scale`
+
+Changes how many copies of a swarm service run. 0 takes it offline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.services.scale({ environmentId: 1, serviceId: 'k3v9x1m2q8r7', Replicas: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `serviceId` | `string` | Yes | Id of the service, from services.list |
+| `Replicas` | `number` | Yes | How many copies should run |
+
+
+
+**Output:** `null`
+
+
+---
+

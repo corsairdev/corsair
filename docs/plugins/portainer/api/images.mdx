@@ -1,0 +1,163 @@
+---
+title: "Portainer API: Images"
+sidebarTitle: "Images"
+description: "Portainer API reference for Images: 4 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`images.delete`
+
+Deletes an image. One that a container uses is refused. An image that was built there and is in no registry cannot be downloaded again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.images.delete({ environmentId: 1, imageId: 'sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `imageId` | `string` | Yes | Id of the image, from images.list |
+| `force` | `boolean` | No | true also deletes an image with several names, or one that a stopped container uses |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Untagged?: string | number | null,
+  Deleted?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteUnused
+
+`images.deleteUnused`
+
+Deletes unused images of an environment: with all false only those without a name, with all true every image that no container uses. Images that are in no registry are lost.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.images.deleteUnused({ environmentId: 1, all: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `all` | `boolean` | Yes | true deletes every image no container uses, false only those without a name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImagesDeleted` | `object[] \| null` | No | — |
+| `SpaceReclaimed` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ImagesDeleted full type">
+
+```text
+{
+  Untagged?: string | number | null,
+  Deleted?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`images.list`
+
+Lists the images on a Docker environment with their size and whether a container uses them.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.images.list({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `withUsage` | `boolean` | No | true also tells whether a container uses the image |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: number | string | null,
+  nodeName?: string | number | null,
+  id?: string | number | null,
+  size?: number | string | null,
+  tags?: (string | number)[] | null,
+  used?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pull
+
+`images.pull`
+
+Downloads an image, or a newer version of it, from a registry. Containers that run keep their old version until they are recreated. It waits up to a minute; a larger image may need a second call.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.images.pull({ environmentId: 1, image: 'nginx:1.29-alpine' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `image` | `string` | Yes | Image with its version |
+| `registryId` | `number` | No | Registry whose sign-in to use, from registries.list |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+

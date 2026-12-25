@@ -1,0 +1,188 @@
+---
+title: "Portainer API: Users"
+sidebarTitle: "Users"
+description: "Portainer API reference for Users: 6 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Creates a user who can sign in with the password you give. An administrator controls every environment and user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.users.create({ Username: 'kim', Password: 'made-up-Pass-1234', Role: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Username` | `string` | Yes | Name to sign in with |
+| `Password` | `string` | Yes | First password, at least 12 characters. Give it to the person over a safe channel |
+| `Role` | `1 \| 2` | Yes | 1 is an administrator, who controls everything; 2 a standard user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Username` | `string \| number \| null` | No | — |
+| `Role` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes a user with their access tokens, team memberships and rights. What they deployed stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.users.delete({ userId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getMe
+
+`users.getMe`
+
+Gives the user whose access token this is.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Username` | `string \| number \| null` | No | — |
+| `Role` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the users with their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  Username?: string | number | null,
+  Role?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccess
+
+`users.listAccess`
+
+Lists the environments a user can reach and where the right comes from.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.users.listAccess({ userId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## setRole
+
+`users.setRole`
+
+Makes a user an administrator, who controls every environment and user, or a standard user again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.users.setRole({ userId: 3, Role: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+| `Role` | `1 \| 2` | Yes | 1 is an administrator, who controls everything; 2 a standard user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Username` | `string \| number \| null` | No | — |
+| `Role` | `number \| string \| null` | No | — |
+
+
+
+---
+

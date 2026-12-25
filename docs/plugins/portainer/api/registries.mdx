@@ -1,0 +1,160 @@
+---
+title: "Portainer API: Registries"
+sidebarTitle: "Registries"
+description: "Portainer API reference for Registries: 4 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`registries.create`
+
+Adds an image registry with its sign-in. Portainer keeps the password and never shows it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.registries.create({
+	Name: 'Team registry',
+	Type: 3,
+	URL: 'registry.example.org',
+	Authentication: true,
+	Username: 'builder',
+	Password: 'made-up-pass',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Name to show |
+| `Type` | `1 \| 3 \| 6` | Yes | 1 is Quay.io, 3 any other registry, 6 Docker Hub |
+| `URL` | `string` | Yes | Address without `https://`. docker.io for Docker Hub |
+| `Authentication` | `boolean` | Yes | true signs in with Username and Password |
+| `Username` | `string` | No | User name to sign in with |
+| `Password` | `string` | No | Password or token to sign in with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `URL` | `string \| number \| null` | No | — |
+| `BaseURL` | `string \| number \| null` | No | — |
+| `Authentication` | `boolean \| number \| string \| null` | No | — |
+| `Username` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`registries.delete`
+
+Deletes a registry with its saved sign-in. Environments can no longer download private images from it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.registries.delete({ registryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `number` | Yes | Id of the registry, from registries.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`registries.list`
+
+Lists the image registries with their address and user name. Passwords are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.registries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Name?: string | number | null,
+  URL?: string | number | null,
+  BaseURL?: string | number | null,
+  Authentication?: boolean | number | string | null,
+  Username?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`registries.update`
+
+Changes the name or the sign-in of a registry. A wrong password stops every download from it. The address cannot change here, because the saved password would go to the new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.registries.update({ registryId: 1, Name: 'Team registry' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `number` | Yes | Id of the registry, from registries.list |
+| `Name` | `string` | No | Name to show |
+| `Username` | `string` | No | New user name. Give Password too |
+| `Password` | `string` | No | New password or token. Give Username too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `URL` | `string \| number \| null` | No | — |
+| `BaseURL` | `string \| number \| null` | No | — |
+| `Authentication` | `boolean \| number \| string \| null` | No | — |
+| `Username` | `string \| number \| null` | No | — |
+
+
+
+---
+

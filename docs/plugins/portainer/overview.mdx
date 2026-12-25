@@ -1,0 +1,137 @@
+---
+title: "Portainer plugin"
+sidebarTitle: "Overview"
+description: "Run Docker and Kubernetes through your own Portainer: see containers and why they stopped, read logs, start, stop and recreate containers, deploy and change stacks, look after images, volumes and networks, scale applications, and manage registries, users and access."
+---
+
+Use **Portainer** through Corsair: one client, typed API calls.
+
+In Portainer, open My account, and under Access tokens add a token for Corsair. The server address is the one you open Portainer at, such as https://portainer.example.org. Corsair has to reach your own server over HTTPS from the internet, with a certificate it can check.
+
+Made for Portainer 2.45 and later, Community or Business Edition. The token can do what its user can, so an administrator token controls every machine behind Portainer: whoever runs a container or a stack there can reach the files of the host. A token of a standard user with access to a few environments is safer. Values of environment variables, passwords of registries, values of secrets and commands of containers are never shown. Most operations need an environmentId from environments.list. In a Docker swarm, containers.* reaches the containers on the machine of the environment; use services.* for the rest. Building images, Edge devices, terminals, backups and the settings of Portainer itself are not covered.
+
+[Portainer API reference](https://docs.portainer.io/api/docs)
+
+**What you get:**
+
+- 135 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/portainer better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/portainer better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/portainer better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/portainer better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { portainer } from '@corsair-dev/portainer';
+
+export const corsair = createCorsair({
+	plugins: [
+		portainer({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Portainer credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+portainer({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'portainer',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**See why a container stopped**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.portainer.api.containers.getLogs({ environmentId: 1, containerId: 'web', tail: 50 });
+```
+
+
+**Start a container**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.portainer.api.containers.start({ environmentId: 1, containerId: 'web' });
+```
+
+
+See the full list on the [API](/plugins/portainer/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/portainer/api">
+    Every `portainer.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

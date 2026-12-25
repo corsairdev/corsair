@@ -1,0 +1,322 @@
+---
+title: "Portainer API: Networks"
+sidebarTitle: "Networks"
+description: "Portainer API reference for Networks: 7 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`networks.connect`
+
+Connects a container to a network. It and the containers there can reach each other from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.networks.connect({ environmentId: 1, networkId: 'shop', Container: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `networkId` | `string` | Yes | Id or name of the network, from networks.list |
+| `Container` | `string` | Yes | Id or name of the container |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`networks.create`
+
+Creates a network on a Docker environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.networks.create({ environmentId: 1, Name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `Name` | `string` | Yes | Name of the network |
+| `Driver` | `bridge \| overlay` | No | bridge for one machine, overlay for a swarm. bridge if left out |
+| `Internal` | `boolean` | No | true keeps its containers off the internet |
+| `Attachable` | `boolean` | No | true lets single containers join an overlay network |
+| `subnet` | `string` | No | Addresses to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Portainer` | `object \| null` | No | — |
+| `Warning` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Portainer full type">
+
+```text
+{
+  ResourceControl?: {
+    Id?: number | string | null,
+    ResourceId?: string | number | null,
+    SubResourceIds?: JsonValue[] | null,
+    Type?: number | string | null,
+    UserAccesses?: {
+      UserId?: number | string | null,
+      AccessLevel?: number | string | null
+    }[] | null,
+    TeamAccesses?: JsonValue[] | null,
+    Public?: boolean | number | string | null,
+    AdministratorsOnly?: boolean | number | string | null,
+    System?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`networks.delete`
+
+Deletes a network. One with containers on it is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.networks.delete({ environmentId: 1, networkId: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `networkId` | `string` | Yes | Id or name of the network, from networks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteUnused
+
+`networks.deleteUnused`
+
+Deletes every network that no container uses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.networks.deleteUnused({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworksDeleted` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## disconnect
+
+`networks.disconnect`
+
+Takes a container off a network. Open connections break.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.networks.disconnect({ environmentId: 1, networkId: 'shop', Container: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `networkId` | `string` | Yes | Id or name of the network, from networks.list |
+| `Container` | `string` | Yes | Id or name of the container |
+| `Force` | `boolean` | No | true also works for a container that is gone |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`networks.get`
+
+Gives one network with the containers on it and their addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.networks.get({ environmentId: 1, networkId: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `networkId` | `string` | Yes | Id or name of the network, from networks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Driver` | `string \| number \| null` | No | — |
+| `Scope` | `string \| number \| null` | No | — |
+| `Created` | `string \| number \| null` | No | — |
+| `Internal` | `boolean \| number \| string \| null` | No | — |
+| `Attachable` | `boolean \| number \| string \| null` | No | — |
+| `Ingress` | `boolean \| number \| string \| null` | No | — |
+| `EnableIPv6` | `boolean \| number \| string \| null` | No | — |
+| `subnets` | `object[] \| null` | No | — |
+| `containers` | `object[] \| null` | No | — |
+| `labelNames` | `JsonValue[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subnets full type">
+
+```text
+{
+  Subnet?: string | number | null,
+  Gateway?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  id?: string | number | null,
+  Name?: string | number | null,
+  IPv4Address?: string | number | null,
+  IPv6Address?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: (number | string)[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`networks.list`
+
+Lists the networks of a Docker environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.networks.list({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | number | null,
+  Driver?: string | number | null,
+  Scope?: string | number | null,
+  Created?: string | number | null,
+  Internal?: boolean | number | string | null,
+  Attachable?: boolean | number | string | null,
+  Ingress?: boolean | number | string | null,
+  EnableIPv6?: boolean | number | string | null,
+  subnets?: {
+    Subnet?: string | number | null,
+    Gateway?: string | number | null
+  }[] | null,
+  labelNames?: JsonValue[] | null,
+  access?: {
+    Id?: number | string | null,
+    Type?: number | string | null,
+    Public?: boolean | number | string | null,
+    AdministratorsOnly?: boolean | number | string | null,
+    userIds?: (number | string)[] | null,
+    teamIds?: JsonValue[] | null
+  } | null,
+  containers?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

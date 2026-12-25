@@ -1,0 +1,176 @@
+---
+title: "Portainer API: Volumes"
+sidebarTitle: "Volumes"
+description: "Portainer API reference for Volumes: 4 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumes.create`
+
+Creates an empty volume on the disk of a Docker environment. For a name that is there already it gives that volume.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.volumes.create({ environmentId: 1, Name: 'web-data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `Name` | `string` | Yes | Name of the volume |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| number \| null` | No | — |
+| `Driver` | `string \| number \| null` | No | — |
+| `Mountpoint` | `string \| number \| null` | No | — |
+| `CreatedAt` | `string \| number \| null` | No | — |
+| `Scope` | `string \| number \| null` | No | — |
+| `optionNames` | `JsonValue[] \| null` | No | — |
+| `labelNames` | `JsonValue[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: (number | string)[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`volumes.delete`
+
+DELETES A VOLUME WITH ALL DATA IN IT. One that a container uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.volumes.delete({ environmentId: 1, volume: 'web-data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `volume` | `string` | Yes | Name of the volume, from volumes.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteUnused
+
+`volumes.deleteUnused`
+
+DELETES THE DATA in the volumes that no container uses: with all false only volumes without a name, with all true named ones too. That includes the data of stacks that are stopped right now.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.volumes.deleteUnused({ environmentId: 1, all: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `all` | `boolean` | Yes | true deletes named volumes too, false only those without a name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VolumesDeleted` | `(string \| number)[] \| null` | No | — |
+| `SpaceReclaimed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+Lists the volumes of a Docker environment, or only those that no container uses. Option values are not shown, because they can hold passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.volumes.list({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `unused` | `boolean` | No | true gives only volumes no container uses |
+| `name` | `string` | No | Only the environment with exactly this name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Driver?: string | number | null,
+  Mountpoint?: string | number | null,
+  CreatedAt?: string | number | null,
+  Scope?: string | number | null,
+  optionNames?: JsonValue[] | null,
+  labelNames?: (string | number)[] | null,
+  access?: {
+    Id?: number | string | null,
+    Type?: number | string | null,
+    Public?: boolean | number | string | null,
+    AdministratorsOnly?: boolean | number | string | null,
+    userIds?: (number | string)[] | null,
+    teamIds?: JsonValue[] | null
+  } | null,
+  stack?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,819 @@
+---
+title: "Portainer API: Containers"
+sidebarTitle: "Containers"
+description: "Portainer API reference for Containers: 17 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`containers.create`
+
+Creates a container from an image that is on the environment already, and starts it if start is true. The image can run any code. Volumes are named ones only: folders of the host, extra rights and host networking are not possible here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.containers.create({
+	environmentId: 1,
+	name: 'web',
+	Image: 'nginx:1.29-alpine',
+	start: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `name` | `string` | Yes | Name of the container, not used by another one |
+| `Image` | `string` | Yes | Image that is on the environment already, with its version |
+| `start` | `boolean` | Yes | true starts it at once |
+| `Cmd` | `string[]` | No | Command to run instead of the one of the image, one part per entry |
+| `variables` | `Record<string, string>` | No | Environment variables, by name |
+| `ports` | `object[]` | No | Ports to publish on the machine |
+| `volumes` | `object[]` | No | Named volumes to use |
+| `network` | `string` | No | Network to join, by name |
+| `restart` | `no \| always \| unless-stopped \| on-failure` | No | When Docker starts it again, no if left out |
+| `Memory` | `number` | No | Most memory in bytes, at least 6 MB |
+| `NanoCpus` | `number` | No | Most processor time: 1000000000 is one processor |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```text
+{
+  container: number,
+  host?: number,
+  hostIp?: string | string,
+  protocol?: tcp | udp
+}[]
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volume: string,
+  path: string,
+  readOnly?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `started` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`containers.delete`
+
+Deletes a container. Files it wrote outside its volumes are lost. A running one is refused unless force is true.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.containers.delete({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `force` | `boolean` | No | true ends a running container first |
+| `v` | `boolean` | No | true also DELETES THE DATA in its volumes without a name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteStopped
+
+`containers.deleteStopped`
+
+Deletes every stopped container of an environment, also those somebody means to start again. Files they wrote outside their volumes are lost.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.containers.deleteStopped({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContainersDeleted` | `(string \| number)[] \| null` | No | — |
+| `SpaceReclaimed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`containers.get`
+
+Gives one container: state, exit code, health, image, ports, mounts, networks, limits and access. Environment variables are shown by name only, and the command is left out, because both can hold passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.containers.get({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Created` | `string \| number \| null` | No | — |
+| `RestartCount` | `number \| string \| null` | No | — |
+| `Platform` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `imageId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `variableNames` | `(string \| number)[] \| null` | No | — |
+| `tty` | `boolean \| number \| string \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `workingDir` | `string \| number \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+| `restartPolicy` | `object \| null` | No | — |
+| `privileged` | `boolean \| number \| string \| null` | No | — |
+| `networkMode` | `string \| number \| null` | No | — |
+| `ports` | `object[] \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `labelNames` | `JsonValue[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  Status?: string | number | null,
+  Running?: boolean | number | string | null,
+  Paused?: boolean | number | string | null,
+  Restarting?: boolean | number | string | null,
+  OOMKilled?: boolean | number | string | null,
+  Dead?: boolean | number | string | null,
+  ExitCode?: number | string | null,
+  Error?: string | number | null,
+  StartedAt?: string | number | null,
+  FinishedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  Memory?: number | string | null,
+  MemorySwap?: number | string | null,
+  NanoCpus?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restartPolicy full type">
+
+```text
+{
+  Name?: string | number | null,
+  MaximumRetryCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ports full type">
+
+```text
+{
+  port?: string | number | null,
+  published?: {
+    HostIp?: string | number | null,
+    HostPort?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  Type?: string | number | null,
+  Name?: string | number | null,
+  Source?: string | number | null,
+  Destination?: string | number | null,
+  RW?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  name?: string | number | null,
+  NetworkID?: string | number | null,
+  IPAddress?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: (number | string)[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`containers.getLogs`
+
+Gives the last lines a container wrote, 200 unless tail says otherwise. Logs can hold personal data and passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.containers.getLogs({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `tail` | `number` | No | Number of lines from the end, 200 if left out |
+| `since` | `string` | No | Only lines from then on |
+| `until` | `string` | No | Only lines before then |
+| `timestamps` | `boolean` | No | true puts the time before each line |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getUsage
+
+`containers.getUsage`
+
+Gives the processor, memory, network and disk use of a running container right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.containers.getUsage({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `read` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `cpuPercent` | `number \| string \| null` | No | — |
+| `memoryBytes` | `number \| string \| null` | No | — |
+| `memoryLimitBytes` | `number \| string \| null` | No | — |
+| `networkReceivedBytes` | `number \| string \| null` | No | — |
+| `networkSentBytes` | `number \| string \| null` | No | — |
+| `diskReadBytes` | `number \| string \| null` | No | — |
+| `diskWrittenBytes` | `number \| string \| null` | No | — |
+| `processes` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## kill
+
+`containers.kill`
+
+Ends a container at once, without time to save. Data it had not written yet is lost. Use containers.stop first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.containers.kill({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`containers.list`
+
+Lists the containers of a Docker environment. Only running ones unless all is true. Commands, environment variables and label values are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.containers.list({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `all` | `boolean` | No | true also gives stopped containers |
+| `name` | `string` | No | Only the environment with exactly this name |
+| `status` | `running \| exited \| created \| paused \| restarting \| dead` | No | Only in this state: 1 is up, 2 is down |
+| `stack` | `string` | No | Only containers of this stack, by its name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  Names?: (string | number)[] | null,
+  Image?: string | number | null,
+  ImageID?: string | number | null,
+  Created?: number | string | null,
+  State?: string | number | null,
+  Status?: string | number | null,
+  ports?: JsonValue[] | null,
+  mounts?: {
+    Type?: string | number | null,
+    Name?: string | number | null,
+    Source?: string | number | null,
+    Destination?: string | number | null,
+    RW?: boolean | number | string | null
+  }[] | null,
+  networks?: (string | number)[] | null,
+  stack?: string | number | null,
+  service?: string | number | null,
+  labelNames?: (string | number)[] | null,
+  access?: {
+    Id?: number | string | null,
+    Type?: number | string | null,
+    Public?: boolean | number | string | null,
+    AdministratorsOnly?: boolean | number | string | null,
+    userIds?: JsonValue[] | null,
+    teamIds?: JsonValue[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`containers.pause`
+
+Freezes a container. It answers nobody until containers.unpause.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.containers.pause({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## recreate
+
+`containers.recreate`
+
+Replaces a container with a new one that has the same settings, for example after a new version of its image was pulled. Files it wrote outside its volumes are lost, and its id changes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.containers.recreate({ environmentId: 1, containerId: 'web', PullImage: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `PullImage` | `boolean` | Yes | true downloads the newest image of the same name first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Created` | `string \| number \| null` | No | — |
+| `RestartCount` | `number \| string \| null` | No | — |
+| `Platform` | `string \| number \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `imageId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `variableNames` | `(string \| number)[] \| null` | No | — |
+| `tty` | `boolean \| number \| string \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `workingDir` | `string \| number \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+| `restartPolicy` | `object \| null` | No | — |
+| `privileged` | `boolean \| number \| string \| null` | No | — |
+| `networkMode` | `string \| number \| null` | No | — |
+| `ports` | `object[] \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `labelNames` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  Status?: string | number | null,
+  Running?: boolean | number | string | null,
+  Paused?: boolean | number | string | null,
+  Restarting?: boolean | number | string | null,
+  OOMKilled?: boolean | number | string | null,
+  Dead?: boolean | number | string | null,
+  ExitCode?: number | string | null,
+  Error?: string | number | null,
+  StartedAt?: string | number | null,
+  FinishedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  Memory?: number | string | null,
+  MemorySwap?: number | string | null,
+  NanoCpus?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restartPolicy full type">
+
+```text
+{
+  Name?: string | number | null,
+  MaximumRetryCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ports full type">
+
+```text
+{
+  port?: string | number | null,
+  published?: {
+    HostIp?: string | number | null,
+    HostPort?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  Type?: string | number | null,
+  Name?: string | number | null,
+  Source?: string | number | null,
+  Destination?: string | number | null,
+  RW?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  name?: string | number | null,
+  NetworkID?: string | number | null,
+  IPAddress?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`containers.rename`
+
+Changes the name of a container. Other containers that reach it by the old name no longer find it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.containers.rename({ environmentId: 1, containerId: 'web', name: 'web-old' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `name` | `string` | Yes | Only the environment with exactly this name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## restart
+
+`containers.restart`
+
+Stops a container and starts it again. What it serves is offline for a moment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.containers.restart({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `t` | `number` | No | Seconds to wait before it is ended by force, 10 if left out |
+
+
+
+**Output:** `null`
+
+
+---
+
+## runCommand
+
+`containers.runCommand`
+
+Runs a command inside a running container and gives its output and exit code. The command can change or delete anything the container can reach. It waits up to a minute; a longer command goes on running without its output.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.containers.runCommand({
+	environmentId: 1,
+	containerId: 'web',
+	command: ['ls', '-la', '/data'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `command` | `string[]` | Yes | The command, one part per entry. For pipes and variables use ['sh', '-c', '...'] |
+| `user` | `string` | No | User to run it as. Left out, the one of the image |
+| `workingDir` | `string` | No | Folder to run it in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stdout` | `string \| number \| null` | No | — |
+| `stderr` | `string \| number \| null` | No | — |
+| `exitCode` | `number \| string \| null` | No | — |
+| `running` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## setLimits
+
+`containers.setLimits`
+
+Changes the memory limit, processor limit or restart policy of a container while it runs. Too little memory gets it killed. Only what you give is changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.containers.setLimits({ environmentId: 1, containerId: 'web', Memory: 268435456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `Memory` | `number` | No | Most memory in bytes, at least 6 MB |
+| `MemorySwap` | `number` | No | Most memory and swap together in bytes. -1 is without limit |
+| `NanoCpus` | `number` | No | Most processor time: 1000000000 is one processor |
+| `RestartPolicy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="RestartPolicy full type">
+
+```text
+{
+  Name: no | always | unless-stopped | on-failure,
+  MaximumRetryCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## start
+
+`containers.start`
+
+Starts a stopped container. One that runs already goes on.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.containers.start({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## stop
+
+`containers.stop`
+
+Stops a container. What it serves is offline until it starts again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.containers.stop({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+| `t` | `number` | No | Seconds to wait before it is ended by force, 10 if left out |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unpause
+
+`containers.unpause`
+
+Lets a frozen container go on.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.containers.unpause({ environmentId: 1, containerId: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `containerId` | `string` | Yes | Id or name of the container, from containers.list |
+
+
+
+**Output:** `null`
+
+
+---
+

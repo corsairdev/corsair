@@ -1,0 +1,162 @@
+---
+title: "Portainer API: Docker"
+sidebarTitle: "Docker"
+description: "Portainer API reference for Docker: 3 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInfo
+
+`docker.getInfo`
+
+Gives the version of Docker, the system, processors, memory and swarm state of a Docker environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.docker.getInfo({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| number \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `ServerVersion` | `string \| number \| null` | No | — |
+| `OperatingSystem` | `string \| number \| null` | No | — |
+| `OSType` | `string \| number \| null` | No | — |
+| `Architecture` | `string \| number \| null` | No | — |
+| `KernelVersion` | `string \| number \| null` | No | — |
+| `NCPU` | `number \| string \| null` | No | — |
+| `MemTotal` | `number \| string \| null` | No | — |
+| `Driver` | `string \| number \| null` | No | — |
+| `Containers` | `number \| string \| null` | No | — |
+| `ContainersRunning` | `number \| string \| null` | No | — |
+| `ContainersPaused` | `number \| string \| null` | No | — |
+| `ContainersStopped` | `number \| string \| null` | No | — |
+| `Images` | `number \| string \| null` | No | — |
+| `SystemTime` | `string \| number \| null` | No | — |
+| `Warnings` | `(string \| number)[] \| null` | No | — |
+| `swarm` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="swarm full type">
+
+```text
+{
+  LocalNodeState?: string | number | null,
+  NodeID?: string | number | null,
+  ControlAvailable?: boolean | number | string | null,
+  Nodes?: number | string | null,
+  Managers?: number | string | null,
+  swarmId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`docker.getSummary`
+
+Counts the containers, images, volumes, networks, services and stacks of a Docker environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.docker.getSummary({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containers` | `object \| null` | No | — |
+| `services` | `number \| string \| null` | No | — |
+| `images` | `object \| null` | No | — |
+| `volumes` | `number \| string \| null` | No | — |
+| `networks` | `number \| string \| null` | No | — |
+| `stacks` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="containers full type">
+
+```text
+{
+  running?: number | string | null,
+  stopped?: number | string | null,
+  healthy?: number | string | null,
+  unhealthy?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  total?: number | string | null,
+  size?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`docker.listEvents`
+
+Lists what happened on a Docker environment in a period, such as containers that started, stopped or died. Docker keeps the last 256 events. Commands are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.docker.listEvents({ environmentId: 1, since: '2026-12-24T08:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `since` | `string` | Yes | Start of the period |
+| `until` | `string` | No | End of the period, now if left out |
+| `type` | `container \| image \| volume \| network \| service \| node \| daemon` | No | Only events of this kind |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+

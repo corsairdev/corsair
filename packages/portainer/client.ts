@@ -1,0 +1,770 @@
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+import { HIDDEN, restore } from './hidden';
+import { record, shape } from './shapes';
+import type { Problem, Route, Target } from './transport';
+import { run } from './transport';
+
+/** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
+export function server(raw: string) {
+	let url: URL;
+	try {
+		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+	} catch {
+		throw new Error('Invalid server URL');
+	}
+	const local =
+		url.protocol === 'http:' &&
+		['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (
+		url.username ||
+		url.password ||
+		raw.includes('\\') ||
+		(url.protocol !== 'https:' && !local)
+	)
+		throw new Error('Invalid server URL');
+	return (
+		url.origin +
+		url.pathname.replace(/\/(api(\/.*)?)?$/, '').replace(/\/+$/, '')
+	);
+}
+
+type Id = keyof typeof routes;
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+
+// What the server says in words, and what it means here.
+const SAYS: readonly [says: RegExp, meaning: string][] = [
+	[
+		/Bind for .* failed: port is already allocated|address already in use/i,
+		'the port is in use already',
+	],
+	[
+		/volume is in use|is being used by|image is being used|has active endpoints|must be forced/i,
+		'it is in use',
+	],
+	[
+		/cannot remove a running container|container is running/i,
+		'the container runs. Stop it first, or use force',
+	],
+	[/is not running/i, 'the container does not run'],
+	[/is already paused|is paused/i, 'the container is frozen'],
+	[/is not paused/i, 'the container is not frozen'],
+	[
+		/not a swarm manager|This node is not part of a swarm/i,
+		'this environment is no Docker swarm, or not its manager',
+	],
+	[
+		/No such image|manifest (for .* not found|unknown)|not found: manifest/i,
+		'there is no such image, or no such version of it. An image has to be on the environment first: see images.pull',
+	],
+	[
+		/pull access denied|unauthorized: |no basic auth credentials|insufficient_scope/i,
+		'the registry refused. The image may not exist, or need a sign-in: give registryId',
+	],
+	[
+		/Memory limit should be smaller than already set memoryswap/i,
+		'the memory limit is above the limit for memory and swap together. Give MemorySwap too',
+	],
+	[
+		/Conflict\. The container name|already in use by container|already exists|must be unique|already running/i,
+		'this name is in use already',
+	],
+	[
+		/deployment is already in progress/i,
+		'this stack is being deployed right now',
+	],
+	[/last (remaining )?admin|another admin/i, 'one administrator has to stay'],
+	[
+		/password.*(length|strength|requirement)|does not meet/i,
+		'the password is too short for the rules of this server',
+	],
+	[/already (stopped|inactive|active|running)/i, 'it is in that state already'],
+	[/not created from git|no Git config/i, 'this stack does not come from Git'],
+	[
+		/metrics API not available|the server could not find the requested resource \(get .*metrics/i,
+		'the cluster has no metrics server',
+	],
+	[
+		/no rollout history|revision not found/i,
+		'there is no such earlier revision',
+	],
+];
+
+// The body of a failed reply can be anything.
+function problem(status: number, body: unknown, id: string): Problem {
+	const { message, details, error, errorDetail } = Object(body);
+	const texts = [message, details, error, Object(errorDetail).message].filter(
+		(value) => typeof value === 'string',
+	);
+	return {
+		text:
+			SAYS.find(([says]) => texts.some((value) => says.test(value)))?.[1] ??
+			(status === 401
+				? 'the credentials were refused. Check the access token'
+				: status === 403
+					? 'the user of this access token may not do this'
+					: status === 409 && id.startsWith('containers.')
+						? 'the state of the container does not allow this'
+						: undefined),
+	};
+}
+
+const given = (args: Loose) =>
+	Object.fromEntries(
+		Object.entries(args).filter(([, value]) => value !== undefined),
+	);
+/** Docker takes its filters as one JSON value. */
+const filters = (all: Record<string, unknown[]>) => {
+	const used = Object.entries(all).filter(
+		([, values]) => values[0] !== undefined,
+	);
+	return used.length
+		? {
+				filters: JSON.stringify(
+					Object.fromEntries(
+						used.map(([name, values]) => [name, values.map(String)]),
+					),
+				),
+			}
+		: {};
+};
+const seconds = (value: unknown) =>
+	value === undefined
+		? undefined
+		: Math.floor(Date.parse(String(value)) / 1000);
+const pairs = (value: unknown) =>
+	Object.entries(record(value)).map(([name, one]) => ({ name, value: one }));
+const lines = (value: unknown) =>
+	Object.entries(record(value)).map(([name, one]) => `${name}=${one}`);
+const policies = (ids: unknown, old: unknown) =>
+	Object.fromEntries(
+		(ids as number[]).map((id) => [id, record(old)[id] ?? { RoleId: 0 }]),
+	);
+
+const LINES = 200;
+
+/** Docker sends the output of a program in frames: one byte for the stream, three empty ones, four for the size. */
+export function unframe(bytes: Buffer, framed: boolean) {
+	if (!framed) return { stdout: bytes.toString('utf8'), stderr: '' };
+	const out: Buffer[] = [];
+	const err: Buffer[] = [];
+	for (let at = 0; at + 8 <= bytes.length; ) {
+		const size = bytes.readUInt32BE(at + 4);
+		(bytes[at] === 2 ? err : out).push(bytes.subarray(at + 8, at + 8 + size));
+		at += 8 + size;
+	}
+	return {
+		stdout: Buffer.concat(out).toString('utf8'),
+		stderr: Buffer.concat(err).toString('utf8'),
+	};
+}
+/** Docker names the kind of stream wrongly for commands, so the first frame tells. */
+const framed = (bytes: Buffer) =>
+	bytes.length >= 8 && bytes[0]! <= 2 && bytes.readUIntBE(1, 3) === 0;
+
+// The transport gives these for a reply of bytes.
+type Bytes = { type?: string; bytes: Buffer };
+
+/** One JSON value per line. */
+const parts = ({ bytes }: Bytes) =>
+	bytes
+		.toString('utf8')
+		.split('\n')
+		.filter((line) => line.trim())
+		.map((line) => {
+			try {
+				return record(JSON.parse(line));
+			} catch {
+				return {};
+			}
+		});
+
+const DOCKER = '/endpoints/{environmentId}/docker';
+const EXTRA = {
+	run: {
+		method: 'POST',
+		path: `${DOCKER}/exec/{execId}/start`,
+		body: 'json',
+		reply: 'bytes',
+		riskLevel: 'destructive',
+		description: 'Starts a command that was prepared.',
+	},
+	ran: {
+		method: 'GET',
+		path: `${DOCKER}/exec/{execId}/json`,
+		riskLevel: 'read',
+		description: 'Reads how a command ended.',
+	},
+} as const satisfies Record<string, Route>;
+
+export async function send(resolved: string, id: Id, args: Loose) {
+	const { baseUrl, key } = JSON.parse(resolved);
+	const target: Target = {
+		base: `${server(baseUrl)}/api`,
+		headers: { 'X-API-KEY': key },
+		secrets: [key],
+	};
+	const call = (sent: Loose, route: Partial<Route> = {}, headers = {}) =>
+		run(
+			id,
+			{ ...routes[id], ...route },
+			{ ...target, headers: { ...target.headers, ...headers } },
+			sent,
+			problem,
+		);
+	const read = (from: Id, sent: Loose) =>
+		run(id, routes[from], target, sent, problem);
+	const stop = (why: string): never => {
+		throw new Error(`Portainer ${id}: ${why}. Nothing was changed.`);
+	};
+	/** Reads a record that a change depends on, and makes sure that it is the right one. */
+	const before = async (from: Id, sent: Loose, name: string, want: unknown) => {
+		const found = record(await read(from, sent));
+		if (found[name] !== want) stop('the current values could not be read');
+		return found;
+	};
+	const reply = await perform(id, args, { call, before, read, stop });
+	return shape(id, reply);
+}
+
+type Tools = {
+	// The replies are checked by the output schema after `send`.
+	call: (
+		sent: Loose,
+		route?: Partial<Route>,
+		headers?: Record<string, string>,
+	) => Promise<unknown>;
+	before: (
+		from: Id,
+		sent: Loose,
+		name: string,
+		want: unknown,
+	) => Promise<Loose>;
+	// As above.
+	read: (from: Id, sent: Loose) => Promise<unknown>;
+	stop: (why: string) => never;
+};
+
+/** Puts <hidden> values back from the file the server has. */
+function whole(content: unknown, old: unknown, stop: Tools['stop']) {
+	if (typeof old !== 'string')
+		return stop('the current file could not be read');
+	try {
+		return typeof content === 'string' ? restore(content, old) : old;
+	} catch {
+		return stop(
+			`the file cannot be read as YAML, or it says ${HIDDEN} for a value the current file does not have in that place. Write the value itself there`,
+		);
+	}
+}
+
+async function perform(
+	id: Id,
+	args: Loose,
+	{ call, before, read, stop }: Tools,
+): Promise<unknown> {
+	const { environmentId, stackId } = args;
+	switch (id) {
+		case 'environments.list':
+		case 'environments.get':
+			return call(
+				id === 'environments.list' ? { limit: 100, ...given(args) } : args,
+			);
+		case 'environments.setAccess': {
+			const found = await before(
+				'environments.get',
+				{ environmentId },
+				'Id',
+				environmentId,
+			);
+			return call({
+				environmentId,
+				UserAccessPolicies: policies(args.userIds, found.UserAccessPolicies),
+				TeamAccessPolicies: policies(args.teamIds, found.TeamAccessPolicies),
+			});
+		}
+		case 'docker.listEvents': {
+			const { since, until } = args;
+			return parts(
+				(await call(
+					{
+						environmentId,
+						since: seconds(since),
+						until: seconds(until) ?? Math.floor(Date.now() / 1000),
+						...filters({ type: [args.type] }),
+					},
+					{ query: ['since', 'until', 'filters'], reply: 'bytes' },
+				)) as Bytes,
+			);
+		}
+		case 'containers.list': {
+			const { all, name, status, stack } = args;
+			return call(
+				{
+					environmentId,
+					all,
+					...filters({
+						name: [name],
+						status: [status],
+						label: [
+							stack === undefined
+								? undefined
+								: `com.docker.compose.project=${stack}`,
+						],
+					}),
+				},
+				{ query: ['all', 'filters'] },
+			);
+		}
+		case 'containers.getLogs':
+		case 'services.getLogs': {
+			const {
+				containerId,
+				serviceId,
+				tail = LINES,
+				since,
+				until,
+				timestamps,
+			} = args;
+			const { bytes } = (await call(
+				{
+					environmentId,
+					containerId,
+					serviceId,
+					stdout: true,
+					stderr: true,
+					tail,
+					since: seconds(since),
+					until: seconds(until),
+					timestamps,
+				},
+				{
+					query: ['stdout', 'stderr', 'tail', 'since', 'until', 'timestamps'],
+					reply: 'bytes',
+				},
+			)) as Bytes;
+			return unframe(bytes, framed(bytes));
+		}
+		case 'kubernetes.getPodLogs': {
+			const { bytes } = (await call(
+				{ tailLines: LINES, ...given(args) },
+				{ reply: 'bytes', accept: '*/*' },
+			)) as Bytes;
+			return { text: bytes.toString('utf8') };
+		}
+		case 'containers.start':
+		case 'containers.stop':
+			try {
+				return await call(args);
+			} catch (error) {
+				// Docker answers 304 when the container is in that state already.
+				if (error instanceof ApiError && error.status === 304) return null;
+				throw error;
+			}
+		case 'containers.getUsage':
+			return call({ ...args, stream: false }, { query: ['stream'] });
+		case 'containers.create':
+			return create(args, call);
+		case 'containers.runCommand':
+			return command(args, call);
+		case 'images.pull': {
+			const { image, registryId } = args;
+			const steps = parts(
+				(await call(
+					{ environmentId, fromImage: image },
+					{ query: ['fromImage'], reply: 'bytes' },
+					registryId === undefined
+						? {}
+						: {
+								'X-Registry-Auth': Buffer.from(
+									JSON.stringify({ registryId }),
+								).toString('base64'),
+							},
+				)) as Bytes,
+			);
+			// The server says yes first and what went wrong later.
+			const failed = steps.find(
+				(step) => step.error !== undefined || step.errorDetail !== undefined,
+			);
+			if (failed)
+				throw new Error(
+					`Portainer ${id}: the image was not downloaded: ${problem(0, failed, id).text ?? 'the registry or the disk of the environment had a fault'}.`,
+				);
+			const last = steps
+				.map(({ status }) => String(status ?? ''))
+				.filter((status) => status.startsWith('Status: '))
+				.at(-1);
+			if (!last)
+				throw new Error(
+					`Portainer ${id}: the download broke off. Check the outcome before retrying.`,
+				);
+			return { status: last.slice(8), updated: !/up to date/i.test(last) };
+		}
+		case 'images.deleteUnused':
+			return call(
+				{ environmentId, ...filters({ dangling: [args.all !== true] }) },
+				{ query: ['filters'] },
+			);
+		case 'volumes.deleteUnused':
+			return call(
+				{ environmentId, ...filters({ all: [args.all === true] }) },
+				{ query: ['filters'] },
+			);
+		case 'volumes.list':
+			return call(
+				{
+					environmentId,
+					...filters({ dangling: [args.unused], name: [args.name] }),
+				},
+				{ query: ['filters'] },
+			);
+		case 'services.listTasks':
+			return call(
+				{
+					environmentId,
+					...filters({
+						service: [args.serviceId],
+						'desired-state': [args.running === true ? 'running' : undefined],
+					}),
+				},
+				{ query: ['filters'] },
+			);
+		case 'networks.create': {
+			const { subnet, ...rest } = args;
+			return call({
+				...rest,
+				...(subnet !== undefined && { IPAM: { Config: [{ Subnet: subnet }] } }),
+			});
+		}
+		case 'services.scale': {
+			const { serviceId, Replicas } = args;
+			const found = await before(
+				'services.get',
+				{ environmentId, serviceId },
+				'ID',
+				serviceId,
+			);
+			const spec = record(found.Spec);
+			const { Replicated } = record(spec.Mode);
+			const version = record(found.Version).Index;
+			if (!Replicated)
+				stop(
+					'this service runs one copy on every machine, so it has no number of copies',
+				);
+			if (typeof version !== 'number')
+				stop('the current values could not be read');
+			return call(
+				{
+					environmentId,
+					serviceId,
+					version,
+					...spec,
+					Mode: { Replicated: { ...record(Replicated), Replicas } },
+				},
+				{ query: ['version'], empty: true },
+			);
+		}
+		case 'stacks.list': {
+			// The filter of the server itself leaves out the stacks on Swarm and Kubernetes.
+			const stacks = await call({});
+			return Array.isArray(stacks) && environmentId !== undefined
+				? stacks.filter(({ EndpointId }) => EndpointId === environmentId)
+				: stacks;
+		}
+		case 'stacks.create':
+		case 'stacks.createOnSwarm':
+		case 'stacks.createFromGit': {
+			const { variables, ...rest } = args;
+			return call(
+				{
+					endpointId: environmentId,
+					...rest,
+					environmentId: undefined,
+					Env: pairs(variables),
+				},
+				{ query: ['endpointId'] },
+			);
+		}
+		case 'stacks.createOnKubernetes':
+			return call(
+				{
+					endpointId: environmentId,
+					...args,
+					environmentId: undefined,
+					ComposeFormat: false,
+				},
+				{ query: ['endpointId'] },
+			);
+		case 'stacks.update':
+		case 'stacks.redeployFromGit':
+		case 'stacks.start':
+		case 'stacks.stop':
+		case 'stacks.delete':
+			return change(id, args, { call, before, read, stop });
+		case 'customTemplates.create':
+			return call({ ...args, IsComposeFormat: undefined });
+		case 'customTemplates.update': {
+			const { templateId, content, ...changes } = given(args);
+			const found = await before(
+				'customTemplates.get',
+				{ templateId },
+				'Id',
+				templateId,
+			);
+			if (found.GitConfig || found.Artifact)
+				stop(
+					'this template comes from Git, and this would cut it off from its repository',
+				);
+			const { FileContent } = record(
+				await read('customTemplates.getFile', { templateId }),
+			);
+			const old = Object.fromEntries(
+				[
+					'Title',
+					'Description',
+					'Note',
+					'Logo',
+					'Platform',
+					'Type',
+					'Variables',
+					'IsComposeFormat',
+					'EdgeTemplate',
+				].map((name) => [name, found[name]]),
+			);
+			return call({
+				templateId,
+				...given(old),
+				...changes,
+				FileContent: whole(content, FileContent, stop),
+			});
+		}
+		case 'users.setRole': {
+			const { userId, Role } = args;
+			return call({ userId, Role });
+		}
+		case 'kubernetes.createNamespace': {
+			const { Name, memory, cpu } = args;
+			return call({
+				environmentId,
+				Name,
+				...((memory ?? cpu) !== undefined && {
+					ResourceQuota: {
+						enabled: true,
+						memory: memory ?? '0',
+						cpu: cpu ?? '0',
+					},
+				}),
+			});
+		}
+		case 'kubernetes.listApplications':
+			return call(
+				{ ...args, nodeName: '' },
+				{ query: ['namespace', 'nodeName'] },
+			);
+		case 'kubernetes.listConfigMaps':
+		case 'kubernetes.listSecrets':
+			return call({ ...args, isUsed: true }, { query: ['isUsed'] });
+		case 'kubernetes.deleteNamespaces':
+			return call({ environmentId, body: args.names }, { whole: true });
+		case 'kubernetes.deleteVolumeClaims':
+			return call(
+				{
+					environmentId,
+					body: (args.names as string[]).map((name) => ({
+						name,
+						namespace: args.namespace,
+					})),
+				},
+				{ whole: true },
+			);
+		case 'kubernetes.deleteJobs':
+		case 'kubernetes.deleteCronJobs':
+		case 'kubernetes.deleteServices':
+		case 'kubernetes.deleteIngresses':
+			return call(
+				{ environmentId, body: { [String(args.namespace)]: args.names } },
+				{ whole: true },
+			);
+	}
+	return call(args);
+}
+
+async function create(args: Loose, call: Tools['call']) {
+	const {
+		environmentId,
+		name,
+		Image,
+		Cmd,
+		variables,
+		ports,
+		volumes,
+		network,
+		restart,
+		Memory,
+		NanoCpus,
+		start,
+	} = args;
+	const published = (ports ?? []) as {
+		container: number;
+		host?: number;
+		hostIp?: string;
+		protocol?: string;
+	}[];
+	const inside = ({
+		container,
+		protocol = 'tcp',
+	}: (typeof published)[number]) => `${container}/${protocol}`;
+	const made = record(
+		await call(
+			{
+				environmentId,
+				name,
+				Image,
+				Cmd,
+				Env: lines(variables),
+				ExposedPorts: Object.fromEntries(
+					published.map((port) => [inside(port), {}]),
+				),
+				HostConfig: {
+					PortBindings: Object.fromEntries(
+						published.map((port) => [
+							inside(port),
+							published
+								.filter((other) => inside(other) === inside(port))
+								.map(({ host, hostIp }) => ({
+									HostIp: hostIp ?? '',
+									HostPort: host === undefined ? '' : String(host),
+								})),
+						]),
+					),
+					Mounts: (
+						(volumes ?? []) as {
+							volume: string;
+							path: string;
+							readOnly?: boolean;
+						}[]
+					).map(({ volume, path, readOnly }) => ({
+						Type: 'volume',
+						Source: volume,
+						Target: path,
+						ReadOnly: readOnly === true,
+					})),
+					RestartPolicy: { Name: restart ?? 'no' },
+					...(network !== undefined && { NetworkMode: network }),
+					...given({ Memory, NanoCpus }),
+				},
+			},
+			{ query: ['name'] },
+		),
+	);
+	const { Id, Warnings } = made;
+	if (typeof Id !== 'string' || !start)
+		return { Id, Warnings: Warnings ?? [], started: false };
+	try {
+		await call(
+			{ environmentId, containerId: Id },
+			{ ...routes['containers.start'], body: undefined },
+		);
+	} catch (error) {
+		throw new Error(
+			`Portainer containers.create: the container ${Id} was created but did not start. ${error instanceof Error ? error.message : ''}`.trim(),
+		);
+	}
+	return { Id, Warnings: Warnings ?? [], started: true };
+}
+
+async function command(args: Loose, call: Tools['call']) {
+	const { environmentId, containerId, command, user, workingDir } = args;
+	const { Id: execId } = record(
+		await call({
+			environmentId,
+			containerId,
+			AttachStdout: true,
+			AttachStderr: true,
+			Cmd: command,
+			...given({ User: user, WorkingDir: workingDir }),
+		}),
+	);
+	if (typeof execId !== 'string')
+		throw new Error(
+			'Portainer containers.runCommand: the server did not take the command. Nothing was run.',
+		);
+	const { bytes } = (await call(
+		{ environmentId, execId, Detach: false, Tty: false },
+		EXTRA.run,
+	)) as Bytes;
+	const { ExitCode, Running } = record(
+		await call(
+			{ environmentId, execId },
+			{ ...EXTRA.ran, body: undefined, query: undefined },
+		),
+	);
+	return {
+		...unframe(bytes, framed(bytes)),
+		exitCode: ExitCode,
+		running: Running,
+	};
+}
+
+/** Changes of a stack go to the environment the stack is on: with another one the server would act on whatever has its name there. */
+async function change(
+	id: Id,
+	args: Loose,
+	{ call, before, read, stop }: Tools,
+) {
+	const { stackId, content, set, remove, Prune, RepullImageAndRedeploy } = args;
+	const found = await before('stacks.get', { stackId }, 'Id', stackId);
+	const { EndpointId: endpointId, Type, Name, WorkflowID } = found;
+	if (typeof endpointId !== 'number')
+		stop('the environment of the stack could not be read');
+	const git = Boolean(found.GitConfig || WorkflowID);
+	const to = { query: ['endpointId'] };
+	if (id !== 'stacks.update' && id !== 'stacks.redeployFromGit')
+		return call({ stackId, endpointId }, to);
+	if (id === 'stacks.update' && git)
+		stop(
+			'this stack comes from Git, and this would cut it off from its repository. Use stacks.redeployFromGit',
+		);
+	if (id === 'stacks.redeployFromGit' && !git)
+		stop('this stack does not come from Git. Use stacks.update');
+	const old = Array.isArray(found.Env) ? found.Env.map(record) : [];
+	const gone = new Set([
+		...((remove ?? []) as string[]),
+		...Object.keys(record(set)),
+	]);
+	const missing = ((remove ?? []) as string[]).filter(
+		(name) => !old.some((variable) => variable.name === name),
+	);
+	if (missing.length) stop(`the stack has no variable ${missing.join(', ')}`);
+	const Env = [
+		...old.filter(({ name }) => !gone.has(String(name))),
+		...pairs(set),
+	];
+	if (id === 'stacks.redeployFromGit')
+		return call(
+			{ stackId, endpointId, Env, ...given({ Prune, RepullImageAndRedeploy }) },
+			to,
+		);
+	const { StackFileContent: file } = record(
+		await read('stacks.getFile', { stackId }),
+	);
+	const StackFileContent = whole(content, file, stop);
+	// A Kubernetes stack has no variables of its own.
+	if (Type === 3) {
+		if (set !== undefined || remove !== undefined)
+			stop('a Kubernetes stack has no variables here. Change its file');
+		return call({ stackId, endpointId, StackFileContent, StackName: Name }, to);
+	}
+	return call(
+		{
+			stackId,
+			endpointId,
+			StackFileContent,
+			Env,
+			Prune: Prune ?? record(found.Option).Prune === true,
+			RepullImageAndRedeploy: RepullImageAndRedeploy === true,
+		},
+		to,
+	);
+}

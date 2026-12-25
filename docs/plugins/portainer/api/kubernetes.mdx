@@ -1,0 +1,1259 @@
+---
+title: "Portainer API: Kubernetes"
+sidebarTitle: "Kubernetes"
+description: "Portainer API reference for Kubernetes: 28 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createNamespace
+
+`kubernetes.createNamespace`
+
+Creates a namespace, with limits for its memory and processors if you give them.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.kubernetes.createNamespace({ environmentId: 1, Name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `Name` | `string` | Yes | Name of the namespace |
+| `memory` | `string` | No | Most memory for everything in it |
+| `cpu` | `string` | No | Most processors for everything in it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name?: string | number | null,
+  uid?: string | number | null,
+  resourceVersion?: string | number | null,
+  creationTimestamp?: string | number | null,
+  labels?: {
+    io.portainer.kubernetes.resourcepool.name?: string | number | null,
+    io.portainer.kubernetes.resourcepool.owner?: string | number | null,
+    kubernetes.io/metadata.name?: string | number | null
+  } | null,
+  managedFields?: {
+    manager?: string | number | null,
+    operation?: string | number | null,
+    apiVersion?: string | number | null,
+    time?: string | number | null,
+    fieldsType?: string | number | null,
+    fieldsV1?: {
+      f:metadata?: {
+        f:labels?: Record<string, JsonValue> | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  finalizers?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCronJobs
+
+`kubernetes.deleteCronJobs`
+
+Deletes scheduled jobs of a namespace. They no longer run. A name that is not there is passed over without an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteCronJobs({
+	environmentId: 1,
+	namespace: 'shop',
+	names: ['nightly'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace they are in |
+| `names` | `string[]` | Yes | Names of the scheduled jobs |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteDeployment
+
+`kubernetes.deleteDeployment`
+
+Deletes a deployment and its pods. Services and volumes stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteDeployment({ environmentId: 1, namespace: 'shop', deployment: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `deployment` | `string` | Yes | Name of the deployment |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteIngresses
+
+`kubernetes.deleteIngresses`
+
+Deletes ingresses of a namespace. Their host names no longer lead to an application. A name that is not there is passed over without an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteIngresses({
+	environmentId: 1,
+	namespace: 'shop',
+	names: ['web'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace they are in |
+| `names` | `string[]` | Yes | Names of the ingresses |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteJobs
+
+`kubernetes.deleteJobs`
+
+Deletes jobs of a namespace with their pods and logs. A running job ends. A name that is not there is passed over without an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteJobs({
+	environmentId: 1,
+	namespace: 'shop',
+	names: ['import-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace they are in |
+| `names` | `string[]` | Yes | Names of the jobs |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNamespaces
+
+`kubernetes.deleteNamespaces`
+
+DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteNamespaces({
+	environmentId: 1,
+	names: ['shop-test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `names` | `string[]` | Yes | Names of the namespaces |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePod
+
+`kubernetes.deletePod`
+
+Deletes a pod. A deployment starts a new one in its place; a pod on its own is gone. Files outside its volumes are lost.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deletePod({ environmentId: 1, namespace: 'shop', pod: 'web-6d4cf56db6-x7k2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `pod` | `string` | Yes | Name of the pod, from kubernetes.listPods |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteServices
+
+`kubernetes.deleteServices`
+
+Deletes services of a namespace. Whoever reaches an application through one can no longer do so. A name that is not there is passed over without an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteServices({
+	environmentId: 1,
+	namespace: 'shop',
+	names: ['web'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace they are in |
+| `names` | `string[]` | Yes | Names of the services |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteVolumeClaims
+
+`kubernetes.deleteVolumeClaims`
+
+DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. A name that is not there is passed over without an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.kubernetes.deleteVolumeClaims({
+	environmentId: 1,
+	namespace: 'shop',
+	names: ['web-data'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace they are in |
+| `names` | `string[]` | Yes | Names of the claims |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getNodeUsage
+
+`kubernetes.getNodeUsage`
+
+Gives the processor and memory use of the machines right now. The cluster needs a metrics server.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.getNodeUsage({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  creationTimestamp?: string | number | null,
+  timestamp?: string | number | null,
+  window?: string | number | null,
+  usage?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPodLogs
+
+`kubernetes.getPodLogs`
+
+Gives the last lines a pod wrote, 200 unless tailLines says otherwise. Logs can hold personal data and passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.getPodLogs({ environmentId: 1, namespace: 'shop', pod: 'web-6d4cf56db6-x7k2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `pod` | `string` | Yes | Name of the pod, from kubernetes.listPods |
+| `container` | `string` | No | Container of the pod, if it has more than one |
+| `tailLines` | `number` | No | Number of lines from the end, 200 if left out |
+| `sinceSeconds` | `number` | No | Only lines of the last seconds |
+| `timestamps` | `boolean` | No | true puts the time before each line |
+| `previous` | `boolean` | No | true gives the lines of the run before, to see why a container crashed |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getSummary
+
+`kubernetes.getSummary`
+
+Counts the applications, namespaces, services, volumes and settings of a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.getSummary({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespacesCount` | `number \| string \| null` | No | — |
+| `applicationsCount` | `number \| string \| null` | No | — |
+| `servicesCount` | `number \| string \| null` | No | — |
+| `ingressesCount` | `number \| string \| null` | No | — |
+| `configMapsCount` | `number \| string \| null` | No | — |
+| `secretsCount` | `number \| string \| null` | No | — |
+| `volumesCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getVersion
+
+`kubernetes.getVersion`
+
+Gives the version of a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.getVersion({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `major` | `string \| number \| null` | No | — |
+| `minor` | `string \| number \| null` | No | — |
+| `emulationMajor` | `string \| number \| null` | No | — |
+| `emulationMinor` | `string \| number \| null` | No | — |
+| `minCompatibilityMajor` | `string \| number \| null` | No | — |
+| `minCompatibilityMinor` | `string \| number \| null` | No | — |
+| `gitVersion` | `string \| number \| null` | No | — |
+| `gitCommit` | `string \| number \| null` | No | — |
+| `gitTreeState` | `string \| number \| null` | No | — |
+| `buildDate` | `string \| number \| null` | No | — |
+| `goVersion` | `string \| number \| null` | No | — |
+| `compiler` | `string \| number \| null` | No | — |
+| `platform` | `string \| number \| null` | No | — |
+| `supportsPodRestart` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## listApplications
+
+`kubernetes.listApplications`
+
+Lists the applications of a namespace with their image, kind and number of running copies.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listApplications({ environmentId: 1, namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | number | null,
+  Image?: string | number | null,
+  Kind?: string | number | null,
+  Status?: string | number | null,
+  StackName?: string | number | null,
+  ApplicationType?: string | number | null,
+  DeploymentType?: string | number | null,
+  CreationDate?: string | number | null,
+  TotalPodsCount?: number | string | null,
+  RunningPodsCount?: number | string | null,
+  namespace?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConfigMaps
+
+`kubernetes.listConfigMaps`
+
+Lists the ConfigMaps of a cluster and whether an application uses them. Values are not shown, because they can hold passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listConfigMaps({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Namespace?: string | number | null,
+  CreationDate?: string | number | null,
+  IsUsed?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCronJobs
+
+`kubernetes.listCronJobs`
+
+Lists the scheduled jobs of a cluster with their schedule. Commands are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listCronJobs({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | number | null,
+  Namespace?: string | number | null,
+  IsSystem?: boolean | number | string | null,
+  Schedule?: string | number | null,
+  Timezone?: string | number | null,
+  Suspend?: boolean | number | string | null,
+  jobs?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeployments
+
+`kubernetes.listDeployments`
+
+Lists the deployments of a namespace with their images and state. Environment variables are shown by name only.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listDeployments({ environmentId: 1, namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `labelSelector` | `string` | No | Only with these labels, such as app=web |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  namespace?: string | number | null,
+  creationTimestamp?: string | number | null,
+  revision?: string | number | null,
+  replicas?: number | string | null,
+  readyReplicas?: number | string | null,
+  updatedReplicas?: number | string | null,
+  availableReplicas?: number | string | null,
+  containers?: {
+    name?: string | number | null,
+    image?: string | number | null,
+    resources?: JsonValue | null,
+    variableNames?: (string | number)[] | null
+  }[] | null,
+  conditions?: {
+    type?: string | number | null,
+    status?: string | number | null,
+    reason?: string | number | null,
+    message?: string | number | null,
+    lastTransitionTime?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`kubernetes.listEvents`
+
+Lists recent events of a namespace, such as failed starts and missing images.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listEvents({ environmentId: 1, namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | number | null,
+  reason?: string | number | null,
+  message?: string | number | null,
+  namespace?: string | number | null,
+  count?: number | string | null,
+  firstTimestamp?: string | number | null,
+  lastTimestamp?: string | number | null,
+  about?: {
+    kind?: string | number | null,
+    name?: string | number | null,
+    namespace?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIngresses
+
+`kubernetes.listIngresses`
+
+Lists the ingresses of a cluster: which host names lead to which service.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listIngresses({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Namespace?: string | number | null,
+  CreationDate?: string | number | null,
+  ClassName?: string | number | null,
+  Hosts?: (string | number)[] | null,
+  paths?: {
+    Host?: string | number | null,
+    Path?: string | number | null,
+    PathType?: string | number | null,
+    ServiceName?: string | number | null,
+    Port?: number | string | null,
+    HasService?: boolean | number | string | null
+  }[] | null,
+  tlsHosts?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listJobs
+
+`kubernetes.listJobs`
+
+Lists the jobs of a cluster with their state. Commands are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listJobs({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `includeCronJobChildren` | `boolean` | No | true also gives jobs that a scheduled job started |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | number | null,
+  Namespace?: string | number | null,
+  IsSystem?: boolean | number | string | null,
+  PodName?: string | number | null,
+  Status?: string | number | null,
+  Completions?: number | string | null,
+  BackoffLimit?: number | string | null,
+  StartTime?: string | number | null,
+  FinishTime?: string | number | null,
+  Duration?: string | number | null,
+  FailedReason?: string | number | null,
+  image?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNamespaces
+
+`kubernetes.listNamespaces`
+
+Lists the namespaces of a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listNamespaces({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `withResourceQuota` | `boolean` | No | true also gives the limits of each namespace and what it uses of them |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: string | number | null,
+  Name?: string | number | null,
+  CreationDate?: string | number | null,
+  UnhealthyEventCount?: number | string | null,
+  NamespaceOwner?: string | number | null,
+  IsSystem?: boolean | number | string | null,
+  IsDefault?: boolean | number | string | null,
+  phase?: string | number | null,
+  quota?: Record<string, JsonValue> | null,
+  used?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNodes
+
+`kubernetes.listNodes`
+
+Lists the machines of a cluster with their state, role and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listNodes({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  creationTimestamp?: string | number | null,
+  roles?: (string | number)[] | null,
+  unschedulable?: boolean | number | string | null,
+  capacity?: {
+    cpu?: string | number | null,
+    memory?: string | number | null,
+    pods?: string | number | null
+  } | null,
+  kubeletVersion?: string | number | null,
+  osImage?: string | number | null,
+  architecture?: string | number | null,
+  containerRuntimeVersion?: string | number | null,
+  conditions?: {
+    type?: string | number | null,
+    status?: string | number | null,
+    reason?: string | number | null,
+    message?: string | number | null,
+    lastTransitionTime?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPods
+
+`kubernetes.listPods`
+
+Lists the pods of a namespace with their state, restarts and the reason if a container does not start.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listPods({ environmentId: 1, namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `labelSelector` | `string` | No | Only with these labels, such as app=web |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  namespace?: string | number | null,
+  creationTimestamp?: string | number | null,
+  phase?: string | number | null,
+  startTime?: string | number | null,
+  node?: string | number | null,
+  owner?: {
+    kind?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  containers?: {
+    name?: string | number | null,
+    image?: string | number | null,
+    ready?: boolean | number | string | null,
+    restartCount?: number | string | null,
+    state?: {
+      waiting?: {
+        reason?: string | number | null
+      } | null,
+      running?: {
+        startedAt?: string | number | null
+      } | null
+    } | null,
+    lastState?: Record<string, JsonValue> | null
+  }[] | null,
+  podIP?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSecrets
+
+`kubernetes.listSecrets`
+
+Lists the secrets of a cluster by name. Neither their keys nor their values are shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listSecrets({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Namespace?: string | number | null,
+  CreationDate?: string | number | null,
+  IsUsed?: boolean | number | string | null,
+  SecretType?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listServices
+
+`kubernetes.listServices`
+
+Lists the services of a cluster with their addresses and ports.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listServices({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | number | null,
+  Namespace?: string | number | null,
+  CreationDate?: string | number | null,
+  Type?: string | number | null,
+  ClusterIPs?: (string | number)[] | null,
+  ports?: {
+    Name?: string | number | null,
+    Port?: number | string | null,
+    TargetPort?: string | number | null,
+    NodePort?: number | string | null,
+    Protocol?: string | number | null
+  }[] | null,
+  Selector?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVolumeClaims
+
+`kubernetes.listVolumeClaims`
+
+Lists the storage that applications of a cluster asked for, with its size and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.kubernetes.listVolumeClaims({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  namespace?: string | number | null,
+  creationDate?: string | number | null,
+  phase?: string | number | null,
+  storageRequest?: string | number | null,
+  accessModes?: (string | number)[] | null,
+  storageClass?: string | number | null,
+  volumeName?: string | number | null,
+  volumeMode?: string | number | null,
+  allowVolumeExpansion?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rollbackDeployment
+
+`kubernetes.rollbackDeployment`
+
+Puts a deployment back to an earlier revision, the one before unless you name it. Its pods are replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.kubernetes.rollbackDeployment({ environmentId: 1, namespace: 'shop', deployment: 'web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `deployment` | `string` | Yes | Name of the deployment |
+| `revision` | `number` | No | Revision to go back to. Left out, the one before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `creationTimestamp` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `readyReplicas` | `number \| string \| null` | No | — |
+| `updatedReplicas` | `number \| string \| null` | No | — |
+| `availableReplicas` | `number \| string \| null` | No | — |
+| `containers` | `object[] \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="containers full type">
+
+```text
+{
+  name?: string | number | null,
+  image?: string | number | null,
+  resources?: JsonValue | null,
+  variableNames?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: string | number | null,
+  status?: string | number | null,
+  reason?: string | number | null,
+  message?: string | number | null,
+  lastTransitionTime?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scaleDeployment
+
+`kubernetes.scaleDeployment`
+
+Changes how many copies of a deployment run. 0 takes it offline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.kubernetes.scaleDeployment({
+	environmentId: 1,
+	namespace: 'shop',
+	deployment: 'web',
+	replicas: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `deployment` | `string` | Yes | Name of the deployment |
+| `replicas` | `number` | Yes | How many copies should run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `creationTimestamp` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `readyReplicas` | `number \| string \| null` | No | — |
+| `updatedReplicas` | `number \| string \| null` | No | — |
+| `availableReplicas` | `number \| string \| null` | No | — |
+| `containers` | `object[] \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="containers full type">
+
+```text
+{
+  name?: string | number | null,
+  image?: string | number | null,
+  resources?: JsonValue | null,
+  variableNames?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  type?: string | number | null,
+  status?: string | number | null,
+  reason?: string | number | null,
+  message?: string | number | null,
+  lastTransitionTime?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

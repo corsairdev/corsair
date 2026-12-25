@@ -1,0 +1,199 @@
+---
+title: "Portainer API: Environment Groups"
+sidebarTitle: "Environment Groups"
+description: "Portainer API reference for Environment Groups: 6 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEnvironment
+
+`environmentGroups.addEnvironment`
+
+Moves an environment into a group. The people and teams of that group get access to it, and those of the old group lose theirs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.environmentGroups.addEnvironment({ groupId: 2, environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from environmentGroups.list |
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`environmentGroups.create`
+
+Creates an empty group of environments.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.environmentGroups.create({ Name: 'Production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Name of the group |
+| `Description` | `string` | No | What it is for |
+| `TagIDs` | `number[]` | No | Tags of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Description` | `string \| number \| null` | No | — |
+| `TagIds` | `(number \| string)[] \| null` | No | — |
+| `userIds` | `JsonValue[] \| null` | No | — |
+| `teamIds` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`environmentGroups.delete`
+
+Deletes a group. Its environments move to the group Unassigned, and access that came from the group ends.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.environmentGroups.delete({ groupId: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from environmentGroups.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`environmentGroups.list`
+
+Lists the groups of environments with their tags and the people and teams that may use them.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.environmentGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | number | null,
+  Description?: string | number | null,
+  userIds?: JsonValue[] | null,
+  teamIds?: JsonValue[] | null,
+  TagIds?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeEnvironment
+
+`environmentGroups.removeEnvironment`
+
+Moves an environment back to the group Unassigned. Access that came from the group ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.environmentGroups.removeEnvironment({ groupId: 2, environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from environmentGroups.list |
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`environmentGroups.update`
+
+Changes the name, description or tags of a group. The tags replace the ones it has, and they decide which edge stacks run on its environments. Only what you give is changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.environmentGroups.update({ groupId: 2, Name: 'Production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number` | Yes | Id of the group, from environmentGroups.list |
+| `Name` | `string` | No | New name |
+| `Description` | `string` | No | What it is for |
+| `TagIDs` | `number[]` | No | All tags. They replace the ones it has |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Description` | `string \| number \| null` | No | — |
+| `TagIds` | `(number \| string)[] \| null` | No | — |
+| `userIds` | `JsonValue[] \| null` | No | — |
+| `teamIds` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

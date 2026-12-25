@@ -1,0 +1,405 @@
+---
+title: "Portainer API: Environments"
+sidebarTitle: "Environments"
+description: "Portainer API reference for Environments: 7 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`environments.delete`
+
+Takes an environment out of Portainer, with its settings and access rights. What runs on it goes on running.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.environments.delete({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`environments.get`
+
+Gives one environment with its state, group, tags, and the people and teams that may use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.environments.get({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `URL` | `string \| number \| null` | No | — |
+| `PublicURL` | `string \| number \| null` | No | — |
+| `GroupId` | `number \| string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ContainerEngine` | `string \| number \| null` | No | — |
+| `LastCheckInDate` | `number \| string \| null` | No | — |
+| `userIds` | `(number \| string)[] \| null` | No | — |
+| `teamIds` | `(number \| string)[] \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+| `TagIds` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  Time?: number | string | null,
+  DockerVersion?: string | number | null,
+  Swarm?: boolean | number | string | null,
+  TotalCPU?: number | string | null,
+  TotalMemory?: number | string | null,
+  RunningContainerCount?: number | string | null,
+  StoppedContainerCount?: number | string | null,
+  HealthyContainerCount?: number | string | null,
+  UnhealthyContainerCount?: number | string | null,
+  VolumeCount?: number | string | null,
+  ImageCount?: number | string | null,
+  ServiceCount?: number | string | null,
+  StackCount?: number | string | null,
+  NodeCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`environments.getSummary`
+
+Counts the environments by state and platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.environments.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `up` | `number \| string \| null` | No | — |
+| `down` | `number \| string \| null` | No | — |
+| `outdated` | `number \| string \| null` | No | — |
+| `unassigned` | `number \| string \| null` | No | — |
+| `byGroup` | `object[] \| null` | No | — |
+| `byPlatformType` | `object \| null` | No | — |
+| `byHealth` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="byGroup full type">
+
+```text
+{
+  groupID?: number | string | null,
+  groupName?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="byPlatformType full type">
+
+```text
+{
+  docker?: number | string | null,
+  kubernetes?: number | string | null,
+  azure?: number | string | null,
+  podman?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="byHealth full type">
+
+```text
+{
+  down?: number | string | null,
+  outdated?: number | string | null,
+  up?: number | string | null,
+  heartbeat?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Lists the environments: the Docker hosts, swarms and Kubernetes clusters that Portainer manages. Other operations need their ids. Gives 100 unless limit says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | Number of the first environment to give, starting at 1 |
+| `limit` | `number` | No | Most environments to give, 100 if left out. 0 is not accepted |
+| `search` | `string` | No | Words in the name, group or tags |
+| `groupIds` | `number[]` | No | Only environments of these groups |
+| `status` | `(1 \| 2)[]` | No | Only in this state: 1 is up, 2 is down |
+| `types` | `number[]` | No | Only of these kinds: 1 Docker, 2 Docker agent, 3 Azure, 4 Edge agent on Docker, 5 Kubernetes, 6 Kubernetes agent, 7 Edge agent on Kubernetes |
+| `name` | `string` | No | Only the environment with exactly this name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | number | null,
+  Type?: number | string | null,
+  URL?: string | number | null,
+  PublicURL?: string | number | null,
+  GroupId?: number | string | null,
+  Status?: number | string | null,
+  ContainerEngine?: string | number | null,
+  LastCheckInDate?: number | string | null,
+  userIds?: JsonValue[] | null,
+  teamIds?: JsonValue[] | null,
+  snapshots?: {
+    Time?: number | string | null,
+    DockerVersion?: string | number | null,
+    Swarm?: boolean | number | string | null,
+    TotalCPU?: number | string | null,
+    TotalMemory?: number | string | null,
+    RunningContainerCount?: number | string | null,
+    StoppedContainerCount?: number | string | null,
+    HealthyContainerCount?: number | string | null,
+    UnhealthyContainerCount?: number | string | null,
+    VolumeCount?: number | string | null,
+    ImageCount?: number | string | null,
+    ServiceCount?: number | string | null,
+    StackCount?: number | string | null,
+    NodeCount?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refresh
+
+`environments.refresh`
+
+Reads the state of an environment again, so that its counts are up to date.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.environments.refresh({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAccess
+
+`environments.setAccess`
+
+Sets which users and teams may use an environment. The two lists replace the ones it has, and whoever is missing loses access. Administrators always have access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.environments.setAccess({
+	environmentId: 1,
+	userIds: [3],
+	teamIds: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `userIds` | `number[]` | Yes | All users who may use it. The rest lose access |
+| `teamIds` | `number[]` | Yes | All teams that may use it. The rest lose access |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `URL` | `string \| number \| null` | No | — |
+| `PublicURL` | `string \| number \| null` | No | — |
+| `GroupId` | `number \| string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `TagIds` | `(number \| string)[] \| null` | No | — |
+| `ContainerEngine` | `string \| number \| null` | No | — |
+| `LastCheckInDate` | `number \| string \| null` | No | — |
+| `userIds` | `(number \| string)[] \| null` | No | — |
+| `teamIds` | `(number \| string)[] \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  Time?: number | string | null,
+  DockerVersion?: string | number | null,
+  Swarm?: boolean | number | string | null,
+  TotalCPU?: number | string | null,
+  TotalMemory?: number | string | null,
+  RunningContainerCount?: number | string | null,
+  StoppedContainerCount?: number | string | null,
+  HealthyContainerCount?: number | string | null,
+  UnhealthyContainerCount?: number | string | null,
+  VolumeCount?: number | string | null,
+  ImageCount?: number | string | null,
+  ServiceCount?: number | string | null,
+  StackCount?: number | string | null,
+  NodeCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Changes the name, public address or tags of an environment. The tags replace the ones it has, and they decide which edge stacks run on it. Only what you give is changed. For another group see environmentGroups.addEnvironment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.environments.update({ environmentId: 1, Name: 'Workshop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `Name` | `string` | No | Name to show |
+| `PublicURL` | `string` | No | Address where the published ports of the environment can be reached. An empty text removes it |
+| `TagIDs` | `number[]` | No | All tags. They replace the ones it has |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| number \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `URL` | `string \| number \| null` | No | — |
+| `PublicURL` | `string \| number \| null` | No | — |
+| `GroupId` | `number \| string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `TagIds` | `(number \| string)[] \| null` | No | — |
+| `ContainerEngine` | `string \| number \| null` | No | — |
+| `LastCheckInDate` | `number \| string \| null` | No | — |
+| `userIds` | `JsonValue[] \| null` | No | — |
+| `teamIds` | `JsonValue[] \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  Time?: number | string | null,
+  DockerVersion?: string | number | null,
+  Swarm?: boolean | number | string | null,
+  TotalCPU?: number | string | null,
+  TotalMemory?: number | string | null,
+  RunningContainerCount?: number | string | null,
+  StoppedContainerCount?: number | string | null,
+  HealthyContainerCount?: number | string | null,
+  UnhealthyContainerCount?: number | string | null,
+  VolumeCount?: number | string | null,
+  ImageCount?: number | string | null,
+  ServiceCount?: number | string | null,
+  StackCount?: number | string | null,
+  NodeCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

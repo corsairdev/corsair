@@ -1,0 +1,297 @@
+---
+title: "Portainer API: Custom Templates"
+sidebarTitle: "Custom Templates"
+description: "Portainer API reference for Custom Templates: 6 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customTemplates.create`
+
+Creates a template for stacks from a Compose or Kubernetes file. Nothing is deployed.
+
+**Risk:** `write`
+
+```ts
+await corsair.portainer.api.customTemplates.create({
+	Title: 'Web server',
+	Description: 'A web server with one volume',
+	Type: 2,
+	Platform: 1,
+	FileContent: 'services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - "8080:80"\n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Title` | `string` | Yes | Name of the template, not used by another one |
+| `Description` | `string` | Yes | What it is for |
+| `Type` | `1 \| 2 \| 3` | Yes | 1 is a stack on a swarm, 2 a Compose stack, 3 a Kubernetes manifest |
+| `Platform` | `1 \| 2` | Yes | 1 is Linux, 2 Windows |
+| `FileContent` | `string` | Yes | The whole Compose file |
+| `Note` | `string` | No | More for people who use it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Title` | `string \| number \| null` | No | — |
+| `Description` | `string \| number \| null` | No | — |
+| `Note` | `string \| number \| null` | No | — |
+| `Platform` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Logo` | `string \| number \| null` | No | — |
+| `CreatedByUserId` | `number \| string \| null` | No | — |
+| `IsComposeFormat` | `boolean \| number \| string \| null` | No | — |
+| `variables` | `JsonValue[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: (number | string)[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customTemplates.delete`
+
+Deletes a template. Stacks made from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.customTemplates.delete({ templateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | Id of the template, from customTemplates.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customTemplates.get`
+
+Gives one template with its variables. Default values are not shown, because they can hold passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.customTemplates.get({ templateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | Id of the template, from customTemplates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Title` | `string \| number \| null` | No | — |
+| `Description` | `string \| number \| null` | No | — |
+| `Note` | `string \| number \| null` | No | — |
+| `Platform` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Logo` | `string \| number \| null` | No | — |
+| `CreatedByUserId` | `number \| string \| null` | No | — |
+| `IsComposeFormat` | `boolean \| number \| string \| null` | No | — |
+| `variables` | `JsonValue[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: (number | string)[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`customTemplates.getFile`
+
+Gives the file of a template. Values of environment variables, build arguments, secrets and ConfigMaps, and passwords inside addresses, are replaced by &lt;hidden&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.customTemplates.getFile({ templateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | Id of the template, from customTemplates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`customTemplates.list`
+
+Lists the templates that people of this Portainer made for stacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.customTemplates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | string | null,
+  Title?: string | number | null,
+  Description?: string | number | null,
+  Note?: string | number | null,
+  Platform?: number | string | null,
+  Type?: number | string | null,
+  Logo?: string | number | null,
+  CreatedByUserId?: number | string | null,
+  IsComposeFormat?: boolean | number | string | null,
+  variables?: JsonValue[] | null,
+  access?: {
+    Id?: number | string | null,
+    Type?: number | string | null,
+    Public?: boolean | number | string | null,
+    AdministratorsOnly?: boolean | number | string | null,
+    userIds?: (number | string)[] | null,
+    teamIds?: JsonValue[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customTemplates.update`
+
+Changes a template. Only what you give is changed, and values shown as &lt;hidden&gt; stay as they are. Stacks made from it stay as they are. A template from Git is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.customTemplates.update({ templateId: 1, Title: 'Web server' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | Id of the template, from customTemplates.list |
+| `Title` | `string` | No | Name of the template |
+| `Description` | `string` | No | What it is for |
+| `Note` | `string` | No | More for people who use it |
+| `content` | `string` | No | The whole new file. Values that say stay as they are. Left out, the file stays |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Title` | `string \| number \| null` | No | — |
+| `Description` | `string \| number \| null` | No | — |
+| `Note` | `string \| number \| null` | No | — |
+| `Platform` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `Logo` | `string \| number \| null` | No | — |
+| `CreatedByUserId` | `number \| string \| null` | No | — |
+| `IsComposeFormat` | `boolean \| number \| string \| null` | No | — |
+| `variables` | `JsonValue[] \| null` | No | — |
+| `access` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  Id?: number | string | null,
+  Type?: number | string | null,
+  Public?: boolean | number | string | null,
+  AdministratorsOnly?: boolean | number | string | null,
+  userIds?: (number | string)[] | null,
+  teamIds?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

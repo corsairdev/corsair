@@ -1,0 +1,342 @@
+---
+title: "Portainer API: Helm"
+sidebarTitle: "Helm"
+description: "Portainer API reference for Helm: 7 `portainer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Portainer API reference](/plugins/portainer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRelease
+
+`helm.getRelease`
+
+Gives one Helm release with its state and chart. Its values and manifest are not shown, because they can hold passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.helm.getRelease({ environmentId: 1, release: 'web', namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `release` | `string` | Yes | Name of the release, from helm.listReleases |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `revision` | `number` | No | Revision, from helm.listRevisions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `first_deployed` | `string \| number \| null` | No | — |
+| `last_deployed` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `chart` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chart full type">
+
+```text
+{
+  name?: string | number | null,
+  version?: string | number | null,
+  appVersion?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## install
+
+`helm.install`
+
+Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade uses only the values you give now: earlier ones are not kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.helm.install({
+	environmentId: 1,
+	name: 'web',
+	namespace: 'shop',
+	chart: 'podinfo',
+	repo: 'https://stefanprodan.github.io/podinfo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `name` | `string` | Yes | Name of the release |
+| `namespace` | `string` | Yes | Namespace that is there already |
+| `chart` | `string` | Yes | Name of the chart |
+| `repo` | `string` | Yes | Address of the chart repository. The server fetches it |
+| `version` | `string` | No | Version of the chart. Left out, the newest |
+| `values` | `string` | No | Settings for the chart as YAML. An upgrade needs all of them again |
+| `atomic` | `boolean` | No | true takes everything back if it fails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `chart` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chart full type">
+
+```text
+{
+  name?: string | number | null,
+  version?: string | number | null,
+  appVersion?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReleases
+
+`helm.listReleases`
+
+Lists the Helm releases on a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.helm.listReleases({ environmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `namespace` | `string` | No | Namespace, from kubernetes.listNamespaces |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  namespace?: string | number | null,
+  revision?: string | number | null,
+  updated?: string | number | null,
+  status?: string | number | null,
+  appVersion?: string | number | null,
+  chart?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRevisions
+
+`helm.listRevisions`
+
+Lists the revisions of a Helm release.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.helm.listRevisions({ environmentId: 1, release: 'web', namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `release` | `string` | Yes | Name of the release, from helm.listReleases |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  namespace?: string | number | null,
+  version?: number | string | null,
+  first_deployed?: string | number | null,
+  last_deployed?: string | number | null,
+  status?: string | number | null,
+  chart?: {
+    name?: string | number | null,
+    version?: string | number | null,
+    appVersion?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rollback
+
+`helm.rollback`
+
+Puts a Helm release back to an earlier revision, the one before unless you name it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.portainer.api.helm.rollback({ environmentId: 1, release: 'web', namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `release` | `string` | Yes | Name of the release, from helm.listReleases |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+| `revision` | `number` | No | Revision, from helm.listRevisions |
+| `wait` | `boolean` | No | true waits until everything runs |
+| `timeout` | `number` | No | Most seconds to wait |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `chart` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chart full type">
+
+```text
+{
+  name?: string | number | null,
+  version?: string | number | null,
+  appVersion?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCharts
+
+`helm.searchCharts`
+
+Lists the charts of a repository with their ten newest versions. The server fetches the address.
+
+**Risk:** `read`
+
+```ts
+await corsair.portainer.api.helm.searchCharts({ repo: 'https://stefanprodan.github.io/podinfo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo` | `string` | Yes | Address of the chart repository |
+| `chart` | `string` | No | Only the chart with this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="charts full type">
+
+```text
+{
+  name?: string | number | null,
+  versionCount?: number | string | null,
+  versions?: {
+    version?: string | number | null,
+    appVersion?: string | number | null,
+    description?: string | number | null,
+    deprecated?: boolean | number | string | null,
+    created?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uninstall
+
+`helm.uninstall`
+
+Uninstalls a Helm release and deletes what its chart made.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.portainer.api.helm.uninstall({ environmentId: 1, release: 'web', namespace: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `release` | `string` | Yes | Name of the release, from helm.listReleases |
+| `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
+
+
+
+**Output:** `null`
+
+
+---
+
