@@ -349,6 +349,13 @@ test('an id becomes the slug where the server only takes that', async () => {
 		`GET /api/recipes/${A}`,
 		'GET /api/recipes/pancakes/comments',
 	]);
+	const short = A.replaceAll('-', '');
+	replies = [json({ id: A, slug: 'pancakes' }), json([])];
+	await run('comments.listForRecipe', { recipe: short });
+	expect(said().slice(2)).toEqual([
+		`GET /api/recipes/${short}`,
+		'GET /api/recipes/pancakes/comments',
+	]);
 });
 
 // The record the server has, the change, and what goes back: all of it, as the server would put a default in each gap.
@@ -481,7 +488,10 @@ test('the list of updates is filled', () =>
 test.each(updates)(
 	'%s keeps what is left out of %j',
 	async (id, args, old, sent) => {
-		replies = [json(old), json({ id: A, queryFilter: { parts: [{}] } })];
+		replies = [
+			json(old),
+			json({ ...sent, id: A, queryFilter: { parts: [{}] } }),
+		];
 		await run(id, inputs[id].parse(args));
 		expect(calls.map(({ method }) => method)).toEqual(['GET', 'PUT']);
 		expect(calls[1]!.body).toEqual(JSON.parse(JSON.stringify(sent)));
@@ -518,6 +528,71 @@ test('household preferences left out stay', async () => {
 	).toContain('Nothing was changed');
 });
 
+test('nobody is told that something is hidden when the answer does not show it', async () => {
+	const settings = { public: true, locked: false };
+	const cases: [Id, object, object, string][] = [
+		[
+			'household.updatePreferences',
+			{ privateHousehold: true, firstDayOfWeek: 1 },
+			{ id: A, privateHousehold: false, firstDayOfWeek: 1 },
+			'privateHousehold',
+		],
+		[
+			'recipes.setSettings',
+			{ recipe: 'pancakes', public: false },
+			{ id: A, slug: 'pancakes', settings },
+			'public',
+		],
+		[
+			'cookbooks.setPublic',
+			{ cookbookId: A, public: false },
+			{ ...book, public: true },
+			'public',
+		],
+	];
+	for (const [id, args, old, name] of cases)
+		for (const reply of [
+			old,
+			{},
+			{ status: 'rejected' },
+			{ message: 'Not saved' },
+			null,
+		]) {
+			replies = [json(old), json(reply)];
+			const { message } = await failure(run(id, args));
+			expect(message).toContain('the answer does not show');
+			expect(message).toContain(name);
+		}
+});
+test('a change without its result is not taken for done', async () => {
+	const file = {
+		base64: 'SGVsbG8=',
+		filename: 'scan.png',
+		contentType: 'image/png',
+	};
+	const old = json({ id: A, shoppingListId: B, note: 'x' });
+	const cases: [Id, object, Response[]][] = [
+		[
+			'shoppingItems.create',
+			{ shoppingListId: A, items: [{ note: 'Salt' }] },
+			[],
+		],
+		['shoppingItems.update', { itemId: A, quantity: 3 }, [old]],
+		['shoppingItems.setChecked', { ids: [A], checked: true }, [old]],
+		['recipes.addAsset', { recipe: 'pancakes', name: 'Scan', file }, []],
+		[
+			'recipes.addAssetFromUrl',
+			{ recipe: 'pancakes', url: 'https://example.org/a.pdf' },
+			[],
+		],
+	];
+	for (const [id, args, before] of cases)
+		for (const odd of [{}, { status: 'rejected' }, { message: 'Not saved' }]) {
+			replies = [...before.map((one) => one.clone()), json(odd)];
+			expect(outputs[id].safeParse(await run(id, args)).success).toBe(false);
+		}
+});
+
 test('nutrition and settings of a recipe are filled up from what it has', async () => {
 	const old = {
 		id: A,
@@ -534,7 +609,10 @@ test('nutrition and settings of a recipe are filled up from what it has', async 
 		nutrition: { calories: '1', fatContent: '3' },
 	});
 	calls = [];
-	replies = [json(old), json(old)];
+	replies = [
+		json(old),
+		json({ ...old, settings: { public: true, locked: true } }),
+	];
 	await run('recipes.setSettings', { recipe: 'pancakes', locked: true });
 	expect(calls[1]!.body).toEqual({ settings: { public: true, locked: true } });
 	replies = [json({ id: A, slug: 'pancakes' })];
@@ -775,7 +853,10 @@ test('a page without a recipe is said to have none', async () => {
 });
 
 test('files go with the ending of their name', async () => {
-	replies = [json({ image: 'x' }), json({ name: 'Scan' })];
+	replies = [
+		json({ image: 'x' }),
+		json({ name: 'Scan', fileName: 'scan.png' }),
+	];
 	const file = {
 		base64: 'SGVsbG8=',
 		filename: 'Scan.PNG',
@@ -837,6 +918,11 @@ test('stars and favourites go to the user of the token', async () => {
 });
 
 test('an item keeps what is left out, and a new food takes the place of the old one', async () => {
+	const items = {
+		createdItems: [],
+		updatedItems: [{ id: A, note: 'x' }],
+		deletedItems: [],
+	};
 	const old = {
 		id: A,
 		shoppingListId: B,
@@ -846,15 +932,15 @@ test('an item keeps what is left out, and a new food takes the place of the old 
 		food: { id: A, name: 'milk' },
 		recipeReferences: [{ recipeId: B }],
 	};
-	replies = [json(old), json({})];
+	replies = [json(old), json(items)];
 	await run('shoppingItems.update', { itemId: A, quantity: 3 });
 	expect(calls[1]!.body).toEqual({ ...old, quantity: 3 });
 	calls = [];
-	replies = [json(old), json({ id: B }), json({})];
+	replies = [json(old), json({ id: B }), json(items)];
 	await run('shoppingItems.update', { itemId: A, foodId: B });
 	expect(calls[2]!.body).toEqual({ ...old, foodId: B, food: null });
 	calls = [];
-	replies = [json(old), json({})];
+	replies = [json(old), json(items)];
 	await run('shoppingItems.setChecked', { ids: [A], checked: true });
 	expect(calls[1]!.body).toEqual([{ ...old, checked: true }]);
 });
@@ -1054,7 +1140,7 @@ test('changes of one recipe wait for each other, by slug and by id', async () =>
 		json(old),
 		json({ ...old, settings: { public: false, locked: false } }),
 		json({ ...old, settings: { public: false, locked: false } }),
-		json(old),
+		json({ ...old, settings: { public: false, locked: true } }),
 	];
 	await Promise.all([
 		run('recipes.setSettings', { recipe: 'pancakes', public: false }),
@@ -1074,7 +1160,7 @@ test('two changes of the preferences wait for each other', async () => {
 		json(old),
 		json({ ...old, firstDayOfWeek: 1 }),
 		json({ ...old, firstDayOfWeek: 1 }),
-		json(old),
+		json({ ...old, firstDayOfWeek: 1, privateHousehold: false }),
 	];
 	await Promise.all([
 		run('household.updatePreferences', { firstDayOfWeek: 1 }),
@@ -1102,6 +1188,12 @@ test('a delete is done with a message that is no error or with the record it was
 		],
 		['cookbooks.delete', { cookbookId: A }, { id: A, name: 'Quick' }],
 		['recipes.delete', { recipe: 'Pancakes' }, { id: B, slug: 'pancakes' }],
+		[
+			'recipes.delete',
+			{ recipe: A.replaceAll('-', '') },
+			{ id: A, slug: 'pancakes' },
+		],
+		['recipes.delete', { recipe: 'apple-pie' }, { id: B, slug: 'apple-pie' }],
 		['tags.merge', { fromId: B, toId: A }, { id: A, name: 'Quick' }],
 		['mealPlans.delete', { entryId: 4 }, { id: 4 }],
 	];

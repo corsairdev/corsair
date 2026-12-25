@@ -165,7 +165,7 @@ export const mealieEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'false lets people without an account see the public recipes, if the group is public too',
+					'false lets people without an account read every recipe that is marked public, if the group is public too',
 				),
 			lockRecipeEditsFromOtherHouseholds: z
 				.boolean()
@@ -181,7 +181,9 @@ export const mealieEndpointInputSchemas = {
 			recipePublic: z
 				.boolean()
 				.optional()
-				.describe('true makes NEW recipes public'),
+				.describe(
+					'true makes NEW recipes public, imported ones too. The ones there are stay as they are',
+				),
 			recipeShowNutrition: z
 				.boolean()
 				.optional()
@@ -533,11 +535,15 @@ export const mealieEndpointInputSchemas = {
 			orderBy: z
 				.enum(['date', 'created_at'])
 				.optional()
-				.describe('Order of the records'),
+				.describe(
+					'Order of the entries. If left out, by day and then by place in the meal',
+				),
 			orderDirection: z
 				.enum(['asc', 'desc'])
 				.optional()
-				.describe('desc, the default, gives the last or newest first'),
+				.describe(
+					'asc is oldest first, the default without orderBy. With orderBy the default is desc',
+				),
 		})
 		.refine(
 			(v) =>
@@ -2155,7 +2161,7 @@ export const mealieEndpointOutputSchemas = {
 		recipeDisableComments: flag.nullish(),
 	}),
 	'household.updatePreferences': z.looseObject({
-		privateHousehold: flag.nullish(),
+		privateHousehold: flag,
 		lockRecipeEditsFromOtherHouseholds: flag.nullish(),
 		firstDayOfWeek: count.nullish(),
 		recipePublic: flag.nullish(),
@@ -2759,145 +2765,139 @@ export const mealieEndpointOutputSchemas = {
 		),
 	}),
 	'shoppingItems.setChecked': z.looseObject({
-		createdItems: z.array(open).nullish(),
-		updatedItems: z
-			.array(
-				z.looseObject({
-					quantity: count.nullish(),
-					unit: z
-						.looseObject({
+		createdItems: z.array(open),
+		updatedItems: z.array(
+			z.looseObject({
+				quantity: count.nullish(),
+				food: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						labelId: text.nullish(),
+					})
+					.nullish(),
+				display: text.nullish(),
+				shoppingListId: text.nullish(),
+				checked: flag.nullish(),
+				position: count.nullish(),
+				foodId: text.nullish(),
+				id: text.nullish(),
+				householdId: text.nullish(),
+				recipeReferences: z
+					.array(
+						z.looseObject({
+							recipeId: text.nullish(),
+							recipeQuantity: count.nullish(),
+							recipeScale: count.nullish(),
 							id: text.nullish(),
-							name: text.nullish(),
-							abbreviation: text.nullish(),
-						})
-						.nullish(),
-					food: z
-						.looseObject({
-							id: text.nullish(),
-							name: text.nullish(),
-							labelId: text.nullish(),
-						})
-						.nullish(),
-					note: text.nullish(),
-					display: text.nullish(),
-					shoppingListId: text.nullish(),
-					checked: flag.nullish(),
-					position: count.nullish(),
-					foodId: text.nullish(),
-					labelId: text.nullish(),
-					unitId: text.nullish(),
-					id: text.nullish(),
-					householdId: text.nullish(),
-					label: z
-						.looseObject({
-							id: text.nullish(),
-							name: text.nullish(),
-							color: text.nullish(),
-						})
-						.nullish(),
-					recipeReferences: z
-						.array(
-							z.looseObject({
-								recipeId: text.nullish(),
-								recipeQuantity: count.nullish(),
-								recipeScale: count.nullish(),
-								recipeNote: text.nullish(),
-								id: text.nullish(),
-								shoppingListItemId: text.nullish(),
-							}),
-						)
-						.nullish(),
-					createdAt: text.nullish(),
-					updatedAt: text.nullish(),
-				}),
-			)
-			.nullish(),
-		deletedItems: z.array(open).nullish(),
+							shoppingListItemId: text.nullish(),
+							recipeNote: text.nullish(),
+						}),
+					)
+					.nullish(),
+				createdAt: text.nullish(),
+				updatedAt: text.nullish(),
+				unit: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						abbreviation: text.nullish(),
+					})
+					.nullish(),
+				note: text.nullish(),
+				labelId: text.nullish(),
+				unitId: text.nullish(),
+				label: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						color: text.nullish(),
+					})
+					.nullish(),
+			}),
+		),
+		deletedItems: z.array(open),
 	}),
 	'shoppingItems.delete': z.null(),
 	'shoppingItems.create': z.looseObject({
-		createdItems: z
-			.array(
-				z.looseObject({
-					quantity: count.nullish(),
-					food: z
-						.looseObject({ id: text.nullish(), name: text.nullish() })
-						.nullish(),
-					note: text.nullish(),
-					display: text.nullish(),
-					shoppingListId: text.nullish(),
-					checked: flag.nullish(),
-					position: count.nullish(),
-					foodId: text.nullish(),
-					id: text.nullish(),
-					householdId: text.nullish(),
-					recipeReferences: z.array(open).nullish(),
-					createdAt: text.nullish(),
-					updatedAt: text.nullish(),
-					labelId: text.nullish(),
-					label: z
-						.looseObject({
+		createdItems: z.array(
+			z.looseObject({
+				quantity: count.nullish(),
+				food: z
+					.looseObject({ id: text.nullish(), name: text.nullish() })
+					.nullish(),
+				note: text.nullish(),
+				display: text.nullish(),
+				shoppingListId: text.nullish(),
+				checked: flag.nullish(),
+				position: count.nullish(),
+				foodId: text.nullish(),
+				id: text.nullish(),
+				householdId: text.nullish(),
+				recipeReferences: z.array(open).nullish(),
+				createdAt: text.nullish(),
+				updatedAt: text.nullish(),
+				labelId: text.nullish(),
+				label: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						color: text.nullish(),
+					})
+					.nullish(),
+			}),
+		),
+		updatedItems: z.array(
+			z.looseObject({
+				quantity: count.nullish(),
+				unit: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						abbreviation: text.nullish(),
+					})
+					.nullish(),
+				food: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						labelId: text.nullish(),
+					})
+					.nullish(),
+				note: text.nullish(),
+				display: text.nullish(),
+				shoppingListId: text.nullish(),
+				checked: flag.nullish(),
+				position: count.nullish(),
+				foodId: text.nullish(),
+				labelId: text.nullish(),
+				unitId: text.nullish(),
+				id: text.nullish(),
+				householdId: text.nullish(),
+				label: z
+					.looseObject({
+						id: text.nullish(),
+						name: text.nullish(),
+						color: text.nullish(),
+					})
+					.nullish(),
+				recipeReferences: z
+					.array(
+						z.looseObject({
+							recipeId: text.nullish(),
+							recipeQuantity: count.nullish(),
+							recipeScale: count.nullish(),
+							recipeNote: text.nullish(),
 							id: text.nullish(),
-							name: text.nullish(),
-							color: text.nullish(),
-						})
-						.nullish(),
-				}),
-			)
-			.nullish(),
-		updatedItems: z
-			.array(
-				z.looseObject({
-					quantity: count.nullish(),
-					unit: z
-						.looseObject({
-							id: text.nullish(),
-							name: text.nullish(),
-							abbreviation: text.nullish(),
-						})
-						.nullish(),
-					food: z
-						.looseObject({
-							id: text.nullish(),
-							name: text.nullish(),
-							labelId: text.nullish(),
-						})
-						.nullish(),
-					note: text.nullish(),
-					display: text.nullish(),
-					shoppingListId: text.nullish(),
-					checked: flag.nullish(),
-					position: count.nullish(),
-					foodId: text.nullish(),
-					labelId: text.nullish(),
-					unitId: text.nullish(),
-					id: text.nullish(),
-					householdId: text.nullish(),
-					label: z
-						.looseObject({
-							id: text.nullish(),
-							name: text.nullish(),
-							color: text.nullish(),
-						})
-						.nullish(),
-					recipeReferences: z
-						.array(
-							z.looseObject({
-								recipeId: text.nullish(),
-								recipeQuantity: count.nullish(),
-								recipeScale: count.nullish(),
-								recipeNote: text.nullish(),
-								id: text.nullish(),
-								shoppingListItemId: text.nullish(),
-							}),
-						)
-						.nullish(),
-					createdAt: text.nullish(),
-					updatedAt: text.nullish(),
-				}),
-			)
-			.nullish(),
-		deletedItems: z.array(open).nullish(),
+							shoppingListItemId: text.nullish(),
+						}),
+					)
+					.nullish(),
+				createdAt: text.nullish(),
+				updatedAt: text.nullish(),
+			}),
+		),
+		deletedItems: z.array(open),
 	}),
 	'shoppingItems.get': z.looseObject({
 		quantity: count.nullish(),
@@ -2915,29 +2915,27 @@ export const mealieEndpointOutputSchemas = {
 		updatedAt: text.nullish(),
 	}),
 	'shoppingItems.update': z.looseObject({
-		createdItems: z.array(open).nullish(),
-		updatedItems: z
-			.array(
-				z.looseObject({
-					quantity: count.nullish(),
-					food: z
-						.looseObject({ id: text.nullish(), name: text.nullish() })
-						.nullish(),
-					note: text.nullish(),
-					display: text.nullish(),
-					shoppingListId: text.nullish(),
-					checked: flag.nullish(),
-					position: count.nullish(),
-					foodId: text.nullish(),
-					id: text.nullish(),
-					householdId: text.nullish(),
-					recipeReferences: z.array(open).nullish(),
-					createdAt: text.nullish(),
-					updatedAt: text.nullish(),
-				}),
-			)
-			.nullish(),
-		deletedItems: z.array(open).nullish(),
+		createdItems: z.array(open),
+		updatedItems: z.array(
+			z.looseObject({
+				quantity: count.nullish(),
+				food: z
+					.looseObject({ id: text.nullish(), name: text.nullish() })
+					.nullish(),
+				note: text.nullish(),
+				display: text.nullish(),
+				shoppingListId: text.nullish(),
+				checked: flag.nullish(),
+				position: count.nullish(),
+				foodId: text.nullish(),
+				id: text.nullish(),
+				householdId: text.nullish(),
+				recipeReferences: z.array(open).nullish(),
+				createdAt: text.nullish(),
+				updatedAt: text.nullish(),
+			}),
+		),
+		deletedItems: z.array(open),
 	}),
 	'mealPlanRules.list': z.looseObject({
 		page: count.nullish(),
@@ -3217,6 +3215,7 @@ export const mealieEndpointOutputSchemas = {
 				dateUpdated: text.nullish(),
 				createdAt: text.nullish(),
 				updatedAt: text.nullish(),
+				rating: count.nullish(),
 			})
 			.nullish(),
 		updatedAt: text.nullish(),
@@ -4250,9 +4249,7 @@ export const mealieEndpointOutputSchemas = {
 					id: text.nullish(),
 					summary: text.nullish(),
 					text: text.nullish(),
-					ingredientReferences: z
-						.array(z.looseObject({ referenceId: text.nullish() }))
-						.nullish(),
+					ingredientReferences: z.array(open).nullish(),
 					noteReferences: z.array(open).nullish(),
 					durationSeconds: count.nullish(),
 					title: text.nullish(),
@@ -4272,7 +4269,15 @@ export const mealieEndpointOutputSchemas = {
 				locked: flag.nullish(),
 			})
 			.nullish(),
-		assets: z.array(open).nullish(),
+		assets: z
+			.array(
+				z.looseObject({
+					name: text.nullish(),
+					icon: text.nullish(),
+					fileName: text.nullish(),
+				}),
+			)
+			.nullish(),
 		notes: z
 			.array(
 				z.looseObject({
@@ -4283,6 +4288,8 @@ export const mealieEndpointOutputSchemas = {
 			)
 			.nullish(),
 		comments: z.array(open).nullish(),
+		image: text.nullish(),
+		rating: count.nullish(),
 	}),
 	'recipes.delete': z.null(),
 	'recipes.duplicate': z.looseObject({
@@ -4521,12 +4528,12 @@ export const mealieEndpointOutputSchemas = {
 	'recipes.addAsset': z.looseObject({
 		name: text.nullish(),
 		icon: text.nullish(),
-		fileName: text.nullish(),
+		fileName: text,
 	}),
 	'recipes.addAssetFromUrl': z.looseObject({
 		name: text.nullish(),
 		icon: text.nullish(),
-		fileName: text.nullish(),
+		fileName: text,
 	}),
 	'comments.listForRecipe': z.array(
 		z.looseObject({
@@ -4546,12 +4553,12 @@ export const mealieEndpointOutputSchemas = {
 		}),
 	),
 	'recipes.addTags': z.looseObject({
-		changed: z.array(text).nullish(),
-		notChanged: z.array(open).nullish(),
+		changed: z.array(text),
+		notChanged: z.array(open),
 	}),
 	'recipes.addCategories': z.looseObject({
-		changed: z.array(text).nullish(),
-		notChanged: z.array(open).nullish(),
+		changed: z.array(text),
+		notChanged: z.array(open),
 	}),
 	'recipes.deleteMany': z.null(),
 	'timeline.list': z.looseObject({
@@ -4736,6 +4743,7 @@ export const mealieEndpointOutputSchemas = {
 					dateUpdated: text.nullish(),
 					createdAt: text.nullish(),
 					updatedAt: text.nullish(),
+					image: text.nullish(),
 					recipeYield: text.nullish(),
 					totalTimeSeconds: count.nullish(),
 					performTimeSeconds: count.nullish(),
@@ -4934,6 +4942,7 @@ export const mealieEndpointOutputSchemas = {
 					)
 					.nullish(),
 				comments: z.array(open).nullish(),
+				image: text.nullish(),
 			})
 			.nullish(),
 	}),

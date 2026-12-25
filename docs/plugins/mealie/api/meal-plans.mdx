@@ -168,7 +168,8 @@ await corsair.mealie.api.mealPlans.createRandom({ date: '2027-01-08', entryType:
   dateAdded?: string | number | null,
   dateUpdated?: string | number | null,
   createdAt?: string | number | null,
-  updatedAt?: string | number | null
+  updatedAt?: string | number | null,
+  rating?: number | string | null
 } | null
 ```
 </Accordion>
@@ -187,7 +188,7 @@ Takes an entry off the meal plan. The recipe stays.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mealie.api.mealPlans.delete({ entryId: 12 });
+await corsair.mealie.api.mealPlans.delete({ entryId: 900012 });
 ```
 
 **Input**
@@ -288,7 +289,7 @@ await corsair.mealie.api.mealPlans.get({ entryId: 12 });
 
 `mealPlans.list`
 
-Lists the meal plan of the household, 50 entries at a time if perPage is left out. Without dates it gives the whole plan.
+Lists the meal plan of the household, 50 entries at a time if perPage is left out. Without dates it gives the whole plan. Without orderBy the oldest day comes first.
 
 **Risk:** `read`
 
@@ -305,8 +306,8 @@ await corsair.mealie.api.mealPlans.list({});
 | `include_week_entries` | `boolean` | No | false leaves out the entries planned for a whole week. true is the default |
 | `page` | `number` | No | Page to read, starting at 1 |
 | `perPage` | `number` | No | Records per page, 50 if left out |
-| `orderBy` | `date \| created_at` | No | Order of the records |
-| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `orderBy` | `date \| created_at` | No | Order of the entries. If left out, by day and then by place in the meal |
+| `orderDirection` | `asc \| desc` | No | asc is oldest first, the default without orderBy. With orderBy the default is desc |
 
 
 
@@ -461,7 +462,7 @@ Sets the order of the entries of a day or a week. Give every entry of each meal 
 ```ts
 await corsair.mealie.api.mealPlans.reorder({
 	date: '2027-01-08',
-	entryIds: [12, 9],
+	entryIds: [900012, 900009],
 });
 ```
 
@@ -489,7 +490,7 @@ Changes an entry of the meal plan. The plugin reads it first, so values left out
 **Risk:** `write`
 
 ```ts
-await corsair.mealie.api.mealPlans.update({ entryId: 12, date: '2027-01-08' });
+await corsair.mealie.api.mealPlans.update({ entryId: 900012, date: '2027-01-08' });
 ```
 
 **Input**

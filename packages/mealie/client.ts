@@ -120,7 +120,12 @@ const list = (value: unknown) =>
 	Array.isArray(value) ? value.map(record) : [];
 const strings = (value: unknown) => (value ?? []) as string[];
 const quoted = (id: unknown) => JSON.stringify(id);
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+// The server reads an id without its dashes too.
+const UUID = /^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i;
+const plain = (value: unknown) => {
+	const text = String(value).toLowerCase();
+	return UUID.test(text) ? text.replaceAll('-', '') : text;
+};
 const MB = 1024 * 1024;
 
 /** The server puts its default in the place of a field that is left out, so these updates send the whole record. */
@@ -198,7 +203,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 
 /** What has to wait for each other although the ids differ. */
 function together(id: Id) {
-	// A list is sent back with all its items, so a change of an item has to wait too.
+	// The server empties a list that is sent back without items, so a new item has to wait for a rename.
 	if (/^shopping(Lists|Items)\./.test(id)) return 'shopping';
 	// A recipe goes by its slug and by its id, and only the server knows which are the same.
 	const { path } = routes[id];
@@ -210,11 +215,10 @@ function together(id: Id) {
 /** After a change without a result the server sends a message that is no error, or the record it was about. */
 function quiet(args: Loose, reply: unknown) {
 	const { error, message, id, slug } = record(reply);
-	const about = Object.values(args).map((value) => String(value).toLowerCase());
+	const about = Object.values(args).map(plain);
 	return (error === false && typeof message === 'string') ||
 		[id, slug].some(
-			(value) =>
-				value !== undefined && about.includes(String(value).toLowerCase()),
+			(value) => value !== undefined && about.includes(plain(value)),
 		)
 		? null
 		: reply;
@@ -329,6 +333,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 			...changes,
 			...(aliases !== undefined && { aliases: names(aliases) }),
 		});
+		if (id === 'cookbooks.setPublic') kept(id, { public: args.public }, reply);
 		return filtered(id, args, reply);
 	}
 	switch (id) {
@@ -348,13 +353,13 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 			const { settings } = await recipeOf(args, tools);
 			if (typeof record(settings).public !== 'boolean')
 				stop('the current settings could not be read');
-			return call({
+			const changes = given({ ...args, recipe: undefined });
+			const reply = await call({
 				recipe,
-				settings: {
-					...record(settings),
-					...given({ ...args, recipe: undefined }),
-				},
+				settings: { ...record(settings), ...changes },
 			});
+			kept(id, changes, record(reply).settings);
+			return reply;
 		}
 		case 'recipes.setIngredients':
 			return ingredients(args, tools);
@@ -546,10 +551,23 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 			const old = record(await read('household.getPreferences', {}));
 			if (typeof old.privateHousehold !== 'boolean')
 				stop('the current values could not be read');
-			return call({ ...old, ...given(args) });
+			const reply = await call({ ...old, ...given(args) });
+			kept(id, given(args), reply);
+			return reply;
 		}
 	}
 	return call(args);
+}
+
+/** Who can see something must not be reported as changed when the answer does not show it. */
+function kept(id: Id, asked: Loose, now: unknown) {
+	const wrong = Object.keys(asked).filter(
+		(name) => record(now)[name] !== asked[name],
+	);
+	if (wrong.length)
+		throw new Error(
+			`Mealie ${id}: the answer does not show ${wrong.join(', ')} as asked, so it may not be changed. Read it again before relying on it.`,
+		);
 }
 
 /** A filter the server cannot read is kept as one that finds everything, so that is said. */

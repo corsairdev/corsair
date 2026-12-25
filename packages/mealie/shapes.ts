@@ -95,7 +95,12 @@ function named(value: unknown, names: string) {
 
 /** Gives a reply the form an agent can use. */
 export function shape(id: string, reply: unknown): unknown {
-	if (typeof reply === 'string' && /^recipes\.create/.test(id))
+	// The server answers these with the slug alone. Any other text is no slug, and the output schema refuses it.
+	if (
+		/^recipes\.create/.test(id) &&
+		typeof reply === 'string' &&
+		/^[a-z0-9][a-z0-9-]*$/.test(reply)
+	)
 		return { slug: reply };
 	const names = Object.hasOwn(NAMED, id) ? NAMED[id] : undefined;
 	if (names) {

@@ -143,7 +143,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the preferences of the household for all its members. With privateHousehold false, and a public group, people without an account can see its public recipes. The plugin reads them first, so values left out stay. With privateHousehold true, share links go on working, and so do the addresses of pictures and files.',
+			'Changes the preferences of the household for all its members. With privateHousehold false, and a public group, EVERY recipe that is marked public can be read by anyone at once, old ones too: look with recipes.list first. The plugin reads them first, so values left out stay. With privateHousehold true, share links go on working, and so do the addresses of pictures and files.',
 	},
 	'household.getStatistics': {
 		method: 'GET',
@@ -180,7 +180,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Gives a shopping list a new name. The plugin sends its items along, because the server deletes items that are left out.',
+			'Gives a shopping list a new name. The plugin sends its items along, because the server empties a list that comes without any. An item that someone else adds or changes at that very moment stays, but one that is added to an EMPTY list right then is deleted.',
 	},
 	'shoppingLists.delete': {
 		method: 'DELETE',
@@ -226,7 +226,8 @@ export const routes = {
 		path: '/households/shopping/items',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Checks items off, or opens them again.',
+		description:
+			'Checks items off, or opens them again. An item that is opened and then equals another open one is merged into it: the amounts are added up, and the item comes back under deletedItems.',
 	},
 	'shoppingItems.delete': {
 		method: 'DELETE',
@@ -312,7 +313,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists the meal plan of the household, 50 entries at a time if perPage is left out. Without dates it gives the whole plan.',
+			'Lists the meal plan of the household, 50 entries at a time if perPage is left out. Without dates it gives the whole plan. Without orderBy the oldest day comes first.',
 	},
 	'mealPlans.create': {
 		method: 'POST',
@@ -496,7 +497,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates a whole recipe in one go from schema.org Recipe data. Mealie reads the ingredients as lines of text.',
+			'Creates a whole recipe in one go from schema.org Recipe data. Mealie reads the ingredients as lines of text. If recipePublic is on in household.getPreferences it is public from the start: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.',
 	},
 	'recipes.createFromUrl': {
 		method: 'POST',
@@ -504,7 +505,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates a recipe from a web page. The Mealie server itself opens the address, so only give one the person trusts.',
+			'Creates a recipe from a web page. The Mealie server itself opens the address, so only give one the person trusts. If recipePublic is on in household.getPreferences it is public from the start: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.',
 	},
 	'recipes.createFromUrls': {
 		method: 'POST',
@@ -512,7 +513,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates recipes from several web pages. The Mealie server opens them one after the other in the background: read the outcome with reports.get.',
+			'Creates recipes from several web pages. The Mealie server opens them one after the other in the background: read the outcome with reports.get. If recipePublic is on in household.getPreferences they are public from the start: with a public household and group, anyone can read them without signing in. recipes.setSettings with public false hides one.',
 	},
 	'recipes.list': {
 		method: 'GET',
@@ -545,7 +546,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates a recipe with only a name. Fill it with recipes.update, recipes.setIngredients and recipes.setInstructions, or give a whole recipe to recipes.createFromData.',
+			'Creates a recipe with only a name. Fill it with recipes.update, recipes.setIngredients and recipes.setInstructions, or give a whole recipe to recipes.createFromData. If recipePublic is on in household.getPreferences it is public from the start: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.',
 	},
 	'recipes.suggest': {
 		method: 'GET',
@@ -633,7 +634,8 @@ export const routes = {
 		path: '/recipes/{recipe}/duplicate',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Copies a recipe under a new name.',
+		description:
+			'Copies a recipe under a new name. The copy of a public recipe is public too: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.',
 	},
 	'recipes.setLastMade': {
 		method: 'PATCH',
@@ -1022,7 +1024,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Puts one food in the place of another everywhere, and deletes the other one. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
+			'Puts one food in the place of another everywhere, and deletes the other one. The name, aliases, description and label of the deleted one are lost: add what is worth keeping with foods.update. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'foods.get': {
 		method: 'GET',
@@ -1045,7 +1047,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a food. Recipes and shopping items that use it keep their amount and lose the name of the food, so use foods.merge for one that is in use. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
+			'Deletes a food. Recipes and shopping items that use it keep their amount and lose the name of the food, and it goes from the substitutions of other foods and recipes, so use foods.merge for one that is in use. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'units.list': {
 		method: 'GET',

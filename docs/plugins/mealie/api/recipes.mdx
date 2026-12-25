@@ -59,7 +59,7 @@ string | {
 |------|------|----------|-------------|
 | `name` | `string \| number \| null` | No | — |
 | `icon` | `string \| number \| null` | No | — |
-| `fileName` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number` | Yes | — |
 
 
 
@@ -92,7 +92,7 @@ await corsair.mealie.api.recipes.addAssetFromUrl({ recipe: 'pancakes', url: 'htt
 |------|------|----------|-------------|
 | `name` | `string \| number \| null` | No | — |
 | `icon` | `string \| number \| null` | No | — |
-| `fileName` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number` | Yes | — |
 
 
 
@@ -126,8 +126,8 @@ await corsair.mealie.api.recipes.addCategories({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `changed` | `(string \| number)[] \| null` | No | — |
-| `notChanged` | `JsonValue[] \| null` | No | — |
+| `changed` | `(string \| number)[]` | Yes | — |
+| `notChanged` | `JsonValue[]` | Yes | — |
 
 
 
@@ -161,8 +161,8 @@ await corsair.mealie.api.recipes.addTags({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `changed` | `(string \| number)[] \| null` | No | — |
-| `notChanged` | `JsonValue[] \| null` | No | — |
+| `changed` | `(string \| number)[]` | Yes | — |
+| `notChanged` | `JsonValue[]` | Yes | — |
 
 
 
@@ -172,7 +172,7 @@ await corsair.mealie.api.recipes.addTags({
 
 `recipes.create`
 
-Creates a recipe with only a name. Fill it with recipes.update, recipes.setIngredients and recipes.setInstructions, or give a whole recipe to recipes.createFromData.
+Creates a recipe with only a name. Fill it with recipes.update, recipes.setIngredients and recipes.setInstructions, or give a whole recipe to recipes.createFromData. If recipePublic is on in household.getPreferences it is public from the start: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.
 
 **Risk:** `write`
 
@@ -202,7 +202,7 @@ await corsair.mealie.api.recipes.create({ name: 'Pancakes' });
 
 `recipes.createFromData`
 
-Creates a whole recipe in one go from schema.org Recipe data. Mealie reads the ingredients as lines of text.
+Creates a whole recipe in one go from schema.org Recipe data. Mealie reads the ingredients as lines of text. If recipePublic is on in household.getPreferences it is public from the start: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.
 
 **Risk:** `write`
 
@@ -248,7 +248,7 @@ await corsair.mealie.api.recipes.createFromData({
 
 `recipes.createFromUrl`
 
-Creates a recipe from a web page. The Mealie server itself opens the address, so only give one the person trusts.
+Creates a recipe from a web page. The Mealie server itself opens the address, so only give one the person trusts. If recipePublic is on in household.getPreferences it is public from the start: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.
 
 **Risk:** `write`
 
@@ -280,7 +280,7 @@ await corsair.mealie.api.recipes.createFromUrl({ url: 'https://example.org/recip
 
 `recipes.createFromUrls`
 
-Creates recipes from several web pages. The Mealie server opens them one after the other in the background: read the outcome with reports.get.
+Creates recipes from several web pages. The Mealie server opens them one after the other in the background: read the outcome with reports.get. If recipePublic is on in household.getPreferences they are public from the start: with a public household and group, anyone can read them without signing in. recipes.setSettings with public false hides one.
 
 **Risk:** `write`
 
@@ -389,7 +389,7 @@ await corsair.mealie.api.recipes.deleteMany({
 
 `recipes.duplicate`
 
-Copies a recipe under a new name.
+Copies a recipe under a new name. The copy of a public recipe is public too: with a public household and group, anyone can read it without signing in. recipes.setSettings with public false hides it.
 
 **Risk:** `write`
 
@@ -1924,7 +1924,7 @@ Changes who may see a recipe and what is shown with it. With public, anyone can 
 **Risk:** `destructive`
 
 ```ts
-await corsair.mealie.api.recipes.setSettings({ recipe: 'pancakes', public: false });
+await corsair.mealie.api.recipes.setSettings({ recipe: 'pancakes', showNutrition: true });
 ```
 
 **Input**
@@ -1966,9 +1966,11 @@ await corsair.mealie.api.recipes.setSettings({ recipe: 'pancakes', public: false
 | `recipeInstructions` | `object[] \| null` | No | — |
 | `nutrition` | `object \| null` | No | — |
 | `settings` | `object \| null` | No | — |
-| `assets` | `JsonValue[] \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
 | `notes` | `object[] \| null` | No | — |
 | `comments` | `JsonValue[] \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="recipeCategory full type">
@@ -2040,9 +2042,7 @@ await corsair.mealie.api.recipes.setSettings({ recipe: 'pancakes', public: false
   id?: string | number | null,
   summary?: string | number | null,
   text?: string | number | null,
-  ingredientReferences?: {
-    referenceId?: string | number | null
-  }[] | null,
+  ingredientReferences?: JsonValue[] | null,
   noteReferences?: JsonValue[] | null,
   durationSeconds?: number | string | null,
   title?: string | number | null
@@ -2071,6 +2071,17 @@ await corsair.mealie.api.recipes.setSettings({ recipe: 'pancakes', public: false
   disableComments?: boolean | number | string | null,
   locked?: boolean | number | string | null
 } | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  name?: string | number | null,
+  icon?: string | number | null,
+  fileName?: string | number | null
+}[] | null
 ```
 </Accordion>
 
@@ -2193,7 +2204,7 @@ Changes the name, description, times, servings, source or nutrition of a recipe.
 **Risk:** `write`
 
 ```ts
-await corsair.mealie.api.recipes.update({ recipe: 'pancakes', name: 'Best pancakes' });
+await corsair.mealie.api.recipes.update({ recipe: 'pancakes', description: 'Thin ones, for four' });
 ```
 
 **Input**
