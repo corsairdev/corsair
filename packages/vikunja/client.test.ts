@@ -178,7 +178,7 @@ test('names the fields of a change to several tasks', async () => {
 		label_changes: { add: [4] },
 	});
 	expect(
-		await sent('tasks.updateMany', { task_ids: [12], remove_labels: [6] }),
+		await sent('tasks.removeLabels', { task_ids: [12], remove_labels: [6] }),
 	).toEqual({
 		task_ids: [12],
 		label_changes: { remove: [6] },
@@ -229,6 +229,17 @@ test('a copy shares nothing unless its operation says so', async () => {
 		['tasks.update', { task: 5, assignees: [] }],
 		['tasks.updateMany', { task_ids: [5], project_id: 4 }],
 		['teams.update', { id: 3, is_public: true }],
+		// Markdown would rewrite a description nobody sent.
+		['tasks.move', { task: 5, project_id: 4, format: 'markdown' }],
+		['projects.setArchived', { id: 3, is_archived: true, format: 'markdown' }],
+		// What happens to webhooks and public links has to be said.
+		['projectUsers.remove', { project: 3, user: 'sam' }],
+		['projects.move', { id: 3, parent_project_id: 4 }],
+		['tasks.create', { project: 3, title: 'x', reminders: [{}] }],
+		[
+			'tasks.create',
+			{ project: 3, title: 'x', reminders: [{ relative_period: -60 }] },
+		],
 	] as const)
 		expect(inputs[id].safeParse(args).success).toBe(false);
 });
@@ -333,4 +344,19 @@ test('looks for a webhook on every page', async () => {
 		events: ['task.created'],
 	});
 	expect(replies).toEqual([]);
+});
+
+test('a public link is given once, when it is made', async () => {
+	const link = { id: 2, hash: 'abc', permission: 2 };
+	replies = [json({ items: [link] }), json(link), json(link, 201)];
+	expect(await send(options, 'shares.list', { project: 3 })).toEqual({
+		items: [{ ...link, hash: '[set]' }],
+	});
+	expect(await send(options, 'shares.get', { project: 3, share: 2 })).toEqual({
+		...link,
+		hash: '[set]',
+	});
+	expect(
+		await send(options, 'shares.create', { project: 3, permission: 2 }),
+	).toEqual(link);
 });

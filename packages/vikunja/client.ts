@@ -116,7 +116,7 @@ export async function send(
 	if (id === 'webhooks.setEvents')
 		sent.target_url = await address(target, args);
 	try {
-		return finish(await run(id, route, target, sent, problem));
+		return finish(await run(id, route, target, sent, problem), LINKS.has(id));
 	} catch (error) {
 		// "Not modified": the record has these values already, so it is read as it is.
 		if (!(error instanceof ApiError && error.status === 304)) throw error;
@@ -132,7 +132,7 @@ async function address(target: Target, { project, webhook }: Loose) {
 	for (let page = 1; ; page++) {
 		const { items, total_pages: pages } = Object(
 			await run(
-				'webhooks.setEvents',
+				'webhooks.list',
 				routes['webhooks.list'],
 				target,
 				{ project, page },
@@ -237,6 +237,10 @@ function prepare(id: string, raw: Loose): Loose {
 					assignees: people(task.assignees),
 				})),
 			};
+		case 'tasks.removeLabels': {
+			const { task_ids, format } = args;
+			return { task_ids, format, ...changes(args, []) };
+		}
 		case 'tasks.updateMany': {
 			const { task_ids, format, ...rest } = args;
 			return {
@@ -281,17 +285,23 @@ function prepare(id: string, raw: Loose): Loose {
 	return args;
 }
 
-/** Leaves out the links to schemas, and logins in the address of a webhook. */
+const LINKS = new Set(['shares.list', 'shares.get']);
+
+/** Leaves out the links to schemas, logins in the address of a webhook, and what opens a public link. */
 // A reply is checked by the schema of its operation, after this.
-function finish(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(finish);
+function finish(value: unknown, link = false): unknown {
+	if (Array.isArray(value)) return value.map((item) => finish(item, link));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([name]) => name !== '$schema')
 			.map(([name, item]) => [
 				name,
-				name === 'target_url' ? hidden(item) : finish(item),
+				name === 'target_url'
+					? hidden(item)
+					: link && name === 'hash' && item
+						? '[set]'
+						: finish(item, link),
 			]),
 	);
 }

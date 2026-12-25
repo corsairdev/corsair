@@ -216,7 +216,7 @@ Moves a project and the ones below it to the trash. projects.restore brings them
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.projects.delete({ id: 3 });
+await corsair.vikunja.api.projects.delete({ id: 999000003 });
 ```
 
 **Input**
@@ -241,7 +241,7 @@ Deletes a project in the trash for good, with the projects below it and all task
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.vikunja.api.projects.deletePermanently({ id: 3 });
+await corsair.vikunja.api.projects.deletePermanently({ id: 999000003 });
 ```
 
 **Input**
@@ -261,12 +261,12 @@ await corsair.vikunja.api.projects.deletePermanently({ id: 3 });
 
 `projects.duplicate`
 
-Copies a project with its tasks, files, comments and labels. The people and links it is shared with are not copied.
+Copies a project with its tasks, files, comments and labels. The people and links it is shared with are not copied, but everyone with access to the project it goes under gets access. Assigned people who have access to the copy are told.
 
 **Risk:** `write`
 
 ```ts
-await corsair.vikunja.api.projects.duplicate({ projectid: 3 });
+await corsair.vikunja.api.projects.duplicate({ projectid: 999000003 });
 ```
 
 **Input**
@@ -283,7 +283,7 @@ await corsair.vikunja.api.projects.duplicate({ projectid: 3 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `duplicate_shares` | `boolean \| number \| string \| null` | No | — |
-| `duplicated_project` | `object \| null` | No | — |
+| `duplicated_project` | `object` | Yes | — |
 | `parent_project_id` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -364,7 +364,7 @@ await corsair.vikunja.api.projects.duplicate({ projectid: 3 });
     updated?: string | number | null,
     view_kind?: string | number | null
   }[] | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -377,12 +377,12 @@ await corsair.vikunja.api.projects.duplicate({ projectid: 3 });
 
 `projects.duplicateWithAccess`
 
-Copies a project with its tasks, and gives the same people and teams access to the copy. Public links are copied too.
+Copies a project with its tasks, and gives the same people and teams access to the copy. Public links are copied too. Assigned people are told.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.projects.duplicateWithAccess({ projectid: 3 });
+await corsair.vikunja.api.projects.duplicateWithAccess({ projectid: 999000003 });
 ```
 
 **Input**
@@ -399,7 +399,7 @@ await corsair.vikunja.api.projects.duplicateWithAccess({ projectid: 3 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `duplicate_shares` | `boolean \| number \| string \| null` | No | — |
-| `duplicated_project` | `object \| null` | No | — |
+| `duplicated_project` | `object` | Yes | — |
 | `parent_project_id` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -480,7 +480,7 @@ await corsair.vikunja.api.projects.duplicateWithAccess({ projectid: 3 });
     updated?: string | number | null,
     view_kind?: string | number | null
   }[] | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -493,7 +493,7 @@ await corsair.vikunja.api.projects.duplicateWithAccess({ projectid: 3 });
 
 `projects.emptyTrash`
 
-Deletes every project in the trash for good, as far as you may.
+Deletes every project in the trash for good, as far as you may. It takes no list of projects: one call deletes them all.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -692,7 +692,7 @@ await corsair.vikunja.api.projects.getBackground({ project: 3 });
 
 `projects.list`
 
-Lists the projects you can see. Saved filters are among them, with negative ids.
+Lists the projects you can see. Saved filters are among them, with negative ids. Gives 50 at a time unless per_page says otherwise.
 
 **Risk:** `read`
 
@@ -814,7 +814,7 @@ await corsair.vikunja.api.projects.list({});
 
 `projects.listDeleted`
 
-Lists the projects in the trash.
+Lists the projects in the trash. Gives 50 at a time unless per_page says otherwise.
 
 **Risk:** `read`
 
@@ -939,12 +939,17 @@ await corsair.vikunja.api.projects.listDeleted({});
 
 `projects.move`
 
-Puts a project under another one or at the top level. This changes who has access. People who lose access also lose their task assignments there.
+Puts a project under another one or at the top level. This changes who has access. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.projects.move({ id: 3, parent_project_id: 2 });
+await corsair.vikunja.api.projects.move({
+	id: 999000003,
+	parent_project_id: 999000002,
+	delete_webhooks: false,
+	revoke_link_shares: true,
+});
 ```
 
 **Input**
@@ -952,10 +957,9 @@ await corsair.vikunja.api.projects.move({ id: 3, parent_project_id: 2 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | Id of the project, from projects.list |
-| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
 | `parent_project_id` | `0 \| number \| string` | Yes | Project it goes under, or 0 for the top level |
-| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
-| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+| `delete_webhooks` | `boolean` | Yes | true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off |
+| `revoke_link_shares` | `boolean` | Yes | true also deletes the public links those people made. false leaves the links working |
 | `ask_before_access_loss` | `boolean` | No | true changes nothing and fails when a webhook or public link of someone who loses access is at stake |
 
 
@@ -1081,7 +1085,7 @@ Removes the background picture of a project.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.vikunja.api.projects.removeBackground({ project: 3 });
+await corsair.vikunja.api.projects.removeBackground({ project: 999000003 });
 ```
 
 **Input**
@@ -1208,12 +1212,12 @@ await corsair.vikunja.api.projects.removeBackground({ project: 3 });
 
 `projects.restore`
 
-Brings a project and the ones below it back from the trash.
+Brings a project and the ones below it back from the trash. Its public links work again.
 
 **Risk:** `write`
 
 ```ts
-await corsair.vikunja.api.projects.restore({ id: 3 });
+await corsair.vikunja.api.projects.restore({ id: 999000003 });
 ```
 
 **Input**
@@ -1399,7 +1403,7 @@ Archives a project or brings it back. An archived project and the ones below it 
 **Risk:** `write`
 
 ```ts
-await corsair.vikunja.api.projects.setArchived({ id: 3, is_archived: true });
+await corsair.vikunja.api.projects.setArchived({ id: 999000003, is_archived: true });
 ```
 
 **Input**
@@ -1407,7 +1411,6 @@ await corsair.vikunja.api.projects.setArchived({ id: 3, is_archived: true });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | Id of the project, from projects.list |
-| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
 | `is_archived` | `boolean` | Yes | true archives it, false brings it back |
 
 
@@ -1534,7 +1537,7 @@ Gives a project a background picture. One that is there already is lost.
 
 ```ts
 await corsair.vikunja.api.projects.setBackground({
-	project: 3,
+	project: 999000003,
 	background: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP8z4APMOGVHbHSAEEsAROxCnMTAAAAAElFTkSuQmCC', filename: 'dot.png', contentType: 'image/png' },
 });
 ```
@@ -1686,7 +1689,7 @@ Changes the details of a project. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.vikunja.api.projects.update({ id: 3, title: 'Launch' });
+await corsair.vikunja.api.projects.update({ id: 999000003, title: 'Launch' });
 ```
 
 **Input**

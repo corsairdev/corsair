@@ -113,9 +113,19 @@ export function vikunja<const T extends VikunjaPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
+				const saved = await storedValue(() =>
+					ctx.keys?.get_webhook_signature?.(),
+				);
+				// The secret of the options belongs to the server of the options, so it counts only when nothing is stored.
+				const others = [
+					await storedValue(() => ctx.keys?.get_base_url?.()),
+					await storedValue(() => ctx.keys?.get_api_key?.()),
+				];
 				const secret =
-					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
-					(fallback ? options.webhookSecret?.trim() : undefined);
+					saved ??
+					(fallback && others.every((value) => !value)
+						? options.webhookSecret
+						: undefined);
 				if (!secret) throw new AuthMissingError('vikunja', 'webhook_signature');
 				return secret;
 			}

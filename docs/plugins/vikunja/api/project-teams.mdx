@@ -18,7 +18,7 @@ Gives a team access to a project.
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.projectTeams.add({ project: 3, team_id: 2, permission: 1 });
+await corsair.vikunja.api.projectTeams.add({ project: 999000003, team_id: 999000002, permission: 1 });
 ```
 
 **Input**
@@ -49,7 +49,7 @@ await corsair.vikunja.api.projectTeams.add({ project: 3, team_id: 2, permission:
 
 `projectTeams.list`
 
-Lists the teams with access to a project.
+Lists the teams with access to a project. Gives 50 at a time unless per_page says otherwise.
 
 **Risk:** `read`
 
@@ -134,12 +134,17 @@ await corsair.vikunja.api.projectTeams.list({ project: 3 });
 
 `projectTeams.remove`
 
-Takes away the access of a team to a project. People who lose access also lose their task assignments there.
+Takes away the access of a team to a project. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.projectTeams.remove({ project: 3, team: 2 });
+await corsair.vikunja.api.projectTeams.remove({
+	project: 999000003,
+	team: 999000002,
+	delete_webhooks: false,
+	revoke_link_shares: true,
+});
 ```
 
 **Input**
@@ -148,8 +153,8 @@ await corsair.vikunja.api.projectTeams.remove({ project: 3, team: 2 });
 |------|------|----------|-------------|
 | `project` | `number \| string` | Yes | Id of the project, from projects.list |
 | `team` | `number \| string` | Yes | Id of the team, from teams.list |
-| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
-| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+| `delete_webhooks` | `boolean` | Yes | true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off |
+| `revoke_link_shares` | `boolean` | Yes | true also deletes the public links those people made. false leaves the links working |
 
 
 
@@ -167,7 +172,7 @@ Changes what a team may do in a project.
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.projectTeams.setPermission({ project: 3, team: 2, permission: 1 });
+await corsair.vikunja.api.projectTeams.setPermission({ project: 999000003, team: 999000002, permission: 1 });
 ```
 
 **Input**

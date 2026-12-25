@@ -19,7 +19,7 @@ Sends events of a project to an address, with the content of the tasks.
 
 ```ts
 await corsair.vikunja.api.webhooks.create({
-	project: 3,
+	project: 999000003,
 	target_url: 'https://hooks.example.org/vikunja',
 	events: ['task.created', 'task.updated'],
 	secret: 'a-long-random-secret',
@@ -32,7 +32,7 @@ await corsair.vikunja.api.webhooks.create({
 |------|------|----------|-------------|
 | `project` | `number \| string` | Yes | Id of the project, from projects.list |
 | `target_url` | `string` | Yes | Address that gets the events |
-| `events` | `string[]` | Yes | Names from webhooks.listEvents |
+| `events` | `string[]` | Yes | Names from webhooks.listEvents. tasks.overdue, one message with every overdue task, has no trigger in Corsair: use task.overdue |
 | `secret` | `string` | No | Secret the events are signed with. Corsair needs it as webhook_signature and drops events that are not signed. It cannot be changed later |
 | `basic_auth_user` | `string` | No | Username to sign in with at the address |
 | `basic_auth_password` | `string` | No | Password to sign in with at the address |
@@ -104,7 +104,7 @@ Deletes a webhook. The address gets no more events.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.vikunja.api.webhooks.delete({ project: 3, webhook: 1 });
+await corsair.vikunja.api.webhooks.delete({ project: 999000003, webhook: 999000001 });
 ```
 
 **Input**
@@ -130,7 +130,7 @@ Turns a webhook on again that the server turned off, and makes it yours.
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.webhooks.enable({ project: 3, webhook: 1 });
+await corsair.vikunja.api.webhooks.enable({ project: 999000003, webhook: 999000001 });
 ```
 
 **Input**
@@ -202,7 +202,7 @@ await corsair.vikunja.api.webhooks.enable({ project: 3, webhook: 1 });
 
 `webhooks.list`
 
-Lists the webhooks of a project. Only the server of each address is shown, because the rest can hold a login.
+Lists the webhooks of a project. Only the server of each address is shown, because the rest can hold a login. Gives 50 at a time unless per_page says otherwise.
 
 **Risk:** `read`
 
@@ -306,8 +306,8 @@ Chooses all the events a webhook gets. Its address and secret cannot be changed.
 
 ```ts
 await corsair.vikunja.api.webhooks.setEvents({
-	project: 3,
-	webhook: 1,
+	project: 999000003,
+	webhook: 999000001,
 	events: ['task.created', 'task.updated'],
 });
 ```

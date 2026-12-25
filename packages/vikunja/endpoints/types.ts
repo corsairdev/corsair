@@ -5,9 +5,14 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -19,12 +24,28 @@ const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
-/** The server skips a filter it cannot read and then gives everything, so only whole numbers pass. */
-const whole = z.union([
-	z.number().int().min(1),
-	z.string().regex(/^[1-9]\d*$/),
-]);
-
+const reminder = z
+	.strictObject({
+		reminder: z.iso
+			.datetime({ offset: true })
+			.optional()
+			.describe('When to remind, for a fixed time'),
+		relative_period: z
+			.number()
+			.int()
+			.optional()
+			.describe('Seconds from the date in relative_to. Negative is before it'),
+		relative_to: z
+			.enum(['due_date', 'start_date', 'end_date'])
+			.optional()
+			.describe('Date it counts from'),
+	})
+	.refine(
+		(value) =>
+			value.reminder !== undefined ||
+			(value.relative_period !== undefined && value.relative_to !== undefined),
+		'Give reminder, or relative_period with relative_to',
+	);
 /** A project by its id. A saved filter has a negative one. */
 const listed = z.union([z.number().int(), z.string().regex(/^-?[1-9]\d*$/)]);
 const changes = (value: object) =>
@@ -222,11 +243,6 @@ const projectCountReply = z.looseObject({
 	time_entries: count.nullish(),
 	time_entry_authors: count.nullish(),
 });
-const projectDuplicateReply = z.looseObject({
-	duplicate_shares: flag.nullish(),
-	duplicated_project: projectReply.nullish(),
-	parent_project_id: id.nullish(),
-});
 const linkSharingReply = z.looseObject({
 	created: text.nullish(),
 	hash: text.nullish(),
@@ -365,13 +381,6 @@ const userWithPermissionReply = z.looseObject({
 	updated: text.nullish(),
 	username: text.nullish(),
 });
-const taskBucketReply = z.looseObject({
-	bucket: bucketReply.nullish(),
-	bucket_id: id.nullish(),
-	project_view_id: id.nullish(),
-	task: taskReply.nullish(),
-	task_id: id.nullish(),
-});
 const webhookReply = z.looseObject({
 	basic_auth_password: text.nullish(),
 	basic_auth_user: text.nullish(),
@@ -386,12 +395,6 @@ const webhookReply = z.looseObject({
 	target_url: text.nullish(),
 	updated: text.nullish(),
 	user_id: id.nullish(),
-});
-const bulkTaskReply = z.looseObject({
-	fields: z.array(text).nullish(),
-	task_ids: z.array(id).nullish(),
-	tasks: z.array(taskReply).nullish(),
-	values: taskReply.nullish(),
 });
 const trashedTaskReply = z.looseObject({
 	assignees: z.array(userReply).nullish(),
@@ -434,21 +437,9 @@ const trashedTaskReply = z.looseObject({
 	title: text.nullish(),
 	updated: text.nullish(),
 });
-const taskAssgineeReply = z.looseObject({
-	created: text.nullish(),
-	user_id: id.nullish(),
-});
 const attachmentUploadErrorReply = z.looseObject({
 	code: count.nullish(),
 	message: text.nullish(),
-});
-const attachmentUploadResultReply = z.looseObject({
-	errors: z.array(attachmentUploadErrorReply).nullish(),
-	success: z.array(taskAttachmentReply).nullish(),
-});
-const labelTaskReply = z.looseObject({
-	created: text.nullish(),
-	label_id: id.nullish(),
 });
 const taskReferenceStatusReply = z.looseObject({
 	label: text.nullish(),
@@ -466,13 +457,6 @@ const taskReferenceReply = z.looseObject({
 	title: text.nullish(),
 	updated: text.nullish(),
 	url: text.nullish(),
-});
-const taskRelationReply = z.looseObject({
-	created: text.nullish(),
-	created_by: userReply.nullish(),
-	other_task_id: id.nullish(),
-	relation_kind: text.nullish(),
-	task_id: id.nullish(),
 });
 const teamReply = z.looseObject({
 	created: text.nullish(),
@@ -502,11 +486,6 @@ const userGeneralSettingsReply = z.looseObject({
 	overdue_tasks_reminders_time: text.nullish(),
 	timezone: text.nullish(),
 	week_start: count.nullish(),
-});
-const reactionReply = z.looseObject({
-	created: text.nullish(),
-	user: userReply.nullish(),
-	value: text.nullish(),
 });
 
 export const vikunjaEndpointInputSchemas = {
@@ -866,36 +845,22 @@ export const vikunjaEndpointInputSchemas = {
 		),
 	'projects.setArchived': z.strictObject({
 		id: whole.describe('Id of the project, from projects.list'),
-		format: z
-			.enum(['html', 'markdown'])
-			.optional()
-			.describe(
-				'html or markdown, for the description or comment that is sent and given back. Left out, html',
-			),
 		is_archived: z.boolean().describe('true archives it, false brings it back'),
 	}),
 	'projects.move': z.strictObject({
 		id: whole.describe('Id of the project, from projects.list'),
-		format: z
-			.enum(['html', 'markdown'])
-			.optional()
-			.describe(
-				'html or markdown, for the description or comment that is sent and given back. Left out, html',
-			),
 		parent_project_id: z
 			.union([z.literal(0), whole])
 			.describe('Project it goes under, or 0 for the top level'),
 		delete_webhooks: z
 			.boolean()
-			.optional()
 			.describe(
-				'false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted',
+				'true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off',
 			),
 		revoke_link_shares: z
 			.boolean()
-			.optional()
 			.describe(
-				'true also deletes the public links those people made. Left out, the links keep working',
+				'true also deletes the public links those people made. false leaves the links working',
 			),
 		ask_before_access_loss: z
 			.boolean()
@@ -1003,7 +968,7 @@ export const vikunjaEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created',
+				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percent_done, due_date, start_date, end_date, assignees (usernames), labels (ids), project and created',
 			),
 		filter_timezone: z
 			.string()
@@ -1099,34 +1064,16 @@ export const vikunjaEndpointInputSchemas = {
 			.max(315360000)
 			.optional()
 			.describe(
-				'Seconds after which it repeats once done, at most ten years. 0 stops that',
+				'Seconds after which it repeats once done, at most ten years. To stop it, set this and repeat_mode to 0',
 			),
 		repeat_mode: z
 			.literal([0, 1, 2])
 			.optional()
 			.describe(
-				'0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done',
+				'0 repeats from the last date by repeat_after, 1 repeats every month whatever repeat_after says, 2 repeats from the day it was done',
 			),
 		reminders: z
-			.array(
-				z.strictObject({
-					reminder: z.iso
-						.datetime({ offset: true })
-						.optional()
-						.describe('When to remind, for a fixed time'),
-					relative_period: z
-						.number()
-						.int()
-						.optional()
-						.describe(
-							'Seconds from the date in relative_to. Negative is before it',
-						),
-					relative_to: z
-						.enum(['due_date', 'start_date', 'end_date'])
-						.optional()
-						.describe('Date it counts from'),
-				}),
-			)
+			.array(reminder)
 			.min(0)
 			.optional()
 			.describe('All reminders, each with a fixed time or relative to a date'),
@@ -1199,24 +1146,16 @@ export const vikunjaEndpointInputSchemas = {
 						.max(315360000)
 						.optional()
 						.describe(
-							'Seconds after which it repeats once done, at most ten years. 0 stops that',
+							'Seconds after which it repeats once done, at most ten years. To stop it, set this and repeat_mode to 0',
 						),
 					repeat_mode: z
 						.literal([0, 1, 2])
 						.optional()
 						.describe(
-							'0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done',
+							'0 repeats from the last date by repeat_after, 1 repeats every month whatever repeat_after says, 2 repeats from the day it was done',
 						),
 					reminders: z
-						.array(
-							z.strictObject({
-								reminder: z.iso.datetime({ offset: true }).optional(),
-								relative_period: z.number().int().optional(),
-								relative_to: z
-									.enum(['due_date', 'start_date', 'end_date'])
-									.optional(),
-							}),
-						)
+						.array(reminder)
 						.min(0)
 						.optional()
 						.describe(
@@ -1294,15 +1233,13 @@ export const vikunjaEndpointInputSchemas = {
 		team: whole.describe('Id of the team, from teams.list'),
 		delete_webhooks: z
 			.boolean()
-			.optional()
 			.describe(
-				'false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted',
+				'true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off',
 			),
 		revoke_link_shares: z
 			.boolean()
-			.optional()
 			.describe(
-				'true also deletes the public links those people made. Left out, the links keep working',
+				'true also deletes the public links those people made. false leaves the links working',
 			),
 	}),
 	'projectUsers.list': z.strictObject({
@@ -1339,15 +1276,13 @@ export const vikunjaEndpointInputSchemas = {
 		user: segment.describe('Username of the person'),
 		delete_webhooks: z
 			.boolean()
-			.optional()
 			.describe(
-				'false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted',
+				'true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off',
 			),
 		revoke_link_shares: z
 			.boolean()
-			.optional()
 			.describe(
-				'true also deletes the public links those people made. Left out, the links keep working',
+				'true also deletes the public links those people made. false leaves the links working',
 			),
 	}),
 	'views.list': z.strictObject({
@@ -1408,10 +1343,10 @@ export const vikunjaEndpointInputSchemas = {
 				.enum(['list', 'gantt', 'table', 'kanban'])
 				.describe('Kind of view'),
 			bucket_configuration_mode: z
-				.enum(['manual', 'filter', 'none'])
+				.enum(['manual', 'filter'])
 				.optional()
 				.describe(
-					'manual has buckets people move tasks between, filter makes a bucket of each filter, none has no buckets',
+					'manual has buckets people move tasks between, filter makes a bucket of each filter',
 				),
 			bucket_configuration: z
 				.array(
@@ -1532,9 +1467,9 @@ export const vikunjaEndpointInputSchemas = {
 			project: whole.describe('Id of the project, from projects.list'),
 			view: whole.describe('Id of the view, from views.list'),
 			bucket_configuration_mode: z
-				.enum(['manual', 'filter', 'none'])
+				.enum(['manual', 'filter'])
 				.describe(
-					'manual has buckets people move tasks between, filter makes a bucket of each filter, none has no buckets',
+					'manual has buckets people move tasks between, filter makes a bucket of each filter',
 				),
 			bucket_configuration: z
 				.array(
@@ -1637,7 +1572,7 @@ export const vikunjaEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created',
+				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percent_done, due_date, start_date, end_date, assignees (usernames), labels (ids), project and created',
 			),
 		filter_timezone: z
 			.string()
@@ -1724,7 +1659,7 @@ export const vikunjaEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created',
+				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percent_done, due_date, start_date, end_date, assignees (usernames), labels (ids), project and created',
 			),
 		filter_timezone: z
 			.string()
@@ -1791,7 +1726,9 @@ export const vikunjaEndpointInputSchemas = {
 		events: z
 			.array(z.string().min(1))
 			.min(1)
-			.describe('Names from webhooks.listEvents'),
+			.describe(
+				'Names from webhooks.listEvents. tasks.overdue, one message with every overdue task, has no trigger in Corsair: use task.overdue',
+			),
 		secret: z
 			.string()
 			.regex(/^\S(.*\S)?$/)
@@ -1842,7 +1779,7 @@ export const vikunjaEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created',
+				'Filter such as done = false && due_date < now+7d. Combine with && and ||. Operators are =, !=, >, >=, <, <=, like, in and not in. Fields include done, priority, percent_done, due_date, start_date, end_date, assignees (usernames), labels (ids), project and created',
 			),
 		filter_timezone: z
 			.string()
@@ -1903,7 +1840,7 @@ export const vikunjaEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true marks it done. A repeating task opens again with new dates',
+					'true marks it done. A repeating task opens again, with dates the server works out from the ones it has: dates sent in the same change are lost',
 				),
 			due_date: z.iso
 				.datetime({ offset: true })
@@ -1951,47 +1888,34 @@ export const vikunjaEndpointInputSchemas = {
 				.max(315360000)
 				.optional()
 				.describe(
-					'Seconds after which it repeats once done, at most ten years. 0 stops that',
+					'Seconds after which it repeats once done, at most ten years. To stop it, set this and repeat_mode to 0',
 				),
 			repeat_mode: z
 				.literal([0, 1, 2])
 				.optional()
 				.describe(
-					'0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done',
+					'0 repeats from the last date by repeat_after, 1 repeats every month whatever repeat_after says, 2 repeats from the day it was done',
 				),
 			reminders: z
-				.array(
-					z.strictObject({
-						reminder: z.iso
-							.datetime({ offset: true })
-							.optional()
-							.describe('When to remind, for a fixed time'),
-						relative_period: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Seconds from the date in relative_to. Negative is before it',
-							),
-						relative_to: z
-							.enum(['due_date', 'start_date', 'end_date'])
-							.optional()
-							.describe('Date it counts from'),
-					}),
-				)
+				.array(reminder)
 				.min(0)
 				.optional()
 				.describe(
 					'All reminders, each with a fixed time or relative to a date. They replace the ones it has, and an empty list removes them',
 				),
 			add_labels: z.array(whole).min(1).optional().describe('Labels to put on'),
-			remove_labels: z
-				.array(whole)
-				.min(1)
-				.optional()
-				.describe('Labels to take off'),
 		})
 		.refine(changes, 'Give at least one value to change'),
+	'tasks.removeLabels': z.strictObject({
+		format: z
+			.enum(['html', 'markdown'])
+			.optional()
+			.describe(
+				'html or markdown, for the description or comment that is sent and given back. Left out, html',
+			),
+		task_ids: z.array(whole).min(1).max(250).describe('Tasks to change'),
+		remove_labels: z.array(whole).min(1).describe('Labels to take off'),
+	}),
 	'tasks.updateMatching': z
 		.strictObject({
 			format: z
@@ -2034,7 +1958,7 @@ export const vikunjaEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true marks it done. A repeating task opens again with new dates',
+					'true marks it done. A repeating task opens again, with dates the server works out from the ones it has: dates sent in the same change are lost',
 				),
 			due_date: z.iso
 				.datetime({ offset: true })
@@ -2082,34 +2006,16 @@ export const vikunjaEndpointInputSchemas = {
 				.max(315360000)
 				.optional()
 				.describe(
-					'Seconds after which it repeats once done, at most ten years. 0 stops that',
+					'Seconds after which it repeats once done, at most ten years. To stop it, set this and repeat_mode to 0',
 				),
 			repeat_mode: z
 				.literal([0, 1, 2])
 				.optional()
 				.describe(
-					'0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done',
+					'0 repeats from the last date by repeat_after, 1 repeats every month whatever repeat_after says, 2 repeats from the day it was done',
 				),
 			reminders: z
-				.array(
-					z.strictObject({
-						reminder: z.iso
-							.datetime({ offset: true })
-							.optional()
-							.describe('When to remind, for a fixed time'),
-						relative_period: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Seconds from the date in relative_to. Negative is before it',
-							),
-						relative_to: z
-							.enum(['due_date', 'start_date', 'end_date'])
-							.optional()
-							.describe('Date it counts from'),
-					}),
-				)
+				.array(reminder)
 				.min(0)
 				.optional()
 				.describe(
@@ -2202,7 +2108,7 @@ export const vikunjaEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true marks it done. A repeating task opens again with new dates',
+					'true marks it done. A repeating task opens again, with dates the server works out from the ones it has: dates sent in the same change are lost',
 				),
 			due_date: z.iso
 				.datetime({ offset: true })
@@ -2250,34 +2156,16 @@ export const vikunjaEndpointInputSchemas = {
 				.max(315360000)
 				.optional()
 				.describe(
-					'Seconds after which it repeats once done, at most ten years. 0 stops that',
+					'Seconds after which it repeats once done, at most ten years. To stop it, set this and repeat_mode to 0',
 				),
 			repeat_mode: z
 				.literal([0, 1, 2])
 				.optional()
 				.describe(
-					'0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done',
+					'0 repeats from the last date by repeat_after, 1 repeats every month whatever repeat_after says, 2 repeats from the day it was done',
 				),
 			reminders: z
-				.array(
-					z.strictObject({
-						reminder: z.iso
-							.datetime({ offset: true })
-							.optional()
-							.describe('When to remind, for a fixed time'),
-						relative_period: z
-							.number()
-							.int()
-							.optional()
-							.describe(
-								'Seconds from the date in relative_to. Negative is before it',
-							),
-						relative_to: z
-							.enum(['due_date', 'start_date', 'end_date'])
-							.optional()
-							.describe('Date it counts from'),
-					}),
-				)
+				.array(reminder)
 				.min(0)
 				.optional()
 				.describe(
@@ -2295,12 +2183,6 @@ export const vikunjaEndpointInputSchemas = {
 		),
 	'tasks.move': z.strictObject({
 		task: whole.describe('Id of the task'),
-		format: z
-			.enum(['html', 'markdown'])
-			.optional()
-			.describe(
-				'html or markdown, for the description or comment that is sent and given back. Left out, html',
-			),
 		project_id: whole.describe('Project it goes to'),
 	}),
 	'tasks.delete': z.strictObject({ task: whole.describe('Id of the task') }),
@@ -2632,12 +2514,6 @@ export const vikunjaEndpointInputSchemas = {
 		),
 	'teams.setPublic': z.strictObject({
 		id: whole.describe('Id of the team, from teams.list'),
-		format: z
-			.enum(['html', 'markdown'])
-			.optional()
-			.describe(
-				'html or markdown, for the description or comment that is sent and given back. Left out, html',
-			),
 		is_public: z
 			.boolean()
 			.describe(
@@ -2648,15 +2524,13 @@ export const vikunjaEndpointInputSchemas = {
 		id: whole.describe('Id of the team, from teams.list'),
 		delete_webhooks: z
 			.boolean()
-			.optional()
 			.describe(
-				'false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted',
+				'true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off',
 			),
 		revoke_link_shares: z
 			.boolean()
-			.optional()
 			.describe(
-				'true also deletes the public links those people made. Left out, the links keep working',
+				'true also deletes the public links those people made. false leaves the links working',
 			),
 	}),
 	'teams.addMember': z.strictObject({
@@ -2669,15 +2543,13 @@ export const vikunjaEndpointInputSchemas = {
 		user: segment.describe('Username of the person'),
 		delete_webhooks: z
 			.boolean()
-			.optional()
 			.describe(
-				'false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted',
+				'true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off',
 			),
 		revoke_link_shares: z
 			.boolean()
-			.optional()
 			.describe(
-				'true also deletes the public links those people made. Left out, the links keep working',
+				'true also deletes the public links those people made. false leaves the links working',
 			),
 	}),
 	'teams.toggleMemberAdmin': z.strictObject({
@@ -2687,11 +2559,7 @@ export const vikunjaEndpointInputSchemas = {
 	'user.getTokenPermissions': z.strictObject({}),
 	'user.get': z.strictObject({}),
 	'users.search': z.strictObject({
-		q: z
-			.string()
-			.min(1)
-			.optional()
-			.describe('Username, or a name or email address'),
+		q: z.string().min(1).describe('Username, or a name or email address'),
 	}),
 	'webhooks.listEvents': z.strictObject({}),
 	'reactions.list': z.strictObject({
@@ -2788,7 +2656,9 @@ export const vikunjaEndpointOutputSchemas = {
 		total: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'notifications.markAllRead': z.looseObject({ message: text }),
+	'notifications.markAllRead': z.looseObject({
+		message: z.string().regex(/^success$/),
+	}),
 	'notifications.deleteAll': z.null(),
 	'notifications.setRead': z.looseObject({
 		created: text.nullish(),
@@ -2952,8 +2822,16 @@ export const vikunjaEndpointOutputSchemas = {
 		updated: text.nullish(),
 		views: z.array(projectViewReply).nullish(),
 	}),
-	'projects.duplicate': projectDuplicateReply,
-	'projects.duplicateWithAccess': projectDuplicateReply,
+	'projects.duplicate': z.looseObject({
+		duplicate_shares: flag.nullish(),
+		duplicated_project: projectReply,
+		parent_project_id: id.nullish(),
+	}),
+	'projects.duplicateWithAccess': z.looseObject({
+		duplicate_shares: flag.nullish(),
+		duplicated_project: projectReply,
+		parent_project_id: id.nullish(),
+	}),
 	'projects.getBackground': FileOutputSchema,
 	'projects.removeBackground': z.looseObject({
 		background_blur_hash: text.nullish(),
@@ -3279,7 +3157,13 @@ export const vikunjaEndpointOutputSchemas = {
 		updated: text.nullish(),
 	}),
 	'buckets.delete': z.null(),
-	'tasks.placeInBucket': taskBucketReply,
+	'tasks.placeInBucket': z.looseObject({
+		bucket: bucketReply.nullish(),
+		bucket_id: id.nullish(),
+		project_view_id: id.nullish(),
+		task: taskReply.nullish(),
+		task_id: id,
+	}),
 	'tasks.listInView': z.looseObject({
 		items: z.array(taskReply).nullable(),
 		page: count.nullish(),
@@ -3347,9 +3231,30 @@ export const vikunjaEndpointOutputSchemas = {
 		total: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'tasks.updateMany': bulkTaskReply,
-	'tasks.updateMatching': bulkTaskReply,
-	'tasks.moveMany': bulkTaskReply,
+	'tasks.updateMany': z.looseObject({
+		fields: z.array(text).nullish(),
+		task_ids: z.array(id).nullish(),
+		tasks: z.array(taskReply).nullable(),
+		values: taskReply.nullish(),
+	}),
+	'tasks.removeLabels': z.looseObject({
+		fields: z.array(text).nullish(),
+		task_ids: z.array(id).nullish(),
+		tasks: z.array(taskReply).nullable(),
+		values: taskReply.nullish(),
+	}),
+	'tasks.updateMatching': z.looseObject({
+		fields: z.array(text).nullish(),
+		task_ids: z.array(id).nullish(),
+		tasks: z.array(taskReply).nullable(),
+		values: taskReply.nullish(),
+	}),
+	'tasks.moveMany': z.looseObject({
+		fields: z.array(text).nullish(),
+		task_ids: z.array(id).nullish(),
+		tasks: z.array(taskReply).nullable(),
+		values: taskReply.nullish(),
+	}),
 	'tasks.listDeleted': z.looseObject({
 		items: z.array(trashedTaskReply).nullable(),
 		page: count.nullish(),
@@ -3488,7 +3393,7 @@ export const vikunjaEndpointOutputSchemas = {
 		total: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'assignees.add': taskAssgineeReply,
+	'assignees.add': z.looseObject({ created: text.nullish(), user_id: id }),
 	'assignees.replace': z.looseObject({
 		assignees: z.array(userReply).nullable(),
 	}),
@@ -3500,7 +3405,10 @@ export const vikunjaEndpointOutputSchemas = {
 		total: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'attachments.upload': attachmentUploadResultReply,
+	'attachments.upload': z.looseObject({
+		errors: z.array(attachmentUploadErrorReply).nullish(),
+		success: z.array(taskAttachmentReply).nullable(),
+	}),
 	'attachments.download': FileOutputSchema,
 	'attachments.delete': z.null(),
 	'attachments.preview': FileOutputSchema,
@@ -3545,14 +3453,18 @@ export const vikunjaEndpointOutputSchemas = {
 		total: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'taskLabels.add': labelTaskReply,
+	'taskLabels.add': z.looseObject({ created: text.nullish(), label_id: id }),
 	'taskLabels.replace': z.looseObject({
 		labels: z.array(labelReply).nullable(),
 	}),
 	'taskLabels.remove': z.null(),
 	'tasks.deletePermanently': z.null(),
-	'tasks.setPosition': taskPositionReply,
-	'tasks.markRead': z.looseObject({ message: text }),
+	'tasks.setPosition': z.looseObject({
+		position: count.nullish(),
+		project_view_id: id.nullish(),
+		task_id: id,
+	}),
+	'tasks.markRead': z.looseObject({ message: z.string().regex(/^success$/) }),
 	'references.list': z.looseObject({
 		items: z.array(taskReferenceReply).nullable(),
 		page: count.nullish(),
@@ -3588,7 +3500,13 @@ export const vikunjaEndpointOutputSchemas = {
 		url: text.nullish(),
 	}),
 	'references.delete': z.null(),
-	'relations.create': taskRelationReply,
+	'relations.create': z.looseObject({
+		created: text.nullish(),
+		created_by: userReply.nullish(),
+		other_task_id: id.nullish(),
+		relation_kind: text.nullish(),
+		task_id: id,
+	}),
 	'relations.delete': z.null(),
 	'tasks.restore': z.looseObject({
 		assignees: z.array(userReply).nullish(),
@@ -3722,6 +3640,10 @@ export const vikunjaEndpointOutputSchemas = {
 	}),
 	'webhooks.listEvents': z.array(text),
 	'reactions.list': z.record(z.string(), z.array(userReply)),
-	'reactions.add': reactionReply,
+	'reactions.add': z.looseObject({
+		created: text.nullish(),
+		user: userReply.nullish(),
+		value: text,
+	}),
 	'reactions.remove': z.null(),
 };

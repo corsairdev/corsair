@@ -13,12 +13,12 @@ Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every ope
 
 `shares.create`
 
-Makes a public link to a project. Anyone with the link gets in, without an account. The link is the server address, /share/, the hash, /auth.
+Makes a public link to a project. Anyone with the link gets in, without an account, until shares.delete: links do not end by themselves. The link is the server address, /share/, the hash, /auth.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.shares.create({ project: 3, permission: 1 });
+await corsair.vikunja.api.shares.create({ project: 999000003, permission: 0, password: 'made-up-pass' });
 ```
 
 **Input**
@@ -77,7 +77,7 @@ Deletes a public link. It stops working at once.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.vikunja.api.shares.delete({ project: 3, share: 2 });
+await corsair.vikunja.api.shares.delete({ project: 999000003, share: 999000002 });
 ```
 
 **Input**
@@ -98,7 +98,7 @@ await corsair.vikunja.api.shares.delete({ project: 3, share: 2 });
 
 `shares.get`
 
-Gives one public link to a project.
+Gives one public link to a project, without its hash.
 
 **Risk:** `read`
 
@@ -156,7 +156,7 @@ await corsair.vikunja.api.shares.get({ project: 3, share: 2 });
 
 `shares.list`
 
-Lists the public links to a project.
+Lists the public links to a project. The hash of a link is not shown, because it lets anyone in: shares.create gives it once. Gives 50 at a time unless per_page says otherwise.
 
 **Risk:** `read`
 

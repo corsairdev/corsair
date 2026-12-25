@@ -57,7 +57,8 @@ export const routes = {
 		path: '/labels',
 		query: ['page', 'per_page', 'q', 'format'],
 		riskLevel: 'read',
-		description: 'Lists the labels you can see.',
+		description:
+			'Lists the labels you can see. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'labels.create': {
 		method: 'POST',
@@ -97,7 +98,8 @@ export const routes = {
 		path: '/notifications',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists your notifications.',
+		description:
+			'Lists your notifications. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'notifications.markAllRead': {
 		method: 'POST',
@@ -111,7 +113,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes all your notifications.',
+		description: 'Deletes all your notifications in one call.',
 	},
 	'notifications.setRead': {
 		method: 'PUT',
@@ -126,7 +128,7 @@ export const routes = {
 		query: ['page', 'per_page', 'q', 'expand', 'is_archived', 'format'],
 		riskLevel: 'read',
 		description:
-			'Lists the projects you can see. Saved filters are among them, with negative ids.',
+			'Lists the projects you can see. Saved filters are among them, with negative ids. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'projects.create': {
 		method: 'POST',
@@ -141,7 +143,8 @@ export const routes = {
 		path: '/projects/deleted',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the projects in the trash.',
+		description:
+			'Lists the projects in the trash. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'projects.emptyTrash': {
 		method: 'DELETE',
@@ -151,7 +154,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes every project in the trash for good, as far as you may.',
+			'Deletes every project in the trash for good, as far as you may. It takes no list of projects: one call deletes them all.',
 	},
 	'projects.countDeleted': {
 		method: 'GET',
@@ -178,7 +181,6 @@ export const routes = {
 	'projects.setArchived': {
 		method: 'PATCH',
 		path: '/projects/{id}',
-		query: ['format'],
 		body: 'json',
 		contentType: 'application/merge-patch+json',
 		riskLevel: 'write',
@@ -188,12 +190,11 @@ export const routes = {
 	'projects.move': {
 		method: 'PATCH',
 		path: '/projects/{id}',
-		query: ['format'],
 		body: 'json',
 		contentType: 'application/merge-patch+json',
 		riskLevel: 'destructive',
 		description:
-			'Puts a project under another one or at the top level. This changes who has access. People who lose access also lose their task assignments there.',
+			'Puts a project under another one or at the top level. This changes who has access. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.',
 	},
 	'projects.delete': {
 		method: 'DELETE',
@@ -224,7 +225,8 @@ export const routes = {
 		path: '/projects/{id}/restore',
 		query: ['format'],
 		riskLevel: 'write',
-		description: 'Brings a project and the ones below it back from the trash.',
+		description:
+			'Brings a project and the ones below it back from the trash. Its public links work again.',
 	},
 	'projects.duplicate': {
 		method: 'POST',
@@ -232,7 +234,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Copies a project with its tasks, files, comments and labels. The people and links it is shared with are not copied.',
+			'Copies a project with its tasks, files, comments and labels. The people and links it is shared with are not copied, but everyone with access to the project it goes under gets access. Assigned people who have access to the copy are told.',
 	},
 	'projects.duplicateWithAccess': {
 		method: 'POST',
@@ -240,7 +242,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Copies a project with its tasks, and gives the same people and teams access to the copy. Public links are copied too.',
+			'Copies a project with its tasks, and gives the same people and teams access to the copy. Public links are copied too. Assigned people are told.',
 	},
 	'projects.getBackground': {
 		method: 'GET',
@@ -271,7 +273,8 @@ export const routes = {
 		path: '/projects/{project}/shares',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the public links to a project.',
+		description:
+			'Lists the public links to a project. The hash of a link is not shown, because it lets anyone in: shares.create gives it once. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'shares.create': {
 		method: 'POST',
@@ -279,13 +282,13 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a public link to a project. Anyone with the link gets in, without an account. The link is the server address, /share/, the hash, /auth.',
+			'Makes a public link to a project. Anyone with the link gets in, without an account, until shares.delete: links do not end by themselves. The link is the server address, /share/, the hash, /auth.',
 	},
 	'shares.get': {
 		method: 'GET',
 		path: '/projects/{project}/shares/{share}',
 		riskLevel: 'read',
-		description: 'Gives one public link to a project.',
+		description: 'Gives one public link to a project, without its hash.',
 	},
 	'shares.delete': {
 		method: 'DELETE',
@@ -313,7 +316,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Finds the tasks of a project, or of a saved filter by its negative id.',
+			'Finds the tasks of a project, or of a saved filter by its negative id. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'tasks.create': {
 		method: 'POST',
@@ -338,14 +341,15 @@ export const routes = {
 		query: ['expand', 'format'],
 		riskLevel: 'read',
 		description:
-			'Gives the task with this number in a project, such as 12 for LAU-12.',
+			'Gives the task with this number in a project, such as 12 for LAU-12. A task that moved away gives no answer under its old number: find it with tasks.list.',
 	},
 	'projectTeams.list': {
 		method: 'GET',
 		path: '/projects/{project}/teams',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the teams with access to a project.',
+		description:
+			'Lists the teams with access to a project. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'projectTeams.add': {
 		method: 'POST',
@@ -368,14 +372,15 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes away the access of a team to a project. People who lose access also lose their task assignments there.',
+			'Takes away the access of a team to a project. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.',
 	},
 	'projectUsers.list': {
 		method: 'GET',
 		path: '/projects/{project}/users',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the people a project is shared with directly.',
+		description:
+			'Lists the people a project is shared with directly. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'projectUsers.add': {
 		method: 'POST',
@@ -406,14 +411,15 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes away the direct access of a person to a project. People who lose access also lose their task assignments there.',
+			'Takes away the direct access of a person to a project. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.',
 	},
 	'views.list': {
 		method: 'GET',
 		path: '/projects/{project}/views',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the views of a project: list, gantt, table and kanban.',
+		description:
+			'Lists the views of a project: list, gantt, table and kanban. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'views.create': {
 		method: 'POST',
@@ -459,7 +465,8 @@ export const routes = {
 		path: '/projects/{project}/views/{view}/buckets',
 		query: ['expand', 'page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the buckets of a kanban view.',
+		description:
+			'Lists the buckets of a kanban view. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'buckets.create': {
 		method: 'POST',
@@ -486,7 +493,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists the buckets of a kanban view with their tasks. The page counts for the tasks of each bucket.',
+			'Lists the buckets of a kanban view with their tasks. Gives 50 tasks of each bucket at a time unless per_page says otherwise.',
 	},
 	'buckets.update': {
 		method: 'PUT',
@@ -529,7 +536,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Finds the tasks of a view, in the order and with the filter of that view.',
+			'Finds the tasks of a view, in the order and with the filter of that view. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'webhooks.list': {
 		method: 'GET',
@@ -537,7 +544,7 @@ export const routes = {
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
 		description:
-			'Lists the webhooks of a project. Only the server of each address is shown, because the rest can hold a login.',
+			'Lists the webhooks of a project. Only the server of each address is shown, because the rest can hold a login. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -587,7 +594,8 @@ export const routes = {
 			'format',
 		],
 		riskLevel: 'read',
-		description: 'Finds tasks in all your projects by words or a filter.',
+		description:
+			'Finds tasks in all your projects by words or a filter. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'tasks.updateMany': {
 		method: 'PUT',
@@ -596,7 +604,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the same fields on several tasks, and puts labels on or takes them off.',
+			'Changes the same fields on several tasks, and puts labels on them.',
+	},
+	'tasks.removeLabels': {
+		method: 'PUT',
+		path: '/tasks/bulk',
+		query: ['format'],
+		body: 'json',
+		riskLevel: 'destructive',
+		description: 'Takes labels off several tasks. Their other labels stay.',
 	},
 	'tasks.updateMatching': {
 		method: 'PUT',
@@ -621,7 +637,8 @@ export const routes = {
 		path: '/tasks/deleted',
 		query: ['page', 'per_page', 'format'],
 		riskLevel: 'read',
-		description: 'Lists the tasks in the trash.',
+		description:
+			'Lists the tasks in the trash. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'tasks.emptyTrash': {
 		method: 'DELETE',
@@ -631,7 +648,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes every task in the trash for good, in the projects you administer.',
+			'Deletes every task in the trash for good, in the projects you administer. It takes no list of tasks: one call deletes them all.',
 	},
 	'tasks.countDeleted': {
 		method: 'GET',
@@ -660,7 +677,6 @@ export const routes = {
 	'tasks.move': {
 		method: 'PATCH',
 		path: '/tasks/{task}',
-		query: ['format'],
 		body: 'json',
 		contentType: 'application/merge-patch+json',
 		riskLevel: 'write',
@@ -680,7 +696,8 @@ export const routes = {
 		path: '/tasks/{task}/assignees',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the people a task is assigned to.',
+		description:
+			'Lists the people a task is assigned to. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'assignees.add': {
 		method: 'POST',
@@ -709,7 +726,8 @@ export const routes = {
 		path: '/tasks/{task}/attachments',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the files of a task.',
+		description:
+			'Lists the files of a task. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'attachments.upload': {
 		method: 'POST',
@@ -751,7 +769,7 @@ export const routes = {
 		query: ['order_by', 'format', 'page', 'per_page', 'q'],
 		riskLevel: 'read',
 		description:
-			'Lists the comments on a task, oldest first unless order_by says otherwise.',
+			'Lists the comments on a task, oldest first unless order_by says otherwise. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'comments.create': {
 		method: 'POST',
@@ -792,14 +810,15 @@ export const routes = {
 		path: '/tasks/{task}/duplicate',
 		riskLevel: 'write',
 		description:
-			'Copies a task with its labels, assignees, files and reminders, in the same project.',
+			'Copies a task with its labels, assignees, files and reminders, in the same project. The assigned people are told.',
 	},
 	'taskLabels.list': {
 		method: 'GET',
 		path: '/tasks/{task}/labels',
 		query: ['page', 'per_page', 'q'],
 		riskLevel: 'read',
-		description: 'Lists the labels of a task.',
+		description:
+			'Lists the labels of a task. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'taskLabels.add': {
 		method: 'POST',
@@ -850,7 +869,7 @@ export const routes = {
 		query: ['page', 'per_page'],
 		riskLevel: 'read',
 		description:
-			'Lists the items in other tools a task is linked to, such as a pull request.',
+			'Lists the items in other tools a task is linked to, such as a pull request. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'references.set': {
 		method: 'PUT',
@@ -901,7 +920,8 @@ export const routes = {
 		path: '/teams',
 		query: ['page', 'per_page', 'q', 'include_public', 'format'],
 		riskLevel: 'read',
-		description: 'Lists your teams with their members.',
+		description:
+			'Lists your teams with their members. Gives 50 at a time unless per_page says otherwise.',
 	},
 	'teams.create': {
 		method: 'POST',
@@ -931,7 +951,6 @@ export const routes = {
 	'teams.setPublic': {
 		method: 'PATCH',
 		path: '/teams/{id}',
-		query: ['format'],
 		body: 'json',
 		contentType: 'application/merge-patch+json',
 		riskLevel: 'destructive',
@@ -946,7 +965,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a team. Its members lose the access they had through it. People who lose access also lose their task assignments there.',
+			'Deletes a team. Its members lose the access they had through it. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.',
 	},
 	'teams.addMember': {
 		method: 'POST',
@@ -963,7 +982,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes a person out of a team, with the access they had through it. People who lose access also lose their task assignments there.',
+			'Takes a person out of a team, with the access they had through it. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.',
 	},
 	'teams.toggleMemberAdmin': {
 		method: 'POST',

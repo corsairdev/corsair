@@ -18,7 +18,7 @@ Adds a person to a team. They get access to all its projects.
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.teams.addMember({ team: 2, username: 'sam' });
+await corsair.vikunja.api.teams.addMember({ team: 999000002, username: 'sam' });
 ```
 
 **Input**
@@ -132,12 +132,12 @@ await corsair.vikunja.api.teams.create({ name: 'Accounting' });
 
 `teams.delete`
 
-Deletes a team. Its members lose the access they had through it. People who lose access also lose their task assignments there.
+Deletes a team. Its members lose the access they had through it. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.vikunja.api.teams.delete({ id: 3 });
+await corsair.vikunja.api.teams.delete({ id: 999000003, delete_webhooks: false, revoke_link_shares: true });
 ```
 
 **Input**
@@ -145,8 +145,8 @@ await corsair.vikunja.api.teams.delete({ id: 3 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | Id of the team, from teams.list |
-| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
-| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+| `delete_webhooks` | `boolean` | Yes | true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off |
+| `revoke_link_shares` | `boolean` | Yes | true also deletes the public links those people made. false leaves the links working |
 
 
 
@@ -243,7 +243,7 @@ await corsair.vikunja.api.teams.get({ id: 3 });
 
 `teams.list`
 
-Lists your teams with their members.
+Lists your teams with their members. Gives 50 at a time unless per_page says otherwise.
 
 **Risk:** `read`
 
@@ -328,12 +328,17 @@ await corsair.vikunja.api.teams.list({});
 
 `teams.removeMember`
 
-Takes a person out of a team, with the access they had through it. People who lose access also lose their task assignments there.
+Takes a person out of a team, with the access they had through it. People who lose access also lose their task assignments there. Their webhooks are deleted when delete_webhooks is true. Public links they made keep working unless revoke_link_shares is true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.teams.removeMember({ team: 2, user: 'sam' });
+await corsair.vikunja.api.teams.removeMember({
+	team: 999000002,
+	user: 'sam',
+	delete_webhooks: false,
+	revoke_link_shares: true,
+});
 ```
 
 **Input**
@@ -342,8 +347,8 @@ await corsair.vikunja.api.teams.removeMember({ team: 2, user: 'sam' });
 |------|------|----------|-------------|
 | `team` | `number \| string` | Yes | Id of the team, from teams.list |
 | `user` | `string \| number` | Yes | Username of the person |
-| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
-| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+| `delete_webhooks` | `boolean` | Yes | true deletes the webhooks of people who lose access. false keeps them: they become yours, or are turned off |
+| `revoke_link_shares` | `boolean` | Yes | true also deletes the public links those people made. false leaves the links working |
 
 
 
@@ -361,7 +366,7 @@ Chooses whether everyone on the server can find a team. It works where the serve
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.teams.setPublic({ id: 3, is_public: false });
+await corsair.vikunja.api.teams.setPublic({ id: 999000003, is_public: false });
 ```
 
 **Input**
@@ -369,7 +374,6 @@ await corsair.vikunja.api.teams.setPublic({ id: 3, is_public: false });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | Id of the team, from teams.list |
-| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
 | `is_public` | `boolean` | Yes | true lets everyone on the server find the team when they share a project |
 
 
@@ -445,7 +449,7 @@ Turns a member into an administrator of the team, or an administrator into a mem
 **Risk:** `destructive`
 
 ```ts
-await corsair.vikunja.api.teams.toggleMemberAdmin({ team: 2, user: 'sam' });
+await corsair.vikunja.api.teams.toggleMemberAdmin({ team: 999000002, user: 'sam' });
 ```
 
 **Input**
@@ -479,7 +483,7 @@ Changes the name or description of a team. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.vikunja.api.teams.update({ id: 3, name: 'Accounting' });
+await corsair.vikunja.api.teams.update({ id: 999000003, name: 'Accounting' });
 ```
 
 **Input**
