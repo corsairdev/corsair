@@ -1,7 +1,7 @@
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
-import { hidden } from './address';
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Credentials } from './signin';
 import { forget, tokenFor } from './signin';
@@ -130,6 +130,7 @@ const shown = (row: unknown) =>
 export async function send(resolved: string, id: Id, args: Loose) {
 	const credentials: Credentials = JSON.parse(resolved);
 	if (id === 'files.upload') return upload(credentials, args);
+	if (id === 'webhooks.create') refuseHidden(args.url);
 	const reply = await call(credentials, id, routes[id], args);
 	if (id.startsWith('webhooks.'))
 		return Array.isArray(reply) ? reply.map(shown) : shown(reply);

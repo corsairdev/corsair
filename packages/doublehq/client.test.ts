@@ -322,3 +322,41 @@ test('months are given the way Double keys them', () => {
 	expect(values('2027-05')).toBe(false);
 	expect(values('2027-05-31')).toBe(false);
 });
+
+test('refuses the shown address of a webhook as a new one', async () => {
+	for (const url of ['https://h.example/[set]', 'https://h.example/%5Bset%5D'])
+		await expect(
+			connect().webhooks.create({ url, type: 'clientCreation' }),
+		).rejects.toThrow('Give the whole value');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('a new person of the practice comes with the clients they see', () => {
+	const invite = (more: object) =>
+		inputs['users.invite'].safeParse({
+			email: 'ana@example.com',
+			name: 'Ana',
+			...more,
+		}).success;
+	expect(invite({ role: 'manager', selectedAccounts: [311] })).toBe(true);
+	expect(invite({ role: 'practiceAdmin' })).toBe(true);
+	expect(invite({ role: 'manager' })).toBe(false);
+	expect(invite({ role: 'practiceEmployee', selectedAccounts: [] })).toBe(
+		false,
+	);
+	expect(
+		inputs['users.setAccess'].safeParse({ userId: 12, selectedAccounts: [] })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['users.setAccess'].safeParse({ userId: 12, selectedAccounts: [311] })
+			.success,
+	).toBe(true);
+});
+
+test('counts the activity log by the same kinds of record as the list', () => {
+	for (const id of ['activity.list', 'activity.count'] as const) {
+		expect(inputs[id].safeParse({ entity: 'Client' }).success).toBe(true);
+		expect(inputs[id].safeParse({ entity: 'file_copied' }).success).toBe(false);
+	}
+});

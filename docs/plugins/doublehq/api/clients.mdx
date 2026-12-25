@@ -13,7 +13,7 @@ Part of the [Double API reference](/plugins/doublehq/api), which lists every ope
 
 `clients.count`
 
-Count clients.
+Count clients. Archived ones are included unless status is active.
 
 **Risk:** `read`
 
@@ -27,7 +27,7 @@ await corsair.doublehq.api.clients.count({});
 |------|------|----------|-------------|
 | `id` | `string \| number` | No | Comma-separated list of client IDs to filter by |
 | `name` | `string` | No | Case-insensitive partial match on client name |
-| `status` | `active \| archived \| all` | No | Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. |
+| `status` | `active \| archived \| all` | No | Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. Left out, Double uses all. |
 
 
 
@@ -75,7 +75,7 @@ await corsair.doublehq.api.clients.countSummaries({});
 
 `clients.create`
 
-Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is.
+Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells.
 
 **Risk:** `destructive`
 
@@ -95,7 +95,7 @@ await corsair.doublehq.api.clients.create({
 | `name` | `string` | Yes | The client's name. |
 | `transactionsSettings` | `object` | No | Transaction settings. If not provided, defaults to all false values. |
 | `basis` | `ACCRUAL \| CASH \| null` | No | The accounting basis. |
-| `firstMonthOfFiscalYear` | `JANUARY \| FEBRUARY \| MARCH \| APRIL \| MAY \| JUNE \| JULY \| AUGUST \| SEPTEMBER \| OCTOBER \| NOVEMBER \| DECEMBER` | No | The first month of the fiscal year. |
+| `firstMonthOfFiscalYear` | `JANUARY \| FEBRUARY \| MARCH \| APRIL \| MAY \| JUNE \| JULY \| AUGUST \| SEPTEMBER \| OCTOBER \| NOVEMBER \| DECEMBER` | No | The first month of the fiscal year. Left out, Double uses JANUARY. |
 | `associatedCompaniesIds` | `(string \| number)[]` | No | Array of associated company IDs. |
 | `branchId` | `string \| number` | No | The ID of the branch to associate the client with. |
 | `userIds` | `(string \| number)[]` | No | Array of user IDs to grant access to the client. |
@@ -326,7 +326,7 @@ await corsair.doublehq.api.clients.getDetails({ clientId: 311 });
 
 `clients.list`
 
-List clients, or find them by name or status.
+List clients, or find them by name or status. Archived ones are included unless status is active.
 
 **Risk:** `read`
 
@@ -340,9 +340,9 @@ await corsair.doublehq.api.clients.list({});
 |------|------|----------|-------------|
 | `id` | `string \| number` | No | Comma-separated list of client IDs to filter by |
 | `name` | `string` | No | Case-insensitive partial match on client name |
-| `status` | `active \| archived \| all` | No | Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. |
-| `limit` | `number` | No | Maximum number of clients to return (max 100) |
-| `offset` | `number` | No | Number of clients to skip for pagination |
+| `status` | `active \| archived \| all` | No | Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. Left out, Double uses all. |
+| `limit` | `number` | No | Maximum number of clients to return (max 100). Left out, Double uses 50. |
+| `offset` | `number` | No | Number of clients to skip for pagination. Left out, Double uses 0. |
 
 
 
@@ -391,7 +391,7 @@ await corsair.doublehq.api.clients.listAttachments({ clientId: 311 });
 | `clientId` | `string \| number` | Yes | The ID of the client |
 | `type` | `string` | No | The type of attachment to filter by |
 | `offset` | `number` | No | The number of attachments to skip (for pagination) |
-| `limit` | `number` | No | The maximum number of attachments to return |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it, so go on with offset until a page is empty. |
 
 
 
@@ -482,7 +482,7 @@ await corsair.doublehq.api.clients.listSummaries({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `clientId` | `string \| number` | No | The ID of the client |
-| `limit` | `number` | No | The number of end closes to return |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it: compare with clients.countSummaries. |
 | `offset` | `number` | No | The number of end closes to skip |
 
 
@@ -523,7 +523,7 @@ await corsair.doublehq.api.clients.listSummaries({});
 
 `clients.replaceDetails`
 
-Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone.
+Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone. An empty text clears the page.
 
 **Risk:** `destructive`
 

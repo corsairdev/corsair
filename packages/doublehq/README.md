@@ -15,19 +15,19 @@ pnpm add @corsair-dev/doublehq
 | `activity.count` | `doublehq.api.activity.count` | `read` | Count the entries of the activity log. |
 | `activity.list` | `doublehq.api.activity.list` | `read` | List who did what in the practice. |
 | `branches.list` | `doublehq.api.branches.list` | `read` | List the branches of the practice. |
-| `clients.count` | `doublehq.api.clients.count` | `read` | Count clients. |
+| `clients.count` | `doublehq.api.clients.count` | `read` | Count clients. Archived ones are included unless status is active. |
 | `clients.countSummaries` | `doublehq.api.clients.countSummaries` | `read` | Count the clients in clients.listSummaries. |
-| `clients.create` | `doublehq.api.clients.create` | `destructive` | Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is. |
+| `clients.create` | `doublehq.api.clients.create` | `destructive` | Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells. |
 | `clients.get` | `doublehq.api.clients.get` | `read` | Get one client. |
 | `clients.getAssignments` | `doublehq.api.clients.getAssignments` | `read` | Get who prepares, reviews and manages a client. |
 | `clients.getDetails` | `doublehq.api.clients.getDetails` | `read` | Get the details page of a client, as HTML. |
-| `clients.list` | `doublehq.api.clients.list` | `read` | List clients, or find them by name or status. |
+| `clients.list` | `doublehq.api.clients.list` | `read` | List clients, or find them by name or status. Archived ones are included unless status is active. |
 | `clients.listAttachments` | `doublehq.api.clients.listAttachments` | `read` | List the attachments of a client. |
 | `clients.listContacts` | `doublehq.api.clients.listContacts` | `read` | List the contacts of a client. |
 | `clients.listSummaries` | `doublehq.api.clients.listSummaries` | `read` | List clients with their custom columns and open questions. |
-| `clients.replaceDetails` | `doublehq.api.clients.replaceDetails` | `destructive` | Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone. |
+| `clients.replaceDetails` | `doublehq.api.clients.replaceDetails` | `destructive` | Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone. An empty text clears the page. |
 | `closes.count` | `doublehq.api.closes.count` | `read` | Count month-end closes. |
-| `closes.create` | `doublehq.api.closes.create` | `write` | Open a close for a client. Without monthDate it is the next period of the client. |
+| `closes.create` | `doublehq.api.closes.create` | `write` | Open a close for a client. Without monthDate it is the next period of the client. People of the practice can get emails about its status and sign-offs. |
 | `closes.list` | `doublehq.api.closes.list` | `read` | List month-end closes with their status, people, due date and progress. |
 | `closes.listForClient` | `doublehq.api.closes.listForClient` | `read` | List the closes of one client, or find one by year and month. |
 | `comments.count` | `doublehq.api.comments.count` | `read` | Count comments. |
@@ -36,12 +36,12 @@ pnpm add @corsair-dev/doublehq
 | `contacts.get` | `doublehq.api.contacts.get` | `read` | Get one contact. |
 | `contacts.list` | `doublehq.api.contacts.list` | `read` | List contacts, or find one by email or phone number. |
 | `contacts.rename` | `doublehq.api.contacts.rename` | `write` | Change the first or last name of a contact. |
-| `contacts.setAccess` | `doublehq.api.contacts.setAccess` | `destructive` | Change what a contact can see, their phone number or two-step sign-in. clientIds takes the place of the clients there, and a client that is left out no longer sends its emails to them. |
+| `contacts.setAccess` | `doublehq.api.contacts.setAccess` | `destructive` | Change what a contact can see, their phone number or two-step sign-in. clientIds takes the place of the clients there, and a client that is left out no longer sends its emails to them. An empty clientIds takes all clients away. |
 | `customTasks.count` | `doublehq.api.customTasks.count` | `read` | Count tasks that belong to no close. |
 | `customTasks.create` | `doublehq.api.customTasks.create` | `write` | Create a task for a client, or for the practice without clientId. |
 | `customTasks.get` | `doublehq.api.customTasks.get` | `read` | Get one task that belongs to no close. |
 | `customTasks.list` | `doublehq.api.customTasks.list` | `read` | List tasks that belong to no close. |
-| `customTasks.update` | `doublehq.api.customTasks.update` | `write` | Assign a task, or change its due date or status. Completing a repeating task creates the next one. |
+| `customTasks.update` | `doublehq.api.customTasks.update` | `write` | Assign a task, or change its due date or status. Completing a repeating task creates the next one. People of the practice can get emails about the new status. |
 | `emails.count` | `doublehq.api.emails.count` | `read` | Count the emails with clients. |
 | `emails.list` | `doublehq.api.emails.list` | `read` | List the emails with clients. |
 | `files.count` | `doublehq.api.files.count` | `read` | Count the files and folders in a folder of a client. |
@@ -77,10 +77,10 @@ pnpm add @corsair-dev/doublehq
 | `organizers.list` | `doublehq.api.organizers.list` | `read` | List tax organizers, page by page. |
 | `organizers.listTemplates` | `doublehq.api.organizers.listTemplates` | `read` | List the templates of tax organizers. |
 | `organizers.rename` | `doublehq.api.organizers.rename` | `write` | Rename a tax organizer. |
-| `organizers.replaceContent` | `doublehq.api.organizers.replaceContent` | `destructive` | Replace the slides or the logic of a draft tax organizer. Read it with organizers.get, change that and send all of it: a slide you leave out is deleted, which needs confirmDeletions true. |
+| `organizers.replaceContent` | `doublehq.api.organizers.replaceContent` | `destructive` | Replace the slides or the logic of a draft tax organizer. Read it with organizers.get, change that and send all of it: a slide you leave out is deleted, which needs confirmDeletions true. The order you send is the order shown, a slide without an id is new, and an empty list deletes every slide. Only drafts can be changed. |
 | `organizers.setVisibility` | `doublehq.api.organizers.setVisibility` | `destructive` | Choose which roles of the practice can see a tax organizer and its answers. |
 | `organizers.updateResponses` | `doublehq.api.organizers.updateResponses` | `destructive` | Write answers in a tax organizer for the client. null clears an answer. All are checked first, so a refused call writes nothing. |
-| `posts.create` | `doublehq.api.posts.create` | `destructive` | Post a question in the client portal. The client can see it at once. userToContactQuestion asks the client and needs sentByUserId, contactToUserQuestion records a question of the client and needs sentByContactId. |
+| `posts.create` | `doublehq.api.posts.create` | `destructive` | Post a question in the client portal. The client can see it at once. userToContactQuestion asks the client and needs sentByUserId, contactToUserQuestion records a question of the client and needs sentByContactId. Double sends no email for the question itself, but reminds the client by email or text while it is unanswered when reminders are on. Without assignedToContactIds all contacts of the client see it, or none until it is assigned when the practice uses assignable questions. |
 | `posts.get` | `doublehq.api.posts.get` | `read` | Get one question with its messages. |
 | `posts.list` | `doublehq.api.posts.list` | `read` | List the questions to and from clients in the portal. |
 | `projects.count` | `doublehq.api.projects.count` | `read` | Count yearly projects. |
@@ -102,12 +102,12 @@ pnpm add @corsair-dev/doublehq
 | `tasks.get` | `doublehq.api.tasks.get` | `read` | Get one task of a close. |
 | `tasks.list` | `doublehq.api.tasks.list` | `read` | List the tasks of closes, or find them by client, close or person. |
 | `tasks.update` | `doublehq.api.tasks.update` | `write` | Assign a task of a close, or change its day of the month or its text. |
-| `taskTemplates.apply` | `doublehq.api.taskTemplates.apply` | `destructive` | Apply a task template to clients. Each gets its tasks, and nothing here takes them back. |
+| `taskTemplates.apply` | `doublehq.api.taskTemplates.apply` | `destructive` | Apply a task template to clients. Each gets its tasks, and nothing here takes them back. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells. |
 | `taskTemplates.list` | `doublehq.api.taskTemplates.list` | `read` | List task templates. |
 | `timers.count` | `doublehq.api.timers.count` | `read` | Count time entries. |
 | `timers.list` | `doublehq.api.timers.list` | `read` | List the time people recorded. |
 | `users.count` | `doublehq.api.users.count` | `read` | Count the people of the practice. |
-| `users.delete` | `doublehq.api.users.delete` | `destructive` | Delete a user of the practice. |
+| `users.delete` | `doublehq.api.users.delete` | `destructive` | Delete a user of the practice. Their tasks stay assigned to them. Double advises to remove a connected personal inbox first. |
 | `users.get` | `doublehq.api.users.get` | `read` | Get one person. |
 | `users.grantBranch` | `doublehq.api.users.grantBranch` | `destructive` | Let a person see a branch. |
 | `users.invite` | `doublehq.api.users.invite` | `destructive` | Create a user of the practice. Double emails them an invitation at once. A practiceAdmin sees every client. |

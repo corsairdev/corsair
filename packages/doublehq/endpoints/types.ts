@@ -1,11 +1,11 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -16,6 +16,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open: report rows, slides of an organizer and values of custom columns differ in shape.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // Named values the API reference does not list.
 const map = z.record(z.string(), z.json());
 
@@ -549,7 +555,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Maximum number of logs to return (for pagination).'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with activity.count.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -612,42 +620,16 @@ export const doublehqEndpointInputSchemas = {
 			.describe('The action performed, associated with the log (optional).'),
 		entity: z
 			.enum([
-				'client_portal_post_attached_file',
-				'client_portal_post_contact_assigned',
-				'client_portal_post_copied_file',
-				'client_portal_post_moved_file',
-				'client_portal_post_removed_file',
-				'client_resources_updated',
-				'client_updated',
-				'end_close_updated_status',
-				'file_copied',
-				'file_moved',
-				'file_removed',
-				'file_renamed',
-				'file_system_node_copied',
-				'file_system_node_created',
-				'file_system_node_deleted',
-				'file_system_node_moved',
-				'file_system_node_updated',
-				'task_assigned',
-				'task_attached_file',
-				'task_changed_due_date',
-				'task_changed_recurring_date',
-				'task_copied_file',
-				'task_created',
-				'task_deleted',
-				'task_moved_file',
-				'task_removed_file',
-				'task_updated',
-				'task_updated_priority',
-				'task_updated_section',
-				'task_updated_status',
-				'task_updated_tag',
-				'transaction_attached_file',
-				'transaction_copied_file',
-				'transaction_moved_file',
-				'transaction_removed_file',
-				'updated_practice',
+				'ClientPortalPost',
+				'Client',
+				'EndClose',
+				'File',
+				'FileSystemNode',
+				'NonClosingTask',
+				'Task',
+				'ProjectTask',
+				'Transaction',
+				'Practice',
 			])
 			.optional()
 			.describe('The type of entity associated with the log (optional).'),
@@ -658,14 +640,18 @@ export const doublehqEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of branches to skip for pagination'),
+			.describe(
+				'Number of branches to skip for pagination. Left out, Double uses 0.',
+			),
 		limit: z
 			.number()
 			.int()
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of branches to return (maximum 100)'),
+			.describe(
+				'Number of branches to return (maximum 100). Left out, Double uses 20.',
+			),
 	}),
 	'clients.list': z.strictObject({
 		id: id
@@ -680,7 +666,7 @@ export const doublehqEndpointInputSchemas = {
 			.enum(['active', 'archived', 'all'])
 			.optional()
 			.describe(
-				'Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both.',
+				'Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. Left out, Double uses all.',
 			),
 		limit: z
 			.number()
@@ -688,13 +674,17 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Maximum number of clients to return (max 100)'),
+			.describe(
+				'Maximum number of clients to return (max 100). Left out, Double uses 50.',
+			),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of clients to skip for pagination'),
+			.describe(
+				'Number of clients to skip for pagination. Left out, Double uses 0.',
+			),
 	}),
 	'clients.create': z.strictObject({
 		name: z.string().describe("The client's name."),
@@ -703,15 +693,21 @@ export const doublehqEndpointInputSchemas = {
 				isClassOn: z
 					.boolean()
 					.optional()
-					.describe('Indicates if class transactions are enabled.'),
+					.describe(
+						'Indicates if class transactions are enabled. Left out, Double uses false.',
+					),
 				isLocationOn: z
 					.boolean()
 					.optional()
-					.describe('Indicates if location transactions are enabled.'),
+					.describe(
+						'Indicates if location transactions are enabled. Left out, Double uses false.',
+					),
 				isCustomerOn: z
 					.boolean()
 					.optional()
-					.describe('Indicates if customer transactions are enabled.'),
+					.describe(
+						'Indicates if customer transactions are enabled. Left out, Double uses false.',
+					),
 			})
 			.optional()
 			.describe(
@@ -738,7 +734,9 @@ export const doublehqEndpointInputSchemas = {
 				'DECEMBER',
 			])
 			.optional()
-			.describe('The first month of the fiscal year.'),
+			.describe(
+				'The first month of the fiscal year. Left out, Double uses JANUARY.',
+			),
 		associatedCompaniesIds: z
 			.array(id)
 			.optional()
@@ -753,21 +751,49 @@ export const doublehqEndpointInputSchemas = {
 		templates: z
 			.strictObject({
 				closing: z
-					.strictObject({ ids: z.array(id).optional() })
+					.strictObject({
+						ids: z
+							.array(id)
+							.optional()
+							.describe(
+								'Array of closing task template IDs to apply to the client.',
+							),
+					})
 					.optional()
 					.describe(
 						'Closing task template configuration. If not provided or ids is empty, the default task template will be applied.',
 					),
 				tax: z
-					.strictObject({ ids: z.array(id).optional() })
+					.strictObject({
+						ids: z
+							.array(id)
+							.optional()
+							.describe(
+								'Array of tax task template IDs to apply to the client.',
+							),
+					})
 					.optional()
 					.describe('Tax task template configuration.'),
 				organizers: z
-					.strictObject({ ids: z.array(id).optional() })
+					.strictObject({
+						ids: z
+							.array(id)
+							.optional()
+							.describe(
+								'Array of organizer template IDs to apply to the client.',
+							),
+					})
 					.optional()
 					.describe('Organizer template configuration.'),
 				signatureRequests: z
-					.strictObject({ ids: z.array(id).optional() })
+					.strictObject({
+						ids: z
+							.array(id)
+							.optional()
+							.describe(
+								'Array of signature request template IDs to apply to the client.',
+							),
+					})
 					.optional()
 					.describe('Signature request template configuration.'),
 			})
@@ -795,7 +821,7 @@ export const doublehqEndpointInputSchemas = {
 			.enum(['active', 'archived', 'all'])
 			.optional()
 			.describe(
-				'Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both.',
+				'Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. Left out, Double uses all.',
 			),
 	}),
 	'closes.listForClient': z.strictObject({
@@ -837,7 +863,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The number of end closes to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with clients.countSummaries.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -856,7 +884,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The maximum number of attachments to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it, so go on with offset until a page is empty.',
+			),
 	}),
 	'clients.getDetails': z.strictObject({
 		clientId: segment.describe('The ID of the client'),
@@ -895,7 +925,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The maximum number of comments to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with comments.count.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -973,7 +1005,9 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of contacts to return (maximum 100)'),
+			.describe(
+				'How many to return. Up to 100. Double does not say how many come without it, so go on with offset until a page is empty.',
+			),
 	}),
 	'contacts.create': z.strictObject({
 		firstName: z.string().describe("Contact's first name"),
@@ -1041,7 +1075,7 @@ export const doublehqEndpointInputSchemas = {
 				.array(id)
 				.optional()
 				.describe(
-					'Array of client IDs to link the contact to (replaces existing clientIds)',
+					'Ids of the clients the contact belongs to, in place of the ones there. An empty list takes all of them away.',
 				),
 			hasClientAdminAccess: z
 				.boolean()
@@ -1092,7 +1126,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The maximum number of emails to retrieve'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with emails.count.',
+			),
 		offset: z.number().int().optional().describe('The offset for pagination'),
 		updatedFromTimestamp: instant
 			.optional()
@@ -1155,7 +1191,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The number of end closes to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with closes.count.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -1175,13 +1213,13 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Maximum number of items to return.'),
+			.describe('Maximum number of items to return. Left out, Double uses 50.'),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of items to skip.'),
+			.describe('Number of items to skip. Left out, Double uses 0.'),
 		type: z
 			.enum(['file', 'folder'])
 			.optional()
@@ -1195,8 +1233,13 @@ export const doublehqEndpointInputSchemas = {
 		sort: z
 			.enum(['name', 'createdAt'])
 			.optional()
-			.describe('Field to sort by (folders are always grouped before files).'),
-		order: z.enum(['asc', 'desc']).optional().describe('Sort direction.'),
+			.describe(
+				'Field to sort by (folders are always grouped before files). Left out, Double uses name.',
+			),
+		order: z
+			.enum(['asc', 'desc'])
+			.optional()
+			.describe('Sort direction. Left out, Double uses asc.'),
 	}),
 	'files.createFolder': z.strictObject({
 		clientId: segment.describe('The ID of the client'),
@@ -1255,13 +1298,17 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of hook subscriptions to return (maximum 100)'),
+			.describe(
+				'Number of hook subscriptions to return (maximum 100). Left out, Double uses 50.',
+			),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of hook subscriptions to skip'),
+			.describe(
+				'Number of hook subscriptions to skip. Left out, Double uses 0.',
+			),
 	}),
 	'webhooks.create': z.strictObject({
 		url: z
@@ -1473,8 +1520,19 @@ export const doublehqEndpointInputSchemas = {
 			.describe(
 				'Status to filter by. "published" matches both in-progress and completed organizers; the other values match a single status.',
 			),
-		page: z.number().int().min(1).optional(),
-		pageSize: z.number().int().min(1).max(100).optional(),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Left out, Double uses 1.'),
+		pageSize: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Left out, Double uses 25.'),
 	}),
 	'organizers.create': z.strictObject({
 		clientId: id.describe('The client to create the organizer for.'),
@@ -1519,7 +1577,9 @@ export const doublehqEndpointInputSchemas = {
 		includeTree: z
 			.boolean()
 			.optional()
-			.describe('Include the slide tree and conditional logic.'),
+			.describe(
+				'Include the slide tree and conditional logic. Left out, Double uses true.',
+			),
 		pdf: z
 			.enum(['pdf', 'pdf_and_files'])
 			.optional()
@@ -1546,9 +1606,7 @@ export const doublehqEndpointInputSchemas = {
 			slides: z
 				.array(map)
 				.optional()
-				.describe(
-					'The full desired slide state (declarative). See the endpoint description for the node semantics.',
-				),
+				.describe('The full desired slide state (declarative).'),
 			logic: z
 				.array(map)
 				.optional()
@@ -1572,9 +1630,19 @@ export const doublehqEndpointInputSchemas = {
 			responses: z
 				.array(
 					z.strictObject({
-						slideId: id,
-						value: open.nullable().optional(),
-						notApplicable: z.boolean().optional(),
+						slideId: id.describe('The slide to answer.'),
+						value: open
+							.nullable()
+							.optional()
+							.describe(
+								'The new response value; its shape depends on the slide type (a string for short_answer / date / number / dropdown, "yes" or "no" for yes_no, an array of options for multiple_choice, an array of entries, each an array of input strings, for text, an object with street / streetLine2 / city / state / zip for address). null clears the response.',
+							),
+						notApplicable: z
+							.boolean()
+							.optional()
+							.describe(
+								'true marks the slide Not Applicable (slides that are not required only); false removes the mark, keeping any stored value.',
+							),
 					}),
 				)
 				.min(1)
@@ -1622,7 +1690,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The limit of clientPortalPosts to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it, so go on with offset until a page is empty.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -1705,7 +1775,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('The number of end closes to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with projects.count.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -1719,13 +1791,15 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Maximum number of property columns to return'),
+			.describe(
+				'Maximum number of property columns to return. Left out, Double uses 50.',
+			),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of property columns to skip'),
+			.describe('Number of property columns to skip. Left out, Double uses 0.'),
 	}),
 	'properties.countColumns': z.strictObject({}),
 	'properties.listForColumn': z.strictObject({
@@ -1736,13 +1810,15 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Maximum number of property values to return'),
+			.describe(
+				'Maximum number of property values to return. Left out, Double uses 50.',
+			),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of property values to skip'),
+			.describe('Number of property values to skip. Left out, Double uses 0.'),
 	}),
 	'properties.countForColumn': z.strictObject({
 		propertyColumnId: segment.describe('The ID of the property column'),
@@ -1755,13 +1831,15 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Maximum number of properties to return'),
+			.describe(
+				'Maximum number of properties to return. Left out, Double uses 50.',
+			),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of properties to skip'),
+			.describe('Number of properties to skip. Left out, Double uses 0.'),
 	}),
 	'properties.create': z.strictObject({
 		clientId: segment.describe('The ID of the client'),
@@ -1773,8 +1851,14 @@ export const doublehqEndpointInputSchemas = {
 				z.boolean(),
 				z.array(z.string()),
 				z.strictObject({
-					fileKey: z.string().optional(),
-					fileName: z.string().optional(),
+					fileKey: z
+						.string()
+						.optional()
+						.describe('The file key for attachment properties'),
+					fileName: z
+						.string()
+						.optional()
+						.describe('The file name for attachment properties'),
 				}),
 			])
 			.nullable(),
@@ -1792,8 +1876,14 @@ export const doublehqEndpointInputSchemas = {
 				z.boolean(),
 				z.array(z.string()),
 				z.strictObject({
-					fileKey: z.string().optional(),
-					fileName: z.string().optional(),
+					fileKey: z
+						.string()
+						.optional()
+						.describe('The file key for attachment properties'),
+					fileName: z
+						.string()
+						.optional()
+						.describe('The file name for attachment properties'),
 				}),
 			])
 			.nullable(),
@@ -1887,7 +1977,9 @@ export const doublehqEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of sections to return (maximum 100)'),
+			.describe(
+				'How many to return. Up to 100. Double does not say how many come without it, so go on with offset until a page is empty.',
+			),
 	}),
 	'taskTemplates.list': z.strictObject({}),
 	'taskTemplates.apply': z.strictObject({
@@ -1944,7 +2036,9 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('the number of tasks to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with tasks.count.',
+			),
 		offset: z.number().int().optional().describe('the number of tasks to skip'),
 	}),
 	'tasks.count': z.strictObject({
@@ -2012,7 +2106,9 @@ export const doublehqEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('The number of tasks to return'),
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with customTasks.count.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2067,12 +2163,16 @@ export const doublehqEndpointInputSchemas = {
 			.number()
 			.int()
 			.optional()
-			.describe('Maximum number of timers to return (pagination).'),
+			.describe(
+				'Maximum number of timers to return (pagination). Left out, Double uses 20.',
+			),
 		offset: z
 			.number()
 			.int()
 			.optional()
-			.describe('Number of timers to skip (pagination).'),
+			.describe(
+				'Number of timers to skip (pagination). Left out, Double uses 0.',
+			),
 		startedFromTimestamp: instant
 			.optional()
 			.describe(
@@ -2125,7 +2225,13 @@ export const doublehqEndpointInputSchemas = {
 	}),
 	'users.list': z.strictObject({
 		offset: z.number().int().optional().describe('Number of users to skip'),
-		limit: z.number().int().optional().describe('Number of users to return'),
+		limit: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'How many to return. Double does not say how many come without it: compare with users.count.',
+			),
 	}),
 	'users.invite': z
 		.strictObject({
@@ -2147,7 +2253,7 @@ export const doublehqEndpointInputSchemas = {
 				.array(z.number().int())
 				.optional()
 				.describe(
-					'Client IDs the user has access to (not allowed for admin roles)',
+					'Ids of the clients the person sees. Needed for every role but practiceAdmin.',
 				),
 			hasTaxAccess: z
 				.boolean()
@@ -2160,6 +2266,12 @@ export const doublehqEndpointInputSchemas = {
 			(value) =>
 				value.role !== 'practiceAdmin' || value.selectedAccounts === undefined,
 			'A practiceAdmin sees every client, so leave out selectedAccounts',
+		)
+		.refine(
+			(value) =>
+				value.role === 'practiceAdmin' ||
+				Boolean(value.selectedAccounts?.length),
+			'Say in selectedAccounts which clients they see: Double does not say what they see without it',
 		),
 	'users.count': z.strictObject({}),
 	'users.get': z.strictObject({
@@ -2185,9 +2297,10 @@ export const doublehqEndpointInputSchemas = {
 				),
 			selectedAccounts: z
 				.array(z.number().int())
+				.min(1)
 				.optional()
 				.describe(
-					'Client IDs the user has access to (not allowed for admin roles)',
+					'Ids of the clients the person sees, in place of the ones there. Not for a practiceAdmin. An empty list is refused, because Double does not say what they see then.',
 				),
 			hasTaxAccess: z
 				.boolean()
@@ -2213,14 +2326,18 @@ export const doublehqEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.optional()
-			.describe('Number of branches to skip for pagination'),
+			.describe(
+				'Number of branches to skip for pagination. Left out, Double uses 0.',
+			),
 		limit: z
 			.number()
 			.int()
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Number of branches to return (maximum 100)'),
+			.describe(
+				'Number of branches to return (maximum 100). Left out, Double uses 50.',
+			),
 	}),
 	'users.grantBranch': z.strictObject({
 		userId: segment.describe('ID of the user'),

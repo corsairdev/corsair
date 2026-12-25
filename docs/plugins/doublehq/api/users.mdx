@@ -38,7 +38,7 @@ await corsair.doublehq.api.users.count({});
 
 `users.delete`
 
-Delete a user of the practice.
+Delete a user of the practice. Their tasks stay assigned to them. Double advises to remove a connected personal inbox first.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -150,7 +150,7 @@ await corsair.doublehq.api.users.invite({
 | `phoneNumber` | `string` | No | User's phone number |
 | `isMFAEnabled` | `boolean` | No | Whether MFA is enabled for the user |
 | `role` | `practiceAdmin \| practiceEmployee \| manager` | Yes | User's role (admin roles auto-enable tax access and cannot have selectedAccounts) |
-| `selectedAccounts` | `number[]` | No | Client IDs the user has access to (not allowed for admin roles) |
+| `selectedAccounts` | `number[]` | No | Ids of the clients the person sees. Needed for every role but practiceAdmin. |
 | `hasTaxAccess` | `boolean` | No | Whether user has tax access (automatically enabled for admin roles) |
 
 
@@ -182,7 +182,7 @@ await corsair.doublehq.api.users.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `offset` | `number` | No | Number of users to skip |
-| `limit` | `number` | No | Number of users to return |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it: compare with users.count. |
 
 
 
@@ -227,8 +227,8 @@ await corsair.doublehq.api.users.listBranches({ userId: 12 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string \| number` | Yes | ID of the user to get branches for |
-| `offset` | `number` | No | Number of branches to skip for pagination |
-| `limit` | `number` | No | Number of branches to return (maximum 100) |
+| `offset` | `number` | No | Number of branches to skip for pagination. Left out, Double uses 0. |
+| `limit` | `number` | No | Number of branches to return (maximum 100). Left out, Double uses 50. |
 
 
 
@@ -332,7 +332,7 @@ await corsair.doublehq.api.users.setAccess({
 | `phoneNumber` | `string` | No | User's phone number |
 | `isMFAEnabled` | `boolean` | No | Whether MFA is enabled for the user |
 | `role` | `practiceAdmin \| practiceEmployee \| manager` | No | User's role (promoting to admin auto-enables tax access and clears selectedAccounts) |
-| `selectedAccounts` | `number[]` | No | Client IDs the user has access to (not allowed for admin roles) |
+| `selectedAccounts` | `number[]` | No | Ids of the clients the person sees, in place of the ones there. Not for a practiceAdmin. An empty list is refused, because Double does not say what they see then. |
 | `hasTaxAccess` | `boolean` | No | Whether user has tax access |
 
 

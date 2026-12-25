@@ -39,7 +39,8 @@ export const routes = {
 		path: '/api/clients',
 		query: ['id', 'name', 'status', 'limit', 'offset'],
 		riskLevel: 'read',
-		description: 'List clients, or find them by name or status.',
+		description:
+			'List clients, or find them by name or status. Archived ones are included unless status is active.',
 	},
 	'clients.create': {
 		method: 'POST',
@@ -47,14 +48,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is.',
+			'Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells.',
 	},
 	'clients.count': {
 		method: 'GET',
 		path: '/api/clients/count',
 		query: ['id', 'name', 'status'],
 		riskLevel: 'read',
-		description: 'Count clients.',
+		description:
+			'Count clients. Archived ones are included unless status is active.',
 	},
 	'closes.listForClient': {
 		method: 'GET',
@@ -70,7 +72,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Open a close for a client. Without monthDate it is the next period of the client.',
+			'Open a close for a client. Without monthDate it is the next period of the client. People of the practice can get emails about its status and sign-offs.',
 	},
 	'files.listWithLinks': {
 		method: 'GET',
@@ -133,7 +135,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone.',
+			'Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone. An empty text clears the page.',
 	},
 	'comments.list': {
 		method: 'GET',
@@ -201,7 +203,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change what a contact can see, their phone number or two-step sign-in. clientIds takes the place of the clients there, and a client that is left out no longer sends its emails to them.',
+			'Change what a contact can see, their phone number or two-step sign-in. clientIds takes the place of the clients there, and a client that is left out no longer sends its emails to them. An empty clientIds takes all clients away.',
 	},
 	'notes.get': {
 		method: 'GET',
@@ -522,7 +524,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the slides or the logic of a draft tax organizer. Read it with organizers.get, change that and send all of it: a slide you leave out is deleted, which needs confirmDeletions true.',
+			'Replace the slides or the logic of a draft tax organizer. Read it with organizers.get, change that and send all of it: a slide you leave out is deleted, which needs confirmDeletions true. The order you send is the order shown, a slide without an id is new, and an empty list deletes every slide. Only drafts can be changed.',
 	},
 	'organizers.complete': {
 		method: 'PATCH',
@@ -568,7 +570,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Post a question in the client portal. The client can see it at once. userToContactQuestion asks the client and needs sentByUserId, contactToUserQuestion records a question of the client and needs sentByContactId.',
+			'Post a question in the client portal. The client can see it at once. userToContactQuestion asks the client and needs sentByUserId, contactToUserQuestion records a question of the client and needs sentByContactId. Double sends no email for the question itself, but reminds the client by email or text while it is unanswered when reminders are on. Without assignedToContactIds all contacts of the client see it, or none until it is assigned when the practice uses assignable questions.',
 	},
 	'posts.get': {
 		method: 'GET',
@@ -706,7 +708,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Apply a task template to clients. Each gets its tasks, and nothing here takes them back.',
+			'Apply a task template to clients. Each gets its tasks, and nothing here takes them back. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells.',
 	},
 	'tasks.get': {
 		method: 'GET',
@@ -763,7 +765,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Assign a task, or change its due date or status. Completing a repeating task creates the next one.',
+			'Assign a task, or change its due date or status. Completing a repeating task creates the next one. People of the practice can get emails about the new status.',
 	},
 	'customTasks.list': {
 		method: 'GET',
@@ -887,7 +889,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a user of the practice.',
+		description:
+			'Delete a user of the practice. Their tasks stay assigned to them. Double advises to remove a connected personal inbox first.',
 	},
 	'users.listBranches': {
 		method: 'GET',
