@@ -205,7 +205,14 @@ export async function send(
 			).file,
 		};
 	if (id === 'forms.fill')
-		fits(id, args.values, await call('forms.list', { file: args.file }));
+		args = {
+			...args,
+			values: fits(
+				id,
+				args.values,
+				await call('forms.list', { file: args.file }),
+			),
+		};
 	if (id === 'security.redactAreas')
 		bare(id, args, await call('pdfs.getDetails', { file: args.file }));
 	if (id === 'pdfs.addComments' || id === 'forms.addFields') {
@@ -278,40 +285,40 @@ function fits(id: string, values: unknown, form: unknown) {
 	const fields = new Map(
 		list.map((field) => [Object(field).name, Object(field)]),
 	);
-	const refuse = (name: string, why: string) =>
-		nothing(
-			id,
-			`${why}: ${JSON.stringify(name.slice(0, 80))}. Nothing was filled in`,
-		);
-	for (const [name, value] of Object.entries(Object(values))) {
-		const field = fields.get(name);
-		if (!field) throw refuse(name, 'the form has no field with this name');
-		if (['signature', 'button'].includes(field.type))
-			throw refuse(name, 'this field cannot be filled in');
-		if ((field.type === 'checkbox') !== (typeof value === 'boolean'))
-			throw refuse(
-				name,
-				'a checkbox takes true or false, and other fields do not',
+	const entries = Object.entries(Object(values));
+	const filled = new Map<string, unknown>(entries);
+	for (const [index, [name, value]] of entries.entries()) {
+		// The name of a field can say something about a person, so it is counted and not repeated.
+		const refuse = (why: string) =>
+			nothing(
+				id,
+				`${why} (number ${index + 1} in values). Nothing was filled in`,
 			);
+		const field = fields.get(name);
+		if (!field) throw refuse('the form has no field with this name');
+		if (['signature', 'button'].includes(field.type))
+			throw refuse('this field cannot be filled in');
+		if ((field.type === 'checkbox') !== (typeof value === 'boolean'))
+			throw refuse('a checkbox takes true or false, and other fields do not');
+		// The server passes over an empty text here, and PDF has this word for no choice.
+		if (field.type === 'radio' && value === '') filled.set(name, 'Off');
 		const choices = [value].flat();
 		if (Array.isArray(value) && field.multiSelect !== true)
-			throw refuse(name, 'this field takes one value');
+			throw refuse('this field takes one value');
 		if (
 			['combobox', 'listbox', 'radio'].includes(field.type) &&
 			value !== '' &&
 			!choices.every((choice) => field.options?.includes?.(String(choice)))
 		)
-			throw refuse(name, 'this is not one of the choices of the field');
+			throw refuse('this is not one of the choices of the field');
 		// Several choices go as one text with commas.
 		if (
 			field.multiSelect === true &&
 			choices.some((choice) => String(choice).includes(','))
 		)
-			throw refuse(
-				name,
-				'a choice with a comma cannot be picked in this field',
-			);
+			throw refuse('a choice with a comma cannot be picked in this field');
 	}
+	return Object.fromEntries(filled);
 }
 
 const PLACES = [

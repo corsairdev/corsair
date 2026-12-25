@@ -179,7 +179,7 @@ it('accepts every example in the API reference', () => {
 it('refuses an unknown argument and a path that leaves its place', async () => {
 	for (const c of wire) {
 		await expect(call(c.id, { ...c.args, notAField: 1 })).rejects.toThrow(
-			'notAField',
+			'a field that does not belong there',
 		);
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),

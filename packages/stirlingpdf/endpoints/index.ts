@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { send } from '../client';
 import type { StirlingPdfContext } from '../index';
 import type { Route } from '../transport';
@@ -13,16 +13,38 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-/** Names from a request or reply as they go into an error. A name can be data, such as an email address, so only what looks like a field is repeated. */
-const field = (name: PropertyKey) =>
-	/^(\d{1,4}|[a-z_][\w-]{0,63})$/i.test(String(name))
-		? String(name)
-		: '(name left out)';
-const place = (issue: z.core.$ZodIssue | undefined, top: string) =>
-	issue?.path.map(field).join('.') || top;
+/** The names a schema gives its fields. Any other name comes from the caller or the file, such as that of a form field, and can be personal. */
+function known(schema: z.ZodType) {
+	const names = new Set<string>();
+	JSON.stringify(
+		z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+		(key, value) => {
+			if (key === 'properties')
+				for (const name of Object.keys(value)) names.add(name);
+			return value;
+		},
+	);
+	return names;
+}
+function place(
+	schema: z.ZodType,
+	issue: z.core.$ZodIssue | undefined,
+	top: string,
+) {
+	const names = known(schema);
+	return (
+		issue?.path
+			.map((name) =>
+				typeof name === 'number' || names.has(String(name))
+					? String(name)
+					: '(name left out)',
+			)
+			.join('.') || top
+	);
+}
 const reason = (issue: z.core.$ZodIssue | undefined) =>
 	issue?.code === 'unrecognized_keys'
-		? `there is no field ${issue.keys.map(field).join(', ')}`
+		? 'it has a field that does not belong there'
 		: (issue?.message ?? 'not accepted');
 
 function operation<K extends Id>(
@@ -33,7 +55,7 @@ function operation<K extends Id>(
 		if (!input.success) {
 			const issue = input.error.issues[0];
 			throw new Error(
-				`Invalid Stirling PDF ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
+				`Invalid Stirling PDF ${id} input at ${place(inputs[id], issue, 'request')}: ${reason(issue)}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
@@ -41,7 +63,7 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		const { riskLevel }: Route = routes[id];
 		if (!output.success) {
-			const where = place(output.error.issues[0], 'the top level');
+			const where = place(outputs[id], output.error.issues[0], 'the top level');
 			throw new Error(
 				riskLevel === 'read'
 					? `Stirling PDF ${id} answered in a shape this operation does not know, at ${where}.`

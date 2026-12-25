@@ -1,6 +1,10 @@
+import { createCorsair } from 'corsair/core';
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { stirlingpdfEndpointInputSchemas as inputs } from './index';
+import {
+	stirlingpdfEndpointInputSchemas as inputs,
+	stirlingpdf,
+} from './index';
 
 const options = JSON.stringify({
 	baseUrl: 'https://pdf.example.org',
@@ -167,6 +171,7 @@ const form = {
 			multiSelect: true,
 		},
 		{ name: 'sign', type: 'signature' },
+		{ name: 'plan', type: 'radio', options: ['A', 'B'] },
 	],
 };
 test('fills in a form after reading its fields', async () => {
@@ -183,10 +188,23 @@ test('fills in a form after reading its fields', async () => {
 		...values,
 		rooms: 'Kitchen,Hall',
 	});
+	// The server passes over an empty text for a radio button.
+	calls = [];
+	replies = [json(form)];
+	await send(options, 'forms.fill', {
+		file,
+		values: { plan: '', pay: '', tenant: '' },
+	});
+	expect(JSON.parse(String(calls[1]?.body.data))).toEqual({
+		plan: 'Off',
+		pay: '',
+		tenant: '',
+	});
 });
 
 test.each([
 	[{ nope: 'x' }, 'no field with this name'],
+	[{ plan: ' ' }, 'not one of the choices'],
 	[{ constructor: 'x' }, 'no field with this name'],
 	[{ pay: 'Weekly' }, 'not one of the choices'],
 	[{ rooms: ['Kitchen', 'Attic'] }, 'not one of the choices'],
@@ -201,6 +219,8 @@ test.each([
 		send(options, 'forms.fill', { file, values: { ...values } }),
 	);
 	expect(error.message).toContain(words);
+	expect(error.message).toContain('number 1 in values');
+	expect(error.message).not.toContain(Object.keys(values)[0]);
 	expect(calls).toHaveLength(1);
 });
 
@@ -524,4 +544,43 @@ test('one image does not become a watermark and a text as well', () => {
 		false,
 	);
 	expect(accepts('forms.fill', { values: {} })).toBe(false);
+});
+
+test('repeats no names of the caller in an error', async () => {
+	const { api } = createCorsair({
+		plugins: [
+			stirlingpdf({ baseUrl: 'https://pdf.example.org', key: 'fixture' }),
+		],
+	}).stirlingpdf;
+	// Wrong on purpose, so the types are left behind.
+	const wrong = (call: unknown, args: object) =>
+		failure((call as (args: object) => Promise<unknown>)(args));
+	for (const [call, args, says] of [
+		[
+			api.pdfs.updateMetadata,
+			{ file, custom: { 'Sam-Reed': 123 } },
+			'at custom.(name left out)',
+		],
+		[
+			api.forms.fill,
+			{ file, values: { Sam_Reed: {} } },
+			'at values.(name left out)',
+		],
+		[
+			api.pdfs.updateMetadata,
+			{ file, Sam_Reed: 'x' },
+			'a field that does not belong there',
+		],
+		[api.pdfs.updateMetadata, { file, title: 5 }, 'at title'],
+		[
+			api.pdfs.addComments,
+			{ file, comments: [{ pageIndex: 'x' }] },
+			'at comments.0.pageIndex',
+		],
+	] as const) {
+		const { message } = await wrong(call, args);
+		expect(message).toContain(says);
+		expect(message).not.toMatch(/Sam.Reed/);
+	}
+	expect(calls).toEqual([]);
 });
