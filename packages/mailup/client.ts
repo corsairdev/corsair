@@ -293,18 +293,20 @@ export async function withRenewal<T>(
 async function checkGroups(key: string, args: Fields) {
 	const named = [args.inGroups, args.notInGroups].filter(Array.isArray).flat();
 	if (!named.length) return;
-	const reply = await send(
-		key,
-		'groups.list',
-		{ list_id: args.list_id, pageNumber: 0, pageSize: 1000 },
-		routes['groups.list'],
-	);
-	const items: Unchecked =
-		reply && typeof reply === 'object' && 'Items' in reply
-			? reply.Items
-			: undefined;
-	const known = Array.isArray(items) ? items.map((g) => g?.idGroup) : [];
-	const missing = named.filter((id) => !known.includes(id));
+	let missing = named;
+	// Reads on until every group is found or the list ends.
+	for (let pageNumber = 0; missing.length; pageNumber++) {
+		const reply = await send(
+			key,
+			'groups.list',
+			{ list_id: args.list_id, pageNumber, pageSize: 1000 },
+			routes['groups.list'],
+		);
+		const groups = itemsOf(reply) ?? [];
+		const known = groups.map((g) => Object(g).idGroup);
+		missing = missing.filter((id) => !known.includes(id));
+		if (groups.length < 1000) break;
+	}
 	if (missing.length)
 		throw new Error(
 			'MailUp messages.sendToList sent nothing: this list has no group ' +
@@ -368,15 +370,13 @@ const checks: { [K in Id]?: (key: string, args: Fields) => Promise<void> } = {
 		const { Number, Prefix, idMessage } = body as Record<string, string>;
 		// Answers 404 when the message is not in this list.
 		await readFirst(key, 'smsMessages.get', { list_id, message_id: idMessage });
-		// The same number can be saved with 00 or with a plus sign.
+		// The same number can be saved with 00 or with a plus sign. One search each.
 		const rest = Prefix!.replace(/^(00|\+)/, '') + Number;
-		const people = itemsOf(
-			await readFirst(key, 'recipients.find', {
-				sms: '00' + rest + ',+' + rest,
-			}),
-		);
-		if (!people) throw nothing(id, 'the number could not be looked up');
-		for (const person of people) checkPerson(id, person, 'Sms', list_id);
+		for (const sms of ['00' + rest, '+' + rest]) {
+			const people = itemsOf(await readFirst(key, 'recipients.find', { sms }));
+			if (!people) throw nothing(id, 'the number could not be looked up');
+			for (const person of people) checkPerson(id, person, 'Sms', list_id);
+		}
 	},
 	async 'trustedSenders.request'(key, { body }) {
 		const id = 'trustedSenders.request';

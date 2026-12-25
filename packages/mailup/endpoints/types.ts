@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -51,7 +52,7 @@ const paging = {
 	filterby: expression
 		.optional()
 		.describe(
-			"A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case.",
+			"A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here.",
 		),
 	orderby: expression
 		.optional()
@@ -164,7 +165,9 @@ const whole = {
 			'messages.get always shows null here. Send the present text to keep it, or an empty text for none.',
 		),
 	Notes: message.Notes.unwrap(),
-	UseDynamicField: message.UseDynamicField.unwrap(),
+	UseDynamicField: message.UseDynamicField.unwrap().describe(
+		'If messages.get does not show it, send true when the text holds personal fields, such as [firstname].',
+	),
 	Embed: message.Embed.unwrap(),
 	IsConfirmation: message.IsConfirmation.unwrap(),
 	TrackingInfo: message.TrackingInfo.unwrap(),

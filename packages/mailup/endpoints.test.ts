@@ -57,7 +57,11 @@ const lists = {
 const readsBefore: Record<string, Value[]> = {
 	'recipients.subscribe': [lists],
 	'smsRecipients.subscribe': [lists],
-	'smsMessages.sendToRecipient': [{ idMessage: 41 }, { Items: [lists] }],
+	'smsMessages.sendToRecipient': [
+		{ idMessage: 41 },
+		{ Items: [lists] },
+		{ Items: [] },
+	],
 	'trustedSenders.request': [
 		{ Items: [{ EmailAddress: 'news@example.org', StatusCode: 0 }] },
 	],
@@ -135,12 +139,40 @@ it('refuses a malformed token before a request and never repeats it', async () =
 });
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
-	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
-	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
-		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
-			field,
-		);
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+		// These have a file of their own.
+		...([
+			[
+				'messageAttachments.add',
+				{
+					list_id: 12,
+					message_id: 12,
+					slot: 1,
+					file: 'https://example.org/brochure.pdf',
+				},
+				'/List/{list_id}/Email/{message_id}/Attachment/{slot}',
+			],
+		] as [string, Json, string][]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
 it('names an unknown field without sending it', async () => {
@@ -260,6 +292,12 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'smsRecipients.add',
+	'smsRecipients.subscribe',
+	'recipients.add',
+	'recipients.addToGroup',
+	'recipients.importToList',
+	'recipients.importToGroup',
 	'messages.sendToList',
 	'messages.sendToRecipient',
 	'smsMessages.sendToRecipient',
@@ -454,6 +492,19 @@ describe('sending to groups of a list', () => {
 			expect(spy).toHaveBeenCalledTimes(1);
 		},
 	);
+	it('finds a group on a later page', async () => {
+		const spy = mock()
+			.mockResolvedValueOnce(
+				groups(...Array.from({ length: 1000 }, (_, i) => i + 1)),
+			)
+			.mockResolvedValueOnce(groups(1001))
+			.mockResolvedValueOnce(Response.json({ Id: 74, Sent: 7 }));
+		await send({ inGroups: [5, 1001] });
+		const pages = spy.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('pageNumber'),
+		);
+		expect(pages).toEqual(['0', '1', null]);
+	});
 	it('sends nothing when the groups cannot be read', async () => {
 		const spy = mock().mockResolvedValueOnce(Response.json({}));
 		await expect(send({ notInGroups: [89] })).rejects.toThrow('sent nothing');
@@ -521,6 +572,12 @@ it.each<[string, Json, Value[], string]>([
 	],
 	[
 		'smsMessages.sendToRecipient',
+		{ list_id: 6, body: text },
+		[{}, { Items: [] }, { Items: [lists] }],
+		'left this list',
+	],
+	[
+		'smsMessages.sendToRecipient',
 		{ list_id: 7, body: text },
 		[{}, { Items: [lists] }],
 		'has to confirm',
@@ -556,14 +613,17 @@ it.each<[string, Json, Value[], string]>([
 		);
 	},
 );
-it('looks a number up with both ways to write its prefix', async () => {
+it('looks a number up with both ways to write its prefix, one at a time', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json({ idMessage: 41 }))
 		.mockResolvedValueOnce(Response.json({ Items: [] }))
+		.mockResolvedValueOnce(Response.json({ Items: [] }))
 		.mockResolvedValueOnce(Response.json({ Sent: 1, idMessage: 41 }));
 	await call('smsMessages.sendToRecipient', { list_id: 1, body: text });
-	const { searchParams } = new URL(String(spy.mock.calls[1]![0]));
-	expect(searchParams.get('sms')).toBe('"00393351234567,+393351234567"');
+	const asked = spy.mock.calls.map(([url]) =>
+		new URL(String(url)).searchParams.get('sms'),
+	);
+	expect(asked).toEqual([null, '"00393351234567"', '"+393351234567"', null]);
 });
 it('sends an empty name with an import when nobody gives one', async () => {
 	const spy = mock().mockResolvedValueOnce(Response.json(7));

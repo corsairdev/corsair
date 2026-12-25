@@ -15,7 +15,7 @@ Part of the [MailUp API reference](/plugins/mailup/api), which lists every opera
 
 Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case, and an empty value clears the one that is there. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailup.api.recipients.add({
@@ -67,7 +67,7 @@ await corsair.mailup.api.recipients.add({
 
 Subscribe a person to the list of a group, and put them in the group. Someone who left the list stays unsubscribed. The fields you send are saved in every case, and an empty value clears the one that is there. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailup.api.recipients.addToGroup({
@@ -240,7 +240,7 @@ await corsair.mailup.api.recipients.deleteFromList({ list_id: 12, recipient_id: 
 
 `recipients.find`
 
-Find a person by email address or by mobile number, whether subscribed or not.
+Find a person by email address or by mobile number, whether subscribed or not. An empty list can also mean that the number is saved with another prefix.
 
 **Risk:** `read`
 
@@ -256,7 +256,7 @@ await corsair.mailup.api.recipients.find({ email: 'peter@example.com', pageNumbe
 | `sms` | `string` | No | Mobile number with its country prefix, such as 00393351234567. |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
-| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
 | `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
 
 
@@ -402,7 +402,7 @@ await corsair.mailup.api.recipients.importAsUnsubscribed({
 
 Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailup.api.recipients.importToGroup({
@@ -454,7 +454,7 @@ await corsair.mailup.api.recipients.importToGroup({
 
 Subscribe up to 5,000 people to a list in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailup.api.recipients.importToList({
@@ -581,7 +581,7 @@ await corsair.mailup.api.recipients.listGroups({
 | `recipient_id` | `number \| string` | Yes | — |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
-| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
 | `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
 
 
@@ -635,7 +635,7 @@ await corsair.mailup.api.recipients.listPending({ list_id: 12, pageNumber: 0, pa
 | `list_id` | `number \| string` | Yes | — |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
-| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
 | `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
 
 
@@ -693,7 +693,7 @@ await corsair.mailup.api.recipients.listSubscribed({ list_id: 12, pageNumber: 0,
 | `list_id` | `number \| string` | Yes | — |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
-| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
 | `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
 
 
@@ -751,7 +751,7 @@ await corsair.mailup.api.recipients.listSubscriptions({ recipient_id: 12, pageNu
 | `recipient_id` | `number \| string` | Yes | — |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
-| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
 | `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
 
 
@@ -808,7 +808,7 @@ await corsair.mailup.api.recipients.listUnsubscribed({ list_id: 12, pageNumber: 
 | `list_id` | `number \| string` | Yes | — |
 | `pageNumber` | `number` | No | The first page is 0. |
 | `pageSize` | `number` | No | The default is 20. |
-| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. |
+| `filterby` | `string` | No | A condition on the fields of the reply, such as Email=='peter@example.com' or Subject.Contains('sale'). Text has to match upper and lower case. An empty list can also mean a wrong field or value here. |
 | `orderby` | `string` | No | A field and a direction, such as idMessage desc. |
 
 

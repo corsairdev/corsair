@@ -170,7 +170,7 @@ export const routes = {
 		query: ['email', 'sms', 'pageNumber', 'pageSize', 'filterby', 'orderby'],
 		riskLevel: 'read',
 		description:
-			'Find a person by email address or by mobile number, whether subscribed or not.',
+			'Find a person by email address or by mobile number, whether subscribed or not. An empty list can also mean that the number is saved with another prefix.',
 		quoted: ['email', 'sms'],
 	},
 	'recipients.get': {
@@ -225,7 +225,7 @@ export const routes = {
 		method: 'POST',
 		path: '/List/{list_id}/Recipient',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Subscribe a person to a list. Someone who left the list stays unsubscribed, but the fields you send are saved in every case, and an empty value clears the one that is there. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.',
 	},
@@ -241,7 +241,7 @@ export const routes = {
 		method: 'POST',
 		path: '/Group/{group_id}/Recipient',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Subscribe a person to the list of a group, and put them in the group. Someone who left the list stays unsubscribed. The fields you send are saved in every case, and an empty value clears the one that is there. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the person.',
 	},
@@ -249,7 +249,7 @@ export const routes = {
 		method: 'POST',
 		path: '/List/{list_id}/Recipients',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Subscribe up to 5,000 people to a list in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.',
 	},
@@ -257,7 +257,7 @@ export const routes = {
 		method: 'POST',
 		path: '/Group/{group_id}/Recipients',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Subscribe up to 5,000 people to the list of a group, and put them in the group, in the background. People who left the list or still have to confirm stay as they are. An empty value changes nothing. MailUp runs one import at a time. The reply is the import ID for imports.getStatus. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic emails of the account can go to the people.',
 	},
@@ -774,7 +774,7 @@ export const routes = {
 		method: 'POST',
 		path: '/Sms/List/{list_id}/Recipient',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Subscribe a mobile number to the texts of a list. The reply is the recipient ID. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits. Automatic messages of the account can go to the person.',
 	},
@@ -782,7 +782,7 @@ export const routes = {
 		method: 'POST',
 		path: '/Sms/List/{list_id}/Subscribe/{recipient_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Subscribe a person who is in the account to the texts of a list. It reads the person first, and refuses if they left those texts or still have to confirm. If SendConfirmSms is on for the list, a new mobile number gets a welcome text, which uses SMS credits.',
 		empty: true,
