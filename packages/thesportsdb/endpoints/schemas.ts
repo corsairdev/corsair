@@ -563,4 +563,8 @@ export const Country = z.looseObject({
 export const listOf = <K extends string, T extends z.ZodType>(
 	name: K,
 	record: T,
-) => z.looseObject({ [name]: record.array() } as Record<K, z.ZodArray<T>>);
+) =>
+	z.looseObject({
+		[name]: record.array(),
+		note: z.string().optional(),
+	} as Record<K, z.ZodArray<T>> & { note: z.ZodOptional<z.ZodString> });

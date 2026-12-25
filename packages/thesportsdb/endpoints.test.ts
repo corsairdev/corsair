@@ -123,6 +123,11 @@ describe('failures', () => {
 		jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('secret'));
 		await expect(call(id, args)).rejects.toThrow('Could not reach TheSportsDB');
 	});
+	it('says when the service takes too long', async () => {
+		jest.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+		jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('aborted'));
+		await expect(call(id, args)).rejects.toThrow('within 60 seconds');
+	});
 	it('stops reading a reply that is too large', async () => {
 		const chunk = new Uint8Array(8 * 1024 * 1024).fill(32);
 		let sent = 0;

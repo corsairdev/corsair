@@ -14,7 +14,7 @@ description: "API reference for the TheSportsDB plugin in Corsair: every `thespo
 
 `events.get`
 
-Read one event: teams, score, time, place, round and pictures.
+Read one event: teams, score, time, place, round and pictures. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.
 
 **Risk:** `read`
 
@@ -35,6 +35,7 @@ await corsair.thesportsdb.api.events.get({ event_id: 441613 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -127,6 +128,7 @@ await corsair.thesportsdb.api.events.getHighlights({ event_id: 2044892 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -219,6 +221,7 @@ await corsair.thesportsdb.api.events.getLineup({ event_id: 1937584 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -254,7 +257,7 @@ await corsair.thesportsdb.api.events.getLineup({ event_id: 1937584 });
 
 `events.listByDay`
 
-List the events of a day, for one sport or league.
+List the events of a day, for one sport or league. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. For an evening in the Americas, read that day and the next one.
 
 **Risk:** `read`
 
@@ -267,7 +270,7 @@ await corsair.thesportsdb.api.events.listByDay({ date: '2014-10-10', sport: 'Soc
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `date` | `string` | Yes | Day, such as 2024-10-12. |
-| `sport` | `string` | No | Sport, such as Soccer or Ice Hockey. |
+| `sport` | `string` | No | Sport, such as Soccer or Ice Hockey. Sports have the names of reference.listSports: Soccer and American Football, not Football. |
 | `league_id` | `number` | No | ID of the league, from leagues.search. |
 
 
@@ -277,6 +280,7 @@ await corsair.thesportsdb.api.events.listByDay({ date: '2014-10-10', sport: 'Soc
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `events` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="events full type">
@@ -348,7 +352,7 @@ await corsair.thesportsdb.api.events.listByDay({ date: '2014-10-10', sport: 'Soc
 
 `events.listHighlights`
 
-List the events of a day that have a highlights video.
+List the events of a day that have a highlights video, 50 at most. The day is in UTC.
 
 **Risk:** `read`
 
@@ -361,7 +365,7 @@ await corsair.thesportsdb.api.events.listHighlights({ date: '2024-07-07' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `date` | `string` | Yes | Day, such as 2024-07-07. |
-| `sport` | `string` | No | Sport, such as Motorsport. |
+| `sport` | `string` | No | Sport, such as Motorsport. Sports have the names of reference.listSports: Soccer and American Football, not Football. |
 | `league_id` | `number` | No | ID of the league, from leagues.search. |
 
 
@@ -371,6 +375,7 @@ await corsair.thesportsdb.api.events.listHighlights({ date: '2024-07-07' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tvhighlights` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="tvhighlights full type">
@@ -421,6 +426,7 @@ await corsair.thesportsdb.api.events.listResults({ event_id: 652890 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -475,6 +481,7 @@ await corsair.thesportsdb.api.events.listStats({ event_id: 1937584 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -522,6 +529,7 @@ await corsair.thesportsdb.api.events.listTimeline({ event_id: 1937584 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -559,7 +567,7 @@ await corsair.thesportsdb.api.events.listTimeline({ event_id: 1937584 });
 
 `events.listTv`
 
-List the TV channels that show an event.
+List the TV channels that show an event. Times are in UTC.
 
 **Risk:** `read`
 
@@ -580,6 +588,7 @@ await corsair.thesportsdb.api.events.listTv({ event_id: 584911 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -617,7 +626,7 @@ await corsair.thesportsdb.api.events.listTv({ event_id: 584911 });
 
 `events.search`
 
-Search matches, races and other events by name.
+Search matches, races and other events by name. Returns 10 at most and has no next page, so two teams that often meet need the date in the name. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.
 
 **Risk:** `read`
 
@@ -629,7 +638,7 @@ await corsair.thesportsdb.api.events.search({ name: 'arsenal_vs_chelsea' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | Yes | Name of the event. For a match, put _vs_ between the teams, such as Arsenal_vs_Chelsea. |
+| `name` | `string` | Yes | Name of the event. For a match, put _vs_ between the teams, such as Arsenal_vs_Chelsea. With competition and date it finds one match, such as fifa_world_cup_2022-12-18_argentina_vs_france. |
 
 
 
@@ -638,6 +647,7 @@ await corsair.thesportsdb.api.events.search({ name: 'arsenal_vs_chelsea' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="search full type">
@@ -688,6 +698,7 @@ await corsair.thesportsdb.api.leagues.get({ league_id: 4328 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -754,7 +765,7 @@ await corsair.thesportsdb.api.leagues.get({ league_id: 4328 });
 
 `leagues.getTable`
 
-Read the standings of a league. The large soccer leagues have one.
+Read the standings of a league. Only the featured soccer leagues have a table.
 
 **Risk:** `read`
 
@@ -776,6 +787,7 @@ await corsair.thesportsdb.api.leagues.getTable({ league_id: 4328, season: '2020-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `table` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="table full type">
@@ -831,6 +843,7 @@ await corsair.thesportsdb.api.leagues.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `all` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="all full type">
@@ -879,6 +892,7 @@ await corsair.thesportsdb.api.leagues.listBySport({ sport_id: 106 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="list full type">
@@ -927,6 +941,7 @@ await corsair.thesportsdb.api.leagues.listSeasons({ league_id: 4328 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="list full type">
@@ -947,7 +962,7 @@ await corsair.thesportsdb.api.leagues.listSeasons({ league_id: 4328 });
 
 `leagues.search`
 
-Search leagues and competitions by name.
+Search leagues and competitions by name. Returns 10 at most.
 
 **Risk:** `read`
 
@@ -968,6 +983,7 @@ await corsair.thesportsdb.api.leagues.search({ name: 'english_premier_league' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="search full type">
@@ -997,7 +1013,7 @@ await corsair.thesportsdb.api.leagues.search({ name: 'english_premier_league' })
 
 `livescores.list`
 
-List the live scores of all sports.
+List the live scores of all sports, 500 at most. The list also has matches of today that have not started or are over: strStatus and strProgress say which, such as NS, 1H, HT or FT, and sometimes only one of the two is filled. Times are in UTC, except `updated`. Not every sport and league has live scores, so an empty list does not mean that nothing is on.
 
 **Risk:** `read`
 
@@ -1013,6 +1029,7 @@ await corsair.thesportsdb.api.livescores.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `livescore` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="livescore full type">
@@ -1052,7 +1069,7 @@ await corsair.thesportsdb.api.livescores.list({});
 
 `livescores.listByLeague`
 
-List the live scores of one league.
+List the live scores of one league, 100 at most. The list also has matches of today that have not started or are over: strStatus and strProgress say which, such as NS, 1H, HT or FT, and sometimes only one of the two is filled. Times are in UTC, except `updated`. Not every sport and league has live scores, so an empty list does not mean that nothing is on.
 
 **Risk:** `read`
 
@@ -1073,6 +1090,7 @@ await corsair.thesportsdb.api.livescores.listByLeague({ league_id: 4399 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `livescore` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="livescore full type">
@@ -1112,7 +1130,7 @@ await corsair.thesportsdb.api.livescores.listByLeague({ league_id: 4399 });
 
 `livescores.listBySport`
 
-List the live scores of one sport.
+List the live scores of one sport, 100 at most. The list also has matches of today that have not started or are over: strStatus and strProgress say which, such as NS, 1H, HT or FT, and sometimes only one of the two is filled. Times are in UTC, except `updated`. Not every sport and league has live scores, so an empty list does not mean that nothing is on.
 
 **Risk:** `read`
 
@@ -1124,7 +1142,7 @@ await corsair.thesportsdb.api.livescores.listBySport({ sport: 'soccer' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sport` | `string` | Yes | Sport, such as Soccer, Basketball or Ice Hockey. |
+| `sport` | `string` | Yes | Sport, such as Soccer, Basketball or Ice Hockey. Sports have the names of reference.listSports: Soccer and American Football, not Football. |
 
 
 
@@ -1133,6 +1151,7 @@ await corsair.thesportsdb.api.livescores.listBySport({ sport: 'soccer' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `livescore` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="livescore full type">
@@ -1174,7 +1193,7 @@ await corsair.thesportsdb.api.livescores.listBySport({ sport: 'soccer' });
 
 `players.get`
 
-Read one player: team, position, nationality, birth, height, description and pictures.
+Read one player: team, position, nationality, birth, height, wage, description and pictures. Fans enter these data by hand, so check a figure such as strWage before you quote it.
 
 **Risk:** `read`
 
@@ -1195,6 +1214,7 @@ await corsair.thesportsdb.api.players.get({ player_id: 34146304 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -1301,6 +1321,7 @@ await corsair.thesportsdb.api.players.listByTeam({ team_id: 133604 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="list full type">
@@ -1330,7 +1351,7 @@ await corsair.thesportsdb.api.players.listByTeam({ team_id: 133604 });
 
 `players.listContracts`
 
-List the contracts of a player, with team and years.
+List the contracts of a player, with team, years and wage. Fans enter these data by hand, so check a figure such as strWage before you quote it.
 
 **Risk:** `read`
 
@@ -1351,6 +1372,7 @@ await corsair.thesportsdb.api.players.listContracts({ player_id: 34146304 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -1380,7 +1402,7 @@ await corsair.thesportsdb.api.players.listContracts({ player_id: 34146304 });
 
 `players.listFormerTeams`
 
-List the teams a player was in before.
+List the teams a player was in before, with the transfers. Fans enter these data by hand, so check a figure such as strWage before you quote it.
 
 **Risk:** `read`
 
@@ -1401,6 +1423,7 @@ await corsair.thesportsdb.api.players.listFormerTeams({ player_id: 34146304 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -1451,6 +1474,7 @@ await corsair.thesportsdb.api.players.listHonours({ player_id: 34146304 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -1504,6 +1528,7 @@ await corsair.thesportsdb.api.players.listMilestones({ player_id: 34146304 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -1533,7 +1558,7 @@ await corsair.thesportsdb.api.players.listMilestones({ player_id: 34146304 });
 
 `players.listStats`
 
-List the statistics of a player, by season and competition.
+List the statistics of a player, by season and competition. Fans enter these data by hand, so check a figure such as strWage before you quote it.
 
 **Risk:** `read`
 
@@ -1554,6 +1579,7 @@ await corsair.thesportsdb.api.players.listStats({ player_id: 34146304 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -1586,7 +1612,7 @@ await corsair.thesportsdb.api.players.listStats({ player_id: 34146304 });
 
 `players.search`
 
-Search players by name.
+Search players by name. Returns 10 at most.
 
 **Risk:** `read`
 
@@ -1607,6 +1633,7 @@ await corsair.thesportsdb.api.players.search({ name: 'harry_kane' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="search full type">
@@ -1654,6 +1681,7 @@ await corsair.thesportsdb.api.reference.listCountries({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `all` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="all full type">
@@ -1696,6 +1724,7 @@ await corsair.thesportsdb.api.reference.listSports({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `all` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="all full type">
@@ -1724,7 +1753,7 @@ await corsair.thesportsdb.api.reference.listSports({});
 
 `schedule.listLeagueSeason`
 
-List all events of a league in one season.
+List all events of a league in one season, 3000 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.
 
 **Risk:** `read`
 
@@ -1746,6 +1775,7 @@ await corsair.thesportsdb.api.schedule.listLeagueSeason({ league_id: 4328, seaso
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `schedule` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="schedule full type">
@@ -1817,7 +1847,7 @@ await corsair.thesportsdb.api.schedule.listLeagueSeason({ league_id: 4328, seaso
 
 `schedule.listNext`
 
-List the next events of a league, team or venue, up to ten.
+List the next events of a league, team or venue, about ten at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.
 
 **Risk:** `read`
 
@@ -1839,6 +1869,7 @@ await corsair.thesportsdb.api.schedule.listNext({ of: 'league', id: 4328 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `schedule` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="schedule full type">
@@ -1910,7 +1941,7 @@ await corsair.thesportsdb.api.schedule.listNext({ of: 'league', id: 4328 });
 
 `schedule.listPrevious`
 
-List the last events of a league, team or venue, up to ten, with scores.
+List the last events of a league, team or venue, about ten at most, with scores. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.
 
 **Risk:** `read`
 
@@ -1932,6 +1963,7 @@ await corsair.thesportsdb.api.schedule.listPrevious({ of: 'league', id: 4328 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `schedule` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="schedule full type">
@@ -2003,7 +2035,7 @@ await corsair.thesportsdb.api.schedule.listPrevious({ of: 'league', id: 4328 });
 
 `schedule.listTeamSeason`
 
-List all events of a team in this season.
+List all events of a team in this season, 250 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.
 
 **Risk:** `read`
 
@@ -2024,6 +2056,7 @@ await corsair.thesportsdb.api.schedule.listTeamSeason({ team_id: 133602 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `schedule` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="schedule full type">
@@ -2118,6 +2151,7 @@ await corsair.thesportsdb.api.teams.get({ team_id: 133612 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -2222,6 +2256,7 @@ await corsair.thesportsdb.api.teams.listByLeague({ league_id: 4328 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="list full type">
@@ -2279,6 +2314,7 @@ await corsair.thesportsdb.api.teams.listEquipment({ team_id: 133597 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -2305,7 +2341,7 @@ await corsair.thesportsdb.api.teams.listEquipment({ team_id: 133597 });
 
 `teams.search`
 
-Search teams by name.
+Search teams by name. Returns 10 at most.
 
 **Risk:** `read`
 
@@ -2326,6 +2362,7 @@ await corsair.thesportsdb.api.teams.search({ name: 'manchester_united' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="search full type">
@@ -2364,7 +2401,7 @@ await corsair.thesportsdb.api.teams.search({ name: 'manchester_united' });
 
 `tv.listByChannel`
 
-List the TV broadcasts on one channel.
+List the TV broadcasts on one channel. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.
 
 **Risk:** `read`
 
@@ -2385,6 +2422,7 @@ await corsair.thesportsdb.api.tv.listByChannel({ channel: 'sky_sports_main_event
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2422,7 +2460,7 @@ await corsair.thesportsdb.api.tv.listByChannel({ channel: 'sky_sports_main_event
 
 `tv.listByCountry`
 
-List the TV broadcasts in one country.
+List the TV broadcasts in one country. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.
 
 **Risk:** `read`
 
@@ -2443,6 +2481,7 @@ await corsair.thesportsdb.api.tv.listByCountry({ country: 'united_kingdom' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2480,7 +2519,7 @@ await corsair.thesportsdb.api.tv.listByCountry({ country: 'united_kingdom' });
 
 `tv.listByDay`
 
-List the TV broadcasts on one day.
+List the TV broadcasts on one day. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.
 
 **Risk:** `read`
 
@@ -2501,6 +2540,7 @@ await corsair.thesportsdb.api.tv.listByDay({ date: '2024-06-22' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2538,7 +2578,7 @@ await corsair.thesportsdb.api.tv.listByDay({ date: '2024-06-22' });
 
 `tv.listBySport`
 
-List the TV broadcasts of one sport.
+List the TV broadcasts of one sport. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.
 
 **Risk:** `read`
 
@@ -2550,7 +2590,7 @@ await corsair.thesportsdb.api.tv.listBySport({ sport: 'motorsport' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sport` | `string` | Yes | Sport, such as Motorsport. |
+| `sport` | `string` | Yes | Sport, such as Motorsport. Sports have the names of reference.listSports: Soccer and American Football, not Football. |
 
 
 
@@ -2559,6 +2599,7 @@ await corsair.thesportsdb.api.tv.listBySport({ sport: 'motorsport' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2619,6 +2660,7 @@ await corsair.thesportsdb.api.venues.get({ venue_id: 15910 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `lookup` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="lookup full type">
@@ -2665,7 +2707,7 @@ await corsair.thesportsdb.api.venues.get({ venue_id: 15910 });
 
 `venues.search`
 
-Search stadiums and other venues by name.
+Search stadiums and other venues by name. Returns 10 at most.
 
 **Risk:** `read`
 
@@ -2686,6 +2728,7 @@ await corsair.thesportsdb.api.venues.search({ name: 'wembley' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="search full type">

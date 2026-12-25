@@ -41,6 +41,25 @@ const name = z
 	.regex(/^[^/\\?#%]+$/, 'leave / \\ ? # and % out')
 	.refine((text) => !/^\.+$/.test(text), 'give a name')
 	.transform((text) => encodeURIComponent(text.replace(/\s+/g, '_')));
+/** /livescore/ also takes the word all or the ID of a league, which are operations of their own. */
+const sportName = name.refine(
+	(text) => !/^(?:all|\d+)$/i.test(text),
+	'give the name of a sport, such as Soccer',
+);
+/** Says why a list may be empty, or that it may be longer than the reply. */
+const noted =
+	<K extends string>(list: K, empty: string, limit = Infinity) =>
+	<T extends Record<K, unknown[]> & { note?: string }>(reply: T): T => {
+		if (reply.note) return reply;
+		const rows = reply[list].length;
+		if (!rows) return { ...reply, note: empty };
+		return rows < limit
+			? reply
+			: {
+					...reply,
+					note: `TheSportsDB sends ${limit} rows here at most, so there may be more.`,
+				};
+	};
 const season = z
 	.string()
 	.trim()
@@ -48,7 +67,7 @@ const season = z
 
 const operations = {
 	'leagues.search': operation(
-		'Search leagues and competitions by name.',
+		'Search leagues and competitions by name. Returns 10 at most.',
 		z.strictObject({
 			name: name.describe(
 				'Name of the league, such as English Premier League.',
@@ -56,6 +75,7 @@ const operations = {
 		}),
 		listOf('search', LeagueHit),
 		({ name }) => ({ path: `/v2/json/search/league/${name}`, list: 'search' }),
+		noted('search', 'Nothing has this name. Try the full name in English.', 10),
 	),
 	'leagues.get': operation(
 		'Read one league: country, first season, description, website, TV rights and pictures.',
@@ -78,6 +98,11 @@ const operations = {
 		z.strictObject({}),
 		listOf('all', LeagueHit),
 		() => ({ path: '/v2/json/all/leagues', list: 'all' }),
+		noted(
+			'all',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			3000,
+		),
 	),
 	'leagues.listBySport': operation(
 		'List the leagues of one sport.',
@@ -93,6 +118,11 @@ const operations = {
 			path: `/v2/json/list/leagues/${sport_id}`,
 			list: 'list',
 		}),
+		noted(
+			'list',
+			'No league has this sport. reference.listSports has the IDs.',
+			100,
+		),
 	),
 	'leagues.listSeasons': operation(
 		'List the seasons of a league, such as 2023-2024.',
@@ -108,9 +138,14 @@ const operations = {
 			path: `/v2/json/list/seasons/${league_id}`,
 			list: 'list',
 		}),
+		noted(
+			'list',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			100,
+		),
 	),
 	'leagues.getTable': operation(
-		'Read the standings of a league. The large soccer leagues have one.',
+		'Read the standings of a league. Only the featured soccer leagues have a table.',
 		z.strictObject({
 			league_id: z.coerce
 				.number()
@@ -126,15 +161,23 @@ const operations = {
 			v1: 'lookuptable.php',
 			query: { l: league_id, s: season },
 			list: 'table',
+			free: 5,
+			blank: true,
 		}),
+		noted(
+			'table',
+			'There is no table. TheSportsDB has them only for its featured soccer leagues, and only for seasons that leagues.listSeasons names.',
+			100,
+		),
 	),
 	'teams.search': operation(
-		'Search teams by name.',
+		'Search teams by name. Returns 10 at most.',
 		z.strictObject({
 			name: name.describe('Name of the team, such as Manchester United.'),
 		}),
 		listOf('search', TeamHit),
 		({ name }) => ({ path: `/v2/json/search/team/${name}`, list: 'search' }),
+		noted('search', 'Nothing has this name. Try the full name in English.', 10),
 	),
 	'teams.get': operation(
 		'Read one team: stadium, league, year of foundation, description, colours, links and pictures.',
@@ -166,6 +209,11 @@ const operations = {
 			path: `/v2/json/list/teams/${league_id}`,
 			list: 'list',
 		}),
+		noted(
+			'list',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			100,
+		),
 	),
 	'teams.listEquipment': operation(
 		'List the kits of a team, now and in past seasons, with pictures.',
@@ -181,17 +229,22 @@ const operations = {
 			path: `/v2/json/lookup/team_equipment/${team_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'players.search': operation(
-		'Search players by name.',
+		'Search players by name. Returns 10 at most.',
 		z.strictObject({
 			name: name.describe('Name of the player, such as Harry Kane.'),
 		}),
 		listOf('search', PlayerHit),
 		({ name }) => ({ path: `/v2/json/search/player/${name}`, list: 'search' }),
+		noted('search', 'Nothing has this name. Try the full name in English.', 10),
 	),
 	'players.get': operation(
-		'Read one player: team, position, nationality, birth, height, description and pictures.',
+		'Read one player: team, position, nationality, birth, height, wage, description and pictures. Fans enter these data by hand, so check a figure such as strWage before you quote it.',
 		z.strictObject({
 			player_id: z.coerce
 				.number()
@@ -220,9 +273,14 @@ const operations = {
 			path: `/v2/json/list/players/${team_id}`,
 			list: 'list',
 		}),
+		noted(
+			'list',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			100,
+		),
 	),
 	'players.listStats': operation(
-		'List the statistics of a player, by season and competition.',
+		'List the statistics of a player, by season and competition. Fans enter these data by hand, so check a figure such as strWage before you quote it.',
 		z.strictObject({
 			player_id: z.coerce
 				.number()
@@ -235,9 +293,13 @@ const operations = {
 			path: `/v2/json/lookup/player_stats/${player_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'players.listContracts': operation(
-		'List the contracts of a player, with team and years.',
+		'List the contracts of a player, with team, years and wage. Fans enter these data by hand, so check a figure such as strWage before you quote it.',
 		z.strictObject({
 			player_id: z.coerce
 				.number()
@@ -250,6 +312,10 @@ const operations = {
 			path: `/v2/json/lookup/player_contracts/${player_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'players.listHonours': operation(
 		'List the titles and awards of a player.',
@@ -265,6 +331,10 @@ const operations = {
 			path: `/v2/json/lookup/player_honours/${player_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'players.listMilestones': operation(
 		'List the milestones of a player, such as a hundredth match.',
@@ -280,9 +350,13 @@ const operations = {
 			path: `/v2/json/lookup/player_milestones/${player_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'players.listFormerTeams': operation(
-		'List the teams a player was in before.',
+		'List the teams a player was in before, with the transfers. Fans enter these data by hand, so check a figure such as strWage before you quote it.',
 		z.strictObject({
 			player_id: z.coerce
 				.number()
@@ -295,19 +369,28 @@ const operations = {
 			path: `/v2/json/lookup/player_teams/${player_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.search': operation(
-		'Search matches, races and other events by name.',
+		'Search matches, races and other events by name. Returns 10 at most and has no next page, so two teams that often meet need the date in the name. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			name: name.describe(
-				'Name of the event. For a match, put _vs_ between the teams, such as Arsenal_vs_Chelsea.',
+				'Name of the event. For a match, put _vs_ between the teams, such as Arsenal_vs_Chelsea. With competition and date it finds one match, such as fifa_world_cup_2022-12-18_argentina_vs_france.',
 			),
 		}),
 		listOf('search', EventHit),
 		({ name }) => ({ path: `/v2/json/search/event/${name}`, list: 'search' }),
+		noted(
+			'search',
+			'No event has this name. For a match, write both teams with _vs_ between them.',
+			10,
+		),
 	),
 	'events.get': operation(
-		'Read one event: teams, score, time, place, round and pictures.',
+		'Read one event: teams, score, time, place, round and pictures. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			event_id: z.coerce
 				.number()
@@ -336,6 +419,10 @@ const operations = {
 			path: `/v2/json/lookup/event_lineup/${event_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.listResults': operation(
 		'List the result of each player or driver in an event, such as places and times of a race.',
@@ -351,6 +438,10 @@ const operations = {
 			path: `/v2/json/lookup/event_results/${event_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.listStats': operation(
 		'List the statistics of a match, such as shots and possession.',
@@ -366,6 +457,10 @@ const operations = {
 			path: `/v2/json/lookup/event_stats/${event_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.listTimeline': operation(
 		'List what happened in a match: goals, cards and substitutions.',
@@ -381,9 +476,13 @@ const operations = {
 			path: `/v2/json/lookup/event_timeline/${event_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.listTv': operation(
-		'List the TV channels that show an event.',
+		'List the TV channels that show an event. Times are in UTC.',
 		z.strictObject({
 			event_id: z.coerce
 				.number()
@@ -396,6 +495,10 @@ const operations = {
 			path: `/v2/json/lookup/event_tv/${event_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.getHighlights': operation(
 		'Read the link to the highlights video of an event.',
@@ -411,12 +514,20 @@ const operations = {
 			path: `/v2/json/lookup/event_highlights/${event_id}`,
 			list: 'lookup',
 		}),
+		noted(
+			'lookup',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'events.listByDay': operation(
-		'List the events of a day, for one sport or league.',
+		'List the events of a day, for one sport or league. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known. For an evening in the Americas, read that day and the next one.',
 		z.strictObject({
 			date: z.iso.date().describe('Day, such as 2024-10-12.'),
-			sport: words.optional().describe('Sport, such as Soccer or Ice Hockey.'),
+			sport: words
+				.optional()
+				.describe(
+					'Sport, such as Soccer or Ice Hockey. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+				),
 			league_id: z.coerce
 				.number()
 				.int()
@@ -429,13 +540,23 @@ const operations = {
 			v1: 'eventsday.php',
 			query: { d: date, s: sport, l: league_id },
 			list: 'events',
+			free: 3,
 		}),
+		noted(
+			'events',
+			'No event is listed. The day is in UTC, and a sport or league that does not exist gives an empty list too. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+			1500,
+		),
 	),
 	'events.listHighlights': operation(
-		'List the events of a day that have a highlights video.',
+		'List the events of a day that have a highlights video, 50 at most. The day is in UTC.',
 		z.strictObject({
 			date: z.iso.date().describe('Day, such as 2024-07-07.'),
-			sport: words.optional().describe('Sport, such as Motorsport.'),
+			sport: words
+				.optional()
+				.describe(
+					'Sport, such as Motorsport. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+				),
 			league_id: z.coerce
 				.number()
 				.int()
@@ -448,10 +569,16 @@ const operations = {
 			v1: 'eventshighlights.php',
 			query: { d: date, s: sport, l: league_id },
 			list: 'tvhighlights',
+			free: 2,
 		}),
+		noted(
+			'tvhighlights',
+			'No event with a video is listed. A sport or league that does not exist gives an empty list too. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+			50,
+		),
 	),
 	'schedule.listNext': operation(
-		'List the next events of a league, team or venue, up to ten.',
+		'List the next events of a league, team or venue, about ten at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			of: z.enum(['league', 'team', 'venue']).describe('Whose events.'),
 			id: z.coerce
@@ -465,9 +592,14 @@ const operations = {
 			path: `/v2/json/schedule/next/${of}/${id}`,
 			list: 'schedule',
 		}),
+		noted(
+			'schedule',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			10,
+		),
 	),
 	'schedule.listPrevious': operation(
-		'List the last events of a league, team or venue, up to ten, with scores.',
+		'List the last events of a league, team or venue, about ten at most, with scores. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			of: z.enum(['league', 'team', 'venue']).describe('Whose events.'),
 			id: z.coerce
@@ -481,9 +613,14 @@ const operations = {
 			path: `/v2/json/schedule/previous/${of}/${id}`,
 			list: 'schedule',
 		}),
+		noted(
+			'schedule',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			10,
+		),
 	),
 	'schedule.listTeamSeason': operation(
-		'List all events of a team in this season.',
+		'List all events of a team in this season, 250 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			team_id: z.coerce
 				.number()
@@ -496,9 +633,14 @@ const operations = {
 			path: `/v2/json/schedule/full/team/${team_id}`,
 			list: 'schedule',
 		}),
+		noted(
+			'schedule',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			250,
+		),
 	),
 	'schedule.listLeagueSeason': operation(
-		'List all events of a league in one season.',
+		'List all events of a league in one season, 3000 at most. Days and times are in UTC, so a match on an evening in the Americas is listed under the next day. dateEventLocal and strTimeLocal have the local ones where they are known.',
 		z.strictObject({
 			league_id: z.coerce
 				.number()
@@ -514,23 +656,36 @@ const operations = {
 			path: `/v2/json/schedule/league/${league_id}/${season}`,
 			list: 'schedule',
 		}),
+		noted(
+			'schedule',
+			'No event is listed. leagues.listSeasons has the seasons of a league.',
+			3000,
+		),
 	),
 	'livescores.list': operation(
-		'List the live scores of all sports.',
+		'List the live scores of all sports, 500 at most. The list also has matches of today that have not started or are over: strStatus and strProgress say which, such as NS, 1H, HT or FT, and sometimes only one of the two is filled. Times are in UTC, except `updated`. Not every sport and league has live scores, so an empty list does not mean that nothing is on.',
 		z.strictObject({}),
 		listOf('livescore', LiveScore),
 		() => ({ path: '/v2/json/livescore/all', list: 'livescore' }),
+		noted('livescore', 'No live score now. Not every sport has them.', 500),
 	),
 	'livescores.listBySport': operation(
-		'List the live scores of one sport.',
+		'List the live scores of one sport, 100 at most. The list also has matches of today that have not started or are over: strStatus and strProgress say which, such as NS, 1H, HT or FT, and sometimes only one of the two is filled. Times are in UTC, except `updated`. Not every sport and league has live scores, so an empty list does not mean that nothing is on.',
 		z.strictObject({
-			sport: name.describe('Sport, such as Soccer, Basketball or Ice Hockey.'),
+			sport: sportName.describe(
+				'Sport, such as Soccer, Basketball or Ice Hockey. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+			),
 		}),
 		listOf('livescore', LiveScore),
 		({ sport }) => ({ path: `/v2/json/livescore/${sport}`, list: 'livescore' }),
+		noted(
+			'livescore',
+			'No live score now. Not every sport has them, and a sport that does not exist gives an empty list too. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+			100,
+		),
 	),
 	'livescores.listByLeague': operation(
-		'List the live scores of one league.',
+		'List the live scores of one league, 100 at most. The list also has matches of today that have not started or are over: strStatus and strProgress say which, such as NS, 1H, HT or FT, and sometimes only one of the two is filled. Times are in UTC, except `updated`. Not every sport and league has live scores, so an empty list does not mean that nothing is on.',
 		z.strictObject({
 			league_id: z.coerce
 				.number()
@@ -543,15 +698,21 @@ const operations = {
 			path: `/v2/json/livescore/${league_id}`,
 			list: 'livescore',
 		}),
+		noted('livescore', 'No live score now. Not every league has them.', 100),
 	),
 	'tv.listByDay': operation(
-		'List the TV broadcasts on one day.',
+		'List the TV broadcasts on one day. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.',
 		z.strictObject({ date: z.iso.date().describe('Day, such as 2024-06-22.') }),
 		listOf('filter', TvEvent),
 		({ date }) => ({ path: `/v2/json/filter/tv/day/${date}`, list: 'filter' }),
+		noted(
+			'filter',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+			100,
+		),
 	),
 	'tv.listByCountry': operation(
-		'List the TV broadcasts in one country.',
+		'List the TV broadcasts in one country. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.',
 		z.strictObject({
 			country: name.describe(
 				'Country of the channels, such as United Kingdom.',
@@ -562,18 +723,32 @@ const operations = {
 			path: `/v2/json/filter/tv/country/${country}`,
 			list: 'filter',
 		}),
+		noted(
+			'filter',
+			'No broadcast is listed. Write the full name of the country, such as United Kingdom.',
+			100,
+		),
 	),
 	'tv.listBySport': operation(
-		'List the TV broadcasts of one sport.',
-		z.strictObject({ sport: name.describe('Sport, such as Motorsport.') }),
+		'List the TV broadcasts of one sport. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.',
+		z.strictObject({
+			sport: name.describe(
+				'Sport, such as Motorsport. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+			),
+		}),
 		listOf('filter', TvEvent),
 		({ sport }) => ({
 			path: `/v2/json/filter/tv/sport/${sport}`,
 			list: 'filter',
 		}),
+		noted(
+			'filter',
+			'No broadcast is listed. Sports have the names of reference.listSports: Soccer and American Football, not Football.',
+			100,
+		),
 	),
 	'tv.listByChannel': operation(
-		'List the TV broadcasts on one channel.',
+		'List the TV broadcasts on one channel. The docs of TheSportsDB name a limit of 100, and some replies have more. Days and times are in UTC.',
 		z.strictObject({
 			channel: name.describe(
 				'Name of the channel, such as Sky Sports Main Event.',
@@ -584,14 +759,20 @@ const operations = {
 			path: `/v2/json/filter/tv/channel/${channel}`,
 			list: 'filter',
 		}),
+		noted(
+			'filter',
+			'No broadcast is listed. Write the name of the channel as TheSportsDB does: events.listTv shows the names.',
+			100,
+		),
 	),
 	'venues.search': operation(
-		'Search stadiums and other venues by name.',
+		'Search stadiums and other venues by name. Returns 10 at most.',
 		z.strictObject({
 			name: name.describe('Name of the venue, such as Wembley.'),
 		}),
 		listOf('search', VenueHit),
 		({ name }) => ({ path: `/v2/json/search/venue/${name}`, list: 'search' }),
+		noted('search', 'Nothing has this name. Try the full name in English.', 10),
 	),
 	'venues.get': operation(
 		'Read one venue: place, capacity, cost, description and pictures.',
@@ -614,12 +795,20 @@ const operations = {
 		z.strictObject({}),
 		listOf('all', Sport),
 		() => ({ path: '/v2/json/all/sports', list: 'all' }),
+		noted(
+			'all',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 	'reference.listCountries': operation(
 		'List the countries, with their codes.',
 		z.strictObject({}),
 		listOf('all', Country),
 		() => ({ path: '/v2/json/all/countries', list: 'all' }),
+		noted(
+			'all',
+			'TheSportsDB has nothing here. Fans fill it in, so that does not mean that there is nothing.',
+		),
 	),
 };
 

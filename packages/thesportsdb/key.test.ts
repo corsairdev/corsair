@@ -92,6 +92,7 @@ it.each(['{"lookup":null}', '{"lookup":[]}', '{"Message":"No data found"}'])(
 		});
 		await expect(sdk().events.listTv({ event_id: 1 })).resolves.toEqual({
 			lookup: [],
+			note: expect.stringContaining('Fans fill it in'),
 		});
 	},
 );
@@ -99,12 +100,17 @@ it('returns an empty list for a league without a table, and for a day without ev
 	answer('');
 	await expect(sdk().leagues.getTable({ league_id: 1 })).resolves.toEqual({
 		table: [],
+		note: expect.stringContaining('featured soccer leagues'),
 	});
 	answer('{"events":null}');
-	await expect(sdk().events.listByDay({ date: '1900-10-10' })).resolves.toEqual(
-		{ events: [] },
-	);
+	await expect(
+		sdk().events.listByDay({ date: '1900-10-10' }),
+	).resolves.toMatchObject({ events: [] });
+	// Only the table has blank pages. A blank day is a fault, not a day without events.
 	answer('');
+	await expect(sdk().events.listByDay({ date: '2024-07-07' })).rejects.toThrow(
+		'not valid JSON',
+	);
 	await expect(sdk().leagues.list({})).rejects.toThrow('not valid JSON');
 });
 it('reads replies that start with a byte order mark', async () => {

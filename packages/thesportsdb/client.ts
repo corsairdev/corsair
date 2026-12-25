@@ -9,6 +9,10 @@ export type Request = {
 	query?: Record<string, string | number | undefined>;
 	/** The name of the list in the reply. */
 	list: string;
+	/** How many rows the free test key gets. */
+	free?: number;
+	/** An empty page means an empty list here. Anywhere else it is a fault. */
+	blank?: boolean;
 	/** The list is about one record, so an empty one means that the ID is wrong. */
 	one?: boolean;
 };
@@ -53,12 +57,13 @@ const refuse = (status: number, reason: string, retryAfter?: number) =>
 
 // The reply can be any JSON. Each operation checks it with its own output schema.
 export async function request(
-	{ path, v1, query = {}, list, one }: Request,
+	{ path, v1, query = {}, list, free, blank, one }: Request,
 	key: string,
 ): Promise<unknown> {
 	const url = new URL(base + (path ?? `/v1/json/${key}/${v1}`));
 	for (const [name, value] of Object.entries(query))
 		if (value !== undefined) url.searchParams.set(name, String(value));
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let text: string;
 	try {
@@ -71,12 +76,16 @@ export async function request(
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		// Some replies start with a byte order mark, which JSON does not allow.
 		text = (await read(response)).toString('utf8').replace(/^\uFEFF/, '');
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error(
+				'TheSportsDB did not answer within 60 seconds. Ask for a shorter time or one league.',
+			);
 		throw new Error('Could not reach TheSportsDB. Try again in a moment.');
 	}
 	const message = messageOf(text);
@@ -91,8 +100,7 @@ export async function request(
 		);
 	let reply: Record<string, unknown>; // Checked by the operation's own schema.
 	try {
-		// The older API sends an empty page where it has no table.
-		reply = text || !v1 ? JSON.parse(text) : {};
+		reply = text || !blank ? JSON.parse(text) : {};
 	} catch {
 		throw new Error('TheSportsDB sent a reply that is not valid JSON.');
 	}
@@ -104,5 +112,11 @@ export async function request(
 	// Next to an empty list, any other message is a refusal.
 	if (empty && message && !nothing) throw refuse(400, explain(400, message));
 	if (empty && one && rows !== undefined) throw refuse(404, explain(404, ''));
-	return empty && rows !== undefined ? { [list]: [] } : reply;
+	if (empty && rows !== undefined) return { [list]: [] };
+	return free && key === '123'
+		? {
+				...reply,
+				note: `The free test key gets ${free} rows here at most. A Premium key gets them all.`,
+			}
+		: reply;
 }
