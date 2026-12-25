@@ -759,6 +759,7 @@ export const BaseProviders = [
 	'memberful',
 	'memberpress',
 	'meraki',
+	'metricool',
 	'onepagecrm',
 	'ontraport',
 	'ovhcloud',
@@ -2578,6 +2579,7 @@ export const ProviderDisplayNames = {
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
+	metricool: 'Metricool',
 	onepagecrm: 'OnePageCRM',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
@@ -4404,6 +4406,7 @@ export type AllProviders =
 	| 'memberful'
 	| 'memberpress'
 	| 'meraki'
+	| 'metricool'
 	| 'onepagecrm'
 	| 'ontraport'
 	| 'ovhcloud'
