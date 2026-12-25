@@ -6,7 +6,7 @@ import { wEl } from './xml';
 export type { CommentView } from './comments';
 export { addComment, listComments } from './comments';
 export type { Block, BlockView, FindOptions, Position } from './document';
-export { MAX_TEXT_GROWTH, run, WordDocument } from './document';
+export { run, WordDocument } from './document';
 export { MarkdownWriter } from './markdown';
 export { DOCX_MIME, DocxPackage, MAX_DOCX_BYTES } from './package';
 export { DocxFormatError } from './xml';

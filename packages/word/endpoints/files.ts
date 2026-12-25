@@ -7,7 +7,6 @@ import {
 	DOCX_MIME,
 	listComments,
 	MAX_DOCX_BYTES,
-	MAX_TEXT_GROWTH,
 	WordDocument,
 } from '../docx';
 import { asPluginError } from './edit';
@@ -80,29 +79,6 @@ export const create: WordEndpoints['filesCreate'] = async (_ctx, input) => {
 		throw asPluginError(error);
 	}
 };
-
-/** Characters an edit put into the document, at most. */
-function addedText(edit: FileEdit, result: object): number {
-	switch (edit.action) {
-		case 'replaceText': {
-			const times = 'replaced' in result ? Number(result.replaced) : 0;
-			return times * Math.max(0, edit.replace.length - edit.find.length);
-		}
-		case 'fillTemplate': {
-			const filled =
-				'filled' in result ? Object.entries(result.filled as object) : [];
-			return filled.reduce(
-				(sum, [name, times]) =>
-					sum + Number(times) * (edit.values[name]?.length ?? 0),
-				0,
-			);
-		}
-		case 'insertContent':
-			return edit.markdown.length;
-		default:
-			return 0;
-	}
-}
 
 /**
  * Applies edits in order. Every block number means the document as it was
@@ -217,20 +193,10 @@ function applyEdits(doc: WordDocument, list: FileEdit[]): FileEditResult[] {
 		}
 	};
 
-	let grown = 0;
 	return list.map((edit, i) => {
 		moved = false;
 		try {
 			const { result, changed } = apply(edit);
-			// The engine limits one edit. A list of them shares one limit too, so
-			// that 200 edits can't fill the memory before the document is saved.
-			grown += addedText(edit, result);
-			if (grown > MAX_TEXT_GROWTH) {
-				throw new WordAPIError(
-					`These edits together add more than ${MAX_TEXT_GROWTH} characters. Split them over several calls.`,
-					'too_large',
-				);
-			}
 			return { action: edit.action, changed, ...result };
 		} catch (error) {
 			const known = asPluginError(error);

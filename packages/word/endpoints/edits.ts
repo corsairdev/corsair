@@ -61,6 +61,7 @@ export function insertMarkdown(
 	markdown: string,
 	position: Position,
 ): Node[] {
+	doc.reserve(markdown.length);
 	const nodes = new MarkdownWriter(doc).blocks(markdown);
 	if (nodes.length > 0) doc.insertNodes(nodes, position);
 	return nodes;
@@ -71,6 +72,7 @@ export function updateParagraph(
 	input: { block: number; text: string },
 ): Edited<object> {
 	const p = doc.paragraph(input.block);
+	doc.reserve(input.text.length);
 	const runs = new MarkdownWriter(doc, doc.baseRunProperties(p)).inline(
 		input.text,
 	);
@@ -93,8 +95,9 @@ export function updateCell(
 	doc: WordDocument,
 	input: { table: number; row: number; column: number; text: string },
 ): Edited<object> {
-	const tbl = doc.table(input.table);
-	doc.setCellText(doc.cell(tbl, input.row, input.column), input.text);
+	const cell = doc.cell(doc.table(input.table), input.row, input.column);
+	doc.reserve(input.text.length);
+	doc.setCellText(cell, input.text);
 	return { result: {}, changed: true };
 }
 
@@ -120,6 +123,7 @@ export function addRows(
 			'invalid',
 		);
 	}
+	doc.reserve(input.rows.flat().reduce((sum, text) => sum + text.length, 0));
 	let ref: Element = template;
 	for (const values of input.rows) {
 		// The row's borders, shading and widths, without its text, comments or ids.
@@ -161,8 +165,10 @@ export function comment(
 	input: { block: number; comment: string; anchorText?: string },
 	author: string,
 ): Edited<{ commentId: string }> {
+	const paragraph = doc.paragraph(input.block);
+	doc.reserve(input.comment.length);
 	const commentId = addComment(doc, {
-		paragraph: doc.paragraph(input.block),
+		paragraph,
 		comment: input.comment,
 		author,
 		...(input.anchorText ? { anchorText: input.anchorText } : {}),

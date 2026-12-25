@@ -2,6 +2,7 @@ import { createCorsair } from 'corsair/core';
 import { setFileSink } from 'corsair/http';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { createDocument, WordDocument } from './docx';
+import type { FilesEditInput } from './endpoints/types';
 import { word } from './index';
 
 // files.* takes a document and returns a new one, so every call here runs
@@ -355,7 +356,37 @@ describe('files.edit', () => {
 					grow(' ', 'd'),
 				],
 			}),
-		).rejects.toThrow('These edits together add more than 2000000 characters');
+		).rejects.toThrow(
+			/Edit 3 \(replaceText\) failed.*One call may add 2000000/,
+		);
+	});
+
+	it('counts every kind of edit that adds text', async () => {
+		const long = 'x'.repeat(1_100_000);
+		const file = offer();
+		const edits: FilesEditInput['edits'] = [
+			{ action: 'updateParagraph', block: 0, text: long },
+			{ action: 'updateCell', table: 3, row: 0, column: 0, text: long },
+			{ action: 'addRows', table: 3, rows: [[long]] },
+			{ action: 'addComment', block: 0, comment: long },
+		];
+		for (const edit of edits)
+			await expect(
+				api().edit({ file, edits: [edit, { ...edit }] }),
+			).rejects.toThrow('and 900000 are left');
+	});
+
+	it('refuses a template that would blow up before it does', async () => {
+		const names = Array.from({ length: 100 }, (_, i) => `p${i}`);
+		const file = given(
+			createDocument(names.map((n) => `{{${n}}}`.repeat(200)).join('\n\n')),
+		);
+		const values = Object.fromEntries(names.map((n) => [n, 'x'.repeat(1_000)]));
+		const started = Date.now();
+		await expect(
+			api().edit({ file, edits: [{ action: 'fillTemplate', values }] }),
+		).rejects.toThrow('One call may add 2000000');
+		expect(Date.now() - started).toBeLessThan(10_000);
 	});
 
 	it('stays quick with a long insert', async () => {
