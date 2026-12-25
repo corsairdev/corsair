@@ -200,10 +200,10 @@ async function removeAll(key: string, ids: string[]) {
 	for (const webhook_id of ids)
 		await send(key, 'webhooks.remove', { webhook_id }).catch(gone);
 }
+// null when it is gone, undefined when the reply is not a webhook
 async function read(key: string, webhook_id: string) {
-	return saved.safeParse(
-		await sendRaw(key, 'webhooks.get', { webhook_id }).catch(gone),
-	).data;
+	const reply = await sendRaw(key, 'webhooks.get', { webhook_id }).catch(gone);
+	return reply === null ? null : saved.safeParse(reply).data;
 }
 export const webhookContract: PluginWebhookContract = {
 	verify,
@@ -257,7 +257,8 @@ export const webhookContract: PluginWebhookContract = {
 					.filter(
 						({ id, hook }) =>
 							!kept.includes(id) &&
-							(!hook || mark(accountId, hook.weburl).split(':')[1] === was),
+							hook &&
+							mark(accountId, hook.weburl).split(':')[1] === was,
 					)
 					.map(({ id }) => id),
 			);
@@ -275,8 +276,13 @@ export const webhookContract: PluginWebhookContract = {
 		const { accountId } = JSON.parse(ctx.key) as { accountId: string };
 		for (const id of idsFor(accountId, vendorId)) {
 			const hook = await read(ctx.key, id);
-			// Only an address that is still ours. One that can't be read belongs to this account, so it goes too.
-			if (!hook || vendorId.startsWith(mark(accountId, hook.weburl)))
+			if (hook === null) continue;
+			// Only an address that is still ours. When the reply can't be read, nothing is deleted on a guess.
+			if (!hook)
+				throw new Error(
+					'CallTrackingMetrics returned a webhook that could not be read, so it was not removed.',
+				);
+			if (vendorId.startsWith(mark(accountId, hook.weburl)))
 				await removeAll(ctx.key, [id]);
 		}
 	},

@@ -61,6 +61,7 @@ export async function sendRaw(
 			...rest
 		} = args.body as {
 			message_media?: FileInput;
+			// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 			fields?: Record<string, unknown>;
 		} & Record<string, unknown>;
 		const form = new FormData();
@@ -217,6 +218,7 @@ function errorInfo(data: unknown) {
 			? (data as {
 					status?: unknown;
 					reason?: unknown;
+					// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 					message?: unknown;
 					error?: unknown;
 					authentication?: unknown;
@@ -242,6 +244,8 @@ function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
 		if (url.password) url.password = HIDDEN;
+		// Anyone who has a hook address such as /hooks/catch/123/abc can post to it, so the path is hidden as well.
+		if (url.pathname.length > 1) url.pathname = '/' + HIDDEN;
 		for (const name of new Set(url.searchParams.keys()))
 			url.searchParams.set(name, HIDDEN);
 		return url.href === new URL(value).href ? value : url.href;

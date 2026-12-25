@@ -70,7 +70,14 @@ it.each(wire.filter((t) => !special.includes(t.id)))(
 				: Response.json(t.response, { status: t.status }),
 		);
 		const result = await call(t.id, t.args);
-		expect(result).toEqual(t.response);
+		// The path of an address people gave is hidden in a reply.
+		const hidden = JSON.stringify(t.response)
+			.replaceAll(
+				'https://test.example.com/hooks/',
+				'https://test.example.com/***',
+			)
+			.replaceAll('https://example.com/hello', 'https://example.com/***');
+		expect(result).toEqual(JSON.parse(hidden));
 		expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
 		const [url, init] = mock.mock.calls.at(-1)!;
 		expect(String(url)).toBe(t.url);
@@ -119,6 +126,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
+	// A rejection can be anything, so it stays unknown until the check that follows.
 	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
@@ -305,7 +313,7 @@ it('never returns the password or the keys in the address of a webhook', async (
 	);
 	const said = JSON.stringify(await ctm.webhooks.list({}));
 	expect(said).not.toContain('private');
-	expect(said).toContain('https://example.org/hook?token=***');
+	expect(said).toContain('https://example.org/***?token=***');
 });
 it('refuses a hidden address, so it can not replace the working one', async () => {
 	reply(
@@ -320,6 +328,8 @@ it('refuses a hidden address, so it can not replace the working one', async () =
 	expect(post_back_url).not.toContain('private');
 	for (const bad of [
 		post_back_url,
+		'https://example.org/p?label=100%25&token=***',
+		'https://hooks.example.org/***',
 		'https://example.org/hook?token=***',
 		'https://example.org/hook?token=%2A%2A%2A',
 		'https://u:***@example.org/',
@@ -435,6 +445,7 @@ it('takes back what a read returned where the whole list has to be sent', () => 
 });
 it('sees a failure in a reply that came with 200, and leaves a failed call alone', async () => {
 	reply(Response.json({ status: 'error', reason: 'private text' }));
+	// A rejection can be anything, so it stays unknown until the check that follows.
 	const e: unknown = await ctm.numbers
 		.buy({ body: { phone_number: '+14102051558' } })
 		.catch((err: unknown) => err);
@@ -582,6 +593,24 @@ it('checks dates, phone numbers and clock times before it sends them', () => {
 			accepts('calls.transferToNumber', { call_id: 1, body: { to_number } }),
 		).toBe(good);
 });
+it('reads custom fields of any type after an update that worked', async () => {
+	for (const custom_fields of [
+		{ modelo: 7, vip: true, tags: ['a'], none: null },
+		[],
+		{ modelo: false },
+	]) {
+		const mock = reply(
+			Response.json({ status: true, call: { id: 629, custom_fields } }),
+		);
+		expect(
+			await ctm.calls.update({
+				call_id: 629,
+				body: { custom_fields: { modelo: 7 } },
+			}),
+		).toMatchObject({ call: { custom_fields } });
+		mock.mockRestore();
+	}
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'accounts.getStatus')!;
@@ -606,6 +635,34 @@ it('names an unexpected field in an error, but never an address or a sentence', 
 	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
 	for (const key of ['jane@example.org', 'Call Jane Doe'])
 		expect(await said({ [key]: 1 })).not.toContain(key);
+});
+
+it('treats an undefined field as left out, everywhere', async () => {
+	for (const t of wire.filter(
+		(t) =>
+			t.risk !== 'read' &&
+			t.args.body &&
+			typeof t.args.body === 'object' &&
+			!Array.isArray(t.args.body),
+	)) {
+		const plain = schemas[t.id].input.safeParse(t.args);
+		const mock = intercept();
+		mock.mockResolvedValue(new Response('', { status: 500 }));
+		await call(t.id, {
+			...t.args,
+			nothing: undefined,
+			body: { ...(t.args.body as object), nothing: undefined },
+		}).catch(() => {});
+		expect([t.id, plain.success, mock.mock.calls.length]).toEqual([
+			t.id,
+			true,
+			1,
+		]);
+		expect(
+			String(mock.mock.calls[0]![0]) + String(mock.mock.calls[0]![1]?.body),
+		).not.toContain('nothing');
+		mock.mockRestore();
+	}
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {

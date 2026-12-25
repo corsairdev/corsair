@@ -274,6 +274,15 @@ describe('webhook setup', () => {
 		);
 		expect(calls(other, 'DELETE')).toHaveLength(2);
 	});
+	it('deletes nothing on a guess when a webhook can not be read', async () => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({}));
+		await expect(
+			contract.unsubscribe!({ key }, { vendorId: saved('1'), resource: '' }),
+		).rejects.toThrow('could not be read');
+		expect(calls(mock, 'DELETE')).toHaveLength(0);
+	});
 	it('counts webhooks that are gone as removed', async () => {
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
@@ -284,7 +293,8 @@ describe('webhook setup', () => {
 			{ key },
 			{ vendorId: saved('1,2,3'), resource: '' },
 		);
-		expect(calls(mock, 'DELETE')).toHaveLength(3);
+		// Nothing left to remove
+		expect(calls(mock, 'DELETE')).toHaveLength(0);
 		mock.mockImplementation(async () => Response.json({}, { status: 500 }));
 		await expect(
 			contract.unsubscribe!({ key }, { vendorId: saved('1'), resource: '' }),
