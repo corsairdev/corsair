@@ -27,11 +27,14 @@ overviewNote: 'In Matomo, open Administration (the gear), then Personal > Securi
   Made for Matomo 5 and 6, in the cloud or on your own server. The token acts as the user who made it: reading reports
   needs view access to a website, changes need write or admin access, and some need a super user. sites.listVisible
   has the ids of the websites. Reports take a period and a date: day with yesterday, month with 2026-12-01, range
-  with 2026-12-01,2026-12-14, or day with last30 for one result per day. They return 100 rows unless filter_limit
-  says otherwise, and a row with idsubdatatable has more rows below it. A report is a list under items, or an object
-  with one entry for each date or website. Matomo saves texts with characters such as & written as &amp;, and returns
-  them like that. Bandwidth and custom alerts need the plugin of that name. In the Tag Manager, changes go into
-  the draft of a container, and visitors get them only after containerVersions.create and containerVersions.publish.
+  with 2026-12-01,2026-12-14, or day with last30 for one result per day. Where an operation takes filter_limit,
+  it returns 100 rows when that is left out: read on with filter_offset, or give -1 for all of them. The other lists
+  come whole, unless their text names a limit. A row with idsubdatatable has more rows below it. Matomo keeps only
+  the largest rows of a report, 500 or 1,000 for most, and adds up the rest in a row called Others. A report is
+  a list under items, or an object with one entry for each date or website. Matomo saves texts with characters such
+  as & written as &amp;, and returns them like that. Bandwidth and custom alerts need the plugin of that name. In
+  the Tag Manager, changes go into the draft of a container, and visitors get them only after containerVersions.create
+  and containerVersions.publish.
 
 
   [Matomo API reference](https://developer.matomo.org/api-reference/reporting-api)'
@@ -57,7 +60,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   aiProviders.getDataSettings:
     args: {}
   server.getVersion:
@@ -87,12 +89,12 @@ apiExamples:
       apiModule: Actions
       apiAction: getPageUrls
       idDimension: 1
+      filter_limit: 10
   reports.getAllMetrics:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   reports.getRowEvolution:
     args:
       idSite: 1
@@ -124,7 +126,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   actions.listPageUrls:
     args:
       idSite: 1
@@ -166,7 +167,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   actions.listPageTitles:
     args:
       idSite: 1
@@ -194,7 +194,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   actions.listDownloads:
     args:
       idSite: 1
@@ -208,7 +207,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   actions.listOutlinks:
     args:
       idSite: 1
@@ -222,7 +220,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   actions.listSearchKeywords:
     args:
       idSite: 1
@@ -267,7 +264,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   aiChatbots.listRequests:
     args:
       idSite: 1
@@ -534,7 +530,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   goals.listProductSkus:
     args:
       idSite: 1
@@ -659,25 +654,21 @@ apiExamples:
     args:
       period: day
       date: yesterday
-      pattern: Example
       filter_limit: 10
   sites.getMetrics:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   performance.getSummary:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   privacy.findVisits:
     args:
       idSite: 1
       segment: userId==sam
-      filter_limit: 10
   privacy.exportVisits:
     args:
       visits:
@@ -692,7 +683,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.listTypes:
     args:
       idSite: 1
@@ -795,56 +785,40 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.countSocialNetworks:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.countKeywords:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.countCampaigns:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.countWebsites:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.countAiAssistants:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   referrers.countWebsiteUrls:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   scheduledReports.list:
     args:
       idSite: 1
       filter_limit: 10
-  scheduledReports.listContents:
-    args:
-      idSite: 1
-      reportType: email
-  scheduledReports.listTypes:
-    args: {}
-  scheduledReports.listFormats:
-    args:
-      reportType: email
   scheduledReports.download:
     args:
       idReport: 4
@@ -913,10 +887,6 @@ apiExamples:
   sites.findIdsByUrl:
     args:
       url: https://example.org/pricing
-  sites.listIdsInTimezones:
-    args:
-      timezones:
-      - Europe/Berlin
   sites.listSettings:
     args:
       idSite: 1
@@ -1021,7 +991,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   locations.listCountryNames:
     args: {}
   locations.getFromIp:
@@ -1076,10 +1045,6 @@ apiExamples:
   users.getPreference:
     args:
       preferenceName: defaultReport
-  users.listPreferences:
-    args:
-      preferenceNames:
-      - defaultReport
   access.listRoles:
     args: {}
   access.listCapabilities:
@@ -1106,7 +1071,6 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitTimes.listByVisitorHour:
     args:
       idSite: 1
@@ -1154,67 +1118,56 @@ apiExamples:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getVisits:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getUniqueVisitors:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getUsers:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getActions:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getMaxActions:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getBounceCount:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getConvertedVisits:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getTotalDuration:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   visitsSummary.getTotalDurationText:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   bandwidth.getSummary:
     args:
       idSite: 1
       period: day
       date: yesterday
-      filter_limit: 10
   alerts.getPastValues:
     args:
       idAlert: 2

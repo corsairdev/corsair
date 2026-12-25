@@ -1,7 +1,7 @@
 ---
 title: "Matomo API: Sites"
 sidebarTitle: "Sites"
-description: "Matomo API reference for Sites: 30 `matomo.api.*` operations with input and output types."
+description: "Matomo API reference for Sites: 29 `matomo.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -101,7 +101,7 @@ await corsair.matomo.api.sites.create({
 
 `sites.delete`
 
-Delete a website from Matomo, so its reports can no longer be opened. Needs a super user.
+Delete a website from Matomo, so its reports can no longer be opened. Its goals, segments, alerts, custom dimensions and scheduled reports go with it, and so do all its Tag Manager containers with their published files: a website that still loads one loses its tags. Needs a super user.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -225,12 +225,7 @@ Get the visits, actions and revenue of one website, and the change.
 **Risk:** `read`
 
 ```ts
-await corsair.matomo.api.sites.getMetrics({
-	idSite: 1,
-	period: 'day',
-	date: 'yesterday',
-	filter_limit: 10,
-});
+await corsair.matomo.api.sites.getMetrics({ idSite: 1, period: 'day', date: 'yesterday' });
 ```
 
 **Input**
@@ -242,11 +237,6 @@ await corsair.matomo.api.sites.getMetrics({
 | `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
 | `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
 | `enhanced` | `boolean` | No | Include goal and ecommerce metrics. |
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
-| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
-| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
-| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
 | `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
 
 
@@ -316,8 +306,8 @@ await corsair.matomo.api.sites.list({ filter_limit: 10 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_limit` | `number` | No | How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them. |
+| `filter_offset` | `number` | No | How many rows to skip, to read on after the first ones. |
 
 
 
@@ -441,38 +431,6 @@ await corsair.matomo.api.sites.listIds({});
 
 ---
 
-## listIdsInTimezones
-
-`sites.listIdsInTimezones`
-
-List the ids of the websites in the given time zones. Needs a super user.
-
-**Risk:** `read`
-
-```ts
-await corsair.matomo.api.sites.listIdsInTimezones({
-	timezones: ['Europe/Berlin'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `timezones` | `string[]` | Yes | Time zones such as Europe/Berlin. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `JsonValue[]` | Yes | — |
-
-
-
----
-
 ## listIdsWithAdminAccess
 
 `sites.listIdsWithAdminAccess`
@@ -582,17 +540,12 @@ await corsair.matomo.api.sites.listInGroup({});
 
 `sites.listMetrics`
 
-List every website you can see with its visits, actions and revenue, and the change.
+List the websites you can see with their visits, actions and revenue, and the change. A website without data in the period can be missing.
 
 **Risk:** `read`
 
 ```ts
-await corsair.matomo.api.sites.listMetrics({
-	period: 'day',
-	date: 'yesterday',
-	pattern: 'Example',
-	filter_limit: 10,
-});
+await corsair.matomo.api.sites.listMetrics({ period: 'day', date: 'yesterday', filter_limit: 10 });
 ```
 
 **Input**
@@ -603,13 +556,12 @@ await corsair.matomo.api.sites.listMetrics({
 | `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
 | `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
 | `enhanced` | `boolean` | No | Include goal and ecommerce metrics. |
-| `pattern` | `string` | No | A part of the name, address or id of the website. |
+| `pattern` | `string` | No | Only websites with this in the name, address or group. Matomo gives at most 15 websites with it, and does not say when there are more. |
 | `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_limit` | `number` | No | How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them. |
+| `filter_offset` | `number` | No | How many rows to skip, to read on after the first ones. |
 | `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
 | `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
-| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
 
 
 
@@ -724,7 +676,7 @@ await corsair.matomo.api.sites.listVisible({ limit: 20 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `limit` | `number` | No | How many to return at most. |
+| `limit` | `number` | No | How many to return at most. Left out, all of them. |
 
 
 
@@ -781,7 +733,7 @@ await corsair.matomo.api.sites.listWithAdminAccess({ pattern: 'Example', limit: 
 |------|------|----------|-------------|
 | `fetchAliasUrls` | `boolean` | No | Include the other addresses of each website. |
 | `pattern` | `string` | No | A part of the name, address or id of the website. |
-| `limit` | `number` | No | How many to return at most. |
+| `limit` | `number` | No | How many to return at most. Left out, all of them. |
 | `sitesToExclude` | `(number \| string)[]` | No | Leave out these websites. |
 
 
@@ -814,7 +766,7 @@ await corsair.matomo.api.sites.listWithMinimumAccess({ permission: 'view', patte
 |------|------|----------|-------------|
 | `permission` | `view \| write \| admin` | Yes | The least access that counts. |
 | `pattern` | `string` | No | A part of the name, address or id of the website. |
-| `limit` | `number` | No | How many to return at most. |
+| `limit` | `number` | No | How many to return at most. Left out, all of them. |
 | `sitesToExclude` | `(number \| string)[]` | No | Leave out these websites. |
 | `siteTypesToExclude` | `string[]` | No | Leave out these types, such as mobileapp. |
 
@@ -906,7 +858,7 @@ await corsair.matomo.api.sites.search({ pattern: 'Example', limit: 20 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `pattern` | `string` | Yes | A part of the name, address or id of the website. |
-| `limit` | `number` | No | How many to return at most. |
+| `limit` | `number` | No | How many to return at most. Left out, all of them. |
 | `sitesToExclude` | `(number \| string)[]` | No | Leave out these websites. |
 
 

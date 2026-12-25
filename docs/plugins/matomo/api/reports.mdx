@@ -18,12 +18,7 @@ Get the main metrics of every report in one row: visits, actions, goals, speed a
 **Risk:** `read`
 
 ```ts
-await corsair.matomo.api.reports.getAllMetrics({
-	idSite: 1,
-	period: 'day',
-	date: 'yesterday',
-	filter_limit: 10,
-});
+await corsair.matomo.api.reports.getAllMetrics({ idSite: 1, period: 'day', date: 'yesterday' });
 ```
 
 **Input**
@@ -35,11 +30,6 @@ await corsair.matomo.api.reports.getAllMetrics({
 | `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
 | `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
 | `columns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
-| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
-| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
-| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
 | `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
 
 
@@ -87,7 +77,7 @@ await corsair.matomo.api.reports.getGraph({
 | `apiAction` | `string` | Yes | The action of the report, such as getPageUrls. reports.listAvailable has it. |
 | `graphType` | `evolution \| verticalBar \| horizontalBar \| pie \| 3dPie` | No | The kind of graph. |
 | `columns` | `string` | No | Metrics to draw, with commas between them. |
-| `labels` | `string` | No | Rows to draw in an evolution graph, with commas between them. |
+| `labels` | `string` | No | Rows to draw in an evolution graph, with commas between them. Left out, Matomo draws the first 5. |
 | `showLegend` | `boolean` | No | Draw the legend. |
 | `width` | `number` | No | Width in pixels. |
 | `height` | `number` | No | Height in pixels. |
@@ -182,6 +172,7 @@ await corsair.matomo.api.reports.getProcessed({
 	apiModule: 'Actions',
 	apiAction: 'getPageUrls',
 	idDimension: 1,
+	filter_limit: 10,
 });
 ```
 
@@ -203,6 +194,8 @@ await corsair.matomo.api.reports.getProcessed({
 | `showRawMetrics` | `boolean` | No | Include plain numbers beside the formatted ones. |
 | `format_metrics` | `0 \| 1 \| all` | No | 1 formats some metrics as text, all formats every one, 0 none. |
 | `idDimension` | `number \| string` | No | Id of a custom dimension. |
+| `filter_limit` | `number` | No | How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them. |
+| `filter_offset` | `number` | No | How many rows to skip, to read on after the first ones. |
 
 
 
@@ -247,6 +240,7 @@ await corsair.matomo.api.reports.getRowEvolution({
 | `idDimension` | `number \| string` | No | Id of a custom dimension. |
 | `labelSeries` | `string` | No | Other names for the rows in the reply, with commas between them. |
 | `showGoalMetricsForGoal` | `number \| string` | No | Include the metrics of this goal. |
+| `filter_limit` | `number` | No | How many rows to compare when label is left out. Left out, Matomo takes the first 100. -1 takes all of them. |
 
 
 

@@ -140,7 +140,7 @@ await corsair.matomo.api.visits.getNewestVisitorId({ idSite: 1 });
 
 `visits.getVisitorProfile`
 
-Get everything known about one visitor over their recent visits.
+Get what is known about one visitor over their newest visits, 100 at most.
 
 **Risk:** `read`
 
@@ -155,7 +155,7 @@ await corsair.matomo.api.visits.getVisitorProfile({ idSite: 1, visitorId: 'c1e6c
 | `idSite` | `number \| string` | Yes | Id of the website. |
 | `visitorId` | `string` | No | Id of a visitor, from visits.list. Left out, it is the newest visitor. |
 | `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
-| `limitVisits` | `number` | No | How many visits to include at most. |
+| `limitVisits` | `number` | No | How many visits to include at most. Left out, Matomo gives 10. It never looks at more than the newest 100. |
 
 
 
@@ -193,11 +193,9 @@ await corsair.matomo.api.visits.list({
 | `flat` | `boolean` | No | Give one list with the full labels, not a tree. |
 | `doNotFetchActions` | `boolean` | No | Leave out the actions of each visit, which is faster. |
 | `enhanced` | `boolean` | No | Include more details of each visit. |
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
-| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
-| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
-| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
+| `filter_limit` | `number` | No | How many visits. Left out, Matomo gives 100. Read on with filter_offset. -1 gives all of them, whatever filter_offset says. |
+| `filter_offset` | `number` | No | How many visits to skip, to read on after the first ones. Give filter_limit the same number each time. |
+| `filter_sort_order` | `asc \| desc` | No | desc gives the newest visits first, and is what Matomo does when it is left out. asc gives the oldest first. |
 | `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
 
 

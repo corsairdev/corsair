@@ -1,7 +1,7 @@
 ---
 title: "Matomo API: Scheduled Reports"
 sidebarTitle: "Scheduled Reports"
-description: "Matomo API reference for Scheduled Reports: 9 `matomo.api.*` operations with input and output types."
+description: "Matomo API reference for Scheduled Reports: 6 `matomo.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -46,9 +46,9 @@ await corsair.matomo.api.scheduledReports.create({
 | `description` | `string` | Yes | The title. |
 | `period` | `day \| week \| month \| never` | Yes | How often it is sent. never sends it only through scheduledReports.send. |
 | `hour` | `number` | Yes | The hour of the day at which it is sent, in UTC. |
-| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
-| `reportFormat` | `string` | Yes | The format, such as pdf, html, csv or tsv, or sms for mobile. scheduledReports.listFormats has them. |
-| `reports` | `string[]` | Yes | The uniqueId of each report to include, from scheduledReports.listContents. A text message holds one. |
+| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. |
+| `reportFormat` | `string` | Yes | The format: pdf, html, csv or tsv for email, sms for mobile. |
+| `reports` | `string[]` | Yes | The uniqueId of each report to include, from reports.listAvailable. A text message holds one, MultiSites_getAll or MultiSites_getOne. |
 | `parameters` | `object` | Yes | Who gets it, and how it looks. |
 | `idSegment` | `number \| string` | No | Only visits of this saved segment. |
 | `evolutionPeriodFor` | `prev \| each` | No | What a graph over time shows: prev for the periods before it, each for the days inside it. |
@@ -118,7 +118,7 @@ await corsair.matomo.api.scheduledReports.delete({ idReport: 4 });
 
 `scheduledReports.download`
 
-Make a scheduled report for a period and return it as a file, without sending it.
+Make a scheduled report for a period and return it as a file, without sending it. Each table holds the first 23 rows and the sum of the others.
 
 **Risk:** `read`
 
@@ -177,8 +177,8 @@ await corsair.matomo.api.scheduledReports.list({ idSite: 1, filter_limit: 10 });
 | `idReport` | `number \| string` | No | Only this report. |
 | `ifSuperUserReturnOnlySuperUserReports` | `boolean` | No | Give a super user only their own reports. |
 | `idSegment` | `number \| string` | No | Only reports with this saved segment. |
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
+| `filter_limit` | `number` | No | How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them. |
+| `filter_offset` | `number` | No | How many rows to skip, to read on after the first ones. |
 
 
 
@@ -188,82 +188,6 @@ await corsair.matomo.api.scheduledReports.list({ idSite: 1, filter_limit: 10 });
 |------|------|----------|-------------|
 | `items` | `JsonValue[]` | Yes | — |
 
-
-
----
-
-## listContents
-
-`scheduledReports.listContents`
-
-List the reports a scheduled report can include, with the uniqueId of each.
-
-**Risk:** `read`
-
-```ts
-await corsair.matomo.api.scheduledReports.listContents({ idSite: 1, reportType: 'email' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
-| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `JsonValue[]` | Yes | — |
-
-
-
----
-
-## listFormats
-
-`scheduledReports.listFormats`
-
-List the formats that one way of sending allows.
-
-**Risk:** `read`
-
-```ts
-await corsair.matomo.api.scheduledReports.listFormats({ reportType: 'email' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
-
-
-
-**Output:** `Record<string, JsonValue>`
-
-
----
-
-## listTypes
-
-`scheduledReports.listTypes`
-
-List the ways a scheduled report can be sent, such as email or mobile.
-
-**Risk:** `read`
-
-```ts
-await corsair.matomo.api.scheduledReports.listTypes({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `Record<string, JsonValue>`
 
 
 ---
@@ -340,9 +264,9 @@ await corsair.matomo.api.scheduledReports.update({
 | `description` | `string` | Yes | The title. |
 | `period` | `day \| week \| month \| never` | Yes | How often it is sent. never sends it only through scheduledReports.send. |
 | `hour` | `number` | Yes | The hour of the day at which it is sent, in UTC. |
-| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way. |
-| `reportFormat` | `string` | Yes | The format, such as pdf, html, csv or tsv, or sms for mobile. scheduledReports.listFormats has them. |
-| `reports` | `string[]` | Yes | The uniqueId of each report to include, from scheduledReports.listContents. A text message holds one. |
+| `reportType` | `string` | Yes | How it is sent: email, or mobile for a text message. |
+| `reportFormat` | `string` | Yes | The format: pdf, html, csv or tsv for email, sms for mobile. |
+| `reports` | `string[]` | Yes | The uniqueId of each report to include, from reports.listAvailable. A text message holds one, MultiSites_getAll or MultiSites_getOne. |
 | `parameters` | `object` | Yes | Who gets it, and how it looks. |
 | `idSegment` | `number \| string \| null` | Yes | Only visits of this saved segment. |
 | `evolutionPeriodFor` | `prev \| each` | Yes | What a graph over time shows: prev for the periods before it, each for the days inside it. |

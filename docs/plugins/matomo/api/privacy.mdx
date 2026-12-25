@@ -13,7 +13,7 @@ Part of the [Matomo API reference](/plugins/matomo/api), which lists every opera
 
 `privacy.deleteVisits`
 
-Delete the raw data of the given visits for good, for example after a request to be forgotten. Find them with privacy.findVisits first.
+Delete the raw data of the given visits for good, for example after a request to be forgotten. Find them with privacy.findVisits first. It gives at most 401 visits at a time, so such a request is done only when a new search finds nothing more.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -27,7 +27,7 @@ await corsair.matomo.api.privacy.deleteVisits({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `visits` | `object[]` | Yes | The visits, each with the idSite and idVisit that privacy.findVisits gives. |
+| `visits` | `object[]` | Yes | The visits, each as idsite and idvisit in small letters. Take the values from idSite and idVisit in privacy.findVisits. |
 
 <AccordionGroup>
 <Accordion title="visits full type">
@@ -52,7 +52,7 @@ await corsair.matomo.api.privacy.deleteVisits({
 
 `privacy.exportVisits`
 
-Export all raw data of the given visits, for a request about personal data. Find them with privacy.findVisits first.
+Export all raw data of the given visits, for a request about personal data. It holds only the visits you give, and privacy.findVisits finds 401 at a time, so read on there until nothing is left.
 
 **Risk:** `read`
 
@@ -66,7 +66,7 @@ await corsair.matomo.api.privacy.exportVisits({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `visits` | `object[]` | Yes | The visits, each with the idSite and idVisit that privacy.findVisits gives. |
+| `visits` | `object[]` | Yes | The visits, each as idsite and idvisit in small letters. Take the values from idSite and idVisit in privacy.findVisits. |
 
 <AccordionGroup>
 <Accordion title="visits full type">
@@ -91,12 +91,12 @@ await corsair.matomo.api.privacy.exportVisits({
 
 `privacy.findVisits`
 
-Find the visits of one person, for example by user id or IP address, for a request about their data.
+Find the visits of one person, for example by user id or IP address, for a request about their data. Gives at most 401 visits at a time, the newest first, and leaves out websites where visitor profiles are switched off without saying so: visits.areProfilesEnabled shows it. Data is only deleted for good when you delete what this finds, search again and it finds nothing more. For an export, read on with filter_offset.
 
 **Risk:** `read`
 
 ```ts
-await corsair.matomo.api.privacy.findVisits({ idSite: 1, segment: 'userId==sam', filter_limit: 10 });
+await corsair.matomo.api.privacy.findVisits({ idSite: 1, segment: 'userId==sam' });
 ```
 
 **Input**
@@ -104,13 +104,8 @@ await corsair.matomo.api.privacy.findVisits({ idSite: 1, segment: 'userId==sam',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
-| `segment` | `string` | Yes | Which visits to look for, such as userId==sam or visitIp==192.0.2.1. A ; means and, a , means or. |
-| `filter_limit` | `number` | No | How many rows. -1 gives all of them. |
-| `filter_offset` | `number` | No | How many rows to skip. |
-| `filter_sort_column` | `string` | No | The metric to sort by, such as nb_visits. |
-| `filter_sort_order` | `asc \| desc` | No | Sort upwards or downwards. |
-| `filter_pattern` | `string` | No | Only rows whose label matches this text or regular expression. |
-| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+| `segment` | `string` | Yes | Which visits to look for, such as userId==sam or visitIp==192.0.2.1. A ; means and, a , means or. Every condition needs a value: Matomo takes an empty one for everybody without one. |
+| `filter_offset` | `number` | No | How many visits to skip, to read on after the first 401. Leave it out while you delete, because the visits that are left move up. |
 
 
 

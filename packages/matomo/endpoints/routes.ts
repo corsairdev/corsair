@@ -134,7 +134,8 @@ export const routes = {
 		body: 'form',
 		mixed: true,
 		riskLevel: 'read',
-		description: 'List common values of a segment field on a website.',
+		description:
+			'List common values of a segment field on a website, 30 at most.',
 	},
 	'actions.getSummary': {
 		method: 'POST',
@@ -314,7 +315,8 @@ export const routes = {
 		body: 'form',
 		mixed: true,
 		riskLevel: 'read',
-		description: 'Count the notes of each period, starred ones apart.',
+		description:
+			'Count the notes of each period, starred ones apart, grouped by the id of the website.',
 	},
 	'aiChatbots.getSummary': {
 		method: 'POST',
@@ -339,7 +341,8 @@ export const routes = {
 		body: 'form',
 		mixed: true,
 		riskLevel: 'read',
-		description: 'List what each AI chatbot did in the last minutes.',
+		description:
+			'List what each AI chatbot did in the last minutes. Matomo gives the 100 busiest at most.',
 	},
 	'aiChatbots.listTopPagesRealTime': {
 		method: 'POST',
@@ -347,7 +350,8 @@ export const routes = {
 		body: 'form',
 		mixed: true,
 		riskLevel: 'read',
-		description: 'List the pages AI chatbots asked for in the last minutes.',
+		description:
+			'List the pages AI chatbots asked for in the last minutes. Matomo gives the 100 busiest at most.',
 	},
 	'aiChatbots.listPageUrls': {
 		method: 'POST',
@@ -948,7 +952,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Get everything known about one visitor over their recent visits.',
+			'Get what is known about one visitor over their newest visits, 100 at most.',
 	},
 	'visits.getNewestVisitorId': {
 		method: 'POST',
@@ -1014,7 +1018,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'List every website you can see with its visits, actions and revenue, and the change.',
+			'List the websites you can see with their visits, actions and revenue, and the change. A website without data in the period can be missing.',
 	},
 	'sites.getMetrics': {
 		method: 'POST',
@@ -1040,7 +1044,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Find the visits of one person, for example by user id or IP address, for a request about their data.',
+			'Find the visits of one person, for example by user id or IP address, for a request about their data. Gives at most 401 visits at a time, the newest first, and leaves out websites where visitor profiles are switched off without saying so: visits.areProfilesEnabled shows it. Data is only deleted for good when you delete what this finds, search again and it finds nothing more. For an export, read on with filter_offset.',
 	},
 	'privacy.exportVisits': {
 		method: 'POST',
@@ -1049,7 +1053,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Export all raw data of the given visits, for a request about personal data. Find them with privacy.findVisits first.',
+			'Export all raw data of the given visits, for a request about personal data. It holds only the visits you give, and privacy.findVisits finds 401 at a time, so read on there until nothing is left.',
 	},
 	'privacy.listVisitColumns': {
 		method: 'POST',
@@ -1264,32 +1268,6 @@ export const routes = {
 		description:
 			'List scheduled reports with their schedule, format and recipients.',
 	},
-	'scheduledReports.listContents': {
-		method: 'POST',
-		path: '/index.php?module=API&format=json&language=en&method=ScheduledReports.getReportMetadata',
-		body: 'form',
-		mixed: true,
-		riskLevel: 'read',
-		description:
-			'List the reports a scheduled report can include, with the uniqueId of each.',
-	},
-	'scheduledReports.listTypes': {
-		method: 'POST',
-		path: '/index.php?module=API&format=json&language=en&method=ScheduledReports.getReportTypes',
-		body: 'form',
-		mixed: true,
-		riskLevel: 'read',
-		description:
-			'List the ways a scheduled report can be sent, such as email or mobile.',
-	},
-	'scheduledReports.listFormats': {
-		method: 'POST',
-		path: '/index.php?module=API&format=json&language=en&method=ScheduledReports.getReportFormats',
-		body: 'form',
-		mixed: true,
-		riskLevel: 'read',
-		description: 'List the formats that one way of sending allows.',
-	},
 	'scheduledReports.download': {
 		method: 'POST',
 		path: '/index.php?module=API&format=json&language=en&method=ScheduledReports.generateReport',
@@ -1299,7 +1277,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Make a scheduled report for a period and return it as a file, without sending it.',
+			'Make a scheduled report for a period and return it as a file, without sending it. Each table holds the first 23 rows and the sum of the others.',
 	},
 	'segments.canCreate': {
 		method: 'POST',
@@ -1473,15 +1451,6 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description: 'Find the ids of the websites that have an address.',
-	},
-	'sites.listIdsInTimezones': {
-		method: 'POST',
-		path: '/index.php?module=API&format=json&language=en&method=SitesManager.getSitesIdFromTimezones',
-		body: 'form',
-		mixed: true,
-		riskLevel: 'read',
-		description:
-			'List the ids of the websites in the given time zones. Needs a super user.',
 	},
 	'sites.listSettings': {
 		method: 'POST',
@@ -1861,15 +1830,6 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description: 'Get one preference of a user.',
-	},
-	'users.listPreferences': {
-		method: 'POST',
-		path: '/index.php?module=API&format=json&language=en&method=UsersManager.getAllUsersPreferences',
-		body: 'form',
-		mixed: true,
-		riskLevel: 'read',
-		description:
-			'List preferences of every user, by login name. Needs a super user.',
 	},
 	'access.listRoles': {
 		method: 'POST',
@@ -2559,7 +2519,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete the raw data of the given visits for good, for example after a request to be forgotten. Find them with privacy.findVisits first.',
+			'Delete the raw data of the given visits for good, for example after a request to be forgotten. Find them with privacy.findVisits first. It gives at most 401 visits at a time, so such a request is done only when a new search finds nothing more.',
 	},
 	'scheduledReports.create': {
 		method: 'POST',
@@ -2668,7 +2628,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a website from Matomo, so its reports can no longer be opened. Needs a super user.',
+			'Delete a website from Matomo, so its reports can no longer be opened. Its goals, segments, alerts, custom dimensions and scheduled reports go with it, and so do all its Tag Manager containers with their published files: a website that still loads one loses its tags. Needs a super user.',
 	},
 	'sites.addUrls': {
 		method: 'POST',

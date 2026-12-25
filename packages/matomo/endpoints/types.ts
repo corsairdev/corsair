@@ -80,6 +80,24 @@ const phone = z.string().regex(/^\+[1-9]\d{6,14}$/, 'Such as +4915112345678');
 const hexColor = z.string().regex(/^[\da-f]{6}$/i, 'Such as 2f80ed');
 const ipAddress = z.union([z.ipv4(), z.ipv6()]);
 const listText = z.string();
+// A condition without a value, or nothing at all.
+const EMPTY = /^\s*([\w.]+\s*([=!][=@]|=[\^$]|[<>]=?)\s*)?$/;
+/** The visits of a person. Matomo takes `userId==` for everyone without a user id, and a blank text for everybody. */
+const person = z
+	.string()
+	.trim()
+	.min(1)
+	.refine((value) => {
+		let text = value;
+		// Matomo reads encoded text too, also when it is encoded twice.
+		for (let times = 0; times < 2; times++)
+			try {
+				text = decodeURIComponent(text);
+			} catch {
+				break;
+			}
+		return !text.split(/[;,]/).some((part) => EMPTY.test(part));
+	}, 'Every condition needs a value, such as userId==sam');
 const visitList = z
 	.array(z.strictObject({ idsite: recordId, idvisit: recordId }))
 	.min(1);
@@ -237,32 +255,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -389,6 +381,20 @@ export const matomoEndpointInputSchemas = {
 					'1 formats some metrics as text, all formats every one, 0 none.',
 				),
 			idDimension: recordId.optional().describe('Id of a custom dimension.'),
+			filter_limit: z
+				.number()
+				.int()
+				.min(-1)
+				.optional()
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
+			filter_offset: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('How many rows to skip, to read on after the first ones.'),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'reports.getAllMetrics': z
@@ -413,32 +419,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
 				),
 			showColumns: columns
 				.optional()
@@ -499,6 +479,14 @@ export const matomoEndpointInputSchemas = {
 			showGoalMetricsForGoal: recordId
 				.optional()
 				.describe('Include the metrics of this goal.'),
+			filter_limit: z
+				.number()
+				.int()
+				.min(-1)
+				.optional()
+				.describe(
+					'How many rows to compare when label is left out. Left out, Matomo takes the first 100. -1 takes all of them.',
+				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14')
 		.refine(
@@ -561,32 +549,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -634,13 +596,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -692,13 +656,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -750,13 +716,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -812,13 +780,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -874,13 +844,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -920,32 +892,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
 				),
 			showColumns: columns
 				.optional()
@@ -988,13 +934,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1050,13 +998,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1112,13 +1062,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1162,32 +1114,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -1229,13 +1155,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1275,32 +1203,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
 				),
 			showColumns: columns
 				.optional()
@@ -1343,13 +1245,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1390,32 +1294,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -1446,13 +1324,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1497,13 +1377,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1548,13 +1430,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1598,13 +1482,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1693,32 +1579,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -1754,13 +1614,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1798,13 +1660,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -1841,13 +1705,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -1887,13 +1753,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1934,13 +1802,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -1978,13 +1848,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2022,13 +1894,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2066,13 +1940,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2110,13 +1986,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2154,13 +2032,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2208,13 +2088,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2262,13 +2144,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2324,13 +2208,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2368,13 +2254,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2401,13 +2289,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2434,13 +2324,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2467,13 +2359,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2500,13 +2394,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2533,13 +2429,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2566,13 +2464,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2605,13 +2505,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2644,13 +2546,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 		filter_sort_column: column
 			.optional()
 			.describe('The metric to sort by, such as nb_visits.'),
@@ -2703,13 +2607,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2754,13 +2660,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2805,13 +2713,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2856,13 +2766,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2907,13 +2819,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -2958,13 +2872,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3009,13 +2925,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3060,13 +2978,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3111,13 +3031,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3162,13 +3084,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3213,13 +3137,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3276,13 +3202,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3339,13 +3267,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3402,13 +3332,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3456,13 +3388,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3510,13 +3444,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3564,13 +3500,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3618,13 +3556,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3672,13 +3612,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3726,13 +3668,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3794,32 +3738,6 @@ export const matomoEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Include columns for each goal.'),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -3856,13 +3774,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3913,13 +3833,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -3970,13 +3892,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4024,13 +3948,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4078,13 +4004,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4133,7 +4061,7 @@ export const matomoEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Rows to draw in an evolution graph, with commas between them.',
+					'Rows to draw in an evolution graph, with commas between them. Left out, Matomo draws the first 5.',
 				),
 			showLegend: z.boolean().optional().describe('Draw the legend.'),
 			width: z
@@ -4213,13 +4141,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4262,13 +4192,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4320,25 +4252,31 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rising rows. 0 leaves them out.'),
+				.describe(
+					'How many rising rows. Left out, Matomo gives 4. 0 leaves them out.',
+				),
 			limitDecreaser: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many falling rows. 0 leaves them out.'),
+				.describe(
+					'How many falling rows. Left out, Matomo gives 4. 0 leaves them out.',
+				),
 			filter_limit: z
 				.number()
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4384,13 +4322,17 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rising rows. 0 leaves them out.'),
+				.describe(
+					'How many rising rows. Left out, Matomo gives 5. 0 leaves them out.',
+				),
 			limitDecreaser: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many falling rows. 0 leaves them out.'),
+				.describe(
+					'How many falling rows. Left out, Matomo gives 5. 0 leaves them out.',
+				),
 			filterBy: z
 				.enum(['movers', 'new', 'disappeared'])
 				.optional()
@@ -4401,14 +4343,16 @@ export const matomoEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Leave out rows with less than this share of the total, in percent.',
+					'Leave out rows with less than this share of the total, in percent. Left out, it is 2.',
 				),
 			minGrowthPercent: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('Leave out rows that changed less than this, in percent.'),
+				.describe(
+					'Leave out rows that changed less than this, in percent. Left out, it is 20.',
+				),
 			comparedToXPeriods: z
 				.number()
 				.int()
@@ -4426,13 +4370,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4558,26 +4504,22 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many visits. Left out, Matomo gives 100. Read on with filter_offset. -1 gives all of them, whatever filter_offset says.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
+				.describe(
+					'How many visits to skip, to read on after the first ones. Give filter_limit the same number each time.',
+				),
 			filter_sort_order: z
 				.enum(['asc', 'desc'])
 				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
 				.describe(
-					'Only rows whose label matches this text or regular expression.',
+					'desc gives the newest visits first, and is what Matomo does when it is left out. asc gives the oldest first.',
 				),
 			showColumns: columns
 				.optional()
@@ -4605,7 +4547,9 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many visits to include at most.'),
+			.describe(
+				'How many visits to include at most. Left out, Matomo gives 10. It never looks at more than the newest 100.',
+			),
 	}),
 	'visits.getNewestVisitorId': z.strictObject({
 		idSite: recordId.describe('Id of the website.'),
@@ -4661,7 +4605,9 @@ export const matomoEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.optional()
-				.describe('A part of the name, address or id of the website.'),
+				.describe(
+					'Only websites with this in the name, address or group. Matomo gives at most 15 websites with it, and does not say when there are more.',
+				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -4672,13 +4618,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4686,13 +4634,6 @@ export const matomoEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'sites.getMetrics': z
@@ -4715,32 +4656,6 @@ export const matomoEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Include goal and ecommerce metrics.'),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -4766,32 +4681,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -4803,47 +4692,21 @@ export const matomoEndpointInputSchemas = {
 		idSite: sites.describe(
 			'Id of the website, several with commas between them, or all.',
 		),
-		segment: z
-			.string()
-			.min(1)
-			.describe(
-				'Which visits to look for, such as userId==sam or visitIp==192.0.2.1. A ; means and, a , means or.',
-			),
-		filter_limit: z
-			.number()
-			.int()
-			.min(-1)
-			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+		segment: person.describe(
+			'Which visits to look for, such as userId==sam or visitIp==192.0.2.1. A ; means and, a , means or. Every condition needs a value: Matomo takes an empty one for everybody without one.',
+		),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
-		filter_sort_column: column
-			.optional()
-			.describe('The metric to sort by, such as nb_visits.'),
-		filter_sort_order: z
-			.enum(['asc', 'desc'])
-			.optional()
-			.describe('Sort upwards or downwards.'),
-		filter_pattern: z
-			.string()
-			.min(1)
-			.optional()
 			.describe(
-				'Only rows whose label matches this text or regular expression.',
-			),
-		showColumns: columns
-			.optional()
-			.describe(
-				'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
+				'How many visits to skip, to read on after the first 401. Leave it out while you delete, because the visits that are left move up.',
 			),
 	}),
 	'privacy.exportVisits': z.strictObject({
 		visits: visitList.describe(
-			'The visits, each with the idSite and idVisit that privacy.findVisits gives.',
+			'The visits, each as idsite and idvisit in small letters. Take the values from idSite and idVisit in privacy.findVisits.',
 		),
 	}),
 	'privacy.listVisitColumns': z.strictObject({}),
@@ -4870,32 +4733,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
 				),
 			showColumns: columns
 				.optional()
@@ -4943,13 +4780,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -4994,13 +4833,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5053,13 +4894,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5107,13 +4950,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5166,13 +5011,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5220,13 +5067,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5275,13 +5124,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5329,13 +5180,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5388,13 +5241,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5442,13 +5297,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5501,13 +5358,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5564,13 +5423,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5618,13 +5479,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5672,13 +5535,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5726,13 +5591,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -5772,37 +5639,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'referrers.countSocialNetworks': z
@@ -5822,37 +5658,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -5874,37 +5679,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'referrers.countCampaigns': z
@@ -5924,37 +5698,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -5976,37 +5719,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'referrers.countAiAssistants': z
@@ -6027,37 +5739,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'referrers.countWebsiteUrls': z
@@ -6077,37 +5758,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -6130,27 +5780,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
-	}),
-	'scheduledReports.listContents': z.strictObject({
-		idSite: sites.describe(
-			'Id of the website, several with commas between them, or all.',
-		),
-		reportType: column.describe(
-			'How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way.',
-		),
-	}),
-	'scheduledReports.listTypes': z.strictObject({}),
-	'scheduledReports.listFormats': z.strictObject({
-		reportType: column.describe(
-			'How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way.',
-		),
+			.describe('How many rows to skip, to read on after the first ones.'),
 	}),
 	'scheduledReports.download': z
 		.strictObject({
@@ -6189,13 +5827,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 	}),
 	'segments.getTotals': z
 		.strictObject({
@@ -6296,13 +5936,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 	}),
 	'sites.listIds': z.strictObject({}),
 	'sites.listWithAdminAccess': z.strictObject({
@@ -6320,7 +5962,7 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many to return at most.'),
+			.describe('How many to return at most. Left out, all of them.'),
 		sitesToExclude: siteList.optional().describe('Leave out these websites.'),
 	}),
 	'sites.listWithMinimumAccess': z.strictObject({
@@ -6337,7 +5979,7 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many to return at most.'),
+			.describe('How many to return at most. Left out, all of them.'),
 		sitesToExclude: siteList.optional().describe('Leave out these websites.'),
 		siteTypesToExclude: z
 			.array(column)
@@ -6352,7 +5994,7 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many to return at most.'),
+			.describe('How many to return at most. Left out, all of them.'),
 	}),
 	'sites.listIdsWithAdminAccess': z.strictObject({}),
 	'sites.listIdsWithViewAccess': z.strictObject({}),
@@ -6360,12 +6002,6 @@ export const matomoEndpointInputSchemas = {
 	'sites.listVisibleIds': z.strictObject({}),
 	'sites.findIdsByUrl': z.strictObject({
 		url: address.describe('The full address of the page.'),
-	}),
-	'sites.listIdsInTimezones': z.strictObject({
-		timezones: z
-			.array(zone)
-			.min(1)
-			.describe('Time zones such as Europe/Berlin.'),
 	}),
 	'sites.listSettings': z.strictObject({
 		idSite: recordId.describe('Id of the website.'),
@@ -6380,7 +6016,7 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many to return at most.'),
+			.describe('How many to return at most. Left out, all of them.'),
 		sitesToExclude: siteList.optional().describe('Leave out these websites.'),
 	}),
 	'sites.listExcludedQueryParameters': z.strictObject({
@@ -6448,7 +6084,9 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows before the rest is summed up as others.'),
+				.describe(
+					'How many rows before the rest is summed up as others. Left out, it is 5.',
+				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'transitions.getForPageUrl': z
@@ -6473,7 +6111,9 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows before the rest is summed up as others.'),
+				.describe(
+					'How many rows before the rest is summed up as others. Left out, it is 5.',
+				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'transitions.getForAction': z
@@ -6502,7 +6142,9 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows before the rest is summed up as others.'),
+				.describe(
+					'How many rows before the rest is summed up as others. Left out, it is 5.',
+				),
 			parts: z
 				.string()
 				.min(1)
@@ -6546,13 +6188,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6597,13 +6241,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6648,13 +6294,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6699,13 +6347,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6745,37 +6395,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'locations.listCountryNames': z.strictObject({}),
@@ -6810,13 +6429,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6861,13 +6482,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6912,13 +6535,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -6951,13 +6576,15 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(-1)
 			.optional()
-			.describe('How many rows. -1 gives all of them.'),
+			.describe(
+				'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+			),
 		filter_offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('How many rows to skip.'),
+			.describe('How many rows to skip, to read on after the first ones.'),
 	}),
 	'users.listLogins': z.strictObject({}),
 	'users.get': z.strictObject({
@@ -6973,7 +6600,7 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many to return at most.'),
+			.describe('How many users to return at most. Left out, all of them.'),
 		offset: z.number().int().min(0).optional().describe('How many to skip.'),
 		filter_search: z
 			.string()
@@ -7008,12 +6635,6 @@ export const matomoEndpointInputSchemas = {
 			.optional()
 			.describe('The login name of a user. Left out, it is your own.'),
 	}),
-	'users.listPreferences': z.strictObject({
-		preferenceNames: z
-			.array(column)
-			.min(1)
-			.describe('The preferences, such as defaultReport.'),
-	}),
 	'access.listRoles': z.strictObject({}),
 	'access.listCapabilities': z.strictObject({}),
 	'access.listSitesByUser': z.strictObject({
@@ -7040,7 +6661,7 @@ export const matomoEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('How many to return at most.'),
+			.describe('How many websites to return at most. Left out, all of them.'),
 		offset: z.number().int().min(0).optional().describe('How many to skip.'),
 		filter_search: z
 			.string()
@@ -7075,32 +6696,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -7131,13 +6726,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7186,13 +6783,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7237,13 +6836,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7288,13 +6889,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7339,13 +6942,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7390,13 +6995,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7441,13 +7048,15 @@ export const matomoEndpointInputSchemas = {
 				.int()
 				.min(-1)
 				.optional()
-				.describe('How many rows. -1 gives all of them.'),
+				.describe(
+					'How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them.',
+				),
 			filter_offset: z
 				.number()
 				.int()
 				.min(0)
 				.optional()
-				.describe('How many rows to skip.'),
+				.describe('How many rows to skip, to read on after the first ones.'),
 			filter_sort_column: column
 				.optional()
 				.describe('The metric to sort by, such as nb_visits.'),
@@ -7492,32 +7101,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
 			showColumns: columns
 				.optional()
 				.describe(
@@ -7543,37 +7126,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'visitsSummary.getUniqueVisitors': z
@@ -7593,37 +7145,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -7645,37 +7166,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'visitsSummary.getActions': z
@@ -7695,37 +7185,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -7747,37 +7206,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'visitsSummary.getBounceCount': z
@@ -7797,37 +7225,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -7849,37 +7246,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'visitsSummary.getTotalDuration': z
@@ -7900,37 +7266,6 @@ export const matomoEndpointInputSchemas = {
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
 				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
 	'visitsSummary.getTotalDurationText': z
@@ -7950,37 +7285,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only visits that match, such as countryCode==de;visitDuration>60. A ; means and, a , means or. segments.listFields has the fields.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
-				),
-			showColumns: columns
-				.optional()
-				.describe(
-					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
 				),
 		})
 		.refine(ranged, 'A range needs two days, such as 2026-12-01,2026-12-14'),
@@ -8006,32 +7310,6 @@ export const matomoEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Only these metrics, with commas between them, such as nb_visits,bounce_rate.',
-				),
-			filter_limit: z
-				.number()
-				.int()
-				.min(-1)
-				.optional()
-				.describe('How many rows. -1 gives all of them.'),
-			filter_offset: z
-				.number()
-				.int()
-				.min(0)
-				.optional()
-				.describe('How many rows to skip.'),
-			filter_sort_column: column
-				.optional()
-				.describe('The metric to sort by, such as nb_visits.'),
-			filter_sort_order: z
-				.enum(['asc', 'desc'])
-				.optional()
-				.describe('Sort upwards or downwards.'),
-			filter_pattern: z
-				.string()
-				.min(1)
-				.optional()
-				.describe(
-					'Only rows whose label matches this text or regular expression.',
 				),
 			showColumns: columns
 				.optional()
@@ -8519,7 +7797,7 @@ export const matomoEndpointInputSchemas = {
 	}),
 	'privacy.deleteVisits': z.strictObject({
 		visits: visitList.describe(
-			'The visits, each with the idSite and idVisit that privacy.findVisits gives.',
+			'The visits, each as idsite and idvisit in small letters. Take the values from idSite and idVisit in privacy.findVisits.',
 		),
 	}),
 	'scheduledReports.create': z
@@ -8538,16 +7816,16 @@ export const matomoEndpointInputSchemas = {
 				.max(23)
 				.describe('The hour of the day at which it is sent, in UTC.'),
 			reportType: column.describe(
-				'How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way.',
+				'How it is sent: email, or mobile for a text message.',
 			),
 			reportFormat: column.describe(
-				'The format, such as pdf, html, csv or tsv, or sms for mobile. scheduledReports.listFormats has them.',
+				'The format: pdf, html, csv or tsv for email, sms for mobile.',
 			),
 			reports: z
 				.array(reportId)
 				.min(1)
 				.describe(
-					'The uniqueId of each report to include, from scheduledReports.listContents. A text message holds one.',
+					'The uniqueId of each report to include, from reports.listAvailable. A text message holds one, MultiSites_getAll or MultiSites_getOne.',
 				),
 			parameters: delivery.describe('Who gets it, and how it looks.'),
 			idSegment: recordId
@@ -8603,16 +7881,16 @@ export const matomoEndpointInputSchemas = {
 				.max(23)
 				.describe('The hour of the day at which it is sent, in UTC.'),
 			reportType: column.describe(
-				'How it is sent: email, or mobile for a text message. scheduledReports.listTypes has every way.',
+				'How it is sent: email, or mobile for a text message.',
 			),
 			reportFormat: column.describe(
-				'The format, such as pdf, html, csv or tsv, or sms for mobile. scheduledReports.listFormats has them.',
+				'The format: pdf, html, csv or tsv for email, sms for mobile.',
 			),
 			reports: z
 				.array(reportId)
 				.min(1)
 				.describe(
-					'The uniqueId of each report to include, from scheduledReports.listContents. A text message holds one.',
+					'The uniqueId of each report to include, from reports.listAvailable. A text message holds one, MultiSites_getAll or MultiSites_getOne.',
 				),
 			parameters: delivery.describe('Who gets it, and how it looks.'),
 			idSegment: recordId
@@ -9773,9 +9051,6 @@ export const matomoEndpointOutputSchemas = {
 	'referrers.countAiAssistants': report,
 	'referrers.countWebsiteUrls': report,
 	'scheduledReports.list': list,
-	'scheduledReports.listContents': list,
-	'scheduledReports.listTypes': mapping,
-	'scheduledReports.listFormats': mapping,
 	'scheduledReports.download': FileOutputSchema,
 	'segments.canCreate': scalar,
 	'segments.get': record,
@@ -9798,7 +9073,6 @@ export const matomoEndpointOutputSchemas = {
 	'sites.listIdsWithWriteAccess': list,
 	'sites.listVisibleIds': list,
 	'sites.findIdsByUrl': list,
-	'sites.listIdsInTimezones': list,
 	'sites.listSettings': list,
 	'sites.search': list,
 	'sites.listExcludedQueryParameters': list,
@@ -9845,7 +9119,6 @@ export const matomoEndpointOutputSchemas = {
 	'users.emailExists': scalar,
 	'users.getLoginByEmail': scalar,
 	'users.getPreference': scalar,
-	'users.listPreferences': mapping,
 	'access.listRoles': list,
 	'access.listCapabilities': list,
 	'access.listSitesByUser': mapping,

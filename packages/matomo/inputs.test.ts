@@ -59,6 +59,82 @@ it('never lets nothing, or a wrong id, stand for a website', () => {
 	);
 });
 
+it('looks for the data of a person only with a value to look for', () => {
+	const finds = (segment: string, more: object = {}) =>
+		takes('privacy.findVisits', { idSite: 'all', segment, ...more });
+	for (const segment of [
+		'userId==sam',
+		'userId==c2Ft==',
+		'userId==a%2Cb',
+		'visitIp>=192.0.2.0;visitIp<=192.0.2.255',
+		'userId%3D%3Dsam',
+		'userId==100%',
+	])
+		expect([segment, finds(segment)]).toEqual([segment, true]);
+	for (const segment of [
+		'',
+		' ',
+		'%20',
+		'userId==',
+		'userId!=',
+		'userId== ',
+		'userId==%20',
+		'userId==%2520',
+		'userId%3D%3D',
+		'userId==sam,visitIp==',
+		'visitIp==;userId==sam',
+		'userId=@',
+	])
+		expect([segment, finds(segment)]).toEqual([segment, false]);
+	expect(finds('userId==sam', { filter_offset: 401 })).toBe(true);
+	// Matomo ignores these here, or finds nobody because of them.
+	for (const name of [
+		'filter_limit',
+		'filter_pattern',
+		'filter_sort_column',
+		'showColumns',
+	])
+		expect([
+			name,
+			finds('userId==sam', { [name]: name === 'filter_limit' ? -1 : 'sam' }),
+		]).toEqual([name, false]);
+});
+
+it('offers no option that Matomo ignores or gets wrong', () => {
+	const day = { period: 'day', date: 'today' };
+	const visits = { ...day, idSite: 1 };
+	expect(
+		takes('visits.list', {
+			...visits,
+			filter_limit: 10,
+			filter_sort_order: 'asc',
+		}),
+	).toBe(true);
+	expect(
+		takes('visits.list', { ...visits, filter_sort_column: 'visitDuration' }),
+	).toBe(false);
+	expect(takes('visits.list', { ...visits, filter_pattern: 'sam' })).toBe(
+		false,
+	);
+	expect(takes('sites.listMetrics', { ...day, pattern: 'Shop' })).toBe(true);
+	expect(takes('sites.listMetrics', { ...day, filter_pattern: 'Shop' })).toBe(
+		false,
+	);
+	expect(takes('visitsSummary.getVisits', visits)).toBe(true);
+	expect(
+		takes('visitsSummary.getVisits', { ...visits, filter_offset: 1 }),
+	).toBe(false);
+	expect(
+		takes('reports.getProcessed', {
+			...visits,
+			apiModule: 'Actions',
+			apiAction: 'getPageUrls',
+			filter_limit: 200,
+			filter_offset: 100,
+		}),
+	).toBe(true);
+});
+
 const goal = {
 	idSite: 1,
 	name: 'Newsletter',

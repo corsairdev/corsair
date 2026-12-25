@@ -1,5 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { matomoEndpointInputSchemas as inputs } from './endpoints/types';
 import { replies } from './replies';
 import type { Route } from './transport';
 import { run } from './transport';
@@ -28,7 +29,10 @@ export function server(raw: string) {
 		throw new Error('Invalid server URL');
 	return (
 		url.origin +
-		url.pathname.replace(/\/(index|matomo|piwik)\.php$/, '').replace(/\/+$/, '')
+		url.pathname
+			.replace(/\/+$/, '')
+			.replace(/\/(index|matomo|piwik)\.php$/, '')
+			.replace(/\/+$/, '')
 	);
 }
 
@@ -205,9 +209,12 @@ async function call(
 	args: Loose,
 ) {
 	const route: Route = routes[id];
-	const form = Object.entries(args).flatMap(([name, value]) => [
-		...flat(name, value),
-	]);
+	// Matomo cuts every list at 100 when nothing is said, also where the operation has no input for it.
+	const whole =
+		route.riskLevel === 'read' && !('filter_limit' in inputs[id].shape);
+	const form = Object.entries(
+		whole ? { ...args, filter_limit: -1 } : args,
+	).flatMap(([name, value]) => [...flat(name, value)]);
 	let status: number | undefined;
 	// Not checked yet: `refused`, `finish` and the schema of the operation do that.
 	let reply: unknown;
@@ -430,8 +437,11 @@ const FIRST: Partial<Record<Id, Id>> = {
 	'tags.update': 'tags.get',
 	'tags.pause': 'tags.get',
 	'tags.resume': 'tags.get',
+	'tags.delete': 'tags.get',
 	'triggers.update': 'triggers.get',
+	'triggers.delete': 'triggers.get',
 	'variables.update': 'variables.get',
+	'variables.delete': 'variables.get',
 };
 // Matomo writes the published file again every hour, so a change to a live version reaches visitors by itself.
 const PARTS = /^(tags|triggers|variables)\.|^containerVersions\.import$/;

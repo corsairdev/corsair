@@ -69,6 +69,8 @@ test.each([
 	],
 	['https://example.org/matomo/', 'https://example.org/matomo'],
 	['https://example.org/stats/matomo.php', 'https://example.org/stats'],
+	['https://stats.example.org/index.php/', 'https://stats.example.org'],
+	['https://example.org/matomo//index.php//', 'https://example.org/matomo'],
 	['http://localhost:8080', 'http://localhost:8080'],
 ])('reads the server address %s', (raw, expected) => {
 	expect(server(raw)).toBe(expected);
@@ -87,7 +89,7 @@ test.each([
 test('keeps the token out of the address', async () => {
 	await reply('server.getVersion', {}, { value: '6.0.1' });
 	expect(calls[0]?.url).not.toContain(key);
-	expect(calls[0]?.form).toEqual({ token_auth: key });
+	expect(calls[0]?.form).toEqual({ filter_limit: '-1', token_auth: key });
 });
 
 test.each([
@@ -221,6 +223,46 @@ test('gives each kind of reply one shape', async () => {
 	});
 });
 
+// Matomo cuts at 100 when the request does not say how many.
+const people = Array.from({ length: 130 }, (_, i) => ({
+	login: `user${i + 1}`,
+}));
+const matomo = async (_: unknown, init?: RequestInit) => {
+	const form = new URLSearchParams(String(init?.body));
+	const limit = Number(form.get('filter_limit') ?? 100);
+	const from = Number(form.get('filter_offset') ?? 0);
+	return json(limit < 0 ? people : people.slice(from, from + limit));
+};
+test.each<[Id, object]>([
+	['access.listUsersWithAccess', { idSite: 1, access: 'view' }],
+	['access.listForUser', { userLogin: 'sam' }],
+	['users.listLogins', {}],
+	['users.listWithRole', { idSite: 1, limit: 500 }],
+	['sites.listVisible', {}],
+	['sites.listVisibleIds', {}],
+	['alerts.list', { idSites: [1] }],
+	['goals.list', { idSite: 1 }],
+	['reports.listAvailable', { idSite: 1 }],
+])('%s gives every row, not the first 100', async (id, args) => {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(matomo);
+	expect(await send(options, id, { ...args })).toEqual({ items: people });
+});
+
+test('leaves the number of rows to the caller where there is an input for it', async () => {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(matomo);
+	const rows = async (more: object) =>
+		(await send(options, 'users.list', { ...more })) as { items: object[] };
+	expect((await rows({})).items).toHaveLength(100);
+	expect((await rows({ filter_offset: 100 })).items).toEqual(people.slice(100));
+	expect((await rows({ filter_limit: -1 })).items).toEqual(people);
+});
+
+test('never adds a number of rows to a change', async () => {
+	replies.push(json(ok));
+	await send(options, 'users.delete', { userLogin: 'sam' });
+	expect(calls[0]?.form).toEqual({ userLogin: 'sam', token_auth: key });
+});
+
 test.each([ok, [], { value: false }])(
 	'takes %j for a record that is not there',
 	async (body) => {
@@ -291,6 +333,17 @@ test.each<[Id, object, string]>([
 		{ ...inside, idTag: 7, name: 'Hello' },
 		'TagManager.updateContainerTag',
 	],
+	['tags.delete', { ...inside, idTag: 7 }, 'TagManager.deleteContainerTag'],
+	[
+		'triggers.delete',
+		{ ...inside, idTrigger: 7 },
+		'TagManager.deleteContainerTrigger',
+	],
+	[
+		'variables.delete',
+		{ ...inside, idVariable: 7 },
+		'TagManager.deleteContainerVariable',
+	],
 	[
 		'triggers.update',
 		{ ...inside, idTrigger: 7, name: 'A' },
@@ -356,7 +409,7 @@ const parts: [Id, object, Loose?][] = [
 test.each(parts)(
 	'sends %s only for a version that is not live',
 	async (id, args, answer = ok) => {
-		const reads = /update|pause|resume/.test(id)
+		const reads = /update|pause|resume|delete/.test(id)
 			? [{ id: 7, name: 'Old' }]
 			: [];
 		const start = (body: object) => {
@@ -381,7 +434,12 @@ test.each(parts)(
 		expect(calls).toHaveLength(reads.length + 2);
 		expect(calls.at(-2)).toMatchObject({
 			method: 'TagManager.getContainer',
-			form: { token_auth: key, idSite: '1', idContainer: '6OMh6taM' },
+			form: {
+				token_auth: key,
+				idSite: '1',
+				idContainer: '6OMh6taM',
+				filter_limit: '-1',
+			},
 		});
 		// A wrong answer never counts as done.
 		start(container(11));
