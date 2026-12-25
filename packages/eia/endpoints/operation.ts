@@ -19,13 +19,13 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	output: O,
 	route: (args: z.output<I>) => Request,
 	/** Adds what the reply itself doesn't say, such as missing entries or why it is empty. */
-	finish: (reply: z.output<O>, args: z.output<I>) => z.output<O> = (reply) => reply,
+	finish: (reply: z.output<O>, args: z.output<I>) => z.output<O> = (reply) =>
+		reply,
 ) {
-	const endpoint: CorsairEndpoint<
-		EiaContext,
-		z.input<I>,
-		z.output<O>
-	> = async ({ key }, args) => {
+	const endpoint: CorsairEndpoint<EiaContext, z.input<I>, z.output<O>> = async (
+		{ key },
+		args,
+	) => {
 		const parsed = input.safeParse(args);
 		if (!parsed.success) {
 			throw new Error(

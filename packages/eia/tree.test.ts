@@ -16,5 +16,7 @@ it.each(Object.entries(tree))('browses %s', async (route, reply) => {
 	await expect(datasets.browse({ route })).resolves.toMatchObject(
 		reply.response,
 	);
-	expect(new URL(String(sent.mock.lastCall?.[0])).pathname).toBe(`/v2/${route}`);
+	expect(new URL(String(sent.mock.lastCall?.[0])).pathname).toBe(
+		`/v2/${route}`,
+	);
 });

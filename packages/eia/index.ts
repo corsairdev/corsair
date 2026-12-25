@@ -10,11 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import {
-	eiaEndpointMeta,
-	eiaEndpointSchemas,
-	eiaEndpoints,
-} from './endpoints';
+import { eiaEndpointMeta, eiaEndpointSchemas, eiaEndpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { EiaSchema } from './schema';
 

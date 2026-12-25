@@ -1,0 +1,1533 @@
+{
+  "id": "captivate",
+  "displayName": "Captivate",
+  "description": "Publish and schedule podcast episodes on Captivate, upload audio, edit your shows and read download numbers.",
+  "npmPackageName": "@corsair-dev/captivate",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 29,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "user_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API token",
+        "required": true
+      },
+      "user_id": {
+        "label": "User ID",
+        "required": true,
+        "example": "2f7e1c0a-5b6d-4e8f-9a1b-3c4d5e6f7a8b"
+      }
+    },
+    "check": {
+      "op": "users.me"
+    }
+  },
+  "api": [
+    {
+      "path": "captivate.api.analytics.compareEpisodes",
+      "shortPath": "analytics.compareEpisodes",
+      "description": "Compare the downloads of episodes since each of them came out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, title: string, published_date: string | string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getAverage",
+      "shortPath": "analytics.getAverage",
+      "description": "Get the average downloads of a show per stretch of days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "intervalDays",
+            "optional": false,
+            "type": "number",
+            "description": "Length of a stretch, such as 28."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hits",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "average",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numberOfIntervals",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getEpisodeMonthly",
+      "shortPath": "analytics.getEpisodeMonthly",
+      "description": "Get the downloads of an episode for each of the last 12 months.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "past_12_months",
+            "optional": false,
+            "type": "{ x: string, y: number }[]"
+          },
+          {
+            "key": "this_month",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_downloads_in_past_12_months",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getEpisodeOverview",
+      "shortPath": "analytics.getEpisodeOverview",
+      "description": "Get downloads and unique listeners of one episode in a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string | string",
+            "description": "Start of the period, such as 2026-11-01."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string | string",
+            "description": "End of the period."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unique_listeners",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getEpisodeRange",
+      "shortPath": "analytics.getEpisodeRange",
+      "description": "Split the downloads of one episode in a period by place, app, system, device or private subscriber.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start: string | string, end: string | string, interval: string, timezone: string, countryCode: string | null, types: (byLocation | byUserAgentBrowser | byUserAgentOs | byUserAgentDevice | byPrivateSubscriber)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getEpisodeTotal",
+      "shortPath": "analytics.getEpisodeTotal",
+      "description": "Get all downloads an episode ever had.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hits",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getMonthly",
+      "shortPath": "analytics.getMonthly",
+      "description": "Get the downloads of a show for each of the last 12 months.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "past_12_months",
+            "optional": false,
+            "type": "{ x: string, y: number }[]"
+          },
+          {
+            "key": "this_month",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_downloads_in_past_12_months",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getOverview",
+      "shortPath": "analytics.getOverview",
+      "description": "Get downloads and unique listeners of a show in a period, with its top episodes if you ask.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string | string",
+            "description": "Start of the period, such as 2026-11-01."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string | string",
+            "description": "End of the period."
+          },
+          {
+            "key": "includeTopEpisodes",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unique_listeners",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getRange",
+      "shortPath": "analytics.getRange",
+      "description": "Split the downloads of a show in a period by place, app, system, device, episode or private subscriber.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start: string | string, end: string | string, interval: string, timezone: string, countryCode: string | null, types: (byLocation | byUserAgentBrowser | byUserAgentOs | byUserAgentDevice | byEpisode | byPrivateSubscriber)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getTotal",
+      "shortPath": "analytics.getTotal",
+      "description": "Get all downloads a show ever had.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hits",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.analytics.getWebPlayer",
+      "shortPath": "analytics.getWebPlayer",
+      "description": "See how far people listened to an episode in the web player. averageCoverage gives the share of listeners who heard each part. Its keys are seconds from the start, in Captivate's example one for every 10 seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dateRange: { gte: string | string, lte: string | string }, duration: string, timezone: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listenerCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "averagePercentageListened",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "averageCoverage",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.get",
+      "shortPath": "episodes.get",
+      "description": "Get one episode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "episode",
+            "optional": false,
+            "type": "{ id: string, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.list",
+      "shortPath": "episodes.list",
+      "description": "List every episode of a show, drafts and scheduled ones too. There is one long page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "{ id: string, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.listScheduled",
+      "shortPath": "episodes.listScheduled",
+      "description": "List the episodes of a show that are scheduled to go out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "{ id: string, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.publish",
+      "shortPath": "episodes.publish",
+      "description": "Publish an episode now. It goes out to every subscriber and to the podcast apps. With a later date Captivate only schedules it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itunes_title",
+            "optional": true,
+            "type": "string",
+            "description": "Title for Apple Podcasts, if it differs."
+          },
+          {
+            "key": "shownotes",
+            "optional": true,
+            "type": "string",
+            "description": "Show notes. They may hold HTML."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary for Apple Podcasts."
+          },
+          {
+            "key": "itunes_subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "episode_art",
+            "optional": true,
+            "type": "string",
+            "description": "Address of a picture for this episode."
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "clean | explicit",
+            "description": "The setting of the show counts if you leave it out."
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "full | bonus | trailer",
+            "description": "A trailer should be under 10 minutes."
+          },
+          {
+            "key": "episode_season",
+            "optional": true,
+            "type": "number",
+            "description": "Season number."
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number",
+            "description": "Episode number. It matters for serial shows."
+          },
+          {
+            "key": "donation_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "donation_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "Website of the episode."
+          },
+          {
+            "key": "media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Audio of the episode, from media.upload or media.list."
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Now or earlier, in the time zone of the show, such as 2026-12-01T09:00:00. A later date needs episodes.schedule."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | { id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.saveDraft",
+      "shortPath": "episodes.saveDraft",
+      "description": "Create a draft episode. Nothing is published.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itunes_title",
+            "optional": true,
+            "type": "string",
+            "description": "Title for Apple Podcasts, if it differs."
+          },
+          {
+            "key": "shownotes",
+            "optional": true,
+            "type": "string",
+            "description": "Show notes. They may hold HTML."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary for Apple Podcasts."
+          },
+          {
+            "key": "itunes_subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "episode_art",
+            "optional": true,
+            "type": "string",
+            "description": "Address of a picture for this episode."
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "clean | explicit",
+            "description": "The setting of the show counts if you leave it out."
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "full | bonus | trailer",
+            "description": "A trailer should be under 10 minutes."
+          },
+          {
+            "key": "episode_season",
+            "optional": true,
+            "type": "number",
+            "description": "Season number."
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number",
+            "description": "Episode number. It matters for serial shows."
+          },
+          {
+            "key": "donation_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "donation_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "Website of the episode."
+          },
+          {
+            "key": "media_id",
+            "optional": true,
+            "type": "string",
+            "description": "Audio of the episode, from media.upload or media.list. It can be added later."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Planned date, in the time zone of the show, such as 2026-12-31T09:00:00."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | { id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.schedule",
+      "shortPath": "episodes.schedule",
+      "description": "Create an episode that goes out on its own at the time you set. If that time has passed, Captivate publishes it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itunes_title",
+            "optional": true,
+            "type": "string",
+            "description": "Title for Apple Podcasts, if it differs."
+          },
+          {
+            "key": "shownotes",
+            "optional": true,
+            "type": "string",
+            "description": "Show notes. They may hold HTML."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary for Apple Podcasts."
+          },
+          {
+            "key": "itunes_subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "episode_art",
+            "optional": true,
+            "type": "string",
+            "description": "Address of a picture for this episode."
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "clean | explicit",
+            "description": "The setting of the show counts if you leave it out."
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "full | bonus | trailer",
+            "description": "A trailer should be under 10 minutes."
+          },
+          {
+            "key": "episode_season",
+            "optional": true,
+            "type": "number",
+            "description": "Season number."
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number",
+            "description": "Episode number. It matters for serial shows."
+          },
+          {
+            "key": "donation_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "donation_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "Website of the episode."
+          },
+          {
+            "key": "media_id",
+            "optional": false,
+            "type": "string",
+            "description": "Audio of the episode, from media.upload or media.list."
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "When it goes out, in the time zone of the show, such as 2030-01-15T09:00:00."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | { id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.episodes.update",
+      "shortPath": "episodes.update",
+      "description": "Change an episode, or publish, schedule or unpublish it through its status. On a published episode listeners get the change. Captivate does not say what happens to fields you leave out, so read the episode first and send all of these you want to keep. Status and date stay as they are if you leave them out. A members-only episode (private, Exclusive, Early Access or with an expiry) can only be changed in Captivate, because this call could make it public.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID, from episodes.list."
+          },
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itunes_title",
+            "optional": true,
+            "type": "string",
+            "description": "Title for Apple Podcasts, if it differs."
+          },
+          {
+            "key": "shownotes",
+            "optional": true,
+            "type": "string",
+            "description": "Show notes. They may hold HTML."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary for Apple Podcasts."
+          },
+          {
+            "key": "itunes_subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "episode_art",
+            "optional": true,
+            "type": "string",
+            "description": "Address of a picture for this episode."
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "clean | explicit",
+            "description": "The setting of the show counts if you leave it out."
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "full | bonus | trailer",
+            "description": "A trailer should be under 10 minutes."
+          },
+          {
+            "key": "episode_season",
+            "optional": true,
+            "type": "number",
+            "description": "Season number."
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number",
+            "description": "Episode number. It matters for serial shows."
+          },
+          {
+            "key": "donation_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "donation_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "Website of the episode."
+          },
+          {
+            "key": "media_id",
+            "optional": true,
+            "type": "string",
+            "description": "Audio of the episode."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "New date in the time zone of the show, such as 2030-01-15T09:00:00. Leave it out to keep the date of the episode. To send the one you read, copy the clock time of published_date without the Z."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Draft | Scheduled | Published",
+            "description": "New status. Leave it out to keep the status of the episode."
+          },
+          {
+            "key": "itunes_block",
+            "optional": true,
+            "type": "boolean",
+            "description": "true takes the episode out of Apple Podcasts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null } | { id?: string | null, shows_id?: string | null, media_id?: string | null, title?: string | null, status?: string | null, published_date?: string | null, shownotes?: string | null, episode_type?: string | null, episode_season?: number | string | null, episode_number?: number | string | null, media_url?: string | null, episodes_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.media.get",
+      "shortPath": "media.get",
+      "description": "Get one audio file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Media ID, from media.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "media",
+            "optional": false,
+            "type": "{ id: string, media_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.media.list",
+      "shortPath": "media.list",
+      "description": "List the audio files of a show, 20 at a time. Raise offset by 20 until you have totalCount of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip. A page has 20."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, such as created_at."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "ASC | DESC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media",
+            "optional": false,
+            "type": "{ id: string, media_url?: string | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.media.search",
+      "shortPath": "media.search",
+      "description": "Find audio files of a show by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip. A page has 20."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, such as created_at."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "ASC | DESC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media",
+            "optional": false,
+            "type": "{ id: string, media_url?: string | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload the audio of an episode as an MP3 with a fixed bit rate, up to 250 MB. This publishes nothing.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "media",
+            "optional": false,
+            "type": "{ id: string, media_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.shows.get",
+      "shortPath": "shows.get",
+      "description": "Get one show with all its settings and its time zone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, status?: string | null, author?: string | null, artwork?: string | null, link?: string | null, time_zone?: string | null, role?: string | null, type?: string | null, language?: string | null, created?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.shows.getFeedUrl",
+      "shortPath": "shows.getFeedUrl",
+      "description": "Get the address of the RSS feed of a show. The feed of a private show is meant for its subscribers only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.shows.list",
+      "shortPath": "shows.list",
+      "description": "List the shows you can open, with your role in each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shows",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, status?: string | null, author?: string | null, artwork?: string | null, link?: string | null, time_zone?: string | null, role?: string | null, type?: string | null, language?: string | null, created?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.shows.listManaged",
+      "shortPath": "shows.listManaged",
+      "description": "List the shows you own or manage, where you can invite people.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_user",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, status?: string | null, author?: string | null, artwork?: string | null, link?: string | null, time_zone?: string | null, role?: string | null, type?: string | null, language?: string | null, created?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.shows.setArtwork",
+      "shortPath": "shows.setArtwork",
+      "description": "Replace the cover art of a show. It must be a square JPG or PNG in RGB, 1400 to 3000 pixels wide and under 2 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.shows.update",
+      "shortPath": "shows.update",
+      "description": "Change a show. Podcast apps show the change to every listener. Captivate does not say what happens to fields you leave out, so read the show first and send all of these you want to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Show ID, from shows.list."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary for Apple Podcasts."
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the author."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]",
+            "description": "Apple Podcasts category IDs, such as 01.00."
+          },
+          {
+            "key": "itunes_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email for Apple Podcasts. It is public in the feed."
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "clean | explicit"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Order of episodes in the feed, for episodic shows."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most episodes in the feed. Older ones drop out of podcast apps. Captivate suggests up to 300."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "episodic | serial",
+            "description": "episodic puts the latest episode first, serial puts it last."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language code, such as en."
+          },
+          {
+            "key": "donation_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "Website of the show."
+          },
+          {
+            "key": "third_party_analytics",
+            "optional": true,
+            "type": "string",
+            "description": "Address of an outside analytics service. All downloads go through it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, status?: string | null, author?: string | null, artwork?: string | null, link?: string | null, time_zone?: string | null, role?: string | null, type?: string | null, language?: string | null, created?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "captivate.api.users.me",
+      "shortPath": "users.me",
+      "description": "Get your own Captivate profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, email?: string | null, first_name?: string | null, last_name?: string | null, default_show?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

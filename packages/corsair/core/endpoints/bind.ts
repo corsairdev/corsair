@@ -34,6 +34,7 @@ import type { AccountNames } from '../permissions';
 import {
 	accountMode,
 	activeMode,
+	approvalTokenIsDelivered,
 	assertReadonlyAllowed,
 	enforcePermission,
 	evaluatePermission,
@@ -285,6 +286,11 @@ export function bindEndpointsRecursively({
 						tenantId,
 						approvalMode: permissionsOptions?.mode,
 						approvalHeld: approval !== undefined,
+						logToken: !approvalTokenIsDelivered({
+							permissionsOptions,
+							manual: manualConfig,
+							hub: hubConfig,
+						}),
 					});
 					if (permResult === 'blocked') {
 						let msg: string;

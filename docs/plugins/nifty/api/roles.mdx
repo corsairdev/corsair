@@ -1,0 +1,350 @@
+---
+title: "Nifty API: Roles"
+sidebarTitle: "Roles"
+description: "Nifty API reference for Roles: 6 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a role. You can grant only permissions you have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.roles.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The role's name, unique within the workspace. Cannot be owner, manager, regular or client: those four are built in. |
+| `permissions` | `(editTeam \| inviteToTeam \| removeFromTeam \| viewTeamSettings \| viewTeamOverview \| editRole \| editBilling \| createSubteam \| editSubteam \| removeSubteam \| createProject \| editProject \| removeProject \| inviteToProject \| removeFromProject \| viewProjectSettings \| createMilestone \| editMilestone \| removeMilestone \| createTaskGroup \| editTaskGroup \| removeTaskGroup \| createTask \| editTask \| removeTask \| assignToTask \| unassignFromTask \| createSubtask \| editSubtask \| removeSubtask \| assignToSubtask \| unassignFromSubtask \| addFile \| removeFile \| createDoc \| getUserReport \| getProjectReport \| getTeamReport \| startStopTimer \| addManualTime \| editTimer \| removeTimer \| viewChat \| viewAllTasks \| viewMemberEmail \| viewTeamClients \| leaveTeam \| editUser \| viewUserActivity \| viewUserLabels \| viewClientUserLabels \| viewSubteam \| leaveProject \| viewProjectClients \| createProjectTemplate \| publicShareMilestones \| publicShareTasks \| fullChat \| pinMessage \| createCustomFields \| editCustomFields \| removeCustomFields \| canPlayTour \| seeUpgradeFeatures \| viewTimeReports \| moveTask \| hideTask \| createFolder \| editFolder \| removeFolder \| editFile \| ownerChat \| projectAutomations \| createLabel \| editLabel \| removeLabel \| guestChat \| completeTask \| completeSubtask \| createForm \| createTemplate \| viewTemplate \| editTemplate \| removeTemplate \| editForm \| removeForm \| createGoal \| editGoal \| removeGoal \| viewGoal \| viewInbox \| viewFavorites \| editTaskDates \| createApps \| editMessage \| saveUserStatusTemplate \| removeUserStatusTemplate \| createUserEvent \| editUserEvent \| removeUserEvent \| inviteToChat \| removeFromChat \| editChat \| removeChat \| editTeamRootProps \| createProjectFolder \| editProjectFolder \| removeProjectFolder \| createCheckIn \| editCheckIn \| removeCheckIn \| viewCheckIn \| createChart \| editChart \| removeChart \| createDashboard \| editDashboard \| removeDashboard \| manageAgents \| manageWebhooks \| hideMessage)[]` | No | The permissions this role grants. Send names; an unknown name is rejected with 400, and omitting the field (or sending []) means the role grants nothing. You may only grant permissions you hold yourself; on update this is judged on the delta, so permissions the role already had can be carried forward untouched. |
+| `initialScreen` | `default \| allTasks \| createTask \| calendar \| overview \| workloads` | No | The screen members holding this role land on when they open the workspace. |
+| `seePeopleFromOtherProjects` | `boolean` | No | Whether members holding this role can find and assign members and guests from projects they're not part of. On by default, except that a role created by a member whose own role has it off is stored with it off. Built-in roles cannot change it: off for guests (client), on for owner, manager and regular; use a custom role to limit members. You cannot turn it on for a role if your own role has it off. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+| `initialScreen` | `string \| number \| null` | No | — |
+| `seePeopleFromOtherProjects` | `boolean \| number \| string \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a role for good. It is refused while a member has it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.roles.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Role. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`roles.get`
+
+Get one role.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.roles.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Role. |
+| `expand` | `createdByActor[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+| `initialScreen` | `string \| number \| null` | No | — |
+| `seePeopleFromOtherProjects` | `boolean \| number \| string \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List roles with their permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| createdAt \| -name \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: name. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `createdByActor[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `editable` | `boolean` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  initialScreen?: string | number | null,
+  seePeopleFromOtherProjects?: boolean | number | string | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`roles.search`
+
+Search roles by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.roles.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `createdByActor[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `editable` | `boolean` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  initialScreen?: string | number | null,
+  seePeopleFromOtherProjects?: boolean | number | string | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Change a role. The permissions you send become the whole set, for everyone who has the role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.roles.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Role. |
+| `name` | `string` | No | The role's name, unique within the workspace. Cannot be owner, manager, regular or client: those four are built in. |
+| `permissions` | `(editTeam \| inviteToTeam \| removeFromTeam \| viewTeamSettings \| viewTeamOverview \| editRole \| editBilling \| createSubteam \| editSubteam \| removeSubteam \| createProject \| editProject \| removeProject \| inviteToProject \| removeFromProject \| viewProjectSettings \| createMilestone \| editMilestone \| removeMilestone \| createTaskGroup \| editTaskGroup \| removeTaskGroup \| createTask \| editTask \| removeTask \| assignToTask \| unassignFromTask \| createSubtask \| editSubtask \| removeSubtask \| assignToSubtask \| unassignFromSubtask \| addFile \| removeFile \| createDoc \| getUserReport \| getProjectReport \| getTeamReport \| startStopTimer \| addManualTime \| editTimer \| removeTimer \| viewChat \| viewAllTasks \| viewMemberEmail \| viewTeamClients \| leaveTeam \| editUser \| viewUserActivity \| viewUserLabels \| viewClientUserLabels \| viewSubteam \| leaveProject \| viewProjectClients \| createProjectTemplate \| publicShareMilestones \| publicShareTasks \| fullChat \| pinMessage \| createCustomFields \| editCustomFields \| removeCustomFields \| canPlayTour \| seeUpgradeFeatures \| viewTimeReports \| moveTask \| hideTask \| createFolder \| editFolder \| removeFolder \| editFile \| ownerChat \| projectAutomations \| createLabel \| editLabel \| removeLabel \| guestChat \| completeTask \| completeSubtask \| createForm \| createTemplate \| viewTemplate \| editTemplate \| removeTemplate \| editForm \| removeForm \| createGoal \| editGoal \| removeGoal \| viewGoal \| viewInbox \| viewFavorites \| editTaskDates \| createApps \| editMessage \| saveUserStatusTemplate \| removeUserStatusTemplate \| createUserEvent \| editUserEvent \| removeUserEvent \| inviteToChat \| removeFromChat \| editChat \| removeChat \| editTeamRootProps \| createProjectFolder \| editProjectFolder \| removeProjectFolder \| createCheckIn \| editCheckIn \| removeCheckIn \| viewCheckIn \| createChart \| editChart \| removeChart \| createDashboard \| editDashboard \| removeDashboard \| manageAgents \| manageWebhooks \| hideMessage)[]` | No | The permissions this role grants. Send names; an unknown name is rejected with 400, and omitting the field (or sending []) means the role grants nothing. You may only grant permissions you hold yourself; on update this is judged on the delta, so permissions the role already had can be carried forward untouched. |
+| `initialScreen` | `default \| allTasks \| createTask \| calendar \| overview \| workloads` | No | The screen members holding this role land on when they open the workspace. |
+| `seePeopleFromOtherProjects` | `boolean` | No | Whether members holding this role can find and assign members and guests from projects they're not part of. On by default, except that a role created by a member whose own role has it off is stored with it off. Built-in roles cannot change it: off for guests (client), on for owner, manager and regular; use a custom role to limit members. You cannot turn it on for a role if your own role has it off. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+| `initialScreen` | `string \| number \| null` | No | — |
+| `seePeopleFromOtherProjects` | `boolean \| number \| string \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

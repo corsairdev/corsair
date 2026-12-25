@@ -68,7 +68,9 @@ export async function request(
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
 		if (signal.aborted)
-			throw new Error('EIA Open Data did not answer within 60 seconds. Add facets, a shorter time or a lower limit.');
+			throw new Error(
+				'EIA Open Data did not answer within 60 seconds. Add facets, a shorter time or a lower limit.',
+			);
 		throw new Error('Could not reach EIA Open Data. Try again in a moment.');
 	}
 	if (!response.ok) {
@@ -89,7 +91,7 @@ export async function request(
 	}
 	// The rest of the reply repeats the request.
 	if (!reply?.response) return undefined;
-	const { response, warnings, apiVersion } = reply;
+	const { response: found, warnings, apiVersion } = reply;
 	// Older versions of the API put the warnings inside.
-	return { ...(warnings !== undefined && { warnings }), ...response, apiVersion };
+	return { ...(warnings !== undefined && { warnings }), ...found, apiVersion };
 }
