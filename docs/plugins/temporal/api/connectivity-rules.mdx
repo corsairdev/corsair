@@ -1,0 +1,261 @@
+---
+title: "Temporal API: Connectivity Rules"
+sidebarTitle: "Connectivity Rules"
+description: "Temporal API reference for Connectivity Rules: 4 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connectivityRules.create`
+
+Create a connectivity rule for public or private access. It takes effect once a namespace lists it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.connectivityRules.create({
+	body: {
+		spec: {
+			privateRule: { connectionId: 'vpce-0123456789abcdef0', region: 'aws-us-west-2' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  projectId?: string | number,
+  spec: {
+    privateRule?: {
+      azurePeResourceId?: string | number,
+      connectionId?: string | number,
+      gcpProjectId?: string | number,
+      region?: string
+    },
+    publicRule?: {
+      enableStableIps?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `connectivityRuleId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`connectivityRules.get`
+
+Get one connectivity rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.connectivityRules.get({ connectivityRuleId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectivityRuleId` | `string \| number` | Yes | The id of the connectivity rule to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectivityRule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectivityRule full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  projectId?: string | number | null,
+  resourceVersion?: string | null,
+  spec?: {
+    privateRule?: {
+      azurePeResourceId?: string | number | null,
+      connectionId?: string | number | null,
+      gcpProjectId?: string | number | null,
+      region?: string | null
+    } | null,
+    publicRule?: {
+      enableStableIps?: boolean | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connectivityRules.list`
+
+List rules that limit from where a namespace can be reached.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.connectivityRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve. Optional, defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response. Optional, defaults to empty. |
+| `namespace` | `string` | No | Filter connectivity rule by the namespace id. |
+| `projectId` | `string \| number` | No | Filter connectivity rules by project id - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectivityRules` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectivityRules full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  projectId?: string | number | null,
+  resourceVersion?: string | null,
+  spec?: {
+    privateRule?: {
+      azurePeResourceId?: string | number | null,
+      connectionId?: string | number | null,
+      gcpProjectId?: string | number | null,
+      region?: string | null
+    } | null,
+    publicRule?: {
+      enableStableIps?: boolean | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`connectivityRules.remove`
+
+Delete a connectivity rule. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.connectivityRules.remove({ connectivityRuleId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectivityRuleId` | `string \| number` | Yes | The ID of the connectivity rule that need be deleted, required. |
+| `resourceVersion` | `string` | Yes | The resource version which should be the same from the the db, required The latest version can be found in the GetConnectivityRule operation response |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation. Optional, if not provided a random id will be generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

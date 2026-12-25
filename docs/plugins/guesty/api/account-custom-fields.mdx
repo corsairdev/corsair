@@ -1,0 +1,285 @@
+---
+title: "Guesty API: Account Custom Fields"
+sidebarTitle: "Account Custom Fields"
+description: "Guesty API reference for Account Custom Fields: 5 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountCustomFields.create`
+
+Add one or more custom fields to the account in a single request. Each field requires key, object and type; displayName is generated from the key, lowercased with spaces replaced by underscores, and any value you send for it is ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.accountCustomFields.create({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {
+		customFields: [{
+			key: 'Special requests',
+			object: 'reservation',
+			type: 'text',
+			isPublic: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty account ID or `me` |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customFields?: (
+    {
+      isPublic: boolean,
+      isRequired?: boolean,
+      key: string,
+      object: listing | reservation,
+      options: string[],
+      type: enum
+    } | {
+      isPublic: boolean,
+      isRequired?: boolean,
+      key: string,
+      object: listing | reservation,
+      options?: string[],
+      type: boolean | contact | date | dayofweek | longtext | number | text | time | user
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  displayName?: string | null,
+  isPublic?: boolean | null,
+  isRequired?: boolean | null,
+  key?: string | null,
+  object?: string | null,
+  options?: string[] | null,
+  type?: string | null,
+  fieldId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accountCustomFields.delete`
+
+Remove a custom field definition from the account. Returns the account's remaining custom fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.accountCustomFields.delete({ id: '5fa02fa358d2db673e17bc2d', field_id: '5dc03b42e28baf001e2b35d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty account ID or `me` |
+| `field_id` | `number \| string` | Yes | Custom field id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  displayName?: string | null,
+  isPublic?: boolean | null,
+  isRequired?: boolean | null,
+  key?: string | null,
+  object?: string | null,
+  options?: string[] | null,
+  type?: string | null,
+  _id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accountCustomFields.get`
+
+Retrieve a single custom field definition by its ID. The field_id is the fieldId value returned when listing or creating custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accountCustomFields.get({ id: '5fa02fa358d2db673e17bc2d', field_id: '5dc03b42e28baf001e2b35d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty account ID or `me` |
+| `field_id` | `number \| string` | Yes | Custom field id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+| `isRequired` | `boolean \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `fieldId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accountCustomFields.list`
+
+Retrieve every custom field defined on the account, across all object types. Each field is returned with its fieldId, along with the key, displayName, object and type it was created with.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accountCustomFields.list({ id: '5fa02fa358d2db673e17bc2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty account ID or `me` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  displayName?: string | null,
+  isPublic?: boolean | null,
+  isRequired?: boolean | null,
+  key?: string | null,
+  object?: string | null,
+  options?: string[] | null,
+  type?: string | null,
+  fieldId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceAll
+
+`accountCustomFields.replaceAll`
+
+Replace the account's custom field definitions. The customFields array you send replaces the entire existing set, so any field you omit is removed from the account. Returns the account's complete custom field list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.accountCustomFields.replaceAll({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {
+		customFields: [{ fieldId: '5f8d0d55b54764421b7156c9', isPublic: true, isRequired: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Guesty account ID or `me` |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customFields: {
+    isPublic?: boolean,
+    isRequired?: boolean,
+    key?: string,
+    object?: listing | reservation,
+    options?: string[],
+    type?: enum,
+    fieldId: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  displayName?: string | null,
+  isPublic?: boolean | null,
+  isRequired?: boolean | null,
+  key?: string | null,
+  object?: string | null,
+  options?: string[] | null,
+  type?: string | null,
+  fieldId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

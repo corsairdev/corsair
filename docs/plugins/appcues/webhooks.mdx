@@ -1,0 +1,1107 @@
+---
+title: "Appcues webhooks"
+sidebarTitle: "Webhooks"
+description: "Appcues incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Appcues plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/appcues/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `checklists`
+  - `completed` (`checklists.completed`)
+  - `itemCompleted` (`checklists.itemCompleted`)
+  - `shown` (`checklists.shown`)
+  - `skipped` (`checklists.skipped`)
+- `experiences`
+  - `dismissed` (`experiences.dismissed`)
+  - `interacted` (`experiences.interacted`)
+  - `started` (`experiences.started`)
+- `flows`
+  - `buttonClicked` (`flows.buttonClicked`)
+  - `completed` (`flows.completed`)
+  - `formSubmitted` (`flows.formSubmitted`)
+  - `skipped` (`flows.skipped`)
+  - `started` (`flows.started`)
+- `nps`
+  - `feedbackGiven` (`nps.feedbackGiven`)
+  - `scored` (`nps.scored`)
+  - `started` (`nps.started`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Checklists
+
+### Completed
+
+`checklists.completed`
+
+A user completed every item of a Checklist.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:checklist_completed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        checklists: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Item Completed
+
+`checklists.itemCompleted`
+
+A user completed a Checklist item.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:checklist_item_completed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        checklists: {
+            itemCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shown
+
+`checklists.shown`
+
+A user saw a Checklist.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:checklist_shown` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        checklists: {
+            shown: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Skipped
+
+`checklists.skipped`
+
+A user closed a Checklist before completing it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:checklist_skipped` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        checklists: {
+            skipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Experiences
+
+### Dismissed
+
+`experiences.dismissed`
+
+A user closed a Banner.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:v2:experience_dismissed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        experiences: {
+            dismissed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Interacted
+
+`experiences.interacted`
+
+A user clicked a Pin or a button in a mobile Flow. interactionType says which.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:v2:step_interaction` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        experiences: {
+            interacted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`experiences.started`
+
+A user saw a mobile Flow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:v2:experience_started` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        experiences: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Flows
+
+### Button Clicked
+
+`flows.buttonClicked`
+
+A user clicked a button or link in a classic Flow. Read users.listEvents for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:step_interacted` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        flows: {
+            buttonClicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`flows.completed`
+
+A user finished a classic Flow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:flow_completed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        flows: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Form Submitted
+
+`flows.formSubmitted`
+
+A user sent a form in a classic Flow. The answers are not passed on. Read users.listEvents for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:form_submitted` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        flows: {
+            formSubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Skipped
+
+`flows.skipped`
+
+A user closed or skipped a classic Flow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:flow_skipped` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        flows: {
+            skipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`flows.started`
+
+A user saw the first step of a classic Flow.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:flow_started` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        flows: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Nps
+
+### Feedback Given
+
+`nps.feedbackGiven`
+
+A user wrote feedback in a classic NPS survey. Read users.listEvents for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:nps_feedback` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        nps: {
+            feedbackGiven: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scored
+
+`nps.scored`
+
+A user gave a classic NPS score. Read users.listEvents for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:nps_score` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        nps: {
+            scored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`nps.started`
+
+A user saw a classic NPS survey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `appcues:nps_survey_started` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `number \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `checklistId` | `number \| string \| null` | No | — |
+| `itemId` | `number \| string \| null` | No | — |
+| `experienceId` | `number \| string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `stepId` | `number \| string \| null` | No | — |
+| `stepChildId` | `number \| string \| null` | No | — |
+| `interactionType` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction,
+  eventId: string,
+  occurredAt?: number | null,
+  userId?: number | string | null,
+  groupId?: number | string | null,
+  flowId?: number | string | null,
+  checklistId?: number | string | null,
+  itemId?: number | string | null,
+  experienceId?: number | string | null,
+  experienceType?: string | null,
+  stepId?: number | string | null,
+  stepChildId?: number | string | null,
+  interactionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+appcues({
+    webhookHooks: {
+        nps: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

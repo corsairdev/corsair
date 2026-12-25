@@ -1,0 +1,180 @@
+---
+title: "Typesense API: Keys"
+sidebarTitle: "Keys"
+description: "Typesense API reference for Keys: 4 `typesense.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Typesense API reference](/plugins/typesense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keys.create`
+
+Create an API key for some actions and collections. Actions * on collections * make an admin key, which can do everything on the server. The reply shows the key once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.keys.create({
+	body: {
+		description: 'Shop search',
+		actions: ['documents:search'],
+		collections: ['products'],
+		expires_at: 1830297600,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  actions: string[],
+  collections: string[],
+  expires_at: number,
+  autodelete?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `value_prefix` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `actions` | `(string \| null)[] \| null` | No | — |
+| `collections` | `(string \| null)[] \| null` | No | — |
+| `expires_at` | `number \| string \| null` | No | — |
+| `autodelete` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`keys.get`
+
+Get one API key's settings. Only its first characters are shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.keys.get({ keyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyId` | `string \| number` | Yes | The ID of the key to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `value_prefix` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `actions` | `(string \| null)[] \| null` | No | — |
+| `collections` | `(string \| null)[] \| null` | No | — |
+| `expires_at` | `number \| string \| null` | No | — |
+| `autodelete` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`keys.list`
+
+List API keys with what they allow. Only the first characters of each key are shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.keys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  id?: string | number | null,
+  value_prefix?: string | null,
+  value?: string | null,
+  description?: string | null,
+  actions?: (string | null)[] | null,
+  collections?: (string | null)[] | null,
+  expires_at?: number | string | null,
+  autodelete?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`keys.remove`
+
+Delete an API key. Everything that uses it stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.keys.remove({ keyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyId` | `string \| number` | Yes | The ID of the key to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
