@@ -1687,7 +1687,7 @@ export const birdeyeEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained. Long business numbers.',
+					"Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained. Long business numbers. Birdeye doesn't say whether a location you leave out of the list loses the contact, so send every location that should have it.",
 				),
 			tags: z.array(z.string()).min(1).optional().describe('List of tags'),
 			customFields: z
@@ -1740,7 +1740,7 @@ export const birdeyeEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained. Long business numbers. Long business numbers.',
+					"Business Ids under enterprise account. The Business Ids field is mandatory while creating a new contact. While updating, if no business Ids are provided, the same location mappings are retained. Long business numbers. Birdeye doesn't say whether a location you leave out of the list loses the contact, so send every location that should have it.",
 				),
 			tags: z.array(z.string()).min(1).optional().describe('List of tags'),
 			customFields: z
@@ -1959,7 +1959,7 @@ export const birdeyeEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'List of business Ids. If businessIds are provided, mappings would be deleted from those locations only. If no businessIds are provided, the customer would be deleted from all the locations.',
+					'The locations that lose the contact. Leave the field out and every location loses it, and the contact is deleted for good.',
 				),
 		}),
 	}),
@@ -4284,30 +4284,35 @@ export const birdeyeEndpointInputSchemas = {
 				),
 			currencyCode: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					"text of the paid service currency code to be posted on Google Services profile; This is a mandatory field in case of paid service ; 'USD', 'GBP', 'CAD', 'AUD', 'NZD', 'EUR', 'MXN', 'INR', 'AED', 'CHF', 'CNY', 'CZK', 'EGP', 'HKD', 'HUF', 'IDR', 'ILS', 'JPY', 'KES', 'KRW', 'LKR', 'MAD', 'MOP', 'MYR', 'PHP', 'PLN', 'RON', 'RUB', 'ZAR', 'SEK', 'SGD', 'THB', 'TRY', 'TWD', 'VND', 'SAR', 'KHR', 'MNT',",
 				),
 			price: z
-				.number()
+				.union([z.number(), numberText])
+				.nullable()
 				.optional()
 				.describe(
 					'amount of the paid service price to be posted on Google Services profile; This is a mandatory field in case of paid service ; minimum amount 0.10 ; maximum amount 2147483647',
 				),
 			description: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'text of the service description to be posted on Google Services profile ; minimum 0 character ; maximum 300 characters',
 				),
 			group: z
 				.string()
+				.nullable()
 				.optional()
 				.describe(
 					'A logical grouping label for related services ; Used internally to categorize services under a common group name ; if not provided ; the service will remain uncategorized ; Note: This field is not synced to Google ; minimum 3 character ; maximum 64 characters',
 				),
 			duration: z
-				.number()
+				.union([z.number(), numberText])
+				.nullable()
 				.optional()
 				.describe(
 					'The expected length of time for the service ; expressed in minutes ; Used internally ; Optional ; if not provided ; no default duration will be set. Note: This field is not synced to Google ; minimum 1 ; maximum 9999 minutes',

@@ -1,0 +1,1234 @@
+---
+title: "Nifty API: Projects"
+sidebarTitle: "Projects"
+description: "Nifty API reference for Projects: 13 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`projects.addMember`
+
+Give a member of the workspace access to a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.projects.addMember({ id: 'KfS0ha8P', memberId: 'P3hYIKqK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `memberId` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a project that only its members can see. Add people with projects.addMember. With autoMilestones Nifty adds a list every month by itself. It counts toward the plan's limit of projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.projects.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name. Must be unique among the projects in the same portfolio. Maximum 100 characters. |
+| `description` | `string \| null` | No | Optional project description. Supports Markdown formatting. |
+| `icon` | `string \| null` | No | Icon image URL for the project. Objects use icon; people use avatar. |
+| `initials` | `string` | No | Up to 3 characters shown when the project has no icon. Derived from name when omitted. |
+| `color` | `string` | No | Primary brand colour as a 6-digit hex value, e.g. #00A99B. Assigned from the Nifty palette when omitted. |
+| `secondaryColor` | `string` | No | Secondary brand colour as a 6-digit hex value. Derived from color when omitted. |
+| `portfolioId` | `string \| number \| null` | No | The portfolio this project is grouped under. Defaults to the team's General portfolio when omitted on create. Immutable after create. |
+| `modules` | `(home \| milestones \| tasks \| discussion \| documents \| files \| forms \| calendar)[]` | No | Feature tabs the project exposes. Omitting the field enables all eight. Options: tasks (the task board), milestones (dated roadmap of lists), calendar (calendar of dated items), documents (collaborative docs), files (file storage), discussion (threaded project discussions), forms (intake/survey forms), home (project overview). |
+| `defaultTasksView` | `table \| calendar \| swimlane \| kanban \| timeline \| report` | No | Default task board view: table \| calendar \| swimlane \| kanban \| timeline \| report. |
+| `hiddenListColumns` | `string[] \| null` | No | Columns hidden on the list view. Each entry is either a built-in column key (name, assignee, dueDate, status, list, labels, estimate) or the id of a custom field attached to the project. |
+| `listColumnsOrder` | `string[] \| null` | No | List-view columns in display order, using the same vocabulary as hiddenListColumns: built-in column keys and/or attached custom-field ids. |
+| `customFieldsOrder` | `string[] \| null` | No | Project-level custom-field ids in display order. |
+| `taskCustomFieldsOrder` | `string[] \| null` | No | Task-level custom-field ids in display order. |
+| `listCustomFieldsOrder` | `string[] \| null` | No | List-level custom-field ids in display order. |
+| `autoMilestones` | `boolean` | No | When true, monthly lists are created automatically for this project. Applied at create time. |
+| `estimationUnit` | `points \| hours \| none \| null` | No | How task effort is entered on this project: points (from storyPoints), hours (from estimate, minutes) or none (no derived durations). null means the project inherits the team's estimation unit, which always has a value (points unless the workspace changed it); a new project is created with the team's unit copied in. |
+| `subtaskStatusEnabled` | `boolean` | No | Enable per-subtask status tracking |
+| `queryAllFiles` | `boolean` | No | Query files across all tasks |
+| `projectFolderId` | `string \| number \| null` | No | The project folder this project is filed under, within its portfolio. null = unfiled. |
+| `customFields` | `object[]` | No | Custom-field values on this project. READ: expand customFields returns the values attached to this project. WRITE: include customFields: [&#123; customFieldId, value &#125;] in the create/update body to set values: each one is checked against its field definition before the write commits (value is always a string; a person field takes comma-separated team member ids; max 50 entries per request; "" clears). |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `niceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `secondaryColor` | `string \| number \| null` | No | — |
+| `portfolioId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `modules` | `(string \| number)[] \| null` | No | — |
+| `defaultTasksView` | `string \| number \| null` | No | — |
+| `hiddenListColumns` | `(string \| number)[] \| null` | No | — |
+| `listColumnsOrder` | `(string \| number)[] \| null` | No | — |
+| `customFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `taskCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `listCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `autoMilestones` | `boolean \| number \| string \| null` | No | — |
+| `estimationUnit` | `string \| number \| null` | No | — |
+| `branchTemplate` | `string \| number \| null` | No | — |
+| `hideUsersFromGuests` | `boolean \| number \| string \| null` | No | — |
+| `subtaskStatusEnabled` | `boolean \| number \| string \| null` | No | — |
+| `queryAllFiles` | `boolean \| number \| string \| null` | No | — |
+| `projectFolderId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `discussionChatId` | `string \| number \| null` | No | — |
+| `defaultStatusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `portfolio` | `object \| null` | No | — |
+| `discussionChat` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="portfolio full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discussionChat full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromTemplate
+
+`projects.createFromTemplate`
+
+Create a project from a template, with its lists, statuses and tasks. accessType public adds everyone in the workspace. It counts toward the plan's limit of projects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.projects.createFromTemplate({ templateId: 'dbY8dsKY', name: 'Example', accessType: 'limited' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | The template to copy, from projects.listTemplates. |
+| `name` | `string` | Yes | The new project name. |
+| `portfolioId` | `string \| number` | No | The portfolio to create the project in. Defaults to the workspace’s general portfolio. |
+| `accessType` | `public \| limited` | Yes | Who can see the project. Defaults to public. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `niceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `secondaryColor` | `string \| number \| null` | No | — |
+| `portfolioId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `modules` | `(string \| number)[] \| null` | No | — |
+| `defaultTasksView` | `string \| number \| null` | No | — |
+| `disabledWidgets` | `(number \| string \| string \| number)[] \| null` | No | — |
+| `hiddenTaskboardFields` | `(number \| string \| string \| number)[] \| null` | No | — |
+| `hiddenListColumns` | `(string \| number)[] \| null` | No | — |
+| `listColumnsOrder` | `(string \| number)[] \| null` | No | — |
+| `listsRollup` | `Record<string, JsonValue> \| null` | No | — |
+| `integrations` | `JsonValue[] \| null` | No | — |
+| `customFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `taskCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `listCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `demo` | `boolean \| number \| string \| null` | No | — |
+| `autoMilestones` | `boolean \| number \| string \| null` | No | — |
+| `estimationUnit` | `string \| number \| null` | No | — |
+| `branchTemplate` | `string \| number \| null` | No | — |
+| `hideUsersFromGuests` | `boolean \| number \| string \| null` | No | — |
+| `subtaskStatusEnabled` | `boolean \| number \| string \| null` | No | — |
+| `queryAllFiles` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `docRootFolderId` | `string \| number \| null` | No | — |
+| `fileRootFolderId` | `string \| number \| null` | No | — |
+| `projectFolderId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `discussionChatId` | `string \| number \| null` | No | — |
+| `defaultStatusId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Move a project to the trash. It is deleted for good after 30 days; until then projects.restore brings it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.projects.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projects.get`
+
+Get one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.projects.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `expand` | `(deletedBy \| members \| portfolio \| discussionChat \| customFields)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `niceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `secondaryColor` | `string \| number \| null` | No | — |
+| `portfolioId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `modules` | `(string \| number)[] \| null` | No | — |
+| `defaultTasksView` | `string \| number \| null` | No | — |
+| `hiddenListColumns` | `(string \| number)[] \| null` | No | — |
+| `listColumnsOrder` | `(string \| number)[] \| null` | No | — |
+| `customFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `taskCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `listCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `autoMilestones` | `boolean \| number \| string \| null` | No | — |
+| `estimationUnit` | `string \| number \| null` | No | — |
+| `branchTemplate` | `string \| number \| null` | No | — |
+| `hideUsersFromGuests` | `boolean \| number \| string \| null` | No | — |
+| `subtaskStatusEnabled` | `boolean \| number \| string \| null` | No | — |
+| `queryAllFiles` | `boolean \| number \| string \| null` | No | — |
+| `projectFolderId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `discussionChatId` | `string \| number \| null` | No | — |
+| `defaultStatusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `portfolio` | `object \| null` | No | — |
+| `discussionChat` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="portfolio full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discussionChat full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| createdAt \| updatedAt \| order \| -name \| -createdAt \| -updatedAt \| -order` | No | Field to sort by. Put - in front for the opposite order. Default: order. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(deletedBy \| members \| portfolio \| discussionChat \| customFields)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `niceId` | `string \| number` | No | — |
+| `archived` | `boolean` | No | — |
+| `accessType` | `public \| limited \| workspace` | No | — |
+| `accessTypeIn` | `(public \| limited \| workspace)[]` | No | One or more of these. |
+| `portfolioId` | `string \| number` | No | — |
+| `portfolioIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  archived?: boolean | number | string | null,
+  niceId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  secondaryColor?: string | number | null,
+  portfolioId?: string | number | null,
+  url?: string | number | null,
+  accessType?: string | number | null,
+  modules?: (string | number)[] | null,
+  defaultTasksView?: string | number | null,
+  hiddenListColumns?: (string | number)[] | null,
+  listColumnsOrder?: (string | number)[] | null,
+  customFieldsOrder?: (string | number)[] | null,
+  taskCustomFieldsOrder?: (string | number)[] | null,
+  listCustomFieldsOrder?: (string | number)[] | null,
+  autoMilestones?: boolean | number | string | null,
+  estimationUnit?: string | number | null,
+  branchTemplate?: string | number | null,
+  hideUsersFromGuests?: boolean | number | string | null,
+  subtaskStatusEnabled?: boolean | number | string | null,
+  queryAllFiles?: boolean | number | string | null,
+  projectFolderId?: string | number | null,
+  ownerId?: string | number | null,
+  discussionChatId?: string | number | null,
+  defaultStatusId?: string | number | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  members?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  portfolio?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  discussionChat?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`projects.listTemplates`
+
+List project templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.projects.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`projects.removeMember`
+
+Take away the access of a member to a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.projects.removeMember({ id: 'KfS0ha8P', memberId: 'P3hYIKqK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `memberId` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## restore
+
+`projects.restore`
+
+Bring a deleted project back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.projects.restore({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `niceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `secondaryColor` | `string \| number \| null` | No | — |
+| `portfolioId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `modules` | `(string \| number)[] \| null` | No | — |
+| `defaultTasksView` | `string \| number \| null` | No | — |
+| `hiddenListColumns` | `(string \| number)[] \| null` | No | — |
+| `listColumnsOrder` | `(string \| number)[] \| null` | No | — |
+| `customFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `taskCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `listCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `autoMilestones` | `boolean \| number \| string \| null` | No | — |
+| `estimationUnit` | `string \| number \| null` | No | — |
+| `branchTemplate` | `string \| number \| null` | No | — |
+| `hideUsersFromGuests` | `boolean \| number \| string \| null` | No | — |
+| `subtaskStatusEnabled` | `boolean \| number \| string \| null` | No | — |
+| `queryAllFiles` | `boolean \| number \| string \| null` | No | — |
+| `projectFolderId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `discussionChatId` | `string \| number \| null` | No | — |
+| `defaultStatusId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`projects.search`
+
+Search projects by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.projects.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(deletedBy \| members \| portfolio \| discussionChat \| customFields)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `niceId` | `string \| number` | No | — |
+| `archived` | `boolean` | No | — |
+| `accessType` | `public \| limited \| workspace` | No | — |
+| `accessTypeIn` | `(public \| limited \| workspace)[]` | No | One or more of these. |
+| `portfolioId` | `string \| number` | No | — |
+| `portfolioIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  archived?: boolean | number | string | null,
+  niceId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  secondaryColor?: string | number | null,
+  portfolioId?: string | number | null,
+  url?: string | number | null,
+  accessType?: string | number | null,
+  modules?: (string | number)[] | null,
+  defaultTasksView?: string | number | null,
+  hiddenListColumns?: (string | number)[] | null,
+  listColumnsOrder?: (string | number)[] | null,
+  customFieldsOrder?: (string | number)[] | null,
+  taskCustomFieldsOrder?: (string | number)[] | null,
+  listCustomFieldsOrder?: (string | number)[] | null,
+  autoMilestones?: boolean | number | string | null,
+  estimationUnit?: string | number | null,
+  branchTemplate?: string | number | null,
+  hideUsersFromGuests?: boolean | number | string | null,
+  subtaskStatusEnabled?: boolean | number | string | null,
+  queryAllFiles?: boolean | number | string | null,
+  projectFolderId?: string | number | null,
+  ownerId?: string | number | null,
+  discussionChatId?: string | number | null,
+  defaultStatusId?: string | number | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deletedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  members?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  portfolio?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  discussionChat?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAccess
+
+`projects.setAccess`
+
+Change who can see a project. public adds everyone in the workspace, workspace lets every member who is not a guest open it, limited keeps it to its members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.projects.setAccess({ id: 'KfS0ha8P', accessType: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `accessType` | `public \| limited \| workspace` | No | Who can see the project: limited keeps it to its members, public adds everyone in the workspace, workspace lets every member who is not a guest open it. |
+| `hideUsersFromGuests` | `boolean` | No | Hide member list from guest role |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `niceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `secondaryColor` | `string \| number \| null` | No | — |
+| `portfolioId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `modules` | `(string \| number)[] \| null` | No | — |
+| `defaultTasksView` | `string \| number \| null` | No | — |
+| `hiddenListColumns` | `(string \| number)[] \| null` | No | — |
+| `listColumnsOrder` | `(string \| number)[] \| null` | No | — |
+| `customFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `taskCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `listCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `autoMilestones` | `boolean \| number \| string \| null` | No | — |
+| `estimationUnit` | `string \| number \| null` | No | — |
+| `branchTemplate` | `string \| number \| null` | No | — |
+| `hideUsersFromGuests` | `boolean \| number \| string \| null` | No | — |
+| `subtaskStatusEnabled` | `boolean \| number \| string \| null` | No | — |
+| `queryAllFiles` | `boolean \| number \| string \| null` | No | — |
+| `projectFolderId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `discussionChatId` | `string \| number \| null` | No | — |
+| `defaultStatusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `portfolio` | `object \| null` | No | — |
+| `discussionChat` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="portfolio full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discussionChat full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`projects.transfer`
+
+Hand a project to another owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.projects.transfer({ id: 'KfS0ha8P', memberId: 'P3hYIKqK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `memberId` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project or archive it. Only what you send changes. For who can see it use projects.setAccess.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.projects.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Project. |
+| `name` | `string` | No | Display name. Must be unique among the projects in the same portfolio. Maximum 100 characters. |
+| `description` | `string \| null` | No | Optional project description. Supports Markdown formatting. |
+| `icon` | `string \| null` | No | Icon image URL for the project. Objects use icon; people use avatar. |
+| `initials` | `string` | No | Up to 3 characters shown when the project has no icon. Derived from name when omitted. |
+| `color` | `string` | No | Primary brand colour as a 6-digit hex value, e.g. #00A99B. Assigned from the Nifty palette when omitted. |
+| `secondaryColor` | `string` | No | Secondary brand colour as a 6-digit hex value. Derived from color when omitted. |
+| `archived` | `boolean` | No | Archived projects are hidden from default project lists. Archiving does NOT cascade: tasks and lists inside the project stay active. Set it with PATCH; a project cannot be created already archived. |
+| `defaultTasksView` | `table \| calendar \| swimlane \| kanban \| timeline \| report` | No | Default task board view: table \| calendar \| swimlane \| kanban \| timeline \| report. |
+| `hiddenListColumns` | `string[] \| null` | No | Columns hidden on the list view. Each entry is either a built-in column key (name, assignee, dueDate, status, list, labels, estimate) or the id of a custom field attached to the project. |
+| `listColumnsOrder` | `string[] \| null` | No | List-view columns in display order, using the same vocabulary as hiddenListColumns: built-in column keys and/or attached custom-field ids. |
+| `customFieldsOrder` | `string[] \| null` | No | Project-level custom-field ids in display order. |
+| `taskCustomFieldsOrder` | `string[] \| null` | No | Task-level custom-field ids in display order. |
+| `listCustomFieldsOrder` | `string[] \| null` | No | List-level custom-field ids in display order. |
+| `estimationUnit` | `points \| hours \| none \| null` | No | How task effort is entered on this project: points (from storyPoints), hours (from estimate, minutes) or none (no derived durations). null means the project inherits the team's estimation unit, which always has a value (points unless the workspace changed it); a new project is created with the team's unit copied in. |
+| `branchTemplate` | `string \| null` | No | Template for the branch name the task Development panel suggests, e.g. feature/&#123;key&#125;-&#123;title&#125;. Tokens: &#123;key&#125; (the task key, lower-cased), &#123;number&#125; (the task number) and &#123;title&#125; (the title as a slug). null means the default &#123;key&#125;-&#123;title&#125;. At most 100 characters. |
+| `subtaskStatusEnabled` | `boolean` | No | Enable per-subtask status tracking |
+| `queryAllFiles` | `boolean` | No | Query files across all tasks |
+| `projectFolderId` | `string \| number \| null` | No | The project folder this project is filed under, within its portfolio. null = unfiled. |
+| `customFields` | `object[]` | No | Custom-field values on this project. READ: expand customFields returns the values attached to this project. WRITE: include customFields: [&#123; customFieldId, value &#125;] in the create/update body to set values: each one is checked against its field definition before the write commits (value is always a string; a person field takes comma-separated team member ids; max 50 entries per request; "" clears). |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `niceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `secondaryColor` | `string \| number \| null` | No | — |
+| `portfolioId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `accessType` | `string \| number \| null` | No | — |
+| `modules` | `(string \| number)[] \| null` | No | — |
+| `defaultTasksView` | `string \| number \| null` | No | — |
+| `hiddenListColumns` | `(string \| number)[] \| null` | No | — |
+| `listColumnsOrder` | `(string \| number)[] \| null` | No | — |
+| `customFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `taskCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `listCustomFieldsOrder` | `(string \| number)[] \| null` | No | — |
+| `autoMilestones` | `boolean \| number \| string \| null` | No | — |
+| `estimationUnit` | `string \| number \| null` | No | — |
+| `branchTemplate` | `string \| number \| null` | No | — |
+| `hideUsersFromGuests` | `boolean \| number \| string \| null` | No | — |
+| `subtaskStatusEnabled` | `boolean \| number \| string \| null` | No | — |
+| `queryAllFiles` | `boolean \| number \| string \| null` | No | — |
+| `projectFolderId` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `discussionChatId` | `string \| number \| null` | No | — |
+| `defaultStatusId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+| `deletedBy` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `portfolio` | `object \| null` | No | — |
+| `discussionChat` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deletedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="portfolio full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discussionChat full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

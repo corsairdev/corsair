@@ -1,0 +1,261 @@
+---
+title: "Snov.io API: Emails"
+sidebarTitle: "Emails"
+description: "Snov.io API reference for Emails: 4 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFound
+
+`emails.getFound`
+
+Get the emails found for names. Ask again until status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.emails.getFound({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string` | Yes | The task_hash from the call that started the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  people?: string | number | null,
+  result?: {
+    email?: string | number | null,
+    smtp_status?: string | number | null,
+    is_valid_format?: boolean | number | string | null,
+    is_disposable?: boolean | number | string | null,
+    is_webmail?: boolean | number | string | null,
+    is_gibberish?: boolean | number | string | null,
+    unknown_status_reason?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  rows?: {
+    domain?: string | number | null,
+    last_name?: string | number | null,
+    first_name?: string | number | null
+  }[] | null,
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVerified
+
+`emails.getVerified`
+
+Get the result of a verification: valid, not_valid or unknown. Ask again until status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.emails.getVerified({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string` | Yes | The task_hash from the call that started the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | number | null,
+  result?: {
+    is_webmail?: boolean | number | string | null,
+    smtp_status?: string | number | null,
+    is_gibberish?: boolean | number | string | null,
+    is_disposable?: boolean | number | string | null,
+    is_valid_format?: boolean | number | string | null,
+    unknown_status_reason?: string | number | null
+  } | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  emails?: (string | number)[] | null,
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startFind
+
+`emails.startFind`
+
+Start finding emails from names and company domains, for up to 10 people. 1 credit for each email that is valid or unknown.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.emails.startFind({
+	rows: [{ first_name: 'John', last_name: 'Doe', domain: 'yourdomain.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | Up to 10 people. |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  domain: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  rows?: {
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    domain?: string | number | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startVerify
+
+`emails.startVerify`
+
+Start verifying up to 10 emails. It uses credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.emails.startVerify({
+	emails: ['help@snov.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Up to 10 email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  emails?: (string | number)[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

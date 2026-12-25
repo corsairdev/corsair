@@ -1,0 +1,337 @@
+---
+title: "Snov.io API: Senders"
+sidebarTitle: "Senders"
+description: "Snov.io API reference for Senders: 5 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkConnection
+
+`senders.checkConnection`
+
+Check whether the SMTP and IMAP connections of an email account work.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.senders.checkConnection({ sender_account_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_account_id` | `string \| number` | Yes | ID of the email account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  smtp?: {
+    status?: string | number | null
+  } | JsonValue[] | null,
+  imap?: Record<string, JsonValue> | JsonValue[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`senders.create`
+
+Connect a mailbox by SMTP and IMAP so that campaigns can send from it. The connection check goes on afterwards: see senders.checkConnection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.senders.create({
+	sender_name: 'John Smith',
+	email_from: 'john@example.com',
+	password: 'fixture-password',
+	smtp: { host: 'smtp.gmail.com', port: 465, encryption: 'ssl' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_name` | `string` | Yes | Name recipients see. |
+| `email_from` | `string` | Yes | Email address that sends. |
+| `password` | `string` | Yes | Password or app password of the mailbox. Snov.io keeps it encrypted, and no reply shows it. |
+| `smtp` | `object` | Yes | SMTP settings. |
+| `imap` | `object` | No | IMAP settings. |
+| `reply_to` | `string` | No | Address for replies. |
+| `limitation` | `number` | No | Most emails a day. 50 for a new account when left out. |
+| `delay_type` | `fixed \| random` | No | How the time between two emails is chosen. |
+| `delay_fixed` | `number` | No | Seconds, for delay_type fixed. |
+| `delay_from` | `number` | No | Fewest seconds, for delay_type random. |
+| `delay_to` | `number` | No | Most seconds, for delay_type random. More than delay_from. |
+| `signature` | `string` | No | HTML signature. |
+| `bcc_email` | `string` | No | Address that gets a hidden copy. |
+| `tags` | `string[]` | No | Tags. New names are created. |
+| `timezoneId` | `string \| number` | No | ID of a time zone from the list in the API reference. |
+
+<AccordionGroup>
+<Accordion title="smtp full type">
+
+```text
+{
+  host: string,
+  port: 25 | 465 | 587,
+  encryption: ssl | tls | none
+}
+```
+</Accordion>
+
+<Accordion title="imap full type">
+
+```text
+{
+  host: string,
+  port: 143 | 993,
+  encryption: ssl | tls | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  sender_name?: string | number | null,
+  email_from?: string | number | null,
+  smtp?: {
+    host?: string | number | null,
+    port?: number | string | null,
+    encryption?: string | number | null,
+    status?: string | number | null
+  } | JsonValue[] | null,
+  imap?: Record<string, JsonValue> | JsonValue[] | null,
+  limitation?: number | string | null,
+  delay_type?: string | number | null,
+  delay_from?: number | string | null,
+  delay_to?: number | string | null,
+  reply_to?: string | number | null,
+  bcc_email?: string | number | null,
+  tags?: (string | number)[] | null,
+  created_at?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`senders.delete`
+
+Delete an email account. Its emails leave the shared inbox, and its warm-up stops.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snovio.api.senders.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the email account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`senders.list`
+
+List the email accounts that send campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.senders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  sender_name?: string | number | null,
+  email_from?: string | number | null,
+  valid?: boolean | number | string | null,
+  suspended?: boolean | number | string | null,
+  limitation?: number | string | null,
+  provider?: string | number | null,
+  tags?: (string | number)[] | null,
+  imap?: Record<string, JsonValue> | JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`senders.update`
+
+Change an email account. What you leave out stays. New SMTP or IMAP settings are checked again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.senders.update({ id: 25, limitation: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the email account. |
+| `sender_name` | `string` | No | Name recipients see. |
+| `email_from` | `string` | No | Email address that sends. |
+| `password` | `string` | No | Password or app password of the mailbox. Snov.io keeps it encrypted, and no reply shows it. |
+| `smtp` | `object` | No | SMTP settings. |
+| `imap` | `object` | No | IMAP settings. |
+| `reply_to` | `string \| null` | No | Address for replies. null clears it. |
+| `limitation` | `number` | No | Most emails a day. |
+| `delay_type` | `fixed \| random` | No | How the time between two emails is chosen. |
+| `delay_fixed` | `number` | No | Seconds, for delay_type fixed. |
+| `delay_from` | `number` | No | Fewest seconds, for delay_type random. |
+| `delay_to` | `number` | No | Most seconds, for delay_type random. More than delay_from. |
+| `signature` | `string \| null` | No | HTML signature. null clears it. |
+| `bcc_email` | `string \| null` | No | Address that gets a hidden copy. null clears it. |
+| `tags` | `string[] \| null` | No | Tags. New names are created. The list you send takes the place of the one there. null clears it. |
+| `timezoneId` | `string \| number` | No | ID of a time zone from the list in the API reference. |
+
+<AccordionGroup>
+<Accordion title="smtp full type">
+
+```text
+{
+  host: string,
+  port: 25 | 465 | 587,
+  encryption: ssl | tls | none
+}
+```
+</Accordion>
+
+<Accordion title="imap full type">
+
+```text
+{
+  host: string,
+  port: 143 | 993,
+  encryption: ssl | tls | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  sender_name?: string | number | null,
+  email_from?: string | number | null,
+  smtp?: {
+    host?: string | number | null,
+    port?: number | string | null,
+    encryption?: string | number | null,
+    status?: string | number | null
+  } | JsonValue[] | null,
+  imap?: Record<string, JsonValue> | JsonValue[] | null,
+  limitation?: number | string | null,
+  delay_type?: string | number | null,
+  delay_fixed?: number | string | null,
+  reply_to?: string | number | null,
+  bcc_email?: string | number | null,
+  tags?: (string | number)[] | null,
+  updated_at?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

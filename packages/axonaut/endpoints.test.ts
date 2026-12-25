@@ -392,7 +392,6 @@ it('reads custom fields of any name and type, also when there are none', () => {
 it('describes before and after the right way round, and clears a discount with null', () => {
 	for (const id of ['orders.list', 'orders.listByCompany'] as const) {
 		const shape = schemas[id].input.shape;
-		if (!('updated_before' in shape)) continue;
 		expect([
 			shape.updated_before.description,
 			shape.updated_after.description,

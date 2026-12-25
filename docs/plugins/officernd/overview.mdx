@@ -1,0 +1,158 @@
+---
+title: "OfficeRnD Flex plugin"
+sidebarTitle: "Overview"
+description: "Run a flexible workspace or coworking space in OfficeRnD Flex: members, companies, contracts, memberships, bookings, resources, check-ins, visitors, invoices, credits, events, posts and tickets."
+---
+
+Use **OfficeRnD Flex** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In OfficeRnD Flex, an owner opens Settings &gt; Data & Extensibility &gt; Developer Tools, chooses Add Application and I am building it myself, and picks the scopes it needs. View shows the client ID and client secret. The third value is the organization slug, the short name of your organization in web addresses. API access depends on the plan.
+
+Give the application the scope flex.settings.organization.read, which the connection check needs, and the scopes of the operations you want. Each operation signs in with its own scope, so a missing scope stops only that operation, and the error names it.
+
+Start with locations.list, then resources.list and members.list for ids. Lists return up to 50 records: pass cursorNext back as cursorNext. Filters ending in From and Before are for times, and those ending in In take up to 50 values.
+
+A booking notifies the member unless isSilent is true, and a cancellation can cost a fee unless skipCancellationPolicy is true. checkout.preview shows what checkout.execute would cost.
+
+Events are signed. Corsair creates one webhook for 39 event types. Events carry ids: read the record for the rest.
+
+[OfficeRnD Flex API reference](https://developer.officernd.com/reference)
+
+**What you get:**
+
+- 161 typed API operations
+- 39 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/officernd better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/officernd better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/officernd better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/officernd better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { officernd } from '@corsair-dev/officernd';
+
+export const corsair = createCorsair({
+	plugins: [
+		officernd({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OfficeRnD Flex credentials for the selected tenant and account. Supply `api_key`, `org_slug` or `client_id`, `client_secret`, `org_slug`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+officernd({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'officernd',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the bookings of a week**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.officernd.api.bookings.listOccurrences({ seriesStart: '2027-06-01T00:00:00Z', seriesEnd: '2027-06-08T00:00:00Z' });
+```
+
+
+**Book a room for a member**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.officernd.api.bookings.create({
+	resource: '6b24e3284bb5bdccc0475570',
+	member: '603dfbc260f4054084125d33',
+	start: '2027-06-01T10:00:00Z',
+	end: '2027-06-01T11:00:00Z',
+});
+```
+
+
+See the full list on the [API](/plugins/officernd/api) page.
+
+## Webhooks
+
+This plugin registers **39** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/officernd/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/officernd/api">
+    Every `officernd.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/officernd/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

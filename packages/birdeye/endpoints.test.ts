@@ -18,6 +18,8 @@ type Sample = {
 	risk: string;
 	// Fixtures hold whatever the vendor's example holds, so their type is open.
 	full?: Record<string, unknown>[];
+	dropped?: string[];
+	renamed?: Record<string, string>;
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -339,7 +341,7 @@ it('never reads an empty filter or list as everything', () => {
 		['contacts.remove', { businessId: 1, body: { id: 5, businessIds: [] } }],
 		[
 			'contacts.save',
-			{ businessId: 1, body: { emailId: 'a@example.org', businessIds: [] } },
+			{ businessNumber: 1, body: { email: 'a@example.org', businessIds: [] } },
 		],
 		['reviewTags.create', { businessId: 1, body: { tags: [] } }],
 		['media.remove', { businessNumber: 1, body: { mediaIds: [] } }],
@@ -376,6 +378,19 @@ it('never reads an empty filter or list as everything', () => {
 			businessId: 1,
 			tag: 'a',
 			body: { ratings: [1] },
+		}).success,
+	).toBe(true);
+	// The same call with a location in the list is fine, so it is the empty list that is refused.
+	expect(
+		schemas['contacts.save'].input.safeParse({
+			businessNumber: 1,
+			body: { email: 'a@example.org', businessIds: [7] },
+		}).success,
+	).toBe(true);
+	expect(
+		schemas['contacts.remove'].input.safeParse({
+			businessId: 1,
+			body: { id: 5, businessIds: [7] },
 		}).success,
 	).toBe(true);
 	expect(
@@ -572,6 +587,42 @@ it('checks reports for any date and any company, not only those of the example',
 				).success,
 			]).toEqual([id, false]);
 	}
+});
+it('replaces a service with what the list returned, also when a price or a duration came as text', async () => {
+	const service = {
+		serviceId: 'svc-1',
+		name: 'Teeth cleaning',
+		currencyCode: 'USD',
+		description: 'One visit.',
+		group: 'Dental care',
+	};
+	for (const [price, duration] of [
+		['120.50', '45'],
+		[120.5, 45],
+	]) {
+		const mock = reply(new Response(''));
+		await call('googleServices.update', {
+			businessId: 1,
+			body: { ...service, price, duration },
+		});
+		expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+			...service,
+			price: 120.5,
+			duration: 45,
+		});
+	}
+	expect(
+		schemas['googleServices.update'].input.safeParse({
+			businessId: 1,
+			body: { ...service, price: 'on request' },
+		}).success,
+	).toBe(false);
+	expect(
+		schemas['googleServices.update'].input.safeParse({
+			businessId: 1,
+			body: { ...service, serviceId: null },
+		}).success,
+	).toBe(false);
 });
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
@@ -773,20 +824,11 @@ it.each(wire.filter((t) => t.full))(
 				String(mock.mock.calls.at(-1)![1]?.body),
 				// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 			) as Record<string, unknown>;
-			const { fromRead = {} } = routes[t.id] as {
-				fromRead?: Record<string, unknown>;
-			};
-			for (const name of Object.keys(body)) {
-				const rule = fromRead[name];
-				// Left out, saved under the name the change uses, or sent.
-				if (rule === 1) expect(sent).not.toHaveProperty([name]);
-				else
-					expect(sent).toHaveProperty([
-						typeof rule === 'string' && rule.startsWith('=')
-							? rule.slice(1)
-							: name,
-					]);
-			}
+			// The fixture says what is left out or saved under another name. The routes are not asked, so a rule that goes missing fails here.
+			const names = Object.keys(body)
+				.filter((name) => !t.dropped!.includes(name))
+				.map((name) => t.renamed![name] ?? name);
+			expect(Object.keys(sent).sort()).toEqual([...new Set(names)].sort());
 			mock.mockRestore();
 		}
 	},

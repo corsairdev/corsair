@@ -1,0 +1,104 @@
+---
+title: "Base44 API: Access Requests"
+sidebarTitle: "Access Requests"
+description: "Base44 API reference for Access Requests: 2 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decide
+
+`accessRequests.decide`
+
+Approve or deny a request to join an app. Approving emails the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.accessRequests.decide({ request_id: '68d4a1f7c2b9e5001a7f3c60', action: 'approve', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number` | Yes | ID of the access request, as `id` in the response of List access requests. |
+| `action` | `approve \| deny` | Yes | `approve` to let the person in, or `deny` to delete the request. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `access_request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_request full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  email?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessRequests.list`
+
+List people who asked to join an app or were invited and have not joined yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.accessRequests.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `role` | `string` | No | List only entries with this app role. `all`, or leaving it out, lists every role. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  email?: string | null,
+  full_name?: string | null | null,
+  role?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  reviewed_at?: string | null | null,
+  data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

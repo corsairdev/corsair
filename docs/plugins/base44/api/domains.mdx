@@ -1,0 +1,637 @@
+---
+title: "Base44 API: Domains"
+sidebarTitle: "Domains"
+description: "Base44 API reference for Domains: 12 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`domains.add`
+
+Attach a domain you own to an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.domains.add({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { domain: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `last_status_check` | `string \| null \| null` | No | — |
+| `last_status_payload` | `object \| null` | No | — |
+| `last_dns_check` | `object \| null` | No | — |
+| `redirect_target_domain` | `string \| null \| null` | No | — |
+| `provider_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_status_payload full type">
+
+```text
+{
+  verificationStatus?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_dns_check full type">
+
+```text
+{
+  verdict?: string | null,
+  record_to_add?: Record<string, JsonValue> | null | null,
+  taken_by_another_platform?: boolean | null,
+  checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAvailability
+
+`domains.checkAvailability`
+
+Check whether a domain can be bought.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.domains.checkAvailability({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain: 'nordwind-furniture.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain` | `string` | Yes | Domain to check, such as `example.com`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  domain?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get one custom domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.domains.get({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain_id: '68b1c0d4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `last_status_check` | `string \| null \| null` | No | — |
+| `last_status_payload` | `object \| null` | No | — |
+| `last_dns_check` | `object \| null` | No | — |
+| `redirect_target_domain` | `string \| null \| null` | No | — |
+| `provider_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_status_payload full type">
+
+```text
+{
+  verificationStatus?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_dns_check full type">
+
+```text
+{
+  verdict?: string | null,
+  record_to_add?: Record<string, JsonValue> | null | null,
+  taken_by_another_platform?: boolean | null,
+  checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## link
+
+`domains.link`
+
+Start serving an app on a domain and check its DNS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.domains.link({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain_id: '68b1c0d4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`domains.list`
+
+List the custom domains of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.domains.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `include_grow_landing` | `boolean` | No | Also return the subdomains Base Grow created for this app's landing pages. |
+| `include_company_address` | `boolean` | No | Also return the app's address under its workspace's app domain, which Base44 manages. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  domain?: string | null,
+  app_id?: string | number | null,
+  disabled?: boolean | null,
+  last_status_check?: string | null | null,
+  last_status_payload?: {
+    verificationStatus?: string | null | null
+  } | null,
+  last_dns_check?: {
+    verdict?: string | null,
+    record_to_add?: Record<string, JsonValue> | null | null,
+    taken_by_another_platform?: boolean | null,
+    checked_at?: string | null
+  } | null,
+  redirect_target_domain?: string | null | null,
+  provider_id?: string | number | null | null,
+  dns_verified?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDnsRecords
+
+`domains.listDnsRecords`
+
+List the DNS records to set at your provider for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.domains.listDnsRecords({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain_id: '68b1c0d4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+| `is_subdomain` | `boolean` | No | Whether the domain is a subdomain such as `shop.example.com` (`true`) or a root domain such as `example.com` (`false`). Leave it out to go by the domain's own name. |
+| `limit` | `number` | No | Items per page. Max 50. |
+| `cursor` | `string` | No | Pagination cursor from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  value?: string | null,
+  ttl?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | string | null,
+  next_cursor?: string | null | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegistrations
+
+`domains.listRegistrations`
+
+List the domains the workspace bought, with their renewal dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.domains.listRegistrations({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `limit` | `number` | No | Items per page. Max 50. |
+| `cursor` | `string` | No | Pagination cursor from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrations` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registrations full type">
+
+```text
+{
+  domain_id?: string | number | null,
+  domain?: string | null,
+  can_manage?: boolean | null | null,
+  expires_at?: string | null | null,
+  auto_renew?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | string | null,
+  next_cursor?: string | null | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshStatus
+
+`domains.refreshStatus`
+
+Ask the hosting provider whether the DNS of a domain is right, and save the answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.domains.refreshStatus({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain_id: '68b1c0d4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `last_status_check` | `string \| null \| null` | No | — |
+| `last_status_payload` | `object \| null` | No | — |
+| `last_dns_check` | `object \| null` | No | — |
+| `redirect_target_domain` | `string \| null \| null` | No | — |
+| `provider_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_status_payload full type">
+
+```text
+{
+  verificationStatus?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_dns_check full type">
+
+```text
+{
+  verdict?: string | null,
+  record_to_add?: Record<string, JsonValue> | null | null,
+  taken_by_another_platform?: boolean | null,
+  checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`domains.remove`
+
+Remove a domain from an app for good. Its email setup is deleted too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.domains.remove({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain_id: '68b1c0d4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setAutoRenew
+
+`domains.setAutoRenew`
+
+Turn the yearly renewal of a bought domain on or off. Turning it on can charge the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.domains.setAutoRenew({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	domain_id: '68b1c0d4e7b91d003c45a1f7',
+	body: { auto_renew: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  auto_renew: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRedirect
+
+`domains.setRedirect`
+
+Send all visitors of a domain to another domain of the app. null stops that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.domains.setRedirect({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	domain_id: '68b1c0d4e7b91d003c45a1f7',
+	body: { target_domain: 'www.example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target_domain: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `last_status_check` | `string \| null \| null` | No | — |
+| `last_status_payload` | `object \| null` | No | — |
+| `last_dns_check` | `object \| null` | No | — |
+| `redirect_target_domain` | `string \| null \| null` | No | — |
+| `provider_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_status_payload full type">
+
+```text
+{
+  verificationStatus?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_dns_check full type">
+
+```text
+{
+  verdict?: string | null,
+  record_to_add?: Record<string, JsonValue> | null | null,
+  taken_by_another_platform?: boolean | null,
+  checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`domains.unlink`
+
+Stop serving an app on a domain. Its email stops too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.domains.unlink({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', domain_id: '68b1c0d4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `domain_id` | `string \| number` | Yes | ID of the custom domain. Get this from List custom domains. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

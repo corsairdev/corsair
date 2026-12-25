@@ -1,0 +1,4518 @@
+displayName: Cin7 Core
+domain: cin7.com
+description: 'Run inventory in Cin7 Core: products, stock, sales, purchases, production, customers, suppliers and accounts.'
+category: commerce
+docsUrl: https://coreapi.cin7.com/
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Application key
+    account_id:
+      required: true
+      label: Account ID
+  check:
+    op: account.get
+overviewNote: 'In Cin7 Core, open Integrations, API (inventory.dearsystems.com/ExternalAPI), add an application, and copy the Account ID and the application''s key. Make one
+  application for Corsair alone: Cin7 counts its limit of 60 calls a minute for each application, and you can take the key away without touching your other tools. Cin7 asks
+  you to keep the key as safe as a password. A trial account works too. This is Cin7 Core, formerly DEAR. Cin7 Omni has another API.
+
+
+  A sale or a purchase is made in steps. Start it with sales.create or purchases.create, then write its next steps: quote, order, invoice and fulfilment for a sale, and order,
+  receipt and invoice for a purchase. Save a step as a draft first, and authorise it when it is right. The next step opens only after that.
+
+
+  Saving a step overwrites its lines and additional charges, so read the step first and send all of them. Goods received are different: a save only adds lines, and an empty
+  list authorises what is there. For most updates Cin7 does not say whether fields you leave out stay, so read the record, change it and send it back. Fields that Cin7 works
+  out itself are left out for you.
+
+
+  Lists return 100 records at a time, up to 1,000 with `Limit`. Pass the next `Page` until you have the `Total`. deals.list and discounts.list use `page` and `limit`, and return
+  25.'
+examples:
+  read:
+    path: account.get
+    title: 'Read the company: currency, time zone, units, lock date and defaults'
+    args: {}
+  write:
+    path: companyAddresses.create
+    title: Add an address of your company
+    args:
+      body:
+        Line1: DEFAULT business address
+        CitySuburb: DEFAULT City
+        StateProvince: DEFAULT State
+        ZipPostCode: DEFAULT Postcode
+        Country: Russia
+        Type: Business
+        DefaultForType: true
+apiExamples:
+  companyAddresses.create:
+    args:
+      body:
+        Line1: DEFAULT business address
+        CitySuburb: DEFAULT City
+        StateProvince: DEFAULT State
+        ZipPostCode: DEFAULT Postcode
+        Country: Russia
+        Type: Business
+        DefaultForType: true
+  companyAddresses.update:
+    args:
+      body:
+        AddressID: ded03f44-00fc-4cbd-8b4d-c803c6252788
+        Line1: EDITED business address
+        CitySuburb: EDITED City
+        StateProvince: EDITED State
+        ZipPostCode: EDITED Postcode
+        Country: Russia
+        Type: Business
+        DefaultForType: true
+  companyAddresses.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  companyContacts.create:
+    args:
+      body:
+        Name: DEFAULT Business contact
+        Phone: '12345678'
+        Email: vlad.b@dearsystems.com
+        Type: Business
+        DefaultForType: true
+  companyContacts.update:
+    args:
+      body:
+        ContactID: 62ba5a66-9c7e-44d1-b2b7-2eb72d946e18
+        Name: DEFAULT PUT TEST Business contact
+        Phone: '12345678'
+        Email: test_put@dearsystems.com
+        Type: Business
+        DefaultForType: true
+  companyContacts.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  customers.create:
+    args:
+      body:
+        Name: DIISR - Small Business Services customer
+        DisplayName: Mary Jane
+        Currency: AUD
+        PaymentTerm: 30 days
+        Discount: 0
+        TaxRule: GST Free Exports
+        Carrier: DEFAULT Carrier
+        Location: Main Warehouse
+        AccountReceivable: '610'
+        RevenueAccount: '200'
+        PriceTier: Tier 1
+        Status: Active
+        IsOnCreditHold: true
+        IsLegalEntity: true
+        CustomerParentID: ceb4ef7a-e23d-4730-8021-e807e5b76882
+        CustomerParentName: Parent customer test
+        IsBillParent: true
+        Addresses:
+        - ID: 4bc4e423-d8af-454d-a186-4a827c15bd0b
+          CustomerID: 4978c3ff-4382-4045-819b-2971480ddaf1
+          Line1: L3, Southbank House
+          Line2: 13 Gallery Ave
+          City: Melbourne
+          State: VIC
+          Postcode: '3131'
+          Country: Uruguay
+          Type: Business
+          DefaultForType: true
+        - ID: 35cec087-04da-46b5-b3c8-c3a7311f2417
+          CustomerID: 4978c3ff-4382-4045-819b-2971480ddaf1
+          Line1: L3, Southbank House
+          Line2: 13 Gallery Ave
+          City: Melbourne
+          State: VIC
+          Postcode: '3131'
+          Country: Uruguay
+          Type: Billing
+          DefaultForType: true
+        Contacts:
+        - ID: 1d62f59b-657d-423f-ad95-9ad9ec4f29a3
+          CustomerID: 4978c3ff-4382-4045-819b-2971480ddaf1
+          Name: Sheree Bond
+          JobTitle: null
+          Phone: 0800 4389376
+          MobilePhone: null
+          Fax: 03 4389379
+          Email: accounts@diisr.govt
+          Website: null
+          Default: true
+          Comment: null
+          IncludeInEmail: false
+          MarketingConsent: 1
+  customers.update:
+    args:
+      body:
+        ID: 7d6b441a-3067-42b1-9b81-2def95df827b
+        Name: DIISR - Small Business Services customer
+        DisplayName: Mary Jane
+        Currency: AUD
+        PaymentTerm: 30 days
+        Discount: 0
+        TaxRule: GST Free Exports
+        Carrier: DEFAULT Carrier
+        Location: Main Warehouse
+        AccountReceivable: '610'
+        RevenueAccount: '200'
+        PriceTier: Tier 1
+        IsOnCreditHold: false
+        IsLegalEntity: false
+        IsBillParent: false
+        Status: Active
+        Addresses:
+        - ID: 4bc4e423-d8af-454d-a186-4a827c15bd0b
+          CustomerID: 4978c3ff-4382-4045-819b-2971480ddaf1
+          Line1: L3, Southbank House
+          Line2: 13 Gallery Ave
+          City: Melbourne
+          State: VIC
+          Postcode: '3131'
+          Country: Uruguay
+          Type: Business
+          DefaultForType: true
+        - ID: 35cec087-04da-46b5-b3c8-c3a7311f2417
+          CustomerID: 4978c3ff-4382-4045-819b-2971480ddaf1
+          Line1: L3, Southbank House
+          Line2: 13 Gallery Ave
+          City: Melbourne
+          State: VIC
+          Postcode: '3131'
+          Country: Uruguay
+          Type: Billing
+          DefaultForType: true
+        Contacts:
+        - ID: 1d62f59b-657d-423f-ad95-9ad9ec4f29a3
+          CustomerID: 4978c3ff-4382-4045-819b-2971480ddaf1
+          Name: Sheree Bond
+          JobTitle: null
+          Phone: 0800 4389376
+          MobilePhone: null
+          Fax: 03 4389379
+          Email: accounts@diisr.govt
+          Website: null
+          Default: true
+          Comment: null
+          IncludeInEmail: false
+          MarketingConsent: 3
+  customers.setTemplate:
+    args:
+      body:
+        CustomerTemplates:
+        - CustomerID: d7392f64-4d48-424c-8dfa-36f8895162ff
+          TemplateID: 344eaab7-c7f5-4b1e-a7b6-d29ebf6cf7b6
+        - CustomerID: d7392f64-4d48-424c-8dfa-36f8895162ff
+          TemplateID: 0a3c1651-9ab3-495d-9d87-2cb7fa2d0f7d
+  customers.deleteTemplate:
+    args:
+      TemplateId: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      CustomerId: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  suppliers.create:
+    args:
+      body:
+        Name: Post Supplier test
+        Currency: AUD
+        PaymentTerm: 30 days
+        TaxRule: BAS Excluded
+        AccountPayable: '800'
+        Status: Active
+        AdditionalAttribute1: Black
+        AdditionalAttribute2: 'True'
+        AdditionalAttribute3: Test string
+        AttributeSet: Test set
+  suppliers.update:
+    args:
+      body:
+        ID: 57144411-51ce-446f-9c96-db4243c477dc
+        Name: PUT Supplier testing 3
+        Currency: AUD
+        PaymentTerm: 30 days
+        TaxRule: BAS Excluded
+        Discount: 0
+        Comments: ''
+        AccountPayable: '800'
+        TaxNumber: ''
+        Status: Active
+        AdditionalAttribute1: Black
+        AdditionalAttribute2: 'True'
+        AdditionalAttribute3: Test string
+        AttributeSet: Test set
+        Addresses:
+        - Line1: PUT TEST address
+          Line2: ''
+          City: ''
+          State: ''
+          Postcode: ''
+          Country: Australia
+          Type: Shipping
+          DefaultForType: false
+        Contacts:
+        - Name: PUT TEST contact
+          Phone: ''
+          MobilePhone: ''
+          Fax: ''
+          Email: ''
+          Website: ''
+          Default: true
+          Comment: ''
+          IncludeInEmail: false
+  products.create:
+    args:
+      body:
+        SKU: Bread Test
+        Name: Baked Bread Test
+        Category: Other
+        Type: Stock
+        CostingMethod: FEFO - Batch
+        DropShipMode: No Drop Ship
+        DefaultLocation: Main Warehouse
+        Length: 0
+        Width: 0
+        Height: 0
+        Weight: 0
+        UOM: Item
+        WeightUnits: oz
+        Barcode: ''
+        MinimumBeforeReorder: 0
+        ReorderQuantity: 0
+        PriceTier1: 8
+        PriceTier2: 0
+        PriceTier3: 0
+        PriceTier4: 0
+        PriceTier5: 0
+        PriceTier6: 0
+        PriceTier7: 0
+        PriceTier8: 0
+        PriceTier9: 0
+        PriceTier10: 0
+        PriceTiers:
+          Tier 1: 8
+          Tier 2: 0
+          Tier 3: 0
+          Tier 4: 0
+          Tier 5: 0
+          Tier 6: 0
+          Tier 7: 0
+          Tier 8: 0
+          Tier 9: 0
+          Tier 10: 0
+        ShortDescription: ''
+        Description: ''
+        InternalNote: ''
+        AdditionalAttribute1: ''
+        AdditionalAttribute2: ''
+        AdditionalAttribute3: ''
+        AdditionalAttribute4: ''
+        AdditionalAttribute5: ''
+        AdditionalAttribute6: ''
+        AdditionalAttribute7: ''
+        AdditionalAttribute8: ''
+        AdditionalAttribute9: ''
+        AdditionalAttribute10: ''
+        Tags: Bread
+        Status: Active
+        StockLocator: ''
+        Sellable: true
+        PickZones: test
+        BillOfMaterial: true
+        AutoAssembly: false
+        AutoDisassembly: false
+        QuantityToProduce: 1
+        AssemblyInstructionURL: ''
+        AssemblyCostEstimationMethod: Average Cost
+        Suppliers:
+        - SupplierID: 42359698-352b-4354-89ed-e06feee1d567
+          SupplierName: ABPA
+          SupplierInventoryCode: Test
+          SupplierProductName: Test Name
+          Cost: 1
+          FixedCost: 1
+          DropShip: false
+          IncludeInPricing: true
+          URL: ''
+        ReorderLevels:
+        - LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          LocationName: Main Warehouse
+          MinimumBeforeReorder: 1
+          ReorderQuantity: 1
+          StockLocator: '1'
+          PickZones: test
+        BillOfMaterialsProducts:
+        - ComponentProductID: ce9a6504-4207-4001-b430-749bf11fdc4f
+          ProductCode: GB1-White
+          Quantity: 2
+          WastagePercent: 0
+          WastageQuantity: 1
+          CostPercentage: 100
+        BillOfMaterialsServices:
+        - ComponentProductID: 5c6a9204-275f-4a8b-8a90-317d674a4504
+          Name: Half day training - Microsoft Office
+          Quantity: 2
+          ExpenseAccount: ''
+          PriceTier: 1
+        CartonHeight: 10
+        CartonWidth: 10
+        CartonLength: 10
+        CartonQuantity: 2
+        CartonInnerQuantity: 1
+        HSCode: '654324'
+        CountryOfOrigin: Algeria
+  products.update:
+    args:
+      body:
+        ID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+        SKU: Bread
+        Name: Baked Bread
+        Category: Other
+        CostingMethod: FEFO - Batch
+        DropShipMode: No Drop Ship
+        DefaultLocation: Main Warehouse
+        Length: 0
+        Width: 0
+        Height: 0
+        Weight: 0
+        UOM: Item
+        WeightUnits: oz
+        Barcode: ''
+        MinimumBeforeReorder: 0
+        ReorderQuantity: 0
+        PriceTier1: 8
+        PriceTier2: 0
+        PriceTier3: 0
+        PriceTier4: 0
+        PriceTier5: 0
+        PriceTier6: 0
+        PriceTier7: 0
+        PriceTier8: 0
+        PriceTier9: 0
+        PriceTier10: 0
+        PriceTiers:
+          Tier 1: 8
+          Tier 2: 0
+          Tier 3: 0
+          Tier 4: 0
+          Tier 5: 0
+          Tier 6: 0
+          Tier 7: 0
+          Tier 8: 0
+          Tier 9: 0
+          Tier 10: 0
+        ShortDescription: ''
+        Description: ''
+        InternalNote: ''
+        AdditionalAttribute1: ''
+        AdditionalAttribute2: ''
+        AdditionalAttribute3: ''
+        AdditionalAttribute4: ''
+        AdditionalAttribute5: ''
+        AdditionalAttribute6: ''
+        AdditionalAttribute7: ''
+        AdditionalAttribute8: ''
+        AdditionalAttribute9: ''
+        AdditionalAttribute10: ''
+        Tags: Bread
+        Status: Active
+        StockLocator: ''
+        Sellable: true
+        PickZones: test
+        BillOfMaterial: true
+        AutoAssembly: false
+        AutoDisassembly: false
+        QuantityToProduce: 1
+        AssemblyInstructionURL: ''
+        AssemblyCostEstimationMethod: Average Cost
+        Suppliers:
+        - SupplierID: 42359698-352b-4354-89ed-e06feee1d567
+          SupplierName: ABPA
+          SupplierInventoryCode: Test
+          SupplierProductName: Test Name
+          Cost: 1
+          FixedCost: 1
+          DropShip: false
+          IncludeInPricing: true
+          URL: ''
+        ReorderLevels:
+        - LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          LocationName: Main Warehouse
+          MinimumBeforeReorder: 1
+          ReorderQuantity: 1
+          StockLocator: '1'
+          PickZones: test
+        BillOfMaterialsProducts:
+        - ComponentProductID: ce9a6504-4207-4001-b430-749bf11fdc4f
+          ProductCode: GB1-White
+          Quantity: 2
+          WastagePercent: 0
+          WastageQuantity: 1
+          CostPercentage: 100
+        BillOfMaterialsServices:
+        - ComponentProductID: 5c6a9204-275f-4a8b-8a90-317d674a4504
+          Name: Half day training - Microsoft Office
+          Quantity: 2
+          ExpenseAccount: ''
+          PriceTier: 1
+        CartonHeight: 10
+        CartonWidth: 10
+        CartonLength: 10
+        CartonQuantity: 2
+        CartonInnerQuantity: 1
+        HSCode: '654324'
+        CountryOfOrigin: Algeria
+  products.listAttachments:
+    args:
+      ProductID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  products.deleteAttachment:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productSuppliers.list:
+    args:
+      productID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productSuppliers.create:
+    args:
+      body:
+        ProductSuppliers:
+        - SupplierID: 33a22f89-c8a2-43e1-8b4a-f677b39f521b
+          ProductID: 2fcb8c53-9183-4bd3-aefa-b8f78167e159
+          Cost: 1
+          FixedCost: 2
+          SupplierInventoryCode: SupplierInventoryCode
+          SupplierProductName: SupplierProductName
+          SupplierProductURL: SupplierProductURL
+          DropShip: false
+          IncludeInPricing: true
+          PurchaseCost: 800
+          ProductSupplierOptions:
+          - LocationID: null
+            LocationName: null
+            ReorderQuantity: 4
+            Lead: 5
+            Safety: 6
+            MinimumToReorder: 7
+            SupplyIntervals: []
+          - LocationID: 1e1efdc6-3e76-4b96-9159-026a7e3be233
+            LocationName: Remote Warehouse
+            ReorderQuantity: 11
+            Lead: 11
+            Safety: 11
+            SupplyIntervals: []
+          - LocationID: f54e58e6-5f75-4829-a924-5b7ae16ae7d1
+            LocationName: Larek
+            ReorderQuantity: 12
+            Lead: 12
+            Safety: 12
+            SupplyIntervals:
+            - DeliveryMethod: interval
+              IntervalDays: 2
+              IntervalStartDate: '2022-01-19T00:00:00'
+              IsMonday: false
+              IsTuesday: false
+              IsWednesday: false
+              IsThursday: false
+              IsFriday: false
+              IsSaturday: false
+              IsSunday: false
+          - LocationID: e822dd3f-f24d-4724-a938-6adcf126228d
+            LocationName: Larek 2
+            ReorderQuantity: 13
+            Lead: 13
+            Safety: 13
+            SupplyIntervals:
+            - DeliveryMethod: fixed
+              IntervalDays: 0
+              IntervalStartDate: null
+              IsMonday: true
+              IsTuesday: false
+              IsWednesday: true
+              IsThursday: false
+              IsFriday: true
+              IsSaturday: false
+              IsSunday: false
+          - LocationID: 4710c076-fde9-4baa-b7b2-683200eeb9e8
+            LocationName: Main Warehouse
+            ReorderQuantity: 0
+            Lead: 0
+            Safety: 0
+            SupplyIntervals: []
+  productSuppliers.update:
+    args:
+      body:
+        ProductSuppliers:
+        - ProductSupplierID: b1b86605-716f-492e-b7a9-ce7e095c0913
+          SupplierID: 33a22f89-c8a2-43e1-8b4a-f677b39f521b
+          SupplierName: null
+          ProductID: 2fcb8c53-9183-4bd3-aefa-b8f78167e159
+          ProductSKU: null
+          Cost: 1
+          FixedCost: 2
+          SupplierInventoryCode: SupplierInventoryCode
+          SupplierProductName: SupplierProductName
+          SupplierProductURL: SupplierProductURL
+          DropShip: false
+          IncludeInPricing: true
+          PurchaseCost: 1
+          ProductSupplierOptions:
+          - ID: fb8cfe54-cdce-41bb-8086-932cd7b6e553
+            LocationID: e822dd3f-f24d-4724-a938-6adcf126228d
+            LocationName: Larek 2
+            ReorderQuantity: 130
+            Lead: 130
+            Safety: 130
+            MinimumToReorder: null
+            SupplyIntervals:
+            - ID: fef55b2b-2d18-4882-b123-97f5f4c8c808
+              DeliveryMethod: Fixed
+              IntervalDays: 0
+              IntervalStartDate: null
+              IsMonday: false
+              IsTuesday: true
+              IsWednesday: false
+              IsThursday: false
+              IsFriday: false
+              IsSaturday: false
+              IsSunday: false
+          - ID: 7b6d8b63-b791-49b0-bda5-1094c7616e60
+            LocationID: f54e58e6-5f75-4829-a924-5b7ae16ae7d1
+            LocationName: Larek
+            ReorderQuantity: 120
+            Lead: 120
+            Safety: 120
+            MinimumToReorder: null
+            SupplyIntervals:
+            - ID: a4915aa5-504c-4439-95b6-8c461da61ddd
+              DeliveryMethod: Interval
+              IntervalDays: 12
+              IntervalStartDate: '2022-01-19T00:00:00'
+              IsMonday: false
+              IsTuesday: false
+              IsWednesday: false
+              IsThursday: false
+              IsFriday: false
+              IsSaturday: false
+              IsSunday: false
+          - ID: 74494d37-0e38-43a4-94e2-c32c965ecfd7
+            LocationID: null
+            LocationName: null
+            ReorderQuantity: 40
+            Lead: 50
+            Safety: 60
+            MinimumToReorder: 70
+            SupplyIntervals: []
+  productSuppliers.delete:
+    args:
+      productID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      supplierID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productFamilies.create:
+    args:
+      body:
+        Products:
+        - ID: ce9a6504-4207-4001-b430-749bf11fdc4f
+          SKU: GB1-White
+          Name: Golf balls - white single
+          Option1: '3'
+          Option2: '4'
+          Option3: '5'
+        SKU: Test
+        Name: Test
+        Category: Other
+        DefaultLocation: Main Warehouse
+        CostingMethod: FIFO
+        UOM: Item
+        MinimumBeforeReorder: 0
+        ReorderQuantity: 0
+        PriceTier1: 0
+        PriceTier2: 0
+        PriceTier3: 0
+        PriceTier4: 0
+        PriceTier5: 0
+        PriceTier6: 0
+        PriceTier7: 0
+        PriceTier8: 0
+        PriceTier9: 0
+        PriceTier10: 0
+        ShortDescription: ''
+        Description: ''
+        Tags: ''
+        DropShipMode: No Drop Ship
+        Option1Name: Test 1
+        Option2Name: ''
+        Option3Name: ''
+        HSCode: '123456'
+        CountryOfOrigin: Angola
+  productFamilies.update:
+    args:
+      body:
+        ID: 76755c09-60de-483c-a63b-18fd12c2d932
+        Products:
+        - ID: ce9a6504-4207-4001-b430-749bf11fdc4f
+          SKU: GB1-White
+          Name: Golf balls - white single
+          Option1: '9'
+          Option2: '4'
+          Option3: '5'
+        - ID: d1c71a79-b903-4982-9df5-dc1f0336cb08
+          SKU: GB6-White
+          Name: Golf balls white 6-pack
+          Option1: '0'
+          Option2: '1'
+          Option3: '2'
+        SKU: Test
+        Name: Test
+        Category: Other
+        DefaultLocation: Main Warehouse
+        CostingMethod: FIFO
+        UOM: Item
+        MinimumBeforeReorder: 0
+        ReorderQuantity: 0
+        PriceTier1: 0
+        PriceTier2: 0
+        PriceTier3: 0
+        PriceTier4: 0
+        PriceTier5: 0
+        PriceTier6: 0
+        PriceTier7: 0
+        PriceTier8: 0
+        PriceTier9: 0
+        PriceTier10: 0
+        ShortDescription: ''
+        Description: ''
+        Tags: ''
+        DropShipMode: No Drop Ship
+        Option1Name: Test 1
+        Option2Name: ''
+        Option3Name: ''
+        HSCode: '123456'
+        CountryOfOrigin: Angola
+  productFamilies.listAttachments:
+    args:
+      FamilyID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productFamilies.deleteAttachment:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  customPrices.create:
+    args:
+      body:
+        CustomPrices:
+        - CustomerID: 201a76af-9da8-4cb0-ab85-5570f36edff6
+          ProductSKU: Screws-SKU - 001
+          Price: 1.1
+  customPrices.update:
+    args:
+      body:
+        CustomPrices:
+        - CustomerID: 201a76af-9da8-4cb0-ab85-5570f36edff6
+          ProductSKU: Screws-SKU - 001
+          Price: 1.1
+  customPrices.delete:
+    args:
+      productID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      customerID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  deals.list:
+    args:
+      page: 1
+      limit: 25
+  deals.create:
+    args:
+      body:
+        Name: Product Deal 1
+        CustomersGroup: POS
+        DealDiscounts:
+        - DiscountName: Test 12555
+          DiscountType: Simple
+          DiscountID: da9bdb07-484e-4a1b-bfdb-5ab49c252d8b
+          Sequence: 2
+          IsOrderLevel: false
+          BuyType: ''
+          BuyValue: null
+          BuyValueType: ''
+          BuyMore: false
+          GetType: ''
+          GetValue: null
+          GetValueType: ''
+          DealDiscountBrands: []
+          DealDiscountCategories: []
+          DealDiscountTags: []
+          DealDiscountProducts:
+          - ProductID: 1cd995b0-a8f1-456c-9784-ecf3a8fc2804
+            ProductName: Screws Drive Cross
+            IsFamily: false
+          - ProductSKU: Screws-SKU - 001
+        - DiscountName: Alles fur Freunde
+          DiscountType: Simple
+          DiscountID: 98fcb436-988d-437c-b135-7dcf19c94719
+          Sequence: 1
+          IsOrderLevel: false
+          BuyType: ''
+          BuyValue: null
+          BuyValueType: ''
+          BuyMore: false
+          GetType: ''
+          GetValue: null
+          GetValueType: ''
+          DealDiscountBrands:
+          - BrandID: 9a04feb2-fee6-48de-9cbb-fbd4679adb8f
+            BrandName: Microsoft
+          DealDiscountCategories:
+          - CategoryID: b749d1be-01e6-49ee-8a3e-5bc75d9fea93
+            CategoryName: Other
+          DealDiscountTags:
+          - TagName: Kuku1
+          DealDiscountProducts: []
+        - DiscountName: Free shiping
+          DiscountType: FreeShipping
+          DiscountID: 7ba8cd3f-db4a-4a28-8f79-9246a027ef0a
+          Sequence: 0
+          IsOrderLevel: true
+          BuyType: brand
+          BuyValue: null
+          BuyValueType: ''
+          BuyMore: false
+          GetType: brand
+          GetValue: null
+          GetValueType: ''
+          DealDiscountBrands: []
+          DealDiscountCategories: []
+          DealDiscountTags: []
+          DealDiscountProducts: []
+  deals.update:
+    args:
+      body:
+        ID: 8b89117b-e73c-4ccd-9bbc-8e7c95bfaa6c
+        Name: Product Deal 1a
+        CustomersGroup: POS
+        DealDiscounts:
+        - ID: f2b3e4ee-ddca-466c-8ba2-b4a8ea98a81a
+          DiscountName: Test 12
+          DiscountType: Simple
+          DiscountID: da9bdb07-484e-4a1b-bfdb-5ab49c252d8b
+          Sequence: 2
+          IsOrderLevel: false
+          BuyType: ''
+          BuyValue: null
+          BuyValueType: ''
+          BuyMore: false
+          GetType: ''
+          GetValue: null
+          GetValueType: ''
+          DealDiscountBrands: []
+          DealDiscountCategories: []
+          DealDiscountTags: []
+          DealDiscountProducts:
+          - ID: a674841d-d142-4d71-a42d-5db43416e550
+            ProductID: 1cd995b0-a8f1-456c-9784-ecf3a8fc2804
+            IsFamily: false
+        - ID: 38ced00a-6ca3-4ef7-953b-3f8fcf0d2f90
+          DiscountName: Alles fur Freunds
+          DiscountType: Simple
+          DiscountID: 98fcb436-988d-437c-b135-7dcf19c94719
+          Sequence: 1
+          IsOrderLevel: false
+          BuyType: ''
+          BuyValue: null
+          BuyValueType: ''
+          BuyMore: false
+          GetType: ''
+          GetValue: null
+          GetValueType: ''
+          DealDiscountBrands: []
+          DealDiscountCategories: []
+          DealDiscountTags:
+          - ID: 875145c2-fef4-4d47-ac83-d43acac1e517
+            TagName: Kuku1
+          - TagName: newTag
+          DealDiscountProducts: []
+        - ID: 2105615b-f561-4af2-bc53-933153fadc49
+          DiscountName: Free shiping
+          DiscountType: FreeShipping
+          DiscountID: 7ba8cd3f-db4a-4a28-8f79-9246a027ef0a
+          Sequence: 0
+          IsOrderLevel: true
+          BuyType: brand
+          BuyValue: null
+          BuyValueType: ''
+          BuyMore: false
+          GetType: brand
+          GetValue: null
+          GetValueType: ''
+          DealDiscountBrands: []
+          DealDiscountCategories: []
+          DealDiscountTags: []
+          DealDiscountProducts: []
+  discounts.list:
+    args:
+      page: 1
+      limit: 25
+  discounts.create:
+    args:
+      body:
+        DiscountRules:
+        - Name: The second one
+          IsActive: false
+          DiscountLines:
+          - MinValue: 0
+            MaxValue: 10
+            DiscountType: MarkupPercent
+            Amount: 50
+          Type: Simple
+  discounts.update:
+    args:
+      body:
+        ID: c74ac47e-c5db-4b82-8fe0-ebdbd07a5920
+        Name: The second one v2
+        DiscountLines:
+        - ID: b4724004-73c8-4700-9d94-20d718fec82e
+          MinValue: 0
+          MaxValue: 100
+          DiscountType: MarkupPercent
+          Amount: 30
+  categories.create:
+    args:
+      body:
+        Name: Test
+  categories.update:
+    args:
+      body:
+        ID: db5b65db-7cf0-4927-8a77-93abcd6cdcd1
+        Name: Test1
+  categories.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  brands.create:
+    args:
+      body:
+        Name: Test new brand
+  brands.update:
+    args:
+      body:
+        ID: ca585936-d523-4c40-980b-fbd0199d61fc
+        Name: Test new brand 1
+  brands.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  units.create:
+    args:
+      body:
+        Name: Item
+  units.update:
+    args:
+      body:
+        ID: 999b3f55-78f5-4a1f-ba8b-2be682a0af61
+        Name: Item1
+  units.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  attributeSets.create:
+    args:
+      body:
+        Name: Test set
+        Attribute1Name: List attribute name
+        Attribute1Type: List
+        Attribute1Values: Red, Black, Blue, Aqua
+        Attribute2Name: Check box attribute name
+        Attribute2Type: Checkbox
+        Attribute2Values: ''
+        Attribute3Name: Text attribute name
+        Attribute3Type: Text
+        Attribute3Values: ''
+  attributeSets.update:
+    args:
+      body:
+        ID: 0ba27d98-42ca-4bf6-9b9e-9f71538bd53d
+        Name: Test set name
+        Attribute1Name: List attribute name
+        Attribute1Type: List
+        Attribute1Values: Red, Black, Blue, Aqua
+        Attribute2Name: Check box attribute name
+        Attribute2Type: Checkbox
+        Attribute2Values: ''
+        Attribute3Name: Text attribute name
+        Attribute3Type: Text
+        Attribute3Values: ''
+        Attribute4Name: Additional attribute
+        Attribute4Type: Text
+        Attribute4Values: ''
+        Attribute5Name: Hidden attribute name
+        Attribute5Type: Not used
+        Attribute5Values: ''
+        Attribute6Name: Additional attribute name 2
+        Attribute6Type: Checkbox
+        Attribute6Values: ''
+  attributeSets.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  locations.create:
+    args:
+      body:
+        Name: Test new location
+        AddressLine1: Test address line
+        AddressLine2: Test address line 2
+        AddressCitySuburb: Test address city
+        AddressStateProvince: Test address state
+        AddressZipPostCode: Test address ZIP
+        AddressCountry: Test address country
+        IsShopfloor: false
+        IsCoMan: false
+        IsStaging: false
+  locations.update:
+    args:
+      body:
+        ID: 7e1e7cdc-eb4a-45d4-ae7f-e8999bb9dd8a
+        Name: Test new location edit
+        AddressLine1: Test address line
+        AddressLine2: Test address line 2
+        AddressCitySuburb: Test address city
+        AddressStateProvince: Test address state
+        AddressZipPostCode: Test address ZIP
+        AddressCountry: Test address country
+        IsShopfloor: false
+        IsCoMan: false
+  locations.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  carriers.create:
+    args:
+      body:
+        Description: NEW Carrier
+  carriers.update:
+    args:
+      body:
+        CarrierID: 8a5697fa-4c0b-46a5-a5bf-1864cb76623f
+        Description: UPDATED NEW Carrier
+  carriers.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  paymentTerms.create:
+    args:
+      body:
+        Name: 5 days since end of month
+        Duration: 5
+        Method: days since the end of the month
+        IsActive: true
+  paymentTerms.update:
+    args:
+      body:
+        ID: e6c25fa9-bb14-45b2-afe7-428e454663ef
+        Name: 10 days since end of month
+        Duration: 10
+        Method: days since the end of the month
+        IsActive: true
+        IsDefault: true
+  paymentTerms.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  taxes.create:
+    args:
+      body:
+        Name: Post test
+        Account: '800'
+        IsActive: true
+        TaxInclusive: false
+        IsTaxForSale: true
+        IsTaxForPurchase: true
+        Components:
+        - Percent: '10.0000000000'
+          AccountCode: '800'
+          Compound: '1'
+          ComponentOrder: '1'
+        - Percent: '15.0000000000'
+          AccountCode: '800'
+          Compound: '0'
+          ComponentOrder: '2'
+  taxes.update:
+    args:
+      body:
+        ID: 24551562-ebd1-4294-a04a-3ab258f5e541
+        Name: PUT test
+        Account: '800'
+        IsActive: true
+        TaxInclusive: false
+        IsTaxForSale: true
+        IsTaxForPurchase: true
+        Components:
+        - ID: 0119E1C0-504A-429B-B4E2-4EEC02A9E88A
+          Percent: '20.0000000000'
+          AccountCode: '800'
+          Compound: '1'
+          ComponentOrder: '1'
+        - ID: 0B6D5C0F-D8EF-41FF-86D2-A05E5616FC61
+          Percent: '35.0000000000'
+          AccountCode: '800'
+          Compound: '0'
+          ComponentOrder: '2'
+  accounts.create:
+    args:
+      body:
+        Code: '001'
+        Status: ACTIVE
+        Name: Accounts Payable test
+        Type: CURRLIAB
+        Description: Outstanding invoices the company has received from suppliers but has not yet paid at balance date
+        Class: LIABILITY
+        SystemAccount: Accounts payable
+        SystemAccountCode: CREDITORS
+  accounts.update:
+    args:
+      body:
+        Code: '001'
+        Status: ACTIVE
+        Name: Accounts Payable put test
+        Type: CURRLIAB
+        Description: Put test description
+        Class: LIABILITY
+  accounts.delete:
+    args:
+      Code: L1
+  fixedAssetTypes.create:
+    args:
+      body:
+        Name: Third FixedAssetType
+        DepreciationMethod: No Depreciation
+        AveragingMethod: Full Month
+        Rate: 10
+        AssetAccountCode: '710'
+        AccumulatedDepreciationAccountCode: '710'
+        DepreciationExpenseAccountCode: '400'
+  fixedAssetTypes.update:
+    args:
+      body:
+        FixedAssetTypeID: e410a45b-a4c1-47cb-aaad-a6714112ef56
+        Name: Put Third FixedAssetType Test
+        DepreciationMethod: No Depreciation
+        AveragingMethod: Full Month
+        Rate: 15
+        AssetAccountCode: '710'
+        AccumulatedDepreciationAccountCode: '710'
+        DepreciationExpenseAccountCode: '400'
+  shipZones.list:
+    args:
+      page: 1
+      limit: 25
+  shipZones.create:
+    args:
+      body:
+        Name: Shipping Zone test
+        IsRestZone: false
+        PricesInclTax: false
+        Negative: false
+        TaxRuleID: cd3b41ce-e4ba-4fc4-a615-18ca17e7a4c7
+        AppliesTo:
+        - Country2: DZ
+          StateID: null
+          StateName: null
+          PostCodeFrom: ''
+          PostCodeTo: ''
+          PostCodesList: ''
+          ShippingRate: 7000
+        - ID: 4820bb61-bc4b-47d8-9dc1-c8222408919f
+          Country2: AF
+          StateID: null
+          StateName: null
+          PostCodeFrom: ''
+          PostCodeTo: ''
+          PostCodesList: ''
+          ShippingRate: 8000
+        Conditions:
+        - MinValue: 700
+          MaxValue: 0
+          ShippingCost: 0
+          ConditionType: Price
+          ConditionDescription: New Rule pb111
+        - ZoneConditionID: 5f948569-8917-4293-8eb7-7e428e3a6cee
+          MinValue: 800
+          MaxValue: 0
+          ShippingCost: 0
+          ConditionType: Weight
+          ConditionDescription: New Rule v2
+  shipZones.update:
+    args:
+      body:
+        ZoneID: b25830a0-3db8-4ea2-a6c3-25efe6381649
+        Name: Shipping Zone test v2
+        Conditions:
+        - ZoneConditionID: 20c6ecc4-10c6-4170-b3f1-a2d3255ff1c3
+          MinValue: 7
+          MaxValue: 0
+          ShippingCost: 7
+          ConditionType: Price
+          ConditionDescription: Rule 1
+        - ZoneConditionID: 5f948569-8917-4293-8eb7-7e428e3a6cee
+          MinValue: 8
+          MaxValue: 0
+          ShippingCost: 8
+          ConditionType: Weight
+          ConditionDescription: Rule v
+        - MinValue: 1000
+          MaxValue: 0
+          ShippingCost: 100
+          ConditionType: Weight
+          ConditionDescription: Rule v
+  shipZones.delete:
+    args:
+      shipZoneID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  shipZones.setEnabled:
+    args:
+      body:
+        IsEnabled: false
+  sales.get:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.create:
+    args:
+      body:
+        CustomerID: 6c18f8e9-90e1-418f-aebc-1219e67e4b9c
+        Customer: Test
+        Phone: '111111'
+        Email: example@gmail.com
+        Contact: No Name
+        DefaultAccount: '200'
+        BillingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+        ShippingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+          Company: DIISR - Small Business Services
+          Contact: Sheree Bond
+          ShipToOther: false
+        ShippingNotes: ''
+        TaxRule: Tax on Sales
+        TaxInclusive: 'false'
+        Terms: 30 days
+        PriceTier: Tier 1
+        Location: Main Warehouse
+        Note: ''
+        CustomerReference: ''
+        SalesRepresentative: DEFAULT billing contact
+        Carrier: test carrier
+        CurrencyRate: '1'
+        AdditionalAttributes:
+          AdditionalAttribute1: ''
+          AdditionalAttribute2: ''
+          AdditionalAttribute3: ''
+          AdditionalAttribute4: ''
+          AdditionalAttribute5: ''
+          AdditionalAttribute6: ''
+          AdditionalAttribute7: ''
+          AdditionalAttribute8: ''
+          AdditionalAttribute9: ''
+          AdditionalAttribute10: ''
+        ShipBy: '2017-11-30T00:00:00'
+        SaleOrderDate: '2017-10-28T00:00:00'
+        SkipQuote: 'false'
+  sales.update:
+    args:
+      body:
+        ID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        Customer: Test
+        CustomerID: 6c18f8e9-90e1-418f-aebc-1219e67e4b9c
+        Phone: '111111'
+        Email: example@gmail.com
+        Contact: No Name
+        DefaultAccount: '200'
+        BillingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+        ShippingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+          Company: DIISR - Small Business Services
+          Contact: Sheree Bond
+          ShipToOther: false
+        ShippingNotes: ''
+        TaxRule: Tax on Sales
+        TaxInclusive: 'false'
+        Terms: 30 days
+        PriceTier: Tier 1
+        Location: Main Warehouse
+        Note: ''
+        CustomerReference: ''
+        SalesRepresentative: DEFAULT billing contact
+        Carrier: test carrier
+        CurrencyRate: '1'
+        AdditionalAttributes:
+          AdditionalAttribute1: ''
+          AdditionalAttribute2: ''
+          AdditionalAttribute3: ''
+          AdditionalAttribute4: ''
+          AdditionalAttribute5: ''
+          AdditionalAttribute6: ''
+          AdditionalAttribute7: ''
+          AdditionalAttribute8: ''
+          AdditionalAttribute9: ''
+          AdditionalAttribute10: ''
+        ShipBy: '2017-11-30T00:00:00'
+        SaleOrderDate: '2017-10-28T00:00:00'
+        SkipQuote: 'false'
+  sales.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.getQuote:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.saveQuoteDraft:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        CombineAdditionalCharges: false
+        Memo: ''
+        Prepayments: []
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          AverageCost: 5
+          TaxRule: Tax on Sales
+          Comment: ''
+          Total: 8
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Price: 350
+          Quantity: 1
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Comment: ''
+  sales.saveQuote:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        CombineAdditionalCharges: false
+        Memo: ''
+        Status: AUTHORISED
+        Prepayments: []
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          AverageCost: 5
+          TaxRule: Tax on Sales
+          Comment: ''
+          Total: 8
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Price: 350
+          Quantity: 1
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Comment: ''
+  sales.getOrder:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.saveOrderDraft:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        Memo: ''
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          AverageCost: 5
+          TaxRule: Tax on Sales
+          Comment: ''
+          DropShip: false
+          BackorderQuantity: 0
+          Total: 8
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Price: 350
+          Quantity: 1
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Comment: ''
+        TotalBeforeTax: 358
+        Tax: 0
+        Total: 358
+  sales.saveOrder:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        Memo: ''
+        Status: DRAFT
+        AutoPickPackShipMode: NOPICK
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          AverageCost: 5
+          TaxRule: Tax on Sales
+          Comment: ''
+          DropShip: false
+          BackorderQuantity: 0
+          Total: 8
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Price: 350
+          Quantity: 1
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Comment: ''
+        TotalBeforeTax: 358
+        Tax: 0
+        Total: 358
+  sales.getInvoices:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.saveInvoiceDraft:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        TaskID: b039f19e-66f8-4309-a4b1-abf928303c88
+        CombineAdditionalCharges: false
+        Memo: ''
+        InvoiceDate: '2017-11-22T00:00:00'
+        InvoiceDueDate: '2017-12-22T00:00:00'
+        CurrencyConversionRate: 1
+        BillingAddressLine1: 3 Park Street Industrial Village Southbank
+        BillingAddressLine2: Melbourne VIC 3331
+        LinkedFulfillmentNumber: '1'
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          Total: 8
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Quantity: 1
+          Price: 350
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+  sales.saveInvoice:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        TaskID: b039f19e-66f8-4309-a4b1-abf928303c88
+        CombineAdditionalCharges: false
+        Memo: ''
+        Status: DRAFT
+        InvoiceDate: '2017-11-22T00:00:00'
+        InvoiceDueDate: '2017-12-22T00:00:00'
+        CurrencyConversionRate: 1
+        BillingAddressLine1: 3 Park Street Industrial Village Southbank
+        BillingAddressLine2: Melbourne VIC 3331
+        LinkedFulfillmentNumber: '1'
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          Total: 8
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Quantity: 1
+          Price: 350
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+  sales.getCreditNotes:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.saveCreditNoteDraft:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        TaskID: 529511e7-6ed6-4a99-a2a7-fab1d32198eb
+        CombineAdditionalCharges: false
+        CreditNoteInvoiceNumber: INV-00005
+        Memo: ''
+        CreditNoteDate: '2017-11-22T00:00:00'
+        CreditNoteConversionRate: 1
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          Total: 8
+          AverageCost: 5
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Quantity: 1
+          Price: 350
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+        Restock:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+          RestockLocation: Main Warehouse2
+          RestockLocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2c2
+  sales.saveCreditNote:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        TaskID: 529511e7-6ed6-4a99-a2a7-fab1d32198eb
+        CombineAdditionalCharges: false
+        CreditNoteInvoiceNumber: INV-00005
+        Memo: ''
+        Status: AUTHORISED
+        CreditNoteDate: '2017-11-22T00:00:00'
+        CreditNoteConversionRate: 1
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 8
+          Discount: 0
+          Tax: 0
+          Total: 8
+          AverageCost: 5
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+        AdditionalCharges:
+        - Description: Desktop/network support via phone. Per month fixed fee for minimum 20 hours/month.
+          Quantity: 1
+          Price: 350
+          Discount: 0
+          Tax: 0
+          Total: 350
+          TaxRule: Tax on Sales
+          Account: '200'
+          Comment: ''
+        Restock:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+          RestockLocation: Main Warehouse2
+          RestockLocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2c2
+  sales.updateInvoice:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        TaskID: b039f19e-66f8-4309-a4b1-abf928303c88
+        Memo: '123'
+        Status: AUTHORISED
+  saleInvoices.void:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  saleInvoices.undo:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  saleCreditNotes.void:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  saleCreditNotes.undo:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.list:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.create:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+  fulfilments.void:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.undo:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.getPick:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.savePickDraft:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+  fulfilments.savePick:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+  fulfilments.updatePick:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+  fulfilments.getPack:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.savePackDraft:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Box: Box 1
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+          WarrantyRegistrationNumber: null
+  fulfilments.savePack:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Box: Box 1
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+          WarrantyRegistrationNumber: null
+  fulfilments.updatePack:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 4aadd8f6-4d3d-46ca-acbb-1a9a662f9bc1
+          SKU: Bread
+          Name: Baked Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Box: Box 1
+          Quantity: 1
+          BatchSN: PO-00001-1
+          ExpiryDate: '2017-11-30T00:00:00'
+          WarrantyRegistrationNumber: null
+  fulfilments.getShipment:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  fulfilments.saveShipmentDraft:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        ShippingAddress:
+          DisplayAddressLine1: Line 1 Lines 2
+          DisplayAddressLine2: City State Code Russia
+          Line1: Line 1
+          Line2: Lines 2
+          City: City
+          State: State
+          Postcode: Code
+          Country: Russia
+          Company: DIISR - Small Business Services
+          Contact: Sheree Bond
+          ShipToOther: false
+        ShippingNotes: ''
+        Lines:
+        - ShipmentDate: '2017-11-22T00:00:00'
+          Carrier: DEFAULT Carrier
+          Box: Box 1
+          TrackingNumber: ''
+          IsShipped: true
+  fulfilments.saveShipment:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Status: AUTHORISED
+        ShippingAddress:
+          DisplayAddressLine1: Line 1 Lines 2
+          DisplayAddressLine2: City State Code Russia
+          Line1: Line 1
+          Line2: Lines 2
+          City: City
+          State: State
+          Postcode: Code
+          Country: Russia
+          Company: DIISR - Small Business Services
+          Contact: Sheree Bond
+          ShipToOther: false
+        ShippingNotes: ''
+        Lines:
+        - ShipmentDate: '2017-11-22T00:00:00'
+          Carrier: DEFAULT Carrier
+          Box: Box 1
+          TrackingNumber: ''
+          IsShipped: true
+  fulfilments.updateShipment:
+    args:
+      body:
+        TaskID: cde5fb4a-1dac-4e9a-bc33-5dfa14eedb57
+        Status: AUTHORISED
+        ShippingAddress:
+          DisplayAddressLine1: Line 1 Lines 2
+          DisplayAddressLine2: City State Code Russia
+          Line1: Line 1
+          Line2: Lines 2
+          City: City
+          State: State
+          Postcode: Code
+          Country: Russia
+          Company: DIISR - Small Business Services
+          Contact: Sheree Bond
+          ShipToOther: false
+        ShippingNotes: ''
+        Lines:
+        - ShipmentDate: '2017-11-22T00:00:00'
+          Carrier: DEFAULT Carrier
+          Box: Box 1
+          TrackingNumber: ''
+          IsShipped: true
+  salePayments.list:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  salePayments.create:
+    args:
+      body:
+        TaskID: 4733ba69-21c5-48f5-95e5-307aa9889747
+        Type: Payment
+        Reference: ''
+        Amount: 1
+        DatePaid: '2017-11-30T00:00:00'
+        Account: '718'
+        CurrencyRate: 1
+  salePayments.update:
+    args:
+      body:
+        ID: ee093a0c-d177-9728-1df5-628a61a939e4
+        Reference: ''
+        Amount: 357
+        DatePaid: '2017-11-30T00:00:00'
+        Account: '718'
+        CurrencyRate: 1
+  salePayments.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  saleJournals.get:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  saleJournals.saveDraft:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        Lines:
+        - Reference: Quick3
+          Amount: 2
+          Date: '2017-11-28T00:00:00'
+          Debit: '403'
+          Credit: '433'
+  saleJournals.save:
+    args:
+      body:
+        SaleID: 916ab4c0-6ccb-4c93-873d-0603859050e4
+        Status: DRAFT
+        Lines:
+        - Reference: Quick3
+          Amount: 2
+          Date: '2017-11-28T00:00:00'
+          Debit: '403'
+          Credit: '433'
+  sales.listAttachments:
+    args:
+      SaleID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  sales.deleteAttachment:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.get:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.create:
+    args:
+      body:
+        SupplierID: f1d1696b-8988-4ca0-8b9d-60317e463d07
+        Supplier: ABPA
+        TaxRule: Sales Tax on Imports
+        TaxCalculation: Exclusive
+        Terms: 30 days
+        Approach: INVOICE
+        BlindReceipt: false
+        Contact: No Name
+        Phone: ''
+        CurrencyRate: 1
+        Location: Main Warehouse
+        Note: ''
+        BillingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+        ShippingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+          ShipToOther: false
+        AdditionalAttributes:
+          AdditionalAttribute1: ''
+          AdditionalAttribute2: ''
+          AdditionalAttribute3: ''
+          AdditionalAttribute4: ''
+          AdditionalAttribute5: ''
+          AdditionalAttribute6: ''
+          AdditionalAttribute7: ''
+          AdditionalAttribute8: ''
+          AdditionalAttribute9: ''
+          AdditionalAttribute10: ''
+  purchases.update:
+    args:
+      body:
+        ID: 3fb1debd-1f89-476c-b7ac-826a493a2092
+        SupplierID: f1d1696b-8988-4ca0-8b9d-60317e463d07
+        Supplier: ABPA
+        TaxRule: Sales Tax on Imports
+        TaxCalculation: Exclusive
+        Terms: 30 days
+        Approach: Stock
+        BlindReceipt: false
+        Contact: No Name
+        Phone: ''
+        CurrencyRate: 1
+        Location: Main Warehouse
+        Note: ''
+        BillingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+        ShippingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+          ShipToOther: false
+        AdditionalAttributes:
+          AdditionalAttribute1: ''
+          AdditionalAttribute2: ''
+          AdditionalAttribute3: ''
+          AdditionalAttribute4: ''
+          AdditionalAttribute5: ''
+          AdditionalAttribute6: ''
+          AdditionalAttribute7: ''
+          AdditionalAttribute8: ''
+          AdditionalAttribute9: ''
+          AdditionalAttribute10: ''
+  purchases.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.getOrder:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.saveOrderDraft:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        CombineAdditionalCharges: false
+        Memo: ''
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 2
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          SupplierSKU: ''
+          Comment: ''
+          Total: 4
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          SupplierSKU: ''
+          Comment: ''
+          Total: 2
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Reference: ''
+          Price: 3
+          Quantity: 1
+          Discount: 0
+          Tax: 0
+          Total: 3
+          TaxRule: Sales Tax on Imports
+  purchases.saveOrder:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        CombineAdditionalCharges: false
+        Memo: ''
+        Status: AUTHORISED
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 2
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          SupplierSKU: ''
+          Comment: ''
+          Total: 4
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          SupplierSKU: ''
+          Comment: ''
+          Total: 2
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Reference: ''
+          Price: 3
+          Quantity: 1
+          Discount: 0
+          Tax: 0
+          Total: 3
+          TaxRule: Sales Tax on Imports
+  purchases.getReceipts:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.saveReceiptDraft:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        Lines:
+        - Date: '2017-12-08T00:00:00'
+          Quantity: 3
+          ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          BatchSN: PO-00001-1
+          SupplierSKU: ''
+          ExpiryDate: '2017-11-28T00:00:00'
+          CardID: 3bc7212b-5ff1-4970-9471-1e6d626065c3
+  purchases.saveReceipt:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        Status: DRAFT
+        Lines:
+        - Date: '2017-12-08T00:00:00'
+          Quantity: 3
+          ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Location: Main Warehouse
+          LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          BatchSN: PO-00001-1
+          SupplierSKU: ''
+          ExpiryDate: '2017-11-28T00:00:00'
+          CardID: 3bc7212b-5ff1-4970-9471-1e6d626065c3
+  purchases.getInvoices:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.saveInvoiceDraft:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        CombineAdditionalCharges: false
+        InvoiceDate: '2017-12-14T00:00:00'
+        InvoiceDueDate: '2018-01-13T00:00:00'
+        InvoiceNumber: '1'
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 2
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 4
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 2
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Reference: ''
+          Quantity: 1
+          Price: 3
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Total: 3
+  purchases.saveInvoice:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        CombineAdditionalCharges: false
+        InvoiceDate: '2017-12-14T00:00:00'
+        InvoiceDueDate: '2018-01-13T00:00:00'
+        InvoiceNumber: '1'
+        Status: AUTHORISED
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 2
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 4
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 2
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Reference: ''
+          Quantity: 1
+          Price: 3
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Total: 3
+  purchases.getCreditNotes:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.saveCreditNoteDraft:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        CombineAdditionalCharges: false
+        CreditNoteNumber: tr12
+        CreditNoteDate: '2017-12-21T00:00:00'
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 2
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 2
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 4
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Reference: ''
+          Quantity: 1
+          Price: 3
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Total: 3
+        Unstock:
+        - CardID: a2db08f1-32cd-48e3-b558-a74af15ee53f
+          Date: '2017-12-11T00:00:00'
+          Quantity: 3
+  purchases.saveCreditNote:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        CombineAdditionalCharges: false
+        CreditNoteNumber: tr12
+        CreditNoteDate: '2017-12-21T00:00:00'
+        Status: AUTHORISED
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 1
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 2
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 2
+          Price: 2
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Comment: ''
+          Total: 4
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Reference: ''
+          Quantity: 1
+          Price: 3
+          Discount: 0
+          Tax: 0
+          TaxRule: Sales Tax on Imports
+          Account: '715'
+          Total: 3
+        Unstock:
+        - CardID: a2db08f1-32cd-48e3-b558-a74af15ee53f
+          Date: '2017-12-11T00:00:00'
+          Quantity: 3
+  purchasePayments.list:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchasePayments.create:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        Type: Payment
+        Reference: ''
+        Amount: 1
+        DatePaid: '2017-12-21T00:00:00'
+        Account: '718'
+        CurrencyRate: 1
+        DateCreated: '2017-12-05T06:54:54.9289846Z'
+  purchasePayments.update:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        ID: d3d96860-648f-462a-9e19-eb61e03da136
+        Type: Payment
+        Reference: ''
+        Amount: 1
+        DatePaid: '2017-12-21T00:00:00'
+        Account: '718'
+        CurrencyRate: 1
+        DateCreated: '2017-12-12T04:16:39.5685412Z'
+  purchasePayments.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchaseJournals.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchaseJournals.saveDraft:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        Lines:
+        - Reference: Rounding
+          Amount: 2
+          Date: '2017-12-06T00:00:00'
+          Debit: '720'
+          Credit: '404'
+          IsSystem: false
+  purchaseJournals.save:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        Status: DRAFT
+        Lines:
+        - Reference: Rounding
+          Amount: 2
+          Date: '2017-12-06T00:00:00'
+          Debit: '720'
+          Credit: '404'
+          IsSystem: false
+  purchases.listAttachments:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchases.deleteAttachment:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.get:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.create:
+    args:
+      body:
+        SupplierID: 92c27d86-a8d3-4335-9da1-d3ebd82cb568
+        Supplier: ABPA
+        TaxRule: Sales Tax on Imports
+        TaxCalculation: Exclusive
+        Terms: 30 days
+        Approach: Stock
+        BlindReceipt: false
+        Contact: No Name
+        Phone: ''
+        CurrencyRate: 1
+        Location: Main Warehouse
+        PurchaseType: Simple
+        Note: ''
+        BillingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+        ShippingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+          ShipToOther: false
+        AdditionalAttributes:
+          AdditionalAttribute1: ''
+          AdditionalAttribute2: ''
+          AdditionalAttribute3: ''
+          AdditionalAttribute4: ''
+          AdditionalAttribute5: ''
+          AdditionalAttribute6: ''
+          AdditionalAttribute7: ''
+          AdditionalAttribute8: ''
+          AdditionalAttribute9: ''
+          AdditionalAttribute10: ''
+  advancedPurchases.update:
+    args:
+      body:
+        ID: 695dbaf4-92c3-4388-a35c-0efa378db93e
+        SupplierID: 92c27d86-a8d3-4335-9da1-d3ebd82cb568
+        Supplier: ABPA
+        TaxRule: Sales Tax on Imports
+        TaxCalculation: Exclusive
+        Terms: 30 days
+        BlindReceipt: false
+        Contact: No Name
+        Phone: 30 2012354
+        CurrencyRate: 1
+        Location: Main Warehouse
+        Note: ''
+        BillingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+        ShippingAddress:
+          Line1: 3 Park Street Industrial Village
+          Line2: Southbank
+          City: Melbourne
+          State: VIC
+          Postcode: '3331'
+          Country: USA
+          ShipToOther: false
+        AdditionalAttributes:
+          AdditionalAttribute1: ''
+          AdditionalAttribute2: ''
+          AdditionalAttribute3: ''
+          AdditionalAttribute4: ''
+          AdditionalAttribute5: ''
+          AdditionalAttribute6: ''
+          AdditionalAttribute7: ''
+          AdditionalAttribute8: ''
+          AdditionalAttribute9: ''
+          AdditionalAttribute10: ''
+  advancedPurchases.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.getReceipts:
+    args:
+      PurchaseID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.saveReceiptDraft:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 3320ef94-a7e8-4d81-9588-2a3e14cfca6f
+        Lines:
+        - Date: '2018-04-23T00:00:00'
+          Quantity: 6
+          ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          LocationID: null
+          Location: null
+          BatchSN: '632154845354'
+          SupplierSKU: '2121632'
+          ExpiryDate: '2018-05-23T00:00:00'
+        - Date: '2018-04-23T00:00:00'
+          Quantity: 11
+          ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          LocationID: null
+          Location: null
+          BatchSN: ''
+          SupplierSKU: '5484153'
+          ExpiryDate: null
+  advancedPurchases.saveReceipt:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 3320ef94-a7e8-4d81-9588-2a3e14cfca6f
+        Status: AUTHORISED
+        Lines:
+        - Date: '2018-04-23T00:00:00'
+          Quantity: 6
+          ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          LocationID: null
+          Location: null
+          BatchSN: '632154845354'
+          SupplierSKU: '2121632'
+          ExpiryDate: '2018-05-23T00:00:00'
+        - Date: '2018-04-23T00:00:00'
+          Quantity: 11
+          ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          LocationID: null
+          Location: null
+          BatchSN: ''
+          SupplierSKU: '5484153'
+          ExpiryDate: null
+  advancedPurchases.getInvoices:
+    args:
+      PurchaseID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.saveInvoiceDraft:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 3320ef94-a7e8-4d81-9588-2a3e14cfca6f
+        CombineAdditionalCharges: false
+        InvoiceDate: '2018-04-23T00:00:00'
+        InvoiceDueDate: '2018-05-23T00:00:00'
+        InvoiceNumber: INV-00103
+        Lines:
+        - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          Name: Golf balls white 3-pack
+          Quantity: 11
+          Price: 30
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 330
+        - ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 6
+          Price: 15
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 90
+        AdditionalCharges: []
+        TotalBeforeTax: 420
+        Tax: 0
+        Total: 420
+        InvoiceTotalAmount: 420
+        InvoiceTotalTaxAmount: 0
+  advancedPurchases.saveInvoice:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 3320ef94-a7e8-4d81-9588-2a3e14cfca6f
+        CombineAdditionalCharges: false
+        InvoiceDate: '2018-04-23T00:00:00'
+        InvoiceDueDate: '2018-05-23T00:00:00'
+        InvoiceNumber: INV-00103
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          Name: Golf balls white 3-pack
+          Quantity: 11
+          Price: 30
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 330
+        - ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 6
+          Price: 15
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 90
+        AdditionalCharges: []
+        TotalBeforeTax: 420
+        Tax: 0
+        Total: 420
+        InvoiceTotalAmount: 420
+        InvoiceTotalTaxAmount: 0
+  advancedPurchases.getCreditNotes:
+    args:
+      PurchaseID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.saveCreditNoteDraft:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 00000000-0000-0000-0000-000000000000
+        CombineAdditionalCharges: false
+        CreditNoteNumber: CR-00103/1
+        CreditNoteInvoiceNumber: INV-00103/2
+        CreditNoteDate: '2018-04-15T00:00:00'
+        Lines:
+        - ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 5
+          Price: 15
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 75
+        - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          Name: Golf balls white 3-pack
+          Quantity: 5
+          Price: 30
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 150
+        AdditionalCharges:
+        - Description: Rounding
+          Reference: ''
+          Quantity: 1
+          Price: 0.5
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Total: 0.5
+        Unstock:
+        - CardID: ebb1c602-d247-4ea2-a78d-6706f9e386a8
+          Date: '2018-04-15T00:00:00'
+          Quantity: 5
+        - CardID: 0c6555ab-2cf1-4939-871d-8060b9bbfa38
+          Date: '2018-04-15T00:00:00'
+          Quantity: 5
+        TotalBeforeTax: 225.5
+        Tax: 0
+        Total: 225.5
+  advancedPurchases.saveCreditNote:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 00000000-0000-0000-0000-000000000000
+        CombineAdditionalCharges: false
+        CreditNoteNumber: CR-00103/1
+        CreditNoteInvoiceNumber: INV-00103/2
+        CreditNoteDate: '2018-04-15T00:00:00'
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          Name: Baked Bread
+          Quantity: 5
+          Price: 15
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 75
+        - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          Name: Golf balls white 3-pack
+          Quantity: 5
+          Price: 30
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Comment: ''
+          Total: 150
+        AdditionalCharges:
+        - Description: Rounding
+          Reference: ''
+          Quantity: 1
+          Price: 0.5
+          Discount: 0
+          Tax: 0
+          TaxRule: Tax on Purchases
+          Account: '715'
+          Total: 0.5
+        Unstock:
+        - CardID: ebb1c602-d247-4ea2-a78d-6706f9e386a8
+          Date: '2018-04-15T00:00:00'
+          Quantity: 5
+        - CardID: 0c6555ab-2cf1-4939-871d-8060b9bbfa38
+          Date: '2018-04-15T00:00:00'
+          Quantity: 5
+        TotalBeforeTax: 225.5
+        Tax: 0
+        Total: 225.5
+  advancedPurchases.updateReceipt:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 3320ef94-a7e8-4d81-9588-2a3e14cfca6f
+        Status: AUTHORISED
+        Lines:
+        - Date: '2018-04-23T00:00:00'
+          Quantity: 6
+          ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          LocationID: null
+          Location: null
+          BatchSN: '632154845354'
+          SupplierSKU: '2121632'
+          ExpiryDate: '2018-05-23T00:00:00'
+        - Date: '2018-04-23T00:00:00'
+          Quantity: 11
+          ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          LocationID: null
+          Location: null
+          BatchSN: ''
+          SupplierSKU: '5484153'
+          ExpiryDate: null
+  purchaseReceipts.void:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchaseReceipts.undo:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchaseInvoices.void:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchaseInvoices.undo:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  purchaseCreditNotes.delete:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.getPutAway:
+    args:
+      PurchaseID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchases.savePutAwayDraft:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 807c3266-157b-4c0d-8131-a3b8e06c0d97
+        Lines:
+        - Date: '2018-04-20T00:00:00'
+          Quantity: 4
+          ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          LocationID: ccb7d97b-a638-4b34-833e-4c348b81f40d
+          Location: Main Warehouse
+          BatchSN: '6318846844'
+          SupplierSKU: '2121632'
+          ExpiryDate: '2018-05-31T00:00:00'
+        - Date: '2018-04-20T00:00:00'
+          Quantity: 9
+          ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          LocationID: ccb7d97b-a638-4b34-833e-4c348b81f40d
+          Location: Main Warehouse
+          BatchSN: null
+          SupplierSKU: '5484153'
+          ExpiryDate: null
+  advancedPurchases.savePutAway:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 807c3266-157b-4c0d-8131-a3b8e06c0d97
+        Status: DRAFT
+        Lines:
+        - Date: '2018-04-20T00:00:00'
+          Quantity: 4
+          ProductID: 11510572-0f9e-4d7c-a203-7e0563c3388f
+          SKU: Bread
+          LocationID: ccb7d97b-a638-4b34-833e-4c348b81f40d
+          Location: Main Warehouse
+          BatchSN: '6318846844'
+          SupplierSKU: '2121632'
+          ExpiryDate: '2018-05-31T00:00:00'
+        - Date: '2018-04-20T00:00:00'
+          Quantity: 9
+          ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          LocationID: ccb7d97b-a638-4b34-833e-4c348b81f40d
+          Location: Main Warehouse
+          BatchSN: null
+          SupplierSKU: '5484153'
+          ExpiryDate: null
+  advancedPurchasePayments.list:
+    args:
+      PurchaseID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchasePayments.create:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        Type: Payment
+        Reference: ''
+        Amount: 1
+        DatePaid: '2017-12-21T00:00:00'
+        Account: '718'
+        CurrencyRate: 1
+        DateCreated: '2017-12-05T06:54:54.9289846Z'
+  advancedPurchasePayments.update:
+    args:
+      body:
+        TaskID: 02b08cd2-51d2-41e6-ab97-85bcd13e7136
+        ID: d3d96860-648f-462a-9e19-eb61e03da136
+        Type: Payment
+        Reference: ''
+        Amount: 1
+        DatePaid: '2017-12-21T00:00:00'
+        Account: '718'
+        CurrencyRate: 1
+        DateCreated: '2017-12-12T04:16:39.5685412Z'
+  advancedPurchasePayments.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchaseJournals.get:
+    args:
+      PurchaseID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  advancedPurchaseJournals.saveDraft:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 807c3266-157b-4c0d-8131-a3b8e06c0d97
+        Lines:
+        - Reference: ''
+          Amount: 20
+          Date: '2018-04-23T00:00:00'
+          Debit: '715'
+          Credit: '860'
+          IsSystem: false
+  advancedPurchaseJournals.save:
+    args:
+      body:
+        PurchaseID: 5a7fb526-527a-4229-b331-90b6f5535aab
+        TaskID: 807c3266-157b-4c0d-8131-a3b8e06c0d97
+        Status: DRAFT
+        Lines:
+        - Reference: ''
+          Amount: 20
+          Date: '2018-04-23T00:00:00'
+          Debit: '715'
+          Credit: '860'
+          IsSystem: false
+  advancedPurchaseJournals.delete:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockAdjustments.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockAdjustments.createDraft:
+    args:
+      body:
+        EffectiveDate: '2017-12-01T00:00:00'
+        StocktakeNumber: ST-00022
+        Account: '403'
+        Reference: ''
+        Comment: Test Comment
+        Lines:
+        - ProductID: 1845a9cd-e523-4a69-993b-d35f5ec31fb8
+          SKU: AF308
+          ProductName: AF308 Ombré Tide Pool to Navy
+          Quantity: 600
+          UnitCost: 1
+          LocationID: cd3ed3bb-673a-4d48-b47b-5f92a973ae8c
+          Location: Main Warehouse
+          BatchSN: null
+          ExpiryDate: null
+          ReceivedDate: '2017-12-01T00:00:00'
+          Comments: ''
+          WeightUnits: ''
+          DimensionsUnits: ''
+  stockAdjustments.create:
+    args:
+      body:
+        EffectiveDate: '2017-12-01T00:00:00'
+        StocktakeNumber: ST-00022
+        Status: DRAFT
+        Account: '403'
+        Reference: ''
+        Comment: Test Comment
+        Lines:
+        - ProductID: 1845a9cd-e523-4a69-993b-d35f5ec31fb8
+          SKU: AF308
+          ProductName: AF308 Ombré Tide Pool to Navy
+          Quantity: 600
+          UnitCost: 1
+          LocationID: cd3ed3bb-673a-4d48-b47b-5f92a973ae8c
+          Location: Main Warehouse
+          BatchSN: null
+          ExpiryDate: null
+          ReceivedDate: '2017-12-01T00:00:00'
+          Comments: ''
+          WeightUnits: ''
+          DimensionsUnits: ''
+  stockAdjustments.update:
+    args:
+      body:
+        TaskID: 107e8ba9-418c-4233-bf80-369036867144
+        EffectiveDate: '2017-12-01T00:00:00'
+        StocktakeNumber: ST-00022
+        Status: COMPLETED
+        Account: '403'
+        Reference: ''
+        Comment: Test Comment
+        Lines:
+        - ProductID: 1845a9cd-e523-4a69-993b-d35f5ec31fb8
+          SKU: AF308
+          ProductName: AF308 Ombré Tide Pool to Navy
+          Quantity: 600
+          UnitCost: 1
+          LocationID: cd3ed3bb-673a-4d48-b47b-5f92a973ae8c
+          Location: Main Warehouse
+          BatchSN: null
+          ExpiryDate: null
+          ReceivedDate: '2017-12-01T00:00:00'
+          Comments: ''
+          WeightUnits: ''
+          DimensionsUnits: ''
+  stockAdjustments.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockAdjustments.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTakes.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTakes.createDraft:
+    args:
+      body:
+        EffectiveDate: '2018-04-27T00:00:00'
+        Account: '403'
+        LocationID: 9558f49c-ba8c-484a-8a14-5e83048cce90
+        Location: Main Warehouse
+        Tags:
+        - bread
+        - AutoCost
+        - beaded
+        Categories:
+        - ID: ae180bfb-802f-4d5a-9a04-af3aebfc3d4a
+          Name: Other
+        Reference: ''
+  stockTakes.create:
+    args:
+      body:
+        EffectiveDate: '2018-04-27T00:00:00'
+        Account: '403'
+        LocationID: 9558f49c-ba8c-484a-8a14-5e83048cce90
+        Location: Main Warehouse
+        Tags:
+        - bread
+        - AutoCost
+        - beaded
+        Categories:
+        - ID: ae180bfb-802f-4d5a-9a04-af3aebfc3d4a
+          Name: Other
+        Reference: ''
+  stockTakes.update:
+    args:
+      body:
+        TaskID: 328c0f87-d87f-4f87-b503-251e820f4b3c
+        EffectiveDate: '2018-04-27T00:00:00'
+        Status: COMPLETED
+        Account: '403'
+        LocationID: 9558f49c-ba8c-484a-8a14-5e83048cce90
+        Location: Main Warehouse
+        UseRelativeQuantity: 1
+        Tags:
+        - bread
+        - AutoCost
+        - beaded
+        PickZones: []
+        StockLocators: []
+        Categories:
+        - ID: ae180bfb-802f-4d5a-9a04-af3aebfc3d4a
+          Name: Other
+        Brands: []
+        Bins: []
+        NonZeroStockOnHandProducts:
+        - ProductID: 3bfdf57a-bbc7-4f09-ba28-9768a09e0a60
+          SKU: Bread
+          Adjustment: 500
+          LocationID: 9558f49c-ba8c-484a-8a14-5e83048cce90
+          Location: Main Warehouse
+          BatchSN: null
+          ExpiryDate: null
+        ZeroStockOnHandProducts:
+        - ProductID: e52e36d5-8aa5-4868-9226-106c617e1e32
+          SKU: GB1-White
+          ProductName: Golf balls - white single
+          Quantity: 15
+          UnitCost: 5
+          LocationID: 9558f49c-ba8c-484a-8a14-5e83048cce90
+          Location: Main Warehouse
+          BatchSN: null
+          ExpiryDate: null
+          ReceivedDate: '2017-12-01T00:00:00'
+          Comments: ''
+  stockTakes.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTakes.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTransfers.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTransfers.createDraft:
+    args:
+      body:
+        From: cd3ed3bb-673a-4d48-b47b-5f92a973ae8c
+        FromLocation: Main Warehouse
+        To: 284a6935-d54a-40f6-b91d-c707604d5bec
+        ToLocation: 'Main Warehouse: Bin 1'
+        CostDistributionType: Cost
+        InTransitAccount: '715'
+        DepartureDate: '2018-03-12T00:00:00'
+        CompletionDate: '2017-12-19T00:00:00'
+        RequiredByDate: '2017-12-19T00:00:00'
+        Reference: ''
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          ProductName: Baked Bread
+          TransferQuantity: 100
+          BatchSN: '1'
+          ExpiryDate: '2017-12-13T00:00:00'
+          Comments: ''
+        ManualJournals: []
+        SkipOrder: true
+  stockTransfers.create:
+    args:
+      body:
+        Status: DRAFT
+        From: cd3ed3bb-673a-4d48-b47b-5f92a973ae8c
+        FromLocation: Main Warehouse
+        To: 284a6935-d54a-40f6-b91d-c707604d5bec
+        ToLocation: 'Main Warehouse: Bin 1'
+        CostDistributionType: Cost
+        InTransitAccount: '715'
+        DepartureDate: '2018-03-12T00:00:00'
+        CompletionDate: '2017-12-19T00:00:00'
+        RequiredByDate: '2017-12-19T00:00:00'
+        Reference: ''
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          ProductName: Baked Bread
+          TransferQuantity: 100
+          BatchSN: '1'
+          ExpiryDate: '2017-12-13T00:00:00'
+          Comments: ''
+        ManualJournals: []
+        SkipOrder: true
+  stockTransfers.update:
+    args:
+      body:
+        TaskID: 418f0b3a-1bf4-46d3-9f25-ca499c680727
+        Status: COMPLETED
+        From: cd3ed3bb-673a-4d48-b47b-5f92a973ae8c
+        FromLocation: Main Warehouse
+        To: 284a6935-d54a-40f6-b91d-c707604d5bec
+        ToLocation: 'Main Warehouse: Bin 1'
+        Number: TR-00005
+        CostDistributionType: Cost
+        InTransitAccount: '715'
+        DepartureDate: '2018-03-12T00:00:00'
+        CompletionDate: '2017-12-19T00:00:00'
+        RequiredByDate: '2017-12-19T00:00:00'
+        Reference: ''
+        Lines:
+        - ProductID: c08b3876-89cc-46c4-af52-b77f058fdf81
+          SKU: Bread
+          ProductName: Baked Bread
+          QuantityOnHand: 900
+          QuantityAvailable: 900
+          TransferQuantity: 100
+          BatchSN: '1'
+          ExpiryDate: '2017-12-13T00:00:00'
+          Comments: ''
+          WeightUnits: g
+          DimensionsUnits: mm
+        ManualJournals: []
+        SkipOrder: false
+        Order:
+          Status: AUTHORISED
+          Lines:
+          - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+            SKU: GB3-White
+            ProductName: Golf balls white 3-pack
+            QuantityOnHand: 2
+            QuantityAvailable: 2
+            TransferQuantity: 1
+            Comments: ''
+            WeightUnits: null
+            DimensionsUnits: null
+          - ProductID: 9f35c272-5964-44c9-b372-170e9b9fd5be
+            SKU: 21354 - 002
+            ProductName: Big Family red
+            QuantityOnHand: 32
+            QuantityAvailable: 32
+            TransferQuantity: 1
+            Comments: ''
+            WeightUnits: g
+            DimensionsUnits: cm
+  stockTransfers.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTransfers.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTransfers.getOrder:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  stockTransfers.saveOrderDraft:
+    args:
+      body:
+        TaskID: 76a1294b-cea1-4a67-bde7-97363a9cd718
+        Lines:
+        - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          ProductName: Golf balls white 3-pack
+          TransferQuantity: 1
+          Comments: ''
+        - ProductID: 9f35c272-5964-44c9-b372-170e9b9fd5be
+          SKU: 21354 - 002
+          ProductName: Big Family red
+          TransferQuantity: 1
+          Comments: ''
+  stockTransfers.saveOrder:
+    args:
+      body:
+        TaskID: 76a1294b-cea1-4a67-bde7-97363a9cd718
+        Status: AUTHORISED
+        Lines:
+        - ProductID: 34d4edc5-d366-4251-82b2-d75e27fe5e9d
+          SKU: GB3-White
+          ProductName: Golf balls white 3-pack
+          TransferQuantity: 1
+          Comments: ''
+        - ProductID: 9f35c272-5964-44c9-b372-170e9b9fd5be
+          SKU: 21354 - 002
+          ProductName: Big Family red
+          TransferQuantity: 1
+          Comments: ''
+  writeOffs.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  writeOffs.createDraft:
+    args:
+      body:
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        Account: '404'
+        EffectiveDate: '2018-01-12T00:00:00'
+        Notes: Test
+        Lines:
+        - ProductID: 5c6a9204-275f-4a8b-8a90-317d674a4504
+          ProductCode: Train-MS
+          BinID: null
+          Bin: null
+          BatchSN: null
+          ExpiryDate: null
+          ExpenseAccount: '404'
+          Quantity: 1
+          Cost: -1
+        - ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+          ProductCode: Bread
+          BinID: null
+          Bin: null
+          BatchSN: FG-00014
+          ExpiryDate: '2018-01-10T00:00:00'
+          ExpenseAccount: ''
+          Quantity: 2
+          Cost: 24
+        - ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+          ProductCode: Bread
+          BinID: null
+          Bin: null
+          BatchSN: FG-00014
+          ExpiryDate: '2018-01-10T00:00:00'
+          ExpenseAccount: ''
+          Quantity: 2
+          Cost: 24
+  writeOffs.create:
+    args:
+      body:
+        Status: DRAFT
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        Account: '404'
+        EffectiveDate: '2018-01-12T00:00:00'
+        Notes: Test
+        Lines:
+        - ProductID: 5c6a9204-275f-4a8b-8a90-317d674a4504
+          ProductCode: Train-MS
+          BinID: null
+          Bin: null
+          BatchSN: null
+          ExpiryDate: null
+          ExpenseAccount: '404'
+          Quantity: 1
+          Cost: -1
+        - ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+          ProductCode: Bread
+          BinID: null
+          Bin: null
+          BatchSN: FG-00014
+          ExpiryDate: '2018-01-10T00:00:00'
+          ExpenseAccount: ''
+          Quantity: 2
+          Cost: 24
+        - ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+          ProductCode: Bread
+          BinID: null
+          Bin: null
+          BatchSN: FG-00014
+          ExpiryDate: '2018-01-10T00:00:00'
+          ExpenseAccount: ''
+          Quantity: 2
+          Cost: 24
+  writeOffs.update:
+    args:
+      body:
+        TaskID: bf0cd3c6-a525-4105-a5a9-067bf4dbb43e
+        Status: COMPLETED
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        Account: '404'
+        EffectiveDate: '2018-01-12T00:00:00'
+        Notes: Test
+        Lines:
+        - ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+          ProductCode: Bread
+          BinID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Bin: Main Warehouse
+          BatchSN: FG-00014
+          ExpiryDate: '2018-01-10T00:00:00'
+          ExpenseAccount: null
+          Quantity: 2
+          Cost: 0
+        - ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+          ProductCode: Bread
+          BinID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Bin: Main Warehouse
+          BatchSN: FG-00014
+          ExpiryDate: '2018-01-10T00:00:00'
+          ExpenseAccount: null
+          Quantity: 2
+          Cost: 0
+        - ProductID: 5c6a9204-275f-4a8b-8a90-317d674a4504
+          ProductCode: Train-MS
+          BinID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+          Bin: Main Warehouse
+          BatchSN: null
+          ExpiryDate: null
+          ExpenseAccount: '404'
+          Quantity: 1
+          Cost: -1
+  writeOffs.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  writeOffs.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  assemblies.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  assemblies.createDraft:
+    args:
+      body:
+        ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+        ProductCode: Bread
+        ProductName: Baked Bread
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        BinID: ''
+        Bin: ''
+        WIPAccount: '715'
+        WIPDate: '2018-01-03T00:00:00'
+        Account: '715'
+        Quantity: 1
+        CompletionDate: '2018-01-03T00:00:00'
+        BatchSN: FG-00001
+        ExpiryDate: '2018-01-11T00:00:00'
+        Notes: ''
+        CustomField1: Low
+        CustomField2: 'false'
+        CustomField3: test
+        CustomField4: ''
+        CustomField5: ''
+        CustomField6: ''
+        CustomField7: ''
+        CustomField8: ''
+        CustomField9: ''
+        CustomField10: ''
+  assemblies.create:
+    args:
+      body:
+        Status: COMPLETED
+        ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+        ProductCode: Bread
+        ProductName: Baked Bread
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        BinID: ''
+        Bin: ''
+        WIPAccount: '715'
+        WIPDate: '2018-01-03T00:00:00'
+        Account: '715'
+        Quantity: 1
+        CompletionDate: '2018-01-03T00:00:00'
+        BatchSN: FG-00001
+        ExpiryDate: '2018-01-11T00:00:00'
+        Notes: ''
+        CustomField1: Low
+        CustomField2: 'false'
+        CustomField3: test
+        CustomField4: ''
+        CustomField5: ''
+        CustomField6: ''
+        CustomField7: ''
+        CustomField8: ''
+        CustomField9: ''
+        CustomField10: ''
+  assemblies.update:
+    args:
+      body:
+        ID: 6e56b9fe-4105-4c9e-8eab-170e9486000c
+        ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+        ProductCode: Bread
+        ProductName: Baked Bread
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        BinID: ''
+        Bin: ''
+        WIPAccount: '715'
+        WIPDate: '2018-01-03T00:00:00'
+        Account: '715'
+        Quantity: 1
+        CompletionDate: '2018-01-03T00:00:00'
+        BatchSN: FG-00001
+        ExpiryDate: '2018-01-11T00:00:00'
+        Notes: ''
+        CustomField1: Low
+        CustomField2: 'false'
+        CustomField3: test
+        CustomField4: ''
+        CustomField5: ''
+        CustomField6: ''
+        CustomField7: ''
+        CustomField8: ''
+        CustomField9: ''
+        CustomField10: ''
+  assemblies.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  assemblies.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  assemblies.getOrder:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  assemblies.saveOrderDraft:
+    args:
+      body:
+        TaskID: dcede9f5-58ba-4236-81fe-b3d43890b2dc
+        OrderLines:
+        - ProductID: b05c1c28-a125-4178-bb1b-ba200955e9f5
+          ProductCode: BOOK
+          ExpenseAccount: ''
+          Quantity: 1
+          WastagePercent: 0
+          WastageQuantity: 0
+          TotalCost: 0.5
+  assemblies.saveOrder:
+    args:
+      body:
+        TaskID: dcede9f5-58ba-4236-81fe-b3d43890b2dc
+        Status: AUTHORISED
+        OrderLines:
+        - ProductID: b05c1c28-a125-4178-bb1b-ba200955e9f5
+          ProductCode: BOOK
+          ExpenseAccount: ''
+          Quantity: 1
+          WastagePercent: 0
+          WastageQuantity: 0
+          TotalCost: 0.5
+  assemblies.getPick:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  assemblies.savePick:
+    args:
+      body:
+        TaskID: dcede9f5-58ba-4236-81fe-b3d43890b2dc
+        Status: COMPLETED
+        WIPAccount: '715'
+        WIPDate: '2019-02-15T00:00:00'
+        Account: '714'
+        CompletionDate: '2019-02-16T00:00:00'
+        PickLines:
+        - ProductID: e1cb8393-349d-41e6-b317-c42f21c543c6
+          ProductCode: Assembly 01
+          BinID: null
+          Bin: null
+          BatchSN: null
+          ExpiryDate: null
+          Quantity: 30
+  disassemblies.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  disassemblies.createDraft:
+    args:
+      body:
+        ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+        ProductCode: Bread
+        ProductName: Baked Bread
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        CompletionDate: '2017-12-21T00:00:00'
+        WIPAccount: '715'
+        Quantity: 1
+  disassemblies.create:
+    args:
+      body:
+        Status: COMPLETED
+        ProductID: 524c20a3-a8ec-44f2-9685-311f1f7d1498
+        ProductCode: Bread
+        ProductName: Baked Bread
+        LocationID: 19aeca31-bd49-4fbe-8abd-37a6169cc2cb
+        Location: Main Warehouse
+        CompletionDate: '2017-12-21T00:00:00'
+        WIPAccount: '715'
+        Quantity: 1
+  disassemblies.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  disassemblies.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  disassemblies.getOrder:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  disassemblies.saveOrder:
+    args:
+      body:
+        TaskID: 122df91c-1ce5-46e2-86f7-52cc14e7964b
+        Status: COMPLETED
+        CompletionDate: '2017-12-21T00:00:00'
+        OrderLines:
+        - ProductID: 8879b7f5-3aa7-4c7c-ba2c-d0bcc48ba7c3
+          ProductCode: GB3-White
+          BinID: null
+          Bin: null
+          BatchSN: null
+          ExpiryDate: null
+          Account: '715'
+          Quantity: 1
+          Cost: 5
+        OrderServiceLines:
+        - ProductID: 5c6a9204-275f-4a8b-8a90-317d674a4504
+          Name: Half day training - Microsoft Office
+          Account: '416'
+          Comments: Test
+          Amount: 600
+  journals.createDraft:
+    args:
+      body:
+        Currency: USD
+        CurrencyConversionRate: 50
+        EffectiveDate: '2018-01-20T00:00:00'
+        Narration: ''
+        Notes: ''
+        Lines:
+        - Debit: '260'
+          Credit: '270'
+          Reference: '3'
+          Amount: 2
+          BaseAmount: 100
+  journals.create:
+    args:
+      body:
+        Status: DRAFT
+        Currency: USD
+        CurrencyConversionRate: 50
+        EffectiveDate: '2018-01-20T00:00:00'
+        Narration: ''
+        Notes: ''
+        Lines:
+        - Debit: '260'
+          Credit: '270'
+          Reference: '3'
+          Amount: 2
+          BaseAmount: 100
+  journals.update:
+    args:
+      body:
+        TaskID: 0f3dad04-55cc-437c-87fa-b3a99445ecd4
+        Status: COMPLETED
+        Currency: USD
+        CurrencyConversionRate: 50
+        EffectiveDate: '2018-01-20T00:00:00'
+        Lines:
+        - Debit: '260'
+          Credit: '270'
+          Reference: '3'
+          Amount: 2
+          BaseAmount: 100
+  journals.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  journals.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  moneyTasks.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  moneyTasks.createDraft:
+    args:
+      body:
+        TaskType: Receive Money
+        BankAccount: '198489'
+        Reference: ''
+        Date: '2018-01-17T00:00:00'
+        TaxInclusive: false
+        Note: ''
+        Lines:
+        - Name: G4059114:Gund Ginger Bear 15 Inches
+          Comment: ''
+          Quantity: 3
+          Price: 2
+          Discount: 0
+          Tax: 0.6
+          TaxRuleName: Tax Exempt
+          AccountCode: '800'
+          Total: 6
+  moneyTasks.create:
+    args:
+      body:
+        TaskType: Receive Money
+        Status: DRAFT
+        BankAccount: '198489'
+        Reference: ''
+        Date: '2018-01-17T00:00:00'
+        TaxInclusive: false
+        Note: ''
+        Lines:
+        - Name: G4059114:Gund Ginger Bear 15 Inches
+          Comment: ''
+          Quantity: 3
+          Price: 2
+          Discount: 0
+          Tax: 0.6
+          TaxRuleName: Tax Exempt
+          AccountCode: '800'
+          Total: 6
+  moneyTasks.update:
+    args:
+      body:
+        TaskID: 2fff0881-baf1-4b0a-a8fa-4e4fe73ff628
+        TaskType: Receive Money
+        Status: COMPLETED
+        BankAccount: '198489'
+        CurrencyConversionRate: 45.35668
+        Reference: ''
+        Date: '2018-01-17T00:00:00'
+        TaxInclusive: false
+        Lines:
+        - Name: G4059114:Gund Ginger Bear 15 Inches
+          Comment: ''
+          Quantity: 3
+          Price: 2
+          Discount: 0
+          Tax: 0.6
+          TaxRuleName: Tax Exempt
+          AccountCode: '800'
+          Total: 6
+  moneyTasks.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  moneyTasks.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  bankTransfers.get:
+    args:
+      TaskID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  bankTransfers.createDraft:
+    args:
+      body:
+        FromAccount: '198489'
+        ToAccount: '713'
+        FromAmount: 3
+        ToAmount: 6
+        Reference: Test
+        Date: '2018-01-17T00:00:00'
+        Note: Memo
+  bankTransfers.create:
+    args:
+      body:
+        Status: DRAFT
+        FromAccount: '198489'
+        ToAccount: '713'
+        FromAmount: 3
+        ToAmount: 6
+        Reference: Test
+        Date: '2018-01-17T00:00:00'
+        Note: Memo
+  bankTransfers.update:
+    args:
+      body:
+        TaskID: 675e7c7c-f660-49d4-a1d4-0a644c4e177c
+        Status: COMPLETED
+        FromAccount: '198489'
+        ToAccount: '713'
+        FromAmount: 3
+        ToAmount: 6
+        Reference: Test
+        Date: '2018-01-17T00:00:00'
+        Note: Memo
+  bankTransfers.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  bankTransfers.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  factoryCalendars.get:
+    args:
+      Year: 2027
+  factoryCalendars.create:
+    args:
+      body:
+        Year: 2021
+        WeekStart: Monday
+        FactoryCalendarDays:
+        - DayOfWeek: Sunday
+          IsWeekend: true
+          StartTime: 0
+          EndTime: 0
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 0
+        - DayOfWeek: Monday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Tuesday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 420
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 0
+        - DayOfWeek: Wednesday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Thursday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Friday
+          IsWeekend: true
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Saturday
+          IsWeekend: true
+          StartTime: 0
+          EndTime: 0
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 0
+        FactoryCalendarSpecialDays:
+        - Date: '2021-05-11T00:00:00'
+          IsHoliday: false
+          IsWeekend: false
+          StartTime: 90
+          EndTime: 90
+          BreakStartTime: null
+          BreakEndTime: null
+          Comment: ''
+          Capacity: 0
+  factoryCalendars.update:
+    args:
+      body:
+        Year: 2021
+        WeekStart: Monday
+        FactoryCalendarDays:
+        - DayOfWeek: Sunday
+          IsWeekend: true
+          StartTime: 0
+          EndTime: 0
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 0
+        - DayOfWeek: Monday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Tuesday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 420
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 0
+        - DayOfWeek: Wednesday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Thursday
+          IsWeekend: false
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Friday
+          IsWeekend: true
+          StartTime: 420
+          EndTime: 1020
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 36000
+        - DayOfWeek: Saturday
+          IsWeekend: true
+          StartTime: 0
+          EndTime: 0
+          BreakStartTime: null
+          BreakEndTime: null
+          Capacity: 0
+        FactoryCalendarSpecialDays:
+        - Date: '2021-05-11T00:00:00'
+          IsHoliday: false
+          IsWeekend: false
+          StartTime: 90
+          EndTime: 90
+          BreakStartTime: null
+          BreakEndTime: null
+          Comment: ''
+          Capacity: 0
+  productionBoms.get:
+    args:
+      ProductID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      ProductFamilyID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionBoms.create:
+    args:
+      body:
+        ProductID: b8cb2705-fdfb-48f0-99a4-419e11d63053
+        SetParentHasProductionBom: true
+        ProductionBOMs:
+        - BOMID: ''
+          ProductID: ''
+          OutputQuantity: 1
+          BufferPercent: 0
+          InstructionUrl: ''
+          IgnoreCumulativeLeadTime: false
+          ComponentProductionLeadTime: 0
+          Version: 3
+          Name: ''
+          IsDefault: true
+          CreatedDate: '2021-01-29T00:00:00'
+          CreatedBy: ''
+          DeliveryTo: ''
+          IsTracing: true
+          IssueMethodComponent: 2
+          IssueMethodParameter: 1
+          MinQuantity: 50
+          MaxQuantity: 100
+          DeviationPercent: 5
+          RunSize: 10
+          Operations:
+          - OperationID: ''
+            Order: 1
+            Name: Operation 1
+            CycleTime: 3600
+            CycleTimeString: 1h
+            UnitsPerCycle: 1
+            WorkCenterID: a11ac85f-e4ef-487e-8196-9cc0dc954697
+            OperationType: 1
+            TotalCost: 20.7728
+            IsDropShip: false
+            IsBackflush: false
+            Resources:
+            - BOMResourceID: ''
+              ResourceID: c49cd399-2904-4868-98ad-14449da5b2d7
+              ResourceName: Cook
+              ResourceCode: Cook
+              Quantity: 1
+              CycleTime: 3600
+              Cost: 20
+              Position: 1
+              CostCalculationType: CostPerUnitTime
+            Components:
+            - BOMComponentID: ''
+              ProductID: 86875aba-9143-435e-b5f7-b036b1873dcf
+              ProductName: Eggs
+              ProductSKU: Eggs
+              Quantity: 2
+              WastageQty: 0
+              WastagePercent: 0
+              Cost: 0.3864
+              CostingMethod: FIFO
+              Position: 2
+              Unit: Item
+              SalePriceTier: null
+              IsBackflush: false
+            Attachments:
+            - FileName: AudMade Update Sheet - IMPORTED DONE v2 (1).csv
+              ContentType: application/octet-stream
+              Position: 3
+              Content: QWN0aW9uLFByb2R1Y3RTS1UsUHJvZHVjdE5hbWUsUXVhbnRpdHlUb1Byb
+            Notes: []
+            OperationLinks: []
+            InputProducts: []
+            OutputProducts: []
+            FinishedProducts: []
+          - OperationID: ''
+            Order: 1
+            Name: Operation 2
+            CycleTime: 3600
+            CycleTimeString: 1h
+            UnitsPerCycle: 1
+            WorkCenterID: a11ac85f-e4ef-487e-8196-9cc0dc954697
+            OperationType: 1
+            TotalCost: 20.7728
+            IsDropShip: false
+            IsBackflush: false
+            Resources:
+            - BOMResourceID: ''
+              ResourceID: c49cd399-2904-4868-98ad-14449da5b2d7
+              ResourceName: Cook
+              ResourceCode: Cook
+              Quantity: 1
+              CycleTime: 3600
+              Cost: 20
+              Position: 1
+              CostCalculationType: CostPerUnitTime
+            Attachments:
+            - FileName: AudMade Update Sheet - IMPORTED DONE v2 (1).csv
+              ContentType: application/octet-stream
+              Position: 3
+              Content: QWN0aW9uLFByb2R1Y3RTS1UsUHJvZHVjdE5hbWUsUXVhbnRpdHlUb1Byb
+            Notes: []
+            OperationLinks:
+            - RelatedOperationName: Operation 1
+              RelationType: 1
+            InputProducts: []
+            OutputProducts: []
+            FinishedProducts: []
+  productionBoms.update:
+    args:
+      body:
+        BOMID: ac25f767-fbbf-4a56-98d9-648ef1bfe478
+        ProductID: b8cb2705-fdfb-48f0-99a4-419e11d63053
+        OutputQuantity: 10
+        Version: 12
+        IssueMethodComponent: 2
+        IssueMethodParameter: 1
+        Operations:
+        - OperationID: 8e3154c5-b3b5-49b5-a151-68ae49097b72
+          Order: 1
+          Name: Operation 1++
+          CycleTime: 3600
+          UnitsPerCycle: 1
+          WorkCenterID: a11ac85f-e4ef-487e-8196-9cc0dc954697
+          WorkCenterName: Default Workcenter
+          OperationType: Manufacturing
+          IsDropShip: false
+          IsTracing: false
+          IsBackflush: false
+          Resources:
+          - BOMResourceID: e5fdbd02-1422-4a54-a74f-e097397c0c26
+            ResourceID: c49cd399-2904-4868-98ad-14449da5b2d7
+            ResourceName: Cook
+            ResourceCode: Cook
+            Quantity: 2
+            CycleTime: 3600
+            Position: 1
+            CostCalculationType: CostPerUnitTime
+          Components:
+          - BOMComponentID: a6124c21-b561-4faa-9bce-755869144b2a
+            ProductID: 86875aba-9143-435e-b5f7-b036b1873dcf
+            ProductName: Eggs
+            ProductSKU: Eggs
+            Quantity: 3
+            WastageQty: 0
+            WastagePercent: 0
+            Cost: 0.3864
+            CostingMethod: FIFO
+            Unit: Item
+            Position: 2
+            SalePriceTier: null
+            IsBackflush: false
+          OperationLinks: []
+          Attachments: []
+  productionBoms.delete:
+    args:
+      BomID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      ProductID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      ProductFamilyID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionOrders.get:
+    args:
+      ProductionOrderID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionOrders.create:
+    args:
+      body:
+        ProductID: c07693d0-f2ea-4aeb-ab0b-e1e1378003ef
+        ProductSKU: ''
+        LocationID: e579b996-eba9-45a2-8b09-5b3280b7c0af
+        LocationName: ''
+        FinishedGoodsAccountCode: '620'
+        WIPAccountCode: '715'
+        Quantity: 1
+        CapacityCalculationType: FromStartForward
+        StartDate: '2021-02-12T00:00:00'
+        BOMVersion: 1
+        IsIgnoreLeadTime: false
+  productionOrders.update:
+    args:
+      body:
+        ProductionOrderID: fd5197cc-cf19-45cf-aafc-98e86647f941
+        LocationID: 35c5646b-6a6d-4045-9512-04e1064a3e90
+        Quantity: 5
+        BOMVersion: 2
+  productionOrders.authorise:
+    args:
+      body:
+        productionOrderID: fd5197cc-cf19-45cf-aafc-98e86647f941
+  productionOrders.release:
+    args:
+      body:
+        productionOrderID: fd5197cc-cf19-45cf-aafc-98e86647f941
+        releaseDate: '2021-02-12T00:00:00'
+  productionOrders.undo:
+    args:
+      body:
+        productionOrderID: fd5197cc-cf19-45cf-aafc-98e86647f941
+        ApplyToTasks: true
+  productionOrders.void:
+    args:
+      body:
+        productionOrderID: fd5197cc-cf19-45cf-aafc-98e86647f941
+        ApplyToTasks: true
+  productionOrders.listAttachments:
+    args:
+      ProductionOrderID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionOrders.markAttachment:
+    args:
+      body:
+        AttachmentID: 371e225d-00d5-449d-9443-a2124ebc8a70
+        IsProcessed: true
+  productionOrders.deleteAttachment:
+    args:
+      ProductionOrderAttachmentID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionRuns.list:
+    args:
+      ProductionOrderID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionRuns.create:
+    args:
+      body:
+        ProductionOrderID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        IncreaseOrderQuantity: true
+        Runs:
+        - Quantity: 5
+          WIPAccount: '12345'
+  productionRuns.update:
+    args:
+      ProductionOrderID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      IncreaseOrderQuantity: true
+      body:
+        RunID: a093ae70-c620-2318-c470-db45feb1ebf9
+        Quantity: 15.0
+  productionRuns.complete:
+    args:
+      body:
+        ProductionOrderID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        ProductionRunID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        EffectiveDate: '2021-03-05T00:00:00'
+        FinishedProducts:
+        - Quantity: 4920
+          WastageQuantity: 0
+          Received: true
+          ReceivedDate: '2022-05-12T00:00:00'
+          LocationID: 70c7737c-4233-4655-a960-f7cd742bab4b
+          ProductID: 27670203-9136-4ef8-96c3-33ffc41149da
+          BatchSN: MO-01753/1-1
+          ExpiryDate: null
+  productionRuns.undo:
+    args:
+      body:
+        ProductionOrderID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        ProductionRunID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        ApplyToRelatedTasks: true
+  productionRuns.void:
+    args:
+      body:
+        ProductionOrderID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        ProductionRunID: 1c634596-eb51-4ff1-828b-ee1b42a9a5f1
+        ApplyToRelatedTasks: true
+  productionRuns.saveJournals:
+    args:
+      ProductionOrderID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      body:
+        RunID: 2f4b8820-3676-4795-b867-4ba28ad84df7
+        ManualJournals:
+        - Reference: ref 1
+          Amount: 34.0
+          Date: '2021-02-22T00:00:00'
+          Debit: '1320'
+          Credit: '1530'
+          OperationID: feef1b7d-58c8-4c81-9ba0-4f24a4dbeba6
+        - JournalID: feef1b7d-58c8-4c81-9ba0-4f24a4dbeba5
+          Reference: ref 2
+          Amount: 12.0
+          Date: '2021-02-22T00:00:00'
+          Debit: '1320'
+          Credit: '1530'
+  productionRuns.startOperation:
+    args:
+      body:
+        ProductionOrderID: 0230bf59-59b3-4a3e-9fc8-aedcbb6b2815
+        ProductionRunID: a093ae70-c620-2318-c470-db45feb1ebf9
+        RunOperationID: e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea
+        WithAutoConsume: false
+        ManualStartDate: '2022-07-07'
+        InputProducts:
+        - ProductID: null
+          ProductCode: T-2
+          BatchSN: '1234'
+          Quantity: 2
+  productionRuns.suspendOperation:
+    args:
+      body:
+        ProductionOrderID: 0230bf59-59b3-4a3e-9fc8-aedcbb6b2815
+        ProductionRunID: a093ae70-c620-2318-c470-db45feb1ebf9
+        RunOperationID: e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea
+        SuspendReasonID: 68D56636-1B47-4780-BFFD-4202C4C2DA1B
+  productionRuns.resumeOperation:
+    args:
+      body:
+        ProductionOrderID: 0230bf59-59b3-4a3e-9fc8-aedcbb6b2815
+        ProductionRunID: a093ae70-c620-2318-c470-db45feb1ebf9
+        RunOperationID: e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea
+  productionRuns.completeOperation:
+    args:
+      body:
+        ProductionOrderID: 0230bf59-59b3-4a3e-9fc8-aedcbb6b2815
+        ProductionRunID: a093ae70-c620-2318-c470-db45feb1ebf9
+        RunOperationID: e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea
+        WithAutoConsume: false
+        WithoutOutput: true
+        AutoGenerateBatchSerialNumbers: false
+        ManualEndDate: '2022-07-07'
+        FinishedProducts:
+        - Quantity: 5
+          WastageQuantity: 0
+          BatchSN: MO-00485/1-1
+          ExpiryDate: null
+          ReceivedDate: '2021-03-01T05:26:25.08Z'
+          LocationID: 1bdcc906-fddd-4205-959b-720dea24af72
+          ProductID: 48dc7ed4-6c31-4db5-b9f3-951b3d638cd0
+        - Quantity: 1
+          WastageQuantity: 0
+          BatchSN: MO-00485/1-2
+          ExpiryDate: '2021-03-03T00:00:00'
+          ReceivedDate: '2021-03-01T05:26:25.08Z'
+          LocationID: 1bdcc906-fddd-4205-959b-720dea24af72
+          ProductID: 188a5e9c-59cb-4de9-8656-2ac2d13ad7e0
+        - Quantity: 1
+          WastageQuantity: 0
+          BatchSN: MO-00485/1-4
+          ExpiryDate: '2021-03-03T00:00:00'
+          ReceivedDate: '2021-03-01T05:26:25.08Z'
+          LocationID: 1bdcc906-fddd-4205-959b-720dea24af72
+          ProductID: 188a5e9c-59cb-4de9-8656-2ac2d13ad7e0
+        - Quantity: 0
+          WastageQuantity: 1
+          BatchSN: MO-00485/1-3
+          ExpiryDate: '2021-03-03T00:00:00'
+          ReceivedDate: '2021-03-01T05:26:25.08Z'
+          Received: true
+          LocationID: 1bdcc906-fddd-4205-959b-720dea24af72
+          ProductID: 188a5e9c-59cb-4de9-8656-2ac2d13ad7e0
+  productionResources.get:
+    args:
+      ResourceID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  productionResources.create:
+    args:
+      body:
+        Resources:
+        - IsInfinite: false
+          IsAllowAllCapacityUsage: false
+          IsAvailableOnHolidays: false
+          IsAvailableOnWeekends: false
+          IsActive: true
+          Code: R-1
+          Name: Chef
+          Tags: ''
+          ResourceType: Machine
+          CycleDuration: 2040
+          ResourceCapacities:
+          - LocationID: 489bfe24-4aec-49b9-916d-5e5466d47290
+            NonOperationalFrom: null
+            NonOperationalTo: null
+            CustomWorkingDays:
+            - DayOfWeek: Sunday
+              StartTime: 435
+              EndTime: 840
+              BreakStartTime: 0
+              BreakEndTime: 0
+            - DayOfWeek: Saturday
+              StartTime: 435
+              EndTime: 840
+              BreakStartTime: 0
+              BreakEndTime: 0
+            - DayOfWeek: Monday
+              StartTime: 435
+              EndTime: 840
+              BreakStartTime: 0
+              BreakEndTime: 0
+              Capacity: 0
+            - DayOfWeek: Tuesday
+              StartTime: 435
+              EndTime: 840
+              BreakStartTime: 0
+              BreakEndTime: 0
+            ResourceUnits:
+            - Name: R-1 - 9
+              NonOperationalFrom: null
+              NonOperationalTo: null
+              OperationalFrom: null
+              OperationalTo: null
+            - Name: R-1 - 8
+              NonOperationalFrom: null
+              NonOperationalTo: null
+              OperationalFrom: null
+              OperationalTo: null
+          - LocationID: 0056e0df-8d4c-4daf-9709-cbfb1b398482
+            NonOperationalFrom: null
+            NonOperationalTo: null
+            CustomWorkingDays: []
+            ResourceUnits: []
+          ResourceCosts:
+          - ProductID: 0fdbfec3-ab42-4d9a-aa51-45e1f2138d15
+            AccountCode: '5300'
+            PriceTier: 1
+          - ProductID: ac9629fa-8e01-439b-a0bf-938136f0065d
+            AccountCode: '5100'
+            PriceTier: 1
+          ResourceRemarks:
+          - Remark: hello, it's the first remark
+          ResourceAttachments:
+          - FileName: FileName.docx
+            Content: string Base64
+  productionResources.update:
+    args:
+      body:
+        IsInfinite: false
+        IsAllowAllCapacityUsage: false
+        IsAvailableOnHolidays: false
+        IsAvailableOnWeekends: false
+        IsActive: true
+        Code: R-1
+        Name: Chef
+        Tags: ''
+        ResourceType: Machine
+        CycleDuration: 2040
+        ResourceCapacities: []
+        ResourceCosts: []
+        ResourceRemarks: []
+        ResourceAttachments: []
+  productionResources.delete:
+    args:
+      ResourceID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  workCenters.create:
+    args:
+      body:
+        Workcenters:
+        - WorkCenterID: ''
+          Code: API Test
+          Name: Workcenter test for API
+          IsActive: true
+          IsCoMan: true
+          IsCoManPurchase: false
+          SupplierID: f9d6abe7-39b5-4fc1-a7aa-b61d2dc933e9
+          SupplierName: Tom the Supplier
+          WorkCenterLocations:
+          - ID: ''
+            WorkCenterID: a24d2609-563d-4053-913b-29bc94019556
+            LocationID: d1a2cfd2-93b8-4c2f-aeec-a392f905466f
+            LocationName: Bubba
+            ParentLocationID: null
+            ParentLocationName: null
+            Type: Consumption
+          CoManProcurementType: Transfer
+          WorkCenterSuppliers: []
+  workCenters.update:
+    args:
+      body:
+        Workcenters:
+        - WorkCenterID: e180613b-1a63-41c3-a1f3-1316319e60a7
+          Code: API Test
+          Name: Workcenter test for API
+          IsActive: true
+          IsCoMan: false
+          IsCoManPurchase: false
+          SupplierID: f9d6abe7-39b5-4fc1-a7aa-b61d2dc933e9
+          SupplierName: Tom the Supplier
+          WorkCenterLocations: []
+          CoManProcurementType: Transfer
+  workCenters.delete:
+    args:
+      workcenterID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  suspendReasons.delete:
+    args:
+      suspendReasonID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  leads.create:
+    args:
+      body:
+        Name: new lead
+        Currency: AMD
+        LeadStatus: NEW
+        CloseChance: 20
+        PaymentTerm: COD
+        TaxRule: GST Free Income
+        SalesRepresentative: Nikolay Kuznetsov
+        Comments: ''
+        PriceTier: Tier 1
+        CloseDate: '2021-06-19T00:00:00'
+        Amount: 0
+        Addresses:
+        - Type: Billing
+          Line1: Baskov Pereulok
+          Line2: Tsentralnyy rayon
+          City: Sankt-Peterburg
+          State: ''
+          Postcode: '191014'
+          Country: Russia
+          DefaultForType: false
+        Contacts:
+        - Name: David Musk
+          JobTitle: Developer
+          Phone: '+11234567987'
+          MobilePhone: '+148444654'
+          Fax: ''
+          Email: dmusk@aol.com
+          Website: ''
+          Default: false
+          Comment: ''
+          IncludeInEmail: true
+  leads.update:
+    args:
+      body:
+        Name: new lead
+        Currency: AMD
+        LeadStatus: NEW
+        CloseChance: 20
+        PaymentTerm: COD
+        TaxRule: GST Free Income
+        SalesRepresentative: Nikolay Kuznetsov
+        Comments: ''
+        PriceTier: Tier 1
+        CloseDate: '2021-06-19T00:00:00'
+        Amount: 0
+        Addresses:
+        - Type: Billing
+          Line1: Baskov Pereulok
+          Line2: Tsentralnyy rayon
+          City: Sankt-Peterburg
+          State: ''
+          Postcode: '191014'
+          Country: Russia
+          DefaultForType: false
+        Contacts:
+        - Name: David Musk
+          JobTitle: Developer
+          Phone: '+11234567987'
+          MobilePhone: '+148444654'
+          Fax: ''
+          Email: dmusk@aol.com
+          Website: ''
+          Default: false
+          Comment: ''
+          IncludeInEmail: true
+        ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  opportunities.create:
+    args:
+      body:
+        CustomerID: 2043502d-4f10-4892-a935-08ab83e34f35
+        CustomerName: ABC Furniture
+        Contact: Trish Rawlings
+        Phone: 800 124578
+        DefaultAccount: '200'
+        BillingAddressLine1: Cosmonauts Alley Severo-Vostochnyy administrativnyy okrug
+        BillingAddressLine2: 'Moskva  '
+        Currency: USD
+        TaxPercent: 10
+        TaxInclusive: false
+        TaxRule: GST on Income
+        TermDays: 30
+        Terms: 30 days
+        PriceTier: Tier 1
+        ShippingAddressLine1: 'Zachary Taylor Highway '
+        ShippingAddressLine2: 'Flint Hill Virginia '
+        OpportunityLocation: Main Warehouse
+        OpportunityNumber: OP-00008
+        OpportunityDate: '2021-05-19T00:00:00'
+        OpportunityComment: ''
+        OpportunityMemo: ''
+        OpportunityStatus: IN PROGRESS
+        TaxTotal: 150
+        Total: 1650
+        CustomerReference: ''
+        CurrencyConversionRate: 0.27
+        CustomerCurrency: AED
+        TermMethod: 1
+        SalesRepresentative: DEFAULT business contact
+        TermDueNextMonth: 0
+        ShipToOther: false
+        ShipToCompany: ABC Furniture
+        ShipToContact: ''
+        ShipToCountry: United States
+        ShipToPostCode: ''
+        ShipToState: Virginia
+        ShipToCity: Flint Hill
+        ShipToAddress1: Zachary Taylor Highway
+        ShipToAddress2: ''
+        CustomField1: ''
+        CustomField2: ''
+        CustomField3: ''
+        CustomField4: ''
+        CustomField5: ''
+        CustomField6: ''
+        CustomField7: ''
+        CustomField8: ''
+        CustomField9: ''
+        CustomField10: ''
+        Lines:
+        - ProductID: 87d7bc76-11d4-43e1-b022-488dae83868b
+          ProductName: 101 - Gloves / Black / 14 Oz
+          ProductSku: 101-Gloves-016
+          Quantity: 3
+          Price: 300
+          Discount: 0
+          Tax: 90
+          Total: 900
+          TaxRule: GST on Income
+          TaxPercent: 10
+          Comment: ''
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Quantity: 1
+          Amount: 600
+          Discount: 0
+          Tax: 60
+          Total: 600
+          TaxRule: GST on Income
+          TaxPercent: 10
+          Comment: ''
+  opportunities.update:
+    args:
+      body:
+        CustomerID: 2043502d-4f10-4892-a935-08ab83e34f35
+        CustomerName: ABC Furniture
+        Contact: Trish Rawlings
+        Phone: 800 124578
+        DefaultAccount: '200'
+        BillingAddressLine1: Cosmonauts Alley Severo-Vostochnyy administrativnyy okrug
+        BillingAddressLine2: 'Moskva  '
+        Currency: USD
+        TaxPercent: 10
+        TaxInclusive: false
+        TaxRule: GST on Income
+        TermDays: 30
+        Terms: 30 days
+        PriceTier: Tier 1
+        ShippingAddressLine1: 'Zachary Taylor Highway '
+        ShippingAddressLine2: 'Flint Hill Virginia '
+        OpportunityLocation: Main Warehouse
+        OpportunityNumber: OP-00008
+        OpportunityDate: '2021-05-19T00:00:00'
+        OpportunityComment: ''
+        OpportunityMemo: ''
+        OpportunityStatus: IN PROGRESS
+        TaxTotal: 150
+        Total: 1650
+        CustomerReference: ''
+        CurrencyConversionRate: 0.27
+        CustomerCurrency: AED
+        TermMethod: 1
+        SalesRepresentative: DEFAULT business contact
+        TermDueNextMonth: 0
+        ShipToOther: false
+        ShipToCompany: ABC Furniture
+        ShipToContact: ''
+        ShipToCountry: United States
+        ShipToPostCode: ''
+        ShipToState: Virginia
+        ShipToCity: Flint Hill
+        ShipToAddress1: Zachary Taylor Highway
+        ShipToAddress2: ''
+        CustomField1: ''
+        CustomField2: ''
+        CustomField3: ''
+        CustomField4: ''
+        CustomField5: ''
+        CustomField6: ''
+        CustomField7: ''
+        CustomField8: ''
+        CustomField9: ''
+        CustomField10: ''
+        Lines:
+        - ProductID: 87d7bc76-11d4-43e1-b022-488dae83868b
+          ProductName: 101 - Gloves / Black / 14 Oz
+          ProductSku: 101-Gloves-016
+          Quantity: 3
+          Price: 300
+          Discount: 0
+          Tax: 90
+          Total: 900
+          TaxRule: GST on Income
+          TaxPercent: 10
+          Comment: ''
+        AdditionalCharges:
+        - Description: Half day training - Microsoft Office
+          Quantity: 1
+          Amount: 600
+          Discount: 0
+          Tax: 60
+          Total: 600
+          TaxRule: GST on Income
+          TaxPercent: 10
+          Comment: ''
+        ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  crmTasks.create:
+    args:
+      body:
+        Name: Opportunity task
+        StartDate: '2022-05-04T13:40:00Z'
+        EndDate: '2022-05-04T13:40:00Z'
+        IsAllDay: true
+        Category: task cat 1
+        AssignedTo: niknav@yandex.ru
+        EntityType: Opportunity
+        EntityID: f0b0be7b-0c9b-441c-8c0c-fe0b40697f3f
+        IsImportant: false
+        TaskStatus: Open
+        AssignedBy: niknav@yandex.ru
+  crmTasks.update:
+    args:
+      body:
+        ID: a6d28a43-c126-47e3-a8a2-57f84ee34a5a
+        Name: Opportunity task
+        StartDate: '2022-05-04T13:40:00Z'
+        EndDate: '2022-05-04T13:40:00Z'
+        IsAllDay: true
+        Category: task cat 1
+        AssignedTo: niknav@yandex.ru
+        EntityType: Opportunity
+        EntityID: f0b0be7b-0c9b-441c-8c0c-fe0b40697f3f
+        IsImportant: false
+        TaskStatus: Open
+        AssignedBy: niknav@yandex.ru
+  crmTaskCategories.create:
+    args:
+      body:
+        Name: tsk cat 5
+        Color: '396E76'
+        BackgroundColor: D6F0F3
+  crmTaskCategories.update:
+    args:
+      body:
+        ID: bc410d90-260e-4841-b1f0-ad90f6a78135
+        Name: tsk cat 6
+        Color: F7CAFE
+        BackgroundColor: F7CAFE
+  crmWorkflows.create:
+    args:
+      body:
+        Name: my task workflow 2
+        IsActive: true
+        EntityType: Sale
+        DueDaysType: COMPLETED_DATE
+        Steps:
+        - Name: Task 1
+          Category: null
+          Days: 0
+          StartTime: 03:00:00
+          EndTime: 06:00:00
+          UserName: niknav@yandex.ru
+          SkipHoliday: move_previous
+        - Name: Task 2
+          Category: API test category
+          Days: 0
+          StartTime: null
+          EndTime: null
+          UserName: null
+          SkipHoliday: leave
+  crmWorkflows.update:
+    args:
+      body:
+        ID: 66364c4f-0480-4db0-8848-d224fffd543a
+        Name: my task workflow 3
+        IsActive: true
+        EntityType: Sale
+        DueDaysType: COMPLETED_DATE
+        Steps:
+        - Name: Task 1
+          Category: null
+          Days: 0
+          StartTime: 03:00:00
+          EndTime: 06:00:00
+          UserName: niknav@yandex.ru
+          SkipHoliday: move_previous
+        - Name: Task 2
+          Category: API test category
+          Days: 0
+          StartTime: 07:00:00
+          EndTime: '10:00:00'
+          UserName: niknav@yandex.ru
+          SkipHoliday: leave
+  opportunities.void:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  opportunities.undo:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  crmTaskCategories.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  crmWorkflows.start:
+    args:
+      StartDate: '2027-01-15T09:00:00Z'
+      EnityType: Customer
+      EntityID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      body: {}
+      Name: New customer
+  webhooks.create:
+    args:
+      body:
+        Type: Sale/OrderAuthorised
+        IsActive: true
+        ExternalURL: https://hookb.in/Zn8950P7
+        ExternalAuthorizationType: basicauth
+        ExternalUserName: Hello
+        ExternalPassword: '123'
+        ExternalBearerToken: ''
+        ExternalHeaders:
+        - Key: Key
+          Value: '123'
+        - Key: '6'
+          Value: '0'
+  webhooks.update:
+    args:
+      body:
+        ID: 1cf8cb83-bf39-494b-87f9-1252b684d6d5
+        Type: Sale/OrderAuthorised
+        IsActive: true
+        ExternalURL: https://hookb.in/Zn8950P7
+        ExternalAuthorizationType: basicauth
+        ExternalUserName: Hello
+        ExternalPassword: '123'
+        ExternalHeaders:
+        - Key: Key
+          Value: '123'
+        - Key: '6'
+          Value: '0'
+        - Key: New Key
+          Value: New Value
+  webhooks.delete:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+  products.attachFile:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      file:
+        url: https://example.org/file.pdf
+  productFamilies.attachFile:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      file:
+        url: https://example.org/file.pdf
+  sales.attachFile:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      file:
+        url: https://example.org/file.pdf
+  purchases.attachFile:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      file:
+        url: https://example.org/file.pdf
+  productionOrders.attachFile:
+    args:
+      ID: 0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a
+      file:
+        url: https://example.org/file.pdf

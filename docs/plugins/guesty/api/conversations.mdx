@@ -1,0 +1,468 @@
+---
+title: "Guesty API: Conversations"
+sidebarTitle: "Conversations"
+description: "Guesty API reference for Conversations: 5 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPost
+
+`conversations.addPost`
+
+Add a post to a conversation without sending it to anyone, such as a call note.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.conversations.addPost({
+	conversationId: '615997c2e74f61003015ab02',
+	body: {
+		module: { type: 'note' },
+		body: 'This is a new note',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `number \| string` | Yes | Saved Conversation Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: {
+    type: string
+  },
+  body: string,
+  sentBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  module?: {
+    to?: JsonValue[] | null,
+    cc?: JsonValue[] | null,
+    bcc?: JsonValue[] | null,
+    templateValues?: JsonValue[] | null,
+    type?: string | null
+  } | null,
+  from?: {
+    type?: string | null,
+    fullName?: string | null
+  } | null,
+  isFromMigration?: boolean | null,
+  _id?: number | string | null,
+  body?: string | null,
+  attachments?: JsonValue[] | null,
+  conversationId?: number | string | null,
+  createdAt?: string | null,
+  __v?: number | string | null,
+  sentBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Read one conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.conversations.get({ conversationId: '615997c2e74f61003015ab02', fields: 'status' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `number \| string` | Yes | Saved Conversation Id |
+| `fields` | `string` | No | Selection of fields, separated by space. When `null` retrieve the main properties of the object. We recommend always specifying the specific fields you'd like to receive to ensure that you get them. Please see the full list above. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: number | string | null,
+  assignee?: {
+    _id?: number | string | null
+  } | null,
+  priority?: number | string | null,
+  meta?: {
+    reservations?: {
+      _id?: number | string | null,
+      status?: string | null,
+      checkIn?: string | null,
+      checkOut?: string | null,
+      customFields?: JsonValue[] | null,
+      listing?: {
+        tags?: string[] | null,
+        active?: boolean | null,
+        _id?: number | string | null,
+        picture?: {
+          _id?: number | string | null,
+          thumbnail?: string | null
+        } | null,
+        address?: {
+          full?: string | null,
+          city?: string | null,
+          country?: string | null,
+          state?: string | null
+        } | null,
+        nickname?: string | null,
+        title?: string | null,
+        customFields?: JsonValue[] | null
+      } | null,
+      confirmationCode?: string | null
+    }[] | null,
+    guest?: {
+      _id?: number | string | null,
+      email?: string | null,
+      isReturning?: boolean | null,
+      fullName?: string | null,
+      phone?: string | null
+    } | null
+  } | null,
+  accountId?: number | string | null,
+  createdAt?: string | null,
+  state?: {
+    read?: boolean | null,
+    status?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List conversations with guests and owners. Filter by status, reservation, listing, guest or who it is assigned to.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.conversations.list({
+	filters: [{ field: 'status', operator: '$eq', value: 'OPEN' }],
+	fields: 'guest reservation status assignee priority createdAt',
+	sort: '-modifiedAt',
+	limit: '25',
+	cursorAfter: 'MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==',
+	cursorBefore: 'MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==',
+	type: 'owner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | No | Fields: status, type, guest._id, owner._id, reservation._id, reservation.status, read, assignee._id, listing._id. |
+| `fields` | `string` | No | Selection of fields, separated by space |
+| `sort` | `string` | No | Sorting, default: `-createdAt` |
+| `limit` | `number \| string` | No | Guesty does not say how many it returns when you leave it out. |
+| `cursorAfter` | `string` | No | Pagination cursor, default:`''`, `cursorAfter` and `cursorBefore` are not allowed to be used at the same time in one request. First request will require only limit parameter and in response you will get cursor object. |
+| `cursorBefore` | `string` | No | Pagination cursor, default:`null` |
+| `type` | `guest \| owner \| owner-direct` | No | The conversations API supports guest, owner, and owner-direct conversations. The query parameter `type` (`guest`, `owner`, or `owner-direct`; default: `guest`) determines which conversations are returned. - `guest` — guest inbox conversations - `owner` — owner conversations (includes owner and owner-guest records) - `owner-direct` — direct owner conversations Owner and owner-direct conversations do not support `airbnb2` module type; messages sent with `platform` module type are delivered through Email. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: $eq | $exists | $not | $contains | $notcontains | $gt | $lt | $between | $in | $nin,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  countUnread?: number | string | null,
+  fields?: string | null,
+  limit?: number | string | null,
+  cursor?: {
+    after?: string | null,
+    before?: string | null
+  } | null,
+  conversations?: {
+    _id?: number | string | null,
+    assignee?: {
+      _id?: number | string | null
+    } | null,
+    priority?: number | string | null,
+    meta?: {
+      reservations?: {
+        _id?: number | string | null,
+        status?: string | null,
+        checkIn?: string | null,
+        checkOut?: string | null,
+        customFields?: JsonValue[] | null,
+        listing?: {
+          tags?: string[] | null,
+          active?: boolean | null,
+          _id?: number | string | null,
+          picture?: {
+            _id?: number | string | null,
+            thumbnail?: string | null
+          } | null,
+          address?: {
+            full?: string | null,
+            city?: string | null,
+            country?: string | null,
+            state?: string | null
+          } | null,
+          nickname?: string | null,
+          title?: string | null,
+          customFields?: JsonValue[] | null
+        } | null,
+        confirmationCode?: string | null
+      }[] | null,
+      guest?: {
+        _id?: number | string | null,
+        email?: string | null,
+        isReturning?: boolean | null,
+        fullName?: string | null,
+        phone?: string | null
+      } | null
+    } | null,
+    accountId?: number | string | null,
+    createdAt?: string | null,
+    state?: {
+      read?: boolean | null,
+      status?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`conversations.listPosts`
+
+Read the messages of a conversation, newest first. Give a limit in the first call: the reply then holds a cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.conversations.listPosts({
+	conversationId: '615997c2e74f61003015ab02',
+	sort: '-createdAt',
+	cursorAfter: 'MjAyMC0wNy0wOVQxMDowMzozOS43ODBaXzVmMDZlYjdiYzVkODk4MDAyYWMwNTM2Nw==',
+	cursorBefore: 'MjAyMC0wNy0xMFQxMDoyMToxMy4yODNaXzVmMDg0MTE5MjhlZjlmMDAyODJjMTVhYg==',
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `number \| string` | Yes | Saved Conversation Id |
+| `sort` | `string` | No | Sorting, default: `-createdAt` |
+| `cursorAfter` | `string` | No | Pagination cursor, default:`''`. First request will require only limit parameter and in response you will get cursor object. Use `cursor.after` to send in query params `cursorAfter` parameter in order to move forward. |
+| `cursorBefore` | `string` | No | Pagination cursor, default:`null`. |
+| `limit` | `number` | No | Guesty does not say how many it returns when you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  limit?: number | string | null,
+  sort?: string | null,
+  cursor?: {
+    after?: string | null,
+    before?: string | null
+  } | null,
+  posts?: {
+    module?: {
+      to?: JsonValue[] | null,
+      cc?: JsonValue[] | null,
+      bcc?: JsonValue[] | null,
+      templateValues?: JsonValue[] | null,
+      type?: string | null
+    } | null,
+    from?: {
+      type?: string | null,
+      fullName?: string | null
+    } | null,
+    isFromMigration?: boolean | null,
+    _id?: number | string | null,
+    body?: string | null,
+    attachments?: JsonValue[] | null,
+    conversationId?: number | string | null,
+    createdAt?: string | null,
+    __v?: number | string | null,
+    sentBy?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`conversations.sendMessage`
+
+Send a message to the guest or owner. The module picks the way: email, SMS, WhatsApp, Airbnb and others. Conversations with owners don't take airbnb2, and a platform message there goes out as an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.conversations.sendMessage({
+	conversationId: '615997c2e74f61003015ab02',
+	body: {
+		module: { type: 'email' },
+		body: 'This is a new message',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `number \| string` | Yes | Saved Conversation Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  module: {
+    type: sms | email | note | log | whatsapp | airbnb2 | platform,
+    to?: JsonValue[] | string,
+    cc?: JsonValue[] | string,
+    bcc?: JsonValue[] | string
+  },
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  module?: {
+    to?: JsonValue[] | null,
+    cc?: JsonValue[] | null,
+    bcc?: JsonValue[] | null,
+    templateValues?: JsonValue[] | null,
+    type?: string | null
+  } | null,
+  from?: {
+    type?: string | null,
+    fullName?: string | null
+  } | null,
+  isFromMigration?: boolean | null,
+  _id?: number | string | null,
+  body?: string | null,
+  attachments?: JsonValue[] | null,
+  conversationId?: number | string | null,
+  createdAt?: string | null,
+  __v?: number | string | null,
+  sentBy?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
