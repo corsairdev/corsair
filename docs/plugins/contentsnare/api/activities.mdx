@@ -1,0 +1,64 @@
+---
+title: "Content Snare API: Activities"
+sidebarTitle: "Activities"
+description: "Content Snare API reference for Activities: 1 `contentsnare.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Content Snare API reference](/plugins/contentsnare/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`activities.list`
+
+List what happened in the requests of the company, newest first. next_cursor gives the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentsnare.api.activities.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | No | Returns only events of this request. |
+| `event_names` | `string[]` | No | Returns only events with these names, at most 50. |
+| `from` | `string` | No | Returns only events at or after this time. Use ISO 8601 with a zone. |
+| `to` | `string` | No | Returns only events at or before this time. Use ISO 8601 with a zone. |
+| `q` | `string` | No | Finds this text in the event name and in the status, name, full name, email, phone, text, rejection message and error messages of the event. It needs `request_id`, or `from` within 30 days of `to`. With no `to`, the range ends now. |
+| `limit` | `number` | No | Page size, from 1 to 50. The default is 50. |
+| `cursor` | `string` | No | The `next_cursor` value of the earlier response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  actor_name?: string | null,
+  actor_type?: string | null,
+  created_at?: string | null,
+  event_name?: string | null,
+  parameters?: Record<string, JsonValue> | null,
+  request_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
