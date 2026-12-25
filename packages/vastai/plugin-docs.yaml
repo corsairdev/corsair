@@ -1,0 +1,416 @@
+displayName: Vast.ai
+domain: vast.ai
+description: 'Rent GPUs on Vast.ai: search offers, run and stop instances, move files, manage templates, volumes,
+  serverless endpoints and billing, and offer your own machines.'
+category: cloud
+readmeAuthLine: Open cloud.vast.ai/manage-keys, choose New, give the key a name and copy it. Vast.ai shows a key
+  only once. A key can be limited to parts of the account.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: From cloud.vast.ai/manage-keys
+  check:
+    op: account.get
+overviewNote: 'Open cloud.vast.ai/manage-keys, choose New, give the key a name and copy it. Vast.ai shows a key
+  only once. A key can be limited to parts of the account.
+
+
+  Rentals cost money until they are destroyed, and a stopped instance still pays for its disk. GPU names have a
+  space, such as RTX 4090. Times are Unix seconds unless a field says otherwise. Operations of machines are for
+  people who offer machines on Vast.ai.
+
+
+  [Vast.ai API reference](https://docs.vast.ai/api-reference/introduction)'
+examples:
+  read:
+    path: offers.search
+    title: Find a verified RTX 4090
+    args:
+      gpu_name:
+        eq: RTX 4090
+      verified:
+        eq: true
+      order:
+      - - dph_total
+        - asc
+      limit: 5
+  write:
+    path: instances.setLabel
+    title: Give an instance a name
+    args:
+      id: 12345678
+      label: training
+apiExamples:
+  instances.listSshKeys:
+    args:
+      id: 12345678
+  instances.addSshKey:
+    args:
+      id: 12345678
+      ssh_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample sam@example.org
+  files.copy:
+    args:
+      src_id: 12345678
+      dst_id: 23456789
+      src_path: /workspace/data
+      dst_path: /workspace/data
+  files.cancelCopy:
+    args:
+      dst_id: 23456789
+  machines.cancelMaintenance:
+    args:
+      machine_id: 54321
+  files.copyCloud:
+    args:
+      instance_id: 12345678
+      src: /workspace/results
+      dst: /backups/results
+      selected: 1001
+      transfer: Instance To Cloud
+  files.cancelCloudCopy:
+    args:
+      dst_id: 12345678
+  instances.changeBid:
+    args:
+      id: 12345678
+      price: 0.17
+  machines.cleanUp:
+    args:
+      machine_id: 54321
+  apiKeys.list:
+    args: {}
+  workergroups.list:
+    args: {}
+  workergroups.create:
+    args:
+      search_params: gpu_name=RTX_3090 rentable=true
+      endpoint_id: 4242
+      template_hash: 4e17788f74f075dd9aab7d0d4427968f
+  endpoints.list:
+    args: {}
+  endpoints.create:
+    args:
+      endpoint_name: chat
+      cold_workers: 1
+      max_workers: 3
+  envVars.list:
+    args: {}
+  envVars.create:
+    args:
+      key: HF_TOKEN
+      value: hf_example
+  envVars.update:
+    args:
+      key: HF_TOKEN
+      value: hf_example
+  envVars.delete:
+    args:
+      key: HF_TOKEN
+  instances.create:
+    args:
+      id: 12345678
+      image: pytorch/pytorch
+      disk: 40
+      label: training
+      env:
+        MODEL: small
+        -p 8000:8000: '1'
+  sshKeys.list:
+    args: {}
+  sshKeys.create:
+    args:
+      ssh_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample sam@example.org
+  account.update:
+    args:
+      fullname: Sam Doe
+  team.create:
+    args:
+      team_name: research
+  team.delete:
+    args: {}
+  teamRoles.create:
+    args:
+      name: developer
+      permissions:
+        api:
+          misc: {}
+          instance_read: {}
+  templates.search:
+    args:
+      select_filters:
+        recommended:
+          eq: true
+      select_cols:
+      - id
+      - name
+      - hash_id
+  templates.create:
+    args:
+      name: Small model
+      image: pytorch/pytorch
+      private: true
+      env: -e MODEL=small -p 8000:8000
+      runtype: ssh
+      ssh_direct: true
+  templates.delete:
+    args:
+      template_id: 334548
+  apiKeys.delete:
+    args:
+      id: 12345678
+  workergroups.update:
+    args:
+      id: 12345678
+      endpoint_id: 4242
+      template_hash: 4e17788f74f075dd9aab7d0d4427968f
+  workergroups.delete:
+    args:
+      id: 12345678
+  endpoints.update:
+    args:
+      id: 12345678
+      max_workers: 3
+  endpoints.delete:
+    args:
+      id: 12345678
+  sshKeys.update:
+    args:
+      id: 12345678
+      ssh_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample sam@example.org
+  sshKeys.delete:
+    args:
+      id: 12345678
+  volumes.list:
+    args: {}
+  volumes.create:
+    args:
+      id: 65360759
+      size: 50
+  volumes.delete:
+    args:
+      id: 5678901
+  instances.get:
+    args:
+      id: 12345678
+  instances.setState:
+    args:
+      id: 12345678
+      state: stopped
+  instances.setLabel:
+    args:
+      id: 12345678
+      label: training
+  instances.destroy:
+    args:
+      id: 12345678
+  instances.removeSshKey:
+    args:
+      id: 12345678
+      ssh_key_id: 4321
+  templates.update:
+    args:
+      id: 334548
+      hash_id: 4e17788f74f075dd9aab7d0d4427968f
+      name: Small model
+      image: pytorch/pytorch
+      private: true
+      env: -e MODEL=small -p 8000:8000
+      runtype: ssh
+  instances.runCommand:
+    args:
+      id: 12345678
+      command: ls -l /workspace
+  workergroups.getLogs:
+    args:
+      id: 12345678
+  workergroups.listWorkers:
+    args:
+      id: 12345678
+  endpoints.getLogs:
+    args:
+      id: 4242
+      tail: 20000
+  endpoints.listWorkers:
+    args:
+      id: 12345678
+  team.inviteMember:
+    args:
+      email: sam@example.org
+      role: member
+  machines.offer:
+    args:
+      machine: 54321
+      price_gpu: 0.35
+      vol_size: 0
+      price_disk: 0.1
+      end_date: 1798761600
+  instances.getLogs:
+    args:
+      id: 12345678
+  gpuMetrics.getCurrent:
+    args: {}
+  gpuMetrics.listLocations:
+    args: {}
+  gpuMetrics.getHistory:
+    args:
+      gpu_name: RTX 4090
+  notifications.listTypes:
+    args: {}
+  notifications.getPreferences:
+    args:
+      user_id: 123456
+  notifications.updatePreferences:
+    args:
+      user_id: 123456
+      notification_preferences:
+        client:
+          low_credit:
+            email: true
+            webhooks: false
+  webhooks.list:
+    args: {}
+  webhooks.update:
+    args:
+      id: 12345678
+      event_types:
+      - client:low_credit
+      - client:outbid
+  webhooks.delete:
+    args:
+      id: 12345678
+  webhooks.sendTest:
+    args:
+      id: 12345678
+  instances.prepay:
+    args:
+      id: 12345678
+      amount: 50
+  instances.reboot:
+    args:
+      id: 12345678
+  instances.recycle:
+    args:
+      id: 12345678
+  machines.removeDefaultJob:
+    args:
+      machine_id: 54321
+  teamMembers.remove:
+    args:
+      id: 123456
+  machines.listReports:
+    args:
+      machine_id: 54321
+  machines.scheduleMaintenance:
+    args:
+      machine_id: 54321
+      sdate: '2027-01-15T14:00:00Z'
+      duration: 2
+  benchmarks.search:
+    args:
+      select_filters:
+        num_gpus:
+          eq: 1
+  offers.search:
+    args:
+      gpu_name:
+        eq: RTX 4090
+      verified:
+        eq: true
+      order:
+      - - dph_total
+        - asc
+      limit: 5
+      type: ondemand
+  volumes.searchOffers:
+    args:
+      disk_space:
+        gte: 100
+      order:
+      - - storage_cost
+        - asc
+      limit: 5
+  machines.setDefaultJob:
+    args:
+      machine: 54321
+      price_gpu: 0.5
+      price_inetu: 0.1
+      price_inetd: 0.1
+      image: ubuntu:24.04
+  machines.setMinimumBid:
+    args:
+      machine_id: 54321
+      price: 0.2
+  billing.listCharges:
+    args:
+      select_filters:
+        day:
+          gte: 1767225600
+          lte: 1769903999
+  cloudConnections.list:
+    args: {}
+  deployments.get:
+    args:
+      id: 12345678
+  deployments.list:
+    args: {}
+  instances.getDeposit:
+    args:
+      id: 12345678
+  instances.list:
+    args:
+      limit: 25
+  billing.listInvoices:
+    args:
+      select_filters:
+        when:
+          gte: 1767225600
+          lte: 1769903999
+  machines.list:
+    args: {}
+  subaccounts.list:
+    args: {}
+  teamMembers.list:
+    args: {}
+  teamRoles.update:
+    args:
+      id: 77
+      name: developer
+      permissions:
+        api:
+          misc: {}
+          instance_read: {}
+  teamRoles.list:
+    args: {}
+  account.get:
+    args: {}
+  deployments.start:
+    args:
+      id: 12345678
+  deployments.stop:
+    args:
+      id: 12345678
+  billing.transferCredit:
+    args:
+      recipient: sam@example.org
+      amount: 10
+      idempotency_key: payroll-2026-12-sam
+  machines.unlist:
+    args:
+      machine_id: 54321
+  volumes.unlist:
+    args:
+      id: 65360759
+  teamRoles.get:
+    args:
+      name: developer
+  teamRoles.delete:
+    args:
+      name: developer
+  account.listIpAddresses:
+    args: {}
+  billing.getEarnings:
+    args:
+      last_days: 30

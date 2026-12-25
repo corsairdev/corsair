@@ -1,0 +1,105 @@
+import type {
+	WebhookSubscribeRequest,
+	WebhookSubscription,
+} from 'corsair/core';
+import { WebhookSubscribeError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import { call } from './client';
+import type { Route } from './transport';
+
+const ROOT = 'https://console.vast.ai/api/v0';
+const route = (method: Route['method'], path: string): Route => ({
+	method,
+	path: `${ROOT}${path}`,
+	riskLevel: method === 'GET' ? 'read' : 'destructive',
+	description: 'Webhook setup',
+	...(method === 'POST' || method === 'PUT' ? { body: 'json' } : {}),
+});
+const hook = z.object({
+	id: z.number(),
+	webhook_url: z.string(),
+	event_types: z.array(z.string()),
+});
+const hooks = z.object({ webhooks: z.array(hook) });
+const types = z.object({
+	notification_types: z.array(z.object({ key: z.string(), slug: z.string() })),
+});
+const made = z.object({
+	webhook: z.object({ id: z.number(), webhook_secret: z.string().min(1) }),
+});
+/** Vast.ai allows 4 webhooks per user. */
+const MOST = 4;
+
+async function ask(
+	key: string,
+	method: Route['method'],
+	path: string,
+	args: Record<string, string | number | string[]> = {},
+) {
+	try {
+		return await call(key, 'webhook setup', route(method, path), args);
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 403)
+			throw new WebhookSubscribeError('missing_scope');
+		throw error;
+	}
+}
+const list = async (key: string) =>
+	hooks.parse(await ask(key, 'GET', '/webhooks/')).webhooks;
+
+// The saved ID holds the address too, so a webhook of someone else is never touched.
+const save = (id: number, target: string) => `${id} ${target}`;
+const ours = (vendorId: string) => {
+	const at = vendorId.indexOf(' ');
+	return { id: Number(vendorId.slice(0, at)), target: vendorId.slice(at + 1) };
+};
+
+export async function subscribe(
+	key: string,
+	{ target, current }: WebhookSubscribeRequest,
+	slugs: readonly string[],
+): Promise<WebhookSubscription> {
+	// The account decides which events there are: hosts have more.
+	const wanted = types
+		.parse(await ask(key, 'GET', '/notification-types/'))
+		.notification_types.filter(({ slug }) => slugs.includes(slug))
+		.map((one) => one.key);
+	if (!wanted.length) throw new WebhookSubscribeError('not_supported');
+	const all = await list(key);
+	const same = all.filter((one) => one.webhook_url === target);
+	const kept =
+		current && same.find((one) => save(one.id, target) === current.vendorId);
+	if (kept) {
+		if (
+			kept.event_types.length !== wanted.length ||
+			!wanted.every((one) => kept.event_types.includes(one))
+		)
+			await ask(key, 'PUT', '/webhooks/{id}/', {
+				id: kept.id,
+				event_types: wanted,
+			});
+		return { vendorId: save(kept.id, target) };
+	}
+	if (all.length - same.length >= MOST)
+		throw new WebhookSubscribeError('limit');
+	// Left by a try whose answer never came. Its secret is shown only once, so it is no use.
+	for (const { id } of same)
+		await ask(key, 'DELETE', '/webhooks/{id}/', { id });
+	const { webhook } = made.parse(
+		await ask(key, 'POST', '/webhooks/', {
+			name: 'Corsair',
+			webhook_url: target,
+			event_types: wanted,
+		}),
+	);
+	return { vendorId: save(webhook.id, target), secret: webhook.webhook_secret };
+}
+
+export async function unsubscribe(key: string, vendorId: string) {
+	const { id, target } = ours(vendorId);
+	const there = (await list(key)).some(
+		(one) => one.id === id && one.webhook_url === target,
+	);
+	if (there) await ask(key, 'DELETE', '/webhooks/{id}/', { id });
+}

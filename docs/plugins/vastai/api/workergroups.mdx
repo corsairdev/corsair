@@ -1,0 +1,272 @@
+---
+title: "Vast.ai API: Workergroups"
+sidebarTitle: "Workergroups"
+description: "Vast.ai API reference for Workergroups: 6 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workergroups.create`
+
+Add a workergroup to an endpoint. Vast.ai then rents workers for it, and they cost money. An endpoint_name that does not exist yet makes a new endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.workergroups.create({ search_params: 'gpu_name=RTX_3090 rentable=true', endpoint_id: 4242, template_hash: '4e17788f74f075dd9aab7d0d4427968f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `number` | No | ID of the endpoint this workergroup belongs to. Either endpoint_id or endpoint_name is required. |
+| `endpoint_name` | `string` | No | Name of the endpoint this workergroup belongs to. Either endpoint_id or endpoint_name is required. If you have no endpoint with this name, one is created with default parameters. |
+| `template_hash` | `string` | No | Hash ID of template to use for worker instances |
+| `template_id` | `number` | No | ID of template (alternative to template_hash) |
+| `search_params` | `string` | Yes | Which machines the workers may use, such as gpu_name=RTX_3090 rentable=true |
+| `launch_args` | `string` | No | Additional launch arguments for worker instances |
+| `gpu_ram` | `number` | No | Estimated GPU memory, in GB, that the model needs. Used to estimate worker load times; to filter offers by GPU memory, use search_params. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`workergroups.delete`
+
+Delete a workergroup with its workers. Look at failed_workers: those are still there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.workergroups.delete({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the workergroup to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `deleted_workers` | `(number \| string)[] \| null` | No | — |
+| `failed_workers` | `(number \| string)[] \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getLogs
+
+`workergroups.getLogs`
+
+Read the end of the logs of a workergroup.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.workergroups.getLogs({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the workergroup |
+| `tail` | `number` | No | How many bytes from the end of each log. 10000 if left out |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  info0?: string | number | null,
+  info1?: string | number | null,
+  debug?: string | number | null,
+  trace?: string | number | null
+} | {
+  error_msg?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workergroups.list`
+
+List the workergroups of the endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.workergroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  min_load?: number | string | null,
+  target_util?: number | string | null,
+  cold_mult?: number | string | null,
+  test_workers?: number | string | null,
+  template_hash?: string | number | null,
+  template_id?: number | string | null,
+  search_query?: Record<string, JsonValue> | null,
+  launch_args?: string | number | null,
+  gpu_ram?: number | string | null,
+  endpoint_name?: string | number | null,
+  endpoint_id?: number | string | null,
+  api_key?: string | number | null,
+  created_at?: string | number | null,
+  user_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkers
+
+`workergroups.listWorkers`
+
+List the workers of a workergroup with status and load.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.workergroups.listWorkers({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the workergroup to monitor |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workers?: {
+    id?: number | string | null,
+    gpu_name?: string | number | null,
+    num_gpus?: number | string | null,
+    perf?: number | string | null,
+    measured_perf?: number | string | null,
+    reliability?: number | string | null,
+    dlperf?: number | string | null,
+    cur_perf?: number | string | null,
+    new_load?: number | string | null,
+    cur_load?: number | string | null,
+    cur_load_rolling_avg?: number | string | null,
+    reqs_working?: number | string | null,
+    loaded_at?: number | string | null,
+    ready_ever?: boolean | number | string | null,
+    started_at?: number | string | null,
+    disk_usage?: number | string | null,
+    status?: string | number | null,
+    available?: boolean | number | string | null,
+    outdated?: boolean | number | string | null,
+    hidden?: boolean | number | string | null,
+    contract_end_date?: number | string | null,
+    replaces_worker_id?: number | string | null
+  }[] | null,
+  active_update?: boolean | number | string | null
+} | {
+  error_msg?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workergroups.update`
+
+Change which machines or template the workers of a workergroup use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.workergroups.update({ id: 12345678, endpoint_id: 4242, template_hash: '4e17788f74f075dd9aab7d0d4427968f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the workergroup to update. |
+| `endpoint_id` | `number` | Yes | ID of the endpoint the workergroup belongs to. |
+| `template_hash` | `string` | No | Template hash for the workergroup. |
+| `template_id` | `number` | No | Template ID for the workergroup. |
+| `search_params` | `string` | No | Which machines the workers may use, such as gpu_name=RTX_3090 rentable=true. Added to the filters that are there |
+| `launch_args` | `string` | No | Launch arguments for creating instances. |
+| `gpu_ram` | `number` | No | Estimated GPU memory, in GB, that the model needs. Used to estimate worker load times. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

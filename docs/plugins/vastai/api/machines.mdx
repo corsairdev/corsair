@@ -1,0 +1,377 @@
+---
+title: "Vast.ai API: Machines"
+sidebarTitle: "Machines"
+description: "Vast.ai API reference for Machines: 10 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelMaintenance
+
+`machines.cancelMaintenance`
+
+For hosts: cancel the planned maintenance of a machine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.cancelMaintenance({ machine_id: 54321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | ID of the machine to cancel maintenance for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `ctime` | `number \| string \| null` | No | — |
+| `machine_id` | `number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## cleanUp
+
+`machines.cleanUp`
+
+For hosts: remove the expired rentals of a machine to free its disk. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.machines.cleanUp({ machine_id: 54321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | The ID of the machine to clean up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `ctime` | `number \| string \| null` | No | — |
+| `machine_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `num_deleted` | `number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`machines.list`
+
+For hosts: list the machines you offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.machines.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="machines full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReports
+
+`machines.listReports`
+
+For hosts: list the problems renters reported for a machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.machines.listReports({ machine_id: 54321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | The unique identifier of the machine. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  problem?: string | number | null,
+  message?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## offer
+
+`machines.offer`
+
+For hosts: put a machine up for rent, or change its offer. Renters see the prices at once. A later end_date also extends current rentals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.offer({
+	machine: 54321,
+	price_gpu: 0.35,
+	vol_size: 0,
+	price_disk: 0.1,
+	end_date: 1798761600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine` | `number` | Yes | Machine ID |
+| `price_gpu` | `number` | Yes | Price for one GPU, in dollars an hour |
+| `price_disk` | `number` | No | Price for a GB of disk, in dollars a month |
+| `price_inetu` | `number` | No | Price for a GB of upload, in dollars |
+| `price_inetd` | `number` | No | Price for a GB of download, in dollars |
+| `price_min_bid` | `number` | No | Lowest bid for one GPU, in dollars an hour |
+| `min_chunk` | `number` | No | Fewest GPUs someone must rent together |
+| `end_date` | `number` | No | When the offer ends, in Unix seconds |
+| `credit_discount_max` | `number` | No | Highest discount for payment in advance, such as 0.4 |
+| `vol_size` | `number` | Yes | GB of disk to offer as a volume too. 0 offers none. Vast.ai offers half of the free disk if you leave it out |
+| `vol_price` | `number` | No | Price for a GB of the volume. The same as price_disk if you leave it out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `extended` | `number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeDefaultJob
+
+`machines.removeDefaultJob`
+
+For hosts: remove the background job of a machine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.removeDefaultJob({ machine_id: 54321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | ID of the machine to remove the default job from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `machine_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## scheduleMaintenance
+
+`machines.scheduleMaintenance`
+
+For hosts: plan maintenance of a machine. Vast.ai notifies everyone who rents it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.scheduleMaintenance({ machine_id: 54321, sdate: '2027-01-15T14:00:00Z', duration: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | ID of the machine to schedule maintenance for. |
+| `sdate` | `string` | Yes | Start, such as 2027-01-15T14:00:00Z |
+| `duration` | `number` | Yes | Length in hours |
+| `maintenance_reason` | `string` | No | Reason for the maintenance. |
+| `maintenance_category` | `power \| internet \| disk \| gpu \| software \| other` | No | Category of the maintenance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `you_sent` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setDefaultJob
+
+`machines.setDefaultJob`
+
+For hosts: run your own container on a machine while nobody rents it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.setDefaultJob({
+	machine: 54321,
+	price_gpu: 0.5,
+	price_inetu: 0.1,
+	price_inetd: 0.1,
+	image: 'ubuntu:24.04',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine` | `number` | Yes | Machine ID |
+| `price_gpu` | `number` | Yes | Price for one GPU. The reference says a day, the command line tool of Vast.ai says an hour |
+| `price_inetu` | `number` | Yes | Price for upload |
+| `price_inetd` | `number` | Yes | Price for download |
+| `image` | `string` | Yes | Docker image to use for the job. |
+| `args` | `string[]` | No | Arguments for the Docker image. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `machine_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `you_sent` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## setMinimumBid
+
+`machines.setMinimumBid`
+
+For hosts: set the lowest bid for a machine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.setMinimumBid({ machine_id: 54321, price: 0.2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | The ID of the machine. |
+| `price` | `number` | Yes | Lowest bid for one GPU, in dollars an hour |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `you_sent` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## unlist
+
+`machines.unlist`
+
+For hosts: take the offers of a machine off the market.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.machines.unlist({ machine_id: 54321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| number` | Yes | The ID of the machine to unlist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `machine_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,411 @@
+---
+title: "Vast.ai API: Volumes"
+sidebarTitle: "Volumes"
+description: "Vast.ai API reference for Volumes: 5 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumes.create`
+
+Rent a volume from volumes.searchOffers. This costs money until volumes.delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.volumes.create({ id: 65360759, size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Offer ID, from volumes.searchOffers |
+| `size` | `number` | Yes | Size in GB |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `volume_name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`volumes.delete`
+
+Delete a volume with all its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.volumes.delete({ id: 5678901 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the volume to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+List the volumes you rent.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.volumes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  instances?: Record<string, JsonValue>[] | null,
+  driver_version?: string | number | null,
+  cuda_max_good?: number | string | null,
+  machine_id?: number | string | null,
+  public_ipaddr?: string | number | null,
+  reliability2?: number | string | null,
+  host_id?: number | string | null,
+  cpu_name?: string | number | null,
+  mobo_name?: string | number | null,
+  disk_space?: number | string | null,
+  disk_name?: string | number | null,
+  inet_up?: number | string | null,
+  inet_down?: number | string | null,
+  storage_total_cost?: number | string | null,
+  os_version?: string | number | null,
+  verification?: string | number | null,
+  static_ip?: boolean | number | string | null,
+  cpu_arch?: string | number | null,
+  start_date?: number | string | null,
+  id?: number | string | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchOffers
+
+`volumes.searchOffers`
+
+Search disk space for rent, with prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.volumes.searchOffers({
+	disk_space: { gte: 100 },
+	order: [['storage_cost', 'asc']],
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many offers to return at most |
+| `disk_space` | `object` | No | Free space in GB: &#123;"gte": 100&#125; |
+| `geolocation` | `object` | No | Two-letter country codes: &#123;"in": ["US", "CA"]&#125; |
+| `verified` | `object` | No | &#123;"eq": true&#125; for machines that Vast.ai verified |
+| `storage_cost` | `object` | No | Price in dollars for a GB a month |
+| `reliability` | `object` | No | Reliability of the machine, 0 to 1 |
+| `machine_id` | `object` | No | Machine ID, to get a disk beside a GPU offer |
+| `duration` | `object` | No | How long the offer lasts, in seconds |
+| `disk_bw` | `object` | No | Read speed of the disk in MB/s |
+| `inet_down` | `object` | No | Download speed |
+| `inet_up` | `object` | No | Upload speed |
+| `order` | `[string, asc \| desc][]` | No | Sort fields, such as [["storage_cost", "asc"]] |
+| `allocated_storage` | `number` | No | Size in GB to count in the price |
+
+<AccordionGroup>
+<Accordion title="disk_space full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="geolocation full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="verified full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="storage_cost full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="reliability full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="machine_id full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="disk_bw full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="inet_down full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="inet_up full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  ask_contract_id?: number | string | null,
+  bundle_id?: number | string | null,
+  cpu_arch?: string | number | null,
+  cpu_ghz?: number | string | null,
+  cpu_name?: string | number | null,
+  cuda_max_good?: number | string | null,
+  disk_bw?: number | string | null,
+  disk_name?: string | number | null,
+  disk_space?: number | string | null,
+  driver_vers?: string | number | null,
+  driver_version?: string | number | null,
+  duration?: number | string | null,
+  end_date?: number | string | null,
+  external?: boolean | number | string | null,
+  geolocation?: string | number | null,
+  geolocode?: string | number | null,
+  gpu_arch?: string | number | null,
+  host_id?: number | string | null,
+  id?: number | string | null,
+  inet_down?: number | string | null,
+  inet_up?: number | string | null,
+  machine_id?: number | string | null,
+  mobo_name?: string | number | null,
+  reliability?: number | string | null,
+  reliability2?: number | string | null,
+  reliability_mult?: number | string | null,
+  start_date?: number | string | null,
+  static_ip?: boolean | number | string | null,
+  storage_cost?: number | string | null,
+  storage_total_cost?: number | string | null,
+  vericode?: string | number | null,
+  verification?: string | number | null,
+  vms_enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlist
+
+`volumes.unlist`
+
+For hosts: take a volume offer off the market.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.volumes.unlist({ id: 65360759 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the volume listing to unlist |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+

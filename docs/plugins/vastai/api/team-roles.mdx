@@ -1,0 +1,205 @@
+---
+title: "Vast.ai API: Team Roles"
+sidebarTitle: "Team Roles"
+description: "Vast.ai API reference for Team Roles: 5 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamRoles.create`
+
+Create a role. Nobody has it until it is given to a member.
+
+**Risk:** `write`
+
+```ts
+await corsair.vastai.api.teamRoles.create({
+	name: 'developer',
+	permissions: {
+		api: {
+			misc: {},
+			instance_read: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name for the new role |
+| `permissions` | `object` | Yes | Parts of the API the role may use, such as &#123;"api": &#123;"misc": &#123;&#125;, "instance_read": &#123;&#125;&#125;&#125; |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  api: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`teamRoles.delete`
+
+Delete a role of the team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.teamRoles.delete({ name: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the role to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`teamRoles.get`
+
+Get one role of the team by its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.teamRoles.get({ name: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Name of the team role |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `permissions` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`teamRoles.list`
+
+List the roles of the team, without the owner role.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.teamRoles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  permissions?: (string | number)[] | null,
+  identifier?: string | number | null,
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teamRoles.update`
+
+Change the name and all permissions of a role. This changes what its members can do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.teamRoles.update({
+	id: 77,
+	name: 'developer',
+	permissions: {
+		api: {
+			misc: {},
+			instance_read: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the role to update. |
+| `name` | `string` | Yes | New name for the role. |
+| `permissions` | `object` | Yes | Parts of the API the role may use, such as &#123;"api": &#123;"misc": &#123;&#125;, "instance_read": &#123;&#125;&#125;&#125; |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  api: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+

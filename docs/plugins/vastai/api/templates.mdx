@@ -1,0 +1,297 @@
+---
+title: "Vast.ai API: Templates"
+sidebarTitle: "Templates"
+description: "Vast.ai API reference for Templates: 4 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Create a template. With private false everyone can find it, with its env and start commands.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.templates.create({
+	name: 'Small model',
+	image: 'pytorch/pytorch',
+	private: true,
+	env: '-e MODEL=small -p 8000:8000',
+	runtype: 'ssh',
+	ssh_direct: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the template |
+| `image` | `string` | Yes | Docker image path. Used when launching instances from this template. |
+| `tag` | `string` | No | Docker image tag specifying version of the image. Defaults to latest. Can also be included in the image field instead. |
+| `env` | `string` | No | Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone |
+| `onstart` | `string` | No | Commands to run when instance starts |
+| `runtype` | `ssh \| jupyter \| args` | No | Launch mode for the instance. Defaults to args. Recommended - use ssh with ssh_direct: true for reliable SSH access. |
+| `ssh_direct` | `boolean` | No | Enable direct SSH connection |
+| `jup_direct` | `boolean` | No | Enable direct Jupyter connection |
+| `jupyter_dir` | `string` | No | Directory to launch Jupyter from |
+| `use_jupyter_lab` | `boolean` | No | Use JupyterLab instead of Jupyter Notebook |
+| `docker_login_repo` | `string` | No | Name of the private Docker repo (i.e docker.io) |
+| `docker_login_user` | `string` | No | Username for private Docker repo |
+| `docker_login_pass` | `string` | No | Access token or password for private Docker repo. |
+| `extra_filters` | `object` | No | Filters for machines, such as &#123;"cuda_max_good": &#123;"gte": 12.6&#125;&#125; |
+| `recommended_disk_space` | `number` | No | Recommended disk space in GB. Defaults to 8GB if not specified. |
+| `desc` | `string` | No | Short description of the template |
+| `readme` | `string` | No | Longer documentation/readme content for the template |
+| `args_str` | `string` | No | Arguments string passed to the container entrypoint when runtype is args |
+| `use_ssh` | `boolean` | No | Enable SSH access to instances created from this template |
+| `href` | `string` | No | Link to Docker Hub or image documentation |
+| `repo` | `string` | No | Repository identifier (e.g., library/ubuntu) |
+| `private` | `boolean` | Yes | True keeps the template to yourself. False lets everyone find it, with its env and start commands |
+| `volume_info` | `Record<string, JsonValue>` | No | A hint for the website. It does not attach a volume |
+
+<AccordionGroup>
+<Accordion title="extra_filters full type">
+
+```text
+Record<string, {
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+| `template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name?: string | number | null,
+  id?: number | string | null,
+  hash_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.templates.delete({ template_id: 334548 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | Numeric ID of the template to delete (not hash_id) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## search
+
+`templates.search`
+
+Search templates, your own and the public ones. A template is an image with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.templates.search({
+	select_filters: {
+		recommended: { eq: true },
+	},
+	select_cols: ['id', 'name', 'hash_id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select_filters` | `object` | Yes | Such as &#123;"recommended": &#123;"eq": true&#125;&#125; or &#123;"creator_id": &#123;"eq": 123456&#125;&#125; for your own. The whole public list is long, so give a filter |
+| `select_cols` | `string[]` | No | Only these fields, such as ["id", "name", "hash_id"] |
+| `order_by` | `string` | No | Column to order the results by. |
+
+<AccordionGroup>
+<Accordion title="select_filters full type">
+
+```text
+Record<string, {
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `templates_found` | `number \| string \| null` | No | — |
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  image?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Save a new version of a template. What you leave out is not in the new version, so give everything. The old version stays, and id and hash_id change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.templates.update({
+	id: 334548,
+	hash_id: '4e17788f74f075dd9aab7d0d4427968f',
+	name: 'Small model',
+	image: 'pytorch/pytorch',
+	private: true,
+	env: '-e MODEL=small -p 8000:8000',
+	runtype: 'ssh',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric ID of the template version to edit. Must be the version identified by hash_id. |
+| `hash_id` | `string` | Yes | Current hash ID of the template version to edit. |
+| `name` | `string` | Yes | Name of the template |
+| `image` | `string` | Yes | Docker image path |
+| `tag` | `string` | No | Docker image tag. Can also be included in the image field instead. |
+| `env` | `string` | No | Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone |
+| `onstart` | `string` | No | Commands to run when the instance starts |
+| `runtype` | `ssh \| jupyter \| args` | No | Launch mode for instances created from this template |
+| `ssh_direct` | `boolean` | No | Enable direct SSH connection |
+| `use_ssh` | `boolean` | No | Enable SSH access to instances created from this template |
+| `jup_direct` | `boolean` | No | Enable direct Jupyter connection |
+| `jupyter_dir` | `string` | No | Directory to launch Jupyter from |
+| `use_jupyter_lab` | `boolean` | No | Use JupyterLab instead of Jupyter Notebook |
+| `docker_login_repo` | `string` | No | Name of the private Docker repo (i.e docker.io) |
+| `docker_login_user` | `string` | No | User for a private image |
+| `docker_login_pass` | `string` | No | Password for a private image. The stars that a read shows keep the saved one, if the template is yours |
+| `extra_filters` | `object` | No | Filters for machines, such as &#123;"cuda_max_good": &#123;"gte": 12.6&#125;&#125; |
+| `recommended_disk_space` | `number` | No | Recommended disk space in GB |
+| `desc` | `string` | No | Short description of the template |
+| `readme` | `string` | No | Longer documentation/readme content for the template |
+| `args_str` | `string` | No | Arguments string passed to the container entrypoint when runtype is args |
+| `href` | `string` | No | Link to Docker Hub or image documentation |
+| `repo` | `string` | No | Repository identifier (e.g., library/ubuntu) |
+| `private` | `boolean` | Yes | True keeps the template to yourself. False lets everyone find it, with its env and start commands |
+| `volume_info` | `Record<string, JsonValue>` | No | A hint for the website. It does not attach a volume |
+
+<AccordionGroup>
+<Accordion title="extra_filters full type">
+
+```text
+Record<string, {
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+| `template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | string | null,
+  hash_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

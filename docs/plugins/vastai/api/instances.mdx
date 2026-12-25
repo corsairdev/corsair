@@ -1,0 +1,800 @@
+---
+title: "Vast.ai API: Instances"
+sidebarTitle: "Instances"
+description: "Vast.ai API reference for Instances: 16 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSshKey
+
+`instances.addSshKey`
+
+Let a public SSH key sign in to an instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.instances.addSshKey({ id: 12345678, ssh_key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to attach the SSH key to |
+| `ssh_key` | `string` | Yes | The public key, from a .pub file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## changeBid
+
+`instances.changeBid`
+
+Change what you bid for an interruptible instance, in dollars an hour. A higher bid costs more. With a lower one the instance can be paused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.instances.changeBid({ id: 12345678, price: 0.17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Instance ID |
+| `price` | `number` | Yes | New bid in dollars an hour |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`instances.create`
+
+Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Give image or template_hash_id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.instances.create({
+	id: 12345678,
+	image: 'pytorch/pytorch',
+	disk: 40,
+	label: 'training',
+	env: { MODEL: 'small', '-p 8000:8000': '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the offer to accept (ask_id) |
+| `image` | `string` | No | Docker image to use for the instance. |
+| `template_hash_id` | `string` | No | Content-based hash ID of a template to use as base configuration. Template values are merged with or overridden by request parameters (see precedence rules in endpoint description). When using a template, the image field is optional as the template provides it. |
+| `label` | `string` | No | Custom name for the instance |
+| `disk` | `number` | No | Disk size in GB. It cannot be changed later |
+| `runtype` | `ssh \| jupyter \| args \| ssh_proxy \| ssh_direct \| jupyter_proxy \| jupyter_direct` | No | Launch mode for the instance. If omitted, defaults to 'ssh' unless args/args_str is provided. |
+| `target_state` | `running \| stopped` | No | Desired initial state of the instance |
+| `price` | `number` | No | Only for an interruptible instance: your bid for the machine in dollars an hour. Leave it out for a fixed price |
+| `env` | `Record<string, string>` | No | Environment variables and ports: &#123;"MODEL": "small", "-p 8000:8000": "1"&#125;. With a template they are added to its own |
+| `cancel_unavail` | `boolean` | No | Whether to cancel if instance cannot start immediately. Defaults to false for interruptibles. Defaults to true for on-demand with target_state='running' |
+| `vm` | `boolean` | No | Whether this is a VM instance |
+| `onstart` | `string` | No | Commands to run when instance starts |
+| `args` | `string[]` | No | Arguments array to passed to the image entrypoint |
+| `args_str` | `string` | No | Arguments string to pass to the entrypoint (alternative to args) |
+| `use_jupyter_lab` | `boolean` | No | Launch instance with jupyter lab instead of notebook |
+| `jupyter_dir` | `string` | No | Directory to launch Jupyter from |
+| `python_utf8` | `boolean` | No | Set python's locale to C.UTF-8 |
+| `lang_utf8` | `boolean` | No | Set locale to C.UTF-8 |
+| `force` | `boolean` | No | Skip sanity checks when creating from an existing instance |
+| `user` | `string` | No | User to use with docker create (breaks some images, use with caution) |
+| `image_login` | `string` | No | Sign-in for a private image, such as -u sam -p password docker.io |
+| `volume_info` | `object` | No | A volume to use in the instance |
+
+<AccordionGroup>
+<Accordion title="volume_info full type">
+
+```text
+{
+  create_new: boolean,
+  volume_id: number,
+  size?: number,
+  mount_path: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `new_contract` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## destroy
+
+`instances.destroy`
+
+End the rental and delete the instance with all its data. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.instances.destroy({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to destroy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`instances.get`
+
+Get one instance: status, SSH address, use of GPU and disk, and price per hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.instances.get({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The instance (contract) ID to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instances` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  id?: number | string | null,
+  actual_status?: string | number | null,
+  intended_status?: string | number | null,
+  cur_state?: string | number | null,
+  next_state?: string | number | null,
+  label?: string | number | null,
+  template_id?: number | string | null,
+  template_hash_id?: string | number | null,
+  template_name?: string | number | null,
+  image_uuid?: string | number | null,
+  image_args?: (string | number)[] | null,
+  image_runtype?: string | number | null,
+  extra_env?: (string | number | (string | number)[])[] | null,
+  onstart?: string | number | null,
+  jupyter_token?: string | number | null,
+  status_msg?: string | number | null,
+  local_ipaddrs?: string | number | null,
+  ssh_host?: string | number | null,
+  ssh_idx?: string | number | null,
+  ssh_port?: number | string | null,
+  machine_dir_ssh_port?: number | string | null,
+  machine_id?: number | string | null,
+  bundle_id?: number | string | null,
+  start_date?: number | string | null,
+  end_date?: number | string | null,
+  uptime_mins?: number | string | null,
+  duration?: number | string | null,
+  cpu_arch?: string | number | null,
+  cpu_cores?: number | string | null,
+  cpu_cores_effective?: number | string | null,
+  cpu_name?: string | number | null,
+  cpu_ram?: number | string | null,
+  cpu_util?: number | string | null,
+  mem_limit?: number | string | null,
+  mem_usage?: number | string | null,
+  vmem_usage?: number | string | null,
+  gpu_name?: string | number | null,
+  gpu_arch?: string | number | null,
+  gpu_totalram?: number | string | null,
+  gpu_ram?: number | string | null,
+  gpu_util?: number | string | null,
+  gpu_temp?: number | string | null,
+  gpu_frac?: number | string | null,
+  gpu_lanes?: number | string | null,
+  gpu_mem_bw?: number | string | null,
+  bw_nvlink?: number | string | null,
+  disk_name?: string | number | null,
+  disk_space?: number | string | null,
+  disk_bw?: number | string | null,
+  disk_util?: number | string | null,
+  disk_usage?: number | string | null,
+  direct_port_count?: number | string | null,
+  direct_port_start?: number | string | null,
+  direct_port_end?: number | string | null,
+  ports?: (number | string)[] | null,
+  static_ip?: boolean | number | string | null,
+  public_ipaddr?: string | number | null,
+  geolocation?: string | number | null,
+  verification?: string | number | null,
+  rentable?: boolean | number | string | null,
+  host_id?: number | string | null,
+  hosting_type?: number | string | null,
+  min_bid?: number | string | null,
+  is_bid?: boolean | number | string | null,
+  dph_base?: number | string | null,
+  dph_total?: number | string | null,
+  dlperf?: number | string | null,
+  dlperf_per_dphtotal?: number | string | null,
+  flops_per_dphtotal?: number | string | null,
+  total_flops?: number | string | null,
+  score?: number | string | null,
+  reliability2?: number | string | null,
+  os_version?: string | number | null,
+  mobo_name?: string | number | null,
+  pci_gen?: number | string | null,
+  pcie_bw?: number | string | null,
+  num_gpus?: number | string | null,
+  logo?: string | number | null,
+  webpage?: string | number | null,
+  search?: Record<string, JsonValue> | null,
+  instance?: Record<string, JsonValue> | null,
+  storage_cost?: number | string | null,
+  storage_total_cost?: number | string | null,
+  vram_costperhour?: number | string | null,
+  credit_balance?: number | string | null,
+  credit_discount?: number | string | null,
+  credit_discount_max?: number | string | null,
+  client_run_time?: number | string | null,
+  host_run_time?: number | string | null,
+  external?: boolean | number | string | null,
+  time_remaining?: string | number | null,
+  time_remaining_isbid?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeposit
+
+`instances.getDeposit`
+
+See the deposit and discount of a reserved instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.instances.getDeposit({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `refundable_deposit` | `number \| string \| null` | No | — |
+| `total_discount` | `number \| string \| null` | No | — |
+| `discount_months` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getLogs
+
+`instances.getLogs`
+
+Ask for the log of an instance. It is at result_url a few seconds later.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.instances.getLogs({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to get logs from |
+| `tail` | `number` | No | How many lines from the end |
+| `filter` | `string` | No | Grep filter to apply to log entries |
+| `daemon_logs` | `boolean` | No | True for the log of the system instead of the container |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `result_url` | `string \| number \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`instances.list`
+
+List your instances, 25 on a page at most, with status, SSH address and price.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.instances.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Instances on a page, 25 at most |
+| `after_token` | `string` | No | next_token of the page before |
+| `order_by` | `object[]` | No | Such as [&#123;"col": "id", "dir": "asc"&#125;] |
+| `select_cols` | `string[]` | No | Only these fields, such as ["id", "label", "actual_status"] |
+| `select_filters` | `object` | No | Such as &#123;"actual_status": &#123;"eq": "running"&#125;&#125; |
+
+<AccordionGroup>
+<Accordion title="order_by full type">
+
+```text
+{
+  col: string,
+  dir: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="select_filters full type">
+
+```text
+Record<string, {
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `instances_found` | `number \| string \| null` | No | — |
+| `total_instances` | `number \| string \| null` | No | — |
+| `label_counts` | `Record<string, JsonValue> \| null` | No | — |
+| `next_token` | `string \| number \| null` | No | — |
+| `instances` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  id?: number | string | null,
+  actual_status?: string | number | null,
+  cur_state?: string | number | null,
+  next_state?: string | number | null,
+  intended_status?: string | number | null,
+  label?: string | number | null,
+  template_id?: number | string | null,
+  template_hash_id?: string | number | null,
+  template_name?: string | number | null,
+  image_uuid?: string | number | null,
+  image_args?: (string | number)[] | null,
+  image_runtype?: string | number | null,
+  extra_env?: (string | number)[][] | null,
+  onstart?: string | number | null,
+  jupyter_token?: string | number | null,
+  status_msg?: string | number | null,
+  public_ipaddr?: string | number | null,
+  local_ipaddrs?: string | number | null,
+  ssh_host?: string | number | null,
+  ssh_idx?: string | number | null,
+  ssh_port?: number | string | null,
+  machine_dir_ssh_port?: number | string | null,
+  machine_id?: number | string | null,
+  start_date?: number | string | null,
+  end_date?: number | string | null,
+  uptime_mins?: number | string | null,
+  duration?: number | string | null,
+  cpu_arch?: string | number | null,
+  cpu_cores?: number | string | null,
+  cpu_cores_effective?: number | string | null,
+  cpu_name?: string | number | null,
+  cpu_ram?: number | string | null,
+  cpu_util?: number | string | null,
+  mem_limit?: number | string | null,
+  mem_usage?: number | string | null,
+  vmem_usage?: number | string | null,
+  gpu_name?: string | number | null,
+  gpu_arch?: string | number | null,
+  gpu_totalram?: number | string | null,
+  gpu_ram?: number | string | null,
+  gpu_util?: number | string | null,
+  gpu_temp?: number | string | null,
+  gpu_frac?: number | string | null,
+  gpu_lanes?: number | string | null,
+  gpu_mem_bw?: number | string | null,
+  bw_nvlink?: number | string | null,
+  disk_name?: string | number | null,
+  disk_space?: number | string | null,
+  disk_bw?: number | string | null,
+  disk_util?: number | string | null,
+  disk_usage?: number | string | null,
+  direct_port_count?: number | string | null,
+  direct_port_start?: number | string | null,
+  direct_port_end?: number | string | null,
+  ports?: Record<string, {
+    HostIp?: string | number | null,
+    HostPort?: string | number | null
+  }[]> | null,
+  static_ip?: boolean | number | string | null,
+  geolocation?: string | number | null,
+  verification?: string | number | null,
+  rentable?: boolean | number | string | null,
+  host_id?: number | string | null,
+  min_bid?: number | string | null,
+  is_bid?: boolean | number | string | null,
+  dph_base?: number | string | null,
+  dph_total?: number | string | null,
+  dlperf?: number | string | null,
+  dlperf_per_dphtotal?: number | string | null,
+  flops_per_dphtotal?: number | string | null,
+  total_flops?: number | string | null,
+  score?: number | string | null,
+  reliability2?: number | string | null,
+  os_version?: string | number | null,
+  mobo_name?: string | number | null,
+  pci_gen?: number | string | null,
+  pcie_bw?: number | string | null,
+  num_gpus?: number | string | null,
+  webpage?: string | number | null,
+  search?: Record<string, JsonValue> | null,
+  instance?: Record<string, JsonValue> | null,
+  storage_cost?: number | string | null,
+  storage_total_cost?: number | string | null,
+  vram_costperhour?: number | string | null,
+  credit_balance?: number | string | null,
+  credit_discount?: number | string | null,
+  credit_discount_max?: number | string | null,
+  client_run_time?: number | string | null,
+  host_run_time?: number | string | null,
+  external?: boolean | number | string | null,
+  time_remaining?: string | number | null,
+  time_remaining_isbid?: string | number | null,
+  country_code?: string | number | null,
+  volume_info?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSshKeys
+
+`instances.listSshKeys`
+
+List the SSH keys that can sign in to an instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.instances.listSshKeys({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the instance to retrieve SSH keys for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `ssh_keys` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## prepay
+
+`instances.prepay`
+
+Move credit into a reserved instance for a discount on its use. This spends the credit of the account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.instances.prepay({ id: 12345678, amount: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to prepay for |
+| `amount` | `number` | Yes | Credit in dollars to pay in advance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `timescale` | `number \| string \| null` | No | — |
+| `discount_rate` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## reboot
+
+`instances.reboot`
+
+Stop and start the container of an instance. What runs in it is cut off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.instances.reboot({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to reboot |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## recycle
+
+`instances.recycle`
+
+Destroy the container of an instance and make a new one from a fresh image. Files inside the container are gone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.instances.recycle({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to recycle |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## removeSshKey
+
+`instances.removeSshKey`
+
+Take an SSH key off an instance. Its owner can't sign in any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.instances.removeSshKey({ id: 12345678, ssh_key_id: 4321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to detach the SSH key from |
+| `ssh_key_id` | `string \| number` | Yes | Numeric ID of the SSH key to detach. Obtainable via show ssh-keys command |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## runCommand
+
+`instances.runCommand`
+
+Run ls, du or rm in an instance. rm deletes files for good. The output is at result_url a few seconds later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.instances.runCommand({ id: 12345678, command: 'ls -l /workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to execute command on |
+| `command` | `string` | Yes | ls, du or rm with its options, such as ls -l /workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `writeable_path` | `string \| number \| null` | No | — |
+| `result_url` | `string \| number \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setLabel
+
+`instances.setLabel`
+
+Give an instance a name.
+
+**Risk:** `write`
+
+```ts
+await corsair.vastai.api.instances.setLabel({ id: 12345678, label: 'training' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to modify |
+| `label` | `string` | Yes | The new name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## setState
+
+`instances.setState`
+
+Start or stop an instance. A running one costs money every hour. A stopped one still pays for its disk, and its GPU can go to someone else.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.instances.setState({ id: 12345678, state: 'stopped' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the instance to modify |
+| `state` | `stopped \| running` | Yes | running starts it, stopped stops it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

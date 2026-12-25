@@ -1,0 +1,561 @@
+---
+title: "Vast.ai webhooks"
+sidebarTitle: "Webhooks"
+description: "Vast.ai incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Vast.ai plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/vastai/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `credit`
+  - `low` (`credit.low`)
+- `instance`
+  - `created` (`instance.created`)
+  - `downtimePlanned` (`instance.downtimePlanned`)
+  - `outbid` (`instance.outbid`)
+  - `started` (`instance.started`)
+  - `stopped` (`instance.stopped`)
+- `machine`
+  - `error` (`machine.error`)
+  - `offline` (`machine.offline`)
+- `maintenance`
+  - `scheduled` (`maintenance.scheduled`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Credit
+
+### Low
+
+`credit.low`
+
+The credit of the account is below the threshold.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `low_credit` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        credit: {
+            low: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Instance
+
+### Created
+
+`instance.created`
+
+An instance was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `instance_created` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Downtime Planned
+
+`instance.downtimePlanned`
+
+Downtime that will affect an instance is coming.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `upcoming_downtime` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            downtimePlanned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Outbid
+
+`instance.outbid`
+
+An interruptible instance was paused, because someone bid more.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `outbid` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            outbid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`instance.started`
+
+An instance runs for the first time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `instance_started` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stopped
+
+`instance.stopped`
+
+An instance was stopped. Its disk still costs money.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `instance_stopped` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        instance: {
+            stopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Machine
+
+### Error
+
+`machine.error`
+
+For hosts: Vast.ai found a problem on a machine.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `machine_error` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        machine: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Offline
+
+`machine.offline`
+
+For hosts: a machine stopped answering.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `machine_offline` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        machine: {
+            offline: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Maintenance
+
+### Scheduled
+
+`maintenance.scheduled`
+
+Maintenance of a machine was planned.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `maintenance_scheduled` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `timestamp` | `number \| null` | Yes | — |
+| `numbers` | `Record<string, number> \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: low_credit | instance_created | instance_started | instance_stopped | outbid | upcoming_downtime | machine_offline | machine_error | maintenance_scheduled,
+  eventId: string | null,
+  userId: number | null,
+  timestamp: number | null,
+  numbers?: Record<string, number> | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vastai({
+    webhookHooks: {
+        maintenance: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,170 @@
+---
+title: "Vast.ai API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Vast.ai API reference for Webhooks: 4 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Delete a notification webhook. Its receiver gets no more events, and that can be this plugin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.webhooks.delete({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the notification webhooks. Of each address only the host is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: number | string | null,
+  user_id?: number | string | null,
+  name?: string | number | null,
+  webhook_url?: string | number | null,
+  event_types?: (string | number)[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`webhooks.sendTest`
+
+Send a test event to the address of a webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.vastai.api.webhooks.sendTest({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change the name, address or events of a notification webhook. event_types replaces the old list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.webhooks.update({
+	id: 12345678,
+	event_types: ['client:low_credit', 'client:outbid'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook ID. |
+| `name` | `string` | No | New name |
+| `webhook_url` | `string` | No | New address, with https |
+| `event_types` | `string[]` | No | The full new list of keys from notifications.listTypes, such as client:low_credit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `enabled_notification_preferences` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id?: number | string | null,
+  user_id?: number | string | null,
+  name?: string | number | null,
+  webhook_url?: string | number | null,
+  event_types?: (string | number)[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

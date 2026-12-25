@@ -1,0 +1,275 @@
+---
+title: "Vast.ai API: Endpoints"
+sidebarTitle: "Endpoints"
+description: "Vast.ai API reference for Endpoints: 6 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`endpoints.create`
+
+Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.endpoints.create({ endpoint_name: 'chat', cold_workers: 1, max_workers: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_name` | `string` | Yes | Name of the endpoint, unique in the account |
+| `min_load` | `number` | No | Minimum active capacity to maintain, in load per second. 0 allows the endpoint to scale to zero active workers. |
+| `min_cold_load` | `number` | No | Floor on the load used to size the total pool of active and inactive workers, in load per second. |
+| `target_util` | `number` | No | Load per worker to aim for, up to 1. Lower keeps more spare workers |
+| `cold_mult` | `number` | No | Total capacity (active and inactive) to maintain, as a multiple of the active capacity target. |
+| `cold_workers` | `number` | Yes | Fewest workers to keep, active or not. They cost money without any load too. Vast.ai itself uses 5 |
+| `max_workers` | `number` | Yes | Most workers Vast.ai rents for this endpoint. It limits the cost. Vast.ai itself uses 20 |
+| `max_queue_time` | `number` | No | Maximum seconds of expected queue time allowed to build up on each worker before new requests wait in the endpoint queue. |
+| `target_queue_time` | `number` | No | Endpoint-wide queue time, in seconds, above which the serverless engine scales up aggressively. Must not be greater than max_queue_time. |
+| `inactivity_timeout` | `number` | No | Seconds without queued or in-progress requests after which active workers are stopped down to the min_load floor. Not set by default. Once set, it can be changed but not removed. |
+| `endpoint_state` | `active \| suspended \| stopped` | No | active answers requests. suspended and stopped pause the scaling |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `result` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`endpoints.delete`
+
+Delete an endpoint with its workergroups and workers. Look at failed_workers: those are still there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.endpoints.delete({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the endpoint group to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `deleted_workers` | `(number \| string)[] \| null` | No | — |
+| `failed_workers` | `(number \| string)[] \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getLogs
+
+`endpoints.getLogs`
+
+Read the end of the logs of an endpoint. Give id or endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.endpoints.getLogs({ id: 4242, tail: 20000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | ID of the endpoint. Either id or endpoint is required. |
+| `endpoint` | `string` | No | Name of the endpoint. Either id or endpoint is required. |
+| `tail` | `number` | No | How many bytes from the end of each log. 10000 if left out |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  info0?: string | number | null,
+  info1?: string | number | null,
+  debug?: string | number | null,
+  trace?: string | number | null
+} | {
+  error_msg?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`endpoints.list`
+
+List the serverless endpoints with their scaling settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.endpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  min_load?: number | string | null,
+  target_util?: number | string | null,
+  cold_mult?: number | string | null,
+  cold_workers?: number | string | null,
+  max_workers?: number | string | null,
+  endpoint_name?: string | number | null,
+  api_key?: string | number | null,
+  user_id?: number | string | null,
+  created_at?: string | number | null,
+  endpoint_state?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkers
+
+`endpoints.listWorkers`
+
+List the workers of an endpoint with status and load.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.endpoints.listWorkers({ id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the endpoint to monitor |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  gpu_name?: string | number | null,
+  num_gpus?: number | string | null,
+  perf?: number | string | null,
+  measured_perf?: number | string | null,
+  reliability?: number | string | null,
+  dlperf?: number | string | null,
+  cur_perf?: number | string | null,
+  new_load?: number | string | null,
+  cur_load?: number | string | null,
+  cur_load_rolling_avg?: number | string | null,
+  reqs_working?: number | string | null,
+  loaded_at?: number | string | null,
+  ready_ever?: boolean | number | string | null,
+  started_at?: number | string | null,
+  disk_usage?: number | string | null,
+  status?: string | number | null,
+  available?: boolean | number | string | null,
+  outdated?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  contract_end_date?: number | string | null,
+  replaces_worker_id?: number | string | null
+}[] | {
+  error_msg?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`endpoints.update`
+
+Change the scaling of an endpoint, or pause it. More workers cost more, fewer can slow a live service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.endpoints.update({ id: 12345678, max_workers: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the endpoint group to update |
+| `min_load` | `number` | No | Minimum floor load in perf units/s (token/s for LLMs) |
+| `target_util` | `number` | No | Load per worker to aim for, up to 1. Lower keeps more spare workers |
+| `cold_mult` | `number` | No | Cold/stopped instance capacity target as multiple of hot capacity target |
+| `cold_workers` | `number` | No | Fewest workers to keep, active or not. They cost money without any load too. |
+| `max_workers` | `number` | No | Most workers Vast.ai rents for this endpoint |
+| `min_cold_load` | `number` | No | Floor on the load used to size the total pool of active and inactive workers, in load per second |
+| `max_queue_time` | `number` | No | Maximum seconds of expected queue time allowed to build up on each worker |
+| `target_queue_time` | `number` | No | Endpoint-wide queue time, in seconds, above which the serverless engine scales up aggressively |
+| `inactivity_timeout` | `number` | No | Seconds without queued or in-progress requests after which active workers are stopped down to the min_load floor. Can be changed but not removed once set. |
+| `endpoint_state` | `active \| suspended \| stopped` | No | active answers requests. suspended and stopped pause the scaling |
+| `endpoint_name` | `string` | No | Name of the endpoint, unique in the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

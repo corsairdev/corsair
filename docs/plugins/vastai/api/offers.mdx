@@ -1,0 +1,953 @@
+---
+title: "Vast.ai API: Offers"
+sidebarTitle: "Offers"
+description: "Vast.ai API reference for Offers: 1 `vastai.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`offers.search`
+
+Search GPU machines for rent, with prices. Each filter is an object, such as &#123;"gte": 4&#125;. GPU names have a space: RTX 4090. Without verified, unverified machines are in the list too.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.offers.search({
+	gpu_name: { eq: 'RTX 4090' },
+	verified: { eq: true },
+	order: [['dph_total', 'asc']],
+	limit: 5,
+	type: 'ondemand',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max offers to return |
+| `type` | `ondemand \| bid \| reserved` | No | ondemand has a fixed price. bid is cheaper, but the instance pauses when someone bids more. reserved is paid in advance |
+| `verified` | `object` | No | &#123;"eq": true&#125; for machines that Vast.ai verified |
+| `rentable` | `object` | No | Whether machine is rentable |
+| `rented` | `object` | No | &#123;"eq": true&#125; also shows machines you rent already |
+| `gpu_name` | `object` | No | GPU model, with a space: &#123;"eq": "RTX 4090"&#125; |
+| `reliability` | `object` | No | Reliability of the machine, 0 to 1: &#123;"gte": 0.99&#125; |
+| `num_gpus` | `object` | No | Number of GPUs. |
+| `gpu_ram` | `object` | No | GPU RAM in MB. |
+| `duration` | `object` | No | How long the machine must stay available from now, in seconds: &#123;"gte": 86400&#125; |
+| `machine_id` | `object` | No | Filter by specific host machine ID |
+| `dlperf_per_dphtotal` | `object` | No | DLPerf per dollar per hour |
+| `dph_total` | `object` | No | Total $/hour rental cost. |
+| `flops_per_dphtotal` | `object` | No | TFLOPs per $/hour |
+| `geolocation` | `object` | No | Two-letter country codes: &#123;"in": ["US", "CA"]&#125; |
+| `gpu_arch` | `object` | No | Host machine GPU architecture (e.g. nvidia, amd). |
+| `dlperf` | `object` | No | Deep Learning performance score |
+| `cuda_max_good` | `object` | No | Maximum supported CUDA version |
+| `inet_down` | `object` | No | Download bandwidth (MB/s) |
+| `inet_up` | `object` | No | Upload bandwidth (MB/s) |
+| `inet_down_cost` | `object` | No | Download bandwidth cost ($/GB) |
+| `inet_up_cost` | `object` | No | Upload bandwidth cost ($/GB) |
+| `driver_version` | `object` | No | NVIDIA driver version in the format "XXX.XX.XX" |
+| `compute_cap` | `object` | No | CUDA compute capability x 100. Use 650 for compute capability 6.5 or 700 for 7.0. |
+| `cpu_arch` | `object` | No | Host machine CPU architecture (Default is amd64). |
+| `has_avx` | `object` | No | CPU supports AVX instruction set |
+| `cpu_cores` | `object` | No | Number of virtual CPUs |
+| `cpu_cores_effective` | `object` | No | Effective vCPU count for the offer |
+| `cpu_ghz` | `object` | No | CPU clock speed in GHz |
+| `cpu_ram` | `object` | No | CPU RAM in MB |
+| `datacenter` | `object` | No | Show only datacenter offers |
+| `external` | `object` | No | Show external offers in addition to datacenter offers |
+| `disk_bw` | `object` | No | Disk read bandwidth in MB/s |
+| `disk_space` | `object` | No | Disk storage space in GB |
+| `bw_nvlink` | `object` | No | NVLink interconnect bandwidth in GB/s. Use when filtering for multi-GPU systems with high-speed NVLink. |
+| `gpu_max_power` | `object` | No | GPU power limit in watts |
+| `gpu_max_temp` | `object` | No | GPU temperature limit in Celsius |
+| `gpu_mem_bw` | `object` | No | GPU memory bandwidth in GB/s |
+| `gpu_total_ram` | `object` | No | Total GPU RAM across all GPUs in MB |
+| `gpu_frac` | `object` | No | Fraction of the total GPU resources being offered |
+| `gpu_display_active` | `object` | No | Whether the GPU has an attached display |
+| `direct_port_count` | `object` | No | Number of direct ports |
+| `host_id` | `object` | No | Host user ID |
+| `id` | `object` | No | Offer ID |
+| `min_bid` | `object` | No | Minimum bid price ($/hour) |
+| `mobo_name` | `object` | No | Motherboard name |
+| `pci_gen` | `object` | No | PCIe generation |
+| `pcie_bw` | `object` | No | PCIe bandwidth (CPU to GPU) |
+| `storage_cost` | `object` | No | Storage cost in $/GB/month |
+| `static_ip` | `object` | No | Whether the IP address is static/stable |
+| `total_flops` | `object` | No | Total theoretical GPU compute performance (TFLOPs) across all GPUs. |
+| `os_version` | `object` | No | Host machine Ubuntu OS version |
+| `ubuntu_version` | `object` | No | Host machine Ubuntu OS version (alias for os_version) |
+| `verification` | `object` | No | Machine verification status string (verified, deverified, unverified). |
+| `vms_enabled` | `object` | No | Whether the machine is a VM instance |
+| `order` | `[string, asc \| desc][]` | No | Sort fields, such as [["dph_total", "asc"]] for the cheapest first |
+| `allocated_storage` | `number` | No | Disk size in GB to count in the price. 8 if left out |
+
+<AccordionGroup>
+<Accordion title="verified full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="rentable full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="rented full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_name full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="reliability full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="num_gpus full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_ram full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="machine_id full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="dlperf_per_dphtotal full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="dph_total full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="flops_per_dphtotal full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="geolocation full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_arch full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="dlperf full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="cuda_max_good full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="inet_down full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="inet_up full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="inet_down_cost full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="inet_up_cost full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="driver_version full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="compute_cap full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="cpu_arch full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="has_avx full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="cpu_cores full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="cpu_cores_effective full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="cpu_ghz full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="cpu_ram full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="datacenter full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="external full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="disk_bw full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="disk_space full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="bw_nvlink full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_max_power full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_max_temp full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_mem_bw full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_total_ram full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_frac full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="gpu_display_active full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="direct_port_count full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="host_id full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="id full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="min_bid full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="mobo_name full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="pci_gen full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="pcie_bw full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="storage_cost full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="static_ip full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="total_flops full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="os_version full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="ubuntu_version full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="vms_enabled full type">
+
+```text
+{
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number,
+  in?: (string | number)[],
+  notin?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+

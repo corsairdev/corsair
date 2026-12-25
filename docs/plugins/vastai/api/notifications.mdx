@@ -1,0 +1,125 @@
+---
+title: "Vast.ai API: Notifications"
+sidebarTitle: "Notifications"
+description: "Vast.ai API reference for Notifications: 3 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPreferences
+
+`notifications.getPreferences`
+
+See which events reach the account by email or webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.notifications.getPreferences({ user_id: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | ID of the authenticated user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `notification_preferences` | `Record<string, Record<string, Record<string, boolean \| number \| string>>> \| null` | No | — |
+
+
+
+---
+
+## listTypes
+
+`notifications.listTypes`
+
+List the events that Vast.ai can report, with their keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.notifications.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `notification_types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notification_types full type">
+
+```text
+{
+  key?: string | number | null,
+  slug?: string | number | null,
+  context?: string | number | null,
+  topic?: string | number | null,
+  category?: string | number | null,
+  display_name?: string | number | null,
+  default_preferences?: Record<string, boolean | number | string> | null,
+  mandatory_email?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePreferences
+
+`notifications.updatePreferences`
+
+Replace the notification settings of the account. Read them first and give everything back, or warnings such as low credit can stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.notifications.updatePreferences({
+	user_id: 123456,
+	notification_preferences: {
+		client: {
+			low_credit: { email: true, webhooks: false },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | ID of the authenticated user. |
+| `notification_preferences` | `Record<client \| host, Record<string, JsonValue>>` | Yes | The whole settings from notifications.getPreferences, with your change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `notification_preferences` | `Record<string, Record<string, Record<string, boolean \| number \| string>>> \| null` | No | — |
+
+
+
+---
+
