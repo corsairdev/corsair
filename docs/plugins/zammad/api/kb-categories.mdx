@@ -1,0 +1,401 @@
+---
+title: "Zammad API: Kb Categories"
+sidebarTitle: "Kb Categories"
+description: "Zammad API reference for Kb Categories: 9 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`kbCategories.create`
+
+Add a category. Visitors see it once it has a published answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.kbCategories.create({
+	kb: '1',
+	translations: [{ kb_locale_id: '1', title: 'Orders' }],
+	category_icon: 'f115',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `translations` | `object[]` | Yes | Title in each language |
+| `category_icon` | `string` | Yes | Code of the icon |
+| `parent_id` | `string \| number` | No | Category it is in |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  kb_locale_id: string | number,
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## delete
+
+`kbCategories.delete`
+
+Delete a category. Zammad refuses this while it has answers or categories in it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.kbCategories.delete({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`kbCategories.get`
+
+Get one category with its answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.kbCategories.get({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getPermissions
+
+`kbCategories.getPermissions`
+
+Get which roles can read or edit a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.kbCategories.getPermissions({ kb: '1', id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[]` | Yes | — |
+| `inherited` | `object[] \| null` | No | — |
+| `roles_reader` | `object[] \| null` | No | — |
+| `roles_editor` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="inherited full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_reader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderAnswers
+
+`kbCategories.reorderAnswers`
+
+Set the order of the answers in a category, and turn on manual sorting for them. Visitors see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbCategories.reorderAnswers({
+	kb: '1',
+	id: '2',
+	ordered_ids: [5, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+| `ordered_ids` | `(string \| number)[]` | Yes | All ids at this place, in their new order |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## reorderChildren
+
+`kbCategories.reorderChildren`
+
+Set the order of the categories inside a category, and turn on manual sorting for them. Visitors see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbCategories.reorderChildren({
+	kb: '1',
+	id: '2',
+	ordered_ids: [5, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+| `ordered_ids` | `(string \| number)[]` | Yes | All ids at this place, in their new order |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## reorderRoot
+
+`kbCategories.reorderRoot`
+
+Set the order of the top categories, and turn on manual sorting for them. Visitors see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbCategories.reorderRoot({
+	kb: '1',
+	ordered_ids: [5, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `ordered_ids` | `(string \| number)[]` | Yes | All ids at this place, in their new order |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setPermissions
+
+`kbCategories.setPermissions`
+
+Set which roles can read or edit a category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbCategories.setPermissions({
+	kb: '1',
+	id: '2',
+	permissions: { 1: 'editor', 2: 'reader' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+| `permissions` | `Record<string, editor \| reader \| none>` | Yes | Right by role id. Roles you leave out lose their own setting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[]` | Yes | — |
+| `inherited` | `object[] \| null` | No | — |
+| `roles_reader` | `object[] \| null` | No | — |
+| `roles_editor` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="inherited full type">
+
+```text
+{
+  id?: string | number | null,
+  access?: string | number | null,
+  role_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_reader full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`kbCategories.update`
+
+Change the title, icon or place of a category. Visitors see it at once. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.kbCategories.update({ kb: '1', id: '2', category_icon: 'f115' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kb` | `string \| number` | Yes | Id of the knowledge base |
+| `id` | `string \| number` | Yes | — |
+| `translations` | `object[]` | No | Title in each language |
+| `category_icon` | `string` | No | Code of the icon |
+| `parent_id` | `string \| number` | No | Category it is in |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  id?: string | number,
+  kb_locale_id?: string | number,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
