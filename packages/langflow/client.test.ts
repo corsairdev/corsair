@@ -702,6 +702,25 @@ test('gives the code of an exported flow as it is', async () => {
 	expect(shown).not.toContain('private');
 });
 
+test('gives a line of code without a space as it is too', async () => {
+	const line = 'print("https://{user}:{password}@{host}")';
+	replies = [
+		json({
+			data: holding({
+				code: { type: 'code', name: 'code', value: ['import os', line] },
+				run_this: { type: 'code', name: 'run_this', value: line },
+				python_code: { type: 'str', name: 'python_code', value: line },
+				url: { type: 'str', name: 'url', value: 'https://u:private@h.example' },
+			}),
+		}),
+	];
+	const shown = JSON.stringify(
+		await send(options, 'flows.export', { flow_id: F }),
+	);
+	expect(shown.split(JSON.stringify(line)).length - 1).toBe(3);
+	expect(shown).not.toContain('private');
+});
+
 test('asks for a page of the flows of a project, without what is in them', async () => {
 	replies = [
 		json({

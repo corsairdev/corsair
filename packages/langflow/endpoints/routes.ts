@@ -227,7 +227,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a whole chat for good, in every flow that has it, and what memory bases kept from it. A session that is not there is no error.',
+			'Deletes a whole chat for good, in every flow of yours that has it, and what memory bases kept from it. A session that is not there is no error.',
 	},
 	'flows.listTransactions': {
 		method: 'GET',

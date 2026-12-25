@@ -151,7 +151,7 @@ function label(row: object, column: string, name: string) {
 	);
 }
 
-/** Leaves secrets out of a reply. With `code`, a text with spaces in it stays as it is. */
+/** Leaves secrets out of a reply. With `code`, code and any text with spaces in it stay as they are. */
 // Replies have passed no schema yet, so anything can come in.
 function clean(value: unknown, name = '', code = false): unknown {
 	if (Array.isArray(value)) return value.map((item) => clean(item, name, code));
@@ -165,7 +165,15 @@ function clean(value: unknown, name = '', code = false): unknown {
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([key]) => key !== 'auth_settings' && key !== 'optins')
-			.map(([key, item]) => [key, clean(item, label(value, key, key), code)]),
+			.map(([key, item]) => {
+				const name = label(value, key, key);
+				// Some servers give code as a list of lines.
+				const kept =
+					code &&
+					key === 'value' &&
+					(Object(value).type === 'code' || CODE.test(name));
+				return [key, kept ? item : clean(item, name, code)];
+			}),
 	);
 }
 

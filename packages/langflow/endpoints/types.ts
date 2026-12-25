@@ -240,7 +240,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, all of them'),
+			.describe('Records to give. Left out, the newest 100. offset leads on'),
 		offset: z
 			.number()
 			.int()
@@ -272,7 +272,7 @@ export const langflowEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, all of them'),
+			.describe('Records to give. Left out, the newest 100. offset leads on'),
 		offset: z
 			.number()
 			.int()
@@ -403,7 +403,7 @@ export const langflowEndpointInputSchemas = {
 	}),
 	'projects.import': z.strictObject({
 		file: FileInputSchema.describe(
-			'A project file from projects.export, or its JSON form with folder_name and flows',
+			'A project file from projects.export, by link or in base64. Its JSON form, with folder_name and flows, also goes in as a file',
 		),
 		keep_sharing: z
 			.boolean()
