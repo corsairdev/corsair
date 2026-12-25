@@ -880,6 +880,7 @@ const operations = {
 		({ artistId, ...query }) => ({
 			path: `popularity/top-recordings-for-artist/${segment(artistId)}`,
 			query,
+			auth: true,
 		}),
 		'read',
 	),

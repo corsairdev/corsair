@@ -111,6 +111,7 @@ export const BaseProviders = [
 	'appveyor',
 	'appwrite',
 	'argocd',
+	'arizephoenix',
 	'artificialanalysis',
 	'arxiv',
 	'aryn',
@@ -782,8 +783,10 @@ export const BaseProviders = [
 	'hetzner',
 	'aiven',
 	'bitrise',
+	'chembl',
 	'clinicaltrials',
 	'confluent',
+	'europepmc',
 	'gbif',
 	'hotmart',
 	'hyros',
@@ -795,8 +798,10 @@ export const BaseProviders = [
 	'kisi',
 	'karbon',
 	'krisp',
+	'langflow',
 	'learndash',
 	'lessannoyingcrm',
+	'litellm',
 	'lofty',
 	'manus',
 	'matomo',
@@ -833,6 +838,7 @@ export const BaseProviders = [
 	'sierrainteractive',
 	'signoz',
 	'simplybook',
+	'smallestai',
 	'snovio',
 	'slicktext',
 	'smoobu',
@@ -840,6 +846,7 @@ export const BaseProviders = [
 	'surveysparrow',
 	'swoogo',
 	'systemeio',
+	'tavus',
 	'tawkto',
 	'teamupcalendar',
 	'temporal',
@@ -1793,6 +1800,7 @@ export const BaseProviders = [
 	'userlist',
 	'userstack',
 	'usgsearthquakes',
+	'usgswater',
 	'valyu',
 	'vanta',
 	'vapi',
@@ -2038,6 +2046,7 @@ export const ProviderDisplayNames = {
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
 	argocd: 'Argo CD',
+	arizephoenix: 'Arize Phoenix',
 	artificialanalysis: 'Artificial Analysis',
 	arxiv: 'arXiv',
 	aryn: 'Aryn',
@@ -2709,8 +2718,10 @@ export const ProviderDisplayNames = {
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
+	chembl: 'ChEMBL',
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
+	europepmc: 'Europe PMC',
 	gbif: 'GBIF',
 	hotmart: 'Hotmart',
 	hyros: 'HYROS',
@@ -2722,8 +2733,10 @@ export const ProviderDisplayNames = {
 	kisi: 'Kisi',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
+	langflow: 'Langflow',
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
+	litellm: 'LiteLLM',
 	lofty: 'Lofty',
 	manus: 'Manus',
 	matomo: 'Matomo',
@@ -2760,6 +2773,7 @@ export const ProviderDisplayNames = {
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
+	smallestai: 'Smallest AI',
 	snovio: 'Snov.io',
 	slicktext: 'SlickText',
 	smoobu: 'Smoobu',
@@ -2767,6 +2781,7 @@ export const ProviderDisplayNames = {
 	surveysparrow: 'SurveySparrow',
 	swoogo: 'Swoogo',
 	systemeio: 'systeme.io',
+	tavus: 'Tavus',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
 	temporal: 'Temporal',
@@ -3720,6 +3735,7 @@ export const ProviderDisplayNames = {
 	userlist: 'Userlist',
 	userstack: 'Userstack',
 	usgsearthquakes: 'USGS Earthquakes',
+	usgswater: 'USGS Water',
 	valyu: 'Valyu',
 	vanta: 'Vanta',
 	vapi: 'Vapi',
@@ -3972,6 +3988,7 @@ export type AllProviders =
 	| 'appveyor'
 	| 'appwrite'
 	| 'argocd'
+	| 'arizephoenix'
 	| 'artificialanalysis'
 	| 'arxiv'
 	| 'aryn'
@@ -4643,8 +4660,10 @@ export type AllProviders =
 	| 'hetzner'
 	| 'aiven'
 	| 'bitrise'
+	| 'chembl'
 	| 'clinicaltrials'
 	| 'confluent'
+	| 'europepmc'
 	| 'gbif'
 	| 'hotmart'
 	| 'hyros'
@@ -4656,8 +4675,10 @@ export type AllProviders =
 	| 'kisi'
 	| 'karbon'
 	| 'krisp'
+	| 'langflow'
 	| 'learndash'
 	| 'lessannoyingcrm'
+	| 'litellm'
 	| 'lofty'
 	| 'manus'
 	| 'matomo'
@@ -4694,6 +4715,7 @@ export type AllProviders =
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'simplybook'
+	| 'smallestai'
 	| 'snovio'
 	| 'slicktext'
 	| 'smoobu'
@@ -4701,6 +4723,7 @@ export type AllProviders =
 	| 'surveysparrow'
 	| 'swoogo'
 	| 'systemeio'
+	| 'tavus'
 	| 'tawkto'
 	| 'teamupcalendar'
 	| 'temporal'
@@ -5654,6 +5677,7 @@ export type AllProviders =
 	| 'userlist'
 	| 'userstack'
 	| 'usgsearthquakes'
+	| 'usgswater'
 	| 'valyu'
 	| 'vanta'
 	| 'vapi'
