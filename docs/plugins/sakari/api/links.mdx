@@ -1,0 +1,393 @@
+---
+title: "Sakari API: Links"
+sidebarTitle: "Links"
+description: "Sakari API reference for Links: 6 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`links.delete`
+
+Delete a short link. It may stop working in messages that were already sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.links.delete({ linkId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string \| number` | Yes | Id of the link, from links.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`links.get`
+
+Get one short link with its clicks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.links.get({ linkId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string \| number` | Yes | Id of the link, from links.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  keyId?: string | number | null,
+  domain?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  destinationUrl?: string | number | null,
+  shortenedUrl?: string | number | null,
+  contactTracking?: boolean | number | string | null,
+  sourceTracking?: boolean | number | string | null,
+  stats?: {
+    totalClicks?: number | string | null,
+    uniqueClicks?: number | string | null,
+    ctr?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSource
+
+`links.getSource`
+
+Get the clicks of a link from one source.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.links.getSource({ linkId: 'abc123', sourceId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string \| number` | Yes | Id of the link, from links.list |
+| `sourceId` | `string \| number` | Yes | Id of the source, from links.listSources |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  stats?: {
+    totalClicks?: number | string | null,
+    uniqueClicks?: number | string | null,
+    ctr?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSourceStats
+
+`links.getSourceStats`
+
+Get the clicks of a link from one source over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.links.getSourceStats({ linkId: 'abc123', sourceId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string \| number` | Yes | Id of the link, from links.list |
+| `sourceId` | `string \| number` | Yes | Id of the source, from links.listSources |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | number | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`links.list`
+
+List short links with their clicks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `q` | `string` | No | Text to look for |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  keyId?: string | number | null,
+  domain?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  destinationUrl?: string | number | null,
+  shortenedUrl?: string | number | null,
+  contactTracking?: boolean | number | string | null,
+  sourceTracking?: boolean | number | string | null,
+  stats?: {
+    totalClicks?: number | string | null,
+    uniqueClicks?: number | string | null,
+    ctr?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSources
+
+`links.listSources`
+
+See which campaigns or other sources the clicks of a link came from.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.links.listSources({ linkId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string \| number` | Yes | Id of the link, from links.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `sources` | `string` | No | Only these sources |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  stats?: {
+    totalClicks?: number | string | null,
+    uniqueClicks?: number | string | null,
+    ctr?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

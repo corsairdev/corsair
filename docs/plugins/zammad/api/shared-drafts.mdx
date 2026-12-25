@@ -1,0 +1,133 @@
+---
+title: "Zammad API: Shared Drafts"
+sidebarTitle: "Shared Drafts"
+description: "Zammad API reference for Shared Drafts: 3 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sharedDrafts.delete`
+
+Delete the draft answer of a ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.sharedDrafts.delete({ ticket_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_draft_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`sharedDrafts.get`
+
+Get the draft answer agents share on a ticket. shared_draft_id is null without one.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.sharedDrafts.get({ ticket_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_draft_id` | `string \| number \| null` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## set
+
+`sharedDrafts.set`
+
+Save the draft answer of a ticket for all its agents. It is not sent. A draft that is there already, also of someone else, is replaced for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.sharedDrafts.set({
+	ticket_id: '5',
+	new_article: {
+		body: 'example',
+		subject: 'example',
+		type: 'note',
+		to: 'example',
+		cc: 'example',
+		internal: true,
+		content_type: 'text/html',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| number` | Yes | Id of the ticket |
+| `new_article` | `object` | Yes | The drafted message |
+| `ticket_attributes` | `Record<string, JsonValue>` | No | Ticket values an agent sets with it, as ids |
+
+<AccordionGroup>
+<Accordion title="new_article full type">
+
+```text
+{
+  body: string,
+  subject?: string,
+  type?: note | phone | email,
+  to?: string,
+  cc?: string,
+  internal?: boolean,
+  content_type?: text/plain | text/html
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_draft_id` | `string \| number` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+
+
+---
+
