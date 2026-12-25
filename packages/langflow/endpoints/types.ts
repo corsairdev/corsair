@@ -292,8 +292,8 @@ export const langflowEndpointInputSchemas = {
 		new_session_id: z
 			.string()
 			.regex(
-				/^(?!\.{1,2}$)[^\\/\u0000-\u001f\u007f]+$/,
-				'Give a text without slashes',
+				/^(?!\.{1,2}$|\s)[^\\/%?#\u0000-\u001f\u007f]*[^\s\\/%?#\u0000-\u001f\u007f]$/,
+				'Give a text without / \\ % ? #, and no space at either end',
 			)
 			.describe('Its new session'),
 	}),
@@ -972,8 +972,8 @@ export const langflowEndpointInputSchemas = {
 		session_id: z
 			.string()
 			.regex(
-				/^(?!\.{1,2}$)[^\\/\u0000-\u001f\u007f]+$/,
-				'Give a text without slashes',
+				/^(?!\.{1,2}$|\s)[^\\/%?#\u0000-\u001f\u007f]*[^\s\\/%?#\u0000-\u001f\u007f]$/,
+				'Give a text without / \\ % ? #, and no space at either end',
 			)
 			.optional()
 			.describe(
@@ -997,8 +997,8 @@ export const langflowEndpointInputSchemas = {
 		session_id: z
 			.string()
 			.regex(
-				/^(?!\.{1,2}$)[^\\/\u0000-\u001f\u007f]+$/,
-				'Give a text without slashes',
+				/^(?!\.{1,2}$|\s)[^\\/%?#\u0000-\u001f\u007f]*[^\s\\/%?#\u0000-\u001f\u007f]$/,
+				'Give a text without / \\ % ? #, and no space at either end',
 			)
 			.optional()
 			.describe(

@@ -116,13 +116,15 @@ function named(name: string) {
 		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
 		.replace(/[^a-zA-Z0-9]+/g, '_')
 		.toLowerCase();
+	// Looked for step by step: one pattern for all of it is slow on a long name.
+	const [, api] = /(?:^|_)api_(.*)/.exec(text) ?? [];
 	return (
 		/(^|_)(access_key|api_?key|authorization|connection_string|cookie|credentials?|database_ur[il]|dsn|passwd|password|private_key|secret|subscription_key)(_|$)/.test(
 			text,
 		) ||
 		(/(secret|password|apikey|token)$/.test(text) &&
 			text !== 'version_token') ||
-		/(^|_)api_(.*_)?key(_|$)/.test(text)
+		/(^|_)key(_|$)/.test(api ?? '')
 	);
 }
 // A login in front of the host, also with a slash or an @ in its password. A number after the colon is a port.
@@ -134,7 +136,13 @@ const KEYS =
 /** Hides logins, keys and secret parts of addresses in a text. */
 const hide = (text: string) =>
 	text
-		.replace(LOGIN, `$1${HIDDEN}@`)
+		// Only up to the last @ of a word, so that a long one without a login is not searched again and again.
+		.replace(/[^\s"'<>]+/g, (word) => {
+			const end = word.lastIndexOf('@') + 1;
+			return (
+				word.slice(0, end).replace(LOGIN, `$1${HIDDEN}@`) + word.slice(end)
+			);
+		})
 		.replace(/([?&#;])([\w.-]+)=([^&#\s"'<>]+)/g, (part, mark, name) =>
 			named(name) ? `${mark}${name}=${HIDDEN}` : part,
 		)
@@ -578,6 +586,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'runs.run':
 		case 'runs.start': {
 			const tweaks = Object(args.tweaks) as Record<string, Loose>;
+			const plainly: Record<string, Loose> = {};
 			if (Object.keys(tweaks).length) {
 				// The server skips a name it does not know, and runs the flow as it was.
 				const known = components(await exported(args.flow_id));
@@ -593,11 +602,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 							);
 						const reason = unfit(name, field, value);
 						if (reason) throw new Error(`${reason} The flow was not started.`);
+						plainly[component] = {
+							...plainly[component],
+							[name]: literal(field, value),
+						};
 					}
 			}
 			return answer(
 				await call(id, {
 					...args,
+					...(args.tweaks ? { tweaks: plainly } : {}),
 					mode: id === 'runs.run' ? 'sync' : 'background',
 				}),
 			);

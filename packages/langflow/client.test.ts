@@ -187,7 +187,7 @@ test('deletes messages by their ids', async () => {
 	expect(calls).toMatchObject([{ method: 'DELETE', body: [F] }]);
 });
 
-test.each(['a/b', '..', 'a\\b'])(
+test.each(['a/b', '..', 'a\\b', 'visitor#17', 'a?b', '50%', ' a', 'a '])(
 	'refuses %s as a session that no later call could name',
 	(session) => {
 		expect(
@@ -818,4 +818,65 @@ test('takes the examples of the vendor', () => {
 			id,
 			undefined,
 		]);
+});
+
+test.each(['runs.run', 'runs.start'] as const)(
+	'%s sends the rows of a table as text, not as names of variables',
+	async (id) => {
+		const table = {
+			headers: {
+				type: 'table',
+				table_schema: [{ name: 'key' }, { name: 'value', load_from_db: true }],
+				value: [],
+			},
+		};
+		replies = [json({ data: holding(table) }), json({ job_id: 'j1' })];
+		await send(options, id, {
+			flow_id: F,
+			tweaks: {
+				'Web-1': { headers: [{ key: 'X-Team', value: 'OPENAI_API_KEY' }] },
+			},
+		});
+		expect(calls[1]?.body).toMatchObject({
+			tweaks: {
+				'Web-1': {
+					headers: [
+						{
+							key: 'X-Team',
+							value: 'OPENAI_API_KEY',
+							__load_from_db_fields: { value: false },
+						},
+					],
+				},
+			},
+		});
+	},
+);
+
+test('looks through a long text without delay', async () => {
+	const time = async (more: object) => {
+		replies = [json(more)];
+		const start = performance.now();
+		await send(options, 'triggers.get', { trigger_id: 't1' });
+		return performance.now() - start;
+	};
+	const size = 100_000;
+	await time({ note: 'x'.repeat(size) });
+	for (const start of ['', '?', '://', '://a:', '@://a:'])
+		for (const part of [
+			'://a:b',
+			'://',
+			'?key',
+			'key',
+			'api_',
+			'@',
+			'Bearer ',
+			'sk-',
+		]) {
+			const plain = await time({ note: 'x'.repeat(size) });
+			const text = start + part.repeat(size / part.length);
+			expect(
+				(await time({ note: text, [text]: 'x' })) - 2 * plain,
+			).toBeLessThan(100);
+		}
 });
