@@ -2140,16 +2140,22 @@ export const mightynetworksEndpointInputSchemas = {
 					.array(inCustomFieldAnswerLocationRequest)
 					.optional()
 					.describe(
-						'Every place picked, for multi location profile fields. Replaces the stored places; an empty array clears them',
+						'Every place picked, for multi location profile fields. Replaces the stored places',
 					),
 				segment_ids: z
 					.array(identifier)
 					.optional()
 					.describe('Array of segment IDs for dropdown profile fields'),
 			})
+			.refine((body) => Object.keys(body).length > 0, 'Send at least one field')
 			.refine(
-				(body) => Object.keys(body).length > 0,
-				'Send at least one field',
+				(body) =>
+					Object.values(body).every((v) =>
+						typeof v === 'string'
+							? v.trim() !== ''
+							: !Array.isArray(v) || v.length > 0,
+					),
+				'Use profileAnswers.delete to clear an answer',
 			),
 	}),
 	'profileAnswers.delete': z.strictObject({

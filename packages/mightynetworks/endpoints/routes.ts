@@ -1024,7 +1024,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			"Answer a profile field for a member. This replaces the answer they have, and an empty value clears it. Use the input that fits the field's response_type. The result is null when the answer was cleared.",
+			"Answer a profile field for a member. This replaces the answer they have, and other members can see it on the profile. An empty value is refused: profileAnswers.delete clears an answer. Use the input that fits the field's response_type. The result is null when Mighty cleared the answer.",
 	},
 	'profileAnswers.delete': {
 		method: 'DELETE',

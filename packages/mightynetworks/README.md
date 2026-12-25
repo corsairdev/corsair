@@ -103,7 +103,7 @@ pnpm add @corsair-dev/mightynetworks
 | `profileAnswers.delete` | `mightynetworks.api.profileAnswers.delete` | `destructive` | Delete a member's answer to a profile field. |
 | `profileAnswers.get` | `mightynetworks.api.profileAnswers.get` | `read` | Read one of a member's answers to a profile field. |
 | `profileAnswers.list` | `mightynetworks.api.profileAnswers.list` | `read` | List a member's answers to a profile field. Raise page while links.next is set. |
-| `profileAnswers.set` | `mightynetworks.api.profileAnswers.set` | `write` | Answer a profile field for a member. This replaces the answer they have, and an empty value clears it. Use the input that fits the field's response_type. The result is null when the answer was cleared. |
+| `profileAnswers.set` | `mightynetworks.api.profileAnswers.set` | `write` | Answer a profile field for a member. This replaces the answer they have, and other members can see it on the profile. An empty value is refused: profileAnswers.delete clears an answer. Use the input that fits the field's response_type. The result is null when Mighty cleared the answer. |
 | `profileFieldOptions.create` | `mightynetworks.api.profileFieldOptions.create` | `write` | Add an option to a dropdown profile field. |
 | `profileFieldOptions.delete` | `mightynetworks.api.profileFieldOptions.delete` | `destructive` | Delete an option of a dropdown profile field. Members who chose it lose that answer. |
 | `profileFieldOptions.get` | `mightynetworks.api.profileFieldOptions.get` | `read` | Read one option of a dropdown profile field. |

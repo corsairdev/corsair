@@ -238,6 +238,21 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'profileAnswers.set',
+		{ custom_field_id: 1, member_id: 2, body: { text: ' ' } },
+		'body',
+	],
+	[
+		'profileAnswers.set',
+		{ custom_field_id: 1, member_id: 2, body: { segment_ids: [] } },
+		'body',
+	],
+	[
+		'profileAnswers.set',
+		{ custom_field_id: 1, member_id: 2, body: { locations: [] } },
+		'body',
+	],
 	['members.updateName', { id: 1, body: { role: 'host' } }, 'body'],
 	['members.updateName', { id: 1, body: {} }, 'body'],
 	[
