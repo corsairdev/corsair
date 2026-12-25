@@ -41,6 +41,13 @@ it.each([
 	['SRC:NOPE', 'SRC takes'],
 	['malaria[Title]', 'square brackets'],
 	['TITLE:"malaria', 'quote is not closed'],
+	['PUB_YEAR:(2024-05)', 'PUB_YEAR as 2024'],
+	['FIRST_PDATE:(2023 OR (31-12-2024))', 'write dates as'],
+	['FIRST_PDATE:([2023 to 2024])', 'write dates as'],
+	['OPEN_ACCESS:(y OR yes)', 'Y or N'],
+	['SRC:(MED OR NOPE)', 'SRC takes'],
+	['CITED:(100 OR >200)', 'ignores < and >'],
+	['TITLE:(malaria not zika)', 'in capitals'],
 ])('refuses the search %s before the call', async (query, reason) => {
 	for (const run of [articles.search, articles.count]) {
 		const error = await run({ query }).catch((e: Error) => e);
@@ -61,6 +68,9 @@ it.each([
 	'FIRST_PDATE:2024 OR E_PDATE:2024-05 OR P_PDATE:"2024-05-31"',
 	'FIRST_PDATE:[2024 TO 2024-06] AND CREATION_DATE:[2024-01-01 TO *]',
 	'FIRST_PDATE:(2023 OR 2024) AND SRC:(MED OR PMC)',
+	'FIRST_PDATE:([2020 TO 2021] OR "2024-05") AND PUB_YEAR:(2020 OR 2024)',
+	'SRC:("MED" OR (PMC)) 2024-05 yes',
+	'-SRC:(PPR OR AGR) malaria',
 	'PUB_YEAR:[2020 TO 2024] AND CITED:[99 TO 200] AND CITED:100',
 	'HAS_VERSION_EVALUATIONS:Y AND SRC:med',
 ])('sends the search %s as it is', async (query) => {
@@ -72,6 +82,13 @@ it.each([
 it.each([
 	['title:malaria NOT title:zika', 'cannot be searched with NOT'],
 	['cancer -ageing', 'minus sign'],
+	['title:cancer -ti:ageing', 'minus sign'],
+	['title:(cancer -ageing)', 'minus sign'],
+	['title:(cancer NOT ageing)', 'cannot be searched with NOT'],
+	['cat:Fellowship', 'the fields are'],
+	['date:01-05-2024', 'active_date as'],
+	['active_date:"01-05-2024"', 'active_date as'],
+	['active_date:(2024 OR 01-05-2024)', 'active_date as'],
 	['title:malaria or title:zika', 'in capitals'],
 	['cancer and ageing', 'in capitals'],
 	['funder:"Wellcome Trust"', 'the fields are'],
@@ -87,6 +104,9 @@ it.each([
 	'title:malaria OR ti:zika',
 	'pi:"Smith" AND ga:"Wellcome Trust"',
 	'active_date:2024-05-01 kw:cancer',
+	'active_date:"2024" title:(malaria OR zika)',
+	'date:2024-05 grant_agency:"Wellcome Trust" rorid:029chgv08',
+	'grant_id:203141 OR gr:203141',
 ])('sends the grant search %s', async (query) => {
 	reply({ HitCount: '1', RecordList: {} });
 	await grants.search({ query });
@@ -137,6 +157,29 @@ it('names the papers that the annotations leave out', async () => {
 	expect(
 		await annotations.list({ articles: [paper, ...missing] }),
 	).toMatchObject({ articles: [{ extId: '33301246' }], missing });
+});
+
+it('knows a paper that was asked for by its PMC ID', async () => {
+	// Recorded on 2026-12-25: a PMC ID comes back as the PubMed record.
+	reply([
+		{
+			source: 'MED',
+			extId: '17963531',
+			pmcid: 'PMC2231364',
+			fullTextIdList: ['PMC2231364'],
+			annotations: [],
+		},
+	]);
+	const missing = [{ source: 'PMC', id: 'PMC1' }] as const;
+	expect(
+		await annotations.list({
+			articles: [
+				{ source: 'PMC', id: 'PMC2231364' },
+				{ source: 'PMC', id: '2231364' },
+				...missing,
+			],
+		}),
+	).toMatchObject({ articles: [{ extId: '17963531' }], missing });
 });
 
 it('gives the retraction notice as a source and an ID', async () => {

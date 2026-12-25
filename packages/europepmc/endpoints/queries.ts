@@ -34,8 +34,9 @@ const dates = new Set(
 const flags =
 	/^(?:HAS_\w+|OPEN_ACCESS|IN_EPMC|IN_PMC|(?:NIH_|EPMC_)?AUTH_MAN)$/;
 const sources = /^(?:AGR|CBA|CTX|ETH|HIR|MED|PAT|PMC|PPR)$/i;
+/** Left out are cat, doid, pi_id and author_id: they are documented but find nothing, even with values from real grants. */
 const grantFields = new Set(
-	'abs abstract active_date aff doi epmc_funders ga gid kw pi ti title'.split(
+	'abs abstract active_date aff date doi epmc_funders ga gid gr grant_agency grant_id kw pi rorid ti title'.split(
 		' ',
 	),
 );
@@ -57,14 +58,22 @@ function fits(value: string, one: (text: string) => boolean) {
 		: from.slice(0, length) <= to.slice(0, length);
 }
 
-type Term = { word: string } | { field: string; value: string };
-/** Splits a query into its words and its fields with their values. Quoted text stays whole. */
+type Term = { minus: boolean } & (
+	| { word: string }
+	| { field: string; value: string }
+);
+/** Splits a query into its words and its fields with their values. Quoted text stays whole, and each value in FIELD:(a OR b) comes with its field. */
 function terms(query: string): Term[] {
 	const parts =
 		query.match(/"[^"]*"|\[[^\]]*\]|\{[^}]*\}|[()]|[^\s()"[\]{}]+/g) ?? [];
 	const found: Term[] = [];
+	// The field of each open bracket, or nothing for a plain one.
+	const groups: (string | undefined)[] = [];
 	for (let i = 0; i < parts.length; i++) {
 		let word = parts[i] ?? '';
+		if (word === '(') groups.push(groups.at(-1));
+		else if (word === ')') groups.pop();
+		if (word === '(' || word === ')') continue;
 		// "TITLE :malaria" is read as a field too.
 		if (
 			!word.startsWith('"') &&
@@ -72,13 +81,18 @@ function terms(query: string): Term[] {
 			parts[i + 1]?.startsWith(':')
 		)
 			word += parts[++i];
-		const at = /^["[{]/.test(word) ? -1 : word.indexOf(':');
-		if (at < 0) found.push({ word });
-		else
-			found.push({
-				field: word.slice(0, at).replace(/^[-+!]/, ''),
-				value: word.slice(at + 1) || (parts[++i] ?? ''),
-			});
+		const minus = /^-./.test(word);
+		const text = word.replace(/^[-+!](?=.)/, '');
+		const at = /^["[{]/.test(text) ? -1 : text.indexOf(':');
+		const group = groups.at(-1);
+		if (at >= 0) {
+			const field = text.slice(0, at);
+			const value = text.slice(at + 1) || (parts[++i] ?? '');
+			if (value === '(') groups.push(field);
+			found.push({ minus, field, value });
+		} else if (group && !/^(?:and|or|not)$/i.test(word))
+			found.push({ minus, field: group, value: text });
+		else found.push({ minus, word });
 	}
 	return found;
 }
@@ -126,9 +140,9 @@ export function grantProblem(query: string) {
 	if (query.includes('&')) return 'leave out the & sign';
 	if (openQuote(query)) return 'a quote is not closed';
 	for (const term of terms(query)) {
+		if (term.minus || ('word' in term && term.word === 'NOT'))
+			return 'grants cannot be searched with NOT or a minus sign. Search without it and leave out results yourself';
 		if ('word' in term) {
-			if (term.word === 'NOT' || /^-./.test(term.word))
-				return 'grants cannot be searched with NOT or a minus sign. Search without it and leave out results yourself';
 			if (isSmallOperator(term.word))
 				return 'write AND and OR in capitals, because in small letters they count as words to find';
 			if (/^[[{]/.test(term.word))
@@ -137,7 +151,11 @@ export function grantProblem(query: string) {
 		}
 		if (!grantFields.has(term.field.toLowerCase()))
 			return `the fields are ${[...grantFields].join(', ')}. Put other text with a colon in quotes`;
-		if (term.field.toLowerCase() === 'active_date' && !isDate(term.value))
+		if (
+			/^(?:active_)?date$/i.test(term.field) &&
+			term.value !== '(' &&
+			!isDate(term.value.replace(/^"(.*)"$/, '$1'))
+		)
 			return 'write active_date as 2024, 2024-05 or 2024-05-31. A range finds nothing';
 	}
 	return undefined;

@@ -41,12 +41,19 @@ it('refuses a page that is not XML instead of saving it as a paper', async () =>
 		'',
 		'Temporarily unavailable',
 		'<!-- x --><html lang="en">',
+		'<!DOCTYPE html>\n<HTML><body>',
 	]) {
 		reply(page);
 		await expect(articles.getFullText({ pmcid: 'PMC2231364' })).rejects.toThrow(
 			'did not send an XML document',
 		);
 	}
+});
+
+it('keeps a paper whose comment quotes a web page', async () => {
+	reply('<?xml version="1.0"?><!-- was <html> --><article>malaria</article>');
+	const paper = await articles.getFullText({ pmcid: 'PMC2231364' });
+	expect(JSON.stringify(paper)).toContain('xml');
 });
 
 it('sends the cursor of the annotations back as it came', async () => {
