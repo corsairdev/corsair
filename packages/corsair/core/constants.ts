@@ -767,6 +767,7 @@ export const BaseProviders = [
 	'strapi',
 	'systemeio',
 	'tawkto',
+	'tidio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2582,6 +2583,7 @@ export const ProviderDisplayNames = {
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
+	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4404,6 +4406,7 @@ export type AllProviders =
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
+	| 'tidio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
