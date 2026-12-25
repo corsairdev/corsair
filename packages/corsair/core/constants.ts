@@ -234,6 +234,7 @@ export const BaseProviders = [
 	'btcpay',
 	'bubble',
 	'buddyworks',
+	'budibase',
 	'buffer',
 	'bugbug',
 	'bugcrowd',
@@ -2156,6 +2157,7 @@ export const ProviderDisplayNames = {
 	btcpay: 'BTCPay Server',
 	bubble: 'Bubble',
 	buddyworks: 'Buddy',
+	budibase: 'Budibase',
 	buffer: 'Buffer',
 	bugbug: 'BugBug',
 	bugcrowd: 'Bugcrowd',
@@ -4085,6 +4087,7 @@ export type AllProviders =
 	| 'btcpay'
 	| 'bubble'
 	| 'buddyworks'
+	| 'budibase'
 	| 'buffer'
 	| 'bugbug'
 	| 'bugcrowd'
