@@ -1,0 +1,2028 @@
+---
+title: "Internet Archive API reference"
+sidebarTitle: "API"
+description: "API reference for Internet Archive: every `internetarchive.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### checkUploads
+
+`account.checkUploads`
+
+Check whether the Archive takes uploads and deletions now. over_limit 1 means they would be turned away as busy. detail may change its shape.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.account.checkUploads({ bucket: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Identifier of the item to upload to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `over_limit` | `number \| string` | Yes | — |
+| `bucket` | `string \| null` | No | — |
+| `detail` | `JsonValue` | No | — |
+
+
+
+---
+
+### get
+
+`account.get`
+
+Read the account the keys belong to.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorized` | `true` | Yes | — |
+| `username` | `string \| null` | No | — |
+| `screenname` | `string \| null` | No | — |
+| `itemname` | `string \| null` | No | — |
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.files.delete({ identifier: 'your-unique-identifier', name: 'appendix.pdf', keep_old_version: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `name` | `string` | Yes | Name of the file inside the item, such as report.pdf or scans/page-1.jpg. |
+| `keep_old_version` | `boolean` | Yes | true keeps a copy that everyone can still open under history/files. false removes the file for good. |
+| `with_related` | `boolean` | No | true also deletes every file made from this one, and the original it was made from. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`files.download`
+
+Download one file of an item, up to 50 MB. files.list has the names. The full text of a scanned book is in the file that ends in _djvu.txt. Files of a restricted item, such as a book to borrow, are refused. For a larger file, give the person https://archive.org/download/identifier/name.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.files.download({ identifier: 'xfetch', name: 'xfetch_djvu.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `name` | `string` | Yes | Name of the file inside the item, such as report.pdf or scans/page-1.jpg. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List the files of an item with format, size and checksums. files.download takes the name. Without start and count it returns every file, which can be thousands.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.files.list({ identifier: 'xfetch', start: 0, count: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `start` | `number` | No | — |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name: string,
+  source?: string | null,
+  format?: string | null,
+  size?: number | string | null,
+  length?: number | string | null,
+  mtime?: number | string | null,
+  md5?: string | null,
+  original?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMetadata
+
+`files.updateMetadata`
+
+Change the public description of one file in your own item, such as its title or track. The file itself stays the same.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.files.updateMetadata({
+	identifier: 'example_item',
+	name: 'image/01.jpg',
+	set: {
+		title: 'New title',
+		subject: ['cats', 'dogs'],
+	},
+	remove: ['keywords'],
+	if_current: { title: 'Old title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `name` | `string` | Yes | Name of the file inside the item. |
+| `set` | `Record<string, string \| string[]>` | No | Fields to write, each with a text or a list. The whole old value of a field is replaced, so give a list in full. |
+| `remove` | `string[]` | No | Names of fields to delete. |
+| `if_current` | `Record<string, string \| string[]>` | No | Values these fields must have now. When one differs, nothing changes. Guards against someone else editing at the same time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `task_id` | `number \| string \| null` | No | tasks.list with this ID shows when it is done. |
+| `log` | `string \| null` | No | — |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.files.upload({
+	identifier: 'your-unique-identifier',
+	name: 'appendix.pdf',
+	file: 'https://example.org/appendix.pdf',
+	keep_old_version: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `name` | `string` | Yes | Name of the file inside the item, such as report.pdf or scans/page-1.jpg. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `keep_old_version` | `boolean` | No | A file with this name is replaced. true, also when left out, keeps the old one in public under history/files. |
+| `derive` | `boolean` | No | false skips making other formats. true when left out. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `details_url` | `string` | Yes | — |
+| `download_url` | `string` | Yes | — |
+
+
+
+---
+
+## Items
+
+### checkIdentifier
+
+`items.checkIdentifier`
+
+Check whether an identifier is free for a new item. code is available, not_available or invalid.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.items.checkIdentifier({ identifier: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### count
+
+`items.count`
+
+Count the items that match a search, without reading them.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.items.count({ q: 'collection:prelinger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words, or fields as title:(moon landing) AND mediatype:movies AND year:[1960 TO 1970]. AND, OR and NOT are in capitals. Useful fields: title, creator, subject, collection, mediatype, year, language, uploader. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `start` | `number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  identifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`items.create`
+
+Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. Refused when the identifier is not free. The page can take some minutes to appear.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.create({
+	identifier: 'your-unique-identifier',
+	name: 'report.pdf',
+	file: 'https://example.org/report.pdf',
+	title: 'Annual report 2026',
+	mediatype: 'texts',
+	collection: 'test_collection',
+	metadata: {
+		creator: 'Example Society',
+		subject: ['reports', 'history'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | New and unique, 5 to 100 letters, digits, dots, dashes and underscores. It becomes the address of the item. |
+| `name` | `string` | Yes | Name of the file inside the item, such as report.pdf or scans/page-1.jpg. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `title` | `string` | Yes | — |
+| `mediatype` | `texts \| movies \| audio \| image \| software \| data` | Yes | — |
+| `collection` | `string` | Yes | opensource (texts), opensource_movies, opensource_audio, opensource_image, opensource_media (data) or open_source_software. test_collection is for trying out: its items are removed after about 30 days. |
+| `metadata` | `Record<string, string \| string[]>` | No | More fields, such as creator, date, description, subject (a list), language or licenseurl. |
+| `derive` | `boolean` | No | false skips making other formats, such as searchable text. true when left out. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `details_url` | `string` | Yes | — |
+| `download_url` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`items.delete`
+
+Delete your own item with all its files. There is no way back. To take it offline and keep it, use items.hide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.delete({ identifier: 'example_item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  log?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### derive
+
+`items.derive`
+
+Make the other formats of your own item again, such as searchable text, thumbnails or smaller videos. It can run for a long time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.derive({ identifier: 'example_item', remove_derived: '*.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `remove_derived` | `string` | No | First delete made files with this name or pattern, such as *.jpg. Uploaded originals stay. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  log?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`items.get`
+
+Read everything about one item: its description, files, reviews, size and pending changes. This can be long. For the description alone use items.getMetadata, for files alone files.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.items.get({ identifier: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `files_count` | `number \| null` | No | — |
+| `item_size` | `number \| null` | No | In bytes. |
+| `item_last_updated` | `number \| null` | No | In seconds since 1970. |
+| `is_dark` | `boolean \| null` | No | The item is hidden. |
+| `reviews` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  name: string,
+  source?: string | null,
+  format?: string | null,
+  size?: number | string | null,
+  length?: number | string | null,
+  mtime?: number | string | null,
+  md5?: string | null,
+  original?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  reviewtitle?: string | null,
+  reviewbody?: string | null,
+  reviewer?: string | null,
+  reviewdate?: string | null,
+  createdate?: string | null,
+  stars?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMetadata
+
+`items.getMetadata`
+
+Read the description of an item: title, creator, date, subjects, collections, language and licence. uploader is the email address of the account that uploaded it, so repeat it only when asked.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.items.getMetadata({ identifier: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### hide
+
+`items.hide`
+
+Take your own item offline. Nobody can open it, you included, and search and metadata no longer show it. items.unhide brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.hide({ identifier: 'example_item', comment: 'my mistake' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `comment` | `string` | Yes | The reason. It is stored with the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  log?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`items.rename`
+
+Give your own item another identifier. Its address changes, so old links stop working, and some features can break because file names keep the old one. The Archive advises to create a new item and delete the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.rename({ identifier: 'example_item', new_identifier: 'better_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `new_identifier` | `string` | Yes | Must be free: see items.checkIdentifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  log?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### scan
+
+`items.scan`
+
+Read a long list of matching items, 1,000 or more at a time and past result 10,000. Pass the cursor of a reply to get the next part, with the same query. The last part has no cursor. total counts what is left from that cursor on.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.items.scan({
+	q: 'collection:prelinger',
+	fields: ['identifier'],
+	count: 1000,
+	cursor: 'W3siaWRlbnRpZmllclNvcnRlciI6IjAwMTQ3OCJ9XQ==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words, or fields as title:(moon landing) AND mediatype:movies AND year:[1960 TO 1970]. AND, OR and NOT are in capitals. Useful fields: title, creator, subject, collection, mediatype, year, language, uploader. |
+| `fields` | `string[]` | No | — |
+| `sorts` | `string[]` | No | Such as "date asc". When identifier is one of them, it comes last. |
+| `count` | `number` | No | 1,000 when left out. The Archive answers smaller counts with wrong results. |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  identifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`items.search`
+
+Search all items of the Internet Archive: books, films, music, software, images and collections. It searches titles and descriptions, not the text inside books. Results end at 10,000. Use items.scan for more.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.items.search({
+	q: 'nasa AND mediatype:image',
+	fl: ['identifier', 'title'],
+	sort: ['downloads desc'],
+	rows: 2,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Words, or fields as title:(moon landing) AND mediatype:movies AND year:[1960 TO 1970]. AND, OR and NOT are in capitals. Useful fields: title, creator, subject, collection, mediatype, year, language, uploader. |
+| `fl` | `string[]` | No | Fields to return. identifier, title, creator, date, mediatype and downloads when left out. |
+| `sort` | `string[]` | No | Such as "downloads desc" or "date asc". |
+| `rows` | `number` | No | Results per page, 50 when left out. |
+| `page` | `number` | No | From 1. Pages end at result 10,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `start` | `number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  identifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unhide
+
+`items.unhide`
+
+Make a hidden item public again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.unhide({ identifier: 'example_item', comment: 'checked' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `comment` | `string` | Yes | The reason. It is stored with the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  log?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMetadata
+
+`items.updateMetadata`
+
+Change the public description of your own item. Fields you name are replaced or deleted, all others stay. Everyone sees the change at once. Changing collection moves the item, and noindex hides it from search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.items.updateMetadata({
+	identifier: 'example_item',
+	set: {
+		title: 'New title',
+		subject: ['cats', 'dogs'],
+	},
+	remove: ['keywords'],
+	if_current: { title: 'Old title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `set` | `Record<string, string \| string[]>` | No | Fields to write, each with a text or a list. The whole old value of a field is replaced, so give a list in full. |
+| `remove` | `string[]` | No | Names of fields to delete. |
+| `if_current` | `Record<string, string \| string[]>` | No | Values these fields must have now. When one differs, nothing changes. Guards against someone else editing at the same time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `task_id` | `number \| string \| null` | No | tasks.list with this ID shows when it is done. |
+| `log` | `string \| null` | No | — |
+
+
+
+---
+
+## Lists
+
+### addItem
+
+`lists.addItem`
+
+Put an item on a public list of a collection, or change its notes there. Notes that were there are replaced. The Archive gives write access to a list on request only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.lists.addItem({
+	identifier: 'isbn_9780920303122',
+	parent: 'library_of_atlantis',
+	list: 'holdings',
+	notes: { isbn: '9781453262825' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `parent` | `string` | Yes | The collection that keeps the list. |
+| `list` | `string` | Yes | — |
+| `notes` | `JsonValue` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `task_id` | `number \| string \| null` | No | tasks.list with this ID shows when it is done. |
+| `log` | `string \| null` | No | — |
+
+
+
+---
+
+### listForItem
+
+`lists.listForItem`
+
+List the lists an item is on, such as favorites and library holdings. result is ordered by list name and then by the item that keeps the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.lists.listForItem({ identifier: 'isbn_9780920303122' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+Record<string, Record<string, {
+  sys_last_changed?: string | null,
+  notes?: JsonValue
+}>>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listItems
+
+`lists.listItems`
+
+List the items on a list, such as the holdings of a library. Results end at 10,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.lists.listItems({
+	parent: 'bpljordan-ol',
+	list: 'holdings',
+	rows: 2,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The item that keeps the list, such as fav-username. |
+| `list` | `string` | No | Name of the list, such as holdings. Every list of the parent when left out. |
+| `rows` | `number` | No | Results per page, 50 when left out. |
+| `page` | `number` | No | From 1. Pages end at result 10,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `start` | `number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  identifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeItem
+
+`lists.removeItem`
+
+Take an item off a public list of a collection. The item stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.lists.removeItem({ identifier: 'isbn_9780920303122', parent: 'library_of_atlantis', list: 'holdings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `parent` | `string` | Yes | The collection that keeps the list. |
+| `list` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `task_id` | `number \| string \| null` | No | tasks.list with this ID shows when it is done. |
+| `log` | `string \| null` | No | — |
+
+
+
+---
+
+## Pages
+
+### getLimits
+
+`pages.getLimits`
+
+Read how many saves your account can start now and how many are running. The answer can be some seconds old.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.pages.getLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `number` | Yes | — |
+| `processing` | `number` | Yes | — |
+
+
+
+---
+
+### getSave
+
+`pages.getSave`
+
+Read whether a page was saved. It is saved when status is success: the copy is at https://web.archive.org/web/timestamp/original_url. pending means ask again in some seconds. error means nothing was saved, and status_ext says why.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.pages.getSave({ job_id: 'ac58789b-f3ca-48d0-9ea6-1d1225e98695' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | pending, success or error. |
+| `job_id` | `string \| null` | No | — |
+| `original_url` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `status_ext` | `string \| null` | No | Why it failed, such as error:blocked-url. |
+| `message` | `string \| null` | No | — |
+| `duration_sec` | `number \| null` | No | — |
+
+
+
+---
+
+### getServiceStatus
+
+`pages.getServiceStatus`
+
+Read whether Save Page Now is working or overloaded. status is ok when all is well.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.pages.getServiceStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+### listOutlinkSaves
+
+`pages.listOutlinkSaves`
+
+Read the outcome for the linked pages of a save that had capture_outlinks.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.pages.listOutlinkSaves({ job_id: 'ac58789b-f3ca-48d0-9ea6-1d1225e98695' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string,
+  job_id?: string | null,
+  original_url?: string | null,
+  timestamp?: string | null,
+  status_ext?: string | null,
+  message?: string | null,
+  duration_sec?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSaves
+
+`pages.listSaves`
+
+Read the outcome of several saves at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.pages.listSaves({
+	job_ids: ['ac58789b-f3ca-48d0-9ea6-1d1225e98695', '2546c79b-ec70-4bec-b78b-1941c42a6374'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string,
+  job_id?: string | null,
+  original_url?: string | null,
+  timestamp?: string | null,
+  status_ext?: string | null,
+  message?: string | null,
+  duration_sec?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### save
+
+`pages.save`
+
+Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. The reply has a job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again. Limits: 7 a minute, and 10 a day for one address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.pages.save({
+	url: 'http://brewster.kahle.org/',
+	capture_outlinks: true,
+	capture_all: true,
+	js_behavior_timeout: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Full public address, without a user name. |
+| `capture_all` | `boolean` | No | true also saves a page that answers with an error. |
+| `capture_outlinks` | `boolean` | No | true also saves up to 100 pages that this one links to. |
+| `capture_screenshot` | `boolean` | No | true also saves a picture of the whole page. |
+| `skip_first_archive` | `boolean` | No | true skips checking whether this is the first capture, which is faster. |
+| `force_get` | `boolean` | No | true fetches without a browser. For files that are not web pages. |
+| `delay_wb_availability` | `boolean` | No | true shows the capture after about 12 hours. |
+| `outlinks_availability` | `boolean` | No | true returns when each linked page was last saved. |
+| `if_not_archived_within` | `string` | No | Only save when the last capture is older, such as 3d 5h or 120 for seconds. 1 hour when left out. |
+| `js_behavior_timeout` | `number` | No | Seconds to scroll and wait. 5 when left out, 0 for none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `job_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Reviews
+
+### delete
+
+`reviews.delete`
+
+Delete your own review of an item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.reviews.delete({ identifier: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  log?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMine
+
+`reviews.getMine`
+
+Read your own review of an item.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.reviews.getMine({ identifier: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  reviewtitle?: string | null,
+  reviewbody?: string | null,
+  reviewer?: string | null,
+  reviewdate?: string | null,
+  createdate?: string | null,
+  stars?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reviews.list`
+
+List the public reviews of an item. 0 stars means that the reviewer gave none.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.reviews.list({ identifier: 'xfetch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  reviewtitle?: string | null,
+  reviewbody?: string | null,
+  reviewer?: string | null,
+  reviewdate?: string | null,
+  createdate?: string | null,
+  stars?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### save
+
+`reviews.save`
+
+Publish your review of an item under your screen name. A review you wrote before is overwritten. User items and collections take no reviews.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.reviews.save({
+	identifier: 'xfetch',
+	title: 'A review title',
+	body: 'A review body',
+	stars: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `title` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+| `stars` | `number` | Yes | 1 to 5, or 0 for no rating. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  task_id: number | string,
+  review_updated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### getLimits
+
+`tasks.getLimits`
+
+Read how many tasks of one kind your account may have open, and how many it has.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.tasks.getLimits({ cmd: 'modify_xml.php' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cmd` | `modify_xml.php \| derive.php \| archive.php \| delete.php \| make_dark.php \| make_undark.php \| rename.php \| bup.php \| fixer.php` | Yes | modify_xml.php is a metadata change, archive.php an upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  cmd?: string | null,
+  tasks_limit?: number | null,
+  tasks_inflight?: number | null,
+  tasks_blocked_by_offline?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLog
+
+`tasks.getLog`
+
+Read the log of a task on your own item, as text. A task that has not started has none.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.tasks.getLog({ task_log: 1230802773 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_log` | `number \| string` | Yes | ID of the task. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### list
+
+`tasks.list`
+
+List the running, waiting and finished work on items, such as uploads and edits. summary counts what is open, catalog lists it, and history lists what is finished. Pass the cursor of a reply to get the next part, with the same other fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.tasks.list({
+	include: ['summary', 'catalog'],
+	submitter: 'user@example.com',
+	submitted_after: '2026-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(summary \| catalog \| history)[]` | No | summary when left out. history needs identifier or task_id. |
+| `identifier` | `string` | No | * stands for any text, but not with history. |
+| `task_id` | `number \| string` | No | — |
+| `submitter` | `string` | No | Email address of the account. |
+| `cmd` | `string` | No | Such as derive.php or modify_xml.php. |
+| `status` | `queued \| running \| error \| paused` | No | — |
+| `submitted_after` | `string` | No | This UTC day or later, as YYYY-MM-DD. |
+| `submitted_before` | `string` | No | Before the start of this UTC day, as YYYY-MM-DD. |
+| `limit` | `number` | No | 50 when left out. |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  summary?: Record<string, number> | null,
+  catalog?: {
+    task_id?: number | string | null,
+    identifier?: string | null,
+    cmd?: string | null,
+    submittime?: string | null,
+    status?: string | null
+  }[] | null,
+  history?: {
+    task_id?: number | string | null,
+    identifier?: string | null,
+    cmd?: string | null,
+    submittime?: string | null,
+    status?: string | null
+  }[] | null,
+  cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rerun
+
+`tasks.rerun`
+
+Run a failed task on your own item again. Only for a task with status error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.internetarchive.api.tasks.rerun({ task_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `value` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+## Views
+
+### getCollectionRegions
+
+`views.getCollectionRegions`
+
+Read from which countries and regions the views of all items of a collection came in a period. A long period of a large collection gives a very long reply. An empty counts_geo is also the answer to a name that does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.views.getCollectionRegions({ identifier: 'prelinger', start: '2026-12-01', end: '2026-12-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `start` | `string` | Yes | First day, as YYYY-MM-DD. |
+| `end` | `string` | Yes | The day after the last one, as YYYY-MM-DD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `string[]` | Yes | — |
+| `counts_geo` | `object[]` | Yes | — |
+| `referers` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts_geo full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  geo_country?: string | null,
+  sum_count_value?: number | null,
+  ua_kind?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getContributorRegions
+
+`views.getContributorRegions`
+
+Read from which countries and regions the views of all items of a contributor, such as a library came in a period. A long period of a large collection gives a very long reply. An empty counts_geo is also the answer to a name that does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.views.getContributorRegions({ contributor: 'Solomon R. Guggenheim Museum Library', start: '2026-12-01', end: '2026-12-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contributor` | `string` | Yes | Name as in the contributor field of the items. |
+| `start` | `string` | Yes | First day, as YYYY-MM-DD. |
+| `end` | `string` | Yes | The day after the last one, as YYYY-MM-DD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `string[]` | Yes | — |
+| `counts_geo` | `object[]` | Yes | — |
+| `referers` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts_geo full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  geo_country?: string | null,
+  sum_count_value?: number | null,
+  ua_kind?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getDaily
+
+`views.getDaily`
+
+Read views per day since 2017, split into people, robots and unknown. Each number in per_day belongs to the day at the same place in days. The reply is long: return only what you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.views.getDaily({
+	identifiers: ['xfetch'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `string[]` | Yes | — |
+| `ids` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ids full type">
+
+```text
+Record<string, {
+  all_time?: number | null,
+  last_30day?: number | null,
+  last_7day?: number | null,
+  have_data?: boolean | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getItemRegions
+
+`views.getItemRegions`
+
+Read from which countries and regions the views of an item came in a period. The reply also has the pages that linked to it. An empty counts_geo is also the answer to a name that does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.views.getItemRegions({ identifier: 'xfetch', start: '2026-12-01', end: '2026-12-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Identifier of the item: the last part of its archive.org/details address. |
+| `start` | `string` | Yes | First day, as YYYY-MM-DD. |
+| `end` | `string` | Yes | The day after the last one, as YYYY-MM-DD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `string[]` | Yes | — |
+| `counts_geo` | `object[]` | Yes | — |
+| `referers` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts_geo full type">
+
+```text
+{
+  country?: string | null,
+  state?: string | null,
+  geo_country?: string | null,
+  sum_count_value?: number | null,
+  ua_kind?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getTotals
+
+`views.getTotals`
+
+Read how often items or collections were viewed: in all, in the last 30 days and in the last 7. A collection counts the views of all its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.views.getTotals({
+	identifiers: ['xfetch', 'texts'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  all_time?: number | null,
+  last_30day?: number | null,
+  last_7day?: number | null,
+  have_data?: boolean | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Wayback
+
+### findClosest
+
+`wayback.findClosest`
+
+Find the capture of a web page that is nearest to a time. An empty archived_snapshots means that none was found.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.wayback.findClosest({ url: 'example.com', timestamp: '2015' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Address of a page or a site, such as example.com/about. |
+| `timestamp` | `string` | No | YYYYMMDDhhmmss in UTC, or its first part, such as 2015. The newest capture when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `archived_snapshots` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="archived_snapshots full type">
+
+```text
+{
+  closest?: {
+    available?: boolean | null,
+    url?: string | null,
+    timestamp?: string | null,
+    status?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCaptures
+
+`wayback.listCaptures`
+
+List the captures of a page or a whole site in the Wayback Machine, oldest first, with time, status and checksum. A person can open one at https://web.archive.org/web/timestamp/original. The Archive does not let programs read the page itself. Two captures with the same digest have the same content.
+
+**Risk:** `read`
+
+```ts
+await corsair.internetarchive.api.wayback.listCaptures({
+	url: 'example.com',
+	limit: 2,
+	filter: ['statuscode:200'],
+	collapse: ['digest'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Address of a page or a site, such as example.com/about. |
+| `matchType` | `exact \| prefix \| host \| domain` | No | exact when left out. prefix: every page below the address. host: the whole host. domain: its subdomains too. |
+| `from` | `string` | No | First time, YYYYMMDDhhmmss in UTC or its first part, such as 2010. |
+| `to` | `string` | No | Last time, included. |
+| `filter` | `string[]` | No | field:pattern, such as statuscode:200, or !statuscode:200 for the rest. |
+| `collapse` | `string[]` | No | Skips neighbours that are alike: timestamp:8 keeps one a day, digest one for each change, urlkey one for each page. |
+| `limit` | `number` | No | 100 when left out. When there is more, the reply has a resumeKey. |
+| `latest` | `boolean` | No | true returns the newest captures, not the oldest. There is no next part then. |
+| `resumeKey` | `string` | No | From the reply before, with the same other fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `captures` | `object[]` | Yes | — |
+| `resumeKey` | `string` | No | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="captures full type">
+
+```text
+{
+  timestamp: string,
+  original: string,
+  mimetype?: string | null,
+  statuscode?: string | null,
+  digest?: string | null,
+  length?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,259 @@
+displayName: Internet Archive
+domain: archive.org
+description: Search the Internet Archive, read items and archived web pages, save pages to the Wayback Machine, and upload and edit your own items.
+category: data
+docsUrl: https://archive.org/developers/
+readmeAuthLine: Public reads need no keys. Uploads, edits, reviews, tasks and Save Page Now use the S3 keys of an account, as access:secret.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      needed_for: uploads, edits, reviews, tasks and saving pages
+      label: S3 access key and secret key
+      placeholder: access:secret
+      example: AbCd1234EfGh5678:IjKl9012MnOp3456
+  check:
+    op: account.get
+    refused:
+      says: authorized":false
+overviewNote: 'Search, reading, downloads and the Wayback Machine work without keys. To upload, edit, review, see tasks or save pages, sign in at archive.org, open [your S3
+  keys](https://archive.org/account/s3.php), and save both as one key with a colon between them, `access:secret`.
+
+
+  Every upload, edit, review and saved page is public at once. Try things out in `test_collection` first: its items are removed after about 30 days.
+
+
+  `items.search` finds up to 10,000 results a query. Use `items.scan` with its cursor for more. Both search the description of items. The text inside a book is in its `_djvu.txt`
+  file, which `files.download` reads up to 50 MB.
+
+
+  `wayback.findClosest` finds the capture nearest to a time, and `wayback.listCaptures` lists them all. Both give links for a person to open: the Wayback Machine blocks programs
+  that read the saved pages themselves. `pages.save` makes a new one: ask `pages.getSave` with the `job_id` until the status is no longer pending.
+
+
+  The Archive runs most changes as tasks in a queue. A change to metadata shows at once, while files can take minutes. `tasks.list` shows what is still open.
+
+
+  The Archive is a free library. Its [terms](https://archive.org/about/terms) give access for scholarship and research, and each item has its own rights: check `licenseurl`
+  and `rights` before reuse. Its [guide for bots](https://archive.org/developers/bots.html) asks to wait between calls and to honor a 429 answer. The plugin names itself in
+  every request.'
+examples:
+  read:
+    path: account.get
+    title: Read the account the keys belong to
+    args: {}
+apiExamples:
+  items.search:
+    args:
+      q: nasa AND mediatype:image
+      fl:
+      - identifier
+      - title
+      sort:
+      - downloads desc
+      rows: 2
+      page: 1
+  items.count:
+    args:
+      q: collection:prelinger
+  items.scan:
+    args:
+      q: collection:prelinger
+      fields:
+      - identifier
+      count: 1000
+      cursor: W3siaWRlbnRpZmllclNvcnRlciI6IjAwMTQ3OCJ9XQ==
+  items.get:
+    args:
+      identifier: xfetch
+  items.getMetadata:
+    args:
+      identifier: xfetch
+  items.checkIdentifier:
+    args:
+      identifier: xfetch
+  items.updateMetadata:
+    args:
+      identifier: example_item
+      set:
+        title: New title
+        subject:
+        - cats
+        - dogs
+      remove:
+      - keywords
+      if_current:
+        title: Old title
+  files.list:
+    args:
+      identifier: xfetch
+      start: 0
+      count: 2
+  files.updateMetadata:
+    args:
+      identifier: example_item
+      name: image/01.jpg
+      set:
+        title: New title
+        subject:
+        - cats
+        - dogs
+      remove:
+      - keywords
+      if_current:
+        title: Old title
+  items.derive:
+    args:
+      identifier: example_item
+      remove_derived: '*.jpg'
+  items.hide:
+    args:
+      identifier: example_item
+      comment: my mistake
+  items.unhide:
+    args:
+      identifier: example_item
+      comment: checked
+  items.rename:
+    args:
+      identifier: example_item
+      new_identifier: better_name
+  items.delete:
+    args:
+      identifier: example_item
+  reviews.list:
+    args:
+      identifier: xfetch
+  reviews.getMine:
+    args:
+      identifier: xfetch
+  reviews.save:
+    args:
+      identifier: xfetch
+      title: A review title
+      body: A review body
+      stars: 1
+  reviews.delete:
+    args:
+      identifier: xfetch
+  lists.listForItem:
+    args:
+      identifier: isbn_9780920303122
+  lists.listItems:
+    args:
+      parent: bpljordan-ol
+      list: holdings
+      rows: 2
+      page: 1
+  lists.addItem:
+    args:
+      identifier: isbn_9780920303122
+      parent: library_of_atlantis
+      list: holdings
+      notes:
+        isbn: '9781453262825'
+  lists.removeItem:
+    args:
+      identifier: isbn_9780920303122
+      parent: library_of_atlantis
+      list: holdings
+  views.getTotals:
+    args:
+      identifiers:
+      - xfetch
+      - texts
+  views.getDaily:
+    args:
+      identifiers:
+      - xfetch
+  views.getItemRegions:
+    args:
+      identifier: xfetch
+      start: '2026-12-01'
+      end: '2026-12-04'
+  views.getCollectionRegions:
+    args:
+      identifier: prelinger
+      start: '2026-12-01'
+      end: '2026-12-04'
+  views.getContributorRegions:
+    args:
+      contributor: Solomon R. Guggenheim Museum Library
+      start: '2026-12-01'
+      end: '2026-12-04'
+  wayback.findClosest:
+    args:
+      url: example.com
+      timestamp: '2015'
+  wayback.listCaptures:
+    args:
+      url: example.com
+      limit: 2
+      filter:
+      - statuscode:200
+      collapse:
+      - digest
+  pages.save:
+    args:
+      url: http://brewster.kahle.org/
+      capture_outlinks: true
+      capture_all: true
+      js_behavior_timeout: 0
+  pages.getSave:
+    args:
+      job_id: ac58789b-f3ca-48d0-9ea6-1d1225e98695
+  pages.listSaves:
+    args:
+      job_ids:
+      - ac58789b-f3ca-48d0-9ea6-1d1225e98695
+      - 2546c79b-ec70-4bec-b78b-1941c42a6374
+  pages.listOutlinkSaves:
+    args:
+      job_id: ac58789b-f3ca-48d0-9ea6-1d1225e98695
+  account.checkUploads:
+    args:
+      bucket: xfetch
+  tasks.list:
+    args:
+      include:
+      - summary
+      - catalog
+      submitter: user@example.com
+      submitted_after: '2026-01-01'
+  tasks.getLog:
+    args:
+      task_log: 1230802773
+  tasks.rerun:
+    args:
+      task_id: 1234
+  tasks.getLimits:
+    args:
+      cmd: modify_xml.php
+  files.download:
+    args:
+      identifier: xfetch
+      name: xfetch_djvu.txt
+  items.create:
+    args:
+      identifier: your-unique-identifier
+      name: report.pdf
+      file: https://example.org/report.pdf
+      title: Annual report 2026
+      mediatype: texts
+      collection: test_collection
+      metadata:
+        creator: Example Society
+        subject:
+        - reports
+        - history
+  files.upload:
+    args:
+      identifier: your-unique-identifier
+      name: appendix.pdf
+      file: https://example.org/appendix.pdf
+      keep_old_version: true
+  files.delete:
+    args:
+      identifier: your-unique-identifier
+      name: appendix.pdf
+      keep_old_version: true
