@@ -83,7 +83,7 @@ pnpm add @corsair-dev/productive
 | `deals.remove` | `productive.api.deals.remove` | `destructive` | Delete a deal or budget with its services. |
 | `deals.setClientAccess` | `productive.api.deals.setClientAccess` | `destructive` | Choose whether client contacts can open a budget and see its numbers. |
 | `deals.update` | `productive.api.deals.update` | `write` | Change a deal or budget: name, stage, dates, people, probability or tags. The organization's automations may message people or clients. |
-| `deals.updateFinancials` | `productive.api.deals.updateFinancials` | `destructive` | Change the currency, tax rate or invoicing state of a deal or budget. |
+| `deals.updateFinancials` | `productive.api.deals.updateFinancials` | `destructive` | Change the currency, tax rate, invoicing state or how billable time is rounded on a deal or budget. It changes what the client is billed. |
 | `dealStatuses.create` | `productive.api.dealStatuses.create` | `write` | Add a pipeline stage. |
 | `dealStatuses.get` | `productive.api.dealStatuses.get` | `read` | Get a pipeline stage. |
 | `dealStatuses.list` | `productive.api.dealStatuses.list` | `read` | List pipeline stages. |
@@ -95,13 +95,14 @@ pnpm add @corsair-dev/productive
 | `discussions.reopen` | `productive.api.discussions.reopen` | `write` | Open a discussion again. |
 | `discussions.resolve` | `productive.api.discussions.resolve` | `write` | Close a discussion. |
 | `discussions.update` | `productive.api.discussions.update` | `write` | Change a discussion. Only the fields you send change. |
-| `docs.appendHtml` | `productive.api.docs.appendHtml` | `write` | Add HTML to the end of a doc. If the doc is published, anyone with the link sees it. |
-| `docs.appendMarkdown` | `productive.api.docs.appendMarkdown` | `write` | Add Markdown text to the end of a doc. If the doc is published, anyone with the link sees it. |
-| `docs.copy` | `productive.api.docs.copy` | `write` | Copy a doc. |
-| `docs.create` | `productive.api.docs.create` | `write` | Write a doc in Markdown, in a project or under another doc. |
+| `docs.appendHtml` | `productive.api.docs.appendHtml` | `destructive` | Add HTML to the end of a doc. If the doc is published, anyone with the link sees it. |
+| `docs.appendMarkdown` | `productive.api.docs.appendMarkdown` | `destructive` | Add Markdown text to the end of a doc. If the doc is published, anyone with the link sees it. |
+| `docs.copy` | `productive.api.docs.copy` | `destructive` | Copy a doc with the docs under it. The copy of a doc under another one stays next to it, so when that doc is published, anyone with the link can read the copy. |
+| `docs.create` | `productive.api.docs.create` | `write` | Write a new doc in Markdown, in a project or on its own. To put it under another doc, use docs.createUnder. |
+| `docs.createUnder` | `productive.api.docs.createUnder` | `destructive` | Write a doc in Markdown under another doc. Who can open that doc can open this one, and when it is published, anyone with the link can. |
 | `docs.get` | `productive.api.docs.get` | `read` | Get one doc with its text in Productive's own format. |
 | `docs.list` | `productive.api.docs.list` | `read` | List docs by project, parent, author or text. |
-| `docs.move` | `productive.api.docs.move` | `destructive` | Move a doc under another one. People who can open the new place can open it. |
+| `docs.move` | `productive.api.docs.move` | `destructive` | Move a doc under another one. It loses its own members and its project, and people who can open the new place can open it. When that is published, anyone with the link can. |
 | `docs.publish` | `productive.api.docs.publish` | `destructive` | Put a doc on a public web address that anyone with the link can read. |
 | `docs.remove` | `productive.api.docs.remove` | `destructive` | Delete a doc with the docs under it. |
 | `docs.replaceHtml` | `productive.api.docs.replaceHtml` | `destructive` | Replace the whole text of a doc with HTML. The old text is gone from the doc, so read it first. |
@@ -123,15 +124,17 @@ pnpm add @corsair-dev/productive
 | `expenses.remove` | `productive.api.expenses.remove` | `destructive` | Delete an expense. |
 | `expenses.unapprove` | `productive.api.expenses.unapprove` | `destructive` | Take back the approval of an expense. |
 | `expenses.unreject` | `productive.api.expenses.unreject` | `destructive` | Take back the refusal of an expense. |
-| `expenses.update` | `productive.api.expenses.update` | `write` | Change an expense. |
-| `folders.archive` | `productive.api.folders.archive` | `write` | Archive a folder. |
+| `expenses.update` | `productive.api.expenses.update` | `write` | Change the name, date, description, person, vendor or service of an expense. For amounts, markup and payment, use expenses.updateAmounts. |
+| `expenses.updateAmounts` | `productive.api.expenses.updateAmounts` | `destructive` | Change what an expense costs, what the client is billed for it, its tax, or whether it is paid. |
+| `folders.archive` | `productive.api.folders.archive` | `write` | Archive a folder with its task lists. |
 | `folders.create` | `productive.api.folders.create` | `write` | Add a folder. |
 | `folders.get` | `productive.api.folders.get` | `read` | Get a folder. |
 | `folders.list` | `productive.api.folders.list` | `read` | List the folders, also called boards, of a project. |
-| `folders.move` | `productive.api.folders.move` | `destructive` | Move a folder with its tasks to another project. map says which status becomes which when the workflow differs. |
+| `folders.move` | `productive.api.folders.move` | `destructive` | Move a folder with its task lists and tasks to another project. People who are not members there are removed as assignees and followers. map says which status becomes which when the workflow differs. |
 | `folders.reposition` | `productive.api.folders.reposition` | `write` | Move a folder between two others. |
-| `folders.restore` | `productive.api.folders.restore` | `write` | Bring back an archived folder. |
-| `folders.update` | `productive.api.folders.update` | `write` | Change a folder. Only the fields you send change. |
+| `folders.restore` | `productive.api.folders.restore` | `write` | Bring back an archived folder with its task lists. Clients see it again if it is not hidden. |
+| `folders.setVisibility` | `productive.api.folders.setVisibility` | `destructive` | Hide a folder from clients or show it. hidden false shows the folder and everything in it to clients who have access to the project. |
+| `folders.update` | `productive.api.folders.update` | `write` | Rename a folder or change its place in the order. For whether clients see it, use folders.setVisibility. To move it, use folders.move. |
 | `holidayCalendars.get` | `productive.api.holidayCalendars.get` | `read` | Get a holiday calendar. |
 | `holidayCalendars.list` | `productive.api.holidayCalendars.list` | `read` | List holiday calendars. |
 | `holidays.create` | `productive.api.holidays.create` | `write` | Add a public holiday. |
@@ -173,7 +176,7 @@ pnpm add @corsair-dev/productive
 | `milestones.get` | `productive.api.milestones.get` | `read` | Get a project milestone. |
 | `milestones.list` | `productive.api.milestones.list` | `read` | List project milestones. |
 | `milestones.remove` | `productive.api.milestones.remove` | `destructive` | Delete a project milestone. |
-| `milestones.update` | `productive.api.milestones.update` | `write` | Change a project milestone. Only the fields you send change. |
+| `milestones.update` | `productive.api.milestones.update` | `write` | Change a project milestone. Only the fields you send change. project_id moves it to another project. |
 | `notifications.get` | `productive.api.notifications.get` | `read` | Get a notification. |
 | `notifications.list` | `productive.api.notifications.list` | `read` | List notifications of the user of this token. |
 | `notifications.markRead` | `productive.api.notifications.markRead` | `write` | Mark a notification as read. |
@@ -204,6 +207,7 @@ pnpm add @corsair-dev/productive
 | `people.resendInvitation` | `productive.api.people.resendInvitation` | `destructive` | Send an invitation again by email. |
 | `people.restore` | `productive.api.people.restore` | `destructive` | Bring back an archived person. |
 | `people.update` | `productive.api.people.update` | `write` | Change a person. Only the fields you send change. |
+| `people.updateAccess` | `productive.api.people.updateAccess` | `destructive` | Change what a person may do: their role, company, seat and time tracking rules. A role decides what they can see and change. company_id can turn a colleague into a client contact or back. The time_unlocked fields let them change time that is locked. |
 | `people.updateEmail` | `productive.api.people.updateEmail` | `destructive` | Change the email of a person. Someone who is a user signs in with it. |
 | `pipelines.create` | `productive.api.pipelines.create` | `write` | Add a sales pipeline. |
 | `pipelines.get` | `productive.api.pipelines.get` | `read` | Get a sales pipeline. |
@@ -214,14 +218,14 @@ pnpm add @corsair-dev/productive
 | `prices.list` | `productive.api.prices.list` | `read` | List the prices on rate cards. |
 | `prices.remove` | `productive.api.prices.remove` | `destructive` | Delete a price. |
 | `prices.update` | `productive.api.prices.update` | `destructive` | Change a price on a rate card. New services take it. |
-| `projects.archive` | `productive.api.projects.archive` | `write` | Archive a project. |
+| `projects.archive` | `productive.api.projects.archive` | `destructive` | Archive a project. It also pauses its recurring budgets, marks its open budgets as delivered and removes its future bookings. Tasks and logged time stay. |
 | `projects.changeWorkflow` | `productive.api.projects.changeWorkflow` | `destructive` | Move a project to another workflow. map says which old status becomes which new one, and every task changes with it. |
 | `projects.copy` | `productive.api.projects.copy` | `destructive` | Copy a project or make one from a template. With copy_memberships, the same people get access, so check who they are first. |
 | `projects.create` | `productive.api.projects.create` | `write` | Add a project. project_type_id 1 is internal and 2 is for a client. |
 | `projects.get` | `productive.api.projects.get` | `read` | Get a project. |
 | `projects.list` | `productive.api.projects.list` | `read` | List projects by client, manager, status or dates. |
 | `projects.remove` | `productive.api.projects.remove` | `destructive` | Delete a project with everything in it. projects.archive keeps it. |
-| `projects.restore` | `productive.api.projects.restore` | `write` | Bring back an archived project. |
+| `projects.restore` | `productive.api.projects.restore` | `write` | Bring back an archived project. Productive does not say that bookings and budgets come back with it. |
 | `projects.subscribe` | `productive.api.projects.subscribe` | `write` | Follow a project as the user of this token. |
 | `projects.unsubscribe` | `productive.api.projects.unsubscribe` | `write` | Stop following a project as the user of this token. |
 | `projects.update` | `productive.api.projects.update` | `write` | Change a project. Only the fields you send change. |
@@ -334,23 +338,24 @@ pnpm add @corsair-dev/productive
 | `taskDependencies.remove` | `productive.api.taskDependencies.remove` | `destructive` | Delete a task dependency. |
 | `taskDependencies.update` | `productive.api.taskDependencies.update` | `write` | Change a task dependency. Only the fields you send change. |
 | `taskLists.archive` | `productive.api.taskLists.archive` | `write` | Archive a task list. |
-| `taskLists.copy` | `productive.api.taskLists.copy` | `write` | Copy a task list with its tasks. |
+| `taskLists.copy` | `productive.api.taskLists.copy` | `write` | Copy a task list with its tasks. Clients who see the folder can see the copy. |
 | `taskLists.create` | `productive.api.taskLists.create` | `write` | Add a task list. |
 | `taskLists.get` | `productive.api.taskLists.get` | `read` | Get a task list. |
 | `taskLists.list` | `productive.api.taskLists.list` | `read` | List the task lists of a project or folder. |
-| `taskLists.move` | `productive.api.taskLists.move` | `destructive` | Move a task list with its tasks to another folder. map says which status becomes which when the workflow differs. |
+| `taskLists.move` | `productive.api.taskLists.move` | `destructive` | Move a task list with its tasks to another folder. Clients who see that folder can see them. In another project, people who are not members there are removed as assignees and followers. map says which status becomes which when the workflow differs. |
 | `taskLists.reposition` | `productive.api.taskLists.reposition` | `write` | Move a task list between two others. |
 | `taskLists.restore` | `productive.api.taskLists.restore` | `write` | Bring back an archived task list. |
-| `taskLists.update` | `productive.api.taskLists.update` | `write` | Change a task list. Only the fields you send change. |
-| `tasks.copy` | `productive.api.tasks.copy` | `write` | Copy a task or make one from a template. |
+| `taskLists.update` | `productive.api.taskLists.update` | `write` | Rename a task list or change its place in the order. To move it to another folder, use taskLists.move. |
+| `tasks.copy` | `productive.api.tasks.copy` | `write` | Copy a task or make one from a template. private says whether only project members can see the copy. Clients who see its place can see the others. |
 | `tasks.create` | `productive.api.tasks.create` | `write` | Add a task to a project. Take task_list_id from taskLists.list and workflow_status_id from workflowStatuses.list. A new task can be seen by clients who have access to the project. The organization's automations may message people or clients. |
 | `tasks.get` | `productive.api.tasks.get` | `read` | Get a task. |
 | `tasks.list` | `productive.api.tasks.list` | `read` | List tasks by project, assignee, status, due date, tags or text. |
+| `tasks.move` | `productive.api.tasks.move` | `destructive` | Move a task to another task list, project or parent task. Clients who see the new place can see the task there, unless it is private. |
 | `tasks.moveDependent` | `productive.api.tasks.moveDependent` | `destructive` | Move the dates of a task and of all tasks that wait for it by a number of days. |
 | `tasks.remove` | `productive.api.tasks.remove` | `destructive` | Delete a task. |
 | `tasks.reposition` | `productive.api.tasks.reposition` | `write` | Move a task between two others in its list. With subtask true, it moves among its sister tasks. |
 | `tasks.setPrivacy` | `productive.api.tasks.setPrivacy` | `destructive` | Choose whether only project members can see a task. false can show it to clients who have access to the project. |
-| `tasks.update` | `productive.api.tasks.update` | `write` | Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To show or hide it from clients, use tasks.setPrivacy. |
+| `tasks.update` | `productive.api.tasks.update` | `write` | Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To move it, use tasks.move. To show or hide it from clients, use tasks.setPrivacy. |
 | `taxRates.archive` | `productive.api.taxRates.archive` | `write` | Archive a tax rate. |
 | `taxRates.create` | `productive.api.taxRates.create` | `write` | Add a tax rate. |
 | `taxRates.get` | `productive.api.taxRates.get` | `read` | Get a tax rate. |

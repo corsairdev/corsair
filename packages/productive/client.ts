@@ -260,7 +260,7 @@ function toDocument(id: Id, args: Record<string, unknown>) {
 		},
 	};
 }
-export const HIDDEN = 'hidden';
+export const HIDDEN = '***';
 function maskAddress(value: string) {
 	try {
 		const url = new URL(value);

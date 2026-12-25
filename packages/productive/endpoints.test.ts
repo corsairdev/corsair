@@ -304,13 +304,37 @@ it('shows a signing secret once, when the webhook is made', async () => {
 		(await app.productive.api.webhooks.get({ id: '1' })).data.attributes,
 	).toEqual({
 		name: 'x',
-		target_url: 'https://u:hidden@example.org/?t=hidden',
-		custom_headers: { Authorization: 'hidden' },
+		target_url: 'https://u:***@example.org/?t=***',
+		custom_headers: { Authorization: '***' },
 	});
 });
 it('keeps access, billing, sending and publishing out of the plain writes', () => {
 	const body = (id: Id) => wire.find((t) => t.id === id)!.args.body as object;
 	const refused: [Id, string[]][] = [
+		[
+			'people.update',
+			[
+				'role_id',
+				'custom_role_id',
+				'company_id',
+				'shared_seat',
+				'time_unlocked',
+				'time_unlocked_on',
+				'time_unlocked_start_date',
+				'time_unlocked_end_date',
+				'time_tracking_policy_id',
+				'timesheet_submission_disabled',
+			],
+		],
+		['folders.update', ['hidden', 'project_id']],
+		['taskLists.update', ['folder_id', 'project_id']],
+		['tasks.update', ['task_list_id', 'project_id', 'parent_task_id']],
+		['docs.create', ['parent_page_id', 'root_page_id']],
+		['deals.update', ['rounding_method_id', 'rounding_interval_id']],
+		[
+			'expenses.update',
+			['billable_amount', 'markup', 'paid_on', 'amount', 'tax_rate_id'],
+		],
 		['tasks.create', ['private']],
 		['tasks.update', ['private']],
 		['companies.create', ['vat', 'due_days', 'default_tax_rate_id']],
@@ -384,6 +408,67 @@ it('names the fault without the sentence, which can quote the caller', async () 
 	).rejects.toThrow(
 		'Productive tasks.list invalid request 400 (unsupported_filter). This list does not take that filter field.',
 	);
+});
+it('asks for approval where a change opens, publishes or delivers something, and says what', () => {
+	const said: [Id, RegExp][] = [
+		[
+			'projects.archive',
+			/open budgets as delivered and removes its future bookings/,
+		],
+		['people.updateAccess', /role/],
+		['folders.setVisibility', /to clients/],
+		['tasks.move', /[Cc]lients/],
+		['docs.appendMarkdown', /published/],
+		['docs.appendHtml', /published/],
+		['docs.createUnder', /published/],
+		['docs.copy', /published/],
+		['docs.move', /members/],
+		['deals.updateFinancials', /rounded/],
+		['expenses.updateAmounts', /billed/],
+		['taskLists.move', /removed as assignees/],
+		['folders.move', /removed as assignees/],
+	];
+	for (const [id, text] of said)
+		expect([
+			id,
+			endpointMeta[id].riskLevel,
+			endpointMeta[id].description,
+		]).toEqual([id, 'destructive', expect.stringMatching(text)]);
+});
+it('asks for the fields Productive needs, and refuses an address a reply hid', () => {
+	const without = (id: Id, field: string) => {
+		const args = wire.find((t) => t.id === id)!.args;
+		return schemas[id].input.safeParse({
+			...args,
+			body: { ...(args.body as object), [field]: undefined },
+		}).success;
+	};
+	for (const [id, field] of [
+		['tasks.copy', 'private'],
+		['projects.create', 'project_manager_id'],
+		['projects.create', 'workflow_id'],
+		['taskLists.create', 'folder_id'],
+		['taskLists.create', 'project_id'],
+		['milestones.create', 'project_id'],
+		['docs.createUnder', 'parent_page_id'],
+	] as [Id, string][])
+		expect([id, field, without(id, field)]).toEqual([id, field, false]);
+	for (const target_url of [
+		'https://example.org/?t=***',
+		'https://u:***@example.org/',
+	])
+		expect(
+			schemas['webhooks.update'].input.safeParse({
+				id: '1',
+				body: { target_url },
+			}).success,
+		).toBe(false);
+	expect(
+		schemas['webhooks.update'].input.safeParse({
+			id: '1',
+			body: { target_url: 'https://example.org/?t=real' },
+		}).success,
+	).toBe(true);
 });
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {

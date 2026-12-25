@@ -2501,6 +2501,19 @@ const webhookLogRecordShape = z.looseObject({
 export interface WebhookLogRecord
 	extends z.output<typeof webhookLogRecordShape> {}
 const webhookLogRecord: z.ZodType<WebhookLogRecord> = webhookLogRecordShape;
+// Replies hide keys in an address with ***. Saved back, that would replace the working address.
+const masked = (value: string) => {
+	try {
+		const url = new URL(value);
+		return [url.password, ...url.searchParams.values()].some(
+			(part) => decodeURIComponent(part) === '***',
+		);
+	} catch {
+		return false;
+	}
+};
+const hiddenPart = 'A reply hid part of this. Send the full value';
+
 export const productiveEndpointInputSchemas = {
 	'projects.list': z.strictObject({
 		filter: filter
@@ -2598,13 +2611,13 @@ export const productiveEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('The client company linked to this project.'),
-			project_manager_id: identifier
-				.optional()
-				.describe('The project manager responsible for this project.'),
+			project_manager_id: identifier.describe(
+				'The project manager responsible for this project.',
+			),
 			subsidiary_id: identifier.nullable().optional(),
-			workflow_id: identifier
-				.optional()
-				.describe('The task workflow used in this project.'),
+			workflow_id: identifier.describe(
+				'The task workflow used in this project.',
+			),
 		}),
 	}),
 	'projects.update': z.strictObject({
@@ -3135,7 +3148,9 @@ export const productiveEndpointInputSchemas = {
 				tag_list: z
 					.array(z.string())
 					.optional()
-					.describe('Tags applied to this task.'),
+					.describe(
+						'Tags applied to this task. The list may replace the one that is there, so send every entry.',
+					),
 				title: z.string().max(140).optional().describe('Title of the task.'),
 				type_id: z
 					.union([z.literal(1), z.literal(3)])
@@ -3151,11 +3166,9 @@ export const productiveEndpointInputSchemas = {
 				subscriber_ids: z
 					.array(identifier)
 					.optional()
-					.describe('People who get updates about it.'),
-				task_list_id: identifier
-					.nullable()
-					.optional()
-					.describe('The task list it belongs to.'),
+					.describe(
+						'People who get updates about it. The list may replace the one that is there, so send every entry.',
+					),
 				workflow_status_id: identifier
 					.optional()
 					.describe('From workflowStatuses.list.'),
@@ -3166,7 +3179,21 @@ export const productiveEndpointInputSchemas = {
 				attachment_ids: z
 					.array(identifier)
 					.optional()
-					.describe('Files attached to this task.'),
+					.describe(
+						'Files attached to this task. The list may replace the one that is there, so send every entry.',
+					),
+			})
+			.refine((v) => Object.keys(v).length > 0),
+	}),
+	'tasks.remove': z.strictObject({ id: segment }),
+	'tasks.move': z.strictObject({
+		id: segment,
+		body: z
+			.strictObject({
+				task_list_id: identifier
+					.nullable()
+					.optional()
+					.describe('The task list it belongs to.'),
 				parent_task_id: identifier
 					.nullable()
 					.optional()
@@ -3177,7 +3204,6 @@ export const productiveEndpointInputSchemas = {
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
-	'tasks.remove': z.strictObject({ id: segment }),
 	'tasks.setPrivacy': z.strictObject({
 		id: segment,
 		body: z
@@ -3298,7 +3324,6 @@ export const productiveEndpointInputSchemas = {
 				),
 			private: z
 				.boolean()
-				.optional()
 				.describe(
 					'Whether this task is visible only to project members (not shared via public links).',
 				),
@@ -3376,12 +3401,8 @@ export const productiveEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe('The sort position of this task list within its project.'),
-			folder_id: identifier
-				.optional()
-				.describe('The folder this task list belongs to.'),
-			project_id: identifier
-				.optional()
-				.describe('The project this task list belongs to.'),
+			folder_id: identifier.describe('The folder this task list belongs to.'),
+			project_id: identifier.describe('The project this task list belongs to.'),
 		}),
 	}),
 	'taskLists.update': z.strictObject({
@@ -3394,12 +3415,6 @@ export const productiveEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe('The sort position of this task list within its project.'),
-				folder_id: identifier
-					.optional()
-					.describe('The folder this task list belongs to.'),
-				project_id: identifier
-					.optional()
-					.describe('The project this task list belongs to.'),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
@@ -3610,12 +3625,6 @@ export const productiveEndpointInputSchemas = {
 		id: segment,
 		body: z
 			.strictObject({
-				hidden: z
-					.boolean()
-					.optional()
-					.describe(
-						'Whether the folder is hidden from client users. Clients cannot see a hidden folder or its contents; internal project members are unaffected.',
-					),
 				name: z.string().max(255).optional().describe('Name of the folder.'),
 				position: z
 					.number()
@@ -3624,14 +3633,24 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'The integer sort position of this folder within its project.',
 					),
-				project_id: identifier
-					.optional()
-					.describe('The project this folder belongs to.'),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
 	'folders.archive': z.strictObject({ id: segment }),
 	'folders.restore': z.strictObject({ id: segment }),
+	'folders.setVisibility': z.strictObject({
+		id: segment,
+		body: z
+			.strictObject({
+				hidden: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether the folder is hidden from client users. Clients cannot see a hidden folder or its contents; internal project members are unaffected.',
+					),
+			})
+			.refine((v) => Object.keys(v).length > 0),
+	}),
 	'folders.reposition': z.strictObject({
 		id: segment,
 		body: z
@@ -3955,9 +3974,7 @@ export const productiveEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('The person responsible for this milestone, if any.'),
-			project_id: identifier
-				.optional()
-				.describe('The project this milestone belongs to.'),
+			project_id: identifier.describe('The project this milestone belongs to.'),
 		}),
 	}),
 	'milestones.update': z.strictObject({
@@ -4308,7 +4325,9 @@ export const productiveEndpointInputSchemas = {
 				attachment_ids: z
 					.array(identifier)
 					.optional()
-					.describe('File attachments included in this comment.'),
+					.describe(
+						'File attachments included in this comment. The list may replace the one that is there, so send every entry.',
+					),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
@@ -4536,6 +4555,56 @@ export const productiveEndpointInputSchemas = {
 		id: segment,
 		body: z.strictObject({ html: z.string().min(1) }),
 	}),
+	'docs.createUnder': z.strictObject({
+		body: z.strictObject({
+			cover_image_url: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('URL of the cover image displayed at the top of the page.'),
+			custom_fields: customFields.optional(),
+			icon_id: identifier
+				.nullable()
+				.optional()
+				.describe('ID of the icon displayed next to the page title.'),
+			markdown: z
+				.string()
+				.describe(
+					"Markdown source that is converted to the page's rich-text body. Required.",
+				),
+			position: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'The display order position of this page among its siblings.',
+				),
+			preferences: z
+				.union([z.string(), z.record(z.string(), z.json())])
+				.optional()
+				.describe(
+					'Page-level display preferences such as layout width, font size and default edit access.',
+				),
+			title: z.string().max(255).optional().describe('Title of the page.'),
+			attachment_ids: z
+				.array(identifier)
+				.optional()
+				.describe('Attachments linked to this page.'),
+			parent_page_id: identifier.describe(
+				'The parent page of this page in the hierarchy, if any.',
+			),
+			project_id: identifier
+				.nullable()
+				.optional()
+				.describe('The project this page is associated with, if any.'),
+			root_page_id: identifier
+				.nullable()
+				.optional()
+				.describe(
+					'The root Doc page of the hierarchy this page belongs to. Null for root pages themselves.',
+				),
+		}),
+	}),
 	'docs.create': z.strictObject({
 		body: z.strictObject({
 			cover_image_url: z
@@ -4571,20 +4640,10 @@ export const productiveEndpointInputSchemas = {
 				.array(identifier)
 				.optional()
 				.describe('Attachments linked to this page.'),
-			parent_page_id: identifier
-				.nullable()
-				.optional()
-				.describe('The parent page of this page in the hierarchy, if any.'),
 			project_id: identifier
 				.nullable()
 				.optional()
 				.describe('The project this page is associated with, if any.'),
-			root_page_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					'The root Doc page of the hierarchy this page belongs to. Null for root pages themselves.',
-				),
 		}),
 	}),
 	'docs.copy': z.strictObject({
@@ -5246,7 +5305,9 @@ export const productiveEndpointInputSchemas = {
 				tag_list: z
 					.array(z.string())
 					.optional()
-					.describe('Tags applied to this company.'),
+					.describe(
+						'Tags applied to this company. The list may replace the one that is there, so send every entry.',
+					),
 				parent_company_id: identifier
 					.nullable()
 					.optional()
@@ -5254,7 +5315,9 @@ export const productiveEndpointInputSchemas = {
 				subscriber_ids: z
 					.array(identifier)
 					.optional()
-					.describe('People who get updates about it.'),
+					.describe(
+						'People who get updates about it. The list may replace the one that is there, so send every entry.',
+					),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
@@ -5422,10 +5485,6 @@ export const productiveEndpointInputSchemas = {
 				color_id: identifier
 					.optional()
 					.describe("A placeholder's color; ignored for any other person."),
-				company_id: identifier.optional().describe('The company (client) ID.'),
-				custom_role_id: identifier
-					.optional()
-					.describe('ID of the custom role assigned to this person, if any.'),
 				job_role_id: identifier
 					.nullable()
 					.optional()
@@ -5436,17 +5495,12 @@ export const productiveEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe("ID of the person who is this person's direct manager."),
-				role_id: identifier.optional().describe('The built-in role type ID.'),
 				subsidiary_id: identifier
 					.nullable()
 					.optional()
 					.describe(
 						'ID of the subsidiary company this person belongs to, if any.',
 					),
-				time_tracking_policy_id: identifier
-					.nullable()
-					.optional()
-					.describe('ID of the time tracking policy applied to this person.'),
 				ai_assistant_avatar_url: z
 					.union([
 						z.enum([
@@ -5506,12 +5560,6 @@ export const productiveEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe("The person's nickname or preferred display name."),
-				shared_seat: z
-					.boolean()
-					.optional()
-					.describe(
-						'Whether the person holds a shared seat in the billing group.',
-					),
 				status_emoji: z
 					.string()
 					.nullable()
@@ -5529,16 +5577,59 @@ export const productiveEndpointInputSchemas = {
 				subscriber_ids: z
 					.array(identifier)
 					.optional()
-					.describe('IDs of people subscribed to follow this person.'),
+					.describe(
+						'IDs of people subscribed to follow this person. The list may replace the one that is there, so send every entry.',
+					),
 				tag_list: z
 					.array(z.string())
 					.optional()
-					.describe('Comma-separated list of tags applied to this person.'),
+					.describe(
+						'Comma-separated list of tags applied to this person. The list may replace the one that is there, so send every entry.',
+					),
 				time_off_status_sync: z
 					.boolean()
 					.optional()
 					.describe(
 						"Whether this person's time-off status is synced from an external calendar.",
+					),
+				title: z
+					.string()
+					.nullable()
+					.optional()
+					.describe("The person's job title (e.g. CEO, Manager, Developer)."),
+			})
+			.refine((v) => Object.keys(v).length > 0),
+	}),
+	'people.updateEmail': z.strictObject({
+		id: segment,
+		body: z
+			.strictObject({
+				email: z
+					.string()
+					.nullable()
+					.optional()
+					.describe("The person's email address."),
+			})
+			.refine((v) => Object.keys(v).length > 0),
+	}),
+	'people.updateAccess': z.strictObject({
+		id: segment,
+		body: z
+			.strictObject({
+				company_id: identifier.optional().describe('The company (client) ID.'),
+				custom_role_id: identifier
+					.optional()
+					.describe('ID of the custom role assigned to this person, if any.'),
+				role_id: identifier.optional().describe('The built-in role type ID.'),
+				time_tracking_policy_id: identifier
+					.nullable()
+					.optional()
+					.describe('ID of the time tracking policy applied to this person.'),
+				shared_seat: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether the person holds a shared seat in the billing group.',
 					),
 				time_unlocked: z
 					.boolean()
@@ -5574,23 +5665,6 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'Whether timesheet submission is disabled for this person.',
 					),
-				title: z
-					.string()
-					.nullable()
-					.optional()
-					.describe("The person's job title (e.g. CEO, Manager, Developer)."),
-			})
-			.refine((v) => Object.keys(v).length > 0),
-	}),
-	'people.updateEmail': z.strictObject({
-		id: segment,
-		body: z
-			.strictObject({
-				email: z
-					.string()
-					.nullable()
-					.optional()
-					.describe("The person's email address."),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
@@ -6764,7 +6838,9 @@ export const productiveEndpointInputSchemas = {
 				deal_type_id: z
 					.union([z.union([z.literal(1), z.literal(2)]), identifier])
 					.optional()
-					.describe('Whether this is a one-off deal or a retainer.'),
+					.describe(
+						'1 is internal and 2 is for a client. With 1, Productive replaces company_id with your own company.',
+					),
 				deal_value: z
 					.number()
 					.min(0)
@@ -6977,7 +7053,9 @@ export const productiveEndpointInputSchemas = {
 				deal_type_id: z
 					.union([z.union([z.literal(1), z.literal(2)]), identifier])
 					.optional()
-					.describe('Whether this is a one-off deal or a retainer.'),
+					.describe(
+						'1 is internal and 2 is for a client. With 1, Productive replaces company_id with your own company.',
+					),
 				deal_value: z
 					.number()
 					.min(0)
@@ -7082,28 +7160,12 @@ export const productiveEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe('How revenue is distributed across services.'),
-				rounding_interval_id: z
-					.union([
-						z.union([z.literal(1), z.literal(2), z.literal(3)]),
-						identifier,
-					])
-					.nullable()
-					.optional()
-					.describe(
-						'Time rounding interval for billable time (e.g. 15 minutes).',
-					),
-				rounding_method_id: z
-					.union([
-						z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-						identifier,
-					])
-					.nullable()
-					.optional()
-					.describe('How billable time is rounded (up, down, nearest).'),
 				tag_list: z
 					.array(z.string())
 					.optional()
-					.describe('Tags applied to this deal.'),
+					.describe(
+						'Tags applied to this deal. The list may replace the one that is there, so send every entry.',
+					),
 				time_entry_requirements: z
 					.array(z.enum(['note', 'task']))
 					.optional()
@@ -7131,7 +7193,12 @@ export const productiveEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe('The client contact person for this deal.'),
-				contact_ids: z.array(identifier).optional(),
+				contact_ids: z
+					.array(identifier)
+					.optional()
+					.describe(
+						'The list may replace the one that is there, so send every entry.',
+					),
 				deal_status_id: identifier
 					.optional()
 					.describe('Current pipeline stage of this deal.'),
@@ -7157,7 +7224,9 @@ export const productiveEndpointInputSchemas = {
 				subscriber_ids: z
 					.array(identifier)
 					.optional()
-					.describe('People who get updates about it.'),
+					.describe(
+						'People who get updates about it. The list may replace the one that is there, so send every entry.',
+					),
 				subsidiary_id: identifier
 					.nullable()
 					.optional()
@@ -7178,6 +7247,24 @@ export const productiveEndpointInputSchemas = {
 					.union([z.literal(1), z.literal(2)])
 					.optional()
 					.describe('Manual invoicing tracking status.'),
+				rounding_interval_id: z
+					.union([
+						z.union([z.literal(1), z.literal(2), z.literal(3)]),
+						identifier,
+					])
+					.nullable()
+					.optional()
+					.describe(
+						'Time rounding interval for billable time (e.g. 15 minutes).',
+					),
+				rounding_method_id: z
+					.union([
+						z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+						identifier,
+					])
+					.nullable()
+					.optional()
+					.describe('How billable time is rounded (up, down, nearest).'),
 				tax_rate_id: identifier
 					.nullable()
 					.optional()
@@ -9011,7 +9098,9 @@ export const productiveEndpointInputSchemas = {
 				tag_list: z
 					.array(z.string())
 					.optional()
-					.describe('Tags applied to this invoice.'),
+					.describe(
+						'Tags applied to this invoice. The list may replace the one that is there, so send every entry.',
+					),
 				tax1_name: z
 					.string()
 					.optional()
@@ -9053,7 +9142,9 @@ export const productiveEndpointInputSchemas = {
 				subscriber_ids: z
 					.array(identifier)
 					.optional()
-					.describe('People who get updates about it.'),
+					.describe(
+						'People who get updates about it. The list may replace the one that is there, so send every entry.',
+					),
 				subsidiary_id: identifier
 					.nullable()
 					.optional()
@@ -10123,6 +10214,49 @@ export const productiveEndpointInputSchemas = {
 		id: segment,
 		body: z
 			.strictObject({
+				custom_fields: customFields.optional(),
+				date: day.optional().describe('Date when the expense was incurred.'),
+				description: z.string().nullable().optional(),
+				name: z
+					.string()
+					.optional()
+					.describe(
+						'What the expense was for (travel, software, external costs, etc.).',
+					),
+				pay_on: day.nullable().optional().describe('Due date for payment.'),
+				position: z
+					.number()
+					.int()
+					.optional()
+					.describe('Position of this expense.'),
+				attachment_id: identifier
+					.nullable()
+					.optional()
+					.describe('Receipt or document attached to this expense.'),
+				person_id: identifier
+					.nullable()
+					.optional()
+					.describe('The person the expense was incurred for.'),
+				purchase_order_id: identifier
+					.nullable()
+					.optional()
+					.describe('The purchase order this expense belongs to, if any.'),
+				service_id: identifier
+					.nullable()
+					.optional()
+					.describe('The budget service this expense is allocated to.'),
+				vendor_id: identifier
+					.nullable()
+					.optional()
+					.describe('The vendor company this expense was paid to.'),
+			})
+			.refine((v) => Object.keys(v).length > 0),
+	}),
+	'expenses.remove': z.strictObject({ id: segment }),
+	'expenses.updateAmounts': z.strictObject({
+		id: segment,
+		body: z
+			.strictObject({
 				amount: z
 					.number()
 					.int()
@@ -10140,9 +10274,6 @@ export const productiveEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe('Currency code of the expense.'),
-				custom_fields: customFields.optional(),
-				date: day.optional().describe('Date when the expense was incurred.'),
-				description: z.string().nullable().optional(),
 				expense_line_items: z
 					.array(
 						z.strictObject({
@@ -10160,22 +10291,10 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'The markup percentage applied on top of the expense cost when billing to the client. Takes precedence over `billable_amount` if both are sent in the same request.',
 					),
-				name: z
-					.string()
-					.optional()
-					.describe(
-						'What the expense was for (travel, software, external costs, etc.).',
-					),
 				paid_on: day
 					.nullable()
 					.optional()
 					.describe('Date when the expense was actually paid.'),
-				pay_on: day.nullable().optional().describe('Due date for payment.'),
-				position: z
-					.number()
-					.int()
-					.optional()
-					.describe('Position of this expense.'),
 				quantity: z
 					.union([z.string(), z.number()])
 					.nullable()
@@ -10191,34 +10310,13 @@ export const productiveEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe('Whether the amount includes tax or is tax-exclusive.'),
-				attachment_id: identifier
-					.nullable()
-					.optional()
-					.describe('Receipt or document attached to this expense.'),
-				person_id: identifier
-					.nullable()
-					.optional()
-					.describe('The person the expense was incurred for.'),
-				purchase_order_id: identifier
-					.nullable()
-					.optional()
-					.describe('The purchase order this expense belongs to, if any.'),
-				service_id: identifier
-					.nullable()
-					.optional()
-					.describe('The budget service this expense is allocated to.'),
 				tax_rate_id: identifier
 					.nullable()
 					.optional()
 					.describe('The tax rate applied to this expense.'),
-				vendor_id: identifier
-					.nullable()
-					.optional()
-					.describe('The vendor company this expense was paid to.'),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
-	'expenses.remove': z.strictObject({ id: segment }),
 	'expenses.approve': z.strictObject({
 		id: segment,
 		body: z
@@ -10484,7 +10582,7 @@ export const productiveEndpointInputSchemas = {
 					.array(identifier)
 					.optional()
 					.describe(
-						'Array of IDs of users subscribed to receive notifications about this purchase order.',
+						'Array of IDs of users subscribed to receive notifications about this purchase order. The list may replace the one that is there, so send every entry.',
 					),
 				attachment_id: identifier
 					.nullable()
@@ -10740,7 +10838,9 @@ export const productiveEndpointInputSchemas = {
 				attachment_ids: z
 					.array(identifier)
 					.optional()
-					.describe('Files attached to this booking.'),
+					.describe(
+						'Files attached to this booking. The list may replace the one that is there, so send every entry.',
+					),
 				origin_id: identifier
 					.nullable()
 					.optional()
@@ -10977,7 +11077,9 @@ export const productiveEndpointInputSchemas = {
 				subscriber_ids: z
 					.array(identifier)
 					.optional()
-					.describe('People who get updates about it.'),
+					.describe(
+						'People who get updates about it. The list may replace the one that is there, so send every entry.',
+					),
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
@@ -11761,6 +11863,7 @@ export const productiveEndpointInputSchemas = {
 			name: z.string().optional().describe('The display name of this webhook.'),
 			target_url: z
 				.string()
+				.refine((value) => !masked(value), hiddenPart)
 				.describe('The URL where webhook event payloads are delivered.'),
 			type_id: z
 				.union([z.literal(1), z.literal(2)])
@@ -11817,6 +11920,7 @@ export const productiveEndpointInputSchemas = {
 					.describe('The display name of this webhook.'),
 				target_url: z
 					.string()
+					.refine((value) => !masked(value), hiddenPart)
 					.optional()
 					.describe('The URL where webhook event payloads are delivered.'),
 				type_id: z
@@ -13037,6 +13141,7 @@ export const productiveEndpointOutputSchemas = {
 	'tasks.create': z.looseObject({ data: taskRecord, included, meta }),
 	'tasks.update': z.looseObject({ data: taskRecord, included, meta }),
 	'tasks.remove': z.null(),
+	'tasks.move': z.looseObject({ data: taskRecord, included, meta }),
 	'tasks.setPrivacy': z.looseObject({ data: taskRecord, included, meta }),
 	'tasks.reposition': z.null(),
 	'tasks.moveDependent': z.looseObject({ data: taskRecord, included, meta }),
@@ -13070,6 +13175,11 @@ export const productiveEndpointOutputSchemas = {
 	'folders.update': z.looseObject({ data: folderRecord, included, meta }),
 	'folders.archive': z.looseObject({ data: folderRecord, included, meta }),
 	'folders.restore': z.looseObject({ data: folderRecord, included, meta }),
+	'folders.setVisibility': z.looseObject({
+		data: folderRecord,
+		included,
+		meta,
+	}),
 	'folders.reposition': z.looseObject({ data: folderRecord, included, meta }),
 	'folders.move': z.looseObject({ data: folderRecord, included, meta }),
 	'taskDependencies.list': z.looseObject({
@@ -13226,6 +13336,7 @@ export const productiveEndpointOutputSchemas = {
 	'docs.appendHtml': z.looseObject({ data: pageRecord, included, meta }),
 	'docs.replaceMarkdown': z.looseObject({ data: pageRecord, included, meta }),
 	'docs.replaceHtml': z.looseObject({ data: pageRecord, included, meta }),
+	'docs.createUnder': z.looseObject({ data: pageRecord, included, meta }),
 	'docs.create': z.looseObject({ data: pageRecord, included, meta }),
 	'docs.copy': z.looseObject({ data: pageRecord, included, meta }),
 	'docs.move': z.looseObject({ data: pageRecord, included, meta }),
@@ -13351,6 +13462,7 @@ export const productiveEndpointOutputSchemas = {
 	'people.create': z.looseObject({ data: personRecord, included, meta }),
 	'people.update': z.looseObject({ data: personRecord, included, meta }),
 	'people.updateEmail': z.looseObject({ data: personRecord, included, meta }),
+	'people.updateAccess': z.looseObject({ data: personRecord, included, meta }),
 	'people.invite': z.looseObject({ data: personRecord, included, meta }),
 	'people.resendInvitation': z.looseObject({
 		data: personRecord,
@@ -13860,6 +13972,11 @@ export const productiveEndpointOutputSchemas = {
 	'expenses.create': z.looseObject({ data: expenseRecord, included, meta }),
 	'expenses.update': z.looseObject({ data: expenseRecord, included, meta }),
 	'expenses.remove': z.null(),
+	'expenses.updateAmounts': z.looseObject({
+		data: expenseRecord,
+		included,
+		meta,
+	}),
 	'expenses.approve': z.looseObject({ data: expenseRecord, included, meta }),
 	'expenses.unapprove': z.looseObject({ data: expenseRecord, included, meta }),
 	'expenses.reject': z.looseObject({ data: expenseRecord, included, meta }),

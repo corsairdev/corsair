@@ -13,9 +13,9 @@ Part of the [Productive API reference](/plugins/productive/api), which lists eve
 
 `projects.archive`
 
-Archive a project.
+Archive a project. It also pauses its recurring budgets, marks its open budgets as delivered and removes its future bookings. Tasks and logged time stay.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.productive.api.projects.archive({ id: '120' });
@@ -405,7 +405,13 @@ Add a project. project_type_id 1 is internal and 2 is for a client.
 
 ```ts
 await corsair.productive.api.projects.create({
-	body: { name: 'Website redesign', project_type_id: 2, company_id: '55' },
+	body: {
+		name: 'Website redesign',
+		project_type_id: 2,
+		company_id: '55',
+		project_manager_id: '12',
+		workflow_id: '7',
+	},
 });
 ```
 
@@ -432,9 +438,9 @@ await corsair.productive.api.projects.create({
   task_custom_fields_ids?: (string | number)[],
   task_custom_fields_positions?: Record<string, JsonValue>,
   company_id?: string | number | null,
-  project_manager_id?: string | number,
+  project_manager_id: string | number,
   subsidiary_id?: string | number | null,
-  workflow_id?: string | number
+  workflow_id: string | number
 }
 ```
 </Accordion>
@@ -782,7 +788,7 @@ await corsair.productive.api.projects.remove({ id: '120' });
 
 `projects.restore`
 
-Bring back an archived project.
+Bring back an archived project. Productive does not say that bookings and budgets come back with it.
 
 **Risk:** `write`
 

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	BeforeHookResult,
 	CorsairWebhook,
@@ -219,6 +219,22 @@ const saved = z.object({
 	}),
 });
 type Saved = z.output<typeof saved>;
+// The saved ID says which organization and address the webhooks were made for. After a reconnect to another company the same numbers mean something else.
+const mark = (organizationId: string, target: string) =>
+	organizationId +
+	':' +
+	createHash('sha256').update(target).digest('hex').slice(0, 16) +
+	':';
+const idsFor = (key: string, vendorId: string) =>
+	vendorId.startsWith(
+		(JSON.parse(key) as { organizationId: string }).organizationId + ':',
+	)
+		? vendorId.split(':')[2]!.split(',').filter(Boolean)
+		: [];
+const gone = (e: unknown) => {
+	if (e instanceof ApiError && e.status === 404) return null;
+	throw e;
+};
 async function owned(key: string, wanted: (hook: Saved) => boolean) {
 	const found: Saved[] = [];
 	let args: Record<string, unknown> = { pageSize: 200, after: '' };
@@ -305,17 +321,33 @@ export const webhookContract: PluginWebhookContract = {
 			all.push(...made);
 			const keys = all.map((hook) => hook.attributes.signature_token);
 			return {
-				vendorId: all.map((hook) => hook.id).join(','),
+				vendorId:
+					mark(
+						(JSON.parse(ctx.key) as { organizationId: string }).organizationId,
+						target,
+					) + all.map((hook) => hook.id).join(','),
 				secret: keys.join(' '),
 			};
 		});
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {
 		await allowed(async () => {
-			for (const id of vendorId.split(',').filter(Boolean))
-				await send(ctx.key, 'webhooks.remove', { id }).catch((e: Error) => {
-					if (!(e instanceof ApiError && e.status === 404)) throw e;
-				});
+			for (const id of idsFor(ctx.key, vendorId)) {
+				const found = await sendRaw(ctx.key, 'webhooks.get', { id }).catch(
+					gone,
+				);
+				// Someone may have pointed it at another tool since. Only an address that is still ours goes.
+				const address =
+					found === null
+						? undefined
+						: z.looseObject({ data: saved }).parse(found).data.attributes
+								.target_url;
+				if (
+					address &&
+					vendorId.startsWith(mark(vendorId.split(':')[0]!, address))
+				)
+					await send(ctx.key, 'webhooks.remove', { id }).catch(gone);
+			}
 		});
 	},
 };

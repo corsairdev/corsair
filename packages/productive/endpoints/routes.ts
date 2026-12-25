@@ -60,15 +60,17 @@ export const routes = {
 		method: 'PATCH',
 		path: '/projects/{id}/archive',
 		query: [],
-		description: 'Archive a project.',
-		riskLevel: 'write',
+		description:
+			'Archive a project. It also pauses its recurring budgets, marks its open budgets as delivered and removes its future bookings. Tasks and logged time stay.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'projects.restore': {
 		method: 'PATCH',
 		path: '/projects/{id}/restore',
 		query: [],
-		description: 'Bring back an archived project.',
+		description:
+			'Bring back an archived project. Productive does not say that bookings and budgets come back with it.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -164,19 +166,16 @@ export const routes = {
 		path: '/tasks/{id}',
 		query: [],
 		description:
-			"Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To show or hide it from clients, use tasks.setPrivacy.",
+			"Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To move it, use tasks.move. To show or hide it from clients, use tasks.setPrivacy.",
 		riskLevel: 'write',
 		empty: false,
 		data: 'tasks',
 		links: {
 			service_id: ['service', 'services'],
 			subscriber_ids: ['subscribers', 'people', true],
-			task_list_id: ['task_list', 'task_lists'],
 			workflow_status_id: ['workflow_status', 'workflow_statuses'],
 			assignee_id: ['assignee', 'people'],
 			attachment_ids: ['attachments', 'attachments', true],
-			parent_task_id: ['parent_task', 'tasks'],
-			project_id: ['project', 'projects'],
 		},
 	},
 	'tasks.remove': {
@@ -187,6 +186,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
+	},
+	'tasks.move': {
+		method: 'PATCH',
+		path: '/tasks/{id}',
+		query: [],
+		description:
+			'Move a task to another task list, project or parent task. Clients who see the new place can see the task there, unless it is private.',
+		riskLevel: 'destructive',
+		empty: false,
+		data: 'tasks',
+		links: {
+			task_list_id: ['task_list', 'task_lists'],
+			parent_task_id: ['parent_task', 'tasks'],
+			project_id: ['project', 'projects'],
+		},
 	},
 	'tasks.setPrivacy': {
 		method: 'PATCH',
@@ -223,7 +237,8 @@ export const routes = {
 		method: 'POST',
 		path: '/tasks/copy',
 		query: [],
-		description: 'Copy a task or make one from a template.',
+		description:
+			'Copy a task or make one from a template. private says whether only project members can see the copy. Clients who see its place can see the others.',
 		riskLevel: 'write',
 		empty: false,
 		data: 'tasks',
@@ -269,14 +284,11 @@ export const routes = {
 		method: 'PATCH',
 		path: '/task_lists/{id}',
 		query: [],
-		description: 'Change a task list. Only the fields you send change.',
+		description:
+			'Rename a task list or change its place in the order. To move it to another folder, use taskLists.move.',
 		riskLevel: 'write',
 		empty: false,
 		data: 'task_lists',
-		links: {
-			folder_id: ['folder', 'folders'],
-			project_id: ['project', 'projects'],
-		},
 	},
 	'taskLists.archive': {
 		method: 'PATCH',
@@ -308,7 +320,7 @@ export const routes = {
 		path: '/task_lists/{id}/move',
 		query: [],
 		description:
-			'Move a task list with its tasks to another folder. map says which status becomes which when the workflow differs.',
+			'Move a task list with its tasks to another folder. Clients who see that folder can see them. In another project, people who are not members there are removed as assignees and followers. map says which status becomes which when the workflow differs.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'task_lists',
@@ -318,7 +330,8 @@ export const routes = {
 		method: 'POST',
 		path: '/task_lists/copy',
 		query: [],
-		description: 'Copy a task list with its tasks.',
+		description:
+			'Copy a task list with its tasks. Clients who see the folder can see the copy.',
 		riskLevel: 'write',
 		empty: false,
 		data: 'task_lists',
@@ -359,17 +372,17 @@ export const routes = {
 		method: 'PATCH',
 		path: '/folders/{id}',
 		query: [],
-		description: 'Change a folder. Only the fields you send change.',
+		description:
+			'Rename a folder or change its place in the order. For whether clients see it, use folders.setVisibility. To move it, use folders.move.',
 		riskLevel: 'write',
 		empty: false,
 		data: 'folders',
-		links: { project_id: ['project', 'projects'] },
 	},
 	'folders.archive': {
 		method: 'PATCH',
 		path: '/folders/{id}/archive',
 		query: [],
-		description: 'Archive a folder.',
+		description: 'Archive a folder with its task lists.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -377,9 +390,20 @@ export const routes = {
 		method: 'PATCH',
 		path: '/folders/{id}/restore',
 		query: [],
-		description: 'Bring back an archived folder.',
+		description:
+			'Bring back an archived folder with its task lists. Clients see it again if it is not hidden.',
 		riskLevel: 'write',
 		empty: false,
+	},
+	'folders.setVisibility': {
+		method: 'PATCH',
+		path: '/folders/{id}',
+		query: [],
+		description:
+			'Hide a folder from clients or show it. hidden false shows the folder and everything in it to clients who have access to the project.',
+		riskLevel: 'destructive',
+		empty: false,
+		data: 'folders',
 	},
 	'folders.reposition': {
 		method: 'PATCH',
@@ -395,7 +419,7 @@ export const routes = {
 		path: '/folders/{id}/move',
 		query: [],
 		description:
-			'Move a folder with its tasks to another project. map says which status becomes which when the workflow differs.',
+			'Move a folder with its task lists and tasks to another project. People who are not members there are removed as assignees and followers. map says which status becomes which when the workflow differs.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'folders',
@@ -537,7 +561,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/project_milestones/{id}',
 		query: [],
-		description: 'Change a project milestone. Only the fields you send change.',
+		description:
+			'Change a project milestone. Only the fields you send change. project_id moves it to another project.',
 		riskLevel: 'write',
 		empty: false,
 		data: 'project_milestones',
@@ -871,7 +896,7 @@ export const routes = {
 		query: [],
 		description:
 			'Add Markdown text to the end of a doc. If the doc is published, anyone with the link sees it.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'docs.appendHtml': {
@@ -880,7 +905,7 @@ export const routes = {
 		query: [],
 		description:
 			'Add HTML to the end of a doc. If the doc is published, anyone with the link sees it.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'docs.replaceMarkdown': {
@@ -901,12 +926,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'docs.create': {
+	'docs.createUnder': {
 		method: 'POST',
 		path: '/pages/create_with_markdown',
 		query: [],
-		description: 'Write a doc in Markdown, in a project or under another doc.',
-		riskLevel: 'write',
+		description:
+			'Write a doc in Markdown under another doc. Who can open that doc can open this one, and when it is published, anyone with the link can.',
+		riskLevel: 'destructive',
 		empty: false,
 		data: 'pages',
 		links: {
@@ -916,12 +942,27 @@ export const routes = {
 			root_page_id: ['root_page', 'pages'],
 		},
 	},
+	'docs.create': {
+		method: 'POST',
+		path: '/pages/create_with_markdown',
+		query: [],
+		description:
+			'Write a new doc in Markdown, in a project or on its own. To put it under another doc, use docs.createUnder.',
+		riskLevel: 'write',
+		empty: false,
+		data: 'pages',
+		links: {
+			attachment_ids: ['attachments', 'attachments', true],
+			project_id: ['project', 'projects'],
+		},
+	},
 	'docs.copy': {
 		method: 'POST',
 		path: '/pages/copy',
 		query: [],
-		description: 'Copy a doc.',
-		riskLevel: 'write',
+		description:
+			'Copy a doc with the docs under it. The copy of a doc under another one stays next to it, so when that doc is published, anyone with the link can read the copy.',
+		riskLevel: 'destructive',
 		empty: false,
 		data: 'pages',
 		links: {
@@ -934,7 +975,7 @@ export const routes = {
 		path: '/pages/{id}/move',
 		query: [],
 		description:
-			'Move a doc under another one. People who can open the new place can open it.',
+			'Move a doc under another one. It loses its own members and its project, and people who can open the new place can open it. When that is published, anyone with the link can.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'pages',
@@ -1345,6 +1386,16 @@ export const routes = {
 		query: [],
 		description:
 			'Change the email of a person. Someone who is a user signs in with it.',
+		riskLevel: 'destructive',
+		empty: false,
+		data: 'people',
+	},
+	'people.updateAccess': {
+		method: 'PATCH',
+		path: '/people/{id}',
+		query: [],
+		description:
+			'Change what a person may do: their role, company, seat and time tracking rules. A role decides what they can see and change. company_id can turn a colleague into a client contact or back. The time_unlocked fields let them change time that is locked.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'people',
@@ -1867,7 +1918,7 @@ export const routes = {
 		path: '/deals/{id}',
 		query: [],
 		description:
-			'Change the currency, tax rate or invoicing state of a deal or budget.',
+			'Change the currency, tax rate, invoicing state or how billable time is rounded on a deal or budget. It changes what the client is billed.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'deals',
@@ -2982,7 +3033,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/expenses/{id}',
 		query: [],
-		description: 'Change an expense.',
+		description:
+			'Change the name, date, description, person, vendor or service of an expense. For amounts, markup and payment, use expenses.updateAmounts.',
 		riskLevel: 'write',
 		empty: false,
 		data: 'expenses',
@@ -2991,7 +3043,6 @@ export const routes = {
 			person_id: ['person', 'people'],
 			purchase_order_id: ['purchase_order', 'purchase_orders'],
 			service_id: ['service', 'services'],
-			tax_rate_id: ['tax_rate', 'tax_rates'],
 			vendor_id: ['vendor', 'companies'],
 		},
 	},
@@ -3003,6 +3054,17 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
+	},
+	'expenses.updateAmounts': {
+		method: 'PATCH',
+		path: '/expenses/{id}',
+		query: [],
+		description:
+			'Change what an expense costs, what the client is billed for it, its tax, or whether it is paid.',
+		riskLevel: 'destructive',
+		empty: false,
+		data: 'expenses',
+		links: { tax_rate_id: ['tax_rate', 'tax_rates'] },
 	},
 	'expenses.approve': {
 		method: 'PATCH',

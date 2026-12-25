@@ -1,7 +1,7 @@
 ---
 title: "Productive API: Folders"
 sidebarTitle: "Folders"
-description: "Productive API reference for Folders: 8 `productive.api.*` operations with input and output types."
+description: "Productive API reference for Folders: 9 `productive.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Productive API reference](/plugins/productive/api), which lists eve
 
 `folders.archive`
 
-Archive a folder.
+Archive a folder with its task lists.
 
 **Risk:** `write`
 
@@ -341,7 +341,7 @@ await corsair.productive.api.folders.list({ pageSize: 50 });
 
 `folders.move`
 
-Move a folder with its tasks to another project. map says which status becomes which when the workflow differs.
+Move a folder with its task lists and tasks to another project. People who are not members there are removed as assignees and followers. map says which status becomes which when the workflow differs.
 
 **Risk:** `destructive`
 
@@ -523,7 +523,7 @@ await corsair.productive.api.folders.reposition({
 
 `folders.restore`
 
-Bring back an archived folder.
+Bring back an archived folder with its task lists. Clients see it again if it is not hidden.
 
 **Risk:** `write`
 
@@ -593,16 +593,16 @@ await corsair.productive.api.folders.restore({ id: '120' });
 
 ---
 
-## update
+## setVisibility
 
-`folders.update`
+`folders.setVisibility`
 
-Change a folder. Only the fields you send change.
+Hide a folder from clients or show it. hidden false shows the folder and everything in it to clients who have access to the project.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.productive.api.folders.update({
+await corsair.productive.api.folders.setVisibility({
 	id: '120',
 	body: { hidden: true },
 });
@@ -620,10 +620,97 @@ await corsair.productive.api.folders.update({
 
 ```text
 {
-  hidden?: boolean,
+  hidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    archived_at?: string | null | null,
+    hidden?: boolean | null,
+    name?: string | null | null,
+    placement?: number | string | null | null,
+    position?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Rename a folder or change its place in the order. For whether clients see it, use folders.setVisibility. To move it, use folders.move.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.folders.update({
+	id: '120',
+	body: { name: 'Website redesign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
   name?: string,
-  position?: number,
-  project_id?: string | number
+  position?: number
 }
 ```
 </Accordion>

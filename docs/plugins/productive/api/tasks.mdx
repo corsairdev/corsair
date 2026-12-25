@@ -1,7 +1,7 @@
 ---
 title: "Productive API: Tasks"
 sidebarTitle: "Tasks"
-description: "Productive API reference for Tasks: 9 `productive.api.*` operations with input and output types."
+description: "Productive API reference for Tasks: 10 `productive.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,17 +13,19 @@ Part of the [Productive API reference](/plugins/productive/api), which lists eve
 
 `tasks.copy`
 
-Copy a task or make one from a template.
+Copy a task or make one from a template. private says whether only project members can see the copy. Clients who see its place can see the others.
 
 **Risk:** `write`
 
 ```ts
 await corsair.productive.api.tasks.copy({
 	body: {
+		private: true,
 		title: 'Draft the launch plan',
-		project_id: '12',
-		template_id: '12',
-		workflow_status_id: '12',
+		project_id: '31002',
+		task_list_id: '7781',
+		template_id: '120',
+		workflow_status_id: '101',
 	},
 });
 ```
@@ -55,7 +57,7 @@ await corsair.productive.api.tasks.copy({
   copy_subscribers?: boolean,
   copy_tags?: boolean,
   copy_task_dependencies?: boolean,
-  private?: boolean,
+  private: boolean,
   template_description?: string,
   title: string,
   parent_task_id?: string | number,
@@ -557,6 +559,135 @@ await corsair.productive.api.tasks.list({ pageSize: 50 });
 
 ---
 
+## move
+
+`tasks.move`
+
+Move a task to another task list, project or parent task. Clients who see the new place can see the task there, unless it is private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.tasks.move({
+	id: '120',
+	body: { task_list_id: '12' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  task_list_id?: string | number | null,
+  parent_task_id?: string | number | null,
+  project_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    billable_time?: number | string | null | null,
+    blocking_dependency_count?: number | string | null,
+    booked_time?: number | string | null,
+    bookings_count?: number | string | null,
+    closed?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    creation_method_id?: string | number | null | null,
+    custom_fields?: JsonValue | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    due_date?: string | null | null,
+    due_time?: string | null | null,
+    future_booked_time?: number | string | null,
+    initial_estimate?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    level?: number | string | null,
+    linked_dependency_count?: number | string | null,
+    number?: string | null | null,
+    open_subtask_count?: number | string | null | null,
+    open_todo_count?: number | string | null | null,
+    placement?: number | string | null | null,
+    private?: boolean | null,
+    remaining_time?: number | string | null | null,
+    repeat_on_date?: string | null | null,
+    repeat_on_interval?: number | string | null | null,
+    repeat_on_monthday?: number | string | null | null,
+    repeat_on_weekday?: (number | string | null)[] | null,
+    repeat_origin_id?: string | number | null | null,
+    repeat_schedule_id?: string | number | null | null,
+    start_date?: string | null | null,
+    subtask_count?: number | string | null | null,
+    subtask_placement?: number | string | null | null,
+    tag_list?: (string | null)[] | null,
+    task_dependency_count?: number | string | null,
+    task_number?: string | null | null,
+    title?: string | null,
+    todo_assignee_ids?: (string | number | null)[] | null,
+    todo_count?: number | string | null | null,
+    type_id?: string | number | null | null,
+    updated_at?: string | null,
+    waiting_on_dependency_count?: number | string | null,
+    worked_time?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## moveDependent
 
 `tasks.moveDependent`
@@ -883,7 +1014,7 @@ await corsair.productive.api.tasks.setPrivacy({
 
 `tasks.update`
 
-Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To show or hide it from clients, use tasks.setPrivacy.
+Change a task: title, dates, status, assignee, estimate or tags. The organization's automations may message people or clients. To move it, use tasks.move. To show or hide it from clients, use tasks.setPrivacy.
 
 **Risk:** `write`
 
@@ -926,12 +1057,9 @@ await corsair.productive.api.tasks.update({
   type_id?: 1 | 3 | null,
   service_id?: string | number | null,
   subscriber_ids?: (string | number)[],
-  task_list_id?: string | number | null,
   workflow_status_id?: string | number,
   assignee_id?: string | number | null,
-  attachment_ids?: (string | number)[],
-  parent_task_id?: string | number | null,
-  project_id?: string | number
+  attachment_ids?: (string | number)[]
 }
 ```
 </Accordion>

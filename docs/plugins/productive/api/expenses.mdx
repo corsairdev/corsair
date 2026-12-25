@@ -1,7 +1,7 @@
 ---
 title: "Productive API: Expenses"
 sidebarTitle: "Expenses"
-description: "Productive API reference for Expenses: 9 `productive.api.*` operations with input and output types."
+description: "Productive API reference for Expenses: 10 `productive.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -1128,12 +1128,179 @@ await corsair.productive.api.expenses.unreject({
 
 `expenses.update`
 
-Change an expense.
+Change the name, date, description, person, vendor or service of an expense. For amounts, markup and payment, use expenses.updateAmounts.
 
 **Risk:** `write`
 
 ```ts
 await corsair.productive.api.expenses.update({
+	id: '120',
+	body: {
+		custom_fields: { 1234: 'Gold' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  custom_fields?: Record<string, JsonValue>,
+  date?: string,
+  description?: string | null,
+  name?: string,
+  pay_on?: string | null,
+  position?: number,
+  attachment_id?: string | number | null,
+  person_id?: string | number | null,
+  purchase_order_id?: string | number | null,
+  service_id?: string | number | null,
+  vendor_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    description?: string | null | null,
+    export_error?: {
+      affected_elements?: (string | {
+        name?: string | null,
+        reason?: string | null
+      })[] | null,
+      code?: string | null,
+      detail?: string | null,
+      help_url?: string | null,
+      title?: string | null,
+      request_id?: string | number | null
+    } | null | null,
+    export_status?: number | string | null,
+    allocation_status?: string | null,
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    amount_with_tax?: number | string | null,
+    amount_with_tax_default?: number | string | null,
+    amount_with_tax_normalized?: number | string | null,
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    billable_amount?: number | string | null,
+    billable_amount_default?: number | string | null,
+    billable_amount_normalized?: number | string | null,
+    company_reference_id?: string | number | null | null,
+    created_at?: string | null | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    custom_fields?: JsonValue | null,
+    date?: string | null | null,
+    deleted_at?: string | null | null,
+    draft?: boolean | null | null,
+    exchange_date?: string | null | null,
+    exchange_rate?: string | null | null,
+    exchange_rate_normalized?: string | null | null,
+    export_id?: string | number | null | null,
+    export_integration_type_id?: string | number | null | null,
+    export_url?: string | null | null,
+    exported?: boolean | null,
+    exported_at?: string | null | null,
+    external_payment_id?: string | number | null | null,
+    invoiced?: boolean | null,
+    line_items_count?: number | string | null,
+    markup?: string | null,
+    name?: string | null | null,
+    paid_on?: string | null | null,
+    pay_on?: string | null | null,
+    position?: number | string | null | null,
+    profit?: number | string | null,
+    profit_default?: number | string | null,
+    profit_normalized?: number | string | null,
+    quantity?: string | null | null,
+    quantity_received?: string | null | null,
+    recognized_revenue?: number | string | null,
+    recognized_revenue_default?: number | string | null,
+    recognized_revenue_normalized?: number | string | null,
+    reimbursable?: boolean | null | null,
+    reimbursed_on?: string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    tax_inclusion?: boolean | null,
+    total_amount?: number | string | null,
+    total_amount_default?: number | string | null,
+    total_amount_normalized?: number | string | null,
+    total_amount_with_tax?: number | string | null,
+    total_amount_with_tax_default?: number | string | null,
+    total_amount_with_tax_normalized?: number | string | null,
+    updated_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAmounts
+
+`expenses.updateAmounts`
+
+Change what an expense costs, what the client is billed for it, its tax, or whether it is paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.expenses.updateAmounts({
 	id: '120',
 	body: { amount: 60 },
 });
@@ -1154,9 +1321,6 @@ await corsair.productive.api.expenses.update({
   amount?: number,
   billable_amount?: number | null,
   currency?: string,
-  custom_fields?: Record<string, JsonValue>,
-  date?: string,
-  description?: string | null,
   expense_line_items?: {
     name?: string,
     position?: number,
@@ -1164,19 +1328,11 @@ await corsair.productive.api.expenses.update({
     unit_price?: number
   }[],
   markup?: string | number,
-  name?: string,
   paid_on?: string | null,
-  pay_on?: string | null,
-  position?: number,
   quantity?: string | number | null,
   reimbursable?: boolean,
   tax_inclusion?: boolean,
-  attachment_id?: string | number | null,
-  person_id?: string | number | null,
-  purchase_order_id?: string | number | null,
-  service_id?: string | number | null,
-  tax_rate_id?: string | number | null,
-  vendor_id?: string | number | null
+  tax_rate_id?: string | number | null
 }
 ```
 </Accordion>

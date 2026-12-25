@@ -1,7 +1,7 @@
 ---
 title: "Productive API: Docs"
 sidebarTitle: "Docs"
-description: "Productive API reference for Docs: 12 `productive.api.*` operations with input and output types."
+description: "Productive API reference for Docs: 13 `productive.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -15,7 +15,7 @@ Part of the [Productive API reference](/plugins/productive/api), which lists eve
 
 Add HTML to the end of a doc. If the doc is published, anyone with the link sees it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.productive.api.docs.appendHtml({
@@ -117,7 +117,7 @@ await corsair.productive.api.docs.appendHtml({
 
 Add Markdown text to the end of a doc. If the doc is published, anyone with the link sees it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.productive.api.docs.appendMarkdown({
@@ -217,9 +217,9 @@ await corsair.productive.api.docs.appendMarkdown({
 
 `docs.copy`
 
-Copy a doc.
+Copy a doc with the docs under it. The copy of a doc under another one stays next to it, so when that doc is published, anyone with the link can read the copy.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.productive.api.docs.copy({
@@ -319,7 +319,7 @@ await corsair.productive.api.docs.copy({
 
 `docs.create`
 
-Write a doc in Markdown, in a project or under another doc.
+Write a new doc in Markdown, in a project or on its own. To put it under another doc, use docs.createUnder.
 
 **Risk:** `write`
 
@@ -348,7 +348,115 @@ await corsair.productive.api.docs.create({
   preferences?: string | Record<string, JsonValue>,
   title?: string,
   attachment_ids?: (string | number)[],
-  parent_page_id?: string | number | null,
+  project_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    body?: string | null | null,
+    cover_image_meta?: string | null | null,
+    cover_image_url?: string | null | null,
+    created_at?: string | null,
+    custom_fields?: JsonValue | null,
+    edited_at?: string | null | null,
+    icon_id?: string | number | null | null,
+    last_activity_at?: string | null | null,
+    parent_page_id?: string | number | null | null,
+    position?: number | string | null | null,
+    preferences?: JsonValue | null,
+    public?: boolean | null | null,
+    public_access?: boolean | null | null,
+    public_uuid?: string | null | null,
+    root_page_id?: string | number | null | null,
+    title?: string | null | null,
+    updated_at?: string | null,
+    version_number?: number | string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUnder
+
+`docs.createUnder`
+
+Write a doc in Markdown under another doc. Who can open that doc can open this one, and when it is published, anyone with the link can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.docs.createUnder({
+	body: { markdown: '## Agenda', title: 'Kickoff', parent_page_id: '120' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cover_image_url?: string | null,
+  custom_fields?: Record<string, JsonValue>,
+  icon_id?: string | number | null,
+  markdown: string,
+  position?: number,
+  preferences?: string | Record<string, JsonValue>,
+  title?: string,
+  attachment_ids?: (string | number)[],
+  parent_page_id: string | number,
   project_id?: string | number | null,
   root_page_id?: string | number | null
 }
@@ -619,7 +727,7 @@ await corsair.productive.api.docs.list({ pageSize: 50 });
 
 `docs.move`
 
-Move a doc under another one. People who can open the new place can open it.
+Move a doc under another one. It loses its own members and its project, and people who can open the new place can open it. When that is published, anyone with the link can.
 
 **Risk:** `destructive`
 

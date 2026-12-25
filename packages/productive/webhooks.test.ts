@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { productive } from './index';
@@ -113,6 +113,11 @@ describe('webhook setup', () => {
 			...more,
 		},
 	});
+	const mine = (ids: string) =>
+		'42:' +
+		createHash('sha256').update(target).digest('hex').slice(0, 16) +
+		':' +
+		ids;
 	// A small stand-in for the vendor. failAt makes one create fail.
 	const vendor = (have: ReturnType<typeof hook>[], failAt = 0) => {
 		let next = 100;
@@ -159,6 +164,7 @@ describe('webhook setup', () => {
 		);
 		expect(new Set(events).size).toBe(33);
 		expect(made.vendorId.split(',')).toHaveLength(33);
+		expect(made.vendorId.startsWith(mine('100,'))).toBe(true);
 		expect(made.secret!.split(' ')[0]).toBe('s100');
 	});
 	it('keeps what works, turns on what stopped and makes only what is missing', async () => {
@@ -173,7 +179,7 @@ describe('webhook setup', () => {
 			'https://api.productive.io/api/v2/webhooks/2/activate',
 		]);
 		expect(calls(mock, 'DELETE')).toHaveLength(0);
-		expect(made.vendorId.startsWith('1,2,100')).toBe(true);
+		expect(made.vendorId.startsWith(mine('1,2,100'))).toBe(true);
 		expect(made.secret!.startsWith('s1 s2 s100')).toBe(true);
 	});
 	it('removes only the new ones after a failure and says what is needed', async () => {
@@ -219,12 +225,45 @@ describe('webhook setup', () => {
 					{ status: 404 },
 				),
 			);
-		await contract.unsubscribe!({ key }, { vendorId: '1,2', resource: '' });
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: mine('1,2'), resource: '' },
+		);
 		expect(mock).toHaveBeenCalledTimes(2);
 		mock.mockImplementation(async () => Response.json({}, { status: 500 }));
 		await expect(
-			contract.unsubscribe!({ key }, { vendorId: '1', resource: '' }),
+			contract.unsubscribe!({ key }, { vendorId: mine('1'), resource: '' }),
 		).rejects.toThrow();
+	});
+	it('removes only webhooks that still send to us, in the organization they were made in', async () => {
+		const answer = (address: string) =>
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async (_url, init) =>
+					init?.method === 'GET'
+						? Response.json({ data: hook(1, 1, { target_url: address }) })
+						: new Response(null, { status: 204 }),
+				);
+		let mock = answer(target);
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: mine('1,2'), resource: '' },
+		);
+		expect(calls(mock, 'DELETE')).toHaveLength(2);
+		mock.mockClear();
+		// Connected to another company since
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: mine('1,2').replace('42:', '7:'), resource: '' },
+		);
+		expect(mock).toHaveBeenCalledTimes(0);
+		mock.mockRestore();
+		mock = answer('https://other-tool.example.org/');
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: mine('1,2'), resource: '' },
+		);
+		expect(calls(mock, 'DELETE')).toHaveLength(0);
 	});
 });
 
