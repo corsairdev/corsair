@@ -1,0 +1,336 @@
+---
+title: "Teable API: Automations"
+sidebarTitle: "Automations"
+description: "Teable API reference for Automations: 7 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`automations.delete`
+
+Delete an automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.automations.delete({ baseId: 'bseR8kT2pVqXyZ1aBcD', workflowId: 'wflR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`automations.get`
+
+Read one automation with its steps. The settings of the steps are left out, because they can hold tokens and passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.automations.get({ baseId: 'bseR8kT2pVqXyZ1aBcD', workflowId: 'wflR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `hasDraft` | `boolean \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`automations.getRun`
+
+Read the steps of one run with their input, output and error.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.automations.getRun({ baseId: 'bseR8kT2pVqXyZ1aBcD', workflowId: 'wflR8kT2pVqXyZ1aBcD', runId: 'wrnR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `runId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  nodeId?: number | string | null,
+  nodeType?: string | null,
+  nodeName?: string | null,
+  nodeCategory?: string | null,
+  createdTime?: string | null,
+  testedTime?: string | null,
+  spent?: number | string | null,
+  inputRaw?: JsonValue | null,
+  outputRaw?: JsonValue | null,
+  inputVariables?: JsonValue | null,
+  outputVariables?: JsonValue | null,
+  errorMsg?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`automations.list`
+
+List the automations of a project and whether they are on. The settings of the steps are left out, because they can hold tokens and passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.automations.list({ baseId: 'bseR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  isActive?: boolean | null,
+  hasDraft?: boolean | null,
+  nodes?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRuns
+
+`automations.listRuns`
+
+List the runs of an automation, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.automations.listRuns({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	workflowId: 'wflR8kT2pVqXyZ1aBcD',
+	status: 'failed',
+	take: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `status` | `success \| failed \| running \| canceled \| pending` | No | — |
+| `skip` | `number` | No | How many to skip. |
+| `take` | `number` | No | — |
+| `createdTimeStart` | `string` | No | — |
+| `createdTimeEnd` | `string` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rowCount` | `number \| string \| null` | No | — |
+| `runs` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  errorMsg?: JsonValue | null,
+  spent?: number | string | null,
+  createdTime?: string | null,
+  retryOfRunId?: number | string | null,
+  snapshotId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rerun
+
+`automations.rerun`
+
+Run a failed automation run again. Steps such as emails are sent again, unless it starts after them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.automations.rerun({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	workflowId: 'wflR8kT2pVqXyZ1aBcD',
+	runId: 'wrnR8kT2pVqXyZ1aBcD',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `runId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resumeFromNodeId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newRunId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setActive
+
+`automations.setActive`
+
+Turn an automation on or off. When it is on it runs by itself and can send messages. Turning it on also publishes its unpublished changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.automations.setActive({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	workflowId: 'wflR8kT2pVqXyZ1aBcD',
+	body: { method: 'deactivate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: activate | deactivate
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

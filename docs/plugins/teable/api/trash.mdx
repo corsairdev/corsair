@@ -1,0 +1,162 @@
+---
+title: "Teable API: Trash"
+sidebarTitle: "Trash"
+description: "Teable API reference for Trash: 3 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listItems
+
+`trash.listItems`
+
+List what is in the trash of a project (tables and more) or of a table (records, fields, views).
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.trash.listItems({ resourceId: 'tblR8kT2pVqXyZ1aBcD', resourceType: 'table' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string` | Yes | Project or table ID. |
+| `resourceType` | `base \| table` | Yes | — |
+| `cursor` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trashItems` | `object[]` | Yes | — |
+| `userMap` | `JsonValue \| null` | No | — |
+| `resourceMap` | `JsonValue \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trashItems full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    resourceId?: number | string | null,
+    resourceType?: string | null,
+    deletedTime?: string | null,
+    deletedBy?: string | null
+  } | {
+    id?: number | string | null,
+    resourceIds?: string[] | null,
+    totalResourceCount?: number | string | null,
+    resourceType?: string | null,
+    deletedTime?: string | null,
+    deletedBy?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecords
+
+`trash.listRecords`
+
+List the deleted records in one trash item.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.trash.listRecords({ trashId: 'trsR8kT2pVqXyZ1aBcD', tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trashId` | `number \| string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `userMap` | `JsonValue \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  recordId?: number | string | null,
+  record?: {
+    id?: number | string | null,
+    name?: string | null,
+    fields?: Record<string, JsonValue> | null,
+    autoNumber?: number | string | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null,
+    createdBy?: string | null,
+    lastModifiedBy?: string | null,
+    permissions?: JsonValue | null,
+    undeletable?: boolean | null
+  } | null,
+  deletedTime?: string | null,
+  deletedBy?: string | null,
+  recordCreatedTime?: string | null,
+  recordCreatedBy?: string | null,
+  recordLastModifiedTime?: string | null,
+  recordLastModifiedBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`trash.restore`
+
+Put something from the trash back where it was. Restoring brings back its records, links and automations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.trash.restore({ trashId: 'trsR8kT2pVqXyZ1aBcD', tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trashId` | `number \| string` | Yes | — |
+| `tableId` | `string` | No | Needed for records, fields and views of a table. |
+
+
+
+**Output:** `null`
+
+
+---
+

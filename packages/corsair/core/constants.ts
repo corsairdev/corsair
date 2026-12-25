@@ -1609,6 +1609,7 @@ export const BaseProviders = [
 	'tavilymcp',
 	'templated',
 	'textcortex',
+	'teable',
 	'teamcamp',
 	'teams',
 	'teamwork',
@@ -3439,6 +3440,7 @@ export const ProviderDisplayNames = {
 	tavilymcp: 'Tavily MCP',
 	templated: 'Templated',
 	textcortex: 'TextCortex',
+	teable: 'Teable',
 	teamcamp: 'Teamcamp',
 	teams: 'Teams',
 	teamwork: 'Teamwork',
@@ -5276,6 +5278,7 @@ export type AllProviders =
 	| 'tavilymcp'
 	| 'templated'
 	| 'textcortex'
+	| 'teable'
 	| 'teamcamp'
 	| 'teams'
 	| 'teamwork'

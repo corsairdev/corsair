@@ -1,0 +1,296 @@
+---
+title: "Teable API: Totals"
+sidebarTitle: "Totals"
+description: "Teable API reference for Totals: 3 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countByGroup
+
+`totals.countByGroup`
+
+Count records per group, such as per status.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.totals.countByGroup({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	groupBy: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', order: 'asc' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `string` | No | Use the filter, sort and visible fields of this view. |
+| `filter` | `object` | No | Conditions on fields, such as &#123;"conjunction":"and","filterSet":[&#123;"fieldId":"fld…","operator":"is","value":"Done"&#125;]&#125;. Groups can be nested twice. |
+| `search` | `string[]` | No | Text to find, then optionally the field ID to look in, then "true" to return only the matches, such as ["mug","fld…","true"]. |
+| `ignoreViewQuery` | `boolean` | No | Ignore the filter and sort of the view. |
+| `groupBy` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  conjunction: and | or,
+  filterSet: (
+    {
+      fieldId: string,
+      operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+      value?: JsonValue,
+      isSymbol?: boolean
+    } | {
+      conjunction: and | or,
+      filterSet: (
+        {
+          fieldId: string,
+          operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+          value?: JsonValue,
+          isSymbol?: boolean
+        } | {
+          conjunction: and | or,
+          filterSet: {
+            fieldId: string,
+            operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+            value?: JsonValue,
+            isSymbol?: boolean
+          }[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="groupBy full type">
+
+```text
+{
+  fieldId: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    type?: number | string | null,
+    depth?: number | string | null,
+    value?: JsonValue | null,
+    isCollapsed?: boolean | null
+  } | {
+    type?: number | string | null,
+    count?: number | string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## countRecords
+
+`totals.countRecords`
+
+Count the records of a table or view, with a filter if you send one.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.totals.countRecords({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	filter: {
+		conjunction: 'and',
+		filterSet: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', operator: 'is', value: 'Todo' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `string` | No | Use the filter, sort and visible fields of this view. |
+| `filter` | `object` | No | Conditions on fields, such as &#123;"conjunction":"and","filterSet":[&#123;"fieldId":"fld…","operator":"is","value":"Done"&#125;]&#125;. Groups can be nested twice. |
+| `filterByTql` | `string` | No | A filter written as text, such as &#123;Status&#125; = 'Done' AND &#123;Amount&#125; &gt; 5. |
+| `search` | `string[]` | No | Text to find, then optionally the field ID to look in, then "true" to return only the matches, such as ["mug","fld…","true"]. |
+| `ignoreViewQuery` | `boolean` | No | Ignore the filter and sort of the view. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  conjunction: and | or,
+  filterSet: (
+    {
+      fieldId: string,
+      operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+      value?: JsonValue,
+      isSymbol?: boolean
+    } | {
+      conjunction: and | or,
+      filterSet: (
+        {
+          fieldId: string,
+          operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+          value?: JsonValue,
+          isSymbol?: boolean
+        } | {
+          conjunction: and | or,
+          filterSet: {
+            fieldId: string,
+            operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+            value?: JsonValue,
+            isSymbol?: boolean
+          }[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rowCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`totals.get`
+
+Calculate sums, averages, counts and other totals of fields, for the whole table or per group.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.totals.get({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	field: {
+		sum: ['fldR8kT2pVqXyZ1aBcD'],
+	},
+	filter: {
+		conjunction: 'and',
+		filterSet: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', operator: 'is', value: 'Todo' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `string` | No | Use the filter, sort and visible fields of this view. |
+| `filter` | `object` | No | Conditions on fields, such as &#123;"conjunction":"and","filterSet":[&#123;"fieldId":"fld…","operator":"is","value":"Done"&#125;]&#125;. Groups can be nested twice. |
+| `filterByTql` | `string` | No | A filter written as text, such as &#123;Status&#125; = 'Done' AND &#123;Amount&#125; &gt; 5. |
+| `search` | `string[]` | No | Text to find, then optionally the field ID to look in, then "true" to return only the matches, such as ["mug","fld…","true"]. |
+| `ignoreViewQuery` | `boolean` | No | Ignore the filter and sort of the view. |
+| `field` | `Record<string, string[]>` | No | Function names with field IDs, such as &#123;"sum":["fld…"],"average":["fld…"]&#125;. Others are count, empty, filled, unique, max, min, percentFilled, earliestDate and latestDate. |
+| `groupBy` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  conjunction: and | or,
+  filterSet: (
+    {
+      fieldId: string,
+      operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+      value?: JsonValue,
+      isSymbol?: boolean
+    } | {
+      conjunction: and | or,
+      filterSet: (
+        {
+          fieldId: string,
+          operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+          value?: JsonValue,
+          isSymbol?: boolean
+        } | {
+          conjunction: and | or,
+          filterSet: {
+            fieldId: string,
+            operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+            value?: JsonValue,
+            isSymbol?: boolean
+          }[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="groupBy full type">
+
+```text
+{
+  fieldId: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  aggregations?: {
+    fieldId?: number | string | null,
+    total?: {
+      value?: JsonValue | null,
+      aggFunc?: string | null
+    } | null,
+    group?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

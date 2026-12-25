@@ -1,0 +1,502 @@
+---
+title: "Teable API: Bases"
+sidebarTitle: "Bases"
+description: "Teable API reference for Bases: 10 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bases.create`
+
+Create an empty project in a space.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.bases.create({
+	body: { spaceId: 'spcR8kT2pVqXyZ1aBcD', name: 'Launch plan' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spaceId: string,
+  name: string,
+  icon?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `spaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`bases.delete`
+
+Move a project and all its tables to the trash. Restoring it is only possible in the Teable app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.bases.delete({ baseId: 'bseR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`bases.duplicate`
+
+Copy a project into a space. Everyone in that space can open the copy, with the records if you include them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.bases.duplicate({
+	body: {
+		fromBaseId: 'bseR8kT2pVqXyZ1aBcD',
+		spaceId: 'spcR8kT2pVqXyZ1aBcD',
+		withRecords: false,
+		name: 'Launch plan copy',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromBaseId: string,
+  spaceId: string,
+  withRecords?: boolean,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `spaceId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`bases.get`
+
+Read one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.bases.get({ baseId: 'bseR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `spaceId` | `number \| string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `collaboratorType` | `string \| null` | No | — |
+| `restrictedAuthority` | `boolean \| null` | No | — |
+| `enabledAuthority` | `boolean \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `personalOrder` | `number \| string \| null` | No | — |
+| `template` | `JsonValue \| null` | No | — |
+| `createdUser` | `object \| null` | No | — |
+| `isCanary` | `boolean \| null` | No | — |
+| `v2Status` | `JsonValue \| null` | No | — |
+| `isShared` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdUser full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPermissions
+
+`bases.getPermissions`
+
+Read what this connection may do in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.bases.getPermissions({ baseId: 'bseR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`bases.list`
+
+List every project (base) the account can open, with its space and role.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.bases.list({ orderBy: 'space' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `space \| personal` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  spaceId?: number | string | null,
+  icon?: string | null,
+  role?: string | null,
+  collaboratorType?: string | null,
+  restrictedAuthority?: boolean | null,
+  enabledAuthority?: boolean | null,
+  lastModifiedTime?: string | null,
+  createdTime?: string | null,
+  createdBy?: string | null,
+  personalOrder?: number | string | null,
+  template?: JsonValue | null,
+  createdUser?: {
+    id?: number | string | null,
+    name?: string | null,
+    avatar?: string | null
+  } | null,
+  isCanary?: boolean | null,
+  v2Status?: JsonValue | null,
+  isShared?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCollaborators
+
+`bases.listCollaborators`
+
+List the people and departments that can open a project, with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.bases.listCollaborators({ baseId: 'bseR8kT2pVqXyZ1aBcD', skip: 0, take: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `skip` | `number` | No | How many to skip. |
+| `take` | `number` | No | — |
+| `search` | `string` | No | — |
+| `type` | `user \| department` | No | — |
+| `includeSystem` | `boolean` | No | Include bot users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collaborators` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    userId?: number | string | null,
+    userName?: string | null,
+    email?: string | null,
+    role?: string | null,
+    avatar?: string | null,
+    createdTime?: string | null,
+    lastSignTime?: string | null,
+    type?: string | null,
+    resourceType?: string | null,
+    isSystem?: boolean | null,
+    billable?: boolean | null,
+    base?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | {
+    departmentId?: number | string | null,
+    departmentName?: string | null,
+    role?: string | null,
+    createdTime?: string | null,
+    type?: string | null,
+    resourceType?: string | null,
+    base?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInSpace
+
+`bases.listInSpace`
+
+List the projects in one space.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.bases.listInSpace({ spaceId: 'spcR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  spaceId?: number | string | null,
+  icon?: string | null,
+  role?: string | null,
+  collaboratorType?: string | null,
+  restrictedAuthority?: boolean | null,
+  enabledAuthority?: boolean | null,
+  lastModifiedTime?: string | null,
+  createdTime?: string | null,
+  createdBy?: string | null,
+  personalOrder?: number | string | null,
+  template?: JsonValue | null,
+  createdUser?: {
+    id?: number | string | null,
+    name?: string | null,
+    avatar?: string | null
+  } | null,
+  isCanary?: boolean | null,
+  v2Status?: JsonValue | null,
+  isShared?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`bases.listUsers`
+
+List the users of a project with their IDs, for user fields and mentions.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.bases.listUsers({ baseId: 'bseR8kT2pVqXyZ1aBcD', search: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `search` | `string` | No | — |
+| `skip` | `number` | No | How many to skip. |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  avatar?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bases.update`
+
+Change the name or icon of a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.bases.update({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	body: { name: 'Launch plan 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  icon?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+
+
+
+---
+
