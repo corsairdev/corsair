@@ -39,13 +39,14 @@ function narrows(filter: Record<string, unknown>): boolean {
 		parts.length > 0 &&
 		parts.every(
 			([name, value]) =>
-				!name.startsWith('$') ||
-				!Array.isArray(value) ||
-				(value.length > 0 &&
+				!['$and', '$or', '$nor'].includes(name) ||
+				(Array.isArray(value) &&
+					value.length > 0 &&
 					value.every(
 						(part) =>
-							typeof part !== 'object' ||
-							part === null ||
+							typeof part === 'object' &&
+							part !== null &&
+							!Array.isArray(part) &&
 							// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 							narrows(part as Record<string, unknown>),
 					)),

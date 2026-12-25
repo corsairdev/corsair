@@ -2127,7 +2127,7 @@ export const routes = {
 		path: '/api/apps/{app_id}/agent-configs/{name}',
 		query: [],
 		description:
-			'Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors lets anyone chat with it without signing in, on your credits.',
+			'Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors, or allow_anonymous_access on an agent of the older format, lets anyone chat with it without signing in, on your credits.',
 		riskLevel: 'destructive',
 		empty: false,
 		fromRead: { name: 1 },

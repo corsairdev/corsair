@@ -450,12 +450,17 @@ it('refuses a filter without a condition, however it is wrapped', () => {
 		{ $or: [{}] },
 		{ $and: [{ status: 'open' }, {}] },
 		{ $and: [{ $or: [] }] },
+		{ $and: [null] },
+		{ $or: [true] },
+		{ $and: { status: 'open' } },
+		{ $or: [['open']] },
 	])
 		expect([query, ok(query)]).toEqual([query, [false, false]]);
 	for (const query of [
 		{ status: 'open' },
 		{ $and: [{ status: 'open' }, { age: { $gt: 3 } }] },
 		{ status: { $in: ['a'] } },
+		{ $or: [{ status: 'open' }] },
 	])
 		expect([query, ok(query)]).toEqual([query, [true, true]]);
 	for (const [id, body] of [

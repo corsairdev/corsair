@@ -22,7 +22,7 @@ pnpm add @corsair-dev/base44
 | `agents.listConversations` | `base44.api.agents.listConversations` | `read` | List the people who talked to the agents of an app, with their conversations. |
 | `agents.listMemories` | `base44.api.agents.listMemories` | `read` | List what an agent remembers. |
 | `agents.remove` | `base44.api.agents.remove` | `destructive` | Delete an agent from an app. |
-| `agents.replace` | `base44.api.agents.replace` | `destructive` | Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors lets anyone chat with it without signing in, on your credits. |
+| `agents.replace` | `base44.api.agents.replace` | `destructive` | Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors, or allow_anonymous_access on an agent of the older format, lets anyone chat with it without signing in, on your credits. |
 | `analytics.getBreakdown` | `base44.api.analytics.getBreakdown` | `read` | Count events of an app by a property. |
 | `analytics.getTimeseries` | `base44.api.analytics.getTimeseries` | `read` | Count events of an app over time. |
 | `analytics.getUserStats` | `base44.api.analytics.getUserStats` | `read` | Get active, new and returning users of an app. |

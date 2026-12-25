@@ -294,21 +294,27 @@ export const webhookContract: PluginWebhookContract = {
 			: { status: 401, body: { error: 'Invalid Base44 signature' } };
 	},
 };
-type Result = BeforeHookResult<Base44Context, WebhookRequest<Payload>>;
-type SafeHook = {
+// What a hook gets: the flat record for an event, and nothing but the outcome for the setup test.
+type SafeHook<Sent, Done> = {
 	before?: (
 		ctx: Base44Context,
-		request: WebhookRequest<Payload>,
-	) => Result | Promise<Result>;
+		request: WebhookRequest<Sent>,
+	) =>
+		| BeforeHookResult<Base44Context, WebhookRequest<Sent>>
+		| Promise<BeforeHookResult<Base44Context, WebhookRequest<Sent>>>;
 	after?: (
 		ctx: Base44Context,
-		response: WebhookResponse<Payload>,
+		response: WebhookResponse<Done>,
 		passToAfter?: string,
 	) => void | Promise<void>;
 };
+type EventHook = SafeHook<Payload, Payload>;
+type SetupHook = SafeHook<Record<string, never>, { ready: true }>;
 export type SafeHooks = {
 	[G in keyof typeof webhooks]?: {
-		[K in keyof (typeof webhooks)[G]]?: SafeHook;
+		[K in keyof (typeof webhooks)[G]]?: G extends 'setup'
+			? SetupHook
+			: EventHook;
 	};
 };
 type Hooks = Base44Plugin<Base44PluginOptions>['webhookHooks'];
@@ -319,7 +325,8 @@ export function protectHooks(hooks: SafeHooks | undefined): Hooks {
 			group,
 			Object.fromEntries(
 				Object.entries(actions ?? {}).map(([action, hook]) => {
-					const before = hook?.before;
+					// The payload below fits the group: an empty one for the setup test, an event for the rest.
+					const before = hook?.before as EventHook['before'];
 					if (!before) return [action, hook];
 					return [
 						action,
