@@ -1,0 +1,290 @@
+---
+title: "Digistore24 API: Vouchers"
+sidebarTitle: "Vouchers"
+description: "Digistore24 API reference for Vouchers: 6 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vouchers.create`
+
+Create a discount code buyers can use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.vouchers.create({
+	code: 'AUTUMN20',
+	product_ids: '122343',
+	first_rate: 20,
+	is_count_limited: true,
+	count_left: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The voucher code |
+| `product_ids` | `string \| number` | No | Comma-separated list of product IDs this voucher applies to |
+| `valid_from` | `string` | No | Point in time from when the code becomes valid (e.g. 2017-12-31 12:00:00) |
+| `expires_at` | `string` | No | Point in time when the code becomes invalid |
+| `first_rate` | `number` | No | Discount percentage on first payment (subscriptions/installments) or single payment |
+| `other_rates` | `number` | No | Discount percentage on follow-up payments (subscriptions/installments) |
+| `first_amount` | `number` | No | Fixed discount amount on first/single payment |
+| `other_amounts` | `number` | No | Fixed discount amount on follow-up payments |
+| `currency` | `string` | No | Currency code for the fixed discount amounts |
+| `is_count_limited` | `boolean` | No | Whether the number of uses is limited |
+| `count_left` | `number` | No | Number of remaining uses if is_count_limited is true |
+| `upgrade_policy` | `valid \| other_only \| not_valid` | No | How the code is used for upgrades: * valid - voucher fully usable * other_only - only discount on follow-up installments * not_valid - voucher not usable |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  discount_code_id?: string | number | null,
+  code?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`vouchers.delete`
+
+Delete a voucher, so its code stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.vouchers.delete({ code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The voucher code or voucher ID to delete |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`vouchers.get`
+
+Get one voucher by its code.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.vouchers.get({ code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The voucher code that the buyer enters on the order form |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  first_rate?: number | string | null,
+  other_rates?: number | string | null,
+  id?: string | number | null,
+  code?: string | number | boolean | null,
+  valid_until?: string | number | boolean | null,
+  expires_at?: string | number | boolean | null,
+  product_ids?: string | number | null,
+  first_amount?: number | string | null,
+  other_amounts?: number | string | null,
+  upgrade_policy?: string | number | boolean | null,
+  is_count_limited?: string | number | boolean | null,
+  count_left?: number | string | null,
+  currency?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vouchers.list`
+
+List your voucher codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.vouchers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupons` | `object[] \| null` | No | — |
+| `are_returned_data_public` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | boolean | null,
+  valid_until?: string | number | boolean | null,
+  expires_at?: string | number | boolean | null,
+  product_ids?: string | number | null,
+  first_rate?: number | string | null,
+  other_rates?: number | string | null,
+  first_amount?: number | string | null,
+  other_amounts?: number | string | null,
+  upgrade_policy?: string | number | boolean | null,
+  is_count_limited?: string | number | boolean | null,
+  count_left?: number | string | null,
+  currency?: string | number | boolean | null,
+  is_discarding_early_bird?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vouchers.update`
+
+Change a voucher's discount, products, dates or remaining uses. Its code stays the same.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.vouchers.update({ code: 'AUTUMN20', count_left: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The voucher code or voucher ID to update |
+| `product_ids` | `string \| number` | No | "all" or a comma-separated list of product IDs for which this voucher code is valid |
+| `valid_from` | `string` | No | Time from when the code is valid (e.g. 2017-12-31 12:00:00). Leave empty to remove a start time. |
+| `expires_at` | `string` | No | Time when the code becomes invalid. Leave empty to remove an end time. |
+| `first_rate` | `number` | No | The discount in percent on the first payment (for subscription and installment payments) or on the purchase amount for a single payment |
+| `other_rates` | `number` | No | The discount in percent on the follow-up payments (for subscription and installment payments) |
+| `first_amount` | `number` | No | The discount as a fixed amount on the first payment/single payment |
+| `other_amounts` | `number` | No | The discount as a fixed amount on the follow-up payments |
+| `currency` | `string` | No | Currency of the discount amounts |
+| `is_count_limited` | `boolean` | No | For FALSE (default), the code can be used without limit. For TRUE, usage is limited. |
+| `count_left` | `number` | No | If is_count_limited is TRUE, the number of times it can still be used. Default is 1. |
+| `upgrade_policy` | `valid \| other_only \| not_valid` | No | Determines how the code is used for upgrades |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  discount_code_id?: string | number | null,
+  code?: string | number | boolean | null,
+  modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`vouchers.validate`
+
+Check whether a prepaid coupon code is valid and how much is left on it.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.vouchers.validate({ code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The voucher code or voucher ID to validate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `status_msg` | `string \| number \| boolean \| null` | No | — |
+| `currency` | `string \| number \| boolean \| null` | No | — |
+| `coupon_id` | `string \| number \| null` | No | — |
+| `amount_left` | `number \| string \| null` | No | — |
+| `amount_total` | `number \| string \| null` | No | — |
+| `is_test_payment` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

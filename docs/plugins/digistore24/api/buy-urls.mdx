@@ -1,0 +1,282 @@
+---
+title: "Digistore24 API: Buy Urls"
+sidebarTitle: "Buy Urls"
+description: "Digistore24 API reference for Buy Urls: 3 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`buyUrls.create`
+
+Create an order link with prefilled buyer details, special prices or a voucher. Anyone with the link can buy at those terms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.buyUrls.create({
+	product_id: '122343',
+	buyer: { email: 'uw@ds24mail.com', first_name: 'Udo', readonly_keys: 'email' },
+	valid_until: '48h',
+	settings: { voucher_code: 'AUTUMN20' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The ID of the product in Digistore24 |
+| `buyer` | `object` | No | Buyer data |
+| `payment_plan` | `object` | No | Purchase price/payment plan data |
+| `tracking` | `object` | No | Tracking data |
+| `valid_until` | `string` | No | Time period until link becomes invalid. Use 'forever' for no expiration. |
+| `urls` | `object` | No | Custom URLs |
+| `placeholders` | `Record<string, string>` | No | Placeholders for product title and description |
+| `settings` | `object` | No | Additional order form settings |
+| `addons` | `object[]` | No | List of add-on products |
+| `pricing_conditions` | `object` | No | What each product of the buy URL charges per unit, keyed by product ID (`product_id` or an add-on's). Sent as nested parameters or as one JSON-encoded string of at most 64 KB. |
+
+<AccordionGroup>
+<Accordion title="buyer full type">
+
+```text
+{
+  email?: string,
+  salutation?: M | F,
+  title?: string,
+  last_name?: string,
+  first_name?: string,
+  company?: string,
+  street?: string,
+  city?: string,
+  zipcode?: string,
+  state?: string,
+  country?: string,
+  phone_no?: string,
+  tax_id?: string | number,
+  readonly_keys?: all | email | email_and_name | none,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  first_amount?: number,
+  other_amounts?: number,
+  currency?: string,
+  number_of_installments?: number,
+  first_billing_interval?: string,
+  other_billing_intervals?: string,
+  test_interval?: string,
+  template?: string,
+  upgrade_order_id?: string | number,
+  upgrade_type?: upgrade | downgrade,
+  tax_mode?: as_set | exclude | include
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  custom?: string,
+  affiliate?: string,
+  affiliate_priority?: email | as_set,
+  campaignkey?: string,
+  trackingkey?: string,
+  utm_source?: string,
+  utm_medium?: string,
+  utm_campaign?: string,
+  utm_term?: string,
+  utm_content?: string
+}
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  thankyou_url?: string,
+  fallback_url?: string,
+  upgrade_error_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  orderform_id?: string | number,
+  img?: string | Record<string, string>,
+  affiliate_commission_rate?: number,
+  affiliate_commission_fix?: number,
+  voucher_code?: string,
+  voucher_1st_rate?: number,
+  voucher_oth_rates?: number,
+  voucher_1st_amount?: number,
+  voucher_oth_amounts?: number,
+  force_rebilling?: boolean,
+  pay_methods?: (paypal | sezzle | creditcard | elv | banktransfer | klarna)[]
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  product_id?: string | number,
+  first_amount?: number,
+  other_amounts?: number,
+  single_amount?: number,
+  default_quantity?: number,
+  max_quantity_type?: unlimited | like_main_item | number,
+  max_quantity?: number,
+  currency?: string,
+  is_quantity_editable_before_purchase?: Y | N,
+  is_quantity_editable_after_purchase?: Y | N
+}[]
+```
+</Accordion>
+
+<Accordion title="pricing_conditions full type">
+
+```text
+{
+  v: number,
+  products: Record<string, {
+    price_mode: brutto | netto,
+    currency: string,
+    steps: {
+      amount: string,
+      after?: string[]
+    }[],
+    tail?: {
+      every: string,
+      amount: string,
+      starts_after?: string[],
+      count?: number | null
+    } | null,
+    starts_not_before?: string | null,
+    commitment?: {
+      duration?: string | null,
+      ends_on?: string | null,
+      renewal_interval?: string | null
+    } | null,
+    buyer_termination?: allowed | bound_installment | bound_fixed_term,
+    due_date_rule?: origin_day_of_month
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | boolean | null,
+  valid_until?: string | number | boolean | null,
+  upgrade_status?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`buyUrls.delete`
+
+Delete a personal order link, so it stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.buyUrls.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the BuyUrl object to delete |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`buyUrls.list`
+
+List the personal order links you have created.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.buyUrls.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  product_id?: string | number | null,
+  url?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  modified_at?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

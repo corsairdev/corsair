@@ -1,0 +1,976 @@
+---
+title: "SamCart API: Reports"
+sidebarTitle: "Reports"
+description: "SamCart API reference for Reports: 15 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## churnCohorts
+
+`reports.churnCohorts`
+
+Get subscription retention by signup month and product. Each row is the subscriptions to one product that started in one month, with how many were still active 0, 1, 2 and more months after they started (up to 24), and how many have ended to date, split by where the cancellation came from. Cancellation reasons are not recorded.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.churnCohorts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_month` | `string` | No | First signup month included, YYYY-MM. Defaults to 11 months before the current month. |
+| `end_month` | `string` | No | Last signup month included, YYYY-MM. Defaults to the current month. Must be on or after start_month, and the range may cover at most 24 months, start_month and end_month included. |
+| `product_id` | `string \| number` | No | Only include subscriptions to this product (ULID). Accepts the deleted: marker this report returns for a deleted product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cohort_month?: string | null,
+  product_id?: string | number | null,
+  product_name?: string | null,
+  subscriptions_started?: number | string | null,
+  churned_to_date?: {
+    seller?: number | string | null,
+    customer_hub?: number | string | null,
+    dunning?: number | string | null,
+    upgrade?: number | string | null,
+    stripe?: number | string | null,
+    other?: number | string | null,
+    unknown?: number | string | null,
+    total?: number | string | null
+  } | null,
+  completed_to_date?: number | string | null,
+  retention?: {
+    months_since_start?: number | string | null,
+    eligible_subscriptions?: number | string | null,
+    active_subscriptions?: number | string | null,
+    completed_subscriptions?: number | string | null,
+    retention_rate?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_month?: string | null,
+  end_month?: string | null,
+  product_id?: string | number | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dailySales
+
+`reports.dailySales`
+
+Get daily sales performance for a date range, one row per day and currency. A day with no activity is omitted rather than returned as a zero row.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.dailySales({ start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  currency?: string | null,
+  gross_sales?: number | string | null,
+  net_revenue?: number | string | null,
+  orders?: number | string | null,
+  refunds?: number | string | null,
+  one_time_sales?: number | string | null,
+  recurring_sales?: number | string | null,
+  upsell_amount?: number | string | null,
+  order_bump_amount?: number | string | null,
+  views?: number | string | null,
+  unique_visitors?: number | string | null,
+  conversion_rate?: number | string | null,
+  aov?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## funnels
+
+`reports.funnels`
+
+Get funnel performance for a date range. Rows are ordered by total revenue, highest first, and capped by the limit parameter. A row for a deleted funnel carries a marker id in the form deleted:&#123;legacy_id&#125; and a null name, so historical performance is still reported.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.funnels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+| `limit` | `number` | No | Number of rows to return, between 1 and 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  funnel_id?: string | number | null,
+  funnel_name?: string | null,
+  views?: number | string | null,
+  purchased?: number | string | null,
+  declined?: number | string | null,
+  abandoned?: number | string | null,
+  additional_revenue?: number | string | null,
+  total_revenue?: number | string | null,
+  conversion_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lifetimeValue
+
+`reports.lifetimeValue`
+
+Get customer lifetime value by acquisition cohort, one row per cohort month.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.lifetimeValue({ start_month: '2026-01', end_month: '2026-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_month` | `string` | No | First cohort month included, YYYY-MM. Defaults to 11 months before the current month. |
+| `end_month` | `string` | No | Last cohort month included, YYYY-MM. Defaults to the current month. Must be on or after start_month, and the range may cover at most 24 cohort months, start_month and end_month included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cohort_month?: string | null,
+  new_customers?: number | string | null,
+  gross_revenue?: number | string | null,
+  net_revenue?: number | string | null,
+  initial_order_value?: number | string | null,
+  day_1_ltv?: number | string | null,
+  day_7_ltv?: number | string | null,
+  day_65_ltv?: number | string | null,
+  day_90_ltv?: number | string | null,
+  all_time_ltv?: number | string | null,
+  aov?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_month?: string | null,
+  end_month?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orderBumps
+
+`reports.orderBumps`
+
+Get order bump performance for a date range. Rows are ordered by additional revenue, highest first, and capped by the limit parameter. A row for a deleted order bump carries a marker id in the form deleted:&#123;legacy_id&#125; and a null name, so historical performance is still reported.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.orderBumps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+| `limit` | `number` | No | Number of rows to return, between 1 and 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order_bump_id?: string | number | null,
+  order_bump_name?: string | null,
+  product_id?: string | number | null,
+  product_name?: string | null,
+  products_purchased?: number | string | null,
+  order_bumps_purchased?: number | string | null,
+  additional_revenue?: number | string | null,
+  total_revenue?: number | string | null,
+  take_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentPlans
+
+`reports.paymentPlans`
+
+Payment plan outcomes per product and currency for plans started in a date range: completed, in progress, defaulted and canceled.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.paymentPlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day a plan could have started, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day a plan could have started, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_name?: string | null,
+  currency?: string | null,
+  plans_started?: number | string | null,
+  completed?: number | string | null,
+  in_progress?: number | string | null,
+  defaulted?: number | string | null,
+  canceled?: number | string | null,
+  checkout_collected?: number | string | null,
+  rebills_collected?: number | string | null,
+  amount_collected?: number | string | null,
+  outstanding_balance?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentRecovery
+
+`reports.paymentRecovery`
+
+Get recovered, lost and still-open failed-payment episodes for subscriptions, one row per currency. An episode starts with a subscription's first failed payment and ends with its next successful payment. A subscription whose currency changed during an episode can give a row with recovered or late amounts and no episodes, in the currency it was charged in.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.paymentRecovery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day of first failed payments included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day of first failed payments included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | null,
+  episodes?: number | string | null,
+  recovered_episodes?: number | string | null,
+  recovered_amount?: number | string | null,
+  lost_episodes?: number | string | null,
+  lost_amount?: number | string | null,
+  open_episodes?: number | string | null,
+  open_amount?: number | string | null,
+  resolved_without_payment_episodes?: number | string | null,
+  late_recovered_episodes?: number | string | null,
+  late_recovered_amount?: number | string | null,
+  recovery_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  recovery_window_days?: number | string | null,
+  data_refreshed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentRecoveryByProduct
+
+`reports.paymentRecoveryByProduct`
+
+Get the payment recovery report grouped by the month of the first failed payment (in the marketplace timezone), the subscription product and the currency. Rows are ordered by month, then by number of episodes, highest first. Episodes, outcomes and amounts are defined as in GET /reports/payment-recovery. A subscription whose currency changed during an episode can give a row with recovered or late amounts and no episodes, in the currency it was charged in.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.paymentRecoveryByProduct({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day of first failed payments included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day of first failed payments included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  month?: string | null,
+  product_id?: string | number | null,
+  product_name?: string | null,
+  currency?: string | null,
+  episodes?: number | string | null,
+  recovered_episodes?: number | string | null,
+  recovered_amount?: number | string | null,
+  lost_episodes?: number | string | null,
+  lost_amount?: number | string | null,
+  open_episodes?: number | string | null,
+  open_amount?: number | string | null,
+  resolved_without_payment_episodes?: number | string | null,
+  late_recovered_episodes?: number | string | null,
+  late_recovered_amount?: number | string | null,
+  recovery_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  recovery_window_days?: number | string | null,
+  data_refreshed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentRecoveryByStep
+
+`reports.paymentRecoveryByStep`
+
+Get the recovery rate at each payment attempt for failed-payment episodes that started in the period. Step 1 is the first failed payment, step 2 the first retry, and so on; each failed attempt is followed by a dunning email when the marketplace sends them.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.paymentRecoveryByStep({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day of first failed payments included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day of first failed payments included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  step?: number | string | null,
+  episodes_reaching_step?: number | string | null,
+  recovered_after_step?: number | string | null,
+  recovery_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  recovery_window_days?: number | string | null,
+  data_refreshed_at?: string | null,
+  settled_episodes?: number | string | null,
+  open_episodes?: number | string | null,
+  resolved_without_payment_episodes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentRecoveryTime
+
+`reports.paymentRecoveryTime`
+
+Get how long recovered failed-payment episodes took to recover: the median and mean days from the first failed payment to the recovering payment, and a count by day. Only episodes recovered within 30 days are included; late recoveries are not. The median is the better summary, because a few long recoveries pull the mean up.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.paymentRecoveryTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day of first failed payments included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day of first failed payments included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recovered_episodes?: number | string | null,
+  median_days?: number | string | null,
+  mean_days?: number | string | null,
+  recovered_by_day?: {
+    days_since_first_failure?: number | string | null,
+    recovered_episodes?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  recovery_window_days?: number | string | null,
+  data_refreshed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## productSales
+
+`reports.productSales`
+
+Get sales performance per product for a date range. Rows are ordered by gross sales, highest first, and capped by the limit parameter. A row for a deleted product carries a marker id in the form deleted:&#123;legacy_id&#125; and a null name, so historical performance is still reported.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.productSales({ breakdown: 'variant', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+| `limit` | `number` | No | Number of rows to return, between 1 and 100. With a breakdown, each variant or price row counts toward it. |
+| `breakdown` | `product \| variant \| price` | No | product (the default) returns one row per product, variant one row per product and variant, and price one row per product, variant and price. |
+| `product_id` | `string \| number` | No | Only report on this product: its id, or a deleted:&#123;legacy_id&#125; marker from an earlier report row. |
+| `variant_id` | `string \| number` | No | Only report sales of this variant. |
+| `price_id` | `string \| number` | No | Only report sales at this price. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_name?: string | null,
+  variant_id?: string | number | null,
+  variant_name?: string | null,
+  variant_type?: string | null,
+  price_id?: string | number | null,
+  price_name?: string | null,
+  units?: number | string | null,
+  gross_sales?: number | string | null,
+  orders?: number | string | null,
+  refunds?: number | string | null,
+  views?: number | string | null,
+  unique_visitors?: number | string | null,
+  checkout_orders?: number | string | null,
+  conversion_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  limit?: number | string | null,
+  breakdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recurringRevenue
+
+`reports.recurringRevenue`
+
+Get current monthly recurring revenue, one row per currency. Amounts are never converted or added together across currencies. MRR is the next rebill of every active subscription, including subscriptions in dunning or scheduled to cancel, before tax. Shipping counts only when the plan charges it on each rebill.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.recurringRevenue({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | null,
+  mrr?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  data_refreshed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions
+
+`reports.subscriptions`
+
+Get subscription and trial performance for a date range, one row per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.subscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  active_subscriptions?: number | string | null,
+  recurring_subscriptions?: number | string | null,
+  limited_subscriptions?: number | string | null,
+  new_subscriptions?: number | string | null,
+  churned_subscriptions?: number | string | null,
+  new_trials?: number | string | null,
+  converted_trials?: number | string | null,
+  trial_conversion_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgrades
+
+`reports.upgrades`
+
+List subscriptions that replaced an earlier purchase through an upgrade offer in a date range, newest first, with the change in recurring price.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.upgrades({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+| `limit` | `number` | No | Page size, between 1 and 100. |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription_id?: string | number | null,
+  customer_id?: string | number | null,
+  from_product_id?: string | number | null,
+  from_interval?: string | null,
+  to_product_id?: string | number | null,
+  to_interval?: string | null,
+  replaced_subscription_ids?: (string | number)[] | null,
+  from_recurring_price?: number | string | null,
+  to_recurring_price?: number | string | null,
+  recurring_price_change?: number | string | null,
+  currency?: string | null,
+  upgraded_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsells
+
+`reports.upsells`
+
+Get upsell performance for a date range. Rows are ordered by additional revenue, highest first, and capped by the limit parameter. A row for a deleted upsell carries a marker id in the form deleted:&#123;legacy_id&#125; and a null name, so historical performance is still reported.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.reports.upsells({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | First day included in the report, YYYY-MM-DD. Defaults to 30 days before today. |
+| `end_date` | `string` | No | Last day included in the report, YYYY-MM-DD. Defaults to today. Must be on or after start_date, and the range must not exceed 90 days. |
+| `limit` | `number` | No | Number of rows to return, between 1 and 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upsell_id?: string | number | null,
+  upsell_name?: string | null,
+  views?: number | string | null,
+  purchased?: number | string | null,
+  declined?: number | string | null,
+  abandoned?: number | string | null,
+  additional_revenue?: number | string | null,
+  total_revenue?: number | string | null,
+  take_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
