@@ -1,0 +1,745 @@
+---
+title: "Plunk API: Contacts"
+sidebarTitle: "Contacts"
+description: "Plunk API reference for Contacts: 17 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact. An address that is a contact already is refused, see contacts.update. Keys of data that Plunk keeps for itself, such as id, and empty texts are dropped.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.contacts.create({
+	email: 'ana@example.org',
+	subscribed: true,
+	data: { firstName: 'Ana', plan: 'pro' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `subscribed` | `boolean` | Yes | Whether this person agreed to get marketing emails. |
+| `data` | `Record<string, JsonValue>` | No | Own values, such as firstName. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `subscribed` | `boolean \| number \| string \| null` | No | — |
+| `snoozedUntil` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact with its emails and events. An unsubscribed person who is added again later is no longer known as unsubscribed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.contacts.delete({ id: '8dad61f6-5aba-48c8-baeb-7cea19661aba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the contact, from contacts.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteField
+
+`contacts.deleteField`
+
+Delete an own field and its values from all contacts. A field in use is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.contacts.deleteField({ field: 'data.plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| number` | Yes | Name from contacts.listFields. Own values start with data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedFrom` | `number \| string` | Yes | — |
+
+
+
+---
+
+## deleteMany
+
+`contacts.deleteMany`
+
+Delete contacts with their emails and events. Give contactIds, or a filter for everyone it matches. The work goes on in the background, see contacts.getBulkJob.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.contacts.deleteMany({
+	contactIds: ['8dad61f6-5aba-48c8-baeb-7cea19661aba'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIds` | `(string \| number)[]` | No | Ids of the contacts. |
+| `filter` | `object` | No | Who it is about. |
+| `excludeIds` | `(string \| number)[]` | No | Ids to leave out of what the filter matches. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  status?: subscribed | snoozed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact with its data.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.get({ id: '8dad61f6-5aba-48c8-baeb-7cea19661aba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the contact, from contacts.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `subscribed` | `boolean \| number \| string \| null` | No | — |
+| `snoozedUntil` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getBulkJob
+
+`contacts.getBulkJob`
+
+Get the state of a change to many contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.getBulkJob({ jobId: 'bulk-unsubscribe-11111111-1111-4111-8111-111111111111-1798179905194' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | jobId of the change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `state` | `string \| number` | Yes | — |
+| `progress` | `number \| string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `failedReason` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  operation?: string | number | null,
+  totalRequested?: number | string | null,
+  successCount?: number | string | null,
+  unchangedCount?: number | string | null,
+  failureCount?: number | string | null,
+  errors?: {
+    row?: number | string | null,
+    contactId?: string | number | null,
+    email?: string | number | null,
+    error?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldUsage
+
+`contacts.getFieldUsage`
+
+Show which segments and campaigns use a field, and whether it can be deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.getFieldUsage({ field: 'data.plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| number` | Yes | Name from contacts.listFields. Own values start with data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usedInSegments` | `object[] \| null` | No | — |
+| `usedInCampaigns` | `object[] \| null` | No | — |
+| `contactCount` | `number \| string \| null` | No | — |
+| `canDelete` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usedInSegments full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usedInCampaigns full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldValues
+
+`contacts.getFieldValues`
+
+List the different values contacts have in a field.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.getFieldValues({ field: 'data.plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| number` | Yes | Name from contacts.listFields. Own values start with data. |
+| `limit` | `number` | No | How many, 100 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| number \| null` | No | — |
+| `values` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getImport
+
+`contacts.getImport`
+
+Get the state of an import, and what went wrong per row once it is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.getImport({ jobId: 'import-11111111-1111-4111-8111-111111111111-1798179905189' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | jobId from contacts.import. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `state` | `string \| number` | Yes | — |
+| `progress` | `number \| string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `failedReason` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  totalRows?: number | string | null,
+  successCount?: number | string | null,
+  createdCount?: number | string | null,
+  updatedCount?: number | string | null,
+  failureCount?: number | string | null,
+  errors?: {
+    row?: number | string | null,
+    contactId?: string | number | null,
+    email?: string | number | null,
+    error?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`contacts.import`
+
+Add and change contacts from a CSV file of up to 5 MB. It needs a column email. A column subscribed sets the consent, and new contacts without it are subscribed. Other columns become own values, with the name in lower case. The work goes on in the background, see contacts.getImport.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.contacts.import({
+	file: { base64: 'ZW1haWwscGxhbgphbmFAZXhhbXBsZS5vcmcscHJv', filename: 'contacts.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV file, with a name that ends in .csv. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, newest first, or find them by part of the email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 20 without it. |
+| `cursor` | `string` | No | cursor of the last reply, for the next page. |
+| `search` | `string` | No | Part of the email address. |
+| `status` | `subscribed \| snoozed \| unsubscribed` | No | — |
+| `sort` | `createdAt \| email` | No | — |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  subscribed?: boolean | number | string | null,
+  snoozedUntil?: string | number | null,
+  projectId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`contacts.listFields`
+
+List the fields contacts have, with their type and how many contacts have a value.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `pending` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | number | null,
+  type?: string | number | null,
+  coverage?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`contacts.lookup`
+
+Check which email addresses are contacts already.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.contacts.lookup({
+	emails: ['ana@example.org', 'no@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | The addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `(string \| number)[]` | Yes | — |
+| `notFound` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## setSubscribed
+
+`contacts.setSubscribed`
+
+Subscribe a contact to marketing emails or unsubscribe it. Subscribe only with the agreement of the person. Workflows that listen to this start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.contacts.setSubscribed({ id: '8dad61f6-5aba-48c8-baeb-7cea19661aba', subscribed: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the contact, from contacts.list. |
+| `subscribed` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `subscribed` | `boolean \| number \| string \| null` | No | — |
+| `snoozedUntil` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## subscribeMany
+
+`contacts.subscribeMany`
+
+Subscribe contacts to marketing emails. Do this only with their agreement. Workflows that listen to it start. Give contactIds, or a filter for everyone it matches. The work goes on in the background, see contacts.getBulkJob.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.contacts.subscribeMany({
+	contactIds: ['8dad61f6-5aba-48c8-baeb-7cea19661aba'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIds` | `(string \| number)[]` | No | Ids of the contacts. |
+| `filter` | `object` | No | Who it is about. |
+| `excludeIds` | `(string \| number)[]` | No | Ids to leave out of what the filter matches. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  status?: subscribed | snoozed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## unsubscribeMany
+
+`contacts.unsubscribeMany`
+
+Unsubscribe contacts from marketing emails. Workflows that listen to it start. Give contactIds, or a filter for everyone it matches. The work goes on in the background, see contacts.getBulkJob.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.contacts.unsubscribeMany({
+	contactIds: ['8dad61f6-5aba-48c8-baeb-7cea19661aba'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIds` | `(string \| number)[]` | No | Ids of the contacts. |
+| `filter` | `object` | No | Who it is about. |
+| `excludeIds` | `(string \| number)[]` | No | Ids to leave out of what the filter matches. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  status?: subscribed | snoozed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the address or the data of a contact. Keys that are not given stay, null removes a key, and an empty text is skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.contacts.update({
+	id: '8dad61f6-5aba-48c8-baeb-7cea19661aba',
+	data: { plan: 'team' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the contact, from contacts.list. |
+| `email` | `string` | No | — |
+| `data` | `Record<string, JsonValue>` | No | Values to change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `subscribed` | `boolean \| number \| string \| null` | No | — |
+| `snoozedUntil` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

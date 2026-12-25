@@ -1,0 +1,199 @@
+---
+title: "Plunk API: Domains"
+sidebarTitle: "Domains"
+description: "Plunk API reference for Domains: 5 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`domains.add`
+
+Add a sending domain. The reply has the DNS records to set. No email goes out from it before they are found.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.domains.add({ domain: 'mail.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Such as mail.example.org. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `domain` | `string \| number \| null` | No | — |
+| `verified` | `boolean \| number \| string \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `dkimTokens` | `(string \| number)[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `dnsRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsRecords full type">
+
+```text
+{
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: string | number | null,
+  priority?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Remove a sending domain. Templates, campaigns and workflows that send from it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.domains.delete({ id: '44444444-4444-4444-8444-444444444444' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the domain, from domains.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## getAuthentication
+
+`domains.getAuthentication`
+
+Check DKIM, the return path and DMARC of all sending domains. The reply is by id of the domain and can be ten minutes old.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.domains.getAuthentication({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  dkim?: string | number | null,
+  mailFrom?: string | number | null,
+  dmarc?: {
+    status?: string | number | null,
+    policy?: string | number | null,
+    inheritedFrom?: string | number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`domains.list`
+
+List the sending domains of the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.domains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  domain?: string | number | null,
+  verified?: boolean | number | string | null,
+  projectId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  dkimTokens?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Look now whether the DNS records of a domain are found, and save the result.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.domains.verify({ id: '44444444-4444-4444-8444-444444444444' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the domain, from domains.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number \| null` | No | — |
+| `tokens` | `(string \| number)[] \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `verified` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

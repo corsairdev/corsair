@@ -1,0 +1,453 @@
+displayName: Plunk
+domain: useplunk.com
+description: Send emails and campaigns, keep contacts and segments, and build email workflows with Plunk.
+category: email
+readmeAuthLine: In Plunk, open Settings, then API Keys, and create a secret key. Give it only the permissions you
+  need. Leave the server address empty for useplunk.com. For your own Plunk server, enter the address of its API,
+  such as https://api.mail.example.org. Corsair has to be able to reach it over HTTPS.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      optional: true
+      label: Server address
+      placeholder: Empty for useplunk.com, or https://api.mail.example.org
+    api_key:
+      required: true
+      label: Secret API key
+      placeholder: From Settings > API Keys
+  check:
+    op: emails.verify
+    args:
+      email: hello@useplunk.com
+overviewNote: 'In Plunk, open Settings, then API Keys, and create a secret key. Give it only the permissions you
+  need. Leave the server address empty for useplunk.com. For your own Plunk server, enter the address of its API,
+  such as https://api.mail.example.org. Corsair has to be able to reach it over HTTPS.
+
+
+  A key belongs to one project. A key with limited permissions is told which one is missing. The sender of an email
+  has to be on a verified domain. Plunk forbids cold email, so write only to people who agreed to it. Changing contacts
+  can move them in and out of segments, and workflows that listen to that start. Plunk does not sign the webhooks
+  its workflows send, so this plugin has no triggers.
+
+
+  [Plunk API reference](https://docs.useplunk.com/api-reference)'
+examples:
+  read:
+    path: contacts.list
+    title: Find contacts
+    args:
+      search: example.org
+      status: subscribed
+  write:
+    path: contacts.create
+    title: Add a contact
+    args:
+      email: ana@example.org
+      subscribed: true
+      data:
+        firstName: Ana
+apiExamples:
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      email: ana@example.org
+      subscribed: true
+      data:
+        firstName: Ana
+        plan: pro
+  contacts.get:
+    args:
+      id: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+  contacts.update:
+    args:
+      id: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+      data:
+        plan: team
+  contacts.setSubscribed:
+    args:
+      id: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+      subscribed: false
+  contacts.delete:
+    args:
+      id: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+  contacts.lookup:
+    args:
+      emails:
+      - ana@example.org
+      - no@example.org
+  contacts.listFields:
+    args: {}
+  contacts.getFieldValues:
+    args:
+      field: data.plan
+  contacts.getFieldUsage:
+    args:
+      field: data.plan
+  contacts.deleteField:
+    args:
+      field: data.plan
+  contacts.import:
+    args:
+      file:
+        base64: ZW1haWwscGxhbgphbmFAZXhhbXBsZS5vcmcscHJv
+        filename: contacts.csv
+        contentType: text/csv
+  contacts.getImport:
+    args:
+      jobId: import-11111111-1111-4111-8111-111111111111-1798179905189
+  contacts.subscribeMany:
+    args:
+      contactIds:
+      - 8dad61f6-5aba-48c8-baeb-7cea19661aba
+  contacts.unsubscribeMany:
+    args:
+      contactIds:
+      - 8dad61f6-5aba-48c8-baeb-7cea19661aba
+  contacts.deleteMany:
+    args:
+      contactIds:
+      - 8dad61f6-5aba-48c8-baeb-7cea19661aba
+  contacts.getBulkJob:
+    args:
+      jobId: bulk-unsubscribe-11111111-1111-4111-8111-111111111111-1798179905194
+  templates.list:
+    args: {}
+  templates.create:
+    args:
+      name: Welcome
+      subject: Hi {{firstName}}
+      body: <p>Welcome!</p>
+      from: team@example.org
+      type: TRANSACTIONAL
+  templates.get:
+    args:
+      id: 506698e1-c254-4162-8b9c-4109c0ed7f59
+  templates.update:
+    args:
+      id: 506698e1-c254-4162-8b9c-4109c0ed7f59
+      subject: Hello
+  templates.updateUsed:
+    args:
+      id: 506698e1-c254-4162-8b9c-4109c0ed7f59
+      subject: Hello
+  templates.delete:
+    args:
+      id: 506698e1-c254-4162-8b9c-4109c0ed7f59
+  templates.getUsage:
+    args:
+      id: 506698e1-c254-4162-8b9c-4109c0ed7f59
+  templates.duplicate:
+    args:
+      id: 506698e1-c254-4162-8b9c-4109c0ed7f59
+  templates.deleteMany:
+    args:
+      ids:
+      - 4e05c75a-6211-4000-9bec-f3ef4f78dcdc
+  segments.list:
+    args: {}
+  segments.create:
+    args:
+      name: Active on Pro
+      type: DYNAMIC
+      condition:
+        logic: AND
+        groups:
+        - filters:
+          - field: data.plan
+            operator: equals
+            value: pro
+          - field: email.opened
+            operator: triggeredWithin
+            value: 14
+            unit: days
+  segments.get:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+  segments.update:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+      description: Paying
+  segments.configure:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+      condition:
+        logic: AND
+        groups:
+        - filters:
+          - field: data.plan
+            operator: equals
+            value: pro
+          - field: email.opened
+            operator: triggeredWithin
+            value: 14
+            unit: days
+  segments.delete:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+  segments.listContacts:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+  segments.addContacts:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+      emails:
+      - ana@example.org
+      - new@example.org
+  segments.removeContacts:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+      emails:
+      - ana@example.org
+  segments.refresh:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+  segments.compute:
+    args:
+      id: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+  campaigns.list:
+    args: {}
+  campaigns.create:
+    args:
+      name: December news
+      subject: News for {{firstName}}
+      body: <p>News</p>
+      from: team@example.org
+      type: MARKETING
+      audienceType: SEGMENT
+      segmentId: f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26
+  campaigns.get:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.update:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+      subject: December news
+  campaigns.delete:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.getStats:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.listRecipients:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+      type: bounced
+  campaigns.duplicate:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.archive:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.unarchive:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.setArchivedMany:
+    args:
+      ids:
+      - 53156334-89cd-4612-86f2-4704d390441d
+      archived: true
+  campaigns.deleteMany:
+    args:
+      ids:
+      - 4e05c75a-6211-4000-9bec-f3ef4f78dcdc
+  campaigns.send:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+      scheduledFor: '2027-01-15T09:00:00Z'
+  campaigns.cancel:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+  campaigns.sendTest:
+    args:
+      id: 53156334-89cd-4612-86f2-4704d390441d
+      email: sam@example.org
+  emails.send:
+    args:
+      to:
+      - email: ana@example.org
+        name: Ana
+      template: 506698e1-c254-4162-8b9c-4109c0ed7f59
+      data:
+        code:
+          value: '4711'
+          persistent: false
+      idempotencyKey: welcome-ana
+  emails.get:
+    args:
+      id: 6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff
+  emails.reschedule:
+    args:
+      id: 6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff
+      at: '2026-12-29T09:00:00Z'
+  emails.cancel:
+    args:
+      id: 6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff
+  emails.verify:
+    args:
+      email: sam@gmial.com
+  images.upload:
+    args:
+      image:
+        base64: iVBORw0KGgowMDAw
+        filename: logo.png
+        contentType: image/png
+  workflows.list:
+    args: {}
+  workflows.create:
+    args:
+      name: Onboarding
+      eventName: signup
+  workflows.get:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+  workflows.update:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      name: Welcome
+  workflows.configure:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      enabled: true
+  workflows.delete:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+  workflows.listFields:
+    args: {}
+  workflows.duplicate:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+  workflows.deleteMany:
+    args:
+      ids:
+      - 4e05c75a-6211-4000-9bec-f3ef4f78dcdc
+  workflows.addStep:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      type: DELAY
+      name: Wait a day
+      config:
+        amount: 1
+        unit: days
+      position:
+        x: 100
+        y: 250
+  workflows.insertStep:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      transitionId: 4b165e0c-bd29-4e64-837b-3f044a0f4e82
+      type: UPDATE_CONTACT
+      name: Mark
+      config:
+        updates:
+          onboarded: true
+  workflows.updateStep:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      stepId: 2e041850-afaa-497a-ae09-ff414ca318de
+      config:
+        amount: 2
+        unit: days
+  workflows.deleteStep:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      stepId: 2e041850-afaa-497a-ae09-ff414ca318de
+  workflows.connectSteps:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      fromStepId: 2e041850-afaa-497a-ae09-ff414ca318de
+      toStepId: 84354e68-e229-48a7-9520-c908e6949d0b
+  workflows.disconnectSteps:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      transitionId: 4b165e0c-bd29-4e64-837b-3f044a0f4e82
+  workflows.listExecutions:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+  workflows.start:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      contactId: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+      context:
+        coupon: WELCOME10
+  workflows.getExecution:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      executionId: 7367a101-5be0-47d5-a52c-57811c7a4857
+  workflows.cancelExecution:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+      executionId: 7367a101-5be0-47d5-a52c-57811c7a4857
+  workflows.cancelAllExecutions:
+    args:
+      id: 05211170-153d-4d9d-aad0-a6a6b07c071a
+  events.track:
+    args:
+      name: signup
+      contactId: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+      data:
+        source: web
+  events.list:
+    args: {}
+  events.listByContact:
+    args:
+      contactId: 8dad61f6-5aba-48c8-baeb-7cea19661aba
+  events.getStats:
+    args: {}
+  events.listNames:
+    args: {}
+  events.getUsage:
+    args:
+      eventName: signup
+  events.delete:
+    args:
+      eventName: signup
+  activity.list:
+    args: {}
+  activity.getStats:
+    args: {}
+  activity.countRecent:
+    args: {}
+  activity.listUpcoming:
+    args: {}
+  emails.getBody:
+    args:
+      id: 6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff
+  analytics.getOverview:
+    args: {}
+  analytics.getTimeseries:
+    args: {}
+  analytics.getDeliverability:
+    args: {}
+  analytics.getLeaderboard:
+    args: {}
+  analytics.getLinks:
+    args: {}
+  analytics.getHeatmap:
+    args: {}
+  analytics.getAudience:
+    args: {}
+  analytics.getTopEvents:
+    args: {}
+  domains.list:
+    args: {}
+  domains.getAuthentication:
+    args: {}
+  domains.add:
+    args:
+      domain: mail.example.org
+  domains.verify:
+    args:
+      id: 44444444-4444-4444-8444-444444444444
+  domains.delete:
+    args:
+      id: 44444444-4444-4444-8444-444444444444
+  project.getSetup:
+    args: {}
+  project.getHealth:
+    args: {}
+  project.getDeliverability:
+    args: {}
+  project.unsubscribeBouncing:
+    args: {}

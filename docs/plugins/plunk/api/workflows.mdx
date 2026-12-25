@@ -1,0 +1,1442 @@
+---
+title: "Plunk API: Workflows"
+sidebarTitle: "Workflows"
+description: "Plunk API reference for Workflows: 20 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addStep
+
+`workflows.addStep`
+
+Add a step. The workflow has to be off, with nobody in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.addStep({
+	id: '05211170-153d-4d9d-aad0-a6a6b07c071a',
+	type: 'DELAY',
+	name: 'Wait a day',
+	config: { amount: 1, unit: 'days' },
+	position: { x: 100, y: 250 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `type` | `EXIT \| SEND_EMAIL \| DELAY \| WAIT_FOR_EVENT \| CONDITION \| WEBHOOK \| UPDATE_CONTACT` | Yes | — |
+| `name` | `string` | Yes | — |
+| `config` | `Record<string, JsonValue>` | Yes | DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
+| `templateId` | `string \| number` | No | Id of the template, for SEND_EMAIL. Put it in config as well. |
+| `position` | `object` | Yes | Place in the editor. |
+| `autoConnect` | `boolean` | No | Put it after the last step, true without it. |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  x: number,
+  y: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `workflowId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `outgoingTransitions` | `object[] \| null` | No | — |
+| `incomingTransitions` | `object[] \| null` | No | — |
+| `position` | `Record<string, JsonValue> \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `template` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outgoingTransitions full type">
+
+```text
+{
+  id?: string | number | null,
+  fromStepId?: string | number | null,
+  toStepId?: string | number | null,
+  priority?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incomingTransitions full type">
+
+```text
+{
+  id?: string | number | null,
+  fromStepId?: string | number | null,
+  toStepId?: string | number | null,
+  priority?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelAllExecutions
+
+`workflows.cancelAllExecutions`
+
+Stop all runs of a workflow. Emails that steps have queued still go out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.workflows.cancelAllExecutions({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `number \| string` | Yes | — |
+
+
+
+---
+
+## cancelExecution
+
+`workflows.cancelExecution`
+
+Stop one run. An email that a step has queued still goes out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.workflows.cancelExecution({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', executionId: '7367a101-5be0-47d5-a52c-57811c7a4857' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `executionId` | `string \| number` | Yes | Id of the run, from workflows.listExecutions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workflowId` | `string \| number \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `currentStepId` | `string \| number \| null` | No | — |
+| `exitReason` | `string \| number \| null` | No | — |
+| `startedAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `currentStep` | `object \| null` | No | — |
+| `context` | `JsonValue \| null` | No | — |
+| `stepExecutions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `workflow` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentStep full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configure
+
+`workflows.configure`
+
+Switch a workflow on or off, or change what starts it and who can enter. On, it emails contacts and calls webhooks by itself. Off, contacts already in it go on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.workflows.configure({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `enabled` | `boolean` | No | — |
+| `triggerType` | `EVENT \| MANUAL` | No | — |
+| `triggerConfig` | `object` | No | The event that starts it. |
+| `allowReentry` | `boolean` | No | Whether a contact can enter more than once. |
+| `throttle` | `object \| null` | No | Limits how often a contact enters. null removes the limit. |
+
+<AccordionGroup>
+<Accordion title="triggerConfig full type">
+
+```text
+{
+  eventName: string
+}
+```
+</Accordion>
+
+<Accordion title="throttle full type">
+
+```text
+{
+  window?: string,
+  key?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `allowReentry` | `boolean \| number \| string \| null` | No | — |
+| `throttleWindowSeconds` | `number \| string \| null` | No | — |
+| `throttleKey` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `triggerConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `_count` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectSteps
+
+`workflows.connectSteps`
+
+Connect a step to the one that follows. The workflow has to be off, with nobody in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.connectSteps({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', fromStepId: '2e041850-afaa-497a-ae09-ff414ca318de', toStepId: '84354e68-e229-48a7-9520-c908e6949d0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `fromStepId` | `string \| number` | Yes | — |
+| `toStepId` | `string \| number` | Yes | — |
+| `condition` | `object` | No | For a CONDITION step: the branch yes or no, the id of a branch, or default. |
+| `priority` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  branch: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fromStepId` | `string \| number \| null` | No | — |
+| `toStepId` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `condition` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`workflows.create`
+
+Create a workflow that starts for a contact when an event is tracked. It is off until workflows.configure turns it on.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.create({ name: 'Onboarding', eventName: 'signup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `eventName` | `string` | Yes | The event, such as signup. contact.subscribed and segment.NAME.entry come from Plunk itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `allowReentry` | `boolean \| number \| string \| null` | No | — |
+| `throttleWindowSeconds` | `number \| string \| null` | No | — |
+| `throttleKey` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `triggerConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `_count` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow with its runs and the records of the emails they sent. One that contacts are in is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.workflows.delete({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`workflows.deleteMany`
+
+Delete workflows. Their runs and the records of the emails they sent go too. One that contacts are in is refused. If one is refused, none is deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.workflows.deleteMany({
+	ids: ['4e05c75a-6211-4000-9bec-f3ef4f78dcdc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+## deleteStep
+
+`workflows.deleteStep`
+
+Delete a step. Contacts do not get past its place unless splice joins the steps around it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.workflows.deleteStep({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', stepId: '2e041850-afaa-497a-ae09-ff414ca318de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `stepId` | `string \| number` | Yes | Id of the step, from workflows.get. |
+| `splice` | `boolean` | No | Connect the step before to the one after. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## disconnectSteps
+
+`workflows.disconnectSteps`
+
+Remove the connection between two steps. Contacts no longer get to the second one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.workflows.disconnectSteps({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', transitionId: '4b165e0c-bd29-4e64-837b-3f044a0f4e82' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `transitionId` | `string \| number` | Yes | Id of the transition, from workflows.get. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`workflows.duplicate`
+
+Copy a workflow with its steps. The copy is off.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.duplicate({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `allowReentry` | `boolean \| number \| string \| null` | No | — |
+| `throttleWindowSeconds` | `number \| string \| null` | No | — |
+| `throttleKey` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `triggerConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `_count` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get one workflow with its steps and the transitions between them. The headers and the path of the address of webhook steps show as [set].
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.workflows.get({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `allowReentry` | `boolean \| number \| string \| null` | No | — |
+| `throttleWindowSeconds` | `number \| string \| null` | No | — |
+| `throttleKey` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `triggerConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `_count` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecution
+
+`workflows.getExecution`
+
+Get one run with what each step did.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.workflows.getExecution({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', executionId: '7367a101-5be0-47d5-a52c-57811c7a4857' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `executionId` | `string \| number` | Yes | Id of the run, from workflows.listExecutions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workflowId` | `string \| number \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `currentStepId` | `string \| number \| null` | No | — |
+| `exitReason` | `string \| number \| null` | No | — |
+| `startedAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `currentStep` | `object \| null` | No | — |
+| `context` | `JsonValue \| null` | No | — |
+| `stepExecutions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `workflow` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentStep full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertStep
+
+`workflows.insertStep`
+
+Put a step between two that are connected. The workflow has to be off, with nobody in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.insertStep({
+	id: '05211170-153d-4d9d-aad0-a6a6b07c071a',
+	transitionId: '4b165e0c-bd29-4e64-837b-3f044a0f4e82',
+	type: 'UPDATE_CONTACT',
+	name: 'Mark',
+	config: {
+		updates: { onboarded: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `transitionId` | `string \| number` | Yes | Id of the transition, from workflows.get. |
+| `type` | `SEND_EMAIL \| DELAY \| WAIT_FOR_EVENT \| CONDITION \| WEBHOOK \| UPDATE_CONTACT` | Yes | — |
+| `name` | `string` | Yes | — |
+| `config` | `Record<string, JsonValue>` | Yes | DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
+| `templateId` | `string \| number` | No | Id of the template, for SEND_EMAIL. Put it in config as well. |
+| `position` | `object` | No | Place in the editor. |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  x: number,
+  y: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `workflowId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `outgoingTransitions` | `object[] \| null` | No | — |
+| `incomingTransitions` | `object[] \| null` | No | — |
+| `position` | `Record<string, JsonValue> \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `template` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outgoingTransitions full type">
+
+```text
+{
+  id?: string | number | null,
+  fromStepId?: string | number | null,
+  toStepId?: string | number | null,
+  priority?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incomingTransitions full type">
+
+```text
+{
+  id?: string | number | null,
+  fromStepId?: string | number | null,
+  toStepId?: string | number | null,
+  priority?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Workflows per page, 20 without it. |
+| `search` | `string` | No | Part of the name or description. |
+| `status` | `active \| disabled` | No | — |
+| `sort` | `createdAt \| updatedAt \| name \| steps` | No | createdAt without it. |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  enabled?: boolean | number | string | null,
+  triggerType?: string | number | null,
+  allowReentry?: boolean | number | string | null,
+  throttleWindowSeconds?: number | string | null,
+  throttleKey?: string | number | null,
+  projectId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  steps?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    workflowId?: string | number | null,
+    templateId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    outgoingTransitions?: {
+      id?: string | number | null,
+      fromStepId?: string | number | null,
+      toStepId?: string | number | null,
+      priority?: number | string | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      condition?: Record<string, JsonValue> | null
+    }[] | null,
+    incomingTransitions?: {
+      id?: string | number | null,
+      fromStepId?: string | number | null,
+      toStepId?: string | number | null,
+      priority?: number | string | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      condition?: Record<string, JsonValue> | null
+    }[] | null,
+    position?: Record<string, JsonValue> | null,
+    config?: Record<string, JsonValue> | null,
+    template?: Record<string, JsonValue> | null
+  }[] | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  _count?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecutions
+
+`workflows.listExecutions`
+
+List the runs of a workflow, one per contact that entered it.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.workflows.listExecutions({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `page` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Runs per page, 20 without it. |
+| `status` | `RUNNING \| WAITING \| COMPLETED \| EXITED \| FAILED \| CANCELLED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executions` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  id?: string | number | null,
+  workflowId?: string | number | null,
+  contactId?: string | number | null,
+  status?: string | number | null,
+  currentStepId?: string | number | null,
+  exitReason?: string | number | null,
+  startedAt?: string | number | null,
+  completedAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  contact?: {
+    id?: string | number | null,
+    email?: string | number | null
+  } | null,
+  currentStep?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    workflowId?: string | number | null,
+    templateId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    outgoingTransitions?: {
+      id?: string | number | null,
+      fromStepId?: string | number | null,
+      toStepId?: string | number | null,
+      priority?: number | string | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      condition?: Record<string, JsonValue> | null
+    }[] | null,
+    incomingTransitions?: {
+      id?: string | number | null,
+      fromStepId?: string | number | null,
+      toStepId?: string | number | null,
+      priority?: number | string | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null,
+      condition?: Record<string, JsonValue> | null
+    }[] | null,
+    position?: Record<string, JsonValue> | null,
+    config?: Record<string, JsonValue> | null,
+    template?: Record<string, JsonValue> | null
+  } | null,
+  context?: JsonValue | null,
+  stepExecutions?: Record<string, JsonValue>[] | null,
+  workflow?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`workflows.listFields`
+
+List the fields a condition step can check.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.workflows.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `string` | No | Also list the data of this event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| number)[]` | Yes | — |
+| `typedFields` | `object[] \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="typedFields full type">
+
+```text
+{
+  field?: string | number | null,
+  type?: string | number | null,
+  category?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`workflows.start`
+
+Send a contact through a workflow that is on. Its emails go out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.workflows.start({
+	id: '05211170-153d-4d9d-aad0-a6a6b07c071a',
+	contactId: '8dad61f6-5aba-48c8-baeb-7cea19661aba',
+	context: { coupon: 'WELCOME10' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `contactId` | `string \| number` | Yes | — |
+| `context` | `Record<string, JsonValue>` | No | Values for the steps and templates of this run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workflowId` | `string \| number \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `currentStepId` | `string \| number \| null` | No | — |
+| `exitReason` | `string \| number \| null` | No | — |
+| `startedAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `currentStep` | `object \| null` | No | — |
+| `context` | `JsonValue \| null` | No | — |
+| `stepExecutions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `workflow` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentStep full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Rename a workflow or change its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.update({ id: '05211170-153d-4d9d-aad0-a6a6b07c071a', name: 'Welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `allowReentry` | `boolean \| number \| string \| null` | No | — |
+| `throttleWindowSeconds` | `number \| string \| null` | No | — |
+| `throttleKey` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `triggerConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `_count` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  workflowId?: string | number | null,
+  templateId?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  outgoingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  incomingTransitions?: {
+    id?: string | number | null,
+    fromStepId?: string | number | null,
+    toStepId?: string | number | null,
+    priority?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  position?: Record<string, JsonValue> | null,
+  config?: Record<string, JsonValue> | null,
+  template?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStep
+
+`workflows.updateStep`
+
+Change a step. The workflow has to be off, with nobody in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.workflows.updateStep({
+	id: '05211170-153d-4d9d-aad0-a6a6b07c071a',
+	stepId: '2e041850-afaa-497a-ae09-ff414ca318de',
+	config: { amount: 2, unit: 'days' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list. |
+| `stepId` | `string \| number` | Yes | Id of the step, from workflows.get. |
+| `name` | `string` | No | — |
+| `config` | `Record<string, JsonValue>` | No | The complete new settings. DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient &#123;type: CUSTOM, customEmail&#125;. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason. |
+| `templateId` | `string \| number \| null` | No | Id of the template, for SEND_EMAIL. Put it in config as well. |
+| `position` | `object` | No | Place in the editor. |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  x: number,
+  y: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `workflowId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `outgoingTransitions` | `object[] \| null` | No | — |
+| `incomingTransitions` | `object[] \| null` | No | — |
+| `position` | `Record<string, JsonValue> \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `template` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outgoingTransitions full type">
+
+```text
+{
+  id?: string | number | null,
+  fromStepId?: string | number | null,
+  toStepId?: string | number | null,
+  priority?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="incomingTransitions full type">
+
+```text
+{
+  id?: string | number | null,
+  fromStepId?: string | number | null,
+  toStepId?: string | number | null,
+  priority?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

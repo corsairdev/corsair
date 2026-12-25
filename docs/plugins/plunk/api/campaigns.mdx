@@ -1,0 +1,1052 @@
+---
+title: "Plunk API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Plunk API reference for Campaigns: 15 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`campaigns.archive`
+
+Move a draft, sent or cancelled campaign to the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.campaigns.archive({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`campaigns.cancel`
+
+Stop a scheduled campaign or one that is being sent. It goes back to a draft if no email has left yet. With revertPending true that takes a moment. Otherwise it stays CANCELLED for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.campaigns.cancel({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `revertPending` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Draft a campaign. It is not sent before campaigns.send.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.campaigns.create({
+	name: 'December news',
+	subject: 'News for {{firstName}}',
+	body: '<p>News</p>',
+	from: 'team@example.org',
+	type: 'MARKETING',
+	audienceType: 'SEGMENT',
+	segmentId: 'f98eab0a-805d-4fd1-a6f3-a3f4fcd28b26',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `subject` | `string` | Yes | Subject. Values such as &#123;&#123;firstName&#125;&#125; are filled in from the contact. |
+| `body` | `string` | Yes | HTML of the email. Values such as &#123;&#123;firstName&#125;&#125; are filled in from the contact. |
+| `from` | `string` | Yes | Sender address, on a verified domain of the project. |
+| `fromName` | `string` | No | — |
+| `replyTo` | `string` | No | — |
+| `type` | `TRANSACTIONAL \| MARKETING \| HEADLESS` | Yes | MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone. |
+| `audienceType` | `ALL \| SEGMENT \| FILTERED` | Yes | ALL is every contact, SEGMENT needs segmentId, FILTERED needs audienceCondition. |
+| `segmentId` | `string \| number` | No | — |
+| `audienceCondition` | `object` | No | Who gets it, for FILTERED. The filters of a group all have to match, and logic joins the groups. |
+
+<AccordionGroup>
+<Accordion title="audienceCondition full type">
+
+```text
+{
+  logic: AND | OR,
+  groups: {
+    filters: {
+      field: string,
+      operator: equals | notEquals | contains | notContains | greaterThan | lessThan | greaterThanOrEqual | lessThanOrEqual | exists | notExists | within | olderThan | triggered | notTriggered | triggeredWithin | triggeredOlderThan | notTriggeredWithin | memberOfSegment | notMemberOfSegment,
+      value?: JsonValue,
+      unit?: minutes | hours | days
+    }[],
+    conditions?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.campaigns.delete({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`campaigns.deleteMany`
+
+Delete campaigns. Only drafts can be deleted. If one is refused, none is deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.campaigns.deleteMany({
+	ids: ['4e05c75a-6211-4000-9bec-f3ef4f78dcdc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Copy a campaign to a new draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.campaigns.duplicate({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get one campaign with its HTML and audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.campaigns.get({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`campaigns.getStats`
+
+Get how many people got, opened and clicked a campaign, with rates in percent.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.campaigns.getStats({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  openRate?: number | string | null,
+  clickRate?: number | string | null,
+  bounceRate?: number | string | null,
+  deliveryRate?: number | string | null,
+  complaintRate?: number | string | null,
+  unsubscribeRate?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `pageSize` | `number` | No | Campaigns per page, 20 without it. |
+| `search` | `string` | No | Part of the name or subject. |
+| `status` | `DRAFT \| SCHEDULED \| SENDING \| SENT \| CANCELLED` | No | — |
+| `archived` | `boolean` | No | true for the archived ones only. |
+| `sort` | `createdAt \| updatedAt \| name` | No | createdAt without it. |
+| `dir` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `archivedCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`campaigns.listRecipients`
+
+List who a campaign bounced for, who complained or who unsubscribed.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.campaigns.listRecipients({ id: '53156334-89cd-4612-86f2-4704d390441d', type: 'bounced' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+| `type` | `bounced \| complained \| unsubscribed` | Yes | — |
+| `limit` | `number` | No | How many, 50 without it. |
+| `cursor` | `string` | No | cursor of the last reply, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emailId?: string | number | null,
+  contactId?: string | number | null,
+  email?: string | number | null,
+  occurredAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send a draft to its whole audience, now or at a time. Plunk forbids cold email: write only to people who agreed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.campaigns.send({ id: '53156334-89cd-4612-86f2-4704d390441d', scheduledFor: '2027-01-15T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+| `scheduledFor` | `string` | No | When to send it, such as 2027-01-15T09:00:00Z. Now without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`campaigns.sendTest`
+
+Email a campaign to one member of the project as a test. Values such as &#123;&#123;firstName&#125;&#125; are not filled in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.campaigns.sendTest({ id: '53156334-89cd-4612-86f2-4704d390441d', email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setArchivedMany
+
+`campaigns.setArchivedMany`
+
+Move campaigns to the archive or take them out. If one is refused, none is moved.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.campaigns.setArchivedMany({
+	ids: ['53156334-89cd-4612-86f2-4704d390441d'],
+	archived: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Their ids. |
+| `archived` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated` | `number \| string` | Yes | — |
+
+
+
+---
+
+## unarchive
+
+`campaigns.unarchive`
+
+Take a campaign out of the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.campaigns.unarchive({ id: '53156334-89cd-4612-86f2-4704d390441d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change a draft. What is not given stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.plunk.api.campaigns.update({ id: '53156334-89cd-4612-86f2-4704d390441d', subject: 'December news' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the campaign, from campaigns.list. |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `subject` | `string` | No | Subject. Values such as &#123;&#123;firstName&#125;&#125; are filled in from the contact. |
+| `body` | `string` | No | HTML of the email. Values such as &#123;&#123;firstName&#125;&#125; are filled in from the contact. |
+| `from` | `string` | No | Sender address, on a verified domain of the project. |
+| `fromName` | `string \| null` | No | — |
+| `replyTo` | `string \| null` | No | — |
+| `type` | `TRANSACTIONAL \| MARKETING \| HEADLESS` | No | MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone. |
+| `audienceType` | `ALL \| SEGMENT \| FILTERED` | No | ALL is every contact, SEGMENT needs segmentId, FILTERED needs audienceCondition. |
+| `segmentId` | `string \| number` | No | — |
+| `audienceCondition` | `object` | No | Who gets it, for FILTERED. The filters of a group all have to match, and logic joins the groups. |
+
+<AccordionGroup>
+<Accordion title="audienceCondition full type">
+
+```text
+{
+  logic: AND | OR,
+  groups: {
+    filters: {
+      field: string,
+      operator: equals | notEquals | contains | notContains | greaterThan | lessThan | greaterThanOrEqual | lessThanOrEqual | exists | notExists | within | olderThan | triggered | notTriggered | triggeredWithin | triggeredOlderThan | notTriggeredWithin | memberOfSegment | notMemberOfSegment,
+      value?: JsonValue,
+      unit?: minutes | hours | days
+    }[],
+    conditions?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  from?: string | number | null,
+  fromName?: string | number | null,
+  replyTo?: string | number | null,
+  type?: string | number | null,
+  audienceType?: string | number | null,
+  segmentId?: string | number | null,
+  scheduledFor?: string | number | null,
+  sentByApiKeyId?: string | number | null,
+  totalRecipients?: number | string | null,
+  sentCount?: number | string | null,
+  deliveredCount?: number | string | null,
+  openedCount?: number | string | null,
+  clickedCount?: number | string | null,
+  bouncedCount?: number | string | null,
+  complainedCount?: number | string | null,
+  unsubscribedCount?: number | string | null,
+  archived?: boolean | number | string | null,
+  projectId?: string | number | null,
+  sentAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  segment?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    trackMembership?: boolean | number | string | null,
+    memberCount?: number | string | null,
+    projectId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    condition?: Record<string, JsonValue> | null
+  } | null,
+  audienceCondition?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

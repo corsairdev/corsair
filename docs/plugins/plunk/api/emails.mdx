@@ -1,0 +1,366 @@
+---
+title: "Plunk API: Emails"
+sidebarTitle: "Emails"
+description: "Plunk API reference for Emails: 6 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`emails.cancel`
+
+Cancel an email that waits for its time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.emails.cancel({ id: '6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the email, from emails.send or activity.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `scheduledFor` | `string \| number \| null` | No | — |
+| `sentAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Get the state of an email.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.emails.get({ id: '6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the email, from emails.send or activity.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `scheduledFor` | `string \| number \| null` | No | — |
+| `sentAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBody
+
+`emails.getBody`
+
+Get the HTML of an email as it was sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.emails.getBody({ id: '6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the email, from emails.send or activity.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| number` | Yes | — |
+
+
+
+---
+
+## reschedule
+
+`emails.reschedule`
+
+Move an email that waits for its time. A time in the past sends it now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.emails.reschedule({ id: '6aa4ae4e-110a-40ed-9239-7aeaaa6a69ff', at: '2026-12-29T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the email, from emails.send or activity.list. |
+| `at` | `string` | Yes | New time, such as 2026-12-29T09:00:00Z. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `scheduledFor` | `string \| number \| null` | No | — |
+| `sentAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an email to one or more people, from a template or with a subject and body. Each address gets an email of its own and becomes a contact if it is none. Plunk forbids cold email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.emails.send({
+	to: [{ email: 'ana@example.org', name: 'Ana' }],
+	template: '506698e1-c254-4162-8b9c-4109c0ed7f59',
+	data: {
+		code: { value: '4711', persistent: false },
+	},
+	idempotencyKey: 'welcome-ana',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `object[]` | Yes | — |
+| `template` | `string` | No | Id of a template. |
+| `subject` | `string` | No | Needed without a template. |
+| `body` | `string` | No | HTML, needed without a template. |
+| `from` | `object` | No | Sender on a verified domain. The one of the template without it. |
+| `reply` | `string` | No | Reply address. |
+| `data` | `Record<string, JsonValue>` | No | Values for the text, such as firstName. They are saved on the contact, except those given as &#123; "value": ..., "persistent": false &#125;. |
+| `subscribed` | `boolean` | No | Sets whether these people get marketing emails. Leave it out to change nothing. |
+| `headers` | `Record<string, string>` | No | Extra headers. |
+| `delivery` | `object` | No | at is when to send it, up to 30 days ahead. throttle skips people who got it lately, and they come back with status throttled. |
+| `attachments` | `object[]` | No | Files, up to 10 MB together. |
+| `idempotencyKey` | `string` | No | Own unique text for this email. For 24 hours, a second call with it is refused and sends nothing. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="delivery full type">
+
+```text
+{
+  at?: string,
+  throttle?: {
+    window?: string,
+    key?: string,
+    scope?: recipient | project
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  contentId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emails?: {
+    contact?: {
+      id?: string | number | null,
+      email?: string | number | null
+    } | null,
+    email?: string | number | null,
+    status?: string | number | null,
+    scheduledFor?: string | number | null,
+    nextAllowedAt?: string | number | null
+  }[] | null,
+  timestamp?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`emails.verify`
+
+Check an email address for typos, throwaway domains and missing mail servers. No email is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.emails.verify({ email: 'sam@gmial.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | number | null,
+  valid?: boolean | number | string | null,
+  isDisposable?: boolean | number | string | null,
+  isAlias?: boolean | number | string | null,
+  isTypo?: boolean | number | string | null,
+  isPlusAddressed?: boolean | number | string | null,
+  isPersonalEmail?: boolean | number | string | null,
+  domainExists?: boolean | number | string | null,
+  hasWebsite?: boolean | number | string | null,
+  hasMxRecords?: boolean | number | string | null,
+  reasons?: (string | number)[] | null,
+  suggestedEmail?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

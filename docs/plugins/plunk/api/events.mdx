@@ -1,0 +1,320 @@
+---
+title: "Plunk API: Events"
+sidebarTitle: "Events"
+description: "Plunk API reference for Events: 7 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`events.delete`
+
+Delete all records of an event. One that a segment or workflow uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.plunk.api.events.delete({ eventName: 'signup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `string \| number` | Yes | Name from events.listNames. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## getStats
+
+`events.getStats`
+
+Count events by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.events.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | From this time. |
+| `endDate` | `string` | No | Up to this time. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsage
+
+`events.getUsage`
+
+Show which segments and workflows use an event, and whether it can be deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.events.getUsage({ eventName: 'signup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `string \| number` | Yes | Name from events.listNames. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usedInSegments` | `object[] \| null` | No | — |
+| `usedInWorkflows` | `object[] \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `uniqueContacts` | `number \| string \| null` | No | — |
+| `canDelete` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usedInSegments full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usedInWorkflows full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List the latest events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `string` | No | Only this event. |
+| `limit` | `number` | No | How many, 100 without it. There are no further pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  projectId?: string | number | null,
+  contactId?: string | number | null,
+  emailId?: string | number | null,
+  createdAt?: string | number | null,
+  contact?: {
+    id?: string | number | null,
+    email?: string | number | null
+  } | null,
+  data?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByContact
+
+`events.listByContact`
+
+List the latest events of one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.events.listByContact({ contactId: '8dad61f6-5aba-48c8-baeb-7cea19661aba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | Id of the contact. |
+| `limit` | `number` | No | How many, 50 without it. There are no further pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  projectId?: string | number | null,
+  contactId?: string | number | null,
+  emailId?: string | number | null,
+  createdAt?: string | number | null,
+  contact?: {
+    id?: string | number | null,
+    email?: string | number | null
+  } | null,
+  data?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNames
+
+`events.listNames`
+
+List the names of all events.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.events.listNames({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventNames` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## track
+
+`events.track`
+
+Record that something happened to a contact. Workflows that wait for the event start or go on, and may email the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plunk.api.events.track({
+	name: 'signup',
+	contactId: '8dad61f6-5aba-48c8-baeb-7cea19661aba',
+	data: { source: 'web' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, such as signup. Names Plunk uses itself are refused. |
+| `contactId` | `string \| number` | Yes | Id of the contact. |
+| `emailId` | `string \| number` | No | Id of the email it is about. |
+| `data` | `Record<string, JsonValue>` | No | Values of the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `emailId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `data` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
