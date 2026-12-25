@@ -8,7 +8,7 @@ description: "API reference for the Virtuous plugin in Corsair: every `virtuous.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-Virtuous has 285 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+Virtuous has 287 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
 
 ## Addresses
 
@@ -93,7 +93,7 @@ Reference: [Contacts](/plugins/virtuous/api/contacts)
 | [`contacts.addCollection`](/plugins/virtuous/api/contacts#addcollection) | `write` | Adds a new instance of the custom collection to the contact and sets its field values. |
 | [`contacts.archive`](/plugins/virtuous/api/contacts#archive) | `write` | Archives the contact so it no longer appears in everyday lists and searches. |
 | [`contacts.create`](/plugins/virtuous/api/contacts#create) | `write` | Creates a contact directly, along with the individuals, addresses, and contact methods you send. |
-| [`contacts.createImport`](/plugins/virtuous/api/contacts#createimport) | `write` | Submits a batch of contacts through the import process, where each contact is checked for changes and duplicates before it is applied. |
+| [`contacts.createImport`](/plugins/virtuous/api/contacts#createimport) | `write` | Submit several contacts at once. |
 | [`contacts.createTransaction`](/plugins/virtuous/api/contacts#createtransaction) | `write` | Submit a contact from another system. |
 | [`contacts.find`](/plugins/virtuous/api/contacts#find) | `read` | Either email address *or* reference source and id are required. |
 | [`contacts.get`](/plugins/virtuous/api/contacts#get) | `read` | Returns the full contact record, including its individuals, primary address, giving summary, and custom fields. |
@@ -221,7 +221,7 @@ Reference: [Gifts](/plugins/virtuous/api/gifts)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`gifts.createReversal`](/plugins/virtuous/api/gifts#createreversal) | `destructive` | Creates a new reversing transaction and uses the gift identifier specified to negate the amount and splits applied. |
+| [`gifts.createReversal`](/plugins/virtuous/api/gifts#createreversal) | `destructive` | Reverse a whole gift in the books: this adds a gift with the opposite amount and splits. |
 | [`gifts.createTransaction`](/plugins/virtuous/api/gifts#createtransaction) | `write` | Submit a gift. |
 | [`gifts.createTransactions`](/plugins/virtuous/api/gifts#createtransactions) | `write` | Submit several gifts at once. |
 | [`gifts.get`](/plugins/virtuous/api/gifts#get) | `read` | Returns the full gift record, including its designations, premiums, tribute, payment details, and the contact it is credited to. |
@@ -235,6 +235,7 @@ Reference: [Gifts](/plugins/virtuous/api/gifts)
 | [`gifts.queryFull`](/plugins/virtuous/api/gifts#queryfull) | `read` | Query gifts and get every detail of each one. |
 | [`gifts.remove`](/plugins/virtuous/api/gifts#remove) | `destructive` | Deletes the gift and its designations from the contact record. |
 | [`gifts.replace`](/plugins/virtuous/api/gifts#replace) | `destructive` | Write a whole gift. |
+| [`gifts.replaceDesignations`](/plugins/virtuous/api/gifts#replacedesignations) | `destructive` | Replace the projects a gift is split over. |
 | [`gifts.update`](/plugins/virtuous/api/gifts#update) | `write` | Change only the fields you send. |
 | [`gifts.updateMany`](/plugins/virtuous/api/gifts#updatemany) | `write` | Change several gifts at once. |
 
@@ -282,12 +283,12 @@ Reference: [Organization Groups](/plugins/virtuous/api/organization-groups)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`organizationGroups.addContact`](/plugins/virtuous/api/organization-groups#addcontact) | `write` | Add a contact to an organization group. |
+| [`organizationGroups.addContact`](/plugins/virtuous/api/organization-groups#addcontact) | `destructive` | Add a contact to an organization group. |
 | [`organizationGroups.get`](/plugins/virtuous/api/organization-groups#get) | `read` | Returns a single organization group, including its name, location, and description. |
 | [`organizationGroups.list`](/plugins/virtuous/api/organization-groups#list) | `read` | Returns the organization groups defined in the organization — the departments, chapters, or campuses that contacts can belong to. |
 | [`organizationGroups.listByContact`](/plugins/virtuous/api/organization-groups#listbycontact) | `read` | Returns the organization groups the contact belongs to. |
 | [`organizationGroups.listContacts`](/plugins/virtuous/api/organization-groups#listcontacts) | `read` | Returns the contacts that belong to the organization group. |
-| [`organizationGroups.removeContact`](/plugins/virtuous/api/organization-groups#removecontact) | `write` | Removes the contact from the organization group. |
+| [`organizationGroups.removeContact`](/plugins/virtuous/api/organization-groups#removecontact) | `destructive` | Take a contact out of an organization group. |
 
 ## Organizations
 
@@ -409,7 +410,7 @@ Reference: [Projects](/plugins/virtuous/api/projects)
 | [`projects.replace`](/plugins/virtuous/api/projects#replace) | `destructive` | Write a whole project. |
 | [`projects.search`](/plugins/virtuous/api/projects#search) | `read` | Returns the projects whose name or code matches, fully or partially, the search term in body. |
 | [`projects.setBalance`](/plugins/virtuous/api/projects#setbalance) | `destructive` | Sets the project's beginning and current balances. |
-| [`projects.updateMany`](/plugins/virtuous/api/projects#updatemany) | `write` | Change several projects at once. |
+| [`projects.updateMany`](/plugins/virtuous/api/projects#updatemany) | `destructive` | Change several projects at once. |
 
 ## Recurring Gifts
 
@@ -417,7 +418,7 @@ Reference: [Recurring Gifts](/plugins/virtuous/api/recurring-gifts)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`recurringGifts.cancel`](/plugins/virtuous/api/recurring-gifts#cancel) | `destructive` | Cancels the recurring gift so no further payments are expected. |
+| [`recurringGifts.cancel`](/plugins/virtuous/api/recurring-gifts#cancel) | `destructive` | Mark a recurring gift as cancelled in Virtuous, so it expects no further payments. |
 | [`recurringGifts.create`](/plugins/virtuous/api/recurring-gifts#create) | `write` | Records a recurring gift on a contact — a commitment to give on a schedule. |
 | [`recurringGifts.get`](/plugins/virtuous/api/recurring-gifts#get) | `read` | Returns a single recurring gift, including its schedule, designations, status, and next expected payment date. |
 | [`recurringGifts.getQueryOptions`](/plugins/virtuous/api/recurring-gifts#getqueryoptions) | `read` | Returns the fields, operators, and values you can use when building a recurring gift query. |
@@ -503,7 +504,7 @@ Reference: [Tasks](/plugins/virtuous/api/tasks)
 | [`tasks.listTypes`](/plugins/virtuous/api/tasks#listtypes) | `read` | Returns the task types that can be set on a task. |
 | [`tasks.query`](/plugins/virtuous/api/tasks#query) | `read` | To see which options can be sent, use tasks.getQueryOptions. |
 | [`tasks.replace`](/plugins/virtuous/api/tasks#replace) | `destructive` | Write a whole task. |
-| [`tasks.setStatus`](/plugins/virtuous/api/tasks#setstatus) | `write` | Complete, dismiss, block or reopen a task. |
+| [`tasks.setStatus`](/plugins/virtuous/api/tasks#setstatus) | `destructive` | Complete, dismiss, block or reopen a task. |
 
 ## Tributes
 
@@ -576,8 +577,9 @@ Reference: [Webhooks](/plugins/virtuous/api/webhooks)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`webhooks.create`](/plugins/virtuous/api/webhooks#create) | `destructive` | Send events to an address from now on. |
+| [`webhooks.create`](/plugins/virtuous/api/webhooks#create) | `destructive` | Send events to an address from now on, or later if active is false. |
 | [`webhooks.get`](/plugins/virtuous/api/webhooks#get) | `read` | Returns a single webhook, including its payload URL, whether it is active, and which events it is subscribed to. |
+| [`webhooks.list`](/plugins/virtuous/api/webhooks#list) | `read` | List the webhooks of this organization with their IDs, events and the host they send to. |
 | [`webhooks.remove`](/plugins/virtuous/api/webhooks#remove) | `destructive` | Deletes the webhook and stops all delivery to its payload URL. |
 | [`webhooks.replace`](/plugins/virtuous/api/webhooks#replace) | `destructive` | Write a whole webhook. |
 | [`webhooks.setActive`](/plugins/virtuous/api/webhooks#setactive) | `destructive` | Activates or pauses delivery for the webhook. |

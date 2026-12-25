@@ -113,7 +113,7 @@ export async function send(
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 			if ('noReply' in route) {
-				// Any other JSON means it worked, because the vendor documents no reply here.
+				// The vendor documents no reply here. Blank, true or a record without an error is a finished change; false, 0 or a word isn't.
 				const said =
 					data && typeof data === 'object'
 						? (data as {
@@ -121,12 +121,13 @@ export async function send(
 								errors?: object;
 								success?: boolean;
 							})
-						: {};
-				if (
-					said.error ||
-					said.success === false ||
-					(Array.isArray(said.errors) && said.errors.length)
-				) {
+						: undefined;
+				const failed =
+					said &&
+					(said.error ||
+						said.success === false ||
+						(Array.isArray(said.errors) ? said.errors.length : said.errors));
+				if (failed || (!said && data !== true && data !== null)) {
 					accepted = false;
 					throw new Error();
 				}
@@ -181,20 +182,33 @@ function errorInfo(data: unknown) {
 	};
 }
 // A saved address can carry a password or a token, so those parts are masked.
-function maskHook(data: unknown) {
-	const hook = data as { payloadUrl?: string };
-	if (typeof hook?.payloadUrl === 'string') {
-		// A password, a query value or a part of the path can be a secret, so only the host is shown.
-		const host = /^https?:\/\/(?:[^/@]*@)?([^/?#]+)(.*)$/i.exec(
-			hook.payloadUrl,
-		);
-		hook.payloadUrl = host
-			? 'https://' +
-				host[1] +
-				(host[2] || hook.payloadUrl.includes('@') ? '/***' : '')
-			: '***';
+function maskHook(data: unknown): unknown {
+	if (Array.isArray(data)) return data.map(maskHook);
+	if (!data || typeof data !== 'object') return data;
+	// Virtuous announced that it stops returning the signing secret, without a date.
+	return Object.fromEntries(
+		Object.entries(data)
+			.filter(([k]) => !/secret/i.test(k))
+			.map(([k, v]) => [
+				k,
+				k === 'list'
+					? maskHook(v)
+					: k === 'payloadUrl' && typeof v === 'string'
+						? hostOnly(v)
+						: v,
+			]),
+	);
+}
+// A password, a query value or a part of the path can be a secret, so only the host is shown.
+function hostOnly(url: string) {
+	try {
+		const { host, href } = new URL(url);
+		return href === 'https://' + host + '/'
+			? 'https://' + host
+			: 'https://' + host + '/***';
+	} catch {
+		return '***';
 	}
-	return data;
 }
 
 function retryAfter(response: Response) {

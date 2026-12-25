@@ -13,7 +13,7 @@ Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every o
 
 `recurringGifts.cancel`
 
-Cancels the recurring gift so no further payments are expected. Send a cancelReason, and a categoryId to group the cancellation for reporting. Payments already recorded are kept.
+Mark a recurring gift as cancelled in Virtuous, so it expects no further payments. This can't be undone through the API. Virtuous only keeps the record: the donor may still be charged until the payments are stopped at the payment processor too. Send a cancelReason, and a categoryId to group cancellations in reports. Payments already recorded are kept.
 
 **Risk:** `destructive`
 
@@ -126,7 +126,7 @@ await corsair.virtuous.api.recurringGifts.create({
 		trackPayments: true,
 		isPrivate: true,
 		designations: [{ projectId: 1, amountDesignated: 25.5 }],
-		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+		customFields: [{ name: 'Bruce Wayne', value: 'Emerald', displayName: 'Preferred color' }],
 	},
 });
 ```
@@ -637,7 +637,7 @@ await corsair.virtuous.api.recurringGifts.query({
 
 `recurringGifts.replace`
 
-Write a whole recurring gift. Every field you leave out is cleared, so read it first and send each value you want to keep. In designations send only projectId and amountDesignated.
+Write a whole recurring gift. Every field you leave out is cleared, so read it first and send each value you want to keep. In designations send only projectId and amountDesignated. The read doesn't show thankYouDate, so set it again if there is one.
 
 **Risk:** `destructive`
 
@@ -656,7 +656,7 @@ await corsair.virtuous.api.recurringGifts.replace({
 		trackPayments: true,
 		isPrivate: true,
 		designations: [{ projectId: 1, amountDesignated: 25.5 }],
-		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+		customFields: [{ name: 'Bruce Wayne', value: 'Emerald', displayName: 'Preferred color' }],
 	},
 });
 ```
@@ -673,16 +673,16 @@ await corsair.virtuous.api.recurringGifts.replace({
 
 ```text
 {
-  startDate?: string | string | null,
-  frequency?: string | null,
-  amount?: number | null,
+  startDate: string | string,
+  frequency: string,
+  amount: number,
   nextExpectedPaymentDate?: string | string | null,
   anticipatedEndDate?: string | string | null,
   thankYouDate?: string | string | null,
   segmentId?: string | number | null,
   automatedPayments?: boolean | null,
   trackPayments?: boolean | null,
-  isPrivate?: boolean | null,
+  isPrivate: boolean,
   designations?: {
     projectId?: string | number | null,
     amountDesignated?: number | null

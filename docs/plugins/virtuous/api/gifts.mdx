@@ -1,7 +1,7 @@
 ---
 title: "Virtuous API: Gifts"
 sidebarTitle: "Gifts"
-description: "Virtuous API reference for Gifts: 16 `virtuous.api.*` operations with input and output types."
+description: "Virtuous API reference for Gifts: 17 `virtuous.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every o
 
 `gifts.createReversal`
 
-Creates a new reversing transaction and uses the gift identifier specified to negate the amount and splits applied.
+Reverse a whole gift in the books: this adds a gift with the opposite amount and splits. It returns no money to the donor, so refund the payment at the payment processor.
 
 **Risk:** `destructive`
 
@@ -190,7 +190,7 @@ await corsair.virtuous.api.gifts.createReversal({
 
 `gifts.createTransaction`
 
-Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID. Sending the same source and ID again does not make a second gift. The organization's automations may message the contact.
+Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID: gifts.getByTransaction finds the gift once it exists. Sending the same source and ID again does not make a second gift. To change or cancel a recurring gift, use the recurringGifts operations. Send the projects in designations, each with a code and amountDesignated, which must add up to the amount. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -227,9 +227,9 @@ await corsair.virtuous.api.gifts.createTransaction({
 
 ```text
 {
-  transactionSource?: string,
-  transactionId?: string | number,
-  contact?: {
+  transactionSource: string,
+  transactionId: string | number,
+  contact: {
     referenceId?: string | number,
     id?: string | number,
     name?: string,
@@ -257,15 +257,13 @@ await corsair.virtuous.api.gifts.createTransaction({
     },
     tags?: string
   },
-  giftDate?: string | string,
-  cancelDate?: string | string,
-  giftType?: string,
-  amount?: string,
+  giftDate: string | string,
+  giftType: string,
+  amount: string,
   currencyCode?: string,
   exchangeRate?: number,
   frequency?: string,
   recurringGiftTransactionId?: string | number,
-  recurringGiftTransactionUpdate?: boolean,
   recurringGiftTrackPayments?: boolean,
   pledgeFrequency?: string,
   pledgeTransactionId?: string | number,
@@ -379,7 +377,7 @@ await corsair.virtuous.api.gifts.createTransaction({
 
 `gifts.createTransactions`
 
-Submit several gifts at once. Virtuous holds them until an import creates them, like gifts.createTransaction. With createImport they are grouped into an import to review in Virtuous. The organization's automations may message the contact.
+Submit several gifts at once. Virtuous holds them until an import creates them, like gifts.createTransaction. Look each one up later with gifts.getByTransaction. To change or cancel a recurring gift, use the recurringGifts operations. With createImport they are grouped into an import to review in Virtuous. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -387,146 +385,24 @@ Submit several gifts at once. Virtuous holds them until an import creates them, 
 await corsair.virtuous.api.gifts.createTransactions({
 	body: {
 		transactionSource: 'Stripe',
+		createImport: false,
 		transactions: [{
 			transactionSource: 'Stripe',
 			transactionId: 'ch_123',
 			contact: {
 				referenceId: 'cus_123',
-				id: 1,
-				name: 'Bruce Wayne',
-				type: 'Home Email',
-				title: 'Clean Water 2027',
+				type: 'Household',
 				firstname: 'Bruce',
-				middlename: 'T',
 				lastname: 'Wayne',
-				suffix: 'Annual fund',
-				birthMonth: '2',
-				birthDay: '19',
-				birthYear: '1972',
-				gender: 'Male',
 				emailType: 'Home Email',
 				email: 'bruce@example.com',
-				phoneType: 'Home Phone',
-				phone: '555-0100',
-				address: {
-					address1: '1007 Mountain Drive',
-					address2: 'Suite 1',
-					city: 'Gotham',
-					state: 'NJ',
-					postal: '07001',
-					country: 'US',
-				},
-				tags: 'Major Donor',
 			},
-			giftDate: '2026-12-01',
-			cancelDate: '2026-12-01',
-			giftType: 'Cash',
+			giftDate: '2026-12-15',
+			giftType: 'Credit',
 			amount: '50.00',
 			currencyCode: 'USD',
-			exchangeRate: 1.1,
-			frequency: 'Monthly',
-			recurringGiftTransactionId: 'sub_123',
-			recurringGiftTransactionUpdate: true,
-			recurringGiftTrackPayments: true,
-			pledgeFrequency: 'Annual fund',
-			pledgeTransactionId: 'Annual fund',
-			batch: 'December',
-			notes: 'Spoke at the gala',
-			segment: 'YE26',
-			mediaOutlet: 'Annual fund',
-			receiptDate: '2026-12-01',
-			receiptSegment: 'Annual fund',
-			cashAccountingCode: 'Annual fund',
-			tribute: 'Annual fund',
-			tributeDedication: {
-				tributeId: 1,
-				tributeType: 'InMemoryOf',
-				tributeFirstName: 'Annual fund',
-				tributeLastName: 'Annual fund',
-				tributeCity: 'Annual fund',
-				tributeState: 'Annual fund',
-				acknowledgeeIndividualId: 1,
-				acknowledgeeFirstName: 'Annual fund',
-				acknowledgeeLastName: 'Annual fund',
-				acknowledgeeAddress: 'Annual fund',
-				acknowledgeeCity: 'Annual fund',
-				acknowledgeeState: 'Annual fund',
-				acknowledgeePostal: 'Annual fund',
-				acknowledgeeEmail: 'Annual fund',
-				acknowledgeePhone: 'Annual fund',
-			},
-			isPrivate: true,
-			isTaxDeductible: true,
-			checkNumber: 'Annual fund',
-			creditCardType: 'Annual fund',
-			nonCashGiftTypeId: 1,
-			nonCashGiftType: 'Annual fund',
-			nonCashGiftDescription: 'Annual fund',
-			stockTickerSymbol: 'Annual fund',
-			stockNumberOfShares: 1,
-			iraCustodian: 'Annual fund',
-			submissionUrl: 'https://example.org/bruce.jpg',
-			designations: [{
-				id: 1,
-				name: 'Bruce Wayne',
-				code: 'WATER',
-				amountDesignated: '50.00',
-			}],
-			premiums: [{
-				id: 1,
-				name: 'Bruce Wayne',
-				code: 'WATER',
-				quantity: '1',
-			}],
-			customFields: {},
-			customObjects: [{
-				name: 'Bruce Wayne',
-				fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
-			}],
-			contactIndividualId: 1,
-			passthroughContact: {
-				referenceId: 'cus_123',
-				id: 1,
-				name: 'Bruce Wayne',
-				type: 'Home Email',
-				title: 'Clean Water 2027',
-				firstname: 'Bruce',
-				middlename: 'T',
-				lastname: 'Wayne',
-				suffix: 'Annual fund',
-				birthMonth: '2',
-				birthDay: '19',
-				birthYear: '1972',
-				gender: 'Male',
-				emailType: 'Home Email',
-				email: 'bruce@example.com',
-				phoneType: 'Home Phone',
-				phone: '555-0100',
-				address: {
-					address1: '1007 Mountain Drive',
-					address2: 'Suite 1',
-					city: 'Gotham',
-					state: 'NJ',
-					postal: '07001',
-					country: 'US',
-				},
-				tags: 'Major Donor',
-			},
-			eventAttendee: {
-				eventId: 1,
-				eventName: 'Annual fund',
-				invited: true,
-				rsvp: true,
-				rsvpResponse: true,
-				attended: true,
-			},
+			designations: [{ code: 'WATER', amountDesignated: '50.00' }],
 		}],
-		createImport: true,
-		importName: 'Annual fund',
-		batch: 'December',
-		batchTotal: 25.5,
-		defaultGiftDate: '2026-12-01',
-		defaultGiftType: 'Annual fund',
 	},
 });
 ```
@@ -543,10 +419,10 @@ await corsair.virtuous.api.gifts.createTransactions({
 ```text
 {
   transactionSource?: string,
-  transactions?: {
-    transactionSource?: string,
-    transactionId?: string | number,
-    contact?: {
+  transactions: {
+    transactionSource: string,
+    transactionId: string | number,
+    contact: {
       referenceId?: string | number,
       id?: string | number,
       name?: string,
@@ -574,13 +450,11 @@ await corsair.virtuous.api.gifts.createTransactions({
       },
       tags?: string
     },
-    giftDate?: string | string,
-    cancelDate?: string | string,
-    giftType?: string,
-    amount?: string,
+    giftDate: string | string,
+    giftType: string,
+    amount: string,
     frequency?: string,
     recurringGiftTransactionId?: string | number,
-    recurringGiftTransactionUpdate?: boolean,
     recurringGiftTrackPayments?: boolean,
     pledgeFrequency?: string,
     pledgeTransactionId?: string | number,
@@ -1594,7 +1468,7 @@ await corsair.virtuous.api.gifts.remove({ giftId: 4821 });
 
 `gifts.replace`
 
-Write a whole gift. Every field you leave out is cleared, so read it first and send each value you want to keep. ReceiptDate is the exception. Leaving `receiptDate` out of the request, or sending `"receiptDate": null`, keeps the gift's existing receipt date. The request is not refused, and the rest of the gift is still updated. GiftDate will just use the Date portion of the value to set the UTC date. There is no date or time conversion on this field, so make sure that the gift date is the UTC date of the gift. In giftDesignations and pledgePayments send the ID and amount of each: the read calls the amount amountDesignated, so its entries are refused as they are.
+Write a whole gift. Every field you leave out is cleared, so read it first and send each value you want to keep. GiftDate will just use the Date portion of the value to set the UTC date. There is no date or time conversion on this field, so make sure that the gift date is the UTC date of the gift. In giftDesignations send projectId and amount: the read calls the amount amountDesignated. In pledgePayments send id and amount: the read calls the amount actualAmount. Entries as the read shows them are refused. Send the receiptDate you read, or the gift may look unreceipted. The read doesn't show the check number, card type, crypto, stock, IRA and non-cash details, state, receiptSegmentId, passthroughGiftAskId, tributeDescription or acknowledgement, and it calls acknowledgeeId acknowledgeeIndividualId. Set again what the gift has of these, or it is lost. gifts.update is safer for notes, segment, receipt date and custom fields.
 
 **Risk:** `destructive`
 
@@ -1602,57 +1476,18 @@ Write a whole gift. Every field you leave out is cleared, so read it first and s
 await corsair.virtuous.api.gifts.replace({
 	giftId: 4821,
 	body: {
-		giftType: 'Cash',
-		giftDate: '2026-12-01T10:00:00',
-		amount: 25.5,
-		batch: 'December',
-		segmentId: 1,
-		receiptSegmentId: 1,
-		mediaOutletId: 1,
-		notes: 'Spoke at the gala',
-		isPrivate: true,
-		receiptDate: '2026-12-01T10:00:00',
-		contactIndividualId: 1,
-		contactPassthroughId: 1,
-		cashAccountingCode: 'Annual fund',
-		state: 'NJ',
-		isTaxDeductible: true,
-		giftAskId: 1,
-		passthroughGiftAskId: 1,
-		grantId: 1,
-		contactMembershipId: 1,
+		giftType: 'Check',
+		giftDate: '2026-12-01',
+		amount: 500,
 		currencyCode: 'USD',
-		exchangeRate: 1.1,
-		checkNumber: 'Annual fund',
-		creditCardType: 'Annual fund',
-		cryptocoinType: 'Annual fund',
-		transactionHash: 'Annual fund',
-		coinSoldForCash: true,
-		coinAmount: 25.5,
-		dateCoinWasSold: '2026-12-01T10:00:00',
-		coinSaleAmount: 25.5,
-		tickerSymbol: 'Annual fund',
-		numberOfShares: 25.5,
-		stockSoldForCash: true,
-		dateStockWasSold: '2026-12-01T10:00:00',
-		stockSaleAmount: 25.5,
-		iraCustodian: 'string',
-		nonCashGiftTypeId: 1,
-		nonCashGiftType: 'Annual fund',
-		description: 'Clean water for 200 homes',
-		nonCashSoldForCash: true,
-		dateNonCashWasSold: '2026-12-01T10:00:00',
-		nonCashOriginalAmount: 25.5,
-		nonCashSaleAmount: 25.5,
-		giftDesignations: [{ projectId: 1, amount: 25.5, state: 'NJ' }],
-		giftPremiums: [{ premiumId: 1, quantity: 1, state: 'NJ' }],
-		pledgePayments: [{ id: 1, amount: 25.5, state: 'NJ' }],
-		recurringGiftPayments: [{ id: 1, amount: 25.5, state: 'NJ' }],
-		tributeType: 'InMemoryOf',
-		tributeId: 1,
-		tributeDescription: 'Annual fund',
-		acknowledgeeId: 1,
-		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+		batch: 'December',
+		notes: 'Spoke at the gala',
+		isPrivate: false,
+		isTaxDeductible: true,
+		receiptDate: '2026-12-02',
+		checkNumber: '1042',
+		giftDesignations: [{ projectId: 311, amount: 300 }, { projectId: 412, amount: 200 }],
+		customFields: [{ name: 'Appeal', value: 'Gala' }],
 	},
 });
 ```
@@ -1669,15 +1504,15 @@ await corsair.virtuous.api.gifts.replace({
 
 ```text
 {
-  giftType?: string | null,
-  giftDate?: string | string | null,
-  amount?: number | null,
+  giftType: string,
+  giftDate: string | string,
+  amount: number,
   batch?: string | null,
   segmentId?: string | number | null,
   receiptSegmentId?: string | number | null,
   mediaOutletId?: string | number | null,
   notes?: string | null,
-  isPrivate?: boolean | null,
+  isPrivate: boolean,
   receiptDate?: string | string | null,
   contactIndividualId?: string | number | null,
   contactPassthroughId?: string | number | null,
@@ -1905,11 +1740,56 @@ await corsair.virtuous.api.gifts.replace({
 
 ---
 
+## replaceDesignations
+
+`gifts.replaceDesignations`
+
+Replace the projects a gift is split over. The list takes the place of the current one: projects you leave out are removed from the gift. The amounts must add up to the gift amount, or Virtuous doesn't change them. Read gifts.get first and send every project to keep. The read calls the amount amountDesignated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.gifts.replaceDesignations({
+	giftId: 4821,
+	body: {
+		giftDesignations: [{ projectId: 311, amount: 300 }, { projectId: 412, amount: 200 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `giftId` | `string \| number` | Yes | The gift identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  giftDesignations: {
+    projectId: string | number,
+    amount: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
 ## update
 
 `gifts.update`
 
-Change only the fields you send. Fields you leave out stay as they are. To clear a field, use gifts.replace. Tributes and custom fields can't be cleared here. The organization's automations may message the contact.
+Change only the fields you send. Fields you leave out stay as they are. To clear a field, use gifts.replace. Tributes and custom fields can't be cleared here. A receiptDate marks the gift as receipted. The projects of a gift are changed with gifts.replaceDesignations. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -1922,7 +1802,6 @@ await corsair.virtuous.api.gifts.update({
 		payoutId: 'po_1QxR2bLkdIwHu7ix',
 		payoutDateTimeUtc: '2026-12-03T14:00:00Z',
 		traceId: '021000021234567',
-		giftDesignations: [{ projectId: 101, amount: 75 }],
 	},
 });
 ```
@@ -1944,10 +1823,6 @@ await corsair.virtuous.api.gifts.update({
   payoutId?: string | number,
   payoutDateTimeUtc?: string | string,
   traceId?: string | number,
-  giftDesignations?: {
-    projectId?: string | number,
-    amount?: number
-  }[],
   receiptDateUtc?: string | string,
   segmentId?: string | number,
   virtuousGivingPaymentId?: string | number,
@@ -1968,7 +1843,7 @@ await corsair.virtuous.api.gifts.update({
 
 `gifts.updateMany`
 
-Change several gifts at once. Each item needs the gift ID and only the fields to change. Tributes can't be set here. The organization's automations may message the contact.
+Change several gifts at once. Each item needs the gift ID and only the fields to change. Tributes can't be set here. A receiptDateUtc marks a gift as receipted. Check a gift with gifts.get afterwards. The organization's automations may message the contact.
 
 **Risk:** `write`
 
@@ -2010,7 +1885,7 @@ await corsair.virtuous.api.gifts.updateMany({
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `null`
 
 
 ---

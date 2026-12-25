@@ -40,7 +40,7 @@ export const routes = {
 		path: '/api/Contact/{contactId}',
 		query: [],
 		description:
-			'Write a whole contact. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			"Write a whole contact. Every field you leave out is cleared, so read it first and send each value you want to keep. The read doesn't show formalName, alternateName, preferredAddressee, preferredSalutation or nameFieldsLocked, so set them again if the contact uses them. contacts.update is safer where it is enough.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -206,7 +206,7 @@ export const routes = {
 		path: '/api/Contact/Transaction',
 		query: [],
 		description:
-			"Submit a contact from another system. Virtuous holds it, and a nightly import matches it to an existing contact or creates one. Someone may first have to review and run the import in Virtuous. The organization's automations may message the contact.",
+			"Submit a contact from another system. Virtuous holds it, and a nightly import matches it to an existing contact or creates one. On a match the new data is merged into the existing contact. Someone may first have to review and run the import in Virtuous. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -216,7 +216,7 @@ export const routes = {
 		path: '/api/Contact/Batch',
 		query: [],
 		description:
-			"Submits a batch of contacts through the import process, where each contact is checked for changes and duplicates before it is applied. The organization's automations may message the contact.",
+			"Submit several contacts at once. Virtuous checks each for changes and duplicates before it is applied. On a match the new data is merged into the existing contact. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -316,7 +316,7 @@ export const routes = {
 		path: '/api/ContactIndividual/{contactIndividualId}',
 		query: [],
 		description:
-			'Write a whole individual. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			"Write a whole individual. Every field you leave out is cleared, so read it first and send each value you want to keep. The read doesn't show deceasedDate, prefix2, preMarriageName or nickname, so set them again if the person has them.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -611,7 +611,7 @@ export const routes = {
 		path: '/api/ContactNote/{noteId}',
 		query: [],
 		description:
-			"Write a whole contact note. Every field you leave out is cleared, so read it first and send each value you want to keep. The note keeps its existing link to an individual. You can't change which individual a note is linked to with this call.",
+			"Write a whole contact note. Every field you leave out is cleared, so read it first and send each value you want to keep. You can't change which individual a note is linked to with this call. The read calls private isPrivate and noteDateTime noteDate. Send private as you read it, or a private note can become visible. Check afterwards that the note is still linked to the right individual.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -818,8 +818,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/OrganizationGroup/{organizationGroupId}/contacts/{contactId}',
 		query: [],
-		description: 'Add a contact to an organization group.',
-		riskLevel: 'write',
+		description:
+			'Add a contact to an organization group. A user limited to a group sees only the contacts in it, so this can show the donor to more staff.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'organizationGroups.removeContact': {
@@ -827,8 +828,8 @@ export const routes = {
 		path: '/api/OrganizationGroup/{organizationGroupId}/contacts/{contactId}',
 		query: [],
 		description:
-			'Removes the contact from the organization group. Neither the contact nor the group is deleted.',
-		riskLevel: 'write',
+			'Take a contact out of an organization group. A user limited to that group can no longer see the donor. Neither the contact nor the group is deleted.',
+		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
 	},
@@ -964,7 +965,7 @@ export const routes = {
 		path: '/api/Gift/{giftId}',
 		query: [],
 		description:
-			'Write a whole gift. Every field you leave out is cleared, so read it first and send each value you want to keep. ReceiptDate is the exception. Leaving `receiptDate` out of the request, or sending `"receiptDate": null`, keeps the gift\'s existing receipt date. The request is not refused, and the rest of the gift is still updated. GiftDate will just use the Date portion of the value to set the UTC date. There is no date or time conversion on this field, so make sure that the gift date is the UTC date of the gift. In giftDesignations and pledgePayments send the ID and amount of each: the read calls the amount amountDesignated, so its entries are refused as they are.',
+			"Write a whole gift. Every field you leave out is cleared, so read it first and send each value you want to keep. GiftDate will just use the Date portion of the value to set the UTC date. There is no date or time conversion on this field, so make sure that the gift date is the UTC date of the gift. In giftDesignations send projectId and amount: the read calls the amount amountDesignated. In pledgePayments send id and amount: the read calls the amount actualAmount. Entries as the read shows them are refused. Send the receiptDate you read, or the gift may look unreceipted. The read doesn't show the check number, card type, crypto, stock, IRA and non-cash details, state, receiptSegmentId, passthroughGiftAskId, tributeDescription or acknowledgement, and it calls acknowledgeeId acknowledgeeIndividualId. Set again what the gift has of these, or it is lost. gifts.update is safer for notes, segment, receipt date and custom fields.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -983,7 +984,7 @@ export const routes = {
 		path: '/api/Gift/{giftId}',
 		query: [],
 		description:
-			"Change only the fields you send. Fields you leave out stay as they are. To clear a field, use gifts.replace. Tributes and custom fields can't be cleared here. The organization's automations may message the contact.",
+			"Change only the fields you send. Fields you leave out stay as they are. To clear a field, use gifts.replace. Tributes and custom fields can't be cleared here. A receiptDate marks the gift as receipted. The projects of a gift are changed with gifts.replaceDesignations. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1001,16 +1002,17 @@ export const routes = {
 		path: '/api/Gift',
 		query: [],
 		description:
-			"Change several gifts at once. Each item needs the gift ID and only the fields to change. Tributes can't be set here. The organization's automations may message the contact.",
+			"Change several gifts at once. Each item needs the gift ID and only the fields to change. Tributes can't be set here. A receiptDateUtc marks a gift as receipted. Check a gift with gifts.get afterwards. The organization's automations may message the contact.",
 		riskLevel: 'write',
-		empty: false,
+		empty: true,
+		noReply: true,
 	},
 	'gifts.createReversal': {
 		method: 'POST',
 		path: '/api/Gift/ReversingTransaction',
 		query: [],
 		description:
-			'Creates a new reversing transaction and uses the gift identifier specified to negate the amount and splits applied.',
+			'Reverse a whole gift in the books: this adds a gift with the opposite amount and splits. It returns no money to the donor, so refund the payment at the payment processor.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1019,7 +1021,7 @@ export const routes = {
 		path: '/api/v2/Gift/Transaction',
 		query: [],
 		description:
-			"Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID. Sending the same source and ID again does not make a second gift. The organization's automations may message the contact.",
+			"Submit a gift. This is the way Virtuous recommends. Virtuous holds the transaction, and a nightly import matches it to a donor, recurring gift and project and then creates the gift. Someone may first have to review and run the import in Virtuous. The reply has no gift ID: gifts.getByTransaction finds the gift once it exists. Sending the same source and ID again does not make a second gift. To change or cancel a recurring gift, use the recurringGifts operations. Send the projects in designations, each with a code and amountDesignated, which must add up to the amount. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -1029,7 +1031,7 @@ export const routes = {
 		path: '/api/v2/Gift/Transactions',
 		query: [],
 		description:
-			"Submit several gifts at once. Virtuous holds them until an import creates them, like gifts.createTransaction. With createImport they are grouped into an import to review in Virtuous. The organization's automations may message the contact.",
+			"Submit several gifts at once. Virtuous holds them until an import creates them, like gifts.createTransaction. Look each one up later with gifts.getByTransaction. To change or cancel a recurring gift, use the recurringGifts operations. With createImport they are grouped into an import to review in Virtuous. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -1192,7 +1194,7 @@ export const routes = {
 		path: '/api/PlannedGift/{plannedGiftId}',
 		query: [],
 		description:
-			'Write a whole planned gift. Every field you leave out is cleared, so read it first and send each value you want to keep. Send amounts as numbers and dates as 2026-12-01, not as the text the read shows. frequency is Once, Monthly, Quarterly, Semiannually, Annually or Biennially.',
+			"Write a whole planned gift. Every field you leave out is cleared, so read it first and send each value you want to keep. Send amounts as numbers and dates as 2026-12-01, not as the text the read shows. frequency is Once, Monthly, Quarterly, Semiannually, Annually or Biennially. The read spells the type pkannedGiftType and doesn't show assignedUserId, so send plannedGiftType and assignedUserId again.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1264,7 +1266,7 @@ export const routes = {
 		path: '/api/v2/Pledge/{pledgeId}',
 		query: [],
 		description:
-			'Write a whole pledge. Every field you leave out is cleared, so read it first and send each value you want to keep. In payments send only expectedPaymentDate and expectedAmount.',
+			"Write a whole pledge. Every field you leave out is cleared, so read it first and send each value you want to keep. In payments send only expectedPaymentDate and expectedAmount. The read doesn't show giftAskId, so set it again if the pledge has one.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1426,7 +1428,7 @@ export const routes = {
 		path: '/api/RecurringGift/{recurringGiftId}',
 		query: [],
 		description:
-			'Write a whole recurring gift. Every field you leave out is cleared, so read it first and send each value you want to keep. In designations send only projectId and amountDesignated.',
+			"Write a whole recurring gift. Every field you leave out is cleared, so read it first and send each value you want to keep. In designations send only projectId and amountDesignated. The read doesn't show thankYouDate, so set it again if there is one.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1444,7 +1446,7 @@ export const routes = {
 		path: '/api/RecurringGift/Cancel/{recurringGiftId}',
 		query: [],
 		description:
-			'Cancels the recurring gift so no further payments are expected. Send a cancelReason, and a categoryId to group the cancellation for reporting. Payments already recorded are kept.',
+			"Mark a recurring gift as cancelled in Virtuous, so it expects no further payments. This can't be undone through the API. Virtuous only keeps the record: the donor may still be charged until the payments are stopped at the payment processor too. Send a cancelReason, and a categoryId to group cancellations in reports. Payments already recorded are kept.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1498,7 +1500,7 @@ export const routes = {
 		path: '/api/Campaign/{campaignId}',
 		query: [],
 		description:
-			'Write a whole campaign. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			'Write a whole campaign. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls the dates startDateTimeUtc and endDateTimeUtc. Send them as startDate and endDate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1624,7 +1626,7 @@ export const routes = {
 		path: '/api/Segment/{segmentId}',
 		query: [],
 		description:
-			'Write a whole segment. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			"Write a whole segment. Every field you leave out is cleared, so read it first and send each value you want to keep. The read doesn't show totalContacts, costPerContact, packageCode or packageDescription, so set them again if the segment has them.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1669,7 +1671,7 @@ export const routes = {
 		path: '/api/Project/{projectId}',
 		query: [],
 		description:
-			'Write a whole project. Every field you leave out is cleared, so read it first and send each value you want to keep. customFields is a list of name and value here, not the map the read shows. It can make the project public or open it for online giving.',
+			"Write a whole project. Every field you leave out is cleared, so read it first and send each value you want to keep. customFields is a list of name and value here, not the map the read shows. The read doesn't show revenueAccountingCode, so set it again if the project has one. It can make the project public or open it for online giving.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1706,16 +1708,17 @@ export const routes = {
 		path: '/api/Project',
 		query: [],
 		description:
-			'Change several projects at once. Each item needs the project ID and only the fields to change. Balances are set with projects.setBalance.',
-		riskLevel: 'write',
-		empty: false,
+			'Change several projects at once. Each item needs the project ID and only the fields to change. Balances are set with projects.setBalance. onlineDisplayName is the name donors see online, and a public project changes at once.',
+		riskLevel: 'destructive',
+		empty: true,
+		noReply: true,
 	},
 	'projects.holdStatus': {
 		method: 'PUT',
 		path: '/api/Project/{projectId}/Status',
 		query: ['inventoryStatus', 'durationMinutes'],
 		description:
-			'Change the inventory status of a project for some minutes, after which the old status comes back. This can open or close a project for giving.',
+			"Change the inventory status of a project for some minutes, after which the old status comes back. This can open or close a project for giving. Virtuous doesn't list the possible values, so use one that projects.get shows as inventoryStatus.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -1833,7 +1836,7 @@ export const routes = {
 		path: '/api/ProjectNote/{noteId}',
 		query: [],
 		description:
-			'Write a whole project note. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			'Write a whole project note. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls private isPrivate. Send it as you read it, or a private note can become visible.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1960,7 +1963,7 @@ export const routes = {
 		path: '/api/Event/{eventId}',
 		query: [],
 		description:
-			'Write a whole event. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			"Write a whole event. Every field you leave out is cleared, so read it first and send each value you want to keep. The read doesn't show eventbriteId, so set it again if the event has one.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2051,7 +2054,7 @@ export const routes = {
 		path: '/api/Event/{eventId}/Attendees/{eventAttendeeId}',
 		query: [],
 		description:
-			"Write a whole event attendee. Every field you leave out is cleared, so read it first and send each value you want to keep. Records an attendee's RSVP, seating, meal, and whether they attended. Send invited, rsvp and attended as true or false, not as the text the read shows.",
+			"Write a whole event attendee. Every field you leave out is cleared, so read it first and send each value you want to keep. Records an attendee's RSVP, seating, meal, and whether they attended. Send invited, rsvp and attended as true or false, not as the text the read shows. The read doesn't show rsvpResponse.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2152,7 +2155,7 @@ export const routes = {
 		path: '/api/Grant/{grantId}',
 		query: [],
 		description:
-			'Write a whole grant. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			'Write a whole grant. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls the dates dueDateUtc, submissionDateUtc, anticipatedAwardDateUtc and awardedDateUtc. Send them without Utc.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2252,7 +2255,7 @@ export const routes = {
 		path: '/api/VolunteerOpportunity/{volunteerOpportunityId}',
 		query: [],
 		description:
-			'Write a whole volunteer opportunity. Every field you leave out is cleared, so read it first and send each value you want to keep.',
+			'Write a whole volunteer opportunity. Every field you leave out is cleared, so read it first and send each value you want to keep. The read shows the address as one line in displayAddress. Send its parts, or the address is cleared.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2462,9 +2465,10 @@ export const routes = {
 		path: '/api/Email/Send',
 		query: [],
 		description:
-			'Send an existing Virtuous email to the contacts you list. emails.search finds the email.',
+			"Send an existing Virtuous email to the contacts you list. emails.search finds the email. The send can't be undone or checked here, so don't send again after an unclear reply before looking in Virtuous.",
 		riskLevel: 'destructive',
-		empty: false,
+		empty: true,
+		noReply: true,
 	},
 	'emailLists.search': {
 		method: 'POST',
@@ -2482,7 +2486,8 @@ export const routes = {
 		description:
 			'Add people to email lists, so they start getting those emails. This can take up to four hours. Virtuous asks to add people in bulk, not one at a time.',
 		riskLevel: 'destructive',
-		empty: false,
+		empty: true,
+		noReply: true,
 	},
 	'search.all': {
 		method: 'POST',
@@ -2525,8 +2530,8 @@ export const routes = {
 		path: '/api/Task/{id}/Status',
 		query: [],
 		description:
-			'Complete, dismiss, block or reopen a task. status is NotStarted, InProgress, Blocked, Completed or Dismissed, or its number from 0 to 4 as text, such as "3".',
-		riskLevel: 'write',
+			'Complete, dismiss, block or reopen a task. Completing a task that an administrator assigned emails that administrator. status is NotStarted, InProgress, Blocked, Completed or Dismissed, or its number from 0 to 4 as text, such as "3".',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'tasks.listTypes': {
@@ -2569,7 +2574,7 @@ export const routes = {
 		path: '/api/Webhook/{webhookId}',
 		query: [],
 		description:
-			"Write a whole webhook. Every field you leave out is cleared, so read it first and send each value you want to keep. Updates the webhook's payload URL, signing secret, and event subscriptions. Omit secret or send null to keep the stored signing secret; send a new value to replace it or an empty string to clear it. The signing secret is not returned in the response. Include the payload URL and all event selections you want to retain. To pause delivery without changing the subscription, use webhooks.setActive. Send the full address again: the read masks its secret parts, and the mask is refused. Leave out secret to keep the stored one.",
+			"Write a whole webhook. Every field you leave out is cleared, so read it first and send each value you want to keep. Updates the webhook's payload URL, signing secret, and event subscriptions. Omit secret or send null to keep the stored signing secret; send a new value to replace it or an empty string to clear it. The signing secret is not returned in the response. Include the payload URL and all event selections you want to retain. To pause delivery without changing the subscription, use webhooks.setActive. Send the full address again: the read masks its secret parts, and the mask is refused. Leave out secret to keep the stored one. active is required, because leaving it out may switch the webhook off.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2580,14 +2585,15 @@ export const routes = {
 		description:
 			'Deletes the webhook and stops all delivery to its payload URL. To stop delivery temporarily, set the webhook inactive instead.',
 		riskLevel: 'destructive',
-		empty: false,
+		empty: true,
+		noReply: true,
 	},
 	'webhooks.create': {
 		method: 'POST',
 		path: '/api/Webhook',
 		query: [],
 		description:
-			'Send events to an address from now on. They hold personal data of donors. Keep the secret you choose: Virtuous never shows it again.',
+			'Send events to an address from now on, or later if active is false. Choose at least one event. They hold personal data of donors. Keep the secret you choose: Virtuous never shows it again.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2598,6 +2604,24 @@ export const routes = {
 		description:
 			'Activates or pauses delivery for the webhook. Pass active=true to resume delivery and active=false to pause it, leaving the payload URL and event subscriptions in place. The signing secret is not returned.',
 		riskLevel: 'destructive',
+		empty: false,
+	},
+	'gifts.replaceDesignations': {
+		method: 'PATCH',
+		path: '/api/Gift/{giftId}',
+		query: [],
+		description:
+			"Replace the projects a gift is split over. The list takes the place of the current one: projects you leave out are removed from the gift. The amounts must add up to the gift amount, or Virtuous doesn't change them. Read gifts.get first and send every project to keep. The read calls the amount amountDesignated.",
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'webhooks.list': {
+		method: 'GET',
+		path: '/api/Webhook',
+		query: [],
+		description:
+			'List the webhooks of this organization with their IDs, events and the host they send to.',
+		riskLevel: 'read',
 		empty: false,
 	},
 } as const;

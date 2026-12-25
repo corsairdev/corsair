@@ -21,19 +21,19 @@ Create a project. It stays hidden from the public and from online giving forms. 
 await corsair.virtuous.api.projects.create({
 	body: {
 		name: 'Bruce Wayne',
-		revenueAccountingCode: 'Annual fund',
-		inventoryStatus: 'Annual fund',
+		revenueAccountingCode: '4100',
+		inventoryStatus: 'None',
 		type: 'Home Email',
-		location: 'Annual fund',
-		onlineDisplayName: 'Annual fund',
+		location: 'Gotham, NJ',
+		onlineDisplayName: 'Clean Water',
 		description: 'Clean water for 200 homes',
-		externalAccountingCode: 'Annual fund',
-		durationType: 'Annual fund',
+		externalAccountingCode: '4100',
+		durationType: 'Ongoing',
 		startDate: '2026-12-01T10:00:00',
 		endDate: '2026-12-01T10:00:00',
 		financialNeedAmount: 25.5,
-		financialNeedType: 'Annual fund',
-		financialNeedFrequency: 'Annual fund',
+		financialNeedType: 'Total',
+		financialNeedFrequency: 'Annually',
 		isActive: true,
 		isLimitedToFinancialNeed: true,
 		isTaxDeductible: true,
@@ -43,7 +43,7 @@ await corsair.virtuous.api.projects.create({
 		beginningBalance: 25.5,
 		currentBalance: 25.5,
 		enableSync: true,
-		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+		customFields: [{ name: 'Bruce Wayne', value: 'Emerald', displayName: 'Preferred color' }],
 	},
 });
 ```
@@ -385,7 +385,7 @@ await corsair.virtuous.api.projects.getQueryOptions({});
 
 `projects.holdStatus`
 
-Change the inventory status of a project for some minutes, after which the old status comes back. This can open or close a project for giving.
+Change the inventory status of a project for some minutes, after which the old status comes back. This can open or close a project for giving. Virtuous doesn't list the possible values, so use one that projects.get shows as inventoryStatus.
 
 **Risk:** `destructive`
 
@@ -584,7 +584,7 @@ await corsair.virtuous.api.projects.query({
 
 `projects.replace`
 
-Write a whole project. Every field you leave out is cleared, so read it first and send each value you want to keep. customFields is a list of name and value here, not the map the read shows. It can make the project public or open it for online giving.
+Write a whole project. Every field you leave out is cleared, so read it first and send each value you want to keep. customFields is a list of name and value here, not the map the read shows. The read doesn't show revenueAccountingCode, so set it again if the project has one. It can make the project public or open it for online giving.
 
 **Risk:** `destructive`
 
@@ -593,19 +593,19 @@ await corsair.virtuous.api.projects.replace({
 	projectId: 4821,
 	body: {
 		name: 'Bruce Wayne',
-		revenueAccountingCode: 'Annual fund',
-		inventoryStatus: 'Annual fund',
+		revenueAccountingCode: '4100',
+		inventoryStatus: 'None',
 		type: 'Home Email',
-		location: 'Annual fund',
-		onlineDisplayName: 'Annual fund',
+		location: 'Gotham, NJ',
+		onlineDisplayName: 'Clean Water',
 		description: 'Clean water for 200 homes',
-		externalAccountingCode: 'Annual fund',
-		durationType: 'Annual fund',
+		externalAccountingCode: '4100',
+		durationType: 'Ongoing',
 		startDate: '2026-12-01T10:00:00',
 		endDate: '2026-12-01T10:00:00',
 		financialNeedAmount: 25.5,
-		financialNeedType: 'Annual fund',
-		financialNeedFrequency: 'Annual fund',
+		financialNeedType: 'Total',
+		financialNeedFrequency: 'Annually',
 		isPublic: true,
 		isActive: true,
 		isAvailableOnline: true,
@@ -617,7 +617,7 @@ await corsair.virtuous.api.projects.replace({
 		beginningBalance: 25.5,
 		currentBalance: 25.5,
 		enableSync: true,
-		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+		customFields: [{ name: 'Bruce Wayne', value: 'Emerald', displayName: 'Preferred color' }],
 	},
 });
 ```
@@ -866,8 +866,8 @@ await corsair.virtuous.api.projects.setBalance({
 
 ```text
 {
-  beginningBalance?: number,
-  currentBalance?: number
+  beginningBalance: number,
+  currentBalance: number
 }
 ```
 </Accordion>
@@ -943,9 +943,9 @@ await corsair.virtuous.api.projects.setBalance({
 
 `projects.updateMany`
 
-Change several projects at once. Each item needs the project ID and only the fields to change. Balances are set with projects.setBalance.
+Change several projects at once. Each item needs the project ID and only the fields to change. Balances are set with projects.setBalance. onlineDisplayName is the name donors see online, and a public project changes at once.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.virtuous.api.projects.updateMany({
@@ -953,7 +953,7 @@ await corsair.virtuous.api.projects.updateMany({
 		id: 1,
 		name: 'Bruce Wayne',
 		projectCode: 'WATER',
-		onlineDisplayName: 'Annual fund',
+		onlineDisplayName: 'Clean Water',
 		description: 'Clean water for 200 homes',
 		financialNeedAmount: 25.5,
 		type: 'Home Email',
@@ -992,7 +992,7 @@ await corsair.virtuous.api.projects.updateMany({
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `null`
 
 
 ---

@@ -219,7 +219,7 @@ it('never opts anyone in, subscribes them or publishes a project from a plain wr
 });
 it('masks secrets in webhook addresses and refuses to save the mask', async () => {
 	const mock = intercept();
-	const payloadUrl = 'https://me:pass@example.com/hook?token=abc';
+	const payloadUrl = 'https://me:pa@ss@example.com/hook?token=abc';
 	mock.mockResolvedValueOnce(
 		Response.json({ id: 1, payloadUrl, active: true }),
 	);
@@ -228,6 +228,101 @@ it('masks secrets in webhook addresses and refuses to save the mask', async () =
 	await expect(
 		call('webhooks.replace', { webhookId: 1, body: hook as object }),
 	).rejects.toThrow('payloadUrl');
+});
+it('never passes on a signing secret, from any webhook call', async () => {
+	const mock = intercept();
+	const hook = {
+		id: 1,
+		payloadUrl: 'https://example.org/a/b',
+		secret: 'whsec',
+		active: true,
+	};
+	for (const t of wire.filter(
+		(t) => t.id.startsWith('webhooks.') && t.id !== 'webhooks.remove',
+	))
+		for (const reply of t.id === 'webhooks.list'
+			? [[hook], { list: [hook] }]
+			: [hook]) {
+			mock.mockResolvedValueOnce(Response.json(reply));
+			const said = JSON.stringify(await call(t.id, t.args));
+			expect(said).toContain('https://example.org/***');
+			expect(said).not.toContain('whsec');
+		}
+});
+it('asks for approval where a change replaces data, emails someone or shows a donor to more people', () => {
+	for (const id of [
+		'gifts.replaceDesignations',
+		'gifts.replace',
+		'tasks.setStatus',
+		'projects.updateMany',
+		'projects.setBalance',
+		'organizationGroups.addContact',
+		'organizationGroups.removeContact',
+		'recurringGifts.cancel',
+		'emails.send',
+		'emailLists.addIndividuals',
+		'webhooks.create',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it('keeps designations, recurring gifts and incomplete records out of plain writes', async () => {
+	const tx = wire.find((t) => t.id === 'gifts.createTransaction')!.args
+		.body as object;
+	const hook = wire.find((t) => t.id === 'webhooks.create')!.args
+		.body as object;
+	const refused: [Id, object][] = [
+		['gifts.update', { giftId: 1, body: { giftDesignations: [] } }],
+		[
+			'gifts.replaceDesignations',
+			{ giftId: 1, body: { giftDesignations: [] } },
+		],
+		[
+			'gifts.replaceDesignations',
+			{ giftId: 1, body: { giftDesignations: [{ projectId: 1 }] } },
+		],
+		['gifts.createTransaction', { body: {} }],
+		['gifts.createTransaction', { body: { ...tx, cancelDate: '2026-12-25' } }],
+		[
+			'gifts.createTransaction',
+			{ body: { ...tx, recurringGiftTransactionUpdate: true } },
+		],
+		['gifts.createTransaction', { body: { ...tx, amount: 'abc' } }],
+		['gifts.createTransactions', { body: { transactions: [] } }],
+		[
+			'gifts.createTransactions',
+			{ body: { transactions: [{ ...tx, cancelDate: '2026-12-25' }] } },
+		],
+		[
+			'contacts.createImport',
+			{ body: { referenceSource: 'Stripe', contacts: [] } },
+		],
+		['projectExpenses.createMany', { body: { projectExpenses: [] } }],
+		['gifts.replace', { giftId: 1, body: {} }],
+		['recurringGifts.replace', { recurringGiftId: 1, body: {} }],
+		['projects.setBalance', { projectId: 1, body: { currentBalance: 5 } }],
+		[
+			'projects.holdStatus',
+			{ projectId: 1, inventoryStatus: 'None', durationMinutes: 0 },
+		],
+		['contactNotes.replace', { noteId: 1, body: { type: 'Call', note: 'x' } }],
+		[
+			'webhooks.create',
+			{
+				body: {
+					payloadUrl: 'https://example.org',
+					secret: 'a-long-random-secret',
+				},
+			},
+		],
+	];
+	for (const [id, args] of refused)
+		await expect(call(id, args)).rejects.toThrow('Invalid Virtuous');
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
+	await call('webhooks.create', { body: { ...hook, active: undefined } });
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).active).toBe(
+		true,
+	);
 });
 // Shown as an address or a name by the read, and set by ID or number in the write.
 const CONVERTED: Record<string, string[]> = {
@@ -240,6 +335,10 @@ const CONVERTED: Record<string, string[]> = {
 	'eventAttendees.replace': ['invited', 'rsvp', 'attended'],
 };
 const NEEDED: string[] = [
+	'giftType',
+	'giftDate',
+	'amount',
+	'active',
 	'name',
 	'startDate',
 	'endDate',
@@ -417,8 +516,10 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'organizationGroups.removeContact',
 				'relationships.remove',
 				'gifts.remove',
+				'gifts.updateMany',
 				'gifts.createTransaction',
 				'gifts.createTransactions',
+				'projects.updateMany',
 				'projects.holdStatus',
 				'projectExpenses.createMany',
 				'projectNotes.remove',
@@ -431,6 +532,9 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 				'volunteers.remove',
 				'volunteerAttendance.remove',
 				'volunteerOrganizers.remove',
+				'emails.send',
+				'emailLists.addIndividuals',
+				'webhooks.remove',
 			].includes(t.id),
 	))
 		await expect(reply(t, '[[]]')).rejects.toThrow(
@@ -459,8 +563,10 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'organizationGroups.removeContact',
 			'relationships.remove',
 			'gifts.remove',
+			'gifts.updateMany',
 			'gifts.createTransaction',
 			'gifts.createTransactions',
+			'projects.updateMany',
 			'projects.holdStatus',
 			'projectExpenses.createMany',
 			'projectNotes.remove',
@@ -473,6 +579,9 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'volunteers.remove',
 			'volunteerAttendance.remove',
 			'volunteerOrganizers.remove',
+			'emails.send',
+			'emailLists.addIndividuals',
+			'webhooks.remove',
 		].includes(t.id),
 	))
 		for (const body of ['', '{}', 'true', '{"id":"1"}'])

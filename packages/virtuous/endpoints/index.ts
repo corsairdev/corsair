@@ -207,6 +207,7 @@ export const endpoints = {
 		getQueryOptions: operation('gifts.getQueryOptions'),
 		query: operation('gifts.query'),
 		queryFull: operation('gifts.queryFull'),
+		replaceDesignations: operation('gifts.replaceDesignations'),
 	},
 	giftDesignations: {
 		getQueryOptions: operation('giftDesignations.getQueryOptions'),
@@ -424,5 +425,6 @@ export const endpoints = {
 		remove: operation('webhooks.remove'),
 		create: operation('webhooks.create'),
 		setActive: operation('webhooks.setActive'),
+		list: operation('webhooks.list'),
 	},
 };

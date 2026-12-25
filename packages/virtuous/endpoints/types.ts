@@ -25,6 +25,10 @@ const webhookUrl = z
 	.refine((u) => !/\*{3}|%2A%2A%2A/i.test(u), {
 		message: 'Enter the real address, not the masked one.',
 	});
+// Text, because Virtuous reads it as text. An amount it can't read is refused.
+const money = z.string().regex(/^\d+(\.\d+)?$/, {
+	message: 'Send the amount as text, such as 50.00.',
+});
 const condition = z.strictObject({
 	parameter: z
 		.string()
@@ -119,8 +123,6 @@ export const virtuousEndpointInputSchemas = {
 				),
 			isPrivate: z
 				.boolean()
-				.nullable()
-				.optional()
 				.describe(
 					'When true, the record is only visible to users with permission to view private records.',
 				),
@@ -884,7 +886,7 @@ export const virtuousEndpointInputSchemas = {
 							.optional(),
 					}),
 				)
-				.optional(),
+				.min(1),
 		}),
 	}),
 	'contacts.listPrefixes': z.strictObject({}),
@@ -1813,8 +1815,6 @@ export const virtuousEndpointInputSchemas = {
 				.describe('When true, the note is flagged as important.'),
 			private: z
 				.boolean()
-				.nullable()
-				.optional()
 				.describe(
 					'When true, the note is only visible to users with permission to view private notes.',
 				),
@@ -2354,20 +2354,11 @@ export const virtuousEndpointInputSchemas = {
 		body: z.strictObject({
 			giftType: z
 				.string()
-				.nullable()
-				.optional()
 				.describe(
 					'The type of gift, for example Cash, Credit, Check, Stock, or Other. Must match a gift type configured for the organization.',
 				),
-			giftDate: stamp
-				.nullable()
-				.optional()
-				.describe('The date the gift was received.'),
-			amount: z
-				.number()
-				.nullable()
-				.optional()
-				.describe('The monetary amount of the gift.'),
+			giftDate: stamp.describe('The date the gift was received.'),
+			amount: z.number().describe('The monetary amount of the gift.'),
 			batch: z
 				.string()
 				.nullable()
@@ -2400,8 +2391,6 @@ export const virtuousEndpointInputSchemas = {
 				.describe('Free-text notes stored on the record.'),
 			isPrivate: z
 				.boolean()
-				.nullable()
-				.optional()
 				.describe(
 					'When true, the record is only visible to users with permission to view private records.',
 				),
@@ -2639,24 +2628,6 @@ export const virtuousEndpointInputSchemas = {
 				.describe(
 					'The bank trace identifier for the payout. Virtuous trims spaces before it checks the length and saves the value. Null or blank leaves the stored value unchanged. Rejected on gifts that came from Raise, which sets it.',
 				),
-			giftDesignations: z
-				.array(
-					z.strictObject({
-						projectId: identifier
-							.optional()
-							.describe(
-								'The identifier of the project the amount is designated to.',
-							),
-						amount: z
-							.number()
-							.optional()
-							.describe('The amount designated to the project.'),
-					}),
-				)
-				.optional()
-				.describe(
-					"The gift's designations. Leave this field out, or send null, to keep the current designations. A list replaces them by `projectId`: Virtuous adds new projects, updates matching ones and removes the rest. The amounts must add up to the gift amount, or Virtuous doesn't change the designations. An empty list removes every designation on the gift.",
-				),
 			receiptDateUtc: stamp
 				.optional()
 				.describe('Deprecated. Use `receiptDate` instead.'),
@@ -2734,15 +2705,12 @@ export const virtuousEndpointInputSchemas = {
 		body: z.strictObject({
 			transactionSource: z
 				.string()
-				.optional()
 				.describe(
 					'The name of the external system the record came from, for example Stripe or Classy. Paired with transactionId to keep imports idempotent.',
 				),
-			transactionId: identifier
-				.optional()
-				.describe(
-					'The identifier of this transaction in the source system. A repeated transactionSource and transactionId pair is treated as the same transaction and is not imported twice.',
-				),
+			transactionId: identifier.describe(
+				'The identifier of this transaction in the source system. A repeated transactionSource and transactionId pair is treated as the same transaction and is not imported twice.',
+			),
 			contact: z
 				.strictObject({
 					referenceId: identifier.optional(),
@@ -2774,22 +2742,16 @@ export const virtuousEndpointInputSchemas = {
 						.optional(),
 					tags: z.string().optional(),
 				})
-				.optional()
 				.describe(
 					'The donor for the transaction. An existing contact is matched, or a new one is created.',
 				),
-			giftDate: stamp.optional().describe('The date the gift was received.'),
-			cancelDate: stamp.optional(),
+			giftDate: stamp.describe('The date the gift was received.'),
 			giftType: z
 				.string()
-				.optional()
 				.describe(
 					'The type of gift, for example Cash, Credit, Check, Stock, or Other. Must match a gift type configured for the organization.',
 				),
-			amount: z
-				.string()
-				.optional()
-				.describe('The monetary amount of the gift.'),
+			amount: money.describe('The monetary amount of the gift.'),
 			currencyCode: z
 				.string()
 				.optional()
@@ -2809,7 +2771,6 @@ export const virtuousEndpointInputSchemas = {
 					'How often the payment recurs, for example Monthly, Quarterly, or Annually.',
 				),
 			recurringGiftTransactionId: identifier.optional(),
-			recurringGiftTransactionUpdate: z.boolean().optional(),
 			recurringGiftTrackPayments: z
 				.boolean()
 				.optional()
@@ -2895,7 +2856,7 @@ export const virtuousEndpointInputSchemas = {
 						id: identifier.optional(),
 						name: z.string().optional(),
 						code: z.string().optional(),
-						amountDesignated: z.string().optional(),
+						amountDesignated: money.optional(),
 					}),
 				)
 				.optional()
@@ -2992,47 +2953,43 @@ export const virtuousEndpointInputSchemas = {
 			transactions: z
 				.array(
 					z.strictObject({
-						transactionSource: z.string().optional(),
-						transactionId: identifier.optional(),
-						contact: z
-							.strictObject({
-								referenceId: identifier.optional(),
-								id: identifier.optional(),
-								name: z.string().optional(),
-								type: z.string().optional(),
-								title: z.string().optional(),
-								firstname: z.string().optional(),
-								middlename: z.string().optional(),
-								lastname: z.string().optional(),
-								suffix: z.string().optional(),
-								birthMonth: z.string().optional(),
-								birthDay: z.string().optional(),
-								birthYear: z.string().optional(),
-								gender: z.string().optional(),
-								emailType: z.string().optional(),
-								email: z.string().optional(),
-								phoneType: z.string().optional(),
-								phone: z.string().optional(),
-								address: z
-									.strictObject({
-										address1: z.string().optional(),
-										address2: z.string().optional(),
-										city: z.string().optional(),
-										state: z.string().optional(),
-										postal: z.string().optional(),
-										country: z.string().optional(),
-									})
-									.optional(),
-								tags: z.string().optional(),
-							})
-							.optional(),
-						giftDate: stamp.optional(),
-						cancelDate: stamp.optional(),
-						giftType: z.string().optional(),
-						amount: z.string().optional(),
+						transactionSource: z.string(),
+						transactionId: identifier,
+						contact: z.strictObject({
+							referenceId: identifier.optional(),
+							id: identifier.optional(),
+							name: z.string().optional(),
+							type: z.string().optional(),
+							title: z.string().optional(),
+							firstname: z.string().optional(),
+							middlename: z.string().optional(),
+							lastname: z.string().optional(),
+							suffix: z.string().optional(),
+							birthMonth: z.string().optional(),
+							birthDay: z.string().optional(),
+							birthYear: z.string().optional(),
+							gender: z.string().optional(),
+							emailType: z.string().optional(),
+							email: z.string().optional(),
+							phoneType: z.string().optional(),
+							phone: z.string().optional(),
+							address: z
+								.strictObject({
+									address1: z.string().optional(),
+									address2: z.string().optional(),
+									city: z.string().optional(),
+									state: z.string().optional(),
+									postal: z.string().optional(),
+									country: z.string().optional(),
+								})
+								.optional(),
+							tags: z.string().optional(),
+						}),
+						giftDate: stamp,
+						giftType: z.string(),
+						amount: money,
 						frequency: z.string().optional(),
 						recurringGiftTransactionId: identifier.optional(),
-						recurringGiftTransactionUpdate: z.boolean().optional(),
 						recurringGiftTrackPayments: z
 							.boolean()
 							.optional()
@@ -3088,7 +3045,7 @@ export const virtuousEndpointInputSchemas = {
 									id: identifier.optional(),
 									name: z.string().optional(),
 									code: z.string().optional(),
-									amountDesignated: z.string().optional(),
+									amountDesignated: money.optional(),
 								}),
 							)
 							.optional(),
@@ -3167,7 +3124,7 @@ export const virtuousEndpointInputSchemas = {
 						iraCustodian: z.string().optional(),
 					}),
 				)
-				.optional()
+				.min(1)
 				.describe('The transactions to import in this batch.'),
 			createImport: z
 				.boolean()
@@ -4188,22 +4145,13 @@ export const virtuousEndpointInputSchemas = {
 	'recurringGifts.replace': z.strictObject({
 		recurringGiftId: segment.describe('The recurring gift identifier.'),
 		body: z.strictObject({
-			startDate: stamp
-				.nullable()
-				.optional()
-				.describe('The date the schedule starts.'),
+			startDate: stamp.describe('The date the schedule starts.'),
 			frequency: z
 				.string()
-				.nullable()
-				.optional()
 				.describe(
 					'How often the payment recurs, for example Monthly, Quarterly, or Annually.',
 				),
-			amount: z
-				.number()
-				.nullable()
-				.optional()
-				.describe('The amount of each scheduled payment.'),
+			amount: z.number().describe('The amount of each scheduled payment.'),
 			nextExpectedPaymentDate: stamp
 				.nullable()
 				.optional()
@@ -4240,8 +4188,6 @@ export const virtuousEndpointInputSchemas = {
 				),
 			isPrivate: z
 				.boolean()
-				.nullable()
-				.optional()
 				.describe(
 					'When true, the record is only visible to users with permission to view private records.',
 				),
@@ -5172,6 +5118,7 @@ export const virtuousEndpointInputSchemas = {
 		durationMinutes: z
 			.number()
 			.int()
+			.min(1)
 			.describe('The number of minutes the inventory status stays in effect.'),
 	}),
 	'projects.setBalance': z.strictObject({
@@ -5179,12 +5126,8 @@ export const virtuousEndpointInputSchemas = {
 		body: z.strictObject({
 			beginningBalance: z
 				.number()
-				.optional()
 				.describe('The project balance at the start of the reporting period.'),
-			currentBalance: z
-				.number()
-				.optional()
-				.describe('The current project balance.'),
+			currentBalance: z.number().describe('The current project balance.'),
 		}),
 	}),
 	'projects.listCustomFields': z.strictObject({}),
@@ -5287,7 +5230,7 @@ export const virtuousEndpointInputSchemas = {
 						expenseDescription: z.string().optional(),
 					}),
 				)
-				.optional(),
+				.min(1),
 		}),
 	}),
 	'projectNotes.listByProject': z.strictObject({
@@ -5327,8 +5270,6 @@ export const virtuousEndpointInputSchemas = {
 				.describe('When true, the note is flagged as important.'),
 			private: z
 				.boolean()
-				.nullable()
-				.optional()
 				.describe(
 					'When true, the note is only visible to users with permission to view private notes.',
 				),
@@ -6608,8 +6549,6 @@ export const virtuousEndpointInputSchemas = {
 			eventDelete: z.boolean().nullable().optional(),
 			active: z
 				.boolean()
-				.nullable()
-				.optional()
 				.describe('When true, the webhook is enabled and will receive events.'),
 		}),
 	}),
@@ -6617,41 +6556,70 @@ export const virtuousEndpointInputSchemas = {
 		webhookId: segment.describe('The webhook identifier.'),
 	}),
 	'webhooks.create': z.strictObject({
-		body: z.strictObject({
-			payloadUrl: webhookUrl.describe(
-				'The HTTPS endpoint the webhook payload is posted to.',
-			),
-			secret: z
-				.string()
-				.min(16)
-				.describe(
-					'The shared secret you supply to sign webhook deliveries. Store it securely before creating the webhook; it is never returned in a response.',
+		body: z
+			.strictObject({
+				payloadUrl: webhookUrl.describe(
+					'The HTTPS endpoint the webhook payload is posted to.',
 				),
-			contactCreate: z.boolean().optional(),
-			contactUpdate: z.boolean().optional(),
-			giftCreate: z.boolean().optional(),
-			giftUpdate: z.boolean().optional(),
-			giftDelete: z.boolean().optional(),
-			projectCreate: z.boolean().optional(),
-			projectUpdate: z.boolean().optional(),
-			projectDelete: z.boolean().optional(),
-			formSubmission: z.boolean().optional(),
-			contactNoteCreate: z.boolean().optional(),
-			contactNoteUpdate: z.boolean().optional(),
-			contactNoteDelete: z.boolean().optional(),
-			eventCreate: z.boolean().optional(),
-			eventUpdate: z.boolean().optional(),
-			eventDelete: z.boolean().optional(),
-			active: z
-				.boolean()
-				.optional()
-				.describe('When true, the webhook is enabled and will receive events.'),
-		}),
+				secret: z
+					.string()
+					.min(16)
+					.describe(
+						'The shared secret you supply to sign webhook deliveries. Store it securely before creating the webhook; it is never returned in a response.',
+					),
+				contactCreate: z.boolean().optional(),
+				contactUpdate: z.boolean().optional(),
+				giftCreate: z.boolean().optional(),
+				giftUpdate: z.boolean().optional(),
+				giftDelete: z.boolean().optional(),
+				projectCreate: z.boolean().optional(),
+				projectUpdate: z.boolean().optional(),
+				projectDelete: z.boolean().optional(),
+				formSubmission: z.boolean().optional(),
+				contactNoteCreate: z.boolean().optional(),
+				contactNoteUpdate: z.boolean().optional(),
+				contactNoteDelete: z.boolean().optional(),
+				eventCreate: z.boolean().optional(),
+				eventUpdate: z.boolean().optional(),
+				eventDelete: z.boolean().optional(),
+				active: z
+					.boolean()
+					.default(true)
+					.describe(
+						'When true, the webhook is enabled and will receive events.',
+					),
+			})
+			.refine(
+				(v) =>
+					Object.entries(v).some(([k, on]) => k !== 'active' && on === true),
+				{ message: 'Choose at least one event.' },
+			),
 	}),
 	'webhooks.setActive': z.strictObject({
 		webhookId: segment.describe('The webhook identifier.'),
 		active: z.boolean().describe('The active value.'),
 	}),
+	'gifts.replaceDesignations': z.strictObject({
+		giftId: segment.describe('The gift identifier.'),
+		body: z.strictObject({
+			giftDesignations: z
+				.array(
+					z.strictObject({
+						projectId: identifier.describe(
+							'The identifier of the project the amount is designated to.',
+						),
+						amount: z
+							.number()
+							.describe('The amount designated to the project.'),
+					}),
+				)
+				.min(1)
+				.describe(
+					"The gift's designations. Leave this field out, or send null, to keep the current designations. A list replaces them by `projectId`: Virtuous adds new projects, updates matching ones and removes the rest. The amounts must add up to the gift amount, or Virtuous doesn't change the designations. An empty list removes every designation on the gift.",
+				),
+		}),
+	}),
+	'webhooks.list': z.strictObject({}),
 };
 export const virtuousEndpointOutputSchemas = {
 	'organizations.list': z.array(
@@ -9541,7 +9509,7 @@ export const virtuousEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'gifts.updateMany': custom,
+	'gifts.updateMany': z.null(),
 	'gifts.createReversal': z.looseObject({
 		id: identifier,
 		transactionSource: z.json().nullish(),
@@ -12104,7 +12072,7 @@ export const virtuousEndpointOutputSchemas = {
 			.nullish(),
 		customFields: custom.nullish(),
 	}),
-	'projects.updateMany': custom,
+	'projects.updateMany': z.null(),
 	'projects.holdStatus': z.null(),
 	'projects.setBalance': z.looseObject({
 		id: identifier,
@@ -14231,7 +14199,7 @@ export const virtuousEndpointOutputSchemas = {
 		),
 		total: z.union([z.number(), text]).nullish(),
 	}),
-	'emails.send': custom,
+	'emails.send': z.null(),
 	'emailLists.search': z.looseObject({
 		list: z.array(
 			z.looseObject({
@@ -14243,7 +14211,7 @@ export const virtuousEndpointOutputSchemas = {
 		),
 		total: z.union([z.number(), text]).nullish(),
 	}),
-	'emailLists.addIndividuals': custom,
+	'emailLists.addIndividuals': z.null(),
 	'search.all': z.looseObject({
 		contacts: z
 			.looseObject({
@@ -14540,7 +14508,7 @@ export const virtuousEndpointOutputSchemas = {
 		eventDelete: flag.nullish(),
 		active: flag.nullish(),
 	}),
-	'webhooks.remove': custom,
+	'webhooks.remove': z.null(),
 	'webhooks.create': z.looseObject({
 		id: identifier,
 		payloadUrl: text.nullish(),
@@ -14581,4 +14549,9 @@ export const virtuousEndpointOutputSchemas = {
 		eventDelete: flag.nullish(),
 		active: flag.nullish(),
 	}),
+	'gifts.replaceDesignations': custom,
+	'webhooks.list': z.union([
+		z.array(custom),
+		z.looseObject({ list: z.array(custom) }),
+	]),
 };
