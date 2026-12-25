@@ -80,9 +80,7 @@ const usersListInput = z.strictObject({
 });
 const companiesListInput = z.strictObject({});
 const companiesGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from companies.list.'),
 	details: z.literal(true).optional(),
 });
 const taxesListInput = z.strictObject({
@@ -115,7 +113,9 @@ const taxesListInput = z.strictObject({
 	available: z
 		.boolean()
 		.optional()
-		.describe('false hides it from the suggestions in freee.'),
+		.describe(
+			'true returns only the tax codes in use, false only the others. Without it all come back.',
+		),
 });
 const formOptionsGetInput = z.strictObject({
 	company_id: identifier.describe('The company, from companies.list.'),
@@ -141,9 +141,7 @@ const partnersListInput = z.strictObject({
 		.describe('Part of the name, the shortcut or the code.'),
 });
 const partnersGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from partners.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const partnersCreateInput = z.strictObject({
@@ -311,9 +309,7 @@ const partnersCreateInput = z.strictObject({
 	}),
 });
 const partnersUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from partners.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 		name: z.string().min(1).max(255).describe('Must be unique in the company.'),
@@ -474,9 +470,7 @@ const partnersUpdateInput = z.strictObject({
 	}),
 });
 const partnersDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from partners.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const accountItemsListInput = z.strictObject({
@@ -491,9 +485,7 @@ const accountItemsListInput = z.strictObject({
 		.describe('Part of the name, the shortcut or the code.'),
 });
 const accountItemsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from accountItems.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const accountItemsCreateInput = z.strictObject({
@@ -560,9 +552,7 @@ const itemsListInput = z.strictObject({
 		.describe('How many to return, at most 3000. The default is 50.'),
 });
 const itemsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from items.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const itemsCreateInput = z.strictObject({
@@ -586,9 +576,7 @@ const sectionsListInput = z.strictObject({
 	end_update_date: day.optional().describe('Changed on or before this day.'),
 });
 const sectionsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from sections.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const sectionsCreateInput = z.strictObject({
@@ -638,9 +626,7 @@ const tagsListInput = z.strictObject({
 		.describe('How many to return, at most 3000. The default is 50.'),
 });
 const tagsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from tags.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const tagsCreateInput = z.strictObject({
@@ -652,9 +638,7 @@ const tagsCreateInput = z.strictObject({
 	}),
 });
 const itemsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from items.list.'),
 	body: z.strictObject({
 		company_id: z.number().int().min(1),
 		name: z.string().min(1),
@@ -664,9 +648,7 @@ const itemsUpdateInput = z.strictObject({
 	}),
 });
 const sectionsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from sections.list.'),
 	body: z.strictObject({
 		company_id: z.number().int().min(1),
 		name: z.string().min(1),
@@ -683,9 +665,7 @@ const sectionsUpdateInput = z.strictObject({
 	}),
 });
 const tagsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from tags.list.'),
 	body: z.strictObject({
 		company_id: z.number().int().min(1),
 		name: z.string().min(1),
@@ -694,21 +674,15 @@ const tagsUpdateInput = z.strictObject({
 	}),
 });
 const itemsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from items.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const sectionsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from sections.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const tagsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from tags.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const segmentTagsListInput = z.strictObject({
@@ -772,7 +746,7 @@ const dealsListInput = z.strictObject({
 	type: z
 		.enum(['income', 'expense'])
 		.optional()
-		.describe('income is money in, expense is money out.'),
+		.describe('Only this kind: income is money in, expense is money out.'),
 	start_issue_date: day.optional().describe('From this day.'),
 	end_issue_date: day.optional().describe('Until this day.'),
 	start_due_date: day.optional().describe('Due from this day.'),
@@ -799,9 +773,7 @@ const dealsListInput = z.strictObject({
 		.describe('with also returns receivable and payable lines.'),
 });
 const dealsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 	accruals: z
 		.enum(['without', 'with'])
@@ -866,9 +838,7 @@ const dealsCreateInput = z.strictObject({
 		payments: z
 			.array(
 				z.strictObject({
-					amount: yen.describe(
-						'In yen, tax included. A negative amount makes a deduction line.',
-					),
+					amount: yen.describe('In yen, tax included.'),
 					from_walletable_id: identifier.describe(
 						'The account the money comes from or goes to, from walletables.list. For private_account_item it is an account item ID.',
 					),
@@ -894,9 +864,7 @@ const dealsCreateInput = z.strictObject({
 	}),
 });
 const dealsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	body: z.strictObject({
 		issue_date: day.describe('Date of the entry, such as 2027-01-15.'),
 		type: z
@@ -964,15 +932,11 @@ const dealsUpdateInput = z.strictObject({
 	}),
 });
 const dealsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const dealPaymentsCreateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 		date: day.describe('Such as 2027-01-15.'),
@@ -984,15 +948,11 @@ const dealPaymentsCreateInput = z.strictObject({
 		from_walletable_id: identifier.describe(
 			'The account the money comes from or goes to, from walletables.list. For private_account_item it is an account item ID.',
 		),
-		amount: yen.describe(
-			'In yen, tax included. A negative amount makes a deduction line.',
-		),
+		amount: yen.describe('In yen, tax included.'),
 	}),
 });
 const dealPaymentsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	payment_id: segment,
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
@@ -1005,22 +965,16 @@ const dealPaymentsUpdateInput = z.strictObject({
 		from_walletable_id: identifier.describe(
 			'The account the money comes from or goes to, from walletables.list. For private_account_item it is an account item ID.',
 		),
-		amount: yen.describe(
-			'In yen, tax included. A negative amount makes a deduction line.',
-		),
+		amount: yen.describe('In yen, tax included.'),
 	}),
 });
 const dealPaymentsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	payment_id: segment,
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const dealChangesCreateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 		update_date: day.describe('Date of the change.'),
@@ -1075,9 +1029,7 @@ const dealChangesCreateInput = z.strictObject({
 	}),
 });
 const dealChangesDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from deals.list.'),
 	renew_id: segment,
 	company_id: identifier.describe('The company, from companies.list.'),
 });
@@ -1088,9 +1040,7 @@ const manualJournalsListInput = z.strictObject({
 	entry_side: z
 		.enum(['credit', 'debit'])
 		.optional()
-		.describe(
-			'debit or credit. For bank lines: income is money in, expense is money out.',
-		),
+		.describe('debit or credit.'),
 	account_item_id: identifier.optional().describe('From accountItems.list.'),
 	min_amount: z.number().int().optional().describe('In yen.'),
 	max_amount: z.number().int().optional().describe('In yen.'),
@@ -1124,7 +1074,9 @@ const manualJournalsListInput = z.strictObject({
 	adjustment: z
 		.enum(['only', 'without'])
 		.optional()
-		.describe('true makes it a closing entry.'),
+		.describe(
+			'only returns closing entries alone, without leaves them out. Without this field both count.',
+		),
 	txn_number: z
 		.string()
 		.optional()
@@ -1140,9 +1092,7 @@ const manualJournalsListInput = z.strictObject({
 		.describe('How many to return, at most 500. The default is 20.'),
 });
 const manualJournalsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from manualJournals.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const manualJournalsCreateInput = z.strictObject({
@@ -1169,9 +1119,7 @@ const manualJournalsCreateInput = z.strictObject({
 							),
 						tax_code: z.number().int().min(0).describe('From taxes.list.'),
 						account_item_id: identifier.describe('From accountItems.list.'),
-						amount: yen.describe(
-							'In yen, tax included. A negative amount makes a deduction line.',
-						),
+						amount: yen.describe('In yen, tax included.'),
 						vat: z
 							.number()
 							.int()
@@ -1219,9 +1167,7 @@ const manualJournalsCreateInput = z.strictObject({
 		),
 });
 const manualJournalsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from manualJournals.list.'),
 	body: z
 		.strictObject({
 			company_id: identifier.describe('The company, from companies.list.'),
@@ -1247,9 +1193,7 @@ const manualJournalsUpdateInput = z.strictObject({
 							),
 						tax_code: z.number().int().min(0).describe('From taxes.list.'),
 						account_item_id: identifier.describe('From accountItems.list.'),
-						amount: yen.describe(
-							'In yen, tax included. A negative amount makes a deduction line.',
-						),
+						amount: yen.describe('In yen, tax included.'),
 						vat: z
 							.number()
 							.int()
@@ -1296,9 +1240,7 @@ const manualJournalsUpdateInput = z.strictObject({
 		),
 });
 const manualJournalsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from manualJournals.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const journalsSearchInput = z.strictObject({
@@ -1394,9 +1336,7 @@ const transfersListInput = z.strictObject({
 		.describe('How many to return, at most 100. The default is 20.'),
 });
 const transfersGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from transfers.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const transfersCreateInput = z.strictObject({
@@ -1408,8 +1348,8 @@ const transfersCreateInput = z.strictObject({
 		to_walletables: z
 			.array(
 				z.strictObject({
-					to_walletable_type: z.enum(['bank_account', 'credit_card', 'wallet']),
-					to_walletable_id: z.number().int().min(1),
+					type: z.enum(['bank_account', 'credit_card', 'wallet']),
+					id: z.number().int().min(1).describe('From walletables.list.'),
 					amount: yen,
 					description: z.string().optional(),
 				}),
@@ -1419,9 +1359,7 @@ const transfersCreateInput = z.strictObject({
 	}),
 });
 const transfersDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from transfers.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const walletablesListInput = z.strictObject({
@@ -1429,11 +1367,11 @@ const walletablesListInput = z.strictObject({
 	type: z
 		.enum(['bank_account', 'credit_card', 'wallet'])
 		.optional()
-		.describe('income is money in, expense is money out.'),
+		.describe('bank_account, credit_card or wallet for cash and others.'),
 	with_balance: z
 		.boolean()
 		.optional()
-		.describe('Also return the balance. The default is false.'),
+		.describe('true also returns the balance. The default is false.'),
 	with_last_synced_at: z.boolean().optional().describe('The default is false.'),
 	with_sync_status: z.boolean().optional().describe('The default is false.'),
 	start_update_date: day.optional().describe('Changed on or after this day.'),
@@ -1442,10 +1380,8 @@ const walletablesListInput = z.strictObject({
 const walletablesGetInput = z.strictObject({
 	type: z
 		.enum(['bank_account', 'credit_card', 'wallet'])
-		.describe('income is money in, expense is money out.'),
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+		.describe('bank_account, credit_card or wallet for cash and others.'),
+	id: segment.describe('The ID, from walletables.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 	with_last_synced_at: z.boolean().optional().describe('The default is false.'),
 	with_sync_status: z.boolean().optional().describe('The default is false.'),
@@ -1462,9 +1398,7 @@ const bankLinesListInput = z.strictObject({
 	entry_side: z
 		.enum(['income', 'expense'])
 		.optional()
-		.describe(
-			'debit or credit. For bank lines: income is money in, expense is money out.',
-		),
+		.describe('income is money in, expense is money out.'),
 	sort_type: z.string().optional().describe('How to sort.'),
 	offset: z.number().int().min(0).optional().describe('How many to skip.'),
 	limit: z
@@ -1476,9 +1410,7 @@ const bankLinesListInput = z.strictObject({
 		.describe('How many to return, at most 100. The default is 20.'),
 });
 const bankLinesGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const bankLinesCreateInput = z.strictObject({
@@ -1489,9 +1421,7 @@ const bankLinesCreateInput = z.strictObject({
 				'debit or credit. For bank lines: income is money in, expense is money out.',
 			),
 		description: z.string().optional().describe('A note.'),
-		amount: yen.describe(
-			'In yen, tax included. A negative amount makes a deduction line.',
-		),
+		amount: yen.describe('In yen, tax included.'),
 		walletable_id: identifier.describe('From walletables.list.'),
 		walletable_type: z
 			.enum(['bank_account', 'credit_card', 'wallet'])
@@ -1506,9 +1436,7 @@ const bankLinesCreateInput = z.strictObject({
 	}),
 });
 const bankLinesSettleInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	body: z.strictObject({
 		company_id: z.number().int().min(1),
 		deals: z
@@ -1526,9 +1454,7 @@ const bankLinesSettleInput = z.strictObject({
 	}),
 });
 const bankLinesCreateDealInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	body: z.strictObject({
 		company_id: z.number().int().min(1),
 		issue_date: day
@@ -1540,33 +1466,25 @@ const bankLinesCreateDealInput = z.strictObject({
 	}),
 });
 const bankLinesBookAsPrivateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 	}),
 });
 const bankLinesIgnoreInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 	}),
 });
 const bankLinesReopenInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 	}),
 });
 const bankLinesDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from bankLines.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const reportsGetBalanceSheetInput = z
@@ -1621,7 +1539,9 @@ const reportsGetBalanceSheetInput = z
 		adjustment: z
 			.enum(['all', 'only', 'without'])
 			.optional()
-			.describe('true makes it a closing entry. The default is all.'),
+			.describe(
+				'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+			),
 		approval_flow_status: z
 			.enum(['all', 'without_in_progress'])
 			.optional()
@@ -1691,7 +1611,9 @@ const reportsCompareBalanceSheetInput = z
 		adjustment: z
 			.enum(['all', 'only', 'without'])
 			.optional()
-			.describe('true makes it a closing entry. The default is all.'),
+			.describe(
+				'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+			),
 		approval_flow_status: z
 			.enum(['all', 'without_in_progress'])
 			.optional()
@@ -1758,7 +1680,9 @@ const reportsGetBalanceSheetByMonthInput = z.strictObject({
 	adjustment: z
 		.enum(['all', 'only', 'without'])
 		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
+		.describe(
+			'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+		),
 	approval_flow_status: z
 		.enum(['all', 'without_in_progress'])
 		.optional()
@@ -1818,7 +1742,9 @@ const reportsGetProfitAndLossInput = z
 		adjustment: z
 			.enum(['all', 'only', 'without'])
 			.optional()
-			.describe('true makes it a closing entry. The default is all.'),
+			.describe(
+				'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+			),
 		cost_allocation: z
 			.enum(['all', 'only', 'without'])
 			.optional()
@@ -1898,7 +1824,9 @@ const reportsCompareProfitAndLossInput = z
 		adjustment: z
 			.enum(['all', 'only', 'without'])
 			.optional()
-			.describe('true makes it a closing entry. The default is all.'),
+			.describe(
+				'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+			),
 		cost_allocation: z
 			.enum(['all', 'only', 'without'])
 			.optional()
@@ -1958,7 +1886,9 @@ const reportsGetProfitAndLossByMonthInput = z.strictObject({
 	adjustment: z
 		.enum(['all', 'only', 'without'])
 		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
+		.describe(
+			'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+		),
 	cost_allocation: z
 		.enum(['all', 'only', 'without'])
 		.optional()
@@ -2027,7 +1957,9 @@ const reportsGetProfitAndLossBySectionInput = z
 		adjustment: z
 			.enum(['all', 'only', 'without'])
 			.optional()
-			.describe('true makes it a closing entry. The default is all.'),
+			.describe(
+				'only returns closing entries alone, without leaves them out, all has both. The default is all.',
+			),
 		cost_allocation: z
 			.enum(['all', 'only', 'without'])
 			.optional()
@@ -2094,21 +2026,15 @@ const receiptsListInput = z.strictObject({
 		.describe('How many to return, at most 3000. The default is 50.'),
 });
 const receiptsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from receipts.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const receiptsDownloadInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from receipts.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const receiptsUpdateInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from receipts.list.'),
 	body: z
 		.strictObject({
 			company_id: identifier.describe('The company, from companies.list.'),
@@ -2129,9 +2055,7 @@ const receiptsUpdateInput = z.strictObject({
 						.int()
 						.nullable()
 						.optional()
-						.describe(
-							'In yen, tax included. A negative amount makes a deduction line.',
-						),
+						.describe('In yen, tax included.'),
 				})
 				.optional(),
 			qualified_invoice: z
@@ -2157,9 +2081,7 @@ const receiptsUpdateInput = z.strictObject({
 		}),
 });
 const receiptsDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from receipts.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const expensesListInput = z.strictObject({
@@ -2205,9 +2127,7 @@ const expensesListInput = z.strictObject({
 		.describe('How many to return, at most 500. The default is 50.'),
 });
 const expensesGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from expenses.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const expenseTemplatesListInput = z.strictObject({
@@ -2251,15 +2171,11 @@ const expensesCreateDraftInput = z.strictObject({
 	}),
 });
 const expensesDeleteInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from expenses.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const expensesDecideInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from expenses.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 		approval_action: z
@@ -2344,15 +2260,11 @@ const paymentRequestsListInput = z.strictObject({
 		.describe('How many to return, at most 500. The default is 50.'),
 });
 const paymentRequestsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from paymentRequests.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const paymentRequestsDecideInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from paymentRequests.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 		approval_action: z
@@ -2403,15 +2315,11 @@ const approvalRequestsListInput = z.strictObject({
 		.describe('How many to return, at most 500. The default is 50.'),
 });
 const approvalRequestsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from approvalRequests.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const approvalRequestsDecideInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from approvalRequests.list.'),
 	body: z.strictObject({
 		company_id: identifier.describe('The company, from companies.list.'),
 		approval_action: z
@@ -2444,15 +2352,11 @@ const purchaseRequestsListInput = z.strictObject({
 	offset: z.number().int().min(0).optional().describe('How many to skip.'),
 });
 const purchaseRequestsGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from purchaseRequests.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 const purchaseRequestsDecideInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from purchaseRequests.list.'),
 	body: z.strictObject({
 		company_id: z.number().int().min(1),
 		do_action: z
@@ -2480,9 +2384,7 @@ const approvalRoutesListInput = z.strictObject({
 	request_form_id: identifier.optional(),
 });
 const approvalRoutesGetInput = z.strictObject({
-	id: segment.describe(
-		'The ID of a line that exists. A line without it is new.',
-	),
+	id: segment.describe('The ID, from approvalRoutes.list.'),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
 export const freeeEndpointInputSchemas: {

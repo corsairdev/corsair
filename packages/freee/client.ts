@@ -186,7 +186,12 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		// freee clears a shortcut or code that is left out, and has no null for them here.
+		const clear = id === 'items.update' || id === 'tags.update';
+		if (content !== undefined)
+			body = JSON.stringify(content, (_, v) =>
+				clear && v === null ? undefined : v,
+			);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
