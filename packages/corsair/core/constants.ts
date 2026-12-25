@@ -757,6 +757,7 @@ export const BaseProviders = [
 	'krisp',
 	'lofty',
 	'memberful',
+	'memberpress',
 	'meraki',
 	'onepagecrm',
 	'ontraport',
@@ -2574,6 +2575,7 @@ export const ProviderDisplayNames = {
 	krisp: 'Krisp',
 	lofty: 'Lofty',
 	memberful: 'Memberful',
+	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
 	onepagecrm: 'OnePageCRM',
 	ontraport: 'Ontraport',
@@ -4398,6 +4400,7 @@ export type AllProviders =
 	| 'krisp'
 	| 'lofty'
 	| 'memberful'
+	| 'memberpress'
 	| 'meraki'
 	| 'onepagecrm'
 	| 'ontraport'
