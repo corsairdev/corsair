@@ -1,0 +1,115 @@
+---
+title: "Zilliz API: Metrics"
+sidebarTitle: "Metrics"
+description: "Zilliz API reference for Metrics: 2 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`metrics.export`
+
+Read a cluster's current metrics as Prometheus text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.metrics.export({ clusterId: 'in01-0123456789abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | ID of the target cluster. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## query
+
+`metrics.query`
+
+Read a cluster's metrics over a period, such as request rate or latency.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.metrics.query({
+	clusterId: 'in01-0123456789abcde',
+	body: {
+		start: '2024-06-30T16:09:53Z',
+		end: '2024-07-01T16:09:53Z',
+		granularity: 'PT6H',
+		metricQueries: [{ name: 'CU_COMPUTATION' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | ID of the target cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start?: string,
+  end?: string,
+  period?: string,
+  granularity: string,
+  dbName?: string,
+  collectionName?: string,
+  metricQueries: {
+    name: READ_VCU | WRITE_VCU | CU_COMPUTATION | CU_CAPACITY | REPLICATION_LAG | STORAGE_USE | STORAGE_SERVERLESS | CLUSTER_WRITE_CAPACITY | REQ_INSERT_COUNT | REQ_BULK_INSERT_COUNT | REQ_UPSERT_COUNT | REQ_DELETE_COUNT | REQ_SEARCH_COUNT | REQ_QUERY_COUNT | REQ_HYBRID_SEARCH_COUNT | VECTOR_REQ_INSERT_COUNT | VECTOR_REQ_BULK_INSERT_COUNT | VECTOR_REQ_UPSERT_COUNT | VECTOR_REQ_DELETE_COUNT | VECTOR_REQ_SEARCH_COUNT | REQ_INSERT_LATENCY_AVG | REQ_INSERT_LATENCY_P99 | REQ_BULK_INSERT_LATENCY_AVG | REQ_BULK_INSERT_LATENCY_P99 | REQ_UPSERT_LATENCY_AVG | REQ_UPSERT_LATENCY_P99 | REQ_DELETE_LATENCY_AVG | REQ_DELETE_LATENCY_P99 | REQ_SEARCH_LATENCY_AVG | REQ_SEARCH_LATENCY_P99 | REQ_QUERY_LATENCY_AVG | REQ_QUERY_LATENCY_P99 | REQ_HYBRID_SEARCH_LATENCY_AVG | REQ_HYBRID_SEARCH_LATENCY_P99 | REQ_FAIL_RATE_INSERT | REQ_FAIL_RATE_BULK_INSERT | REQ_FAIL_RATE_UPSERT | REQ_FAIL_RATE_DELETE | REQ_FAIL_RATE_SEARCH | REQ_FAIL_RATE_QUERY | REQ_FAIL_RATE_HYBRID_SEARCH | SLOW_QUERY_COUNT | FLUSH_COUNT | ENTITIES_COUNT | ENTITIES_LOADED | ENTITIES_INDEXED | COLLECTIONS_COUNT | UNLOADED_COLLECTIONS_COUNT | INSTANCE_STATUS | DENY_STATUS | CU_SIZE | COLD_START_DURATION | REPLICA_COUNT | PROXY_NODE_COUNT | STREAMING_NODE_COUNT | CACHE_HIT_RATIO | ON_DEMAND_REQUEST_COUNT | ON_DEMAND_REQUEST_SUCCESS_COUNT | ON_DEMAND_REQUEST_ERROR_COUNT | ON_DEMAND_REQUEST_TIMEOUT_COUNT | ON_DEMAND_REQUEST_CANCELED_COUNT | ON_DEMAND_REQUEST_DURATION_P50 | ON_DEMAND_REQUEST_DURATION_P95 | ON_DEMAND_PREPARED_REQUEST_DURATION_P50 | ON_DEMAND_PREPARED_REQUEST_DURATION_P95 | ON_DEMAND_READY_REQUEST_DURATION_P50 | ON_DEMAND_READY_REQUEST_DURATION_P95 | ON_DEMAND_COMPUTE_START_COUNT | ON_DEMAND_COMPUTE_START_DURATION_P50 | ON_DEMAND_COMPUTE_START_DURATION_P95 | ON_DEMAND_QUERY_READY_COUNT | ON_DEMAND_QUERY_READY_DURATION_P50 | ON_DEMAND_QUERY_READY_DURATION_P95 | ON_DEMAND_ENSURE_QN_START_DURATION_P50 | ON_DEMAND_ENSURE_QN_START_DURATION_P95 | ON_DEMAND_ENSURE_LOAD_COLLECTION_DURATION_P50 | ON_DEMAND_ENSURE_LOAD_COLLECTION_DURATION_P95 | ON_DEMAND_ENSURE_CHANNELS_READY_DURATION_P50 | ON_DEMAND_ENSURE_CHANNELS_READY_DURATION_P95 | ON_DEMAND_CONFIGURED_CU_SIZE | ON_DEMAND_REQUEST_QPS | ON_DEMAND_REQUEST_QPM | ON_DEMAND_REQUEST_ERROR_RATE | ON_DEMAND_REQUEST_EXECUTION_COUNT | ON_DEMAND_REQUEST_EXECUTION_DURATION_P50 | ON_DEMAND_REQUEST_EXECUTION_DURATION_P95 | ON_DEMAND_COMPUTE_START_ACCEPTED_COUNT | ON_DEMAND_COMPUTE_START_TIMEOUT_COUNT | ON_DEMAND_COMPUTE_START_CANCELED_COUNT | ON_DEMAND_COMPUTE_STOP_COMMAND_COUNT | ON_DEMAND_COMPUTE_STOP_COUNT | ON_DEMAND_COMPUTE_STOP_DURATION_P50 | ON_DEMAND_COMPUTE_STOP_DURATION_P95 | ON_DEMAND_COMPUTE_START_COMMAND_ERROR_COUNT | ON_DEMAND_COMPUTE_START_COMMAND_TIMEOUT_COUNT | ON_DEMAND_COMPUTE_START_COMMAND_CANCELED_COUNT | ON_DEMAND_COMPUTE_STOP_COMMAND_ERROR_COUNT | ON_DEMAND_COMPUTE_STOP_COMMAND_TIMEOUT_COUNT | ON_DEMAND_COMPUTE_STOP_COMMAND_CANCELED_COUNT,
+    stat?: AVG | MAX | MIN | P90 | P99
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    name?: string | null,
+    stat?: string | null,
+    unit?: string | null,
+    values?: {
+      timestamp?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
