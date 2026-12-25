@@ -2,6 +2,18 @@ import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+// A refused repeat of functions.invoke still names the run the first call started.
+function firstRun(reply: unknown) {
+	// The body of an error can be anything until it is read here.
+	const v =
+		reply && typeof reply === 'object'
+			? (reply as { data?: { runId?: string } })
+			: undefined;
+	const run = v?.data?.runId;
+	return typeof run === 'string' && /^[0-9A-Za-z-]{8,64}$/.test(run)
+		? '. The first call started run ' + run
+		: '';
+}
 // Takes one documented credential field out of a reply, through any lists on the way.
 function drop(node: object, [head, ...rest]: string[]): void {
 	if (Array.isArray(node)) {
@@ -138,7 +150,7 @@ export async function send(
 						(status >= 500 || status === 408
 							? '.' + warning.replace(/\.$/, '')
 							: '') +
-						'',
+						(status === 409 ? firstRun(data) : ''),
 					{ retryAfter: retryAfter(res) },
 				);
 			}

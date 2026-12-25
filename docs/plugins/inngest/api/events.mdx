@@ -27,7 +27,7 @@ await corsair.inngest.api.events.get({ eventId: '01K1QQ3VQ8R3M8QX4D51J8G7XH' });
 |------|------|----------|-------------|
 | `eventId` | `string \| number` | Yes | Internal event ULID, also used by GetEventRuns. |
 | `include` | `payload[]` | No | Optional event expansions. Use payload to return the stored event JSON. Payloads can contain personal data and be large, so request them only when needed. Default CLI and MCP OAuth scopes include events:read:*, so agents can read payloads. Events can be up to 5 MiB in Cloud (less on lower plans). |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -105,7 +105,7 @@ await corsair.inngest.api.events.list({
 | `until` | `string` | No | Inclusive received-time upper bound. Defaults to the current time. When from is omitted, it defaults to one hour before this bound. The effective window is returned in metadata.timeRange. |
 | `name` | `string[]` | No | Exact event names to include. Repeat to match any of up to 20 names, with up to 256 characters each and no backslashes or control characters. |
 | `include` | `payload[]` | No | Optional event expansions. Use payload to return the stored event JSON. Payloads can contain personal data and be large, so request them only when needed. Default CLI and MCP OAuth scopes include events:read:*, so agents can read payloads. |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -187,7 +187,7 @@ await corsair.inngest.api.events.listRuns({ eventId: '01K1QQ3VQ8R3M8QX4D51J8G7XH
 | `cursor` | `string` | No | Pagination cursor from previous response |
 | `limit` | `number` | No | Number of runs to return per page (min: 1, max: 40) |
 | `include` | `output[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -272,7 +272,7 @@ await corsair.inngest.api.events.listRuns({ eventId: '01K1QQ3VQ8R3M8QX4D51J8G7XH
 
 `events.send`
 
-Send an event. Every function that listens for it starts. With an id, sending the same event again within 24 hours starts nothing.
+Send an event. Every function that listens for it starts. It can also cancel runs of functions that name it in their cancellations. With an id, sending the same event again within 24 hours starts nothing, except for functions that debounce or batch events and events that arrived while a function was paused.
 
 **Risk:** `destructive`
 
@@ -291,7 +291,7 @@ await corsair.inngest.api.events.send({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -301,7 +301,7 @@ await corsair.inngest.api.events.send({
   data?: Record<string, JsonValue>,
   id?: string | number,
   name: string,
-  ts?: string
+  ts?: number | string
 }
 ```
 </Accordion>

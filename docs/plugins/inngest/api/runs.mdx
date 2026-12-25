@@ -30,7 +30,7 @@ await corsair.inngest.api.runs.addScores({
 |------|------|----------|-------------|
 | `runId` | `string \| number` | Yes | Run ID (ULID) of the function run to score |
 | `body` | `object[]` | Yes | — |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -41,9 +41,9 @@ await corsair.inngest.api.runs.addScores({
     id?: string | number,
     variant?: string
   },
-  name?: string,
+  name: string,
   stepId?: string | number,
-  value?: JsonValue
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -111,7 +111,7 @@ await corsair.inngest.api.runs.cancel({ runId: '01hp1zx8m3ng9vp6qn0xk7j4cy' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `runId` | `string \| number` | Yes | — |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -155,7 +155,7 @@ await corsair.inngest.api.runs.cancel({ runId: '01hp1zx8m3ng9vp6qn0xk7j4cy' });
 
 `runs.cancelMany`
 
-Cancel every run of a function queued between two times. There is no limit on the range, so narrow it with an if expression over the event where you can.
+Cancel every unfinished run of a function that was queued between two times, running and sleeping ones too. There is no limit on the range, so narrow it with an if expression over the event where you can. It happens after the reply, a step that is already executing may finish, and each call makes another cancellation.
 
 **Risk:** `destructive`
 
@@ -179,7 +179,7 @@ await corsair.inngest.api.runs.cancelMany({
 | `appId` | `string` | Yes | SDK app ID containing the function |
 | `functionId` | `string` | Yes | SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes). |
 | `body` | `object` | Yes | — |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -261,7 +261,7 @@ await corsair.inngest.api.runs.get({
 |------|------|----------|-------------|
 | `runId` | `string \| number` | Yes | — |
 | `include` | `output[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -351,7 +351,7 @@ await corsair.inngest.api.runs.getTrace({
 |------|------|----------|-------------|
 | `runId` | `string \| number` | Yes | — |
 | `include` | `output[]` | No | Optional trace expansions selected by their lowerCamelCase API names. |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -448,7 +448,7 @@ await corsair.inngest.api.runs.list({
 | `order` | `string` | No | Sort direction. Accepts ASC or DESC. |
 | `query` | `string` | No | CEL expression used to filter runs by event, output, or error data |
 | `include` | `(output \| deferredFrom)[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -562,7 +562,7 @@ await corsair.inngest.api.runs.listByFunction({
 | `order` | `string` | No | Sort direction. Accepts ASC or DESC. |
 | `query` | `string` | No | CEL expression used to filter runs by event, output, or error data |
 | `include` | `(output \| deferredFrom)[]` | No | Optional run expansions selected by their lowerCamelCase API names. |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -662,7 +662,7 @@ await corsair.inngest.api.runs.listInboxEvents({ runId: '01hp1zx8m3ng9vp6qn0xk7j
 | `runId` | `string \| number` | Yes | ULID of the object run |
 | `inbox` | `string \| number` | Yes | Subscribed inbox name |
 | `limit` | `number` | No | Maximum number of events to return |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 
 
@@ -731,7 +731,7 @@ await corsair.inngest.api.runs.replay({
 | `appId` | `string` | Yes | SDK app ID containing the function |
 | `functionId` | `string` | Yes | SDK function ID within the app. Legacy app-prefixed function IDs are also accepted (at most 256 bytes). |
 | `body` | `object` | Yes | — |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -814,7 +814,7 @@ await corsair.inngest.api.runs.rerun({
 |------|------|----------|-------------|
 | `runId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
-| `env` | `string` | No | The environment or branch name, such as production or staging. Production when you leave it out. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -823,7 +823,7 @@ await corsair.inngest.api.runs.rerun({
 {
   fromStep?: {
     input?: Record<string, JsonValue>[],
-    stepId?: string | number
+    stepId: string | number
   }
 }
 ```

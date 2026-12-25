@@ -33,14 +33,14 @@ pnpm add @corsair-dev/inngest
 | `events.get` | `inngest.api.events.get` | `read` | Get one event by its internal ID. Pass include with payload for the data. |
 | `events.list` | `inngest.api.events.list` | `read` | List received events. Covers the last hour unless you set from. Pass include with payload for the data, at most 5 at a time. |
 | `events.listRuns` | `inngest.api.events.listRuns` | `read` | List the runs an event started. |
-| `events.send` | `inngest.api.events.send` | `destructive` | Send an event. Every function that listens for it starts. With an id, sending the same event again within 24 hours starts nothing. |
+| `events.send` | `inngest.api.events.send` | `destructive` | Send an event. Every function that listens for it starts. It can also cancel runs of functions that name it in their cancellations. With an id, sending the same event again within 24 hours starts nothing, except for functions that debounce or batch events and events that arrived while a function was paused. |
 | `experiments.get` | `inngest.api.experiments.get` | `read` | Compare the variants of an experiment by runs and scores. |
 | `experiments.list` | `inngest.api.experiments.list` | `read` | List the experiments in an environment. |
 | `experiments.listByFunction` | `inngest.api.experiments.listByFunction` | `read` | List one function's experiments. |
 | `functions.archive` | `inngest.api.functions.archive` | `destructive` | Archive a function, so events and schedules no longer start it. Runs in progress continue. functions.unarchive or a sync that still has the function brings it back. |
 | `functions.get` | `inngest.api.functions.get` | `read` | Get one function with its triggers and limits. |
 | `functions.getObjectState` | `inngest.api.functions.getObjectState` | `read` | Read the stored state of a durable object by its key. |
-| `functions.invoke` | `inngest.api.functions.invoke` | `destructive` | Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run. For events that is 24 hours. |
+| `functions.invoke` | `inngest.api.functions.invoke` | `destructive` | Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run, and the error names the first run. |
 | `functions.list` | `inngest.api.functions.list` | `read` | List the functions of an environment with their triggers and limits. |
 | `functions.listByApp` | `inngest.api.functions.listByApp` | `read` | List one app's functions with their triggers and limits. |
 | `functions.pause` | `inngest.api.functions.pause` | `destructive` | Pause a function. New runs are skipped until functions.resume and are not made up later. Runs that are still unfinished after 7 days paused are cancelled. |
@@ -61,7 +61,7 @@ pnpm add @corsair-dev/inngest
 | `processes.wait` | `inngest.api.processes.wait` | `read` | Wait for a process to end and get its exit code, up to 5 minutes. |
 | `runs.addScores` | `inngest.api.runs.addScores` | `write` | Save named scores for a run or its steps, for comparing experiments. |
 | `runs.cancel` | `inngest.api.runs.cancel` | `destructive` | Cancel a run. No new steps start. |
-| `runs.cancelMany` | `inngest.api.runs.cancelMany` | `destructive` | Cancel every run of a function queued between two times. There is no limit on the range, so narrow it with an if expression over the event where you can. |
+| `runs.cancelMany` | `inngest.api.runs.cancelMany` | `destructive` | Cancel every unfinished run of a function that was queued between two times, running and sleeping ones too. There is no limit on the range, so narrow it with an if expression over the event where you can. It happens after the reply, a step that is already executing may finish, and each call makes another cancellation. |
 | `runs.get` | `inngest.api.runs.get` | `read` | Get one run with its status and timing. Pass include with output for what it returned. |
 | `runs.getTrace` | `inngest.api.runs.getTrace` | `read` | Get the steps of a run with timing and errors. Pass include with output for what each step returned. |
 | `runs.list` | `inngest.api.runs.list` | `read` | List runs, newest first. Filter by status, time, app, function, or a CEL query over the event, output or error. |

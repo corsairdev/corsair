@@ -100,7 +100,7 @@ export const routes = {
 		path: '/apps/{appId}/functions/{functionId}/invoke',
 		query: [],
 		description:
-			'Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run. For events that is 24 hours.',
+			'Start one function directly with your own data. The reply holds the run ID. With an idempotencyKey, a repeated call is refused with 409 for a while instead of starting a second run, and the error names the first run.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -270,7 +270,7 @@ export const routes = {
 		path: '/apps/{appId}/functions/{functionId}/cancellations',
 		query: [],
 		description:
-			'Cancel every run of a function queued between two times. There is no limit on the range, so narrow it with an if expression over the event where you can.',
+			'Cancel every unfinished run of a function that was queued between two times, running and sleeping ones too. There is no limit on the range, so narrow it with an if expression over the event where you can. It happens after the reply, a step that is already executing may finish, and each call makes another cancellation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -316,7 +316,7 @@ export const routes = {
 		path: '/events',
 		query: [],
 		description:
-			'Send an event. Every function that listens for it starts. With an id, sending the same event again within 24 hours starts nothing.',
+			'Send an event. Every function that listens for it starts. It can also cancel runs of functions that name it in their cancellations. With an id, sending the same event again within 24 hours starts nothing, except for functions that debounce or batch events and events that arrived while a function was paused.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

@@ -260,6 +260,72 @@ it('waits longer than a minute only for commands that may take that long', async
 	expect(timeout.mock.calls).toEqual([[330000], [60000]]);
 	timeout.mockRestore();
 });
+it("takes Inngest's own event time as a number or text, and refuses seconds", async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () =>
+		Response.json({ data: { eventId: 'e1' }, metadata: {} }),
+	);
+	for (const ts of [1754496000000, '1754496000000'])
+		await call('events.send', {
+			body: {
+				name: 'app/user.created',
+				ts,
+				data: { userId: 'u1' },
+				id: 'user-created-1',
+			},
+		});
+	expect(
+		mock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).ts),
+	).toEqual([1754496000000, '1754496000000']);
+	await expect(
+		call('events.send', { body: { name: 'x', ts: 1754496000 } }),
+	).rejects.toThrow('Invalid Inngest events.send');
+});
+it('names the first run when an invoke is refused as a repeat', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ data: { runId: '01HP1ZX8M3NG9VP6QN0XK7J4CY' }, metadata: {} },
+			{ status: 409 },
+		),
+	);
+	await expect(
+		call('functions.invoke', {
+			appId: 'a',
+			functionId: 'f',
+			body: { idempotencyKey: 'k' },
+		}),
+	).rejects.toThrow(
+		'409. The first call started run 01HP1ZX8M3NG9VP6QN0XK7J4CY',
+	);
+});
+it('asks for what each call cannot work without', async () => {
+	const mock = intercept();
+	const box = { sandboxId: 's' },
+		fn = { appId: 'a', functionId: 'f' },
+		range = { from: '2026-12-01T00:00:00Z', until: '2026-12-02T00:00:00Z' };
+	const cases: [Id, object][] = [
+		['sandboxes.exec', { ...box, body: {} }],
+		['sandboxes.exec', { ...box, body: { command: ['true'], timeout: '20' } }],
+		['processes.start', { ...box, body: { command: [] } }],
+		['processes.signal', { ...box, processId: 'p', body: {} }],
+		['envs.setArchived', { id: 'e', body: {} }],
+		['runs.addScores', { runId: 'r', body: [{ name: 'x' }] }],
+		['sandboxes.readFile', box],
+		['insights.query', { body: {} }],
+		['runs.replay', { ...fn, body: { name: 'again', ...range, statuses: [] } }],
+		['runs.rerun', { runId: 'r', body: { fromStep: {} } }],
+		['runs.cancelMany', { ...fn, body: { ...range, if: '' } }],
+		[
+			'runs.cancelMany',
+			{ ...fn, body: { from: '2026-12-01T00:00:00', until: range.until } },
+		],
+		['webhooks.update', { id: 'w', env: 'production', body: {} }],
+	];
+	for (const [id, args] of cases)
+		await expect(call(id, args)).rejects.toThrow('Invalid Inngest ' + id);
+	expect(mock).not.toHaveBeenCalled();
+});
 it('sends an ID that holds a slash as one path part', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(Response.json({ data: { id: 'a/b' } }));
