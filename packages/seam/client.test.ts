@@ -141,14 +141,17 @@ test('hides webhook secrets and leaves custom metadata alone', async () => {
 	reply({ ok: true, webhook });
 	expect(await api.webhooks.get({ webhook_id: 'w1' })).toEqual({
 		ok: true,
-		webhook: { webhook_id: 'w1', url: 'https://example.com/a?key=[set]' },
+		webhook: { webhook_id: 'w1', url: 'https://example.com/[set]' },
 	});
 	reply({ ok: true, webhook });
 	expect(
 		await api.webhooks.create({ url: webhook.url, event_types: ['a.b'] }),
 	).toMatchObject({ webhook: { secret: 'private' } });
 	await expect(
-		api.webhooks.create({ url: 'https://example.com/a?key=[set]' }),
+		api.webhooks.create({
+			url: 'https://example.com/[set]',
+			event_types: ['lock.unlocked'],
+		}),
 	).rejects.toThrow('[set]');
 	const custom_metadata = { token: 'theirs', url: 'https://a.example?b=c' };
 	reply({ ok: true, device: { device_id: 'd1', custom_metadata } });
@@ -161,6 +164,23 @@ test('keeps what decides about access and devices behind approval', async () => 
 	await expect(
 		api.devices.update({ device_id: id, is_managed: false } as never),
 	).rejects.toThrow('there is no field is_managed');
+	await expect(
+		api.accessCodes.update({ access_code_id: id, is_managed: false } as never),
+	).rejects.toThrow('there is no field is_managed');
+	await expect(
+		api.webhooks.create({ url: 'https://example.com/a' } as never),
+	).rejects.toThrow('event_types');
+	await expect(
+		api.thermostats.setAlertRange({ device_id: id, upper_limit_celsius: 30 }),
+	).rejects.toThrow('Give lower_limit_celsius');
+	await expect(
+		api.thermostats.setMode({
+			device_id: id,
+			hvac_mode_setting: 'heat',
+			heating_set_point_celsius: 20,
+			heating_set_point_fahrenheit: 80,
+		}),
+	).rejects.toThrow('not both');
 	const grant = {
 		requested_access_methods: [{ mode: 'code' as const }],
 		device_ids: [id],

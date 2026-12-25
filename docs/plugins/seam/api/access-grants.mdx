@@ -164,7 +164,7 @@ await corsair.seam.api.accessGrants.create({
 | `space_ids` | `(string \| number)[]` | No | Set of IDs of existing spaces to which access is being granted. |
 | `space_keys` | `string[]` | No | Set of keys of existing spaces to which access is being granted. |
 | `starts_at` | `string` | No | Date and time at which the validity of the new grant starts, in ISO 8601 format. |
-| `workflow_key` | `string` | No | Your key for the workflow this Access Grant belongs to, for example a guest stay and the cleaning and inspection visits that serve it. Access codes that Access Grants with the same workflow_key place on the same device use credits once, for Access Grants created within 30 days of the first one with that key. |
+| `workflow_key` | `string` | No | Your key for the workflow this Access Grant belongs to, for example a guest stay and the cleaning and inspection visits that serve it. Access codes that Access Grants with the same workflow_key place on the same device use credits once, for Access Grants created within 30 days of the first one with that key. Access Grants created from reservations you push with /customers/push_data are billed by reservation and do not share credits with Access Grants created here. |
 
 <AccordionGroup>
 <Accordion title="user_identity full type">
@@ -279,7 +279,7 @@ await corsair.seam.api.accessGrants.create({
 
 `accessGrants.delete`
 
-Delete an access grant. The person loses the access it gave.
+Delete an access grant. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows its codes, cards and keys, they may still open the doors.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1146,7 +1146,7 @@ await corsair.seam.api.accessGrants.list({});
 
 `accessGrants.update`
 
-Change the name or times of an access grant. This decides who can get in.
+Change the name or times of an access grant. This decides who can get in. Its codes, keys and cards do not work until Seam has set them again, and a card has to be encoded again. ends_at null takes the end away, so the access never expires. To change the doors, create a new grant and delete the old one.
 
 **Risk:** `destructive`
 

@@ -1917,7 +1917,9 @@ export const seamEndpointInputSchemas = {
 		is_offline_access_code: z
 			.boolean()
 			.optional()
-			.describe('Indicates whether the access code is an offline access code.'),
+			.describe(
+				'Whether to make an offline access code. Seam cannot change or delete an offline code once it exists.',
+			),
 		is_one_time_use: z
 			.boolean()
 			.optional()
@@ -1934,7 +1936,7 @@ export const seamEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device.",
+				"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name.",
 			),
 		prefer_native_scheduling: z
 			.boolean()
@@ -1994,7 +1996,7 @@ export const seamEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device.",
+				"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name.",
 			),
 		prefer_native_scheduling: z
 			.boolean()
@@ -2252,17 +2254,11 @@ export const seamEndpointInputSchemas = {
 				.describe(
 					'Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at.',
 				),
-			is_managed: z
-				.boolean()
-				.optional()
-				.describe(
-					'Indicates whether the access code is managed through Seam. Note that to convert an unmanaged access code into a managed access code, use /access_codes/unmanaged/convert_to_managed.',
-				),
 			name: z
 				.string()
 				.optional()
 				.describe(
-					"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device.",
+					"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name.",
 				),
 			starts_at: instant
 				.optional()
@@ -2273,7 +2269,7 @@ export const seamEndpointInputSchemas = {
 				.enum(['ongoing', 'time_bound'])
 				.optional()
 				.describe(
-					'Type to which you want to convert the access code. To convert a time-bound access code to an ongoing access code, set type to ongoing.',
+					'ongoing turns a code with an end into one that never expires, time_bound the other way round.',
 				),
 		})
 		.refine(
@@ -2297,7 +2293,7 @@ export const seamEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device.",
+					"Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name.",
 				),
 			starts_at: instant
 				.optional()
@@ -2390,9 +2386,27 @@ export const seamEndpointInputSchemas = {
 				.describe('Name for the access grant.'),
 			requested_access_methods: z.array(
 				z.strictObject({
-					code: z.string().min(4).max(9).optional(),
-					instant_key_max_use_count: z.number().int().min(1).optional(),
-					mode: z.enum(['code', 'card', 'mobile_key', 'cloud_key', 'qr_code']),
+					code: z
+						.string()
+						.min(4)
+						.max(9)
+						.optional()
+						.describe(
+							"Specific PIN code to use for this access method. Only applicable when mode is 'code'.",
+						),
+					instant_key_max_use_count: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe(
+							"Maximum number of times the instant key can be used. Only applicable when mode is 'mobile_key'. Defaults to 1 if not specified.",
+						),
+					mode: z
+						.enum(['code', 'card', 'mobile_key', 'cloud_key', 'qr_code'])
+						.describe(
+							'Access method mode. Supported values: code, card, mobile_key, cloud_key, qr_code.',
+						),
 				}),
 			),
 			reservation_key: z
@@ -2424,7 +2438,7 @@ export const seamEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Your key for the workflow this Access Grant belongs to, for example a guest stay and the cleaning and inspection visits that serve it. Access codes that Access Grants with the same workflow_key place on the same device use credits once, for Access Grants created within 30 days of the first one with that key.',
+					'Your key for the workflow this Access Grant belongs to, for example a guest stay and the cleaning and inspection visits that serve it. Access codes that Access Grants with the same workflow_key place on the same device use credits once, for Access Grants created within 30 days of the first one with that key. Access Grants created from reservations you push with /customers/push_data are billed by reservation and do not share credits with Access Grants created here.',
 				),
 		})
 		.refine(
@@ -2593,9 +2607,27 @@ export const seamEndpointInputSchemas = {
 		requested_access_methods: z
 			.array(
 				z.strictObject({
-					code: z.string().min(4).max(9).optional(),
-					instant_key_max_use_count: z.number().int().min(1).optional(),
-					mode: z.enum(['code', 'card', 'mobile_key', 'cloud_key', 'qr_code']),
+					code: z
+						.string()
+						.min(4)
+						.max(9)
+						.optional()
+						.describe(
+							"Specific PIN code to use for this access method. Only applicable when mode is 'code'.",
+						),
+					instant_key_max_use_count: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe(
+							"Maximum number of times the instant key can be used. Only applicable when mode is 'mobile_key'. Defaults to 1 if not specified.",
+						),
+					mode: z
+						.enum(['code', 'card', 'mobile_key', 'cloud_key', 'qr_code'])
+						.describe(
+							'Access method mode. Supported values: code, card, mobile_key, cloud_key, qr_code.',
+						),
 				}),
 			)
 			.min(1)
@@ -2935,8 +2967,6 @@ export const seamEndpointInputSchemas = {
 			assa_abloy_vostio_metadata: z
 				.strictObject({
 					auto_join: z.boolean().optional(),
-					join_all_guest_acs_entrances: z.boolean().optional(),
-					override_all_guest_acs_entrances: z.boolean().optional(),
 					override_guest_acs_entrance_ids: z.array(id).optional(),
 				})
 				.optional()
@@ -3420,12 +3450,9 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.acs_user_id !== undefined
-					? value.user_identity_id === undefined &&
-						value.acs_system_id === undefined
-					: value.user_identity_id !== undefined &&
-						value.acs_system_id !== undefined,
-			'Give acs_user_id, or acs_system_id with user_identity_id',
+				(value.acs_user_id !== undefined) !==
+				(value.user_identity_id !== undefined),
+			'Give acs_user_id or user_identity_id, not both',
 		),
 	'systemUsers.list': z.strictObject({
 		user_identity_id: id
@@ -3495,12 +3522,9 @@ export const seamEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.acs_user_id !== undefined
-					? value.user_identity_id === undefined &&
-						value.acs_system_id === undefined
-					: value.user_identity_id !== undefined &&
-						value.acs_system_id !== undefined,
-			'Give acs_user_id, or acs_system_id with user_identity_id',
+				(value.acs_user_id !== undefined) !==
+				(value.user_identity_id !== undefined),
+			'Give acs_user_id or user_identity_id, not both',
 		),
 	'systemUsers.removeFromGroup': z
 		.strictObject({
@@ -3809,7 +3833,7 @@ export const seamEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Your user ID for the user that you want to associate with the client session (or that is already associated with the existing client session). When you authenticate with a publishable key, the user_identifier_key must be a high-entropy secret that only the user knows, such as a UUIDv4 or a salted hash.',
+					'Your user ID for the user that you want to associate with the client session (or that is already associated with the existing client session). When you authenticate with a publishable key, the user_identifier_key must be a high-entropy secret that only the user knows, such as a UUIDv4 or a salted hash. Do not use an email address, name, phone number, or other guessable value, because anyone who knows the user_identifier_key can retrieve the client session.',
 				),
 			user_identity_id: id
 				.optional()
@@ -3943,7 +3967,7 @@ export const seamEndpointInputSchemas = {
 			)
 			.optional()
 			.describe(
-				'Custom metadata that you want to associate with the Connect Webview. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Adding custom metadata to a Connect Webview enables you to store custom information, like customer details or internal IDs from your application.',
+				'Custom metadata that you want to associate with the Connect Webview. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Adding custom metadata to a Connect Webview enables you to store custom information, like customer details or internal IDs from your application. The custom metadata is then transferred to any connected accounts that were connected using the Connect Webview, making it easy to find and filter these resources in your workspace. You can also filter Connect Webviews by custom metadata.',
 			),
 		custom_redirect_failure_url: z
 			.string()
@@ -4147,7 +4171,7 @@ export const seamEndpointInputSchemas = {
 				)
 				.optional()
 				.describe(
-					'Custom metadata that you want to associate with the connected account. Entirely replaces the existing custom metadata object. If a new Connect Webview contains custom metadata and is used to reconnect a connected account, the custom metadata from the Connect Webview will entirely replace the entire custom metadata object on the connected account.',
+					'Custom metadata that you want to associate with the connected account. Entirely replaces the existing custom metadata object. If a new Connect Webview contains custom metadata and is used to reconnect a connected account, the custom metadata from the Connect Webview will entirely replace the entire custom metadata object on the connected account. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.).',
 				),
 			customer_key: z
 				.string()
@@ -4568,7 +4592,7 @@ export const seamEndpointInputSchemas = {
 				)
 				.optional()
 				.describe(
-					'Custom metadata that you want to associate with the device. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Adding custom metadata to a device enables you to store custom information, like customer details or internal IDs from your application. Then, you can filter devices by the desired metadata.',
+					'Custom metadata that you want to associate with the device. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). Adding custom metadata to a device enables you to store custom information, like customer details or internal IDs from your application. Then, you can filter devices by the desired metadata. Set a key to null or to an empty string to remove that key from the custom metadata.',
 				),
 			device_id: id.describe('ID of the device that you want to update.'),
 			name: z.string().nullable().optional().describe('Name for the device.'),
@@ -5126,7 +5150,7 @@ export const seamEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicates whether Seam starts water circulation if the water is not circulating when heating is requested. A heater only heats water that is flowing through it. Seam asks the pool controller to stop the circulation that it started once the water reaches the set point, heating is turned off, or 72 hours pass, and never stops circulation that it did not start.',
+					'Indicates whether Seam starts water circulation if the water is not circulating when heating is requested. A heater only heats water that is flowing through it. Seam asks the pool controller to stop the circulation that it started once the water reaches the set point, heating is turned off, or 72 hours pass, and never stops circulation that it did not start. If the controller is offline, Seam sends the stop when it reconnects. Seam starts circulation only when it handles this request; if circulation stops later, Seam does not start it again.',
 				),
 		})
 		.refine(
@@ -5691,8 +5715,16 @@ export const seamEndpointInputSchemas = {
 		periods: z
 			.array(
 				z.strictObject({
-					climate_preset_key: z.string(),
-					starts_at_time: z.string(),
+					climate_preset_key: z
+						.string()
+						.describe(
+							'Key of the climate preset to activate at the starts_at_time.',
+						),
+					starts_at_time: z
+						.string()
+						.describe(
+							'Time at which the thermostat daily program period starts, in ISO 8601 format.',
+						),
 				}),
 			)
 			.describe('Array of thermostat daily program periods.'),
@@ -5711,8 +5743,16 @@ export const seamEndpointInputSchemas = {
 		periods: z
 			.array(
 				z.strictObject({
-					climate_preset_key: z.string(),
-					starts_at_time: z.string(),
+					climate_preset_key: z
+						.string()
+						.describe(
+							'Key of the climate preset to activate at the starts_at_time.',
+						),
+					starts_at_time: z
+						.string()
+						.describe(
+							'Time at which the thermostat daily program period starts, in ISO 8601 format.',
+						),
 				}),
 			)
 			.describe(
@@ -6010,6 +6050,18 @@ export const seamEndpointInputSchemas = {
 				value.cooling_set_point_celsius !== undefined ||
 				value.cooling_set_point_fahrenheit !== undefined,
 			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit',
+		)
+		.refine(
+			(value) =>
+				value.heating_set_point_celsius === undefined ||
+				value.heating_set_point_fahrenheit === undefined,
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
+		)
+		.refine(
+			(value) =>
+				value.cooling_set_point_celsius === undefined ||
+				value.cooling_set_point_fahrenheit === undefined,
+			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit, not both',
 		),
 	'thermostats.setAlertRange': z
 		.strictObject({
@@ -6021,42 +6073,41 @@ export const seamEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Lower temperature limit in in °C. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both.',
+					'Lower limit in °C. Seam sends an event when it is colder. Required in °C or °F, null for no limit.',
 				),
 			lower_limit_fahrenheit: z
 				.number()
 				.nullable()
 				.optional()
 				.describe(
-					'Lower temperature limit in in °F. Seam alerts you if the reported temperature is lower than this value. You can specify either lower_limit but not both.',
+					'Lower limit in °F. Seam sends an event when it is colder. Required in °C or °F, null for no limit.',
 				),
 			upper_limit_celsius: z
 				.number()
 				.nullable()
 				.optional()
 				.describe(
-					'Upper temperature limit in in °C. Seam alerts you if the reported temperature is higher than this value. You can specify either upper_limit but not both.',
+					'Upper limit in °C. Seam sends an event when it is warmer. Required in °C or °F, null for no limit.',
 				),
 			upper_limit_fahrenheit: z
 				.number()
 				.nullable()
 				.optional()
 				.describe(
-					'Upper temperature limit in °F. Seam alerts you when it is warmer. Give it in °C or °F, not both.',
+					'Upper limit in °F. Seam sends an event when it is warmer. Required in °C or °F, null for no limit.',
 				),
 		})
-		.refine((value) => Object.keys(value).length > 1, 'Give at least one limit')
 		.refine(
 			(value) =>
-				value.lower_limit_celsius === undefined ||
-				value.lower_limit_fahrenheit === undefined,
-			'Give lower_limit_celsius or lower_limit_fahrenheit, not both',
+				(value.lower_limit_celsius !== undefined) !==
+				(value.lower_limit_fahrenheit !== undefined),
+			'Give lower_limit_celsius or lower_limit_fahrenheit, null for no limit',
 		)
 		.refine(
 			(value) =>
-				value.upper_limit_celsius === undefined ||
-				value.upper_limit_fahrenheit === undefined,
-			'Give upper_limit_celsius or upper_limit_fahrenheit, not both',
+				(value.upper_limit_celsius !== undefined) !==
+				(value.upper_limit_fahrenheit !== undefined),
+			'Give upper_limit_celsius or upper_limit_fahrenheit, null for no limit',
 		),
 	'sandbox.adjustThermostat': z
 		.strictObject({
@@ -6104,6 +6155,18 @@ export const seamEndpointInputSchemas = {
 				value.cooling_set_point_celsius !== undefined ||
 				value.cooling_set_point_fahrenheit !== undefined,
 			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit',
+		)
+		.refine(
+			(value) =>
+				value.heating_set_point_celsius === undefined ||
+				value.heating_set_point_fahrenheit === undefined,
+			'Give heating_set_point_celsius or heating_set_point_fahrenheit, not both',
+		)
+		.refine(
+			(value) =>
+				value.cooling_set_point_celsius === undefined ||
+				value.cooling_set_point_fahrenheit === undefined,
+			'Give cooling_set_point_celsius or cooling_set_point_fahrenheit, not both',
 		),
 	'sandbox.reachTemperature': z.strictObject({
 		device_id: id.describe(
@@ -6509,8 +6572,9 @@ export const seamEndpointInputSchemas = {
 	'webhooks.create': z.strictObject({
 		event_types: z
 			.array(z.string())
-			.optional()
-			.describe('Types of event, such as lock.unlocked.'),
+			.describe(
+				'The types of event to send, such as lock.unlocked. [""] means all of them, door codes included.',
+			),
 		url: z.string().describe('URL for the new webhook.'),
 	}),
 	'webhooks.delete': z.strictObject({

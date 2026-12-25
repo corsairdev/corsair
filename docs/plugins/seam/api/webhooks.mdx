@@ -13,14 +13,14 @@ Part of the [Seam API reference](/plugins/seam/api), which lists every operation
 
 `webhooks.create`
 
-Send events to an address. The signing secret is returned only here.
+Send events to an address. Some events carry door codes, such as access_code.issued and lock.unlocked. The signing secret is returned only here.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.seam.api.webhooks.create({
-	url: 'https://example.com/seam',
 	event_types: ['lock.unlocked'],
+	url: 'https://example.com/seam',
 });
 ```
 
@@ -28,7 +28,7 @@ await corsair.seam.api.webhooks.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_types` | `string[]` | No | Types of event, such as lock.unlocked. |
+| `event_types` | `string[]` | Yes | The types of event to send, such as lock.unlocked. [""] means all of them, door codes included. |
 | `url` | `string` | Yes | URL for the new webhook. |
 
 
@@ -92,7 +92,7 @@ await corsair.seam.api.webhooks.delete({ webhook_id: 'abc123' });
 
 `webhooks.get`
 
-Get one webhook. Values in the query of its address and its signing secret are hidden.
+Get one webhook. Of its address only the host is shown, and its signing secret is left out.
 
 **Risk:** `read`
 
@@ -137,7 +137,7 @@ await corsair.seam.api.webhooks.get({ webhook_id: 'abc123' });
 
 `webhooks.list`
 
-List webhooks. Values in the query of an address and signing secrets are hidden.
+List webhooks. Of an address only the host is shown, and signing secrets are left out.
 
 **Risk:** `read`
 

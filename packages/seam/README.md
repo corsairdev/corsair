@@ -12,29 +12,29 @@ pnpm add @corsair-dev/seam
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accessCodes.create` | `seam.api.accessCodes.create` | `destructive` | Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: read it again until its status is set. |
+| `accessCodes.create` | `seam.api.accessCodes.create` | `destructive` | Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: call actionAttempts.get, or read the code until is_issued is true and pending_mutations is empty. With is_offline_access_code Seam cannot change or delete the code afterwards, max_time_rounding can move its times by up to a day, and you cannot choose the code. |
 | `accessCodes.createMultiple` | `seam.api.accessCodes.createMultiple` | `destructive` | Set one door code on several locks. This decides who can get in. Without ends_at it works until you delete it. |
-| `accessCodes.delete` | `seam.api.accessCodes.delete` | `destructive` | Delete a door code. It stops opening the door. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
+| `accessCodes.delete` | `seam.api.accessCodes.delete` | `destructive` | Delete a door code. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then it may still open the door. Seam cannot delete an offline code. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `accessCodes.get` | `seam.api.accessCodes.get` | `read` | Get one door code. |
 | `accessCodes.list` | `seam.api.accessCodes.list` | `read` | List the door codes on smart locks, with the codes themselves. |
 | `accessCodes.pullBackup` | `seam.api.accessCodes.pullBackup` | `destructive` | Take a backup code from the pool of a lock, for when the main code does not work. The backup code opens the door at once. |
 | `accessCodes.suggest` | `seam.api.accessCodes.suggest` | `read` | Get a code that fits a device. It is not set on the device: pass it to accessCodes.create. |
-| `accessCodes.update` | `seam.api.accessCodes.update` | `destructive` | Change a door code, its name or when it works. This decides who can get in. |
-| `accessCodes.updateMultiple` | `seam.api.accessCodes.updateMultiple` | `destructive` | Change the name or times of all door codes with one common_code_key. This decides who can get in. |
+| `accessCodes.update` | `seam.api.accessCodes.update` | `destructive` | Change a door code, its name or when it works. type ongoing takes the end away, so it never expires. Seam cannot change an offline code. This decides who can get in. The old code or end stays on the lock until the change is done. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
+| `accessCodes.updateMultiple` | `seam.api.accessCodes.updateMultiple` | `destructive` | Change the name or times of all door codes with one common_code_key. This decides who can get in. The reply only says that Seam took it: the old times stay on each lock until pending_mutations of accessCodes.get is empty. |
 | `accessGrants.addMethods` | `seam.api.accessGrants.addMethods` | `destructive` | Add another door code, card, mobile key or QR code to an access grant. This decides who can get in. |
 | `accessGrants.create` | `seam.api.accessGrants.create` | `destructive` | Give a person access to devices, entrances or spaces for a period, with a door code, key card, mobile key or QR code. This decides who can get in. Without ends_at it lasts until you delete it. Seam makes the code or key a little later: read it with accessMethods.list. |
-| `accessGrants.delete` | `seam.api.accessGrants.delete` | `destructive` | Delete an access grant. The person loses the access it gave. |
+| `accessGrants.delete` | `seam.api.accessGrants.delete` | `destructive` | Delete an access grant. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows its codes, cards and keys, they may still open the doors. |
 | `accessGrants.get` | `seam.api.accessGrants.get` | `read` | Get one access grant with its access methods. The link of a mobile key is left out: read it with accessMethods.get. |
 | `accessGrants.getRelated` | `seam.api.accessGrants.getRelated` | `read` | Get access grants together with their devices, entrances, people and access methods. |
 | `accessGrants.list` | `seam.api.accessGrants.list` | `read` | List access grants: who may enter which doors, and when. |
-| `accessGrants.update` | `seam.api.accessGrants.update` | `destructive` | Change the name or times of an access grant. This decides who can get in. |
+| `accessGrants.update` | `seam.api.accessGrants.update` | `destructive` | Change the name or times of an access grant. This decides who can get in. Its codes, keys and cards do not work until Seam has set them again, and a card has to be encoded again. ends_at null takes the end away, so the access never expires. To change the doors, create a new grant and delete the old one. |
 | `accessGroups.delete` | `seam.api.accessGroups.delete` | `destructive` | Delete an access group. Its users lose the access it gave. |
 | `accessGroups.get` | `seam.api.accessGroups.get` | `read` | Get one access group. |
 | `accessGroups.list` | `seam.api.accessGroups.list` | `read` | List the access groups of access systems. |
 | `accessGroups.listEntrances` | `seam.api.accessGroups.listEntrances` | `read` | List the entrances an access group opens. |
 | `accessGroups.listUsers` | `seam.api.accessGroups.listUsers` | `read` | List the users in an access group. |
-| `accessMethods.assignCard` | `seam.api.accessMethods.assignCard` | `destructive` | Give an access method a card that is encoded already, by its number. This decides who can get in. |
-| `accessMethods.delete` | `seam.api.accessMethods.delete` | `destructive` | Delete one access method. Its code, card or key stops working, and the rest of the grant stays. Seam plans to replace this call. |
+| `accessMethods.assignCard` | `seam.api.accessMethods.assignCard` | `destructive` | Give an access method a card that is encoded already, by its number. This decides who can get in. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
+| `accessMethods.delete` | `seam.api.accessMethods.delete` | `destructive` | Delete one access method. The rest of the grant stays. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows it, it may still open the doors. Seam plans to replace this call. |
 | `accessMethods.encodeCard` | `seam.api.accessMethods.encodeCard` | `destructive` | Write an access method on the card that lies on an encoder. This decides who can get in. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `accessMethods.get` | `seam.api.accessMethods.get` | `read` | Get one access method, with its door code or the link of its mobile key once it is issued. Anyone with that link can use the key. |
 | `accessMethods.getQrCode` | `seam.api.accessMethods.getQrCode` | `destructive` | Get the QR code of an access method as an SVG image. Anyone who has it can open the doors of the grant. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
@@ -63,8 +63,8 @@ pnpm add @corsair-dev/seam
 | `connectWebviews.list` | `seam.api.connectWebviews.list` | `read` | List connect webviews, without their addresses. |
 | `connectWebviews.reconnect` | `seam.api.connectWebviews.reconnect` | `write` | Make a page where someone signs in again to an account that lost its connection. |
 | `credentials.assign` | `seam.api.credentials.assign` | `destructive` | Give a credential to an access system user. This decides who can get in. |
-| `credentials.create` | `seam.api.credentials.create` | `destructive` | Create a code, card or mobile key in an access system. This decides who can get in. Seam recommends accessGrants.create for new access. |
-| `credentials.delete` | `seam.api.credentials.delete` | `destructive` | Delete a credential. It stops opening doors. |
+| `credentials.create` | `seam.api.credentials.create` | `destructive` | Create a code, card or mobile key in an access system. This decides who can get in. Without ends_at it has no end. Seam recommends accessGrants.create for new access. |
+| `credentials.delete` | `seam.api.credentials.delete` | `destructive` | Delete a credential from an access system. Seam does not say when the doors stop taking it. |
 | `credentials.get` | `seam.api.credentials.get` | `read` | Get one credential. |
 | `credentials.list` | `seam.api.credentials.list` | `read` | List the codes, cards and mobile keys in access systems. |
 | `credentials.listEntrances` | `seam.api.credentials.listEntrances` | `read` | List the entrances a credential opens. |
@@ -76,7 +76,7 @@ pnpm add @corsair-dev/seam
 | `devices.get` | `seam.api.devices.get` | `read` | Get one device by its id or name. |
 | `devices.list` | `seam.api.devices.list` | `read` | List devices of every kind, with their state and what they can do. |
 | `devices.listProviders` | `seam.api.devices.listProviders` | `read` | List the makers Seam can connect. |
-| `devices.setManaged` | `seam.api.devices.setManaged` | `destructive` | Stop managing a device, or switch its pool of backup codes. Seam cannot control a device it does not manage, and does not bill for it. |
+| `devices.setManaged` | `seam.api.devices.setManaged` | `destructive` | Stop managing a device, or switch its pool of backup codes. When you stop, its door codes stay on the lock and keep working, and Seam no longer removes them at their end: delete them first. Seam cannot control a device it does not manage, and does not bill for it. |
 | `devices.update` | `seam.api.devices.update` | `write` | Change the name or custom metadata of a device. Metadata keys you leave out are kept. |
 | `encoders.encode` | `seam.api.encoders.encode` | `destructive` | Write a credential on the card that lies on an encoder. This decides who can get in. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `encoders.get` | `seam.api.encoders.get` | `read` | Get one encoder. |
@@ -103,7 +103,7 @@ pnpm add @corsair-dev/seam
 | `noiseThresholds.get` | `seam.api.noiseThresholds.get` | `read` | Get one noise threshold. |
 | `noiseThresholds.list` | `seam.api.noiseThresholds.list` | `read` | List the noise thresholds of a sensor. |
 | `noiseThresholds.update` | `seam.api.noiseThresholds.update` | `write` | Change a noise threshold. Thresholds that Minut manages with a noise preset stay as they are. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
-| `phones.deactivate` | `seam.api.phones.deactivate` | `destructive` | Deactivate a phone, for example a lost one. Its mobile keys stop working. |
+| `phones.deactivate` | `seam.api.phones.deactivate` | `destructive` | Deactivate a phone, for example a lost one. Seam says to do this when a phone is lost. |
 | `phones.get` | `seam.api.phones.get` | `read` | Get one phone. |
 | `phones.list` | `seam.api.phones.list` | `read` | List the phones with mobile keys. |
 | `pools.heat` | `seam.api.pools.heat` | `destructive` | Heat a pool or spa to a temperature. It can take hours and uses energy. Give the temperature in celsius or fahrenheit. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
@@ -141,7 +141,7 @@ pnpm add @corsair-dev/seam
 | `systems.list` | `seam.api.systems.list` | `read` | List access systems, such as Brivo or Salto. |
 | `systems.listCredentialManagers` | `seam.api.systems.listCredentialManagers` | `read` | List the systems that can make mobile keys for an access system. |
 | `systemUsers.addToGroup` | `seam.api.systemUsers.addToGroup` | `destructive` | Add an access system user to an access group. This decides who can get in. |
-| `systemUsers.create` | `seam.api.systemUsers.create` | `destructive` | Add a user to an access system. With acs_access_group_ids they get the access of those groups. This decides who can get in. |
+| `systemUsers.create` | `seam.api.systemUsers.create` | `destructive` | Add a user to an access system. With acs_access_group_ids they get the access of those groups. Without ends_at in access_schedule the access has no end. This decides who can get in. |
 | `systemUsers.delete` | `seam.api.systemUsers.delete` | `destructive` | Delete a user from an access system with their credentials. They lose their access. |
 | `systemUsers.get` | `seam.api.systemUsers.get` | `read` | Get one access system user. |
 | `systemUsers.list` | `seam.api.systemUsers.list` | `read` | List the users of access systems. |
@@ -150,7 +150,7 @@ pnpm add @corsair-dev/seam
 | `systemUsers.revokeAll` | `seam.api.systemUsers.revokeAll` | `destructive` | Take the access to every entrance away from an access system user. Give acs_user_id, or acs_system_id with user_identity_id. |
 | `systemUsers.suspend` | `seam.api.systemUsers.suspend` | `destructive` | Suspend an access system user. They cannot enter until you unsuspend them. Give acs_user_id, or acs_system_id with user_identity_id. |
 | `systemUsers.unsuspend` | `seam.api.systemUsers.unsuspend` | `destructive` | Let a suspended access system user enter again. Give acs_user_id, or acs_system_id with user_identity_id. |
-| `systemUsers.update` | `seam.api.systemUsers.update` | `destructive` | Change an access system user, or the times they may enter. This decides who can get in. |
+| `systemUsers.update` | `seam.api.systemUsers.update` | `destructive` | Change an access system user, or the times they may enter. access_schedule null, or one without ends_at, leaves no end. This decides who can get in. |
 | `thermostats.activatePreset` | `seam.api.thermostats.activatePreset` | `destructive` | Switch a thermostat to one of its climate presets. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `thermostats.activateWeeklyProgram` | `seam.api.thermostats.activateWeeklyProgram` | `destructive` | Switch the weekly program of a thermostat on. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `thermostats.cool` | `seam.api.thermostats.cool` | `destructive` | Set a thermostat to cool to a temperature. Give the temperature in celsius or fahrenheit. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
@@ -159,7 +159,7 @@ pnpm add @corsair-dev/seam
 | `thermostats.heat` | `seam.api.thermostats.heat` | `destructive` | Set a thermostat to heat to a temperature. Give the temperature in celsius or fahrenheit. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `thermostats.heatCool` | `seam.api.thermostats.heatCool` | `destructive` | Set a thermostat to keep the temperature between two values. Give the temperature in celsius or fahrenheit. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `thermostats.list` | `seam.api.thermostats.list` | `read` | List thermostats, with their temperature, mode, presets and schedules. |
-| `thermostats.setAlertRange` | `seam.api.thermostats.setAlertRange` | `write` | Set the temperatures outside which Seam sends an event about a thermostat. null takes a limit away. |
+| `thermostats.setAlertRange` | `seam.api.thermostats.setAlertRange` | `write` | Set the temperatures outside which Seam sends an event about a thermostat. Give both limits, because one you leave out may be removed: null means no limit. |
 | `thermostats.setFallbackPreset` | `seam.api.thermostats.setFallbackPreset` | `destructive` | Choose the climate preset a thermostat goes back to when no schedule runs. |
 | `thermostats.setFanMode` | `seam.api.thermostats.setFanMode` | `destructive` | Set the fan of a thermostat. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `thermostats.setMode` | `seam.api.thermostats.setMode` | `destructive` | Set a thermostat to off, heat, cool, heat_cool or eco, with the temperatures the mode needs. This acts on a real device. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
@@ -171,10 +171,10 @@ pnpm add @corsair-dev/seam
 | `thermostatSchedules.get` | `seam.api.thermostatSchedules.get` | `read` | Get one thermostat schedule. |
 | `thermostatSchedules.list` | `seam.api.thermostatSchedules.list` | `read` | List the schedules of a thermostat. |
 | `thermostatSchedules.update` | `seam.api.thermostatSchedules.update` | `destructive` | Change a thermostat schedule. This acts on a real device. |
-| `unmanagedAccessCodes.delete` | `seam.api.unmanagedAccessCodes.delete` | `destructive` | Delete a door code that was set outside Seam. It stops opening the door. |
+| `unmanagedAccessCodes.delete` | `seam.api.unmanagedAccessCodes.delete` | `destructive` | Delete a door code that was set outside Seam. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then it may still open the door. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
 | `unmanagedAccessCodes.get` | `seam.api.unmanagedAccessCodes.get` | `read` | Get one door code that was set outside Seam. |
 | `unmanagedAccessCodes.list` | `seam.api.unmanagedAccessCodes.list` | `read` | List door codes that someone set outside Seam. |
-| `unmanagedAccessCodes.takeOver` | `seam.api.unmanagedAccessCodes.takeOver` | `destructive` | Let Seam manage a door code that was set outside it. |
+| `unmanagedAccessCodes.takeOver` | `seam.api.unmanagedAccessCodes.takeOver` | `destructive` | Let Seam manage a door code that was set outside it. The reply only says that Seam took it: read accessCodes.get to see that it worked. |
 | `unmanagedAccessCodes.update` | `seam.api.unmanagedAccessCodes.update` | `destructive` | Change whether Seam manages a door code that was set outside it. |
 | `unmanagedAccessGrants.get` | `seam.api.unmanagedAccessGrants.get` | `read` | Get one of the access grants that were made outside Seam. |
 | `unmanagedAccessGrants.list` | `seam.api.unmanagedAccessGrants.list` | `read` | List access grants that were made outside Seam. |
@@ -198,19 +198,19 @@ pnpm add @corsair-dev/seam
 | `userIdentities.listEntrances` | `seam.api.userIdentities.listEntrances` | `read` | List the entrances a person can use. |
 | `userIdentities.listSystems` | `seam.api.userIdentities.listSystems` | `read` | List the access systems a person is in. |
 | `userIdentities.listSystemUsers` | `seam.api.userIdentities.listSystemUsers` | `read` | List the access system users of a person. |
-| `userIdentities.merge` | `seam.api.userIdentities.merge` | `destructive` | Merge people into one. The merged ones are deleted, and their ids lead to the one that stays. Give ids, or keys. |
+| `userIdentities.merge` | `seam.api.userIdentities.merge` | `destructive` | Merge people into one. The one that stays gets all access of the others: their access grants, access system users and client sessions. The merged ones are deleted, and their ids lead to the one that stays. Give ids, or keys. |
 | `userIdentities.removeSystemUser` | `seam.api.userIdentities.removeSystemUser` | `destructive` | Take an access system user away from a person. |
 | `userIdentities.revokeDevice` | `seam.api.userIdentities.revokeDevice` | `destructive` | Take the access to a device away from a person. |
 | `userIdentities.update` | `seam.api.userIdentities.update` | `write` | Change the name, email address, phone number or key of a person. |
-| `webhooks.create` | `seam.api.webhooks.create` | `destructive` | Send events to an address. The signing secret is returned only here. |
+| `webhooks.create` | `seam.api.webhooks.create` | `destructive` | Send events to an address. Some events carry door codes, such as access_code.issued and lock.unlocked. The signing secret is returned only here. |
 | `webhooks.delete` | `seam.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more events. |
-| `webhooks.get` | `seam.api.webhooks.get` | `read` | Get one webhook. Values in the query of its address and its signing secret are hidden. |
-| `webhooks.list` | `seam.api.webhooks.list` | `read` | List webhooks. Values in the query of an address and signing secrets are hidden. |
+| `webhooks.get` | `seam.api.webhooks.get` | `read` | Get one webhook. Of its address only the host is shown, and its signing secret is left out. |
+| `webhooks.list` | `seam.api.webhooks.list` | `read` | List webhooks. Of an address only the host is shown, and signing secrets are left out. |
 | `webhooks.update` | `seam.api.webhooks.update` | `destructive` | Replace the event types a webhook gets. |
 | `workspace.get` | `seam.api.workspace.get` | `read` | Get the workspace of this API key. |
 | `workspace.list` | `seam.api.workspace.list` | `read` | List the workspaces this API key can see. |
-| `workspace.resetSandbox` | `seam.api.workspace.resetSandbox` | `destructive` | Reset the sandbox workspace of this key. Its devices and data start again. It does not work on a production workspace. |
-| `workspace.update` | `seam.api.workspace.update` | `destructive` | Change the workspace: its name, look, owner organization, or whether it is suspended. A suspended workspace can stop everything in it. |
+| `workspace.resetSandbox` | `seam.api.workspace.resetSandbox` | `destructive` | Reset the sandbox workspace of this key. Its devices and data start again. It does not work on a production workspace. The reply is an action attempt: call actionAttempts.get until its status is success or error. |
+| `workspace.update` | `seam.api.workspace.update` | `destructive` | Change the workspace: its name, look, owner organization, or whether it is suspended or its publishable key can sign apps in (is_publishable_key_auth_enabled). A suspended workspace can stop everything in it. |
 
 ## Auth
 
@@ -218,7 +218,7 @@ In Seam Console, choose the workspace, open Developer tools > API keys and choos
 
 ## Webhooks
 
-Handles 67 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 71 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

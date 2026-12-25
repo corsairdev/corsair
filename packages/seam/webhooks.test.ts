@@ -83,12 +83,12 @@ test('accepts what Seam signs, and names it', async () => {
 });
 
 test('hands on ids and results, without codes and names', async () => {
-	expect(Object.keys(plugin.webhookSchemas!)).toHaveLength(67);
+	expect(Object.keys(plugin.webhookSchemas!)).toHaveLength(71);
 	const cases: [string, string, object, object][] = [
 		['device.connected', 'device.connected', {}, {}],
 		[
-			'access_code.set_on_device',
-			'accessCode.set',
+			'access_code.issued',
+			'accessCode.issued',
 			{ access_code_id: 'c1', code: '4871' },
 			{ accessCodeId: 'c1' },
 		],
@@ -189,7 +189,7 @@ describe('setup', () => {
 		expect(await subscribe()).toEqual(expected);
 		expect(sent).toEqual(['list', 'create', 'get new', 'delete old']);
 		expect(hooks.map(({ webhook_id }) => webhook_id)).toEqual(['a', 'new']);
-		expect(hooks[1]!.event_types).toHaveLength(67);
+		expect(hooks[1]!.event_types).toHaveLength(71);
 		sent = [];
 		expect(await subscribe()).toEqual(expected);
 		expect(sent).toEqual(['list']);
@@ -198,7 +198,7 @@ describe('setup', () => {
 		sent = [];
 		expect(await subscribe()).toEqual(expected);
 		expect(sent).toEqual(['list', 'update new']);
-		expect(hooks[1]!.event_types).toHaveLength(67);
+		expect(hooks[1]!.event_types).toHaveLength(71);
 	});
 	test('removes only the webhook at its own address', async () => {
 		hooks = [{ webhook_id: 'new', url: 'https://x.example', event_types: [] }];

@@ -13,7 +13,7 @@ Part of the [Seam API reference](/plugins/seam/api), which lists every operation
 
 `accessCodes.create`
 
-Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: read it again until its status is set.
+Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: call actionAttempts.get, or read the code until is_issued is true and pending_mutations is empty. With is_offline_access_code Seam cannot change or delete the code afterwards, max_time_rounding can move its times by up to a day, and you cannot choose the code.
 
 **Risk:** `destructive`
 
@@ -36,10 +36,10 @@ await corsair.seam.api.accessCodes.create({
 | `common_code_key` | `string` | No | Key to identify access codes that should have the same code. Any two access codes with the same common_code_key are guaranteed to have the same code. |
 | `device_id` | `string \| number` | Yes | ID of the device for which you want to create the new access code. |
 | `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
-| `is_offline_access_code` | `boolean` | No | Indicates whether the access code is an offline access code. |
+| `is_offline_access_code` | `boolean` | No | Whether to make an offline access code. Seam cannot change or delete an offline code once it exists. |
 | `is_one_time_use` | `boolean` | No | Indicates whether the offline access code is a single-use access code. |
 | `max_time_rounding` | `1hour \| 1day \| 1h \| 1d` | No | Maximum rounding adjustment. To create a daily-bound offline access code for devices that support this feature, set this parameter to 1d. |
-| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name. |
 | `prefer_native_scheduling` | `boolean` | No | Indicates whether native scheduling should be used for time-bound codes when supported by the provider. Default: true. |
 | `preferred_code_length` | `number` | No | Preferred code length. Only applicable if you do not specify a code. If the affected device does not support the preferred code length, Seam reverts to using the shortest supported code length. |
 | `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
@@ -175,7 +175,7 @@ await corsair.seam.api.accessCodes.createMultiple({
 | `code` | `string` | No | Code to be used for access. |
 | `device_ids` | `(string \| number)[]` | Yes | IDs of the devices for which you want to create the new access codes. |
 | `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
-| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name. |
 | `prefer_native_scheduling` | `boolean` | No | Indicates whether native scheduling should be used for time-bound codes when supported by the provider. Default: true. |
 | `preferred_code_length` | `number` | No | Preferred code length. If the affected devices do not support the preferred code length, Seam reverts to using the shortest supported code length. |
 | `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
@@ -270,7 +270,7 @@ await corsair.seam.api.accessCodes.createMultiple({
 
 `accessCodes.delete`
 
-Delete a door code. It stops opening the door. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+Delete a door code. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then it may still open the door. Seam cannot delete an offline code. The reply is an action attempt: call actionAttempts.get until its status is success or error.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -827,7 +827,7 @@ await corsair.seam.api.accessCodes.suggest({ device_id: '3f1b6c0e-7a52-4c8d-9b1e
 
 `accessCodes.update`
 
-Change a door code, its name or when it works. This decides who can get in.
+Change a door code, its name or when it works. type ongoing takes the end away, so it never expires. Seam cannot change an offline code. This decides who can get in. The old code or end stays on the lock until the change is done. The reply is an action attempt: call actionAttempts.get until its status is success or error.
 
 **Risk:** `destructive`
 
@@ -845,10 +845,9 @@ await corsair.seam.api.accessCodes.update({ access_code_id: '3f1b6c0e-7a52-4c8d-
 | `code` | `string` | No | Code to be used for access. |
 | `device_id` | `string \| number` | No | ID of the device containing the access code that you want to update. |
 | `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
-| `is_managed` | `boolean` | No | Indicates whether the access code is managed through Seam. Note that to convert an unmanaged access code into a managed access code, use /access_codes/unmanaged/convert_to_managed. |
-| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name. |
 | `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
-| `type` | `ongoing \| time_bound` | No | Type to which you want to convert the access code. To convert a time-bound access code to an ongoing access code, set type to ongoing. |
+| `type` | `ongoing \| time_bound` | No | ongoing turns a code with an end into one that never expires, time_bound the other way round. |
 
 
 
@@ -886,7 +885,7 @@ await corsair.seam.api.accessCodes.update({ access_code_id: '3f1b6c0e-7a52-4c8d-
 
 `accessCodes.updateMultiple`
 
-Change the name or times of all door codes with one common_code_key. This decides who can get in.
+Change the name or times of all door codes with one common_code_key. This decides who can get in. The reply only says that Seam took it: the old times stay on each lock until pending_mutations of accessCodes.get is empty.
 
 **Risk:** `destructive`
 
@@ -900,7 +899,7 @@ await corsair.seam.api.accessCodes.updateMultiple({ common_code_key: 'cleaning',
 |------|------|----------|-------------|
 | `common_code_key` | `string` | Yes | Key that links the group of access codes, assigned on creation by /access_codes/create_multiple. |
 | `ends_at` | `string` | No | Date and time at which the validity of the new access code ends, in ISO 8601 format. Must be a time in the future and after starts_at. |
-| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. |
+| `name` | `string` | No | Name of the new access code. Enables administrators and users to identify the access code easily, especially when there are numerous access codes. Note that the name provided on Seam is used to identify the code on Seam and is not necessarily the name that will appear in the lock provider's app or on the device. This is because lock providers may have constraints on names, such as length, uniqueness, or characters that can be used. In addition, some lock providers may break down names into components such as first_name and last_name. |
 | `starts_at` | `string` | No | Date and time at which the validity of the new access code starts, in ISO 8601 format. |
 
 

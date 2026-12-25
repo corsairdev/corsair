@@ -8,7 +8,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: read it again until its status is set.',
+			'Set a door code on a lock. This decides who can get in. Without ends_at it works until you delete it. Seam sets it a little later: call actionAttempts.get, or read the code until is_issued is true and pending_mutations is empty. With is_offline_access_code Seam cannot change or delete the code afterwards, max_time_rounding can move its times by up to a day, and you cannot choose the code.',
 	},
 	'accessCodes.createMultiple': {
 		method: 'PUT',
@@ -25,7 +25,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a door code. It stops opening the door. The reply is an action attempt: call actionAttempts.get until its status is success or error.',
+			'Delete a door code. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then it may still open the door. Seam cannot delete an offline code. The reply is an action attempt: call actionAttempts.get until its status is success or error.',
 	},
 	'accessCodes.suggest': {
 		method: 'GET',
@@ -82,7 +82,8 @@ export const routes = {
 		path: '/access_codes/unmanaged/convert_to_managed',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Let Seam manage a door code that was set outside it.',
+		description:
+			'Let Seam manage a door code that was set outside it. The reply only says that Seam took it: read accessCodes.get to see that it worked.',
 	},
 	'unmanagedAccessCodes.delete': {
 		method: 'DELETE',
@@ -91,7 +92,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a door code that was set outside Seam. It stops opening the door.',
+			'Delete a door code that was set outside Seam. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until then it may still open the door. The reply is an action attempt: call actionAttempts.get until its status is success or error.',
 	},
 	'unmanagedAccessCodes.get': {
 		method: 'GET',
@@ -127,7 +128,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a door code, its name or when it works. This decides who can get in.',
+			'Change a door code, its name or when it works. type ongoing takes the end away, so it never expires. Seam cannot change an offline code. This decides who can get in. The old code or end stays on the lock until the change is done. The reply is an action attempt: call actionAttempts.get until its status is success or error.',
 	},
 	'accessCodes.updateMultiple': {
 		method: 'PATCH',
@@ -135,7 +136,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the name or times of all door codes with one common_code_key. This decides who can get in.',
+			'Change the name or times of all door codes with one common_code_key. This decides who can get in. The reply only says that Seam took it: the old times stay on each lock until pending_mutations of accessCodes.get is empty.',
 	},
 	'accessGrants.create': {
 		method: 'POST',
@@ -151,7 +152,8 @@ export const routes = {
 		query: ['access_grant_id'],
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an access grant. The person loses the access it gave.',
+		description:
+			'Delete an access grant. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows its codes, cards and keys, they may still open the doors.',
 	},
 	'accessGrants.get': {
 		method: 'GET',
@@ -234,7 +236,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the name or times of an access grant. This decides who can get in.',
+			'Change the name or times of an access grant. This decides who can get in. Its codes, keys and cards do not work until Seam has set them again, and a card has to be encoded again. ends_at null takes the end away, so the access never expires. To change the doors, create a new grant and delete the old one.',
 	},
 	'accessMethods.assignCard': {
 		method: 'POST',
@@ -242,7 +244,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Give an access method a card that is encoded already, by its number. This decides who can get in.',
+			'Give an access method a card that is encoded already, by its number. This decides who can get in. The reply is an action attempt: call actionAttempts.get until its status is success or error.',
 	},
 	'accessMethods.delete': {
 		method: 'DELETE',
@@ -251,7 +253,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete one access method. Its code, card or key stops working, and the rest of the grant stays. Seam plans to replace this call.',
+			'Delete one access method. The rest of the grant stays. Seam asks the locks to remove it, which can take over an hour or fail, for example when a lock is offline. Until accessMethods.list no longer shows it, it may still open the doors. Seam plans to replace this call.',
 	},
 	'accessMethods.encodeCard': {
 		method: 'POST',
@@ -376,7 +378,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a code, card or mobile key in an access system. This decides who can get in. Seam recommends accessGrants.create for new access.',
+			'Create a code, card or mobile key in an access system. This decides who can get in. Without ends_at it has no end. Seam recommends accessGrants.create for new access.',
 	},
 	'credentials.delete': {
 		method: 'DELETE',
@@ -384,7 +386,8 @@ export const routes = {
 		query: ['acs_credential_id'],
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a credential. It stops opening doors.',
+		description:
+			'Delete a credential from an access system. Seam does not say when the doors stop taking it.',
 	},
 	'credentials.get': {
 		method: 'GET',
@@ -560,7 +563,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add a user to an access system. With acs_access_group_ids they get the access of those groups. This decides who can get in.',
+			'Add a user to an access system. With acs_access_group_ids they get the access of those groups. Without ends_at in access_schedule the access has no end. This decides who can get in.',
 	},
 	'systemUsers.delete': {
 		method: 'DELETE',
@@ -639,7 +642,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change an access system user, or the times they may enter. This decides who can get in.',
+			'Change an access system user, or the times they may enter. access_schedule null, or one without ends_at, leaves no end. This decides who can get in.',
 	},
 	'actionAttempts.get': {
 		method: 'GET',
@@ -948,7 +951,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Stop managing a device, or switch its pool of backup codes. Seam cannot control a device it does not manage, and does not bill for it.',
+			'Stop managing a device, or switch its pool of backup codes. When you stop, its door codes stay on the lock and keep working, and Seam no longer removes them at their end: delete them first. Seam cannot control a device it does not manage, and does not bill for it.',
 	},
 	'events.get': {
 		method: 'GET',
@@ -1140,7 +1143,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deactivate a phone, for example a lost one. Its mobile keys stop working.',
+			'Deactivate a phone, for example a lost one. Seam says to do this when a phone is lost.',
 	},
 	'phones.get': {
 		method: 'GET',
@@ -1496,7 +1499,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Set the temperatures outside which Seam sends an event about a thermostat. null takes a limit away.',
+			'Set the temperatures outside which Seam sends an event about a thermostat. Give both limits, because one you leave out may be removed: null means no limit.',
 	},
 	'sandbox.adjustThermostat': {
 		method: 'POST',
@@ -1628,7 +1631,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Merge people into one. The merged ones are deleted, and their ids lead to the one that stays. Give ids, or keys.',
+			'Merge people into one. The one that stays gets all access of the others: their access grants, access system users and client sessions. The merged ones are deleted, and their ids lead to the one that stays. Give ids, or keys.',
 	},
 	'userIdentities.removeSystemUser': {
 		method: 'DELETE',
@@ -1680,7 +1683,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Send events to an address. The signing secret is returned only here.',
+			'Send events to an address. Some events carry door codes, such as access_code.issued and lock.unlocked. The signing secret is returned only here.',
 	},
 	'webhooks.delete': {
 		method: 'DELETE',
@@ -1696,14 +1699,14 @@ export const routes = {
 		query: ['webhook_id'],
 		riskLevel: 'read',
 		description:
-			'Get one webhook. Values in the query of its address and its signing secret are hidden.',
+			'Get one webhook. Of its address only the host is shown, and its signing secret is left out.',
 	},
 	'webhooks.list': {
 		method: 'GET',
 		path: '/webhooks/list',
 		riskLevel: 'read',
 		description:
-			'List webhooks. Values in the query of an address and signing secrets are hidden.',
+			'List webhooks. Of an address only the host is shown, and signing secrets are left out.',
 	},
 	'webhooks.update': {
 		method: 'PUT',
@@ -1730,7 +1733,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Reset the sandbox workspace of this key. Its devices and data start again. It does not work on a production workspace.',
+			'Reset the sandbox workspace of this key. Its devices and data start again. It does not work on a production workspace. The reply is an action attempt: call actionAttempts.get until its status is success or error.',
 	},
 	'workspace.update': {
 		method: 'PATCH',
@@ -1739,6 +1742,6 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the workspace: its name, look, owner organization, or whether it is suspended. A suspended workspace can stop everything in it.',
+			'Change the workspace: its name, look, owner organization, or whether it is suspended or its publishable key can sign apps in (is_publishable_key_auth_enabled). A suspended workspace can stop everything in it.',
 	},
 } as const satisfies Record<string, Route>;

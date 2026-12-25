@@ -14,15 +14,16 @@ import { subscriber } from './subscribe';
 /** The name the plugin gives each event, by the name Seam sends. */
 const events = {
 	'access_code.created': 'accessCode.created',
-	'access_code.set_on_device': 'accessCode.set',
-	'access_code.removed_from_device': 'accessCode.removed',
-	'access_code.changed': 'accessCode.changed',
-	'access_code.delay_in_setting_on_device': 'accessCode.settingDelayed',
-	'access_code.failed_to_set_on_device': 'accessCode.settingFailed',
-	'access_code.failed_to_remove_from_device': 'accessCode.removingFailed',
+	'access_code.issued': 'accessCode.issued',
+	'access_code.delay_in_issuing': 'accessCode.issuingDelayed',
+	'access_code.failed_to_issue': 'accessCode.issuingFailed',
+	'access_code.code_changed': 'accessCode.codeChanged',
+	'access_code.time_frame_changed': 'accessCode.timesChanged',
+	'access_code.failed_to_update': 'accessCode.updateFailed',
+	'access_code.failed_to_revert_external_modifications':
+		'accessCode.revertFailed',
+	'access_code.failed_to_delete': 'accessCode.deleteFailed',
 	'access_code.deleted': 'accessCode.deleted',
-	'access_code.modified_external_to_seam': 'accessCode.changedOutsideSeam',
-	'access_code.deleted_external_to_seam': 'accessCode.deletedOutsideSeam',
 	'access_code.unmanaged.created': 'accessCode.createdOutsideSeam',
 	'access_grant.created': 'accessGrant.created',
 	'access_grant.deleted': 'accessGrant.deleted',
@@ -32,6 +33,9 @@ const events = {
 	'access_grant.could_not_create_requested_access_methods':
 		'accessGrant.failed',
 	'access_method.issued': 'accessMethod.issued',
+	'access_method.reissued': 'accessMethod.reissued',
+	'access_method.delay_in_issuing': 'accessMethod.issuingDelayed',
+	'access_method.failed_to_delete': 'accessMethod.deleteFailed',
 	'access_method.revoked': 'accessMethod.revoked',
 	'access_method.card_encoding_required': 'accessMethod.cardNeeded',
 	'access_method.deleted': 'accessMethod.deleted',
@@ -79,6 +83,8 @@ const events = {
 	'thermostat.temperature_threshold_exceeded': 'thermostat.outsideRange',
 	'thermostat.temperature_threshold_no_longer_exceeded':
 		'thermostat.backInRange',
+	'thermostat_schedule.climate_preset_activation_may_fail':
+		'thermostat.presetMayFail',
 	'pool.temperature_reached_set_point': 'pool.temperatureReached',
 	'camera.activated': 'camera.activated',
 	'phone.deactivated': 'phone.deactivated',
@@ -88,15 +94,24 @@ type Event = keyof typeof events;
 
 const descriptions: Record<(typeof events)[Event], string> = {
 	'accessCode.created': 'A door code was made in Seam.',
-	'accessCode.set': 'A door code works on its lock now.',
-	'accessCode.removed': 'A door code is off its lock.',
-	'accessCode.changed': 'A door code was changed.',
-	'accessCode.settingDelayed': 'It takes long to set a door code on its lock.',
-	'accessCode.settingFailed': 'A door code could not be set on its lock.',
-	'accessCode.removingFailed': 'A door code could not be taken off its lock.',
-	'accessCode.deleted': 'A door code was deleted in Seam.',
-	'accessCode.changedOutsideSeam': 'Someone changed a door code outside Seam.',
-	'accessCode.deletedOutsideSeam': 'Someone deleted a door code outside Seam.',
+	'accessCode.issued':
+		'A door code is ready: it works between its start and its end.',
+	'accessCode.issuingDelayed':
+		'The start of a door code comes near and it is not on its lock yet.',
+	'accessCode.issuingFailed':
+		'A door code was not on its lock at its start, so it may not open the door.',
+	'accessCode.codeChanged':
+		'The code itself of a door code was changed on its lock.',
+	'accessCode.timesChanged':
+		'The times of a door code were changed on its lock.',
+	'accessCode.updateFailed':
+		'A change of a door code did not reach its lock, so the old code or times still count.',
+	'accessCode.revertFailed':
+		'Someone changed a door code outside Seam, and Seam could not set it back.',
+	'accessCode.deleteFailed':
+		'A door code that was deleted or has ended is still on its lock, so it may still open the door.',
+	'accessCode.deleted':
+		'A door code was deleted. When its device or account was deleted, the code can still be on the lock and keep working.',
 	'accessCode.createdOutsideSeam': 'Someone set a door code outside Seam.',
 	'accessGrant.created': 'Someone was given access.',
 	'accessGrant.deleted': 'An access grant was deleted.',
@@ -106,9 +121,15 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'accessGrant.failed':
 		'A code, card or key of an access grant could not be made.',
 	'accessMethod.issued': 'A code, card or mobile key is ready.',
+	'accessMethod.reissued': 'A code, card or mobile key was made again.',
+	'accessMethod.issuingDelayed':
+		'The start of an access grant comes near and its code, card or key is not ready yet.',
+	'accessMethod.deleteFailed':
+		'A code, card or key that was deleted or has ended is not removed everywhere, so it may still open doors.',
 	'accessMethod.revoked': 'A code, card or mobile key was revoked.',
 	'accessMethod.cardNeeded': 'A key card has to be written on an encoder.',
-	'accessMethod.deleted': 'A code, card or mobile key was deleted.',
+	'accessMethod.deleted':
+		'A code, card or mobile key was deleted. failedToDeleteAccessCodeIds names door codes that are still on a lock.',
 	'accessMethod.failed': 'A code, card or mobile key could not be made.',
 	'system.connected': 'An access system is connected.',
 	'system.disconnected': 'An access system lost its connection.',
@@ -152,6 +173,8 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'thermostat.presetActivated': 'A climate preset was activated.',
 	'thermostat.outsideRange': 'The temperature left the range you set.',
 	'thermostat.backInRange': 'The temperature is back in the range you set.',
+	'thermostat.presetMayFail':
+		'A scheduled climate preset may not be activated.',
 	'pool.temperatureReached': 'A pool or spa reached its temperature.',
 	'camera.activated': 'A camera saw something.',
 	'phone.deactivated': 'A phone was deactivated.',
@@ -181,6 +204,10 @@ const incoming = z.looseObject({
 	noise_threshold_id: maybe,
 	customer_key: maybe,
 	access_grant_ids: z.array(z.string()).nullish().catch(undefined),
+	failed_to_delete_access_code_ids: z
+		.array(z.string())
+		.nullish()
+		.catch(undefined),
 	status: maybe,
 	error_code: maybe,
 	method: maybe,
@@ -207,6 +234,8 @@ const normalized = z.object({
 	noiseThresholdId: id.optional(),
 	customerKey: id.optional(),
 	accessGrantIds: z.array(z.string()).optional(),
+	/** Door codes that are still on a lock, although their access method was deleted. */
+	failedToDeleteAccessCodeIds: z.array(z.string()).optional(),
 	/** Success or error, for an action. */
 	status: z.string().optional(),
 	/** Why an action failed. */
@@ -233,6 +262,7 @@ function read(value: z.output<typeof incoming>): Payload {
 		noiseThresholdId: value.noise_threshold_id,
 		customerKey: value.customer_key,
 		accessGrantIds: value.access_grant_ids,
+		failedToDeleteAccessCodeIds: value.failed_to_delete_access_code_ids,
 		status: value.status,
 		errorCode: value.error_code,
 		method: value.method,
@@ -330,15 +360,17 @@ function receive(event: Event): CorsairWebhook<SeamContext, Incoming, Payload> {
 export const webhooks = {
 	accessCode: {
 		created: receive('access_code.created'),
-		set: receive('access_code.set_on_device'),
-		removed: receive('access_code.removed_from_device'),
-		changed: receive('access_code.changed'),
-		settingDelayed: receive('access_code.delay_in_setting_on_device'),
-		settingFailed: receive('access_code.failed_to_set_on_device'),
-		removingFailed: receive('access_code.failed_to_remove_from_device'),
+		issued: receive('access_code.issued'),
+		issuingDelayed: receive('access_code.delay_in_issuing'),
+		issuingFailed: receive('access_code.failed_to_issue'),
+		codeChanged: receive('access_code.code_changed'),
+		timesChanged: receive('access_code.time_frame_changed'),
+		updateFailed: receive('access_code.failed_to_update'),
+		revertFailed: receive(
+			'access_code.failed_to_revert_external_modifications',
+		),
+		deleteFailed: receive('access_code.failed_to_delete'),
 		deleted: receive('access_code.deleted'),
-		changedOutsideSeam: receive('access_code.modified_external_to_seam'),
-		deletedOutsideSeam: receive('access_code.deleted_external_to_seam'),
 		createdOutsideSeam: receive('access_code.unmanaged.created'),
 	},
 	accessGrant: {
@@ -351,6 +383,9 @@ export const webhooks = {
 	},
 	accessMethod: {
 		issued: receive('access_method.issued'),
+		reissued: receive('access_method.reissued'),
+		issuingDelayed: receive('access_method.delay_in_issuing'),
+		deleteFailed: receive('access_method.failed_to_delete'),
 		revoked: receive('access_method.revoked'),
 		cardNeeded: receive('access_method.card_encoding_required'),
 		deleted: receive('access_method.deleted'),
@@ -416,6 +451,9 @@ export const webhooks = {
 		presetActivated: receive('thermostat.climate_preset_activated'),
 		outsideRange: receive('thermostat.temperature_threshold_exceeded'),
 		backInRange: receive('thermostat.temperature_threshold_no_longer_exceeded'),
+		presetMayFail: receive(
+			'thermostat_schedule.climate_preset_activation_may_fail',
+		),
 	},
 	pool: { temperatureReached: receive('pool.temperature_reached_set_point') },
 	camera: { activated: receive('camera.activated') },
