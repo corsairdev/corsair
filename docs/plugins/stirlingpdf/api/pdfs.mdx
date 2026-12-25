@@ -1,0 +1,1683 @@
+---
+title: "Stirling PDF API: Pdfs"
+sidebarTitle: "Pdfs"
+description: "Stirling PDF API reference for Pdfs: 27 `stirlingpdf.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Stirling PDF API reference](/plugins/stirlingpdf/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComments
+
+`pdfs.addComments`
+
+Adds sticky notes to pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.addComments({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	comments: [{
+		pageIndex: 0,
+		text: 'Check this sum',
+		author: 'Sam Reed',
+		anchorText: 'January',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `comments` | `object[]` | Yes | The notes |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  pageIndex: number,
+  text: string,
+  author?: string,
+  subject?: string,
+  anchorText?: string,
+  x?: number,
+  y?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## addImage
+
+`pdfs.addImage`
+
+Puts an image on the first page or on every page at its own size, one pixel to a point. pdfs.addStamp can change the size and choose pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.addImage({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	image: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	x: 72,
+	y: 72,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `image` | `string \| object` | Yes | Image: PNG, JPEG or SVG |
+| `x` | `number` | Yes | Left edge in points |
+| `y` | `number` | Yes | Lower edge in points, from the bottom of the page |
+| `everyPage` | `boolean` | No | true puts it on every page. Left out, only on the first |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## addStamp
+
+`pdfs.addStamp`
+
+Puts a text, an image or a QR code on pages once, such as Paid, a logo or a link.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.addStamp({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	text: 'Paid on @date',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `text` | `string` | No | Text to put on. @page, @total_pages, @date, @time, @filename, @title and @author are filled in, @@ is a plain @, and \\n starts a new line. Give text, qrCode or image |
+| `qrCode` | `string` | No | Content of a QR code, such as a link. The same @ words are filled in |
+| `image` | `string \| object` | No | Image to put on |
+| `pageNumbers` | `string` | No | Pages to put it on. Left out, all, such as 1,3-5 or 2n for every second page |
+| `position` | `top-left \| top \| top-right \| left \| center \| right \| bottom-left \| bottom \| bottom-right` | No | Where on the page. Left out, center |
+| `x` | `number` | No | Place from the left in points, in place of position. Give y too |
+| `y` | `number` | No | Place from the bottom in points |
+| `customMargin` | `small \| medium \| large \| x-large` | No | Distance to the edge of the page. Left out, medium |
+| `fontSize` | `number` | No | Height of the text or image in points. Left out, 40 |
+| `opacity` | `number` | No | From 0, which cannot be seen, to 1. Left out, 0.5 |
+| `rotation` | `number` | No | Turns it, in degrees |
+| `customColor` | `string` | No | Color of the text. Left out, light gray |
+| `alphabet` | `roman \| arabic \| japanese \| korean \| chinese \| thai` | No | Writing system of the text. Left out, roman, which is for Latin letters |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## addWatermark
+
+`pdfs.addWatermark`
+
+Repeats a text or an image across every page.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.addWatermark({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	text: 'DRAFT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `text` | `string` | No | Text of the watermark. Give text or image |
+| `image` | `string \| object` | No | Image to use in place of a text |
+| `alphabet` | `roman \| arabic \| japanese \| korean \| chinese \| thai` | No | Writing system of the text. Left out, roman, which is for Latin letters |
+| `fontSize` | `number` | No | Height of the text or image in points. Left out, 12 |
+| `rotation` | `number` | No | Turns it, in degrees |
+| `opacity` | `number` | No | From 0, which cannot be seen, to 1. Left out, 0.5 |
+| `customColor` | `string` | No | Color of the text. Left out, light gray |
+| `widthSpacer` | `number` | No | Space between them from side to side, in points. Left out, 50 |
+| `heightSpacer` | `number` | No | Space between them from top to bottom, in points. Left out, 50 |
+| `convertPDFToImage` | `boolean` | No | true turns the pages into images, so that the watermark is hard to remove and text can no longer be selected |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## applyScannerEffect
+
+`pdfs.applyScannerEffect`
+
+Makes a PDF look as if it had been printed and scanned. Pages become images, so their text can no longer be selected.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.applyScannerEffect({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `quality` | `low \| medium \| high` | No | How good the scan looks. Left out, high |
+| `rotation` | `none \| slight \| moderate \| severe` | No | How crooked the pages lie. Left out, slight |
+| `colorspace` | `grayscale \| color` | No | Colors. Left out, grayscale |
+| `border` | `number` | No | Width of the border in pixels. Left out, 20 |
+| `yellowish` | `boolean` | No | true makes the paper yellowish |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## changeColors
+
+`pdfs.changeColors`
+
+Changes the colors: strong contrast, your own text and background color, all colors turned around, or CMYK for printing.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.changeColors({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	replaceAndInvertOption: 'CUSTOM_COLOR',
+	textColor: '#1A1A1A',
+	backgroundColor: '#FFF8E7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `replaceAndInvertOption` | `HIGH_CONTRAST_COLOR \| CUSTOM_COLOR \| FULL_INVERSION \| COLOR_SPACE_CONVERSION` | Yes | What to do. HIGH_CONTRAST_COLOR takes highContrastColorCombination, CUSTOM_COLOR takes textColor and backgroundColor, FULL_INVERSION turns all colors around, COLOR_SPACE_CONVERSION makes them CMYK |
+| `highContrastColorCombination` | `WHITE_TEXT_ON_BLACK \| BLACK_TEXT_ON_WHITE \| YELLOW_TEXT_ON_BLACK \| GREEN_TEXT_ON_BLACK` | No | For HIGH_CONTRAST_COLOR. Left out, white text on black |
+| `textColor` | `string` | No | For CUSTOM_COLOR: color of the text |
+| `backgroundColor` | `string` | No | For CUSTOM_COLOR: color of the page |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## clearMetadata
+
+`pdfs.clearMetadata`
+
+Removes all metadata, such as title, author and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.clearMetadata({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## compress
+
+`pdfs.compress`
+
+Makes a PDF smaller. Higher levels lower the quality of images.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.compress({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `level` | `number` | No | From 1, which changes the least, to 9, the smallest file. Left out, 5 |
+| `targetSize` | `string` | No | Size to reach, such as 500KB or 2MB, in place of level. It may not get there |
+| `grayscale` | `boolean` | No | true takes out the colors |
+| `lineArt` | `boolean` | No | true turns images into black and white lines |
+| `lineArtThreshold` | `number` | No | For lineArt: how dark a spot has to be, from 0 to 100. Left out, 55 |
+| `lineArtEdgeLevel` | `number` | No | For lineArt: how strongly edges count, from 1 to 3. Left out, 1 |
+| `linearize` | `boolean` | No | true lets the first page show before the whole file is loaded |
+| `normalize` | `boolean` | No | true rewrites the content so more programs can read it |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## containsImage
+
+`pdfs.containsImage`
+
+Tells whether there is an image on the pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.containsImage({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `pageNumbers` | `string` | No | Pages to look on. Left out, all, such as 1,3-5 or 2n for every second page |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## containsText
+
+`pdfs.containsText`
+
+Tells whether a text is on the pages. Capital letters count, and scans need pdfs.recognizeText first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.containsText({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	text: 'Secret code',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `text` | `string` | Yes | Text to look for, with the same capital letters |
+| `pageNumbers` | `string` | No | Pages to look on. Left out, all, such as 1,3-5 or 2n for every second page |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## decompress
+
+`pdfs.decompress`
+
+Unpacks the streams inside a PDF, so that its code can be read. The file gets larger.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.decompress({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## embedFonts
+
+`pdfs.embedFonts`
+
+Puts missing fonts into a PDF, so that it looks the same everywhere. Fails when the server has no font with all the letters.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.embedFonts({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## flattenToImages
+
+`pdfs.flattenToImages`
+
+Turns every page into an image. Form fields, links and text are no longer more than a picture. forms.flatten does this for form fields alone.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.flattenToImages({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `renderDpi` | `number` | No | Sharpness in dots per inch. Left out, 300 |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getAnnotations
+
+`pdfs.getAnnotations`
+
+Counts the comments, links and other annotations by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getAnnotations({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string` | Yes | — |
+| `typeBreakdown` | `Record<string, number \| string> \| null` | No | — |
+
+
+
+---
+
+## getBasicInfo
+
+`pdfs.getBasicInfo`
+
+Gives the number of pages, the PDF version and the size in bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getBasicInfo({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageCount` | `number \| string` | Yes | — |
+| `pdfVersion` | `number \| string \| null` | No | — |
+| `fileSize` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getBookmarks
+
+`pdfs.getBookmarks`
+
+Gives the bookmarks, which are the table of contents beside the pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getBookmarks({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title?: string | number | null,
+  pageNumber?: number | string | null,
+  children?: {
+    title?: string | number | null,
+    pageNumber?: number | string | null,
+    children?: {
+      title?: JsonValue | null,
+      pageNumber?: JsonValue | null,
+      children?: JsonValue | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDetails
+
+`pdfs.getDetails`
+
+Gives everything known about a PDF: metadata, permissions, bookmarks, scripts, attached files, form fields, and the size, fonts, images and links of each page. This can be long.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getDetails({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `BasicInfo` | `Record<string, JsonValue>` | Yes | — |
+| `DocumentInfo` | `Record<string, JsonValue> \| null` | No | — |
+| `Compliancy` | `Record<string, JsonValue> \| null` | No | — |
+| `Encryption` | `Record<string, JsonValue> \| null` | No | — |
+| `Permissions` | `Record<string, JsonValue> \| null` | No | — |
+| `FormFields` | `Record<string, JsonValue> \| null` | No | — |
+| `Other` | `Record<string, JsonValue> \| null` | No | — |
+| `PerPageInfo` | `Record<string, JsonValue> \| null` | No | — |
+| `SummaryData` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getJavascript
+
+`pdfs.getJavascript`
+
+Gives the JavaScript inside a PDF as text. When there is none, the text says so.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getJavascript({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getPageSizes
+
+`pdfs.getPageSizes`
+
+Gives the width and height of every page in points.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getPageSizes({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  width?: number | string | null,
+  height?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSecurity
+
+`pdfs.getSecurity`
+
+Tells whether a PDF is encrypted, and what readers may then do with it.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.getSecurity({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isEncrypted` | `boolean \| number \| string` | Yes | — |
+| `keyLength` | `number \| string \| null` | No | — |
+| `permissions` | `Record<string, boolean \| number \| string> \| null` | No | — |
+
+
+
+---
+
+## recognizeText
+
+`pdfs.recognizeText`
+
+Reads scanned pages with OCR and puts the text into the PDF, so that it can be searched and copied.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.recognizeText({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `languages` | `string[]` | No | Languages on the pages, by the codes server.listOcrLanguages gives. Left out, English |
+| `ocrType` | `skip-text \| force-ocr \| Normal` | No | skip-text reads only pages without text. force-ocr turns every page into an image and reads it. Normal reads every page and refuses files that have text already. Left out, skip-text |
+| `deskew` | `boolean` | No | true straightens crooked scans |
+| `rotatePages` | `boolean` | No | true turns pages the right way up |
+| `clean` | `boolean` | No | true removes specks before reading; the pages look the same |
+| `cleanFinal` | `boolean` | No | true removes specks from the pages too |
+| `sidecar` | `boolean` | No | true also gives the text as a file, both in one zip file |
+| `removeImagesAfter` | `boolean` | No | true takes the images out of the result, scans included |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## removeImages
+
+`pdfs.removeImages`
+
+Takes all images out of a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.removeImages({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## rename
+
+`pdfs.rename`
+
+Gives the same PDF under a new file name, made from its largest heading.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.rename({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `useFirstTextAsFallback` | `boolean` | No | true uses the first text when there is no heading. Otherwise the name stays |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## repair
+
+`pdfs.repair`
+
+Tries to repair a broken PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.repair({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## sanitize
+
+`pdfs.sanitize`
+
+Removes parts that can be unsafe or give something away. JavaScript and attached files go unless you say false; the rest goes only with true.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.sanitize({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `removeJavaScript` | `boolean` | No | false keeps JavaScript. Left out, it goes |
+| `removeEmbeddedFiles` | `boolean` | No | false keeps attached files. Left out, they go |
+| `removeXMPMetadata` | `boolean` | No | true removes the XMP metadata |
+| `removeMetadata` | `boolean` | No | true removes the title, author and other document information |
+| `removeLinks` | `boolean` | No | true removes links |
+| `removeFonts` | `boolean` | No | true removes the fonts inside, which can change how the pages look |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## setBookmarks
+
+`pdfs.setBookmarks`
+
+Puts these bookmarks in place of all the ones a PDF has. To keep those, read them with pdfs.getBookmarks and send them too.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.setBookmarks({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	bookmarks: [{
+		title: 'Rent',
+		pageNumber: 1,
+		children: [{ title: 'January', pageNumber: 2 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `bookmarks` | `object[]` | Yes | All bookmarks, in order |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="bookmarks full type">
+
+```text
+{
+  title: string,
+  pageNumber: number,
+  children?: {
+    title: string,
+    pageNumber: number,
+    children?: {
+      title: JsonValue,
+      pageNumber: JsonValue
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## updateMetadata
+
+`pdfs.updateMetadata`
+
+Sets the title, author and other metadata. Fields left out stay.
+
+**Risk:** `read`
+
+```ts
+await corsair.stirlingpdf.api.pdfs.updateMetadata({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	title: 'Lease for Main Street 5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The PDF |
+| `title` | `string` | No | Title |
+| `author` | `string` | No | Author |
+| `subject` | `string` | No | Subject |
+| `keywords` | `string` | No | Keywords |
+| `creator` | `string` | No | Program the document was written in |
+| `producer` | `string` | No | Program the PDF was made with |
+| `creationDate` | `string` | No | When it was made, in the time zone of the server |
+| `modificationDate` | `string` | No | When it was changed, in the time zone of the server |
+| `custom` | `Record<string, string>` | No | Values of your own by name. Others the file has stay |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+

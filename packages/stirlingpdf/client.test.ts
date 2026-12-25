@@ -1,0 +1,378 @@
+import { send, server } from './client';
+import type { routes } from './endpoints/routes';
+import { stirlingpdfEndpointInputSchemas as inputs } from './index';
+
+const options = JSON.stringify({
+	baseUrl: 'https://pdf.example.org',
+	key: 'fixture',
+});
+type Id = keyof typeof routes;
+const file = { base64: 'JVBERi0xLjQK', filename: 'lease.pdf' };
+let calls: { url: string; body: Record<string, (string | File)[]> }[];
+let replies: Response[];
+// Some replies are broken on purpose.
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+const pdf = (headers: Record<string, string> = {}) =>
+	new Response('%PDF-1.4', {
+		headers: { 'Content-Type': 'application/pdf', ...headers },
+	});
+const failure = async (call: Promise<unknown>): Promise<Error> =>
+	call.then(
+		() => {
+			throw new Error('The call was expected to fail');
+		},
+		(error) => error,
+	);
+
+beforeEach(() => {
+	calls = [];
+	replies = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		const body: (typeof calls)[number]['body'] = {};
+		if (init?.body instanceof FormData)
+			for (const [name, value] of init.body) (body[name] ??= []).push(value);
+		calls.push({
+			url: String(url).replace('https://pdf.example.org/api/v1/', ''),
+			body,
+		});
+		return replies.shift() ?? pdf();
+	});
+});
+afterEach(() => jest.restoreAllMocks());
+
+const sent = async (id: Id, args: object) => {
+	calls = [];
+	await send(options, id, { file, ...args });
+	const { fileInput: _, ...body } = calls.at(-1)?.body ?? {};
+	return body;
+};
+const accepts = (id: keyof typeof inputs, args: object) =>
+	inputs[id].safeParse({ file, ...args }).success;
+
+test.each([
+	['https://pdf.example.org', 'https://pdf.example.org'],
+	['pdf.example.org/', 'https://pdf.example.org'],
+	['https://pdf.example.org/login?x=1#y', 'https://pdf.example.org'],
+	['https://pdf.example.org/swagger-ui/index.html', 'https://pdf.example.org'],
+	['https://pdf.example.org/settings/api-keys', 'https://pdf.example.org'],
+	['https://pdf.example.org/api/v1/', 'https://pdf.example.org'],
+	['https://example.org/pdf/', 'https://example.org/pdf'],
+	['http://localhost:8080', 'http://localhost:8080'],
+])('reads the server address %s', (raw, expected) => {
+	expect(server(raw)).toBe(expected);
+});
+
+test.each([
+	'http://pdf.example.org',
+	'https://user:pass@pdf.example.org',
+	'https://pdf.example.org\\@evil.example',
+	'ftp://pdf.example.org',
+	'https://',
+])('refuses the server address %s', (raw) => {
+	expect(() => server(raw)).toThrow('Invalid server URL');
+});
+
+test.each([
+	[401, {}, 'credentials were not accepted'],
+	[403, {}, 'turned off on this server'],
+	[400, { errorCode: 'E004', detail: 'private words' }, 'needs a password'],
+	[
+		400,
+		{ errorCode: 'constructor', detail: 'private words' },
+		'400): the request was not accepted',
+	],
+	[
+		400,
+		{ detail: 'Invalid page selection: private' },
+		'does not have these pages',
+	],
+	[400, 'No valid SVG files were found', 'does not end in .svg'],
+	[
+		500,
+		{ error: 'Job failed: InvalidPasswordException: private' },
+		'password is missing or wrong',
+	],
+	[413, {}, 'too large'],
+])('explains a %i', async (status, body, words) => {
+	replies = [
+		typeof body === 'string'
+			? new Response(body, { status })
+			: json(body, status),
+	];
+	const error = await failure(
+		send(options, 'pages.remove', { file, pageNumbers: '1' }),
+	);
+	expect(error).toMatchObject({ status });
+	expect(error.message).toContain(words);
+	expect(error.message).not.toContain('private');
+});
+
+test('finding words answers with a status or the PDF', async () => {
+	replies = [new Response(null, { status: 204 }), pdf()];
+	const ask = () => send(options, 'pdfs.containsText', { file, text: 'rent' });
+	expect(await ask()).toEqual({ found: false });
+	expect(await ask()).toEqual({ found: true });
+});
+
+test('a refusal is not an answer to whether words are there', async () => {
+	replies = [json({ error: 'private' })];
+	await failure(send(options, 'pdfs.containsText', { file, text: 'rent' }));
+});
+
+test('says when no tables were found', async () => {
+	replies = [new Response(null, { status: 204 })];
+	const error = await failure(send(options, 'convert.tablesToCsv', { file }));
+	expect(error.message).toContain('no tables were found');
+});
+
+test.each(['0', 'x', ''])(
+	'gives no file when nothing was blacked out (%j)',
+	async (matches) => {
+		replies = [pdf({ 'X-Stirling-Redaction-Matches': matches })];
+		const error = await failure(
+			send(options, 'security.redactText', { file, words: ['Sam'] }),
+		);
+		expect(error.message).toContain('nothing was blacked out');
+	},
+);
+
+test('words to black out go one to a line', async () => {
+	replies = [pdf({ 'X-Stirling-Redaction-Matches': '2' })];
+	expect(
+		await sent('security.redactText', { words: ['Sam Reed', '415, 555'] }),
+	).toEqual({ listOfText: ['Sam Reed\n415, 555'] });
+	expect(accepts('security.redactText', { words: ['a\nb'] })).toBe(false);
+	expect(accepts('security.redactText', { words: [] })).toBe(false);
+	expect(accepts('security.redactText', { words: [''] })).toBe(false);
+});
+
+test('gives no file when a field could not be changed', async () => {
+	replies = [pdf({ 'X-Stirling-Skipped-Field-Edits-Total': '1' })];
+	const error = await failure(
+		send(options, 'forms.removeFields', { file, names: ['tenant'] }),
+	);
+	expect(error.message).toContain('no file was made');
+});
+
+const form = {
+	fields: [
+		{ name: 'tenant', type: 'text' },
+		{ name: 'pets', type: 'checkbox' },
+		{ name: 'pay', type: 'combobox', options: ['Monthly', 'Yearly'] },
+		{
+			name: 'rooms',
+			type: 'listbox',
+			options: ['Kitchen', 'Hall', 'Bath, small'],
+			multiSelect: true,
+		},
+		{ name: 'sign', type: 'signature' },
+	],
+};
+test('fills in a form after reading its fields', async () => {
+	replies = [json(form)];
+	const values = {
+		tenant: 'Sam',
+		pets: true,
+		pay: 'Yearly',
+		rooms: ['Kitchen', 'Hall'],
+	};
+	await send(options, 'forms.fill', { file, values });
+	expect(calls.map(({ url }) => url)).toEqual(['form/fields', 'form/fill']);
+	expect(JSON.parse(String(calls[1]?.body.data))).toEqual({
+		...values,
+		rooms: 'Kitchen,Hall',
+	});
+});
+
+test.each([
+	[{ nope: 'x' }, 'no field with this name'],
+	[{ constructor: 'x' }, 'no field with this name'],
+	[{ pay: 'Weekly' }, 'not one of the choices'],
+	[{ rooms: ['Kitchen', 'Attic'] }, 'not one of the choices'],
+	[{ rooms: ['Bath, small'] }, 'with a comma'],
+	[{ tenant: ['a', 'b'] }, 'takes one value'],
+	[{ tenant: true }, 'a checkbox takes true or false'],
+	[{ pets: 'Yes' }, 'a checkbox takes true or false'],
+	[{ sign: 'Sam' }, 'cannot be filled in'],
+])('fills in nothing for %j', async (values, words) => {
+	replies = [json(form)];
+	const error = await failure(
+		send(options, 'forms.fill', { file, values: { ...values } }),
+	);
+	expect(error.message).toContain(words);
+	expect(calls).toHaveLength(1);
+});
+
+test('fills in nothing when the fields cannot be read', async () => {
+	replies = [json({ fields: 'private' })];
+	await failure(
+		send(options, 'forms.fill', { file, values: { tenant: 'Sam' } }),
+	);
+	expect(calls).toHaveLength(1);
+});
+
+test('reads the text of scans only in languages the server has', async () => {
+	const args = { file, languages: ['eng', 'deu'] };
+	replies = [json({ installed: ['eng'] })];
+	const error = await failure(send(options, 'pdfs.recognizeText', args));
+	expect(error.message).toContain('nothing was done');
+	expect(calls).toHaveLength(1);
+	replies = [json({ installed: ['eng', 'deu'] })];
+	expect((await sent('pdfs.recognizeText', args)).languages).toEqual([
+		'eng',
+		'deu',
+	]);
+});
+
+const comment = { pageIndex: 2, text: 'Check' };
+const field = {
+	name: 'a',
+	type: 'text',
+	pageIndex: 2,
+	x: 1,
+	y: 1,
+	width: 9,
+	height: 9,
+};
+test.each([
+	['pdfs.addComments', { comments: [{ ...comment, pageIndex: 0 }, comment] }],
+	['forms.addFields', { fields: [field] }],
+] as const)('%s adds nothing to a page that is not there', async (id, args) => {
+	for (const reply of [{ pageCount: 2 }, {}, []]) {
+		calls = [];
+		replies = [json(reply)];
+		const error = await failure(send(options, id, { file, ...args }));
+		expect(error.message).toContain('nothing was added');
+		expect(calls).toHaveLength(1);
+	}
+	replies = [json({ pageCount: 3 })];
+	await sent(id, args);
+	expect(calls).toHaveLength(2);
+});
+
+test('notes have a place and a size', async () => {
+	replies = [json({ pageCount: 3 })];
+	const { comments } = await sent('pdfs.addComments', {
+		comments: [{ ...comment, x: 5 }],
+	});
+	expect(JSON.parse(String(comments))).toEqual([
+		{ x: 5, y: 720, width: 20, height: 20, ...comment },
+	]);
+	expect(
+		accepts('pdfs.addComments', { comments: [{ pageIndex: 0, text: ' ' }] }),
+	).toBe(false);
+});
+
+test('file names come back with their letters', async () => {
+	replies = [
+		pdf({ 'Content-Disposition': 'attachment; filename="M%C3%A4rz%20a.pdf"' }),
+		pdf({ 'Content-Disposition': 'attachment; filename="100%.pdf"' }),
+		pdf({ 'Content-Disposition': 'attachment; filename="..%2Fa.pdf"' }),
+	];
+	const get = () => send(options, 'pages.rotate', { file, angle: 90 });
+	expect(await get()).toMatchObject({ filename: 'März a.pdf' });
+	expect(await get()).toMatchObject({ filename: '100%.pdf' });
+	expect(await get()).not.toMatchObject({
+		filename: expect.stringContaining('/'),
+	});
+});
+
+test('changing details keeps the ones that are left out', async () => {
+	expect(
+		await sent('pdfs.updateMetadata', {
+			title: 'Lease',
+			creationDate: '2026-12-25T10:00:00',
+			custom: { Client: 'Sam' },
+		}),
+	).toEqual({
+		title: ['Lease'],
+		creationDate: ['2026/12/25 10:00:00'],
+		allRequestParams: ['{"Client":"Sam"}'],
+		keepOmitted: ['true'],
+	});
+	expect(accepts('pdfs.updateMetadata', {})).toBe(false);
+	expect(accepts('pdfs.updateMetadata', { custom: { Title: 'x' } })).toBe(
+		false,
+	);
+});
+
+test('places, colors and kinds go in the words of the server', async () => {
+	expect(
+		await sent('pdfs.addStamp', {
+			qrCode: 'https://example.org',
+			position: 'bottom-right',
+		}),
+	).toEqual({
+		stampType: ['qr'],
+		stampText: ['https://example.org'],
+		position: ['9'],
+	});
+	expect(
+		await sent('pages.addNumbers', {
+			position: 'top-left',
+			pageNumbers: '2-3',
+		}),
+	).toEqual({
+		position: ['1'],
+		pagesToNumber: ['2-3'],
+	});
+	expect(
+		await sent('pdfs.changeColors', {
+			replaceAndInvertOption: 'CUSTOM_COLOR',
+			textColor: '#000001',
+			backgroundColor: '#FFFFFF',
+		}),
+	).toMatchObject({ textColor: ['1'], backGroundColor: ['16777215'] });
+	expect(await sent('pages.splitEvenly', { parts: 3 })).toEqual({
+		splitType: ['2'],
+		splitValue: ['3'],
+	});
+	expect(await sent('pages.splitEvenly', { pagesPerFile: 3 })).toEqual({
+		splitType: ['1'],
+		splitValue: ['3'],
+	});
+	expect(
+		await sent('pages.combineOnSheet', { rows: 2, cols: 2 }),
+	).toMatchObject({ mode: ['CUSTOM'] });
+	expect(await sent('security.addPassword', { password: 'a' })).toMatchObject({
+		sourcePassword: [''],
+	});
+	expect(await sent('forms.flatten', {})).toEqual({
+		flattenOnlyForms: ['true'],
+	});
+	expect(await sent('pdfs.flattenToImages', {})).toMatchObject({
+		flattenOnlyForms: ['false'],
+	});
+	expect(
+		await sent('convert.toAccessiblePdf', { altText: { '0:1': 'A house' } }),
+	).toEqual({ altText: ['0:1=A house'] });
+});
+
+test('one image does not become a watermark and a text as well', () => {
+	expect(accepts('pdfs.addWatermark', { text: 'DRAFT', image: file })).toBe(
+		false,
+	);
+	expect(accepts('pdfs.addWatermark', {})).toBe(false);
+	expect(accepts('pdfs.addStamp', { text: 'a', qrCode: 'b' })).toBe(false);
+	expect(accepts('pages.crop', { autoCrop: true, x: 1 })).toBe(false);
+	expect(accepts('pages.crop', { x: 1, y: 1, width: 5 })).toBe(false);
+	expect(accepts('pages.scale', { pageSize: 'CUSTOM', customWidth: 5 })).toBe(
+		false,
+	);
+	expect(accepts('pages.reorder', { order: 'REVERSE_ORDER', copies: 2 })).toBe(
+		false,
+	);
+	expect(
+		accepts('pages.combineOnSheet', { pagesPerSheet: 4, rows: 2, cols: 2 }),
+	).toBe(false);
+	expect(
+		accepts('security.addPassword', { password: 'a', preventPrinting: true }),
+	).toBe(false);
+	expect(accepts('security.addPassword', {})).toBe(false);
+	expect(accepts('security.redactAreas', {})).toBe(false);
+	expect(accepts('security.sign', { certType: 'PEM', certFile: file })).toBe(
+		false,
+	);
+	expect(accepts('forms.fill', { values: {} })).toBe(false);
+});

@@ -1,0 +1,472 @@
+import { routes } from './endpoints/routes';
+import type { Problem, Route } from './transport';
+import { run } from './transport';
+
+/** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
+export function server(raw: string) {
+	let url: URL;
+	try {
+		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+	} catch {
+		throw new Error('Invalid server URL');
+	}
+	const local =
+		url.protocol === 'http:' &&
+		['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (
+		url.username ||
+		url.password ||
+		raw.includes('\\') ||
+		(url.protocol !== 'https:' && !local)
+	)
+		throw new Error('Invalid server URL');
+	return (
+		url.origin +
+		url.pathname
+			.replace(/\/+$/, '')
+			.replace(/\/(api(\/v1)?|login|swagger-ui(\/.*)?|settings(\/.*)?)$/, '')
+	);
+}
+
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+
+// What the error codes of the server mean here.
+const CODES: Record<string, string> = {
+	E001: 'the PDF is damaged; pdfs.repair may help',
+	E002: 'one of the PDFs is damaged; pdfs.repair may help',
+	E003: 'the encryption of the PDF is damaged or not supported',
+	E004: 'the PDF needs a password, or the password is wrong; security.removePassword makes a copy without one',
+	E005: 'the PDF has no pages',
+	E006: 'the file is not a PDF',
+	E010: 'the file is not a CBR comic book, or a kind the server cannot read',
+	E012: 'there are no images in the file',
+	E014: 'the file is not a CBR comic book',
+	E015: 'the file is not a CBZ comic book',
+	E016: 'there are no images in the file',
+	E018: 'the file is not a CBZ comic book or zip file',
+	E020: 'the email file is empty',
+	E021: 'the file is not an email the server can read',
+	E032: 'the file is empty',
+	E034: 'the image could not be read',
+	E040: 'the server cannot read this language',
+	E041: 'the server cannot read this language',
+	E042: 'the server has no OCR program installed',
+	E060: 'the PDF could not be converted to this standard',
+	E061: 'the file is not an HTML or zip file',
+	E063: 'the server is missing a program this needs',
+	E064: 'the server is missing a program this needs',
+	E074: 'the PDF does not follow the standard completely',
+	E076: 'the PDF is too damaged to repair',
+	E077: 'the server could not make sure that everything was removed, so it gave no file; convertPDFToImage or convertToImage may help',
+	E083: 'the server could not make sure that everything was removed, so it gave no file; convertPDFToImage or convertToImage may help',
+	E081: 'the pages are too large for this many dots per inch',
+	E084: 'the pages are too large for this many dots per inch',
+	E085: 'the image of all pages together would be too large',
+	E086: 'an image in the PDF is too large for the server',
+	E087: 'a part of the PDF is too large for the server',
+	E088: 'the file is protected by rights management',
+};
+// What the server says in words, and what it means here.
+const SAYS: readonly [says: RegExp, meaning: string][] = [
+	[
+		/^Invalid page selection/,
+		'the PDF does not have these pages, or they are not written as in 1,3-5',
+	],
+	[
+		/pages are numbered|page numbers must exist/,
+		'the PDF does not have these pages',
+	],
+	[
+		/^Invalid argument: pageNumbers must .* leave/,
+		'at least one page has to stay',
+	],
+	[
+		/^No valid SVG/,
+		'the file is not an SVG drawing, or its name does not end in .svg',
+	],
+	[
+		/^Attachment '.*' not found/s,
+		'the PDF has no attached file with this name',
+	],
+	[/^No embedded attachments/, 'the PDF has no attached files'],
+	[/^No AcroForm/, 'the PDF has no form'],
+	[/^No PDF bookmarks/, 'the PDF has no bookmarks'],
+	[/^No images detected/, 'no photo was found'],
+	[/^Invalid regex/, 'one of the words is not a valid regular expression'],
+	[/not a portfolio/, 'the PDF is not a portfolio'],
+	[/exceeds maximum (size|of)/, 'the files are larger than the server allows'],
+	[/^No installed font/, 'the server has no font with all the letters'],
+	[
+		/^(No server certificate|Server certificate)/,
+		'the server has no certificate of its own',
+	],
+	[/^TSA URL is not/, 'the server does not allow this timestamp service'],
+	[/^TSA |RFC 3161/, 'the timestamp service did not answer as it should'],
+	[/^DPI value/, 'dpi is higher than the server allows'],
+	[/^QR code content/, 'the text is too long for a QR code'],
+	[
+		/^No endpoint found/,
+		'this server has no such tool; it may be an older version',
+	],
+	[
+		/PasswordException|password.*(incorrect|wrong|invalid)|(incorrect|wrong|invalid).*password/is,
+		'the password is missing or wrong',
+	],
+	[
+		/keystore|PEM |private key/i,
+		'the certificate or its key could not be read, or the password is wrong',
+	],
+];
+
+// The body of a failed reply can be anything.
+function problem(status: number, body: unknown): Problem {
+	const { errorCode, detail, error } = Object(body);
+	const said = String(
+		[body, detail, error].find((item) => typeof item === 'string') ?? '',
+	);
+	return {
+		text:
+			SAYS.find(([says]) => says.test(said))?.[1] ??
+			(Object.hasOwn(CODES, String(errorCode))
+				? CODES[String(errorCode)]
+				: undefined) ??
+			(status === 403
+				? 'the tool is turned off on this server, or the account may not use it'
+				: undefined),
+	};
+}
+
+const nothing = (id: string, why: string) =>
+	new Error(`Stirling PDF ${id}: ${why}.`);
+
+/** Some answers are in the status or the headers, beside a file that looks finished. */
+function settle(id: string, response: Response) {
+	const { status, headers } = response;
+	if (id === 'pdfs.containsText' || id === 'pdfs.containsImage') {
+		if (status === 204) return { found: false };
+		if (headers.get('Content-Type')?.startsWith('application/pdf'))
+			return { found: true };
+	}
+	if (status === 204 && id.startsWith('convert.tables'))
+		throw nothing(id, 'no tables were found');
+	if (
+		id === 'security.redactText' &&
+		headers.has('X-Stirling-Redaction-Matches') &&
+		!(Number(headers.get('X-Stirling-Redaction-Matches')) > 0)
+	)
+		throw nothing(
+			id,
+			'none of the words was found, so nothing was blacked out',
+		);
+	if (Number(headers.get('X-Stirling-Skipped-Field-Edits-Total')) > 0)
+		throw nothing(
+			id,
+			'some of these fields do not exist or cannot be changed this way, so no file was made. forms.list gives their names',
+		);
+	return undefined;
+}
+
+export async function send(
+	resolved: string,
+	id: keyof typeof routes,
+	args: Loose,
+) {
+	const { baseUrl, key } = JSON.parse(resolved);
+	const target = {
+		base: `${server(baseUrl)}/api/v1`,
+		headers: { 'X-API-KEY': key },
+		secrets: [key],
+	};
+	const call = (name: keyof typeof routes, sent: Loose) => {
+		const route: Route = routes[name];
+		return run(id, route, target, prepare(name, sent), problem, settle);
+	};
+	if (id === 'forms.fill')
+		fits(id, args.values, await call('forms.list', { file: args.file }));
+	if (id === 'pdfs.addComments' || id === 'forms.addFields') {
+		// The server drops a note for a page that is not there, and moves a field to the last page.
+		const { pageCount } = Object(
+			await call('pdfs.getBasicInfo', { file: args.file }),
+		);
+		const items = [args.comments ?? args.fields].flat();
+		if (!items.every((item) => Object(item).pageIndex < pageCount))
+			throw nothing(
+				id,
+				'the PDF does not have all of these pages, so nothing was added. pageIndex counts from 0',
+			);
+	}
+	if (id === 'pdfs.recognizeText' && Array.isArray(args.languages)) {
+		// The server leaves out a language it does not have, without a word.
+		const { installed } = Object(await call('server.listOcrLanguages', {}));
+		if (
+			!Array.isArray(installed) ||
+			!args.languages.every((name) => installed.includes(name))
+		)
+			throw nothing(
+				id,
+				'the server cannot read all of these languages, so nothing was done. server.listOcrLanguages gives the ones it can',
+			);
+	}
+	return call(id, args);
+}
+
+/** The server skips a field or choice it does not know and still gives a file. */
+// The input schema holds values by name; the list of fields has passed no schema.
+function fits(id: string, values: unknown, form: unknown) {
+	const list = Object(form).fields;
+	if (!Array.isArray(list)) throw nothing(id, 'the form could not be read');
+	const fields = new Map(
+		list.map((field) => [Object(field).name, Object(field)]),
+	);
+	const refuse = (name: string, why: string) =>
+		nothing(
+			id,
+			`${why}: ${JSON.stringify(name.slice(0, 80))}. Nothing was filled in`,
+		);
+	for (const [name, value] of Object.entries(Object(values))) {
+		const field = fields.get(name);
+		if (!field) throw refuse(name, 'the form has no field with this name');
+		if (['signature', 'button'].includes(field.type))
+			throw refuse(name, 'this field cannot be filled in');
+		if ((field.type === 'checkbox') !== (typeof value === 'boolean'))
+			throw refuse(
+				name,
+				'a checkbox takes true or false, and other fields do not',
+			);
+		const choices = [value].flat();
+		if (Array.isArray(value) && field.multiSelect !== true)
+			throw refuse(name, 'this field takes one value');
+		if (
+			['combobox', 'listbox', 'radio'].includes(field.type) &&
+			value !== '' &&
+			!choices.every((choice) => field.options?.includes?.(String(choice)))
+		)
+			throw refuse(name, 'this is not one of the choices of the field');
+		// Several choices go as one text with commas.
+		if (
+			field.multiSelect === true &&
+			choices.some((choice) => String(choice).includes(','))
+		)
+			throw refuse(
+				name,
+				'a choice with a comma cannot be picked in this field',
+			);
+	}
+}
+
+const PLACES = [
+	'top-left',
+	'top',
+	'top-right',
+	'left',
+	'center',
+	'right',
+	'bottom-left',
+	'bottom',
+	'bottom-right',
+];
+/** The server wants colors here as one number. */
+const color = (value: unknown) =>
+	value === undefined ? undefined : Number.parseInt(String(value).slice(1), 16);
+const json = (value: unknown) =>
+	value === undefined ? undefined : JSON.stringify(value);
+const place = (value: unknown) =>
+	value === undefined ? undefined : PLACES.indexOf(String(value)) + 1;
+const date = (value: unknown) =>
+	value === undefined
+		? undefined
+		: String(value).replaceAll('-', '/').replace('T', ' ');
+const lines = (value: unknown) =>
+	Array.isArray(value) ? value.join('\n') : undefined;
+
+/** Most tools call the PDF fileInput; those for forms call it file. */
+function prepare(id: keyof typeof routes, args: Loose): Loose {
+	const { file, files, ...rest } = named(id, args);
+	const route: Route = routes[id];
+	const [part] = route.files ?? [];
+	return part && (file !== undefined || files !== undefined)
+		? { [part]: file ?? files, ...rest }
+		: rest;
+}
+
+function named(id: string, args: Loose): Loose {
+	switch (id) {
+		case 'pdfs.updateMetadata': {
+			const { custom, creationDate, modificationDate, ...rest } = args;
+			return {
+				...rest,
+				creationDate: date(creationDate),
+				modificationDate: date(modificationDate),
+				allRequestParams: json(custom),
+				// Without this, everything left out would be removed.
+				keepOmitted: true,
+			};
+		}
+		case 'pdfs.clearMetadata':
+			return { ...args, deleteAll: true };
+		case 'pdfs.setBookmarks': {
+			const { bookmarks, ...rest } = args;
+			return { ...rest, bookmarkData: json(bookmarks) };
+		}
+		case 'pdfs.compress': {
+			const { level, targetSize, ...rest } = args;
+			return { ...rest, optimizeLevel: level, expectedOutputSize: targetSize };
+		}
+		case 'pdfs.changeColors': {
+			const { textColor, backgroundColor, ...rest } = args;
+			return {
+				...rest,
+				textColor: color(textColor),
+				backGroundColor: color(backgroundColor),
+			};
+		}
+		case 'pdfs.addWatermark': {
+			const { text, image, ...rest } = args;
+			return {
+				...rest,
+				watermarkType: image === undefined ? 'text' : 'image',
+				watermarkText: text,
+				watermarkImage: image,
+			};
+		}
+		case 'pdfs.addStamp': {
+			const { text, qrCode, image, position, x, y, ...rest } = args;
+			return {
+				...rest,
+				stampType:
+					image !== undefined ? 'image' : qrCode !== undefined ? 'qr' : 'text',
+				stampText: text ?? qrCode,
+				stampImage: image,
+				position: place(position),
+				overrideX: x,
+				overrideY: y,
+			};
+		}
+		case 'pdfs.addImage': {
+			const { image, ...rest } = args;
+			return { ...rest, imageFile: image };
+		}
+		case 'pdfs.addComments': {
+			const { comments, ...rest } = args;
+			return {
+				...rest,
+				comments: json(
+					Array.isArray(comments)
+						? comments.map((comment) => ({
+								x: 72,
+								y: 720,
+								width: 20,
+								height: 20,
+								...comment,
+							}))
+						: undefined,
+				),
+			};
+		}
+		case 'pdfs.flattenToImages':
+			return { ...args, flattenOnlyForms: false };
+		case 'forms.flatten':
+			return { ...args, flattenOnlyForms: true };
+		case 'pages.merge':
+			return { ...args, sortType: 'orderProvided' };
+		case 'pages.splitEvenly': {
+			const { pagesPerFile, parts, ...rest } = args;
+			return {
+				...rest,
+				splitType: parts === undefined ? 1 : 2,
+				splitValue: parts ?? pagesPerFile,
+			};
+		}
+		case 'pages.splitBySize': {
+			const { maxSize, ...rest } = args;
+			return { ...rest, splitType: 0, splitValue: maxSize };
+		}
+		case 'pages.reorder': {
+			const { order, copies, ...rest } = args;
+			return { ...rest, customMode: order, pageNumbers: copies };
+		}
+		case 'pages.rotateSome': {
+			const { pages, ...rest } = args;
+			return { ...rest, pageRotations: json(pages) };
+		}
+		case 'pages.straighten':
+			return { ...args, dryRun: false };
+		case 'pages.checkRotation':
+			return { ...args, dryRun: true };
+		case 'pages.combineOnSheet':
+			return { ...args, mode: args.rows === undefined ? 'DEFAULT' : 'CUSTOM' };
+		case 'pages.makeBooklet':
+			return args.gutterSize === undefined
+				? args
+				: { ...args, addGutter: true };
+		case 'pages.overlay': {
+			const { overlays, position, ...rest } = args;
+			return {
+				...rest,
+				overlayFiles: overlays,
+				overlayPosition: position === 'front' ? 0 : 1,
+			};
+		}
+		case 'pages.addNumbers': {
+			const { pageNumbers, position, ...rest } = args;
+			return { ...rest, pagesToNumber: pageNumbers, position: place(position) };
+		}
+		case 'forms.fill': {
+			const { values, ...rest } = args;
+			return {
+				...rest,
+				data: JSON.stringify(values, (_, value) =>
+					Array.isArray(value) ? value.join(',') : value,
+				),
+			};
+		}
+		case 'forms.addFields':
+			return { ...args, fields: json(args.fields) };
+		case 'forms.changeFields': {
+			const { changes, ...rest } = args;
+			return { ...rest, updates: json(changes) };
+		}
+		case 'forms.removeFields':
+			return { ...args, names: json(args.names) };
+		case 'security.addPassword': {
+			const { currentPassword, ...rest } = args;
+			// The server refuses limits it cannot hold only when this is there.
+			return { ...rest, sourcePassword: currentPassword ?? '' };
+		}
+		case 'security.redactText': {
+			const { words, ...rest } = args;
+			return { ...rest, listOfText: lines(words) };
+		}
+		case 'security.redactAreas': {
+			const {
+				areas,
+				imagesOnPages,
+				color: bars,
+				convertToImage,
+				...rest
+			} = args;
+			return {
+				...rest,
+				imageBoxes: json(areas),
+				redactImagePages: imagesOnPages,
+				style: json({ color: bars, convertToImage }),
+			};
+		}
+		case 'security.sign':
+			return { ...args, showLogo: args.showWatermark ?? false };
+		case 'convert.toAccessiblePdf':
+			return {
+				...args,
+				altText:
+					args.altText === undefined
+						? undefined
+						: lines(
+								Object.entries(Object(args.altText)).map(
+									([name, text]) => `${name}=${text}`,
+								),
+							),
+			};
+	}
+	return args;
+}
