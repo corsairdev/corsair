@@ -42,24 +42,47 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-/** Fields that open doors or sign in. A card code can be copied to a blank card, and a PIN is the second factor. */
-const SECRETS: [RegExp, readonly string[]][] = [
-	[
-		/^cards\./,
-		['two_factor_pin', 'uid', 'data_block_value', 'token', 'facility_code'],
-	],
-	[/^cardAssignments\./, ['two_factor_pin']],
-	[
-		/^wiegandConnections\./,
-		[
-			'master_pin_code',
-			'virtual_card_uid',
-			'facility_code',
-			'virtual_card_facility_code',
-		],
-	],
-	[/^integrations\./, ['api_key', 'signature_key']],
-];
+/**
+ * Fields that open a door or sign somebody in: the codes on a card, PINs, the
+ * secret of an access link, and tokens. A name counts by how it ends, so one that
+ * Kisi adds later or puts inside another record is left out as well.
+ */
+const CODE =
+	/(^|_)(pin|pin_code|passcode|password|otp|secret|token|key|uid|link|(link|access|share)_url|facility_code|card_number|card_id|(access|door|qr|quick_response)_code|data_block_value|code_image|backup_codes|(on|off)line_certificate|credentials)$/;
+/** Records with such a name. What is in them is looked through. */
+const RECORDS = ['access_key', 'group_link'];
+
+/** Whether a field holds a code. */
+// Replies have passed no schema yet, so anything can come in.
+function isCode(record: object, name: string, value: unknown) {
+	// An empty field or a switch gives nothing away.
+	if (value === null || typeof value === 'boolean') return false;
+	const field = name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+	// A card has no name, so an event about a card can have its code there.
+	if (field === 'object_name' || field === 'message')
+		return Object(record).object_type === 'Card';
+	// Some cards have their code in card_id. In a card assignment it is the id of the card.
+	if (field === 'card_id') return !('assignee_id' in record);
+	return (
+		CODE.test(field) && !(RECORDS.includes(field) && typeof value === 'object')
+	);
+}
+
+/** A reply without codes, at any depth. Of an address of an integration only the host stays. */
+// Replies have passed no schema yet, so anything can come in.
+function clean(value: unknown, integration: boolean): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => clean(item, integration));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name, item]) => !isCode(value, name, item))
+			.map(([name, item]) => [
+				name,
+				integration && name === 'url' ? hidden(item) : clean(item, integration),
+			]),
+	);
+}
 
 /** Sends one operation with the API key and returns the reply as it came. */
 export async function request(resolved: string, id: Id, args: Loose) {
@@ -80,14 +103,5 @@ export async function request(resolved: string, id: Id, args: Loose) {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const integration = id.startsWith('integrations.');
 	if (integration) refuseHidden(args.url);
-	const reply = await request(resolved, id, args);
-	const secret = SECRETS.find(([operations]) => operations.test(id))?.[1];
-	if (!secret || reply === null) return reply;
-	return JSON.parse(JSON.stringify(reply), (name, value) =>
-		secret.includes(name)
-			? undefined
-			: integration && name === 'url'
-				? hidden(value)
-				: value,
-	);
+	return clean(await request(resolved, id, args), integration);
 }

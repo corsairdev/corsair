@@ -314,7 +314,6 @@ const thirdPartyLfHidCorporate100035BitFormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 });
 const thirdPartyLfHidH10301FormattedCardReply = z.looseObject({
 	id: text.nullish(),
@@ -335,7 +334,6 @@ const thirdPartyLfHidH10301FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
 const thirdPartyLfHidH10302FormattedCardReply = z.looseObject({
@@ -357,7 +355,6 @@ const thirdPartyLfHidH10302FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
 const thirdPartyLfHidH10304FormattedCardReply = z.looseObject({
@@ -379,7 +376,6 @@ const thirdPartyLfHidH10304FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
 const thirdPartyLfHidH2004064FormattedCardReply = z.looseObject({
@@ -401,7 +397,6 @@ const thirdPartyLfHidH2004064FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 });
 const thirdPartyLfEm410x26FormattedCardReply = z.looseObject({
 	id: text.nullish(),
@@ -422,7 +417,6 @@ const thirdPartyLfEm410x26FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
 const thirdPartyLfEm410x3234FormattedCardReply = z.looseObject({
@@ -444,7 +438,6 @@ const thirdPartyLfEm410x3234FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_id: text.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
 const thirdPartyLfKeyscanC15001FormattedCardReply = z.looseObject({
@@ -466,7 +459,6 @@ const thirdPartyLfKeyscanC15001FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 	oem: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
@@ -489,7 +481,6 @@ const thirdPartyLfHidD10202FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
 const thirdPartyLfCardReply = z.looseObject({
@@ -776,7 +767,6 @@ const controllerReply = z.looseObject({
 	network: text.nullish(),
 	online: flag.nullish(),
 	revision: text.nullish(),
-	token: text.nullish(),
 	wifi_mac: text.nullish(),
 	zone_controller: flag.nullish(),
 	place_id: text.nullish(),
@@ -814,8 +804,6 @@ const legacyControllerConnectionReply = z.looseObject({
 	controller_wiegand: controllerWiegandReply.nullish(),
 	type: text.nullish(),
 	virtual_card_format_name: text.nullish(),
-	virtual_card_card_number: count.nullish(),
-	virtual_card_card_id: text.nullish(),
 	virtual_card_oem: count.nullish(),
 	virtual_card_length: count.nullish(),
 	lock_id: text.nullish(),
@@ -1269,7 +1257,6 @@ const readerReply = z.looseObject({
 	network: text.nullish(),
 	online: flag.nullish(),
 	revision: text.nullish(),
-	token: text.nullish(),
 	wifi_mac: text.nullish(),
 	backplate: text.nullish(),
 	blacklist_enabled: flag.nullish(),
@@ -2989,7 +2976,10 @@ export const kisiEndpointInputSchemas = {
 				),
 		})
 		.superRefine((value, ctx) => {
-			const message = accessFault('Group', value.valid_from, value.valid_until);
+			const message =
+				value.email || value.phone
+					? accessFault('Group', value.valid_from, value.valid_until)
+					: 'Give the email or phone the link goes to';
 			if (message) ctx.addIssue({ code: 'custom', message });
 		}),
 	'groupLinks.delete': z.strictObject({
@@ -6016,9 +6006,7 @@ export const kisiEndpointOutputSchemas = {
 		form_factor: text.nullish(),
 		third_party: flag.nullish(),
 		format_name: text.nullish(),
-		card_number: count.nullish(),
 		send_two_factor_pin_notification: flag.nullish(),
-		card_id: text.nullish(),
 		oem: count.nullish(),
 		validity_window: text.nullish(),
 	}),
@@ -6043,9 +6031,7 @@ export const kisiEndpointOutputSchemas = {
 		form_factor: text.nullish(),
 		third_party: flag.nullish(),
 		format_name: text.nullish(),
-		card_number: count.nullish(),
 		send_two_factor_pin_notification: flag.nullish(),
-		card_id: text.nullish(),
 		oem: count.nullish(),
 		validity_window: text.nullish(),
 	}),
@@ -6171,7 +6157,6 @@ export const kisiEndpointOutputSchemas = {
 		network: text.nullish(),
 		online: flag.nullish(),
 		revision: text.nullish(),
-		token: text.nullish(),
 		wifi_mac: text.nullish(),
 		zone_controller: flag.nullish(),
 		place_id: text.nullish(),
@@ -6198,8 +6183,6 @@ export const kisiEndpointOutputSchemas = {
 		elevator_id: text.nullish(),
 		elevator: elevatorReply.nullish(),
 		virtual_card_format_name: text.nullish(),
-		virtual_card_card_number: count.nullish(),
-		virtual_card_card_id: text.nullish(),
 		virtual_card_oem: count.nullish(),
 		virtual_card_length: count.nullish(),
 		keypad_type: text.nullish(),
@@ -6218,8 +6201,6 @@ export const kisiEndpointOutputSchemas = {
 		elevator_id: text.nullish(),
 		elevator: elevatorReply.nullish(),
 		virtual_card_format_name: text.nullish(),
-		virtual_card_card_number: count.nullish(),
-		virtual_card_card_id: text.nullish(),
 		virtual_card_oem: count.nullish(),
 		virtual_card_length: count.nullish(),
 		keypad_type: text.nullish(),
@@ -6412,9 +6393,6 @@ export const kisiEndpointOutputSchemas = {
 		created_by: z.union([userReply, marketplaceInstallationReply]).nullish(),
 		issued_by_id: text.nullish(),
 		issued_by: user2Reply.nullish(),
-		secret: text.nullish(),
-		quick_response_code_token: text.nullish(),
-		quick_response_code_image: text.nullish(),
 	}),
 	'groupLinks.delete': z.null(),
 	'groups.listLocks': z.array(groupLockReply),
@@ -6899,7 +6877,6 @@ export const kisiEndpointOutputSchemas = {
 		network: text.nullish(),
 		online: flag.nullish(),
 		revision: text.nullish(),
-		token: text.nullish(),
 		wifi_mac: text.nullish(),
 		backplate: text.nullish(),
 		blacklist_enabled: flag.nullish(),

@@ -6,6 +6,7 @@ import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { request } from '../client';
+import { inTurn } from './turns';
 
 type Context = { key: string };
 const NAME = 'Corsair events';
@@ -54,7 +55,8 @@ async function at(ctx: Context, target: string) {
 			const one = await call(ctx, 'integrations.get', { id }).catch(gone);
 			if (one && row.parse(one).url === target) mine.push(id);
 		}
-		if (page.length < PAGE) return mine;
+		// The oldest first, so setups that run at the same moment agree on the one to keep.
+		if (page.length < PAGE) return mine.sort((a, b) => a - b);
 	}
 }
 
@@ -65,42 +67,63 @@ async function remove(ctx: Context, id: number) {
 /** The saved id holds the address too: after a new key the organization can be another one, where the number belongs to something else. */
 const pack = (id: number, target: string) => `${id} ${target}`;
 
-export const subscriber = (events: string[]) => ({
-	async subscribe(
-		ctx: Context,
-		{ target, secret, current }: WebhookSubscribeRequest,
-	): Promise<WebhookSubscription> {
-		const found = await at(ctx, target);
-		const settings = {
-			name: NAME,
-			enabled: true,
-			url: target,
-			enabled_events: events,
-			signature_key: secret,
-		};
-		const kept =
-			found.find((id) => current?.vendorId === pack(id, target)) ?? found[0];
-		let id = kept;
-		// We choose the signing key, so the webhook that is there is set right again. Kisi switches one off after errors.
-		if (kept !== undefined)
-			await call(ctx, 'integrations.update', { id: kept, ...settings });
-		else
-			id = row.parse(
-				await call(ctx, 'integrations.create', {
-					type: 'event_webhook',
-					...settings,
-				}),
-			).id;
-		// This one works, so the others at this address can go. One that stays is removed next time.
-		await Promise.allSettled(
-			found.filter((other) => other !== id).map((other) => remove(ctx, other)),
+/** Leaves one webhook at the address: the oldest, with these settings. Returns its id. */
+async function keepOne(
+	ctx: Context,
+	target: string,
+	settings: Record<string, string | boolean | string[]>,
+) {
+	const save = (id: number) =>
+		call(ctx, 'integrations.update', { id, ...settings });
+	let found = await at(ctx, target);
+	if (found.length) await save(found[0]!);
+	else {
+		const { id } = row.parse(
+			await call(ctx, 'integrations.create', {
+				type: 'event_webhook',
+				...settings,
+			}),
 		);
-		return { vendorId: pack(id!, target) };
-	},
+		// A setup on another server can have made one too since the look above.
+		found = await at(ctx, target);
+		if (!found.includes(id)) found = [...found, id].sort((a, b) => a - b);
+		if (found[0] !== id) await save(found[0]!);
+	}
+	const [kept, ...others] = found;
+	// The kept one works. One that can't be removed now is removed next time.
+	await Promise.allSettled(others.map((id) => remove(ctx, id)));
+	return kept!;
+}
+
+export const subscriber = (events: string[]) => ({
+	subscribe: (
+		ctx: Context,
+		{ target, secret }: WebhookSubscribeRequest,
+	): Promise<WebhookSubscription> =>
+		inTurn(target, async () => ({
+			// We choose the signing key, so the webhook that is there is set right again. Kisi switches one off after errors.
+			vendorId: pack(
+				await keepOne(ctx, target, {
+					name: NAME,
+					enabled: true,
+					url: target,
+					enabled_events: events,
+					signature_key: secret,
+				}),
+				target,
+			),
+		})),
 	async unsubscribe(ctx: Context, { vendorId }: { vendorId: string }) {
 		const [saved, target] = vendorId.split(' ');
 		if (!saved || !target) return;
-		for (const id of await at(ctx, target))
-			if (String(id) === saved) await remove(ctx, id);
+		await inTurn(target, async () => {
+			const found = await call(ctx, 'integrations.get', { id: saved }).catch(
+				gone,
+			);
+			if (!found) return;
+			const { id, type, url } = row.parse(found);
+			// Somebody may have given it another name, so only its address counts.
+			if (type === 'event_webhook' && url === target) await remove(ctx, id);
+		});
 	},
 });

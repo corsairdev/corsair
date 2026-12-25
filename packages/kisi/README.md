@@ -32,12 +32,12 @@ pnpm add @corsair-dev/kisi
 | `cards.create` | `kisi.api.cards.create` | `destructive` | Add a card. type decides which fields it needs: token for a Kisi card, uid for third_party_hf, data_block_value for Mifare Classic, card_number and mostly facility_code for the others. |
 | `cards.deactivate` | `kisi.api.cards.deactivate` | `destructive` | Deactivate a card. It stops opening doors. |
 | `cards.delete` | `kisi.api.cards.delete` | `destructive` | Delete a card. It stops opening doors. |
-| `cards.get` | `kisi.api.cards.get` | `read` | Get one card. PIN codes and the codes stored on cards, facility codes included, are left out. |
-| `cards.list` | `kisi.api.cards.list` | `read` | List cards. PIN codes and the codes stored on cards, facility codes included, are left out. |
+| `cards.get` | `kisi.api.cards.get` | `read` | Get one card. PIN codes and the codes on the cards, card numbers included, are left out. |
+| `cards.list` | `kisi.api.cards.list` | `read` | List cards. PIN codes and the codes on the cards, card numbers included, are left out. |
 | `cards.unassign` | `kisi.api.cards.unassign` | `destructive` | Take a card away from its owner. It stops opening doors. |
 | `controllers.assign` | `kisi.api.controllers.assign` | `destructive` | Add a controller to a place by the token printed on it. |
-| `controllers.get` | `kisi.api.controllers.get` | `read` | Get one controller. |
-| `controllers.list` | `kisi.api.controllers.list` | `read` | List controllers, the boxes the doors are wired to, with their state. |
+| `controllers.get` | `kisi.api.controllers.get` | `read` | Get one controller. Its token is left out. |
+| `controllers.list` | `kisi.api.controllers.list` | `read` | List controllers, the boxes the doors are wired to, with their state. Their tokens are left out. |
 | `controllers.listInputs` | `kisi.api.controllers.listInputs` | `read` | List the inputs of a controller. |
 | `controllers.listRelays` | `kisi.api.controllers.listRelays` | `read` | List the relays of a controller. |
 | `controllers.listWiegands` | `kisi.api.controllers.listWiegands` | `read` | List the Wiegand ports of a controller. |
@@ -56,14 +56,14 @@ pnpm add @corsair-dev/kisi
 | `elevatorStops.list` | `kisi.api.elevatorStops.list` | `read` | List the elevator stops of a place. |
 | `elevatorStops.lockDown` | `kisi.api.elevatorStops.lockDown` | `destructive` | Lock down an elevator stop. Kisi blocks it for everyone until the lockdown is cancelled. |
 | `elevatorStops.update` | `kisi.api.elevatorStops.update` | `destructive` | Change an elevator stop: its floor, elevator or time limits. This decides who can get in. |
-| `events.getPage` | `kisi.api.events.getPage` | `read` | Read a page of an event set. New sets can still be filling: read again when its state says so. |
+| `events.getPage` | `kisi.api.events.getPage` | `read` | Read a page of an event set. New sets can still be filling: read again when its state says so. An event about a card comes without the name and message, because a card code can be in them. |
 | `events.listTypes` | `kisi.api.events.listTypes` | `read` | List the types of events. |
 | `events.search` | `kisi.api.events.search` | `read` | Look up events such as unlocks, by time, door, person, type or result. It makes a set that lasts about 24 hours: read it with events.getPage and its id. Kisi allows one of these a second. |
 | `floors.create` | `kisi.api.floors.create` | `write` | Create a floor. |
 | `floors.get` | `kisi.api.floors.get` | `read` | Get one floor. |
 | `floors.list` | `kisi.api.floors.list` | `read` | List the floors of a place. |
 | `floors.update` | `kisi.api.floors.update` | `write` | Change a floor. Only what you send changes. |
-| `groupLinks.create` | `kisi.api.groupLinks.create` | `destructive` | Create an access link for a person without an account. Kisi sends it to the email or phone number you give. With valid_until null it is valid at once and never expires. The secret in the link is returned only here. This decides who can get in. |
+| `groupLinks.create` | `kisi.api.groupLinks.create` | `destructive` | Create an access link for a person without an account. Kisi sends it to the email or phone number you give, and one of them is needed. It works from valid_from, or at once without it, and with valid_until null it never expires. The secret and the QR code are not in the reply. This decides who can get in. |
 | `groupLinks.delete` | `kisi.api.groupLinks.delete` | `destructive` | Delete an access link. It stops opening doors. |
 | `groupLinks.list` | `kisi.api.groupLinks.list` | `read` | List access links, without the secret in them. |
 | `groups.addElevatorStop` | `kisi.api.groups.addElevatorStop` | `destructive` | Give everyone in an access group an elevator stop. This decides who can get in. |
@@ -134,8 +134,8 @@ pnpm add @corsair-dev/kisi
 | `places.setTimeZone` | `kisi.api.places.setTimeZone` | `destructive` | Change the time zone of a place. Schedules of its doors can start and end at other hours. |
 | `places.update` | `kisi.api.places.update` | `write` | Change a place. Only what you send changes. |
 | `readers.assign` | `kisi.api.readers.assign` | `destructive` | Add a reader to a place by the token printed on it. |
-| `readers.get` | `kisi.api.readers.get` | `read` | Get one reader. |
-| `readers.list` | `kisi.api.readers.list` | `read` | List readers with their state. |
+| `readers.get` | `kisi.api.readers.get` | `read` | Get one reader. Its token is left out. |
+| `readers.list` | `kisi.api.readers.list` | `read` | List readers with their state. Their tokens are left out. |
 | `readers.reboot` | `kisi.api.readers.reboot` | `destructive` | Restart a reader. It does not answer while it restarts. |
 | `readers.resetTamper` | `kisi.api.readers.resetTamper` | `destructive` | Clear the tamper alarm of a reader. Check the reader first. |
 | `readers.unassign` | `kisi.api.readers.unassign` | `destructive` | Remove a reader from its place. It stops opening its door. |
@@ -193,8 +193,8 @@ pnpm add @corsair-dev/kisi
 | `users.update` | `kisi.api.users.update` | `write` | Change the name, picture, notes or metadata of a person. Only what you send changes. For their access use users.setAccess. |
 | `wiegandConnections.create` | `kisi.api.wiegandConnections.create` | `destructive` | Connect an older reader or controller to a Wiegand port. It changes how a real door or alarm reacts. |
 | `wiegandConnections.delete` | `kisi.api.wiegandConnections.delete` | `destructive` | Delete a Wiegand connection. The reader on it stops working through Kisi. |
-| `wiegandConnections.get` | `kisi.api.wiegandConnections.get` | `read` | Get one Wiegand connection. Its master PIN is left out. |
-| `wiegandConnections.list` | `kisi.api.wiegandConnections.list` | `read` | List older readers and controllers on the Wiegand ports. Their master PIN is left out. |
+| `wiegandConnections.get` | `kisi.api.wiegandConnections.get` | `read` | Get one Wiegand connection. Its master PIN and card codes are left out. |
+| `wiegandConnections.list` | `kisi.api.wiegandConnections.list` | `read` | List older readers and controllers on the Wiegand ports. Their master PIN and card codes are left out. |
 | `wiegandConnections.update` | `kisi.api.wiegandConnections.update` | `destructive` | Change a Wiegand connection. It changes how a real door or alarm reacts. |
 | `wirelessLocks.list` | `kisi.api.wirelessLocks.list` | `read` | List wireless locks with their battery and state. |
 

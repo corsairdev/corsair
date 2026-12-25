@@ -138,6 +138,57 @@ test('hands on ids and results, without names and emails', async () => {
 	}
 });
 
+test('hands on no code of a card that an event carries', async () => {
+	const seen = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			kisi({
+				...options,
+				webhookHooks: {
+					card: {
+						assigned: {
+							before: (ctx, args) => {
+								seen(args);
+								return { ctx, args };
+							},
+							after: (_ctx, response) => seen(response),
+						},
+					},
+				},
+			}),
+		],
+	});
+	const codes = {
+		uid: 'secret-code',
+		token: 'secret-code',
+		card_id: 990078,
+		card_number: 990077,
+		facility_code: 990079,
+		two_factor_pin: 'secret-code',
+		secret: 'secret-code',
+	};
+	const { headers, rawBody } = signed({
+		...event,
+		type: 'card.assign',
+		object_type: 'Card',
+		object_name: 'secret-code',
+		message: 'secret-code',
+		...codes,
+		object: { id: 5678, ...codes },
+		details: { card: codes, pins: [codes] },
+	});
+	const result = await processWebhook(corsair, headers, rawBody);
+	expect(result).toMatchObject({
+		action: 'card.assigned',
+		response: { success: true },
+	});
+	expect(seen).toHaveBeenCalledTimes(2);
+	expect(seen.mock.calls[1]![0]).toMatchObject({ data: { objectId: 5678 } });
+	expect(JSON.stringify([result.response, seen.mock.calls])).not.toMatch(
+		/secret-code|9900/,
+	);
+});
+
 describe('setup', () => {
 	const target = 'https://hub.example/webhooks/a1';
 	const ctx = { key: JSON.stringify({ key: 'fixture-key' }) } as never;
@@ -147,8 +198,10 @@ describe('setup', () => {
 	};
 	let rows: Row[];
 	let sent: string[];
+	let nextId: number;
 	beforeEach(() => {
 		sent = [];
+		nextId = 99;
 		mock.mockReset().mockImplementation(async (address, init) => {
 			const url = new URL(String(address));
 			const id = Number(url.pathname.split('/')[2]);
@@ -164,8 +217,9 @@ describe('setup', () => {
 			if (init?.method === 'DELETE') rows = rows.filter((one) => one.id !== id);
 			else if (init?.method === 'PATCH') Object.assign(own!, body);
 			else {
-				rows.push({ id: 99, ...body });
-				return Response.json({ id: 99, ...body });
+				const made = { id: nextId++, ...body };
+				rows.push(made);
+				return Response.json(made);
 			}
 			return new Response(null, { status: 204 });
 		});
@@ -195,7 +249,8 @@ describe('setup', () => {
 			ours(3, `${target}?tenant=b`),
 		];
 		expect(await subscribe()).toEqual({ vendorId: `99 ${target}` });
-		expect(sent).toEqual(['GET', 'GET 3', 'POST']);
+		// The second look finds what a setup on another server made in the meantime.
+		expect(sent).toEqual(['GET', 'GET 3', 'POST', 'GET', 'GET 3', 'GET 99']);
 		expect(rows[3]).toMatchObject({
 			type: 'event_webhook',
 			enabled: true,
@@ -205,17 +260,80 @@ describe('setup', () => {
 		expect(rows[3]!.enabled_events).toHaveLength(31);
 	});
 	test('sets its own webhook right again and removes a second one', async () => {
-		rows = [ours(4), { ...ours(5), enabled: false }];
-		expect(await subscribe({ vendorId: `5 ${target}` })).toEqual({
-			vendorId: `5 ${target}`,
+		rows = [ours(5), { ...ours(4), enabled: false }];
+		expect(await subscribe({ vendorId: `4 ${target}` })).toEqual({
+			vendorId: `4 ${target}`,
 		});
-		expect(sent).toEqual(['GET', 'GET 4', 'GET 5', 'PATCH 5', 'DELETE 4']);
+		expect(sent).toEqual(['GET', 'GET 5', 'GET 4', 'PATCH 4', 'DELETE 5']);
 		expect(rows).toEqual([
-			expect.objectContaining({ id: 5, enabled: true, signature_key: secret }),
+			expect.objectContaining({ id: 4, enabled: true, signature_key: secret }),
 		]);
 	});
+	test('two setups in one process leave one webhook', async () => {
+		rows = [];
+		const both = await Promise.all([subscribe(), subscribe()]);
+		expect(both).toEqual(Array(2).fill({ vendorId: `99 ${target}` }));
+		expect(rows.map(({ id }) => id)).toEqual([99]);
+	});
+	test('two setups on two servers leave one webhook', async () => {
+		rows = [];
+		// Each server has its own copy of the plugin, so they can't wait for each other.
+		const servers: (typeof contract)[] = [];
+		while (servers.length < 2)
+			await jest.isolateModulesAsync(async () => {
+				const copy = await import('./index');
+				servers.push(copy.kisi(options).webhookContract!);
+			});
+		// Nobody goes on before both have looked, nor before both have made one.
+		const vendor = mock.getMockImplementation()!;
+		const both = () => {
+			let open = () => {};
+			const opened = new Promise<void>((resolve) => {
+				open = resolve;
+			});
+			let waiting = 2;
+			return () => {
+				if (--waiting === 0) open();
+				return opened;
+			};
+		};
+		const looked = both();
+		const made = both();
+		let looks = 0;
+		mock.mockImplementation(async (address, init) => {
+			const answer = await vendor(address, init);
+			if (init?.method === 'GET' && ++looks <= 2) await looked();
+			if (init?.method === 'POST') await made();
+			return answer;
+		});
+		const results = await Promise.all(
+			servers.map((server) =>
+				server.subscribe!(ctx, { target, secret, resource: '' } as never),
+			),
+		);
+		expect(sent.filter((call) => call === 'POST')).toHaveLength(2);
+		expect(results).toEqual(Array(2).fill({ vendorId: `99 ${target}` }));
+		expect(rows).toEqual([
+			expect.objectContaining({ id: 99, signature_key: secret }),
+		]);
+	});
+	test('goes on after a setup that failed', async () => {
+		rows = [];
+		mock.mockResolvedValueOnce(new Response('{}', { status: 500 }));
+		const [first, second] = await Promise.allSettled([
+			subscribe(),
+			subscribe(),
+		]);
+		expect(first.status).toBe('rejected');
+		expect(second.status).toBe('fulfilled');
+		expect(rows).toHaveLength(1);
+	});
 	test('deletes only what is at its own address', async () => {
-		rows = [ours(5, 'https://hub.example/webhooks/other'), ours(6)];
+		// Somebody gave the second one another name.
+		rows = [
+			ours(5, 'https://hub.example/webhooks/other'),
+			{ ...ours(6), name: 'Doors' },
+		];
 		await contract.unsubscribe!(ctx, { vendorId: `5 ${target}` } as never);
 		expect(rows).toHaveLength(2);
 		await contract.unsubscribe!(ctx, { vendorId: `6 ${target}` } as never);
@@ -224,13 +342,9 @@ describe('setup', () => {
 	test('takes a webhook that was deleted in the meantime as gone', async () => {
 		rows = [ours(5)];
 		mock.mockReset();
-		for (const answer of [
-			Response.json(rows),
-			new Response('{}', { status: 404 }),
-		])
-			mock.mockResolvedValueOnce(answer);
+		mock.mockResolvedValueOnce(new Response('{}', { status: 404 }));
 		await contract.unsubscribe!(ctx, { vendorId: `5 ${target}` } as never);
-		expect(mock).toHaveBeenCalledTimes(2);
+		expect(mock).toHaveBeenCalledTimes(1);
 	});
 	test('says that an administrator is needed', async () => {
 		mock.mockReset().mockResolvedValueOnce(new Response('{}', { status: 403 }));

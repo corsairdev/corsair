@@ -153,7 +153,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List cards. PIN codes and the codes stored on cards, facility codes included, are left out.',
+			'List cards. PIN codes and the codes on the cards, card numbers included, are left out.',
 	},
 	'cards.create': {
 		method: 'POST',
@@ -169,7 +169,7 @@ export const routes = {
 		path: '/cards/{id}',
 		riskLevel: 'read',
 		description:
-			'Get one card. PIN codes and the codes stored on cards, facility codes included, are left out.',
+			'Get one card. PIN codes and the codes on the cards, card numbers included, are left out.',
 	},
 	'cards.delete': {
 		method: 'DELETE',
@@ -313,7 +313,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List controllers, the boxes the doors are wired to, with their state.',
+			'List controllers, the boxes the doors are wired to, with their state. Their tokens are left out.',
 	},
 	'controllers.assign': {
 		method: 'POST',
@@ -344,7 +344,7 @@ export const routes = {
 		method: 'GET',
 		path: '/controllers/{id}',
 		riskLevel: 'read',
-		description: 'Get one controller.',
+		description: 'Get one controller. Its token is left out.',
 	},
 	'controllers.update': {
 		method: 'PATCH',
@@ -362,7 +362,7 @@ export const routes = {
 		query: ['controller_id'],
 		riskLevel: 'read',
 		description:
-			'List older readers and controllers on the Wiegand ports. Their master PIN is left out.',
+			'List older readers and controllers on the Wiegand ports. Their master PIN and card codes are left out.',
 	},
 	'wiegandConnections.create': {
 		method: 'POST',
@@ -377,7 +377,8 @@ export const routes = {
 		method: 'GET',
 		path: '/controller_wiegand_connections/{id}',
 		riskLevel: 'read',
-		description: 'Get one Wiegand connection. Its master PIN is left out.',
+		description:
+			'Get one Wiegand connection. Its master PIN and card codes are left out.',
 	},
 	'wiegandConnections.update': {
 		method: 'PATCH',
@@ -513,7 +514,7 @@ export const routes = {
 		query: ['limit', 'cursor'],
 		riskLevel: 'read',
 		description:
-			'Read a page of an event set. New sets can still be filling: read again when its state says so.',
+			'Read a page of an event set. New sets can still be filling: read again when its state says so. An event about a card comes without the name and message, because a card code can be in them.',
 	},
 	'events.listTypes': {
 		method: 'GET',
@@ -596,7 +597,7 @@ export const routes = {
 		wrap: 'group_link',
 		riskLevel: 'destructive',
 		description:
-			'Create an access link for a person without an account. Kisi sends it to the email or phone number you give. With valid_until null it is valid at once and never expires. The secret in the link is returned only here. This decides who can get in.',
+			'Create an access link for a person without an account. Kisi sends it to the email or phone number you give, and one of them is needed. It works from valid_from, or at once without it, and with valid_until null it never expires. The secret and the QR code are not in the reply. This decides who can get in.',
 	},
 	'groupLinks.delete': {
 		method: 'DELETE',
@@ -1127,7 +1128,7 @@ export const routes = {
 			'sort',
 		],
 		riskLevel: 'read',
-		description: 'List readers with their state.',
+		description: 'List readers with their state. Their tokens are left out.',
 	},
 	'readers.assign': {
 		method: 'POST',
@@ -1163,7 +1164,7 @@ export const routes = {
 		method: 'GET',
 		path: '/readers/{id}',
 		riskLevel: 'read',
-		description: 'Get one reader.',
+		description: 'Get one reader. Its token is left out.',
 	},
 	'readers.update': {
 		method: 'PATCH',

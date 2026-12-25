@@ -1,7 +1,8 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import { endpointMeta } from './endpoints';
-import { kisi } from './index';
+import { kisi, kisiEndpointSchemas } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -128,6 +129,9 @@ test('gives dates to access through a group only, and asks for an end or null', 
 		api.groupLinks.create({ group_id: 1, name: 'A' } as never),
 	).rejects.toThrow('valid_until');
 	await expect(
+		api.groupLinks.create({ group_id: 1, name: 'A', valid_until: until }),
+	).rejects.toThrow('Give the email or phone');
+	await expect(
 		api.roleAssignments.update({ id: 9, role_id: 'a', notify: until } as never),
 	).rejects.toThrow('there is no field notify');
 	const guest = {
@@ -194,31 +198,162 @@ test('wraps the fields as Kisi wants them', async () => {
 	expect(sent()).toEqual({ card: { type: 'third_party_hf', uid: '04A2' } });
 });
 
-test('leaves codes and PINs out of replies, and keeps what tells cards apart', async () => {
-	const card = {
-		id: 1,
-		type: 'third_party_lf_hid_h10301',
-		card_number: 77,
-		facility_code: 'private',
-		uid: 'private',
-		token: 'private',
-		data_block_value: 'private',
-		two_factor_pin: 'private',
+describe('codes that open doors', () => {
+	const secret = 'private';
+	/** Every name Kisi's reference uses for a code, and some that it could add. */
+	const codes = {
+		uid: secret,
+		token: secret,
+		card_number: 990077,
+		card_id: 990078,
+		facility_code: 990079,
+		data_block_value: secret,
+		two_factor_pin: secret,
+		master_pin_code: secret,
+		virtual_card_uid: secret,
+		virtual_card_card_id: 990080,
+		virtual_card_card_number: 990081,
+		virtual_card_facility_code: 990082,
+		secret,
+		link: secret,
+		quick_response_code_token: secret,
+		quick_response_code_image: secret,
+		offline_certificate: secret,
+		phoneKey: secret,
+		backup_codes: [secret],
+		scram_credentials: { phone_key: secret },
 	};
-	reply([card]);
-	const cards = await api.cards.list({});
-	expect(JSON.stringify(cards)).not.toContain('private');
-	expect(cards).toEqual([
-		{ id: 1, type: 'third_party_lf_hid_h10301', card_number: 77 },
-	]);
-	reply([{ id: 2, assignee_id: 7, two_factor_pin: 'private' }]);
-	expect(await api.cardAssignments.list({})).toEqual([
-		{ id: 2, assignee_id: 7 },
-	]);
-	reply([{ id: 3, master_pin_code: 'private', virtual_card_uid: 'private' }]);
-	expect(await api.wiegandConnections.list({ controller_id: 1 })).toEqual([
-		{ id: 3 },
-	]);
+	// Each operation answers in its own shape, and all of them go through here.
+	const shown = async (result: Promise<unknown>) => {
+		const text = JSON.stringify(await result);
+		expect(text).not.toMatch(/private|9900\d\d/);
+		return JSON.parse(text);
+	};
+	const card = { id: 1, type: 'third_party_lf_em_410x_32_34', activated: true };
+
+	test('are left out of one record, of a list and of the reply to a change', async () => {
+		reply({ ...card, ...codes });
+		expect(await shown(api.cards.get({ id: 1 }))).toEqual(card);
+		reply([
+			{ ...card, ...codes },
+			{ ...card, id: 2, ...codes },
+		]);
+		expect(await shown(api.cards.list({}))).toEqual([card, { ...card, id: 2 }]);
+		reply({ ...card, ...codes });
+		expect(
+			await shown(api.cards.create({ type: 'third_party_hf', uid: '04A2' })),
+		).toEqual(card);
+	});
+
+	test('are left out of Wiegand connections, controllers and readers', async () => {
+		reply([{ id: 3, keypad_type: 'a', ...codes }]);
+		expect(
+			await shown(api.wiegandConnections.list({ controller_id: 1 })),
+		).toEqual([{ id: 3, keypad_type: 'a' }]);
+		reply({ id: 3, ...codes });
+		expect(await shown(api.wiegandConnections.get({ id: 3 }))).toEqual({
+			id: 3,
+		});
+		for (const list of [api.controllers.list, api.readers.list]) {
+			reply([{ id: 4, name: 'Hall', ...codes }]);
+			expect(await shown(list({}))).toEqual([{ id: 4, name: 'Hall' }]);
+		}
+	});
+
+	test('are left out of access links and invitations', async () => {
+		const link = {
+			id: 5,
+			link_enabled: true,
+			quick_response_code_type: 'online',
+		};
+		reply({ ...link, ...codes });
+		expect(
+			await shown(
+				api.groupLinks.create({
+					group_id: 1,
+					name: 'A',
+					email: 'sam@example.org',
+					valid_until: null,
+				}),
+			),
+		).toEqual(link);
+		reply([{ ...link, ...codes }]);
+		expect(await shown(api.groupLinks.list({}))).toEqual([link]);
+		const access_key = { id: 6, link_enabled: true, qr_code_enabled: false };
+		reply({ id: 7, access_key: { ...access_key, ...codes }, ...codes });
+		expect(
+			await shown(
+				api.invites.create({
+					invites_to_type: 'Team',
+					invites_to_id: 1,
+					notify: true,
+					invitee: { resource_type: 'User', name: 'A', email: 'a@example.org' },
+				}),
+			),
+		).toEqual({ id: 7, access_key });
+	});
+
+	test('are left out of records inside other records, and a card keeps its id there', async () => {
+		reply([
+			{
+				id: 2,
+				assignee_id: 7,
+				two_factor_pin: secret,
+				card_id: 1,
+				card: { ...card, ...codes },
+			},
+		]);
+		expect(await shown(api.cardAssignments.list({}))).toEqual([
+			{ id: 2, assignee_id: 7, card_id: 1, card },
+		]);
+		const unlock = {
+			uuid: 'a',
+			type: 'lock.unlock',
+			object_type: 'Lock',
+			object_name: 'Hall',
+			message: 'Sam unlocked Hall',
+		};
+		const assigned = { uuid: 'b', type: 'card.assign', object_type: 'Card' };
+		reply({
+			id: 8,
+			events: [
+				{
+					...unlock,
+					details: { credentials: secret, card: { ...card, ...codes } },
+					via: { login: [{ id: 9, ...codes }] },
+				},
+				{
+					...assigned,
+					object_name: secret,
+					message: secret,
+					object: { ...card, ...codes },
+				},
+			],
+		});
+		expect(await shown(api.events.getPage({ id: 8 }))).toEqual({
+			id: 8,
+			events: [
+				{ ...unlock, details: { card }, via: { login: [{ id: 9 }] } },
+				{ ...assigned, object: card },
+			],
+		});
+	});
+
+	test('are in no field that the schemas promise', () => {
+		const names = new Set<string>();
+		// A JSON schema is walked through part by part, down to its plain values.
+		const collect = (value: unknown) => {
+			if (!value || typeof value !== 'object') return;
+			const { properties } = value as { properties?: object };
+			for (const name of Object.keys(Object(properties))) names.add(name);
+			for (const item of Object.values(value)) collect(item);
+		};
+		for (const [id, { output }] of Object.entries(kisiEndpointSchemas))
+			if (!id.startsWith('cardAssignments.'))
+				collect(z.toJSONSchema(output, { unrepresentable: 'any' }));
+		expect(names.size).toBeGreaterThan(100);
+		expect(Object.keys(codes).filter((name) => names.has(name))).toEqual([]);
+	});
 });
 
 test('shows only the host of a webhook address and refuses the mark', async () => {
