@@ -13,6 +13,7 @@ export type AllErrors =
 	| (string & {});
 
 export const BaseProviders = [
+	'ablefy',
 	'ably',
 	'abstract',
 	'abuseipdb',
@@ -1850,6 +1851,7 @@ export const BaseProviders = [
 ] as const;
 
 export const ProviderDisplayNames = {
+	ablefy: 'ablefy',
 	ably: 'Ably',
 	abstract: 'Abstract',
 	abuseipdb: 'AbuseIPDB',
@@ -3694,6 +3696,7 @@ export function formatProviderDisplayName(plugin: string): string {
 }
 
 export type AllProviders =
+	| 'ablefy'
 	| 'ably'
 	| 'abstract'
 	| 'abuseipdb'
