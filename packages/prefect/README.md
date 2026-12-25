@@ -110,13 +110,13 @@ pnpm add @corsair-dev/prefect
 | `executionPlans.listRuns` | `prefect.api.executionPlans.listRuns` | `read` | List the runs of execution plans. |
 | `flowRunInputs.create` | `prefect.api.flowRunInputs.create` | `destructive` | Send an input to a flow run that waits for one. A running flow can act on it at once. |
 | `flowRunInputs.get` | `prefect.api.flowRunInputs.get` | `read` | Read one input of a flow run. |
-| `flowRunInputs.list` | `prefect.api.flowRunInputs.list` | `read` | List the inputs sent to a flow run, by key prefix. |
+| `flowRunInputs.list` | `prefect.api.flowRunInputs.list` | `read` | List the inputs sent to a flow run, by key prefix. It returns one input unless you set limit. |
 | `flowRunInputs.remove` | `prefect.api.flowRunInputs.remove` | `destructive` | Delete one input of a flow run. |
 | `flowRuns.count` | `prefect.api.flowRuns.count` | `read` | Count flow runs that match the filters. |
 | `flowRuns.get` | `prefect.api.flowRuns.get` | `read` | Get one flow run with its state, parameters and timing. |
 | `flowRuns.getGraph` | `prefect.api.flowRuns.getGraph` | `read` | Get the task graph of a flow run with timing and dependencies. |
 | `flowRuns.getHistory` | `prefect.api.flowRuns.getHistory` | `read` | Count flow runs by state over time, in intervals of a set length. |
-| `flowRuns.getLateness` | `prefect.api.flowRuns.getLateness` | `read` | Get the average time in seconds that matching runs started late. |
+| `flowRuns.getLateness` | `prefect.api.flowRuns.getLateness` | `read` | Get how late matching runs are on average, in seconds. A run that is overdue and has not started counts with its delay so far. |
 | `flowRuns.getTokenUsage` | `prefect.api.flowRuns.getTokenUsage` | `read` | Get the AI tokens used by flow runs. |
 | `flowRuns.list` | `prefect.api.flowRuns.list` | `read` | List flow runs, with filters for state, time, flow, deployment and work pool. Uses limit and offset. |
 | `flowRuns.listArtifacts` | `prefect.api.flowRuns.listArtifacts` | `read` | List the artifacts a flow run made. |
@@ -130,8 +130,8 @@ pnpm add @corsair-dev/prefect
 | `flowRuns.update` | `prefect.api.flowRuns.update` | `destructive` | Change a flow run's name, tags, parameters or job variables. Parameters and job variables replace the old ones and only matter before the run starts. |
 | `flowRuns.updateDetails` | `prefect.api.flowRuns.updateDetails` | `write` | Rename a flow run or change its tags. The tags you send replace the old ones. |
 | `flowRuns.updateLabels` | `prefect.api.flowRuns.updateLabels` | `write` | Add or change labels on a flow run. Labels you leave out stay. |
-| `flows.archive` | `prefect.api.flows.archive` | `destructive` | Archive a flow. Its scheduled runs that have not started are deleted, late ones too. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409. |
-| `flows.archiveMany` | `prefect.api.flows.archiveMany` | `destructive` | Archive every flow that matches a filter, up to limit. Their scheduled runs that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first. |
+| `flows.archive` | `prefect.api.flows.archive` | `destructive` | Archive a flow. The runs its deployments' schedules created and that have not started are deleted, late ones too. Runs you scheduled yourself stay. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409. |
+| `flows.archiveMany` | `prefect.api.flows.archiveMany` | `destructive` | Archive every flow that matches a filter, up to limit. The runs their deployments' schedules created and that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first. |
 | `flows.count` | `prefect.api.flows.count` | `read` | Count flows that match the filters. |
 | `flows.create` | `prefect.api.flows.create` | `write` | Register a flow by name so deployments can use it. If the name exists, Prefect returns that flow unchanged. |
 | `flows.get` | `prefect.api.flows.get` | `read` | Get one flow. |

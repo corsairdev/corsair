@@ -1,12 +1,17 @@
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
+// A name the customer chose can hold a space.
+const ownKey = identifier.refine(safePart);
+const recordId = z.union([z.string().min(1), z.number()]);
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true });
@@ -26,6 +31,23 @@ function narrows(filter: object | null | undefined): boolean {
 		: real.some(Boolean);
 }
 function picks(name: string, value: Condition): boolean {
+	// All nine states together are every run.
+	if (
+		name === 'any_' &&
+		Array.isArray(value) &&
+		[
+			'SCHEDULED',
+			'PENDING',
+			'RUNNING',
+			'COMPLETED',
+			'FAILED',
+			'CANCELLED',
+			'CRASHED',
+			'PAUSED',
+			'CANCELLING',
+		].every((state) => value.includes(state))
+	)
+		return false;
 	if (['any_', 'all_', 'id_', 'type_'].includes(name))
 		return Array.isArray(value)
 			? value.length > 0 && !value.includes('')
@@ -4162,7 +4184,7 @@ const automationRecord = z.looseObject({
 });
 // Open JSON: the API leaves the shape to the customer or does not document it.
 const eventTriggerInput = z.strictObject({
-	type: z.literal('event').optional(),
+	type: z.literal('event'),
 	id: identifier.optional().describe('The unique ID of this trigger'),
 	match: z
 		.record(z.string(), z.union([z.string(), z.array(z.string())]))
@@ -4249,7 +4271,7 @@ const metricTriggerQueryInput = z.strictObject({
 });
 // Open JSON: the API leaves the shape to the customer or does not document it.
 const metricTriggerInput = z.strictObject({
-	type: z.literal('metric').optional(),
+	type: z.literal('metric'),
 	id: identifier.optional().describe('The unique ID of this trigger'),
 	match: z
 		.record(z.string(), z.union([z.string(), z.array(z.string())]))
@@ -4272,14 +4294,14 @@ const metricTriggerInput = z.strictObject({
 });
 // Open JSON: the API leaves the shape to the customer or does not document it.
 const sequenceTriggerInput = z.strictObject({
-	type: z.literal('sequence').optional(),
+	type: z.literal('sequence'),
 	id: identifier.optional().describe('The unique ID of this trigger'),
 	triggers: z.array(z.union([eventTriggerInput, metricTriggerInput, z.json()])),
 	within: z.union([z.number(), z.string()]).nullable(),
 });
 // Open JSON: the API leaves the shape to the customer or does not document it.
 const compoundTriggerInput = z.strictObject({
-	type: z.literal('compound').optional(),
+	type: z.literal('compound'),
 	id: identifier.optional().describe('The unique ID of this trigger'),
 	triggers: z.array(
 		z.union([
@@ -4292,12 +4314,10 @@ const compoundTriggerInput = z.strictObject({
 	within: z.union([z.number(), z.string()]).nullable(),
 	require: z.union([z.number().int(), z.enum(['any', 'all'])]),
 });
-const doNothingInput = z.strictObject({
-	type: z.literal('do-nothing').optional(),
-});
+const doNothingInput = z.strictObject({ type: z.literal('do-nothing') });
 // Open JSON in parameters, job_variables: the API leaves the shape to the customer or does not document it.
 const runDeploymentInput = z.strictObject({
-	type: z.literal('run-deployment').optional(),
+	type: z.literal('run-deployment'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4331,7 +4351,7 @@ const runDeploymentInput = z.strictObject({
 });
 // Open JSON in parameters: the API leaves the shape to the customer or does not document it.
 const runExecutionPlanInput = z.strictObject({
-	type: z.literal('run-execution-plan').optional(),
+	type: z.literal('run-execution-plan'),
 	parameters: z
 		.record(z.string(), z.json())
 		.nullable()
@@ -4344,7 +4364,7 @@ const runExecutionPlanInput = z.strictObject({
 	),
 });
 const pauseDeploymentInput = z.strictObject({
-	type: z.literal('pause-deployment').optional(),
+	type: z.literal('pause-deployment'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4357,7 +4377,7 @@ const pauseDeploymentInput = z.strictObject({
 		.describe('The identifier of the deployment'),
 });
 const resumeDeploymentInput = z.strictObject({
-	type: z.literal('resume-deployment').optional(),
+	type: z.literal('resume-deployment'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4370,7 +4390,7 @@ const resumeDeploymentInput = z.strictObject({
 		.describe('The identifier of the deployment'),
 });
 const pauseScheduleForFlowRunInput = z.strictObject({
-	type: z.literal('pause-schedule-for-flow-run').optional(),
+	type: z.literal('pause-schedule-for-flow-run'),
 	deployment_id: identifier
 		.nullable()
 		.optional()
@@ -4381,22 +4401,22 @@ const pauseScheduleForFlowRunInput = z.strictObject({
 		.describe('The identifier of the schedule'),
 });
 const resumeScheduleInput = z.strictObject({
-	type: z.literal('resume-schedule-for-flow-run').optional(),
+	type: z.literal('resume-schedule-for-flow-run'),
 	deployment_id: identifier.describe('The identifier of the deployment'),
 	schedule_id: identifier.describe('The identifier of the schedule'),
 });
 const cancelFlowRunInput = z.strictObject({
-	type: z.literal('cancel-flow-run').optional(),
+	type: z.literal('cancel-flow-run'),
 	force: z
 		.boolean()
 		.optional()
 		.describe('Force the state change, bypassing orchestration rules'),
 });
 const deleteFlowRunInput = z.strictObject({
-	type: z.literal('delete-flow-run').optional(),
+	type: z.literal('delete-flow-run'),
 });
 const changeFlowRunStateInput = z.strictObject({
-	type: z.literal('change-flow-run-state').optional(),
+	type: z.literal('change-flow-run-state'),
 	force: z
 		.boolean()
 		.optional()
@@ -4426,7 +4446,7 @@ const changeFlowRunStateInput = z.strictObject({
 		.describe('An optional message to associate with the state change'),
 });
 const pauseWorkQueueInput = z.strictObject({
-	type: z.literal('pause-work-queue').optional(),
+	type: z.literal('pause-work-queue'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4439,7 +4459,7 @@ const pauseWorkQueueInput = z.strictObject({
 		.describe('The identifier of the work queue to pause'),
 });
 const resumeWorkQueueInput = z.strictObject({
-	type: z.literal('resume-work-queue').optional(),
+	type: z.literal('resume-work-queue'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4452,7 +4472,7 @@ const resumeWorkQueueInput = z.strictObject({
 		.describe('The identifier of the work queue to pause'),
 });
 const sendNotificationInput = z.strictObject({
-	type: z.literal('send-notification').optional(),
+	type: z.literal('send-notification'),
 	block_document_id: identifier.describe(
 		'The identifier of the notification block to use',
 	),
@@ -4460,7 +4480,7 @@ const sendNotificationInput = z.strictObject({
 	body: z.string().describe('The text of the notification to send'),
 });
 const callWebhookInput = z.strictObject({
-	type: z.literal('call-webhook').optional(),
+	type: z.literal('call-webhook'),
 	block_document_id: identifier.describe(
 		'The identifier of the webhook block to use',
 	),
@@ -4472,7 +4492,7 @@ const callWebhookInput = z.strictObject({
 		),
 });
 const pauseAutomationInput = z.strictObject({
-	type: z.literal('pause-automation').optional(),
+	type: z.literal('pause-automation'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4485,7 +4505,7 @@ const pauseAutomationInput = z.strictObject({
 		.describe('The identifier of the automation to act on'),
 });
 const resumeAutomationInput = z.strictObject({
-	type: z.literal('resume-automation').optional(),
+	type: z.literal('resume-automation'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4498,20 +4518,20 @@ const resumeAutomationInput = z.strictObject({
 		.describe('The identifier of the automation to act on'),
 });
 const suspendFlowRunInput = z.strictObject({
-	type: z.literal('suspend-flow-run').optional(),
+	type: z.literal('suspend-flow-run'),
 	force: z
 		.boolean()
 		.optional()
 		.describe('Force the state change, bypassing orchestration rules'),
 });
 const resumeFlowRunInput = z.strictObject({
-	type: z.literal('resume-flow-run').optional(),
+	type: z.literal('resume-flow-run'),
 });
 const declareIncidentInput = z.strictObject({
-	type: z.literal('declare-incident').optional(),
+	type: z.literal('declare-incident'),
 });
 const pauseWorkPoolInput = z.strictObject({
-	type: z.literal('pause-work-pool').optional(),
+	type: z.literal('pause-work-pool'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4524,7 +4544,7 @@ const pauseWorkPoolInput = z.strictObject({
 		.describe('The identifier of the work pool to pause'),
 });
 const resumeWorkPoolInput = z.strictObject({
-	type: z.literal('resume-work-pool').optional(),
+	type: z.literal('resume-work-pool'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4537,7 +4557,7 @@ const resumeWorkPoolInput = z.strictObject({
 		.describe('The identifier of the work pool to pause'),
 });
 const slaViolationInput = z.strictObject({
-	type: z.literal('sla-violation').optional(),
+	type: z.literal('sla-violation'),
 	source: z.literal('inferred').optional(),
 	deployment_id: identifier
 		.nullable()
@@ -4554,7 +4574,7 @@ const slaViolationInput = z.strictObject({
 		.optional(),
 });
 const sendEmailNotificationInput = z.strictObject({
-	type: z.literal('send-email-notification').optional(),
+	type: z.literal('send-email-notification'),
 	block_document_id: identifier
 		.optional()
 		.describe('The identifier of the notification block to use'),
@@ -4571,12 +4591,12 @@ const sendEmailNotificationInput = z.strictObject({
 		.describe('The email addresses to send the notification to'),
 });
 const sendPrefectNotificationInput = z.strictObject({
-	type: z.literal('prefect-notification').optional(),
+	type: z.literal('prefect-notification'),
 	notification_type: z.string().describe('The type of notification to emit'),
 	message: z.string().describe('The message to emit'),
 });
 const archiveFlowInput = z.strictObject({
-	type: z.literal('archive-flow').optional(),
+	type: z.literal('archive-flow'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4589,7 +4609,7 @@ const archiveFlowInput = z.strictObject({
 		.describe('The identifier of the flow'),
 });
 const unarchiveFlowInput = z.strictObject({
-	type: z.literal('unarchive-flow').optional(),
+	type: z.literal('unarchive-flow'),
 	source: z
 		.enum(['selected', 'inferred'])
 		.optional()
@@ -4602,14 +4622,14 @@ const unarchiveFlowInput = z.strictObject({
 		.describe('The identifier of the flow'),
 });
 const sendSlackMessageInput = z.strictObject({
-	type: z.literal('send-slack-message').optional(),
+	type: z.literal('send-slack-message'),
 	channel_id: identifier.describe(
 		'The ID of the Slack channel to post to, such as C0123456789',
 	),
 	text: z.string().min(1).describe('A templatable message to post'),
 });
 const sendTeamsMessageInput = z.strictObject({
-	type: z.literal('send-teams-message').optional(),
+	type: z.literal('send-teams-message'),
 	channel_id: identifier.describe('The ID of the Teams channel to post to'),
 	text: z
 		.string()
@@ -4617,7 +4637,7 @@ const sendTeamsMessageInput = z.strictObject({
 		.describe('A templatable message to post, in Markdown'),
 });
 const sendRunNotificationsInput = z.strictObject({
-	type: z.literal('send-run-notifications').optional(),
+	type: z.literal('send-run-notifications'),
 	sends: z.enum(['states', 'outputs']).optional(),
 });
 // Open JSON in settings: the API leaves the shape to the customer or does not document it.
@@ -6158,7 +6178,13 @@ export const prefectEndpointInputSchemas = {
 					.enum(['NAME_ASC', 'NAME_DESC', 'CREATED_ASC', 'CREATED_DESC'])
 					.nullable()
 					.optional(),
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 			})
 			.optional(),
@@ -6194,7 +6220,13 @@ export const prefectEndpointInputSchemas = {
 	'members.list': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				account_memberships: accountMembershipFilterInput.nullable().optional(),
 				sort: z
@@ -6250,7 +6282,13 @@ export const prefectEndpointInputSchemas = {
 	'accountRoles.list': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				account_roles: accountRoleFilterInput.nullable().optional(),
 			})
@@ -6261,7 +6299,13 @@ export const prefectEndpointInputSchemas = {
 		body: z
 			.strictObject({
 				invitations: invitationFilterInput.nullable().optional(),
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 			})
 			.optional(),
@@ -6274,7 +6318,13 @@ export const prefectEndpointInputSchemas = {
 	'serviceAccounts.list': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				service_accounts: botFilterInput.nullable().optional(),
 			})
@@ -6326,7 +6376,13 @@ export const prefectEndpointInputSchemas = {
 	'workspaces.list': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				workspaces: workspaceFilterInput.nullable().optional(),
 			})
@@ -6394,7 +6450,13 @@ export const prefectEndpointInputSchemas = {
 	'workspaceRoles.list': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				workspace_roles: workspaceRoleFilterInput.nullable().optional(),
 			})
@@ -6455,7 +6517,13 @@ export const prefectEndpointInputSchemas = {
 	'access.listUsers': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				workspace_accesses: workspaceActorAccessFilterInput
 					.nullable()
@@ -6487,7 +6555,13 @@ export const prefectEndpointInputSchemas = {
 	'access.listServiceAccounts': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 				workspace_accesses: workspaceActorAccessFilterInput
 					.nullable()
@@ -6515,7 +6589,13 @@ export const prefectEndpointInputSchemas = {
 	'access.listTeams': z.strictObject({
 		body: z
 			.strictObject({
-				limit: z.number().int().min(0.0).max(200.0).optional(),
+				limit: z
+					.number()
+					.int()
+					.min(0.0)
+					.max(200.0)
+					.optional()
+					.describe('Default 200.'),
 				offset: z.number().int().min(0.0).optional(),
 			})
 			.optional(),
@@ -6554,7 +6634,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -6572,7 +6652,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'flows.get': z.strictObject({ id: segment.describe('The flow id') }),
 	'flows.getByName': z.strictObject({
-		name: segment.describe('The name of the flow'),
+		name: ownKey.describe('The name of the flow'),
 	}),
 	'flows.create': z.strictObject({
 		body: z.strictObject({
@@ -6624,7 +6704,7 @@ export const prefectEndpointInputSchemas = {
 					.min(1.0)
 					.max(50.0)
 					.optional()
-					.describe('Maximum number of flows to archive'),
+					.describe('Maximum number of flows to archive. Default 50.'),
 			})
 			.refine((body) => narrows(body['flows']), {
 				message:
@@ -6643,7 +6723,7 @@ export const prefectEndpointInputSchemas = {
 					.min(1.0)
 					.max(50.0)
 					.optional()
-					.describe('Maximum number of flows to unarchive'),
+					.describe('Maximum number of flows to unarchive. Default 50.'),
 			})
 			.refine((body) => narrows(body['flows']), {
 				message:
@@ -6660,7 +6740,7 @@ export const prefectEndpointInputSchemas = {
 					.min(1.0)
 					.max(50.0)
 					.optional()
-					.describe('Maximum number of flows to delete'),
+					.describe('Maximum number of flows to delete. Default 50.'),
 			})
 			.refine((body) => narrows(body['flows']), {
 				message:
@@ -6694,7 +6774,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -6715,8 +6795,8 @@ export const prefectEndpointInputSchemas = {
 		id: segment.describe('The deployment id'),
 	}),
 	'deployments.getByName': z.strictObject({
-		flow_name: segment.describe('The name of the flow'),
-		deployment_name: segment.describe('The name of the deployment'),
+		flow_name: ownKey.describe('The name of the flow'),
+		deployment_name: ownKey.describe('The name of the deployment'),
 	}),
 	// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.run': z.strictObject({
@@ -6979,7 +7059,7 @@ export const prefectEndpointInputSchemas = {
 					.min(1.0)
 					.max(50.0)
 					.optional()
-					.describe('Maximum number of deployments to delete'),
+					.describe('Maximum number of deployments to delete. Default 50.'),
 			})
 			.refine((body) => narrows(body['deployments']), {
 				message:
@@ -7109,7 +7189,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7171,7 +7251,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7334,7 +7414,7 @@ export const prefectEndpointInputSchemas = {
 					.min(1.0)
 					.max(50.0)
 					.optional()
-					.describe('Maximum number of flow runs to update'),
+					.describe('Maximum number of flow runs to update. Default 50.'),
 				emit_event: z
 					.boolean()
 					.optional()
@@ -7386,7 +7466,7 @@ export const prefectEndpointInputSchemas = {
 				.number()
 				.int()
 				.optional()
-				.describe('The maximum number of results to return'),
+				.describe('The maximum number of results to return. Default 1.'),
 			exclude_keys: z
 				.array(z.string())
 				.optional()
@@ -7395,7 +7475,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'flowRunInputs.get': z.strictObject({
 		id: segment.describe('The flow run id'),
-		key: segment.describe('The input key'),
+		key: ownKey.describe('The input key'),
 	}),
 	'flowRunInputs.create': z.strictObject({
 		id: segment.describe('The flow run id'),
@@ -7411,7 +7491,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'flowRunInputs.remove': z.strictObject({
 		id: segment.describe('The flow run id'),
-		key: segment.describe('The input key'),
+		key: ownKey.describe('The input key'),
 	}),
 	'flowRuns.getTokenUsage': z.strictObject({
 		body: z.strictObject({ flow_run_ids: z.array(z.string()).max(100) }),
@@ -7443,7 +7523,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7523,7 +7603,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7583,7 +7663,7 @@ export const prefectEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of results to return'),
+			.describe('Number of results to return. Default 100.'),
 		cursor: z
 			.string()
 			.nullable()
@@ -7682,7 +7762,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7711,7 +7791,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7731,7 +7811,7 @@ export const prefectEndpointInputSchemas = {
 		id: segment.describe('The ID of the artifact to retrieve.'),
 	}),
 	'artifacts.getLatest': z.strictObject({
-		key: segment.describe('The key of the artifact to retrieve.'),
+		key: ownKey.describe('The key of the artifact to retrieve.'),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.create': z.strictObject({
@@ -7830,7 +7910,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -7848,7 +7928,7 @@ export const prefectEndpointInputSchemas = {
 			.optional(),
 	}),
 	'workPools.get': z.strictObject({
-		name: segment.describe('The work pool name'),
+		name: ownKey.describe('The work pool name'),
 	}),
 	'workPools.listTypes': z.strictObject({}),
 	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
@@ -7887,7 +7967,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.update': z.strictObject({
-		name: segment.describe('The work pool name'),
+		name: ownKey.describe('The work pool name'),
 		body: z
 			.strictObject({
 				description: z.string().nullable().optional(),
@@ -7908,10 +7988,10 @@ export const prefectEndpointInputSchemas = {
 			),
 	}),
 	'workPools.remove': z.strictObject({
-		name: segment.describe('The work pool name'),
+		name: ownKey.describe('The work pool name'),
 	}),
 	'workPools.getConcurrency': z.strictObject({
-		name: segment.describe('The work pool name'),
+		name: ownKey.describe('The work pool name'),
 		body: z
 			.strictObject({
 				page: z.number().int().min(1.0).optional(),
@@ -7921,16 +8001,16 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
 	}),
 	'workPools.getAccess': z.strictObject({
-		name: segment.describe('The work pool name'),
+		name: ownKey.describe('The work pool name'),
 	}),
 	'workPools.replaceAccess': z.strictObject({
-		name: segment.describe('The work pool name'),
+		name: ownKey.describe('The work pool name'),
 		body: z.strictObject({
 			access_control: replaceWorkPoolAccessInput.describe(
 				'Data used to replace the existing work pool access.',
@@ -7938,7 +8018,7 @@ export const prefectEndpointInputSchemas = {
 		}),
 	}),
 	'workers.list': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
+		work_pool_name: ownKey.describe('The work pool name'),
 		body: z
 			.strictObject({
 				workers: workerFilterInput.nullable().optional(),
@@ -7961,17 +8041,17 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
 	}),
 	'workers.remove': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
-		name: segment.describe("The work pool's worker name"),
+		work_pool_name: ownKey.describe('The work pool name'),
+		name: ownKey.describe("The work pool's worker name"),
 	}),
 	'workQueues.list': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
+		work_pool_name: ownKey.describe('The work pool name'),
 		body: z
 			.strictObject({
 				work_queues: workQueueFilterInput.nullable().optional(),
@@ -7981,17 +8061,17 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
 	}),
 	'workQueues.get': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
-		name: segment.describe('The work pool queue name'),
+		work_pool_name: ownKey.describe('The work pool name'),
+		name: ownKey.describe('The work pool queue name'),
 	}),
 	'workQueues.create': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
+		work_pool_name: ownKey.describe('The work pool name'),
 		body: z.strictObject({
 			name: z.string().describe('The name of the work queue.'),
 			description: z
@@ -8026,8 +8106,8 @@ export const prefectEndpointInputSchemas = {
 		}),
 	}),
 	'workQueues.update': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
-		name: segment.describe('The work pool queue name'),
+		work_pool_name: ownKey.describe('The work pool name'),
+		name: ownKey.describe('The work pool queue name'),
 		body: z
 			.strictObject({
 				name: z.string().nullable().optional(),
@@ -8049,8 +8129,8 @@ export const prefectEndpointInputSchemas = {
 			),
 	}),
 	'workQueues.remove': z.strictObject({
-		work_pool_name: segment.describe('The work pool name'),
-		name: segment.describe('The work pool queue name'),
+		work_pool_name: ownKey.describe('The work pool name'),
+		name: ownKey.describe('The work pool queue name'),
 	}),
 	'workQueues.getStatus': z.strictObject({
 		id: segment.describe('The work queue id'),
@@ -8069,7 +8149,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8082,7 +8162,7 @@ export const prefectEndpointInputSchemas = {
 			.optional(),
 	}),
 	'automations.get': z.strictObject({ id: segment }),
-	'automations.listByResource': z.strictObject({ resource_id: segment }),
+	'automations.listByResource': z.strictObject({ resource_id: ownKey }),
 	'automations.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().describe('The name of this automation'),
@@ -8393,13 +8473,41 @@ export const prefectEndpointInputSchemas = {
 	'managedAutomations.listTypes': z.strictObject({}),
 	// Open JSON in settings: the API leaves the shape to the customer or does not document it.
 	'managedAutomations.save': z.strictObject({
-		automation_type: segment,
+		automation_type: z.enum([
+			'zombie-cleanup',
+			'stuck-cancelling',
+			'archive-dormant-flows',
+			'unarchive-flows-on-run',
+			'run-notifications-failed',
+			'run-notifications-crashed',
+			'run-notifications-completed',
+			'run-notifications-late',
+			'run-notifications-needs-input',
+			'run-notifications-input-closed',
+			'run-notifications-plan-outputs',
+			'run-notifications-node-outputs',
+		]),
 		body: z.strictObject({
 			enabled: z.boolean(),
 			settings: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'managedAutomations.remove': z.strictObject({ automation_type: segment }),
+	'managedAutomations.remove': z.strictObject({
+		automation_type: z.enum([
+			'zombie-cleanup',
+			'stuck-cancelling',
+			'archive-dormant-flows',
+			'unarchive-flows-on-run',
+			'run-notifications-failed',
+			'run-notifications-crashed',
+			'run-notifications-completed',
+			'run-notifications-late',
+			'run-notifications-needs-input',
+			'run-notifications-input-closed',
+			'run-notifications-plan-outputs',
+			'run-notifications-node-outputs',
+		]),
+	}),
 	'slas.list': z.strictObject({
 		sort: z
 			.enum(['CREATED_DESC', 'UPDATED_DESC', 'NAME_ASC', 'NAME_DESC'])
@@ -8413,7 +8521,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8456,7 +8564,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8520,7 +8628,9 @@ export const prefectEndpointInputSchemas = {
 					.min(0.0)
 					.max(200.0)
 					.optional()
-					.describe('The number of events to return with each page'),
+					.describe(
+						'The number of events to return with each page. Default 50.',
+					),
 				filter: eventFilterInput
 					.nullable()
 					.optional()
@@ -8537,7 +8647,14 @@ export const prefectEndpointInputSchemas = {
 			.describe('next_page from the page before, as it is.'),
 	}),
 	'events.count': z.strictObject({
-		countable: segment,
+		countable: z.enum([
+			'day',
+			'time',
+			'event',
+			'resource',
+			'workspace',
+			'actor',
+		]),
 		body: z
 			.strictObject({
 				time_unit: z
@@ -8562,7 +8679,9 @@ export const prefectEndpointInputSchemas = {
 					.min(0.0)
 					.max(200.0)
 					.optional()
-					.describe('The number of events to return with each page'),
+					.describe(
+						'The number of events to return with each page. Default 50.',
+					),
 				filter: eventFilterInput
 					.nullable()
 					.optional()
@@ -8614,7 +8733,9 @@ export const prefectEndpointInputSchemas = {
 					.min(0.0)
 					.max(200.0)
 					.optional()
-					.describe('The number of events to return with each page'),
+					.describe(
+						'The number of events to return with each page. Default 50.',
+					),
 				filter: eventLineageFilterInput
 					.nullable()
 					.optional()
@@ -8647,7 +8768,9 @@ export const prefectEndpointInputSchemas = {
 					.min(0.0)
 					.max(200.0)
 					.optional()
-					.describe('The number of assets to return with each page'),
+					.describe(
+						'The number of assets to return with each page. Default 50.',
+					),
 				filter: assetFilterInput
 					.nullable()
 					.optional()
@@ -8696,7 +8819,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8706,7 +8829,7 @@ export const prefectEndpointInputSchemas = {
 			.strictObject({ variables: variableFilterInput.nullable().optional() })
 			.optional(),
 	}),
-	'variables.getByName': z.strictObject({ name: segment }),
+	'variables.getByName': z.strictObject({ name: ownKey }),
 	'variables.get': z.strictObject({ id: segment }),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.create': z.strictObject({
@@ -8765,7 +8888,7 @@ export const prefectEndpointInputSchemas = {
 	}),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.updateByName': z.strictObject({
-		name: segment,
+		name: ownKey,
 		body: z
 			.strictObject({
 				name: z
@@ -8797,7 +8920,7 @@ export const prefectEndpointInputSchemas = {
 			),
 	}),
 	'variables.remove': z.strictObject({ id: segment }),
-	'variables.removeByName': z.strictObject({ name: segment }),
+	'variables.removeByName': z.strictObject({ name: ownKey }),
 	'concurrencyLimits.list': z.strictObject({
 		body: z
 			.strictObject({
@@ -8807,13 +8930,13 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
 	}),
 	'concurrencyLimits.get': z.strictObject({
-		id_or_name: segment.describe('The ID or name of the concurrency limit'),
+		id_or_name: ownKey.describe('The ID or name of the concurrency limit'),
 	}),
 	'concurrencyLimits.create': z.strictObject({
 		body: z.strictObject({
@@ -8844,7 +8967,7 @@ export const prefectEndpointInputSchemas = {
 		}),
 	}),
 	'concurrencyLimits.update': z.strictObject({
-		id_or_name: segment.describe('The ID or name of the concurrency limit'),
+		id_or_name: ownKey.describe('The ID or name of the concurrency limit'),
 		body: z
 			.strictObject({
 				active: z.boolean().nullable().optional(),
@@ -8865,7 +8988,7 @@ export const prefectEndpointInputSchemas = {
 			),
 	}),
 	'concurrencyLimits.remove': z.strictObject({
-		id_or_name: segment.describe('The ID or name of the concurrency limit'),
+		id_or_name: ownKey.describe('The ID or name of the concurrency limit'),
 	}),
 	'tagLimits.list': z.strictObject({
 		body: z
@@ -8876,12 +8999,12 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
 	}),
-	'tagLimits.get': z.strictObject({ tag: segment.describe('The tag name') }),
+	'tagLimits.get': z.strictObject({ tag: ownKey.describe('The tag name') }),
 	'tagLimits.save': z.strictObject({
 		body: z.strictObject({
 			tag: z.string().describe('A tag the concurrency limit is applied to.'),
@@ -8893,7 +9016,7 @@ export const prefectEndpointInputSchemas = {
 		}),
 	}),
 	'tagLimits.reset': z.strictObject({
-		tag: segment.describe('The tag name'),
+		tag: ownKey.describe('The tag name'),
 		body: z
 			.strictObject({
 				slot_override: z
@@ -8904,7 +9027,7 @@ export const prefectEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'tagLimits.remove': z.strictObject({ tag: segment.describe('The tag name') }),
+	'tagLimits.remove': z.strictObject({ tag: ownKey.describe('The tag name') }),
 	'blockTypes.list': z.strictObject({
 		body: z
 			.strictObject({
@@ -8916,7 +9039,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8934,7 +9057,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8955,7 +9078,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -8973,8 +9096,12 @@ export const prefectEndpointInputSchemas = {
 		id: segment.describe('The block document id'),
 	}),
 	'blocks.getByName': z.strictObject({
-		slug: segment.describe('The block type name'),
-		block_document_name: segment.describe('The block type name'),
+		slug: segment.describe(
+			'The slug of the block type, such as slack-webhook.',
+		),
+		block_document_name: ownKey.describe(
+			'The name of the saved block, such as alerts.',
+		),
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.create': z.strictObject({
@@ -9048,7 +9175,7 @@ export const prefectEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Defaults to PREFECT_ORION_API_DEFAULT_LIMIT if not provided.',
+						'How many to return. 200 when you leave it out, and at most.',
 					),
 			})
 			.optional(),
@@ -9067,13 +9194,13 @@ export const prefectEndpointInputSchemas = {
 	}),
 	'publications.list': z.strictObject({
 		resource_id: identifier.nullable().optional(),
-		limit: z.number().int().min(1).max(500).optional(),
+		limit: z.number().int().min(1).max(500).optional().describe('Default 200.'),
 		cursor: z.string().nullable().optional(),
 	}),
 	'publications.get': z.strictObject({ publication_id: segment }),
 	'publications.listSubscribers': z.strictObject({
 		publication_id: segment,
-		limit: z.number().int().min(1).max(500).optional(),
+		limit: z.number().int().min(1).max(500).optional().describe('Default 200.'),
 		cursor: z.string().nullable().optional(),
 	}),
 	'publications.create': z.strictObject({
@@ -9116,7 +9243,7 @@ export const prefectEndpointInputSchemas = {
 	'publications.remove': z.strictObject({ publication_id: segment }),
 	'subscriptions.list': z.strictObject({
 		resource_id: identifier.nullable().optional(),
-		limit: z.number().int().min(1).max(500).optional(),
+		limit: z.number().int().min(1).max(500).optional().describe('Default 200.'),
 		cursor: z.string().nullable().optional(),
 	}),
 	'subscriptions.get': z.strictObject({ subscription_id: segment }),
@@ -9162,7 +9289,14 @@ export const prefectEndpointInputSchemas = {
 	'agentSessions.list': z.strictObject({
 		body: z.strictObject({
 			filter: agentSessionCriteriaInput.nullable().optional(),
-			limit: z.number().int().min(1).max(100).nullable().optional(),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.nullable()
+				.optional()
+				.describe('Default 50.'),
 			cursor: z.string().nullable().optional(),
 		}),
 	}),
@@ -9170,7 +9304,7 @@ export const prefectEndpointInputSchemas = {
 	'agentSessions.getStatus': z.strictObject({ session_id: segment }),
 	'agentSessions.listActivity': z.strictObject({
 		session_id: segment,
-		limit: z.number().int().min(1).max(100).optional(),
+		limit: z.number().int().min(1).max(100).optional().describe('Default 50.'),
 		cursor: z.string().min(1).nullable().optional(),
 		operation: z
 			.string()
@@ -9191,7 +9325,14 @@ export const prefectEndpointInputSchemas = {
 				])
 				.nullable()
 				.optional(),
-			limit: z.number().int().min(1).max(100).nullable().optional(),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.nullable()
+				.optional()
+				.describe('Default 50.'),
 			cursor: z.string().nullable().optional(),
 		}),
 	}),
@@ -9214,7 +9355,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		status_last_updated: z.string().nullable().nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -9349,7 +9490,7 @@ export const prefectEndpointOutputSchemas = {
 	'billing.updateSlots': z.null(),
 	'teams.list': z.array(teamResponseRecord),
 	'teams.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullish(),
@@ -9360,7 +9501,7 @@ export const prefectEndpointOutputSchemas = {
 		workspaces: z.array(teamWorkspaceAccessRecord).nullish(),
 	}),
 	'teams.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullish(),
@@ -9379,7 +9520,7 @@ export const prefectEndpointOutputSchemas = {
 	'members.list': z.array(accountMembershipsResponseRecord),
 	'members.count': z.union([z.number(), z.string()]),
 	'members.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullish(),
 		updated: z.string().nullish(),
 		actor_id: anyId.nullish(),
@@ -9397,7 +9538,7 @@ export const prefectEndpointOutputSchemas = {
 		active: z.boolean().nullish(),
 	}),
 	'members.getByUser': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullish(),
 		updated: z.string().nullish(),
 		actor_id: anyId.nullish(),
@@ -9415,7 +9556,7 @@ export const prefectEndpointOutputSchemas = {
 		active: z.boolean().nullish(),
 	}),
 	'members.getByServiceAccount': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullish(),
 		updated: z.string().nullish(),
 		actor_id: anyId.nullish(),
@@ -9437,7 +9578,7 @@ export const prefectEndpointOutputSchemas = {
 	'members.remove': z.null(),
 	'accountRoles.list': z.array(accountRoleRecord),
 	'accountRoles.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullable().nullish(),
@@ -9447,7 +9588,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	'invitations.list': z.array(invitationReadResponseRecord),
 	'invitations.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		email: z.string().nullish(),
@@ -9463,7 +9604,7 @@ export const prefectEndpointOutputSchemas = {
 	'invitations.revoke': z.null(),
 	'serviceAccounts.list': z.array(botReadResponseRecord),
 	'serviceAccounts.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		actor_id: anyId.nullish(),
@@ -9473,7 +9614,7 @@ export const prefectEndpointOutputSchemas = {
 		api_key: aPIKeyReadResponseRecord.nullish(),
 	}),
 	'serviceAccounts.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		actor_id: anyId.nullish(),
@@ -9485,7 +9626,7 @@ export const prefectEndpointOutputSchemas = {
 	'serviceAccounts.update': z.null(),
 	'serviceAccounts.remove': z.null(),
 	'serviceAccounts.rotateKey': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		actor_id: anyId.nullish(),
@@ -9502,7 +9643,7 @@ export const prefectEndpointOutputSchemas = {
 	'serviceAccounts.removeKey': z.json(),
 	'workspaces.list': z.array(workspaceRecord),
 	'workspaces.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullish(),
@@ -9513,7 +9654,7 @@ export const prefectEndpointOutputSchemas = {
 		is_public: z.boolean().nullish(),
 	}),
 	'workspaces.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullish(),
@@ -9531,7 +9672,7 @@ export const prefectEndpointOutputSchemas = {
 	'workspaces.updateSettings': z.null(),
 	'workspaceRoles.list': z.array(workspaceRoleRecord),
 	'workspaceRoles.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullable().nullish(),
@@ -9542,7 +9683,7 @@ export const prefectEndpointOutputSchemas = {
 		inherited_role_id: anyId.nullable().nullish(),
 	}),
 	'workspaceRoles.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account_id: anyId.nullable().nullish(),
@@ -9571,7 +9712,7 @@ export const prefectEndpointOutputSchemas = {
 	'access.saveTeams': z.array(workspaceTeamAccessRecord),
 	'access.removeTeam': z.null(),
 	'me.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		handle: z.string().nullish(),
 		first_name: z.string().nullish(),
 		last_name: z.string().nullish(),
@@ -9586,7 +9727,7 @@ export const prefectEndpointOutputSchemas = {
 	'flows.list': z.array(flowRecord),
 	'flows.count': z.union([z.number(), z.string()]),
 	'flows.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -9604,7 +9745,7 @@ export const prefectEndpointOutputSchemas = {
 		archived_at: z.string().nullable().nullish(),
 	}),
 	'flows.getByName': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -9622,7 +9763,7 @@ export const prefectEndpointOutputSchemas = {
 		archived_at: z.string().nullable().nullish(),
 	}),
 	'flows.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -9656,7 +9797,7 @@ export const prefectEndpointOutputSchemas = {
 	'deployments.count': z.union([z.number(), z.string()]),
 	// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 	'deployments.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
@@ -9714,7 +9855,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 	'deployments.getByName': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
@@ -9772,7 +9913,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 	'deployments.run': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -9823,7 +9964,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in infra_overrides, job_variables, parameters, parameter_openapi_schema, pull_steps: the API leaves the shape to the customer or does not document it.
 	'deployments.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
@@ -9905,7 +10046,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in infra_overrides, pull_steps, parameters, parameter_openapi_schema, job_variables: the API leaves the shape to the customer or does not document it.
 	'deploymentVersions.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		infra_overrides: z.record(z.string(), z.json()).nullable().nullish(),
@@ -9948,7 +10089,7 @@ export const prefectEndpointOutputSchemas = {
 	'flowRuns.count': z.union([z.number(), z.string()]),
 	// Open JSON in parameters, context, job_variables: the API leaves the shape to the customer or does not document it.
 	'flowRuns.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10055,7 +10196,7 @@ export const prefectEndpointOutputSchemas = {
 	'taskRuns.list': z.array(taskRunRecord),
 	'taskRuns.count': z.union([z.number(), z.string()]),
 	'taskRuns.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10149,7 +10290,7 @@ export const prefectEndpointOutputSchemas = {
 	'artifacts.count': z.union([z.number(), z.string()]),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		key: z.string().nullable().nullish(),
@@ -10165,7 +10306,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.getLatest': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		key: z.string().nullish(),
@@ -10182,7 +10323,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'artifacts.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		key: z.string().nullable().nullish(),
@@ -10202,7 +10343,7 @@ export const prefectEndpointOutputSchemas = {
 	'workPools.count': z.union([z.number(), z.string()]),
 	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10226,7 +10367,7 @@ export const prefectEndpointOutputSchemas = {
 	'workPools.listTypes': z.record(z.string(), z.json()),
 	// Open JSON in base_job_template: the API leaves the shape to the customer or does not document it.
 	'workPools.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10268,7 +10409,7 @@ export const prefectEndpointOutputSchemas = {
 	'workers.remove': z.null(),
 	'workQueues.list': z.array(workQueueResponseRecord),
 	'workQueues.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10287,7 +10428,7 @@ export const prefectEndpointOutputSchemas = {
 		work_pool_name: z.string().nullable().nullish(),
 	}),
 	'workQueues.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10440,7 +10581,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10573,7 +10714,7 @@ export const prefectEndpointOutputSchemas = {
 			.nullable()
 			.nullish(),
 		tags: z.array(z.string().nullable()).nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10721,7 +10862,7 @@ export const prefectEndpointOutputSchemas = {
 		tags: z.array(z.string().nullable()).nullish(),
 		severity: z.string().nullish(),
 		type: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10855,7 +10996,7 @@ export const prefectEndpointOutputSchemas = {
 		tags: z.array(z.string().nullable()).nullish(),
 		severity: z.string().nullish(),
 		type: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10871,7 +11012,7 @@ export const prefectEndpointOutputSchemas = {
 		enabled: z.boolean().nullish(),
 		service_account_id: anyId.nullable().nullish(),
 		template: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10885,7 +11026,7 @@ export const prefectEndpointOutputSchemas = {
 		enabled: z.boolean().nullish(),
 		service_account_id: anyId.nullable().nullish(),
 		template: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10900,7 +11041,7 @@ export const prefectEndpointOutputSchemas = {
 		enabled: z.boolean().nullish(),
 		service_account_id: anyId.nullable().nullish(),
 		template: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		account: z.string().nullish(),
@@ -10979,7 +11120,7 @@ export const prefectEndpointOutputSchemas = {
 	'variables.count': z.union([z.number(), z.string()]),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.getByName': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -10997,7 +11138,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -11015,7 +11156,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'variables.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -11037,7 +11178,7 @@ export const prefectEndpointOutputSchemas = {
 	'variables.removeByName': z.null(),
 	'concurrencyLimits.list': z.array(globalConcurrencyLimitResponseRecord),
 	'concurrencyLimits.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		active: z.boolean().nullish(),
@@ -11047,7 +11188,7 @@ export const prefectEndpointOutputSchemas = {
 		slot_decay_per_second: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'concurrencyLimits.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		active: z.boolean().nullish(),
@@ -11062,7 +11203,7 @@ export const prefectEndpointOutputSchemas = {
 	'concurrencyLimits.remove': z.null(),
 	'tagLimits.list': z.array(concurrencyLimitRecord),
 	'tagLimits.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		tag: z.string().nullish(),
@@ -11070,7 +11211,7 @@ export const prefectEndpointOutputSchemas = {
 		active_slots: z.array(z.string().nullable()).nullish(),
 	}),
 	'tagLimits.save': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		tag: z.string().nullish(),
@@ -11083,7 +11224,7 @@ export const prefectEndpointOutputSchemas = {
 	'tagLimits.remove': z.json(),
 	'blockTypes.list': z.array(blockTypeRecord),
 	'blockTypes.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -11099,7 +11240,7 @@ export const prefectEndpointOutputSchemas = {
 	'blocks.count': z.union([z.number(), z.string()]),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullable().nullish(),
@@ -11116,7 +11257,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.getByName': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullable().nullish(),
@@ -11133,7 +11274,7 @@ export const prefectEndpointOutputSchemas = {
 	}),
 	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'blocks.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullable().nullish(),
@@ -11157,7 +11298,7 @@ export const prefectEndpointOutputSchemas = {
 	'blocks.replaceAccess': z.null(),
 	'savedSearches.list': z.array(savedSearchRecord),
 	'savedSearches.save': z.looseObject({
-		id: identifier,
+		id: recordId,
 		created: z.string().nullable().nullish(),
 		updated: z.string().nullable().nullish(),
 		name: z.string().nullish(),
@@ -11169,7 +11310,7 @@ export const prefectEndpointOutputSchemas = {
 		next_cursor: z.string().nullable().nullish(),
 	}),
 	'publications.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		account_id: anyId.nullish(),
 		workspace_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
@@ -11199,7 +11340,7 @@ export const prefectEndpointOutputSchemas = {
 		next_cursor: z.string().nullable().nullish(),
 	}),
 	'publications.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		account_id: anyId.nullish(),
 		workspace_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
@@ -11225,7 +11366,7 @@ export const prefectEndpointOutputSchemas = {
 		subscriber_count: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'publications.update': z.looseObject({
-		id: identifier,
+		id: recordId,
 		account_id: anyId.nullish(),
 		workspace_id: anyId.nullish(),
 		enabled: z.boolean().nullish(),
@@ -11256,7 +11397,7 @@ export const prefectEndpointOutputSchemas = {
 		next_cursor: z.string().nullable().nullish(),
 	}),
 	'subscriptions.get': z.looseObject({
-		id: identifier,
+		id: recordId,
 		account_id: anyId.nullish(),
 		workspace_id: anyId.nullish(),
 		publication_id: anyId.nullish(),
@@ -11284,7 +11425,7 @@ export const prefectEndpointOutputSchemas = {
 		publication_exists: z.boolean().nullish(),
 	}),
 	'subscriptions.create': z.looseObject({
-		id: identifier,
+		id: recordId,
 		account_id: anyId.nullish(),
 		workspace_id: anyId.nullish(),
 		publication_id: anyId.nullish(),
@@ -11312,7 +11453,7 @@ export const prefectEndpointOutputSchemas = {
 		publication_exists: z.boolean().nullish(),
 	}),
 	'subscriptions.update': z.looseObject({
-		id: identifier,
+		id: recordId,
 		account_id: anyId.nullish(),
 		workspace_id: anyId.nullish(),
 		publication_id: anyId.nullish(),

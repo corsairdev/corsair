@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { prefect, prefectEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
@@ -239,6 +240,23 @@ it('refuses bulk filters that nearly everything passes, and takes real ones', as
 		{ deployment_version_id: { deployment_id: 'd1' } },
 		{ deployment_version_info: { deployment_id: 'd1' } },
 		{ state: { type: { not_any_: ['RUNNING'] } } },
+		{
+			state: {
+				type: {
+					any_: [
+						'SCHEDULED',
+						'PENDING',
+						'RUNNING',
+						'COMPLETED',
+						'FAILED',
+						'CANCELLED',
+						'CRASHED',
+						'PAUSED',
+						'CANCELLING',
+					],
+				},
+			},
+		},
 		{ parent_task_run_id: { is_null_: true } },
 		{ start_time: { after_: '1970-01-01T00:00:00Z' } },
 		{ start_time: { before_: '2999-01-01T00:00:00Z' } },
@@ -298,8 +316,39 @@ it('asks for the field that decides, and never stores asterisks as a secret', as
 		).rejects.toThrow('Give the real value');
 	expect(mock).not.toHaveBeenCalled();
 });
+it('asks every automation action for its type', async () => {
+	const mock = intercept();
+	const sample = wire.find((t) => t.id === 'automations.create')!;
+	for (const action of [{}, { force: true }, { source: 'inferred' }])
+		await expect(
+			call('automations.create', {
+				body: { ...(sample.args.body as object), actions: [action] },
+			}),
+		).rejects.toThrow('Invalid Prefect automations.create');
+	expect(mock).not.toHaveBeenCalled();
+});
 it('names the field Prefect refuses and explains a conflict, without quoting either', async () => {
 	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ exception_detail: [{ loc: ['body', 'alice-at-example'] }] },
+			{ status: 422 },
+		),
+	);
+	await expect(
+		call('flowRuns.updateLabels', { id: 'r1', body: { team: 'data' } }),
+	).rejects.toThrow(/invalid fields 422$/);
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				exception_detail: [{ loc: ['body', 'parameters', 'alice-at-example'] }],
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(call('deployments.run', { id: 'd1', body: {} })).rejects.toThrow(
+		/field parameters\)$/,
+	);
 	mock
 		.mockResolvedValueOnce(
 			Response.json(
@@ -343,6 +392,21 @@ it("leaves a storage block's data out of the account settings", async () => {
 	const said = JSON.stringify(await call('account.getSettings', {}));
 	expect(said).toContain('s3-bucket');
 	expect(said).not.toContain('private');
+	const account = wire.find((t) => t.id === 'account.get')!.response as object;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			...account,
+			settings: {
+				default_result_storage: {
+					block_type_slug: 's3-bucket',
+					data: { key: 'private' },
+				},
+			},
+		}),
+	);
+	const all = JSON.stringify(await call('account.get', {}));
+	expect(all).toContain('s3-bucket');
+	expect(all).not.toContain('private');
 });
 it('never asks for the secrets in a block', async () => {
 	const mock = intercept();
@@ -585,3 +649,69 @@ it.each([['automations.get', 'automations.replace', '']])(
 		).toBeUndefined();
 	},
 );
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			if (!name || !(name in t.args)) continue;
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(20);
+	expect(mock).not.toHaveBeenCalled();
+});
+it("never names the customer's own keys in an error", async () => {
+	// The fixtures mix records and lists, so each is walked as a tree.
+	const spoil = (node: unknown, at: string[] = []): object[][] =>
+		node && typeof node === 'object'
+			? [
+					[{ at }],
+					...Object.entries(node).flatMap(([key, item]) =>
+						spoil(item, [...at, key]),
+					),
+				]
+			: [];
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [spot] of spoil(t.args)) {
+			const args = structuredClone(t.args);
+			const { at } = spot as { at: string[] };
+			let node: object = args;
+			for (const key of at) node = Reflect.get(node, key);
+			// No JSON value, so an open field refuses it as well.
+			Reflect.set(node, 'alice@example.org', Symbol('bad'));
+			checked++;
+			const said = await call(t.id, args).then(
+				() => '',
+				(err: Error) => err.message,
+			);
+			expect(said).not.toContain('alice');
+		}
+	expect(checked).toBeGreaterThan(wire.length);
+	mock.mockRestore();
+});

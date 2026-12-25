@@ -6,6 +6,7 @@ export const routes = {
 		description: 'Get the account: its plan, features, limits and settings.',
 		riskLevel: 'read',
 		empty: false,
+		hide: ['settings.default_result_storage.data'],
 	},
 	'account.update': {
 		method: 'PATCH',
@@ -712,7 +713,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flows/{id}/archive',
 		query: [],
 		description:
-			'Archive a flow. Its scheduled runs that have not started are deleted, late ones too. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409.',
+			"Archive a flow. The runs its deployments' schedules created and that have not started are deleted, late ones too. Runs you scheduled yourself stay. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409.",
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -741,7 +742,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flows/bulk_archive',
 		query: [],
 		description:
-			'Archive every flow that matches a filter, up to limit. Their scheduled runs that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first.',
+			"Archive every flow that matches a filter, up to limit. The runs their deployments' schedules created and that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1016,7 +1017,7 @@ export const routes = {
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flow_runs/lateness',
 		query: [],
 		description:
-			'Get the average time in seconds that matching runs started late.',
+			'Get how late matching runs are on average, in seconds. A run that is overdue and has not started counts with its delay so far.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1132,7 +1133,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/accounts/{account_id}/workspaces/{workspace_id}/flow_runs/{id}/input/filter',
 		query: [],
-		description: 'List the inputs sent to a flow run, by key prefix.',
+		description:
+			'List the inputs sent to a flow run, by key prefix. It returns one input unless you set limit.',
 		riskLevel: 'read',
 		empty: false,
 	},

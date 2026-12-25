@@ -121,7 +121,7 @@ export async function send(
 						: '';
 				};
 				const code = word(info.code);
-				const field = word(info.field);
+				const field = id === 'flowRuns.updateLabels' ? '' : word(info.field);
 				const detail = [code, field && 'field ' + field]
 					.filter(Boolean)
 					.join(', ');
@@ -216,7 +216,8 @@ function parseJson(text: string): unknown {
 		return undefined;
 	}
 }
-// Prefect explains an error in a sentence that can quote what was sent, so only the name of a refused field is passed on.
+// Prefect explains an error in a sentence that can quote what was sent, so only the request field it refuses is passed on.
+// What sits below that field can be the customer's own key.
 function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: string;
@@ -234,7 +235,7 @@ function errorInfo(data: unknown): {
 	const list = v?.exception_detail ?? v?.detail;
 	const loc =
 		Array.isArray(list) && Array.isArray(list[0]?.loc)
-			? list[0].loc.filter((part) => part !== 'body').join('.')
+			? String(list[0].loc.filter((part) => part !== 'body')[0] ?? '')
 			: undefined;
 	return { failed: false, status: 400, field: loc };
 }
