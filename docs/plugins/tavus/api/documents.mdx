@@ -1,0 +1,350 @@
+---
+title: "Tavus API: Documents"
+sidebarTitle: "Documents"
+description: "Tavus API reference for Documents: 6 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Reads a file or website into a document. It is ready after some minutes. No PAL knows it before pals.update or documents.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.documents.create({ document_url: 'https://docs.example.org/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_url` | `string` | Yes | Address of a file or website |
+| `document_name` | `string` | No | Name |
+| `crawl` | `object` | No | Follows links and reads more pages of the website |
+
+<AccordionGroup>
+<Accordion title="crawl full type">
+
+```text
+{
+  depth?: number,
+  max_pages?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number \| null` | No | — |
+| `document_name` | `string \| number \| null` | No | — |
+| `document_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `crawl_config` | `object \| null` | No | — |
+| `crawled_urls` | `(string \| number)[] \| null` | No | — |
+| `last_crawled_at` | `string \| number \| null` | No | — |
+| `crawl_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="crawl_config full type">
+
+```text
+{
+  depth?: number | string | null,
+  max_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Deletes a document for good. PALs do not know it any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.documents.delete({ document_id: 'd1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | Document, from documents.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`documents.get`
+
+Gives a document and tells whether it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.documents.get({ document_id: 'd1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | Document, from documents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number \| null` | No | — |
+| `document_name` | `string \| number \| null` | No | — |
+| `document_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `crawl_config` | `object \| null` | No | — |
+| `crawled_urls` | `(string \| number)[] \| null` | No | — |
+| `last_crawled_at` | `string \| number \| null` | No | — |
+| `crawl_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="crawl_config full type">
+
+```text
+{
+  depth?: number | string | null,
+  max_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Lists documents that PALs can know.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 0 |
+| `sort` | `ascending \| descending` | No | Order |
+| `status` | `string` | No | Only documents in this state |
+| `name_or_uuid` | `string` | No | Only those with this in the name, or with this id |
+| `tags` | `string[]` | No | Only those with one of these tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  document_id?: string | number | null,
+  document_name?: string | number | null,
+  document_url?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  error_message?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  callback_url?: string | number | null,
+  tags?: (string | number)[] | null,
+  crawl_config?: {
+    depth?: number | string | null,
+    max_pages?: number | string | null
+  } | null,
+  crawled_urls?: (string | number)[] | null,
+  last_crawled_at?: string | number | null,
+  crawl_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recrawl
+
+`documents.recrawl`
+
+Reads a website again and replaces what the document said.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.documents.recrawl({ document_id: 'd1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | Document, from documents.list |
+| `crawl` | `object` | No | Only for this time. Left out, the settings from before |
+
+<AccordionGroup>
+<Accordion title="crawl full type">
+
+```text
+{
+  depth?: number,
+  max_pages?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number \| null` | No | — |
+| `document_name` | `string \| number \| null` | No | — |
+| `document_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `crawl_config` | `object \| null` | No | — |
+| `crawled_urls` | `(string \| number)[] \| null` | No | — |
+| `last_crawled_at` | `string \| number \| null` | No | — |
+| `crawl_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="crawl_config full type">
+
+```text
+{
+  depth?: number | string | null,
+  max_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Changes the name or tags of a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.documents.update({ document_id: 'd1234567890', document_name: 'Example Docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | Document, from documents.list |
+| `document_name` | `string` | No | New name |
+| `tags` | `string[]` | No | Tags. They replace the old ones. PALs with one of them in document_tags know this document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number \| null` | No | — |
+| `document_name` | `string \| number \| null` | No | — |
+| `document_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `crawl_config` | `object \| null` | No | — |
+| `crawled_urls` | `(string \| number)[] \| null` | No | — |
+| `last_crawled_at` | `string \| number \| null` | No | — |
+| `crawl_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="crawl_config full type">
+
+```text
+{
+  depth?: number | string | null,
+  max_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

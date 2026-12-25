@@ -1,0 +1,205 @@
+---
+title: "Tavus API: Voices"
+sidebarTitle: "Voices"
+description: "Tavus API reference for Voices: 5 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voices.create`
+
+Makes a voice that sounds like the person in a recording. Only do this for somebody who agreed to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.voices.create({ voice_name: 'Ana', training_audio_url: 'https://example.org/ana.mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_name` | `string` | Yes | Name |
+| `training_audio_url` | `string` | Yes | Recording of the person: mp3, wav, m4a, flac, ogg, webm, mp4 or mov |
+| `description` | `string` | No | What it sounds like |
+| `tags` | `string[]` | No | Tags to find it by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string \| number \| null` | No | — |
+| `voice_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `voice_type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`voices.delete`
+
+Deletes a voice for good. One that a PAL or face uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.voices.delete({ voice_id: 'v0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string \| number` | Yes | Voice, from voices.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`voices.get`
+
+Gives a voice and tells whether it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.voices.get({ voice_id: 'v0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string \| number` | Yes | Voice, from voices.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string \| number \| null` | No | — |
+| `voice_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `voice_type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`voices.list`
+
+Lists voices: yours, those of Tavus or both.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.voices.list({ source: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `user \| system \| all` | Yes | user: your own voices, system: those of Tavus |
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 1 |
+| `sort` | `asc \| desc` | No | Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_id?: string | number | null,
+  voice_name?: string | number | null,
+  description?: string | number | null,
+  voice_type?: string | number | null,
+  status?: string | number | null,
+  error_message?: string | number | null,
+  tags?: (string | number)[] | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`voices.update`
+
+Changes the name, description or tags of a voice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.voices.update({ voice_id: 'v0a1b2c3d4e5f', voice_name: 'Ana v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string \| number` | Yes | Voice, from voices.list |
+| `voice_name` | `string` | No | New name |
+| `description` | `string \| null` | No | New description. null empties it |
+| `tags` | `string[]` | No | Tags. They replace the old ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string \| number \| null` | No | — |
+| `voice_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `voice_type` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

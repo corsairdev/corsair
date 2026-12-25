@@ -1,0 +1,477 @@
+---
+title: "Tavus API: Conversations"
+sidebarTitle: "Conversations"
+description: "Tavus API reference for Conversations: 12 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversations.create`
+
+Starts a live video conversation and gives the link to join. It costs minutes from now until it ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.create({ pal_id: 'p22f53b7b4b9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string` | No | AI person, from pals.list |
+| `face_id` | `string` | No | Face, from faces.list. Left out, the one of the PAL |
+| `conversation_name` | `string` | No | Name |
+| `conversational_context` | `string` | No | What it should know in this conversation |
+| `custom_greeting` | `string` | No | What it says first, word by word |
+| `dynamic_greeting` | `boolean` | No | true makes up a greeting |
+| `participant_tags` | `string[]` | No | Your own id of the person, so the PAL remembers them the next time. One at most |
+| `document_ids` | `string[]` | No | More documents it knows, from documents.list |
+| `document_tags` | `string[]` | No | It also knows documents with these tags |
+| `document_retrieval_strategy` | `balanced \| speed \| quality` | No | How it looks things up |
+| `objectives_id` | `string` | No | Goals for this conversation, from objectives.list |
+| `policy` | `eu` | No | eu keeps to the rules of the EU for people there: it says that it is an AI and does not read feelings, unless the PAL is set another way |
+| `audio_only` | `boolean` | No | true has a voice and no picture |
+| `require_auth` | `boolean` | No | true only lets people in with the meeting_token of the reply |
+| `max_participants` | `number` | No | People at most, with the PAL as one |
+| `properties` | `object` | No | Limits and looks |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  max_call_duration?: number,
+  participant_left_timeout?: number,
+  participant_absent_timeout?: number,
+  languages?: string[],
+  enable_closed_captions?: boolean,
+  apply_greenscreen?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number \| null` | No | — |
+| `conversation_name` | `string \| number \| null` | No | — |
+| `room_url` | `string \| number \| null` | No | — |
+| `conversation_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `meeting_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`conversations.delete`
+
+Deletes a conversation. conversations.erase also removes its files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.conversations.delete({ conversation_id: 'c123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## end
+
+`conversations.end`
+
+Ends a conversation for everybody in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.end({ conversation_id: 'c123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## erase
+
+`conversations.erase`
+
+Deletes a conversation with all its files. Nothing can bring it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.conversations.erase({ conversation_id: 'c123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`conversations.get`
+
+Gives a conversation. With verbose, also what was said and why it ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.conversations.get({ conversation_id: 'c123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+| `verbose` | `boolean` | No | true adds what was said, what the PAL saw and why it ended |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number \| null` | No | — |
+| `conversation_name` | `string \| number \| null` | No | — |
+| `conversation_url` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `face_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `policy` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_type?: string | number | null,
+  timestamp?: string | number | null,
+  properties?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## interrupt
+
+`conversations.interrupt`
+
+Stops the PAL while it speaks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.interrupt({ conversation_id: 'c123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## joinMeeting
+
+`conversations.joinMeeting`
+
+Sends a PAL into a real Google Meet, Zoom or Teams meeting, where it talks to everybody. It needs pals.setMeetingEmail first, and costs minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.joinMeeting({ pal_id: 'p22f53b7b4b9', meeting_url: 'https://meet.google.com/xgq-epxn-ccp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string` | Yes | AI person, from pals.list |
+| `face_id` | `string` | No | Face, from faces.list. Left out, the one of the PAL |
+| `conversation_name` | `string` | No | Name |
+| `conversational_context` | `string` | No | What it should know in this conversation |
+| `custom_greeting` | `string` | No | What it says first, word by word |
+| `dynamic_greeting` | `boolean` | No | true makes up a greeting |
+| `participant_tags` | `string[]` | No | Your own id of the person, so the PAL remembers them the next time. One at most |
+| `document_ids` | `string[]` | No | More documents it knows, from documents.list |
+| `document_tags` | `string[]` | No | It also knows documents with these tags |
+| `document_retrieval_strategy` | `balanced \| speed \| quality` | No | How it looks things up |
+| `objectives_id` | `string` | No | Goals for this conversation, from objectives.list |
+| `policy` | `eu` | No | eu keeps to the rules of the EU for people there: it says that it is an AI and does not read feelings, unless the PAL is set another way |
+| `meeting_url` | `string` | Yes | Link of a Google Meet, Zoom or Teams meeting |
+| `properties` | `object` | No | Limits |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  max_call_duration?: number,
+  participant_left_timeout?: number,
+  participant_absent_timeout?: number,
+  languages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number \| null` | No | — |
+| `conversation_name` | `string \| number \| null` | No | — |
+| `room_url` | `string \| number \| null` | No | — |
+| `conversation_url` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `callback_url` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `meeting_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Lists conversations. The links let anybody into a live one.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 1 |
+| `status` | `active \| ended` | No | Only conversations in this state |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conversation_id?: string | number | null,
+  conversation_name?: string | number | null,
+  status?: string | number | null,
+  conversation_url?: string | number | null,
+  callback_url?: string | number | null,
+  face_id?: string | number | null,
+  pal_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCanvasAnswers
+
+`conversations.listCanvasAnswers`
+
+Lists what people answered on cards the PAL showed.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.conversations.listCanvasAnswers({ conversation_id: 'c123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conversation_id?: string | number | null,
+  interaction_id?: string | number | null,
+  tool_call_id?: string | number | null,
+  component?: string | number | null,
+  component_version?: string | number | null,
+  type?: string | number | null,
+  value?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`conversations.sendMessage`
+
+Lets the PAL answer a text in a live conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.sendMessage({ conversation_id: 'c123456', text: 'What are your opening hours?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+| `text` | `string` | Yes | What the PAL should answer, as if the person had said it |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setContext
+
+`conversations.setContext`
+
+Tells the PAL something in a live conversation, without the others hearing it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.setContext({ conversation_id: 'c123456', context: 'The person is a new customer.', mode: 'append' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+| `context` | `string` | Yes | What the PAL should know from now on |
+| `mode` | `append \| replace` | Yes | append adds it, replace forgets the context it had |
+
+
+
+**Output:** `null`
+
+
+---
+
+## speak
+
+`conversations.speak`
+
+Lets the PAL say a text word by word in a live conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.conversations.speak({ conversation_id: 'c123456', text: 'We close in ten minutes.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | Conversation, from conversations.list |
+| `text` | `string` | Yes | What the PAL says, word by word |
+
+
+
+**Output:** `null`
+
+
+---
+

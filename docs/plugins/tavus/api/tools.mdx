@@ -1,0 +1,438 @@
+---
+title: "Tavus API: Tools"
+sidebarTitle: "Tools"
+description: "Tavus API reference for Tools: 5 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tools.create`
+
+Makes a tool. A PAL uses it after pals.attachTools. Without api and connectors, your own app gets the call.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.tools.create({ name: 'get_order', description: 'Finds an order by its number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name with letters, digits and _ |
+| `description` | `string` | Yes | What it does. The PAL reads this to decide when to use it |
+| `parameters` | `Record<string, JsonValue>` | No | What it needs, as a JSON schema of type object |
+| `api` | `object` | No | Address that Tavus calls when the PAL uses the tool. Not with connectors |
+| `connectors` | `object` | No | Work in other apps after a conversation. Only with trigger_type post_call |
+| `trigger_type` | `in_call \| post_call` | No | in_call: the PAL uses it while talking, post_call: it runs once after every conversation |
+| `origin` | `llm \| vision \| screen \| audio` | No | What makes it run: what is said, seen on camera, seen on a shared screen or heard. Only for in_call |
+| `on_call` | `generate_filler \| static_filler \| silent \| passthrough` | No | What the PAL does while it runs |
+| `on_resolve` | `generate_response \| response_in_result \| add_to_context \| fire_and_forget` | No | What the PAL does with the result |
+| `static_filler` | `string` | No | What it says while the tool runs. Needed for static_filler |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  url?: string,
+  method?: GET | POST | PUT | PATCH | DELETE | HEAD,
+  timeout?: number,
+  query_params?: Record<string, string>,
+  body_template?: Record<string, JsonValue>,
+  content_type?: string
+}
+```
+</Accordion>
+
+<Accordion title="connectors full type">
+
+```text
+{
+  connector_ids: string[],
+  task: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+| `is_system_tool` | `boolean \| number \| string \| null` | No | — |
+| `trigger_type` | `string \| number \| null` | No | — |
+| `origin` | `string \| number \| null` | No | — |
+| `on_call` | `string \| number \| null` | No | — |
+| `on_resolve` | `string \| number \| null` | No | — |
+| `static_filler` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  app_message?: boolean | number | string | null,
+  api?: {
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      location?: string | number | null,
+      secret?: string | number | null,
+      token_url?: string | number | null,
+      client_id?: string | number | null,
+      client_secret?: string | number | null,
+      scope?: string | number | null
+    } | null,
+    body_template?: Record<string, JsonValue> | null,
+    query_params?: Record<string, string | number> | null,
+    content_type?: string | number | null
+  } | null,
+  connectors?: {
+    connector_ids?: (string | number)[] | null,
+    task?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tools.delete`
+
+Deletes a tool for good. PALs cannot use it any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.tools.delete({ tool_id: 'tabc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| number` | Yes | Tool, from tools.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tools.get`
+
+Gives one tool, without the keys it holds.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.tools.get({ tool_id: 'tabc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| number` | Yes | Tool, from tools.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+| `is_system_tool` | `boolean \| number \| string \| null` | No | — |
+| `trigger_type` | `string \| number \| null` | No | — |
+| `origin` | `string \| number \| null` | No | — |
+| `on_call` | `string \| number \| null` | No | — |
+| `on_resolve` | `string \| number \| null` | No | — |
+| `static_filler` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  app_message?: boolean | number | string | null,
+  api?: {
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      location?: string | number | null,
+      secret?: string | number | null,
+      token_url?: string | number | null,
+      client_id?: string | number | null,
+      client_secret?: string | number | null,
+      scope?: string | number | null
+    } | null,
+    body_template?: Record<string, JsonValue> | null,
+    query_params?: Record<string, string | number> | null,
+    content_type?: string | number | null
+  } | null,
+  connectors?: {
+    connector_ids?: (string | number)[] | null,
+    task?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tools.list`
+
+Lists tools, without the keys they hold.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.tools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 1 |
+| `sort` | `asc \| desc` | No | Order |
+| `type` | `user \| system \| all` | No | user: your own tools, system: those every PAL has |
+| `name_or_uuid` | `string` | No | Only those with this in the name, or with this id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tool_id?: string | number | null,
+  owner_id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  parameters?: Record<string, JsonValue> | null,
+  delivery?: {
+    app_message?: boolean | number | string | null,
+    api?: {
+      url?: string | number | null,
+      method?: string | number | null,
+      timeout?: number | string | null,
+      headers?: Record<string, string | number> | null,
+      auth?: {
+        type?: string | number | null,
+        token?: string | number | null,
+        username?: string | number | null,
+        password?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null,
+        location?: string | number | null,
+        secret?: string | number | null,
+        token_url?: string | number | null,
+        client_id?: string | number | null,
+        client_secret?: string | number | null,
+        scope?: string | number | null
+      } | null,
+      body_template?: Record<string, JsonValue> | null,
+      query_params?: Record<string, string | number> | null,
+      content_type?: string | number | null
+    } | null,
+    connectors?: {
+      connector_ids?: (string | number)[] | null,
+      task?: string | number | null
+    } | null
+  } | null,
+  is_system_tool?: boolean | number | string | null,
+  trigger_type?: string | number | null,
+  origin?: string | number | null,
+  on_call?: string | number | null,
+  on_resolve?: string | number | null,
+  static_filler?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tools.update`
+
+Changes a tool for every PAL that has it. Fields left out stay, also those inside api.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.tools.update({ tool_id: 'tabc123def456', description: 'Finds an order by its number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| number` | Yes | Tool, from tools.list |
+| `name` | `string` | No | Name with letters, digits and _ |
+| `description` | `string` | No | What it does. The PAL reads this to decide when to use it |
+| `parameters` | `Record<string, JsonValue>` | No | What it needs, as a JSON schema of type object |
+| `api` | `object` | No | Address that Tavus calls when the PAL uses the tool. Not with connectors |
+| `connectors` | `object` | No | Work in other apps after a conversation. Only with trigger_type post_call |
+| `trigger_type` | `in_call \| post_call` | No | in_call: the PAL uses it while talking, post_call: it runs once after every conversation |
+| `origin` | `llm \| vision \| screen \| audio` | No | What makes it run: what is said, seen on camera, seen on a shared screen or heard. Only for in_call |
+| `on_call` | `generate_filler \| static_filler \| silent \| passthrough` | No | What the PAL does while it runs |
+| `on_resolve` | `generate_response \| response_in_result \| add_to_context \| fire_and_forget` | No | What the PAL does with the result |
+| `static_filler` | `string` | No | What it says while the tool runs. Needed for static_filler |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  url?: string,
+  method?: GET | POST | PUT | PATCH | DELETE | HEAD,
+  timeout?: number,
+  query_params?: Record<string, string>,
+  body_template?: Record<string, JsonValue>,
+  content_type?: string
+}
+```
+</Accordion>
+
+<Accordion title="connectors full type">
+
+```text
+{
+  connector_ids: string[],
+  task: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `parameters` | `Record<string, JsonValue> \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+| `is_system_tool` | `boolean \| number \| string \| null` | No | — |
+| `trigger_type` | `string \| number \| null` | No | — |
+| `origin` | `string \| number \| null` | No | — |
+| `on_call` | `string \| number \| null` | No | — |
+| `on_resolve` | `string \| number \| null` | No | — |
+| `static_filler` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  app_message?: boolean | number | string | null,
+  api?: {
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null,
+      name?: string | number | null,
+      value?: string | number | null,
+      location?: string | number | null,
+      secret?: string | number | null,
+      token_url?: string | number | null,
+      client_id?: string | number | null,
+      client_secret?: string | number | null,
+      scope?: string | number | null
+    } | null,
+    body_template?: Record<string, JsonValue> | null,
+    query_params?: Record<string, string | number> | null,
+    content_type?: string | number | null
+  } | null,
+  connectors?: {
+    connector_ids?: (string | number)[] | null,
+    task?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

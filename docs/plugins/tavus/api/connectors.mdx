@@ -1,0 +1,344 @@
+---
+title: "Tavus API: Connectors"
+sidebarTitle: "Connectors"
+description: "Tavus API reference for Connectors: 8 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`connectors.check`
+
+Checks that a conversation can reach the app. It uses no tool there.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.connectors.check({ connector_id: 'c8-58ea0f6420b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number` | Yes | Connection, from connectors.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `tool_count` | `number \| string \| null` | No | — |
+| `tool_names` | `(string \| number)[] \| null` | No | — |
+| `latency_ms` | `number \| string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  http_status?: number | string | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`connectors.create`
+
+Makes a connection to an app over MCP. No PAL uses it before pals.update names it.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.connectors.create({ name: 'Linear', server_url: 'https://mcp.linear.app/mcp', sign_in: 'oauth2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `server_url` | `string` | Yes | Address of the MCP server |
+| `sign_in` | `oauth2 \| none` | Yes | oauth2: open authorize_url of the reply to sign in, none: the server is public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `team_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `server_url` | `string \| number \| null` | No | — |
+| `auth_config` | `Record<string, JsonValue> \| null` | No | — |
+| `selected_tool_names` | `(string \| number)[] \| null` | No | — |
+| `oauth_status` | `string \| number \| null` | No | — |
+| `oauth_scopes` | `(string \| number)[] \| null` | No | — |
+| `access_token_expires_at` | `string \| number \| null` | No | — |
+| `last_indexed_at` | `string \| number \| null` | No | — |
+| `last_index_error` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `authorize_url` | `string \| number \| null` | No | — |
+| `oauth_state` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`connectors.delete`
+
+Deletes a connection for good. PALs do without it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.connectors.delete({ connector_id: 'c8-58ea0f6420b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number` | Yes | Connection, from connectors.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`connectors.get`
+
+Gives a connection and tells whether it is signed in.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.connectors.get({ connector_id: 'c8-58ea0f6420b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number` | Yes | Connection, from connectors.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `team_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `server_url` | `string \| number \| null` | No | — |
+| `auth_config` | `Record<string, JsonValue> \| null` | No | — |
+| `selected_tool_names` | `(string \| number)[] \| null` | No | — |
+| `oauth_status` | `string \| number \| null` | No | — |
+| `oauth_scopes` | `(string \| number)[] \| null` | No | — |
+| `access_token_expires_at` | `string \| number \| null` | No | — |
+| `last_indexed_at` | `string \| number \| null` | No | — |
+| `last_index_error` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`connectors.list`
+
+Lists connections to other apps over MCP, without the keys they hold.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.connectors.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connector_id?: string | number | null,
+  owner_id?: number | string | null,
+  team_id?: number | string | null,
+  name?: string | number | null,
+  source?: string | number | null,
+  server_url?: string | number | null,
+  auth_config?: Record<string, JsonValue> | null,
+  selected_tool_names?: (string | number)[] | null,
+  oauth_status?: string | number | null,
+  oauth_scopes?: (string | number)[] | null,
+  access_token_expires_at?: string | number | null,
+  last_indexed_at?: string | number | null,
+  last_index_error?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTools
+
+`connectors.listTools`
+
+Lists the tools an app offers right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.connectors.listTools({ connector_id: 'c8-58ea0f6420b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number` | Yes | Connection, from connectors.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+| `selected_tool_names` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  inputSchema?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reconnect
+
+`connectors.reconnect`
+
+Gives a new link to sign in to the app of a connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.connectors.reconnect({ connector_id: 'c8-58ea0f6420b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number` | Yes | Connection, from connectors.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorize_url` | `string \| number \| null` | No | — |
+| `oauth_state` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`connectors.rename`
+
+Renames a connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.connectors.rename({ connector_id: 'c8-58ea0f6420b2', name: 'Linear (production)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number` | Yes | Connection, from connectors.list |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `team_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `server_url` | `string \| number \| null` | No | — |
+| `auth_config` | `Record<string, JsonValue> \| null` | No | — |
+| `selected_tool_names` | `(string \| number)[] \| null` | No | — |
+| `oauth_status` | `string \| number \| null` | No | — |
+| `oauth_scopes` | `(string \| number)[] \| null` | No | — |
+| `access_token_expires_at` | `string \| number \| null` | No | — |
+| `last_indexed_at` | `string \| number \| null` | No | — |
+| `last_index_error` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

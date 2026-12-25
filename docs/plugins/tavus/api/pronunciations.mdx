@@ -1,0 +1,278 @@
+---
+title: "Tavus API: Pronunciations"
+sidebarTitle: "Pronunciations"
+description: "Tavus API reference for Pronunciations: 5 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pronunciations.create`
+
+Makes a word list. A PAL uses it after pals.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.pronunciations.create({
+	name: 'Brand names',
+	rules: [{
+		text: 'Tavus',
+		pronunciation: 'TAH-vus',
+		type: 'alias',
+		case_sensitive: false,
+		word_boundaries: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `rules` | `object[]` | Yes | Words and how to say them. They replace the old ones |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  text: string,
+  pronunciation: string,
+  type: alias | ipa,
+  case_sensitive?: boolean,
+  word_boundaries?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pronunciation_dictionary_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  text?: string | number | null,
+  pronunciation?: string | number | null,
+  type?: string | number | null,
+  case_sensitive?: boolean | number | string | null,
+  word_boundaries?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pronunciations.delete`
+
+Deletes a word list for good, also from the PALs that have it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.pronunciations.delete({ dictionary_id: 'pd_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string \| number` | Yes | Word list, from pronunciations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pronunciations.get`
+
+Gives a word list with its words.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pronunciations.get({ dictionary_id: 'pd_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string \| number` | Yes | Word list, from pronunciations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pronunciation_dictionary_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  text?: string | number | null,
+  pronunciation?: string | number | null,
+  type?: string | number | null,
+  case_sensitive?: boolean | number | string | null,
+  word_boundaries?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pronunciations.list`
+
+Lists word lists that say how words are spoken.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.pronunciations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 0 |
+| `sort` | `asc \| desc` | No | Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pronunciation_dictionary_id?: string | number | null,
+  name?: string | number | null,
+  rules_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pronunciations.update`
+
+Changes the name or replaces all words of a word list, for every PAL that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pronunciations.update({ dictionary_id: 'pd_abc123def456', name: 'Brand names' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string \| number` | Yes | Word list, from pronunciations.list |
+| `name` | `string` | No | Name |
+| `rules` | `object[]` | No | Words and how to say them. They replace the old ones |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  text: string,
+  pronunciation: string,
+  type: alias | ipa,
+  case_sensitive?: boolean,
+  word_boundaries?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pronunciation_dictionary_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  text?: string | number | null,
+  pronunciation?: string | number | null,
+  type?: string | number | null,
+  case_sensitive?: boolean | number | string | null,
+  word_boundaries?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

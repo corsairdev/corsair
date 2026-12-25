@@ -1,0 +1,322 @@
+---
+title: "Tavus API: Faces"
+sidebarTitle: "Faces"
+description: "Tavus API reference for Faces: 7 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`faces.create`
+
+Makes a face that looks like the person in a video or picture. Only do this for somebody who agreed to it. It costs one of the faces of your plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.faces.create({ face_name: 'Rio', train_video_url: 'https://example.org/training.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_name` | `string` | Yes | Name |
+| `train_video_url` | `string` | No | Video of the person to learn from. Give this or train_image_url |
+| `train_image_url` | `string` | No | Picture of the person to learn from. Give default_voice_id too |
+| `default_voice_id` | `string` | No | Voice, from voices.list |
+| `auto_fix_training_image` | `boolean` | No | true lets an AI repair a picture that does not fit |
+| `model_name` | `phoenix-4.5 \| phoenix-4 \| phoenix-3` | No | Model. Left out, phoenix-4.5 |
+| `properties` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  background_green_screen?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`faces.delete`
+
+Deletes a face. No conversation can use it any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.faces.delete({ face_id: 'r4b03c679d42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number` | Yes | Face, from faces.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## erase
+
+`faces.erase`
+
+Deletes a face with the video it was made from. Nothing can bring it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.faces.erase({ face_id: 'r4b03c679d42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number` | Yes | Face, from faces.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`faces.get`
+
+Gives a face and tells whether it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.faces.get({ face_id: 'r4b03c679d42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number` | Yes | Face, from faces.list |
+| `verbose` | `boolean` | No | true adds the kind of face, and if your plan has it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number \| null` | No | — |
+| `face_name` | `string \| number \| null` | No | — |
+| `default_voice_id` | `string \| number \| null` | No | — |
+| `original_voice_id` | `string \| number \| null` | No | — |
+| `thumbnail_video_url` | `string \| number \| null` | No | — |
+| `training_progress` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `finetune_status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `error_message` | `string \| number \| null` | No | — |
+| `face_type` | `string \| number \| null` | No | — |
+| `model_name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`faces.list`
+
+Lists faces: yours and those of Tavus.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.faces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 0 |
+| `verbose` | `boolean` | No | true adds the kind of face, and if your plan has it |
+| `face_type` | `user \| system` | No | user: your own faces, system: those of Tavus |
+| `face_ids` | `string[]` | No | Only these faces |
+| `model_name` | `phoenix-4.5 \| phoenix-4 \| phoenix-3` | No | Only faces of this model |
+| `only_available` | `boolean` | No | false also gives faces your plan does not have |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  face_id?: string | number | null,
+  face_name?: string | number | null,
+  default_voice_id?: string | number | null,
+  original_voice_id?: string | number | null,
+  thumbnail_video_url?: string | number | null,
+  training_progress?: string | number | null,
+  status?: string | number | null,
+  finetune_status?: string | number | null,
+  created_at?: string | number | null,
+  face_type?: string | number | null,
+  model_name?: string | number | null,
+  available_for_plan?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`faces.update`
+
+Changes the name or voice of a face.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.faces.update({ face_id: 'r4b03c679d42', face_name: 'Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number` | Yes | Face, from faces.list |
+| `face_name` | `string` | No | New name |
+| `default_voice_id` | `string` | No | Voice it speaks with, from voices.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string \| number \| null` | No | — |
+| `face_name` | `string \| number \| null` | No | — |
+| `default_voice_id` | `string \| number \| null` | No | — |
+| `original_voice_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## validateImage
+
+`faces.validateImage`
+
+Checks a picture before faces.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.faces.validateImage({
+	image: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| object` | Yes | JPEG, PNG, WebP or HEIC picture, up to 20 MB |
+| `model` | `phoenix-4.5 \| phoenix-4` | No | Model you will give to faces.create |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passed` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `checks` | `object[]` | Yes | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  passed?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  scene_description?: string | number | null,
+  issues?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

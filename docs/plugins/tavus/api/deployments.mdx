@@ -1,0 +1,287 @@
+---
+title: "Tavus API: Deployments"
+sidebarTitle: "Deployments"
+description: "Tavus API reference for Deployments: 6 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deployments.create`
+
+Makes a deployment as a draft. Nobody can use it before deployments.setStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.deployments.create({ pal_id: 'p22f53b7b4b9', channel: 'widget', name: 'Support widget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string` | Yes | AI person, from pals.list |
+| `channel` | `widget \| embed \| landing-page` | Yes | widget: a button on your website, embed: inside a page, landing-page: a page at Tavus |
+| `name` | `string` | Yes | Name |
+| `allowed_origins` | `string[]` | No | Websites that may show it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `channel` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `has_password` | `boolean \| number \| string \| null` | No | — |
+| `customization` | `Record<string, JsonValue> \| null` | No | — |
+| `replica_thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_image_url` | `string \| number \| null` | No | — |
+| `limits` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_origins` | `(string \| number)[] \| null` | No | — |
+| `usage_total` | `number \| string \| null` | No | — |
+| `usage_today` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`deployments.delete`
+
+Deletes a deployment for good. It disappears from the websites that show it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.deployments.delete({ deployment_id: 'd1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number` | Yes | Deployment, from deployments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`deployments.get`
+
+Gives a deployment with how often it was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.deployments.get({ deployment_id: 'd1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number` | Yes | Deployment, from deployments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `channel` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `has_password` | `boolean \| number \| string \| null` | No | — |
+| `customization` | `Record<string, JsonValue> \| null` | No | — |
+| `replica_thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_image_url` | `string \| number \| null` | No | — |
+| `limits` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_origins` | `(string \| number)[] \| null` | No | — |
+| `usage_total` | `number \| string \| null` | No | — |
+| `usage_today` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+Lists deployments: PALs on a website or a page of their own.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.deployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string` | No | Only those of this PAL, from pals.list |
+| `search` | `string` | No | Only those with this in the name |
+| `status` | `(draft \| active \| inactive)[]` | No | Only these states |
+| `channel` | `(widget \| embed \| landing-page)[]` | No | Only these kinds |
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 0 |
+| `sort` | `asc \| desc` | No | Order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  deployment_id?: string | number | null,
+  pal_id?: string | number | null,
+  channel?: string | number | null,
+  status?: string | number | null,
+  name?: string | number | null,
+  has_password?: boolean | number | string | null,
+  customization?: Record<string, JsonValue> | null,
+  replica_thumbnail_video_url?: string | number | null,
+  thumbnail_video_url?: string | number | null,
+  thumbnail_image_url?: string | number | null,
+  limits?: Record<string, JsonValue> | null,
+  allowed_origins?: (string | number)[] | null,
+  usage_total?: number | string | null,
+  usage_today?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`deployments.setStatus`
+
+Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.deployments.setStatus({ deployment_id: 'd1234567890abcdef', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number` | Yes | Deployment, from deployments.list |
+| `status` | `active \| inactive` | Yes | active: every visitor can start conversations, inactive: nobody can |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `channel` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `has_password` | `boolean \| number \| string \| null` | No | — |
+| `customization` | `Record<string, JsonValue> \| null` | No | — |
+| `replica_thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_image_url` | `string \| number \| null` | No | — |
+| `limits` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_origins` | `(string \| number)[] \| null` | No | — |
+| `usage_total` | `number \| string \| null` | No | — |
+| `usage_today` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`deployments.update`
+
+Changes the name or the websites of a deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.deployments.update({ deployment_id: 'd1234567890abcdef', name: 'Support widget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number` | Yes | Deployment, from deployments.list |
+| `name` | `string` | No | New name |
+| `allowed_origins` | `string[]` | No | Websites that may show it. They replace the old ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `channel` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `has_password` | `boolean \| number \| string \| null` | No | — |
+| `customization` | `Record<string, JsonValue> \| null` | No | — |
+| `replica_thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_video_url` | `string \| number \| null` | No | — |
+| `thumbnail_image_url` | `string \| number \| null` | No | — |
+| `limits` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_origins` | `(string \| number)[] \| null` | No | — |
+| `usage_total` | `number \| string \| null` | No | — |
+| `usage_today` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

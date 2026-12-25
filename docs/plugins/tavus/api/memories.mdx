@@ -1,0 +1,428 @@
+---
+title: "Tavus API: Memories"
+sidebarTitle: "Memories"
+description: "Tavus API reference for Memories: 11 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFact
+
+`memories.addFact`
+
+Adds a fixed fact to a memory. The PAL uses it in the next conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.memories.addFact({ memory_store_id: 'm123456789abc', memory: 'Prefers concise answers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+| `memory` | `string` | Yes | What the PAL should always know about the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string \| number \| null` | No | — |
+| `memory` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`memories.create`
+
+Makes a memory of a PAL about a person before their first conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.memories.create({ pal_id: 'p22f53b7b4b9', participant_tag: 'user_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string` | Yes | AI person, from pals.list |
+| `participant_tag` | `string` | Yes | Your own id of the person, as in participant_tags of conversations.create |
+| `pinned_memories` | `string[]` | No | What the PAL should know about them, up to 30 facts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `participant_tag` | `string \| number \| null` | No | — |
+| `pinned_memories` | `object[]` | Yes | — |
+| `learned` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pinned_memories full type">
+
+```text
+{
+  memory_id?: string | number | null,
+  memory?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="learned full type">
+
+```text
+{
+  profile?: Record<string, JsonValue> | null,
+  timeline?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`memories.delete`
+
+Deletes a memory, with all facts and what the PAL learned.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.memories.delete({ memory_store_id: 'm123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFact
+
+`memories.deleteFact`
+
+Deletes a fixed fact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.memories.deleteFact({ memory_store_id: 'm123456789abc', memory_id: 'pm123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+| `memory_id` | `string \| number` | Yes | Fact, from memories.listFacts |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteProfile
+
+`memories.deleteProfile`
+
+Makes a PAL forget one thing it learned about a person.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.memories.deleteProfile({ memory_store_id: 'm123456789abc', path: 'preferences,communication_style' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+| `path` | `string` | Yes | What to forget: up to three names with commas, as memories.getLearned nests them |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteTimeline
+
+`memories.deleteTimeline`
+
+Makes a PAL forget one conversation, day, week or month.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.memories.deleteTimeline({ memory_store_id: 'm123456789abc', date: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+| `timestamp` | `string` | No | Time of one conversation, as memories.getLearned gives it |
+| `date` | `string` | No | One day |
+| `week` | `string` | No | One week, as memories.getLearned gives it |
+| `month` | `string` | No | One month |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`memories.get`
+
+Gives everything a PAL remembers about a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.memories.get({ memory_store_id: 'm123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number \| null` | No | — |
+| `participant_tag` | `string \| number \| null` | No | — |
+| `pinned_memories` | `object[]` | Yes | — |
+| `learned` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pinned_memories full type">
+
+```text
+{
+  memory_id?: string | number | null,
+  memory?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="learned full type">
+
+```text
+{
+  profile?: Record<string, JsonValue> | null,
+  timeline?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLearned
+
+`memories.getLearned`
+
+Gives what a PAL learned about a person by itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.memories.getLearned({ memory_store_id: 'm123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+| `type` | `profile \| timeline` | No | profile: what it knows about the person, timeline: what was talked about when |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `Record<string, JsonValue> \| null` | No | — |
+| `timeline` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`memories.list`
+
+Lists memories: what PALs remember about a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.memories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string` | No | Only those of this PAL, from pals.list |
+| `participant_tag` | `string` | No | Only memories about this person, by your own id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  memory_store_id?: string | number | null,
+  pal_id?: string | number | null,
+  participant_tag?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFacts
+
+`memories.listFacts`
+
+Lists the fixed facts in a memory.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.memories.listFacts({ memory_store_id: 'm123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pinned_memories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pinned_memories full type">
+
+```text
+{
+  memory_id?: string | number | null,
+  memory?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFact
+
+`memories.updateFact`
+
+Replaces the text of a fixed fact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.memories.updateFact({ memory_store_id: 'm123456789abc', memory_id: 'pm123456789abc', memory: 'Prefers concise answers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_store_id` | `string \| number` | Yes | Memory, from memories.list |
+| `memory_id` | `string \| number` | Yes | Fact, from memories.listFacts |
+| `memory` | `string` | Yes | New text of the fact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string \| number \| null` | No | — |
+| `memory` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

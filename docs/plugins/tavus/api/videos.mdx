@@ -1,0 +1,255 @@
+---
+title: "Tavus API: Videos"
+sidebarTitle: "Videos"
+description: "Tavus API reference for Videos: 6 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`videos.create`
+
+Makes a video of a face that speaks a script. It costs minutes of your plan and takes a while: videos.get tells when it is ready.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.videos.create({ face_id: 'r4b03c679d42', script: 'Hello from Tavus! Enjoy your new face.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `face_id` | `string` | Yes | Face that speaks, from faces.list |
+| `script` | `string` | No | What it says. Give this or audio_url |
+| `audio_url` | `string` | No | Recording to speak instead, as .wav or .mp3 |
+| `video_name` | `string` | No | Name |
+| `background_url` | `string` | No | Website to show behind it |
+| `background_source_url` | `string` | No | Video to show behind it. Not with background_url |
+| `watermark_image_url` | `string` | No | PNG or JPEG to lay over it |
+| `fast` | `boolean` | No | true is faster, without background, thumbnails and streaming |
+| `transparent_background` | `boolean` | No | true makes a .webm without background. Only with fast |
+| `properties` | `object` | No | How the website behind it scrolls |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  background_scroll?: boolean,
+  background_scroll_type?: human | smooth,
+  background_scroll_depth?: middle | bottom,
+  background_scroll_return?: return | halt,
+  start_with_wave?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number \| null` | No | — |
+| `video_name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `hosted_url` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`videos.delete`
+
+Deletes a video. videos.erase also removes its files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.videos.delete({ video_id: 'abcd123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number` | Yes | Video, from videos.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## erase
+
+`videos.erase`
+
+Deletes a video with all its files. Nothing can bring it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.videos.erase({ video_id: 'abcd123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number` | Yes | Video, from videos.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`videos.get`
+
+Gives a video with its state and links.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.videos.get({ video_id: 'abcd123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number` | Yes | Video, from videos.list |
+| `verbose` | `boolean` | No | true adds the still and moving thumbnails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number \| null` | No | — |
+| `video_name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `stream_url` | `string \| number \| null` | No | — |
+| `hosted_url` | `string \| number \| null` | No | — |
+| `status_details` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `still_image_thumbnail_url` | `string \| number \| null` | No | — |
+| `gif_thumbnail_url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  script?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`videos.list`
+
+Lists videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.videos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_id?: string | number | null,
+  video_name?: string | number | null,
+  status?: string | number | null,
+  data?: {
+    script?: string | number | null
+  } | null,
+  download_url?: string | number | null,
+  hosted_url?: string | number | null,
+  stream_url?: string | number | null,
+  status_details?: string | number | null,
+  background_url?: string | number | null,
+  background_source_url?: string | number | null,
+  still_image_thumbnail_url?: string | number | null,
+  gif_thumbnail_url?: string | number | null,
+  error_details?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`videos.rename`
+
+Renames a video.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.videos.rename({ video_id: 'abcd123', video_name: 'Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number` | Yes | Video, from videos.list |
+| `video_name` | `string` | Yes | New name |
+
+
+
+**Output:** `null`
+
+
+---
+
