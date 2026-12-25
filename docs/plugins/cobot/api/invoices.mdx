@@ -1,0 +1,1743 @@
+---
+title: "Cobot API: Invoices"
+sidebarTitle: "Invoices"
+description: "Cobot API reference for Invoices: 11 `cobot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## charge
+
+`invoices.charge`
+
+Charge the saved payment methods for these invoices, in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.invoices.charge({
+	body: {
+		invoice_ids: ['89da3cb66b5e6b39007690854fd66da4', 'b8f21a71ac8df98d29de357180d27358'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invoice_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  relationships?: {
+    invoices?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      }[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create an invoice of your own in a space, for a member or for anyone else. The space can be set to send new invoices by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.invoices.create({
+	body: {
+		invoiceText: 'Thanks for your business!',
+		items: [{
+			description: '2h meeting room',
+			quantity: '2.0',
+			amount: { net: '20.0' },
+		}],
+		space_id: '99da6cb66b5e6b39007690854fd66df9',
+		membership_id: '89da3cb66b5e6b39007690854fd66da4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billingEmails?: string[],
+  notes?: string | null,
+  taxId?: number | string | null,
+  invoiceText?: string,
+  invoiceDate?: string,
+  recipientAddress?: {
+    name: string | null,
+    company: string | null,
+    street: string,
+    postCode: string,
+    city: string,
+    state?: string,
+    countryCode: string
+  } | {
+    name: string | null,
+    company: string | null,
+    fullAddress: string
+  },
+  items: {
+    description: string,
+    quantity?: string,
+    accountingCode?: string,
+    costCenter?: {
+      name: string,
+      number: string
+    } | null,
+    revenueAccount?: {
+      name: string,
+      number: string
+    } | null,
+    amount: {
+      net: string,
+      taxes?: {
+        rate: string,
+        name: string
+      }[] | null
+    },
+    paid?: boolean
+  }[],
+  writeOffCorrectedInvoice?: boolean,
+  space_id: string,
+  membership_id?: string,
+  corrected_invoice_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadPdf
+
+`invoices.downloadPdf`
+
+Download an invoice as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.invoices.downloadPdf({ invoice_id: '411f2702c500049ef4dc94229517631b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | — |
+| `e_invoice` | `boolean` | No | true leaves out everything about the payment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Read one invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.invoices.get({ invoice_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List the invoices of a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.invoices.list({
+	space_id: '99da6cb66b5e6b39007690854fd66df9',
+	from: '2027-01-01',
+	to: '2027-01-31',
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `debitor_id` | `number \| string` | No | To list invoices that belong to a single debitor (membership or team), pass the id of that membership or team. |
+| `membership_id` | `number \| string` | No | Same as `filter[debitorId]`, left for backward compatibility. Will be deprecated. |
+| `from` | `string` | No | List invoices for all debitors whose invoice date is within the given timespan. |
+| `to` | `string` | No | List invoices for all debitors whose invoice date is within the given timespan. |
+| `date_filter_field` | `dueDate \| invoiceDate \| remindAt` | No | What field to use for filtering the invoices by date. * When using `invoiceDate` (default), invoices are filtered based on the date the invoice was generated (this respects when invoices are generated before their due date). Only unpaid invoices are included. |
+| `paid_status` | `string[]` | No | Filter the invoices by their paid status. Can not be combined with any of the other filters. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`invoices.listPaymentMethods`
+
+List how an invoice can be paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.invoices.listPaymentMethods({ invoice_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | — |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    paymentProvider?: string | null,
+    enabledFor?: string[] | null,
+    providerAttributes?: {
+      publishableKey?: string | null
+    } | {
+      clientId?: number | string | null,
+      merchantId?: number | string | null
+    } | null,
+    supportsPayLater?: boolean | null
+  } | null,
+  relationships?: {
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpcoming
+
+`invoices.listUpcoming`
+
+Read the invoices that Cobot will make in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.invoices.listUpcoming({
+	space_id: '99da6cb66b5e6b39007690854fd66df9',
+	from: '2027-01-01',
+	to: '2027-01-31',
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `from` | `string` | Yes | The start of the timespan to list previews for. Must be today or in the future. |
+| `to` | `string` | Yes | The end of the timespan to list previews for. |
+| `date_filter_field` | `dueDate \| invoiceDate` | No | What field to use for filtering the invoice previews by date. * When using `invoiceDate` (default), previews are filtered based on the date the invoice would be generated (this respects when invoices are generated before their due date). |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lock
+
+`invoices.lock`
+
+Lock an invoice so that nobody can edit it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.invoices.lock({ invoice_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`invoices.search`
+
+Search the invoices of a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.invoices.search({ space_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `query` | `string` | No | Text to search for. Optional if paid_status or sent_status is set (e.g. late for all late invoices). |
+| `paid_status` | `string[]` | No | Default: all. late returns unpaid invoices with remind_at date in the past. |
+| `sent_status` | `string[]` | No | Default: all. |
+| `sort_by` | `invoiceDate \| number \| paidStatus \| sentStatus \| company \| name \| totalAmount` | No | One from the list, default: invoiceDate. |
+| `sort_order` | `asc \| desc` | No | Default: desc. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendReminder
+
+`invoices.sendReminder`
+
+Email a reminder for an overdue invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.invoices.sendReminder({
+	body: {
+		to: 'joe@example.org',
+		subject: 'Invoice 12 is overdue',
+		body: 'Please pay invoice 12.',
+		invoice_id: '89da3cb66b5e6b39007690854fd66da4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  bcc?: string,
+  subject: string,
+  body: string,
+  invoice_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## unlock
+
+`invoices.unlock`
+
+Unlock an invoice so that it can be edited again. Cobot refuses if it has a final PDF or an e-invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.invoices.unlock({ invoice_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    invoiceText?: string | null,
+    billingEmails?: string[] | null,
+    publicUrl?: string | null,
+    invoiceDate?: string | null,
+    paidDate?: string | null,
+    paidStatus?: string | null,
+    dueDate?: string | null,
+    eInvoicingReady?: boolean | null,
+    remindAt?: string | null,
+    number?: string | null,
+    title?: string | null,
+    sentStatus?: string | null,
+    reminderStatus?: string | null,
+    sentRemindersCount?: number | string | null,
+    lastReminderSentAt?: string | null,
+    senderTaxId?: number | string | null,
+    taxId?: number | string | null,
+    taxIdName?: string | null,
+    pdf?: {
+      eInvoice?: boolean | null,
+      eInvoiceStandard?: string | null,
+      url?: string | null,
+      archived?: boolean | null
+    } | null,
+    chargeAt?: string | null,
+    canCharge?: boolean | null,
+    canUpdate?: boolean | null,
+    customerNumber?: string | null,
+    recipientAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    senderAddress?: {
+      name?: string | null,
+      company?: string | null,
+      fullAddress?: string | null,
+      street?: string | null,
+      postCode?: string | null,
+      city?: string | null,
+      state?: string | null,
+      countryCode?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    notes?: string | null,
+    items?: {
+      description?: string | null,
+      paid?: boolean | null,
+      quantity?: string | null,
+      accountingCode?: string | null,
+      costCenter?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      revenueAccount?: {
+        name?: string | null,
+        number?: string | null
+      } | null,
+      amount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      totalAmount?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    payableAmount?: string | null,
+    paidAmount?: string | null,
+    totalAmount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    contact?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    debitor?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    team?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    correctedInvoice?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    paymentMethods?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

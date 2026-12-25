@@ -1,0 +1,550 @@
+displayName: Cobot
+domain: cobot.me
+description: 'Run a coworking space in Cobot: bookings, members, events, visitors, charges and invoices.'
+category: calendar
+docsUrl: https://dev.cobot.me/api2
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Register an application at https://dev.cobot.me/oauth2_clients with your Corsair redirect URL and the scopes listed in the overview. Copy its client ID and client
+    secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for cobot. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Access token
+  check:
+    op: account.get
+overviewNote: 'Connect in one of two ways.
+
+
+  - **Access token.** Create one at dev.cobot.me under **Access Tokens** and choose the scopes the agent needs.
+
+  - **OAuth application.** Register one at dev.cobot.me under **OAuth Clients** with the redirect URL from Corsair.
+
+
+  Tokens don''t run out. They act as the person who made them, so most operations need an admin of the space.
+
+
+  Start with account.get. `adminOf` lists the spaces: use one of these IDs as `space_id`. Give other records by their ID, such as `resource_id` and `membership_id`. Times need
+  an offset, such as `2027-01-04T12:00:00Z`, and come back in UTC.
+
+
+  Use bookings.preview before bookings.create to see the price and whether the room is free. Cobot allows 60 calls a minute.
+
+
+  Scopes for an OAuth application: `read_allocations`, `read_articles`, `read_booking_credits`, `read_bookings`, `read_built_in_email_customizations`, `read_calendar_blockers`,
+  `read_check_ins`, `read_contacts`, `read_cost_centers`, `read_discount_codes`, `read_drop_in_pass_templates`, `read_drop_in_passes`, `read_event_attendances`, `read_event_messages`,
+  `read_events`, `read_external_bookings`, `read_external_resources`, `read_invoices`, `read_membership_profiles`, `read_memberships`, `read_networks`, `read_payment_methods`,
+  `read_products`, `read_published_membership_profiles`, `read_resources`, `read_revenue_accounts`, `read_space_billing_details`, `read_space_profiles`, `read_spaces`, `read_teams`,
+  `read_urls`, `read_user`, `write_bookings`, `write_charges`, `write_check_ins`, `write_drop_in_passes`, `write_event_attendances`, `write_event_messages`, `write_events`,
+  `write_external_bookings`, `write_invoice_reminders`, `write_invoices`, `write_issues`, `write_membership_profiles`, `write_payments`, `write_resources`.'
+examples:
+  read:
+    path: account.get
+    title: Read the user this connection acts as
+    args: {}
+  write:
+    path: bookings.updateText
+    title: Change the title, link or comments of a booking
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        title: Board meeting
+apiExamples:
+  spaces.get:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+  spaces.listUrls:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  spaces.getProfile:
+    args:
+      space_profile_id: 99da6cb66b5e6b39007690854fd66df9
+  spaces.listPaymentMethods:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  spaces.listCostCenters:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  spaces.listRevenueAccounts:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  spaces.getBillingDetails:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+  spaces.listEmailTexts:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  bookings.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+      page_size: 50
+  bookings.get:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+  bookings.listForMember:
+    args:
+      membership_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+      page_size: 50
+  bookings.listSeries:
+    args:
+      recurring_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  bookings.preview:
+    args:
+      body:
+        from: '2027-01-04T12:00:00Z'
+        to: '2027-01-04T14:00:00Z'
+        resource_ids:
+        - 99da6cb66b5e6b39007690854fd66df9
+        membership_id: 89da3cb66b5e6b39007690854fd66da4
+  bookings.create:
+    args:
+      body:
+        from: '2027-01-04T12:00:00Z'
+        to: '2027-01-04T14:00:00Z'
+        title: Team meeting
+        resource_id: 99da6cb66b5e6b39007690854fd66df9
+        membership_id: 89da3cb66b5e6b39007690854fd66da4
+  bookings.createAsMember:
+    args:
+      membership_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        from: '2027-01-04T12:00:00Z'
+        to: '2027-01-04T14:00:00Z'
+        title: Team meeting
+        resource_id: 99da6cb66b5e6b39007690854fd66df9
+  bookings.updateText:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        title: Board meeting
+  bookings.update:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        from: '2027-01-04T13:00:00Z'
+        to: '2027-01-04T15:00:00Z'
+  bookings.delete:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+  bookings.previewSeriesChange:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        from: '2027-01-04T13:00:00Z'
+        to: '2027-01-04T15:00:00Z'
+  bookings.updateSeries:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        title: Board meeting
+  bookings.deleteSeries:
+    args:
+      booking_id: 99da6cb66b5e6b39007690854fd66df9
+  allocations.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  allocations.get:
+    args:
+      allocation_id: 99da6cb66b5e6b39007690854fd66df9
+  calendarBlockers.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  calendarBlockers.get:
+    args:
+      calendar_blocker_id: 99da6cb66b5e6b39007690854fd66df9
+  resources.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  resources.get:
+    args:
+      resource_id: 99da6cb66b5e6b39007690854fd66df9
+  resources.listAvailable:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+  resources.getAvailability:
+    args:
+      resource_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+  resources.listAvailabilities:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+      resource_ids:
+      - 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  resources.create:
+    args:
+      body:
+        name: Room 1
+        capacity: 8
+        space_id: 99da6cb66b5e6b39007690854fd66df9
+        hidden: true
+  resources.update:
+    args:
+      resource_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        pricePerHour:
+          net: '25.0'
+          currency: EUR
+        hidden: false
+        units: 1
+        bookingCutoff: 60
+        cancellationPeriod: 24
+        minBookingDuration: 30
+  members.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  members.search:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      query: joe
+      page_size: 50
+  members.get:
+    args:
+      membership_id: 99da6cb66b5e6b39007690854fd66df9
+  members.listBookingCredits:
+    args:
+      membership_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  members.listCheckIns:
+    args:
+      membership_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+      page_size: 50
+  memberProfiles.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  memberProfiles.listPublished:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  memberProfiles.get:
+    args:
+      membership_profile_id: 99da6cb66b5e6b39007690854fd66df9
+  memberProfiles.update:
+    args:
+      membership_profile_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        aboutMe: I build furniture.
+  plans.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  teams.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  teams.get:
+    args:
+      team_id: 99da6cb66b5e6b39007690854fd66df9
+  contacts.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  contacts.search:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      query: joe
+      page_size: 50
+  contacts.get:
+    args:
+      contact_id: 99da6cb66b5e6b39007690854fd66df9
+  checkIns.create:
+    args:
+      body:
+        checkInToken: '0815'
+        space_id: 99da6cb66b5e6b39007690854fd66df9
+  checkIns.checkOut:
+    args:
+      check_in_id: 99da6cb66b5e6b39007690854fd66df9
+  checkIns.getCurrent:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      check_in_token: '0815'
+      page_size: 50
+  events.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+      published_state:
+      - published
+      page_size: 50
+  events.get:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+  events.listTags:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+  events.create:
+    args:
+      body:
+        from: '2027-02-01T18:00:00Z'
+        to: '2027-02-01T20:00:00Z'
+        title: Community breakfast
+        audience: membersOnly
+        space_id: 99da6cb66b5e6b39007690854fd66df9
+        resource_ids:
+        - 89da3cb66b5e6b39007690854fd66da4
+  events.update:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        title: Community lunch
+  events.publish:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+  events.unpublish:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+  events.delete:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+  eventAttendances.list:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  eventAttendances.get:
+    args:
+      event_attendance_id: 99da6cb66b5e6b39007690854fd66df9
+  eventAttendances.create:
+    args:
+      body:
+        event_id: b8f21a71ac8df98d29de357180d27358
+        membership_id: 89da3cb66b5e6b39007690854fd66da4
+  eventAttendances.delete:
+    args:
+      event_attendance_id: 99da6cb66b5e6b39007690854fd66df9
+  eventMessages.list:
+    args:
+      event_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  eventMessages.get:
+    args:
+      event_message_id: 99da6cb66b5e6b39007690854fd66df9
+  eventMessages.create:
+    args:
+      body:
+        trigger: attended
+        body: See you there!
+        event_id: b8f21a71ac8df98d29de357180d27358
+  eventMessages.update:
+    args:
+      event_message_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        body: See you at nine!
+  eventMessages.delete:
+    args:
+      event_message_id: 99da6cb66b5e6b39007690854fd66df9
+  visitorBookings.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+      page_size: 50
+  visitorBookings.get:
+    args:
+      external_booking_id: 99da6cb66b5e6b39007690854fd66df9
+  visitorBookings.updateNotes:
+    args:
+      external_booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        adminComments: Needs a projector
+  visitorBookings.update:
+    args:
+      external_booking_id: 99da6cb66b5e6b39007690854fd66df9
+      body:
+        numberOfVisitors: 4
+  visitorBookings.cancel:
+    args:
+      external_booking_id: 99da6cb66b5e6b39007690854fd66df9
+  visitorBookings.requestCancellation:
+    args:
+      external_booking_id: 99da6cb66b5e6b39007690854fd66df9
+  visitorResources.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  visitorResources.get:
+    args:
+      external_resource_id: 99da6cb66b5e6b39007690854fd66df9
+  visitorResources.listAvailable:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+  visitorResources.getAvailability:
+    args:
+      external_resource_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+  dropInPasses.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      valid_on_from: '2027-01-04'
+      valid_on_to: '2027-01-04'
+      page_size: 50
+  dropInPasses.get:
+    args:
+      drop_in_passe_id: 99da6cb66b5e6b39007690854fd66df9
+  dropInPasses.cancel:
+    args:
+      drop_in_passe_id: 99da6cb66b5e6b39007690854fd66df9
+  dropInPassTemplates.get:
+    args:
+      drop_in_pass_template_id: 99da6cb66b5e6b39007690854fd66df9
+  dropInPassTemplates.getAvailability:
+    args:
+      drop_in_pass_template_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+  discountCodes.find:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      code: SPRING10
+      discounted_id: 89da3cb66b5e6b39007690854fd66da4
+  charges.create:
+    args:
+      body:
+        description: Coffee
+        amount:
+          net: '10.5'
+        quantity: '2.0'
+        membership_id: 89da3cb66b5e6b39007690854fd66da4
+        space_id: 99da6cb66b5e6b39007690854fd66df9
+  invoices.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  invoices.search:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  invoices.get:
+    args:
+      invoice_id: 99da6cb66b5e6b39007690854fd66df9
+  invoices.listUpcoming:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-01'
+      to: '2027-01-31'
+      page_size: 50
+  invoices.listPaymentMethods:
+    args:
+      invoice_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  invoices.create:
+    args:
+      body:
+        invoiceText: Thanks for your business!
+        items:
+        - description: 2h meeting room
+          quantity: '2.0'
+          amount:
+            net: '20.0'
+        space_id: 99da6cb66b5e6b39007690854fd66df9
+        membership_id: 89da3cb66b5e6b39007690854fd66da4
+  invoices.charge:
+    args:
+      body:
+        invoice_ids:
+        - 89da3cb66b5e6b39007690854fd66da4
+        - b8f21a71ac8df98d29de357180d27358
+  invoices.sendReminder:
+    args:
+      body:
+        to: joe@example.org
+        subject: Invoice 12 is overdue
+        body: Please pay invoice 12.
+        invoice_id: 89da3cb66b5e6b39007690854fd66da4
+  invoices.lock:
+    args:
+      invoice_id: 99da6cb66b5e6b39007690854fd66df9
+  invoices.unlock:
+    args:
+      invoice_id: 99da6cb66b5e6b39007690854fd66df9
+  refunds.create:
+    args:
+      body:
+        amount: '20.0'
+        invoice_id: 89da3cb66b5e6b39007690854fd66da4
+  products.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  products.get:
+    args:
+      product_id: 99da6cb66b5e6b39007690854fd66df9
+  articles.list:
+    args:
+      space_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  articles.get:
+    args:
+      article_id: 99da6cb66b5e6b39007690854fd66df9
+  issues.create:
+    args:
+      body:
+        subject: Broken lamp
+        message: The lamp in room 1 is broken.
+        space_id: 99da6cb66b5e6b39007690854fd66df9
+  networks.get:
+    args:
+      network_id: 99da6cb66b5e6b39007690854fd66df9
+  networks.listMembers:
+    args:
+      network_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  networks.searchMembers:
+    args:
+      network_id: 99da6cb66b5e6b39007690854fd66df9
+      query: joe
+      page_size: 50
+  networks.listResources:
+    args:
+      network_id: 99da6cb66b5e6b39007690854fd66df9
+      page_size: 50
+  networks.listAvailableResources:
+    args:
+      network_id: 99da6cb66b5e6b39007690854fd66df9
+      from: '2027-01-04T09:00:00Z'
+      to: '2027-01-04T17:00:00Z'
+  invoices.downloadPdf:
+    args:
+      invoice_id: 411f2702c500049ef4dc94229517631b

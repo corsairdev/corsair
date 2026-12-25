@@ -1,0 +1,117 @@
+---
+title: "Cobot API: Plans"
+sidebarTitle: "Plans"
+description: "Cobot API reference for Plans: 1 `cobot.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`plans.list`
+
+List the membership plans that count in a period, with prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.plans.list({
+	space_id: '99da6cb66b5e6b39007690854fd66df9',
+	from: '2027-01-01',
+	to: '2027-01-31',
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `from` | `string` | Yes | Only return membership plans that have been active from the given date on. |
+| `to` | `string` | Yes | Only return membership plans that have been active until the given date. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    accountingCode?: string | null,
+    canceledAt?: string | null,
+    cycleDuration?: number | string | null,
+    description?: string | null,
+    extras?: {
+      accountingCode?: string | null,
+      cycleDuration?: number | string | null,
+      name?: string | null,
+      pricePerCycle?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    }[] | null,
+    name?: string | null,
+    pricePerCycle?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    startsAt?: string | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
