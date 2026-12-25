@@ -1,0 +1,270 @@
+---
+title: "Dokploy API: Deployments"
+sidebarTitle: "Deployments"
+description: "Dokploy API reference for Deployments: 6 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByApplication
+
+`deployments.listByApplication`
+
+Lists the deployments of an application, the newest first, with their state and error.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.deployments.listByApplication({ applicationId: 'kQ3v9sLmZx0aTn4RwYb1C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | Application, from applications.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  applicationId?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  rollbackId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompose
+
+`deployments.listByCompose`
+
+Lists the deployments of a compose service, the newest first, with their state and error.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.deployments.listByCompose({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  composeId?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByType
+
+`deployments.listByType`
+
+Lists the runs of a schedule, a backup, a volume backup, a preview or a server, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.deployments.listByType({ id: 'kQ3v9sLmZx0aTn4RwYb1C', type: 'schedule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the record the runs belong to |
+| `type` | `application \| compose \| server \| schedule \| previewDeployment \| backup \| volumeBackup` | Yes | Kind of record |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  backupId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listQueue
+
+`deployments.listQueue`
+
+Lists the deploys that wait or run right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.deployments.listQueue({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  data?: {
+    applicationId?: string | number | null,
+    titleLog?: string | number | null,
+    descriptionLog?: string | number | null,
+    type?: string | number | null,
+    applicationType?: string | number | null,
+    server?: boolean | number | string | null
+  } | null,
+  timestamp?: number | string | null,
+  processedOn?: number | string | null,
+  state?: string | number | null,
+  servicePath?: {
+    href?: string | number | null,
+    label?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecent
+
+`deployments.listRecent`
+
+Lists the last deployments of all applications and compose services.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.deployments.listRecent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  applicationId?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  application?: {
+    applicationId?: string | number | null,
+    name?: string | number | null,
+    appName?: string | number | null,
+    environment?: {
+      environmentId?: string | number | null,
+      name?: string | number | null,
+      project?: {
+        projectId?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## readLogs
+
+`deployments.readLogs`
+
+Reads the last lines of the log of one deployment, which show why a build failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.deployments.readLogs({ deploymentId: 'uV8nCw2XbQ5rTk7MhGs1F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | Deployment, from deployments.listByApplication |
+| `tail` | `number` | No | How many of the last lines to give, up to 10000. Left out, 100 |
+
+
+
+**Output:** `string \| number`
+
+
+---
+

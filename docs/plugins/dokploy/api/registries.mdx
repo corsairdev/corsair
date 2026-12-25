@@ -1,0 +1,130 @@
+---
+title: "Dokploy API: Registries"
+sidebarTitle: "Registries"
+description: "Dokploy API reference for Registries: 3 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`registries.create`
+
+Saves the login of a Docker registry and signs the server in to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.registries.create({
+	registryName: 'Our registry',
+	username: 'robot',
+	password: 'made-up',
+	registryUrl: 'registry.example.org',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryName` | `string` | Yes | Name |
+| `username` | `string` | Yes | User |
+| `password` | `string` | Yes | Password or token |
+| `registryUrl` | `string` | Yes | Address of the registry, without https:// |
+| `imagePrefix` | `string \| null` | No | Name put before the image names, such as your account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| number \| null` | No | — |
+| `registryName` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `registryUrl` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `registryType` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`registries.delete`
+
+Deletes the login of a registry and signs the server out. Private images from it can no longer be fetched.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.registries.delete({ registryId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | Yes | Registry, from registries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| number \| null` | No | — |
+| `registryName` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `registryUrl` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `registryType` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`registries.list`
+
+Lists the Docker registries. Passwords are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.registries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  registryId?: string | number | null,
+  registryName?: string | number | null,
+  username?: string | number | null,
+  registryUrl?: string | number | null,
+  createdAt?: string | number | null,
+  registryType?: string | number | null,
+  organizationId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

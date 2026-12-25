@@ -1,0 +1,80 @@
+---
+title: "Dokploy API: Redirects"
+sidebarTitle: "Redirects"
+description: "Dokploy API reference for Redirects: 2 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`redirects.create`
+
+Sends visitors of an application to another address. It works at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.redirects.create({
+	applicationId: 'kQ3v9sLmZx0aTn4RwYb1C',
+	regex: '^https://www\\.example\\.org/(.*)',
+	replacement: 'https://example.org/${1}',
+	permanent: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | Application, from applications.search |
+| `regex` | `string` | Yes | Pattern for the whole address |
+| `replacement` | `string` | Yes | Address to send people to, with $&#123;1&#125; for the first group |
+| `permanent` | `boolean` | Yes | true for a lasting redirect (308), which browsers remember, false for 307 |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## delete
+
+`redirects.delete`
+
+Takes a redirect away. It stops at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.redirects.delete({ redirectId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirectId` | `string` | Yes | Redirect, from the redirects of applications.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirectId` | `string \| number \| null` | No | — |
+| `regex` | `string \| number \| null` | No | — |
+| `replacement` | `string \| number \| null` | No | — |
+| `permanent` | `boolean \| number \| string \| null` | No | — |
+| `uniqueConfigKey` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+
+
+
+---
+

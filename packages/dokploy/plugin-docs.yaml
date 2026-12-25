@@ -1,0 +1,676 @@
+displayName: Dokploy
+domain: dokploy.com
+description: 'Run your own Dokploy server: deploy, start, stop and roll back applications, Docker Compose services
+  and databases, set domains and environment variables, read logs, and manage schedules, backups and projects.'
+category: developer
+readmeAuthLine: In Dokploy, open Settings > Profile > API/CLI Keys and make a key. The server address is the one
+  you open Dokploy at, such as https://dokploy.example.org. Corsair has to reach it over HTTPS from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://dokploy.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From Settings > Profile > API/CLI Keys
+  check:
+    op: projects.list
+overviewNote: 'In Dokploy, open Settings > Profile > API/CLI Keys and make a key. The server address is the one
+  you open Dokploy at, such as https://dokploy.example.org. Corsair has to reach it over HTTPS from the internet.
+
+
+  Tested with Dokploy 0.32.0. The key acts as the person who made it, in the organization it was made for. Passwords,
+  tokens and keys never come back, and an environment variable shows its name but not its value; the operations
+  called setVariables change single variables and keep the others. Most settings are only stored and count from
+  the next deploy, while domains, redirects, logins and external database ports work at once. A deploy is queued:
+  read the result with deployments.listByApplication and deployments.readLogs. Logs show what the app wrote, secrets
+  included. A name in Dokploy (name) differs from the name of its container (appName). Repositories of GitLab, Gitea
+  and Bitbucket can be used through their Git address.
+
+
+  [Dokploy API reference](https://docs.dokploy.com/docs/api)'
+examples:
+  read:
+    path: applications.search
+    title: Find an application
+    args:
+      name: shop
+      limit: 10
+  write:
+    path: applications.deploy
+    title: Deploy an application
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      title: Release 2.4
+apiExamples:
+  applications.create:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+  applications.get:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.reload:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.delete:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.stop:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.start:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.redeploy:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.setVariables:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      set:
+        LOG_LEVEL: info
+  applications.setBuild:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      buildType: nixpacks
+  applications.setGithubRepository:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      githubId: m6Tj0FgUi4OcSa8HlDx2K
+      owner: acme
+      repository: shop
+      branch: main
+  applications.setImage:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      dockerImage: nginx
+      registryUrl: registry.example.org
+      username: robot
+      password: made-up
+  applications.setGitRepository:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      customGitUrl: https://git.example.org/acme/shop.git
+      customGitBranch: main
+      customGitSSHKeyId: m6Tj0FgUi4OcSa8HlDx2K
+  applications.update:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      name: shop
+  applications.setRunOptions:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      replicas: 2
+  applications.deploy:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.cancelQueued:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.cancelBuild:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  applications.move:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      targetEnvironmentId: 3vdVV3mK5BImX9k_jXB3R
+  applications.search:
+    args: {}
+  applications.readLogs:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  backups.create:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      destinationId: m6Tj0FgUi4OcSa8HlDx2K
+      schedule: 0 3 * * *
+      prefix: shop/
+      database: shop
+      enabled: true
+      keepLatestCount: 14
+  backups.get:
+    args:
+      backupId: m6Tj0FgUi4OcSa8HlDx2K
+  backups.update:
+    args:
+      backupId: m6Tj0FgUi4OcSa8HlDx2K
+      destinationId: m6Tj0FgUi4OcSa8HlDx2K
+  backups.delete:
+    args:
+      backupId: m6Tj0FgUi4OcSa8HlDx2K
+  backups.run:
+    args:
+      backupId: m6Tj0FgUi4OcSa8HlDx2K
+  backups.listFiles:
+    args:
+      destinationId: m6Tj0FgUi4OcSa8HlDx2K
+      search: shop/
+  compose.create:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      composeFile: "services:\n  web:\n    image: nginx:1.29-alpine\n"
+  compose.get:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.readFile:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.update:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      name: shop
+  compose.setOptions:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      autoDeploy: true
+  compose.setFile:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      composeFile: "services:\n  web:\n    image: nginx:1.29-alpine\n"
+  compose.setGitRepository:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      customGitUrl: https://git.example.org/acme/shop.git
+      customGitBranch: main
+      customGitSSHKeyId: m6Tj0FgUi4OcSa8HlDx2K
+      composePath: docker-compose.yml
+  compose.setGithubRepository:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      githubId: m6Tj0FgUi4OcSa8HlDx2K
+      owner: acme
+      repository: shop
+      branch: main
+      composePath: docker-compose.yml
+  compose.setVariables:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      set:
+        LOG_LEVEL: info
+  compose.delete:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      deleteVolumes: false
+  compose.cancelQueued:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.cancelBuild:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.listServices:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.deploy:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.redeploy:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.stop:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.start:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  compose.createFromTemplate:
+    args:
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      id: kQ3v9sLmZx0aTn4RwYb1C
+  compose.listTemplates:
+    args: {}
+  compose.move:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      targetEnvironmentId: 3vdVV3mK5BImX9k_jXB3R
+  compose.search:
+    args: {}
+  compose.readLogs:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+      containerId: 9f2c41d07a3b
+  deployments.listByApplication:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  deployments.listByCompose:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  deployments.listRecent:
+    args: {}
+  deployments.listQueue:
+    args: {}
+  deployments.listByType:
+    args:
+      id: kQ3v9sLmZx0aTn4RwYb1C
+      type: schedule
+  deployments.readLogs:
+    args:
+      deploymentId: uV8nCw2XbQ5rTk7MhGs1F
+  destinations.create:
+    args:
+      name: shop
+      provider: Other
+      bucket: shop-backups
+      region: eu-central-1
+      endpoint: https://s3.example.org
+      accessKey: made-up
+      secretAccessKey: made-up
+  destinations.list:
+    args: {}
+  destinations.delete:
+    args:
+      destinationId: m6Tj0FgUi4OcSa8HlDx2K
+  containers.list:
+    args: {}
+  containers.restart:
+    args:
+      containerId: 9f2c41d07a3b
+  containers.start:
+    args:
+      containerId: 9f2c41d07a3b
+  containers.stop:
+    args:
+      containerId: 9f2c41d07a3b
+  containers.remove:
+    args:
+      containerId: 9f2c41d07a3b
+  containers.get:
+    args:
+      containerId: 9f2c41d07a3b
+  containers.listByService:
+    args:
+      appName: web-x1y2z3
+  domains.create:
+    args:
+      host: shop.example.org
+      https: true
+      certificateType: letsencrypt
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  domains.listByApplication:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  domains.listByCompose:
+    args:
+      composeId: p7Hs2KdQe8VfXu5JtNc0B
+  domains.suggestHost:
+    args:
+      appName: web-x1y2z3
+  domains.update:
+    args:
+      domainId: m6Tj0FgUi4OcSa8HlDx2K
+      host: shop.example.org
+  domains.get:
+    args:
+      domainId: m6Tj0FgUi4OcSa8HlDx2K
+  domains.delete:
+    args:
+      domainId: m6Tj0FgUi4OcSa8HlDx2K
+  domains.checkDns:
+    args:
+      domain: shop.example.org
+  gitProviders.list:
+    args: {}
+  gitProviders.listGithubRepositories:
+    args:
+      githubId: m6Tj0FgUi4OcSa8HlDx2K
+  gitProviders.listGithubBranches:
+    args:
+      repo: shop
+      owner: acme
+  databases.createMariadb:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      dockerImage: nginx
+      databaseName: shop
+      databaseUser: shop
+      databasePassword: madeUpPassword01
+      databaseRootPassword: madeUpPassword02
+  databases.createMongo:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      dockerImage: nginx
+      databaseUser: shop
+      databasePassword: madeUpPassword01
+  mounts.create:
+    args:
+      serviceType: application
+      serviceId: kQ3v9sLmZx0aTn4RwYb1C
+      type: volume
+      mountPath: /data
+      volumeName: web-data
+  mounts.delete:
+    args:
+      mountId: m6Tj0FgUi4OcSa8HlDx2K
+  mounts.update:
+    args:
+      mountId: m6Tj0FgUi4OcSa8HlDx2K
+      mountPath: /data
+  mounts.list:
+    args:
+      serviceType: application
+      serviceId: kQ3v9sLmZx0aTn4RwYb1C
+  databases.createMysql:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      dockerImage: nginx
+      databaseName: shop
+      databaseUser: shop
+      databasePassword: madeUpPassword01
+      databaseRootPassword: madeUpPassword02
+  notifications.createSlack:
+    args:
+      name: shop
+      webhookUrl: https://hooks.slack.example/services/made/up
+      channel: '#deploys'
+      appDeploy: true
+  notifications.createDiscord:
+    args:
+      name: shop
+      webhookUrl: https://discord.example/api/webhooks/made/up
+      appDeploy: true
+  notifications.delete:
+    args:
+      notificationId: m6Tj0FgUi4OcSa8HlDx2K
+  notifications.list:
+    args: {}
+  notifications.createCustom:
+    args:
+      name: shop
+      endpoint: https://hooks.example.org/dokploy
+      appDeploy: true
+  ports.create:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      publishedPort: 8081
+      targetPort: 80
+      protocol: tcp
+      publishMode: ingress
+  ports.delete:
+    args:
+      portId: m6Tj0FgUi4OcSa8HlDx2K
+  databases.createPostgres:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      dockerImage: nginx
+      databaseName: shop
+      databaseUser: shop
+      databasePassword: madeUpPassword01
+  databases.get:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.start:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.stop:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.setExternalPort:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      externalPort: 5433
+  databases.deploy:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.delete:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.setVariables:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      set:
+        LOG_LEVEL: info
+  databases.restart:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.update:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      name: shop
+  databases.setRunOptions:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      dockerImage: nginx
+  databases.changePassword:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      password: madeUpPassword03
+  databases.move:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+      targetEnvironmentId: 3vdVV3mK5BImX9k_jXB3R
+  databases.rebuild:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  databases.search:
+    args:
+      type: postgres
+  databases.readLogs:
+    args:
+      type: postgres
+      databaseId: f4Rm1ZyGt6WqLs9EoPa3D
+  previews.list:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  previews.delete:
+    args:
+      previewDeploymentId: m6Tj0FgUi4OcSa8HlDx2K
+  previews.redeploy:
+    args:
+      previewDeploymentId: m6Tj0FgUi4OcSa8HlDx2K
+  projects.create:
+    args:
+      name: shop
+  projects.get:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+  projects.list:
+    args: {}
+  projects.delete:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+  projects.update:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+      name: shop
+  projects.setVariables:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+      set:
+        LOG_LEVEL: info
+  projects.duplicate:
+    args:
+      sourceEnvironmentId: 3vdVV3mK5BImX9k_jXB3R
+      name: shop
+  redirects.create:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      regex: ^https://www\.example\.org/(.*)
+      replacement: https://example.org/${1}
+      permanent: false
+  redirects.delete:
+    args:
+      redirectId: m6Tj0FgUi4OcSa8HlDx2K
+  databases.createRedis:
+    args:
+      name: shop
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      dockerImage: nginx
+      databasePassword: madeUpPassword01
+  registries.create:
+    args:
+      registryName: Our registry
+      username: robot
+      password: made-up
+      registryUrl: registry.example.org
+  registries.delete:
+    args:
+      registryId: m6Tj0FgUi4OcSa8HlDx2K
+  registries.list:
+    args: {}
+  logins.create:
+    args:
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+      username: kim
+      password: made-up
+  logins.delete:
+    args:
+      securityId: m6Tj0FgUi4OcSa8HlDx2K
+  servers.get:
+    args:
+      serverId: s3Lx7PdYk1NvRz9BqWe4H
+  servers.list:
+    args: {}
+  maintenance.cleanImages:
+    args: {}
+  maintenance.cleanVolumes:
+    args: {}
+  maintenance.cleanContainers:
+    args: {}
+  maintenance.cleanBuildCache:
+    args: {}
+  server.getDiskUsage:
+    args: {}
+  server.getVersion:
+    args: {}
+  server.getHealth:
+    args: {}
+  sshKeys.list:
+    args: {}
+  nodes.list:
+    args: {}
+  containers.getStats:
+    args: {}
+  members.list:
+    args: {}
+  members.remove:
+    args:
+      userId: m6Tj0FgUi4OcSa8HlDx2K
+  members.invite:
+    args:
+      email: kim@example.org
+      role: member
+  members.listInvitations:
+    args: {}
+  members.revokeInvitation:
+    args:
+      email: kim@example.org
+  members.setRole:
+    args:
+      memberId: m6Tj0FgUi4OcSa8HlDx2K
+      role: member
+  schedules.create:
+    args:
+      name: shop
+      command: node scripts/clean-carts.js
+      cronExpression: 0 3 * * *
+      enabled: true
+      applicationId: kQ3v9sLmZx0aTn4RwYb1C
+  schedules.update:
+    args:
+      scheduleId: m6Tj0FgUi4OcSa8HlDx2K
+      name: shop
+  schedules.delete:
+    args:
+      scheduleId: m6Tj0FgUi4OcSa8HlDx2K
+  schedules.list:
+    args:
+      id: kQ3v9sLmZx0aTn4RwYb1C
+      scheduleType: application
+  schedules.get:
+    args:
+      scheduleId: m6Tj0FgUi4OcSa8HlDx2K
+  schedules.run:
+    args:
+      scheduleId: m6Tj0FgUi4OcSa8HlDx2K
+  rollbacks.run:
+    args:
+      rollbackId: m6Tj0FgUi4OcSa8HlDx2K
+  volumeBackups.list:
+    args:
+      id: kQ3v9sLmZx0aTn4RwYb1C
+      volumeBackupType: application
+  volumeBackups.create:
+    args:
+      serviceType: application
+      serviceId: kQ3v9sLmZx0aTn4RwYb1C
+      name: shop
+      volumeName: web-uploads
+      prefix: uploads/
+      cronExpression: 0 3 * * *
+      destinationId: m6Tj0FgUi4OcSa8HlDx2K
+      enabled: true
+      turnOff: false
+      keepLatestCount: 14
+  volumeBackups.get:
+    args:
+      volumeBackupId: m6Tj0FgUi4OcSa8HlDx2K
+  volumeBackups.delete:
+    args:
+      volumeBackupId: m6Tj0FgUi4OcSa8HlDx2K
+  volumeBackups.update:
+    args:
+      volumeBackupId: m6Tj0FgUi4OcSa8HlDx2K
+      name: shop
+  volumeBackups.run:
+    args:
+      volumeBackupId: m6Tj0FgUi4OcSa8HlDx2K
+  environments.create:
+    args:
+      name: shop
+      projectId: BtM4MerpA8yHsP058lHZw
+  environments.get:
+    args:
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+  environments.list:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+  environments.delete:
+    args:
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+  environments.update:
+    args:
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      name: shop
+  environments.setVariables:
+    args:
+      environmentId: 3vdVV3mK5BImX9k_jXB3R
+      set:
+        LOG_LEVEL: info
+  tags.create:
+    args:
+      name: shop
+  tags.list:
+    args: {}
+  tags.delete:
+    args:
+      tagId: m6Tj0FgUi4OcSa8HlDx2K
+  tags.assign:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+      tagId: m6Tj0FgUi4OcSa8HlDx2K
+  tags.unassign:
+    args:
+      projectId: BtM4MerpA8yHsP058lHZw
+      tagId: m6Tj0FgUi4OcSa8HlDx2K

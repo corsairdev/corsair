@@ -1,0 +1,701 @@
+import { send, server } from './client';
+import type { routes } from './endpoints/routes';
+import { dokployEndpointInputSchemas as inputs } from './index';
+
+const options = JSON.stringify({
+	baseUrl: 'https://dokploy.example.org',
+	key: 'fixture',
+});
+type Id = keyof typeof routes;
+// Each test checks its own body.
+let calls: { method?: string; url: string; body: unknown }[];
+let replies: Response[];
+// Some replies are broken on purpose.
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+const empty = () => new Response('');
+const failure = async (call: Promise<unknown>): Promise<Error> =>
+	call.then(
+		() => {
+			throw new Error('The call was expected to fail');
+		},
+		(error) => error,
+	);
+
+beforeEach(() => {
+	calls = [];
+	replies = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		calls.push({
+			method: init?.method,
+			url: String(url).replace('https://dokploy.example.org/api/', ''),
+			body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body,
+		});
+		const reply = replies.shift();
+		if (!reply) throw new Error('No reply was prepared for this request');
+		return reply;
+	});
+});
+afterEach(() => {
+	expect(replies).toHaveLength(0);
+	jest.restoreAllMocks();
+});
+const paths = () => calls.map(({ method, url }) => `${method} ${url}`);
+
+test.each([
+	['https://dokploy.example.org', 'https://dokploy.example.org'],
+	['dokploy.example.org/', 'https://dokploy.example.org'],
+	[
+		'https://dokploy.example.org/dashboard/projects',
+		'https://dokploy.example.org',
+	],
+	['https://dokploy.example.org/api', 'https://dokploy.example.org'],
+	[
+		'https://dokploy.example.org:3000/swagger',
+		'https://dokploy.example.org:3000',
+	],
+	['http://localhost:3000', 'http://localhost:3000'],
+])('reads the server address %s', (raw, expected) => {
+	expect(server(raw)).toBe(expected);
+});
+
+test.each([
+	'http://dokploy.example.org',
+	'https://user:pass@dokploy.example.org',
+	'https://dokploy.example.org\\@evil.example',
+	'ftp://dokploy.example.org',
+	'https://',
+])('refuses the server address %s', (raw) => {
+	expect(() => server(raw)).toThrow('Invalid server URL');
+});
+
+test.each([
+	[401, { message: 'Unauthorized' }, 'credentials were not accepted'],
+	[
+		403,
+		{ message: 'You are not authorized to access private', code: 'FORBIDDEN' },
+		'has no right to this',
+	],
+	[
+		404,
+		{ message: 'Application private not found', code: 'NOT_FOUND' },
+		'no such record',
+	],
+	[400, { message: 'No running container found for private' }, 'not running'],
+	[
+		400,
+		{ message: 'private', code: 'BAD_REQUEST', issues: [{ path: ['host'] }] },
+		'Check host.',
+	],
+	[
+		400,
+		{ message: 'login attempt to http://private failed' },
+		'did not accept this login',
+	],
+	[429, { message: 'Rate limit exceeded. private' }, 'too many requests'],
+	[500, { message: 'Error private' }, 'the server had a fault'],
+	[500, 'private', 'the server had a fault'],
+])('explains a %i', async (status, body, words) => {
+	replies = [json(body, status)];
+	const error = await failure(
+		send(options, 'applications.get', { applicationId: 'a1' }),
+	);
+	expect(error).toMatchObject({ status });
+	expect(error.message).toContain(words);
+	expect(error.message).not.toContain('private');
+});
+
+test('no secret of an application comes back', async () => {
+	replies = [
+		json({
+			applicationId: 'a1',
+			customGitSSHKeyId: 'k1',
+			env: 'DB=postgres://u:hunter2@db/x\nLOG=info',
+			previewEnv: 'P=hunter2',
+			buildArgs: 'NPM_TOKEN=hunter2',
+			buildSecrets: null,
+			password: 'hunter2',
+			refreshToken: 'hunter2',
+			customGitUrl: 'https://sam:hunter2@git.example.org/a.git?token=hunter2',
+			command:
+				'run --password hunter2 --url https://a:hunter2@h.example TOKEN=hunter2 -v',
+			security: [{ securityId: 's1', username: 'kim', password: 'hunter2' }],
+			mounts: [{ mountId: 'm1', filePath: 'a.conf', content: 'hunter2' }],
+			registry: { registryId: 'r1', password: 'hunter2' },
+			deployments: [
+				{
+					errorMessage: 'https://a:hunter2@h.example failed',
+					rollback: { rollbackId: 'b1', fullContext: { env: 'hunter2' } },
+				},
+			],
+			server: {
+				sshKey: { privateKey: 'hunter2', publicKey: 'ssh-ed25519 AAAA' },
+			},
+			composeFile: 'PW: hunter2',
+			additionalFlags: ['--pw=hunter2'],
+			previewBuildArgs: '',
+		}),
+	];
+	const app = await send(options, 'applications.get', { applicationId: 'a1' });
+	expect(JSON.stringify(app)).not.toContain('hunter2');
+	expect(app).toMatchObject({
+		customGitSSHKeyId: 'k1',
+		env: ['DB', 'LOG'],
+		previewEnv: ['P'],
+		buildArgs: ['NPM_TOKEN'],
+		buildSecrets: null,
+		additionalFlags: ['[hidden]'],
+		previewBuildArgs: [],
+		customGitUrl: 'https://git.example.org/a.git',
+		security: [{ username: 'kim', password: '[hidden]' }],
+		mounts: [{ filePath: 'a.conf', content: '[hidden]' }],
+		server: { sshKey: { publicKey: 'ssh-ed25519 AAAA' } },
+	});
+});
+
+test('of a notification only the host of its address comes back', async () => {
+	replies = [
+		json([
+			{
+				slack: {
+					slackId: 's1',
+					webhookUrl: 'https://hooks.example/hunter2',
+					channel: '#a',
+				},
+			},
+			{
+				custom: {
+					endpoint: 'https://a:hunter2@h.example/hunter2?k=hunter2',
+					headers: { k: 'hunter2' },
+				},
+			},
+			{ telegram: { botToken: 'hunter2', chatId: '5' } },
+		]),
+	];
+	const list = await send(options, 'notifications.list', {});
+	expect(JSON.stringify(list)).not.toContain('hunter2');
+	expect(list).toMatchObject([
+		{ slack: { slackId: 's1', channel: '#a' } },
+		{ custom: { endpoint: 'https://h.example' } },
+		{ telegram: { chatId: '5' } },
+	]);
+});
+
+test('an invitation comes back without the id that lets people in', async () => {
+	const invitation = {
+		id: 'hunter2',
+		email: 'kim@example.org',
+		role: 'member',
+		status: 'pending',
+	};
+	replies = [json(invitation), json([invitation])];
+	const { id: _, ...shown } = invitation;
+	expect(
+		await send(options, 'members.invite', {
+			email: 'kim@example.org',
+			role: 'member',
+		}),
+	).toEqual(shown);
+	expect(await send(options, 'members.listInvitations', {})).toEqual([shown]);
+});
+
+test('withdraws only the open invitations of one address', async () => {
+	replies = [
+		json([
+			{ id: 'i1', email: 'Kim@example.org', status: 'pending' },
+			{ id: 'i2', email: 'kim@example.org', status: 'canceled' },
+			{ id: 'i3', email: 'lee@example.org', status: 'pending' },
+		]),
+		json({}),
+	];
+	expect(
+		await send(options, 'members.revokeInvitation', {
+			email: 'kim@example.org',
+		}),
+	).toEqual({ withdrawn: 1 });
+	expect(calls[1]?.body).toEqual({ invitationId: 'i1' });
+
+	calls = [];
+	replies = [json([])];
+	await failure(
+		send(options, 'members.revokeInvitation', { email: 'kim@example.org' }),
+	);
+	expect(calls).toHaveLength(1);
+});
+
+test('a container comes back without its values and labels', async () => {
+	replies = [
+		json({
+			Id: 'c1',
+			State: { Status: 'running', Pid: 5 },
+			Config: {
+				Image: 'nginx',
+				Env: ['PW=hunter2', 'A=1'],
+				Cmd: ['run', '--token', 'hunter2'],
+				Labels: { auth: 'hunter2' },
+			},
+			HostConfig: { Memory: 0 },
+		}),
+		empty(),
+	];
+	const shown = await send(options, 'containers.get', { containerId: 'c1' });
+	expect(JSON.stringify(shown)).not.toContain('hunter2');
+	expect(shown).toMatchObject({
+		Id: 'c1',
+		image: 'nginx',
+		variables: ['PW', 'A'],
+		command: 'run --token [hidden]',
+	});
+	const error = await failure(
+		send(options, 'containers.get', { containerId: 'zz' }),
+	);
+	expect(error.message).toContain('no such container');
+});
+
+test('a login in an address is taken out of a log', async () => {
+	replies = [json('Cloning https://sam:hunter2@git.example.org/a.git\ndone')];
+	expect(
+		await send(options, 'deployments.readLogs', { deploymentId: 'd1' }),
+	).toBe('Cloning https://[hidden]@git.example.org/a.git\ndone');
+});
+
+test('a hidden value is never saved', async () => {
+	const error = await failure(
+		send(options, 'applications.setRunOptions', {
+			applicationId: 'a1',
+			command: 'run --token [hidden]',
+		}),
+	);
+	expect(error.message).toContain('cannot be saved');
+	expect(calls).toHaveLength(0);
+});
+
+const app = {
+	applicationId: 'a1',
+	appName: 'web-1',
+	env: '# note\nA=1\nPW=hunter2',
+	buildArgs: 'B=2',
+	buildSecrets: null,
+	createEnvFile: true,
+	dockerfile: 'Dockerfile',
+	buildPath: '/',
+	customGitBuildPath: '/api',
+	watchPaths: ['api/**'],
+	enableSubmodules: true,
+	triggerType: 'tag',
+	publishDirectory: null,
+};
+
+test('changing a variable sends the others back untouched and shows no value', async () => {
+	replies = [json(app), json(true)];
+	expect(
+		await send(options, 'applications.setVariables', {
+			applicationId: 'a1',
+			set: { A: 'x y' },
+			remove: [],
+		}),
+	).toEqual({ variables: ['A', 'PW'] });
+	expect(paths()).toEqual([
+		'GET application.one?applicationId=a1',
+		'POST application.saveEnvironment',
+	]);
+	expect(calls[1]?.body).toEqual({
+		applicationId: 'a1',
+		env: '# note\nA=x y\nPW=hunter2',
+		buildArgs: 'B=2',
+		buildSecrets: null,
+		createEnvFile: true,
+	});
+
+	calls = [];
+	replies = [json(app), json(true)];
+	await send(options, 'applications.setVariables', {
+		applicationId: 'a1',
+		where: 'buildSecrets',
+		set: { S: '1' },
+	});
+	expect(calls[1]?.body).toMatchObject({
+		env: app.env,
+		buildArgs: 'B=2',
+		buildSecrets: 'S=1',
+	});
+});
+
+test.each([
+	['projects.setVariables', { projectId: 'x1' }, 'project'],
+	['environments.setVariables', { environmentId: 'x1' }, 'environment'],
+	['compose.setVariables', { composeId: 'x1' }, 'compose'],
+	['databases.setVariables', { type: 'redis', databaseId: 'x1' }, 'redis'],
+] as const)('%s keeps the other variables', async (id, args, router) => {
+	const field = `${router}Id`;
+	replies = [json({ [field]: 'x1', env: 'A=1' }), json(true)];
+	expect(await send(options, id, { ...args, set: { B: '2' } })).toEqual({
+		variables: ['A', 'B'],
+	});
+	expect(calls[0]?.url).toBe(`${router}.one?${field}=x1`);
+	expect(calls[1]?.body).toEqual({ [field]: 'x1', env: 'A=1\nB=2' });
+
+	// Without a good look at what is there, nothing is written.
+	for (const reply of [
+		json({ [field]: 'other', env: 'A=1' }),
+		json({ [field]: 'x1' }),
+		json(null),
+		json({ message: 'x' }, 500),
+	]) {
+		calls = [];
+		replies = [reply];
+		await failure(send(options, id, { ...args, set: { B: '2' } }));
+		expect(calls).toHaveLength(1);
+	}
+});
+
+const none = { applications: [], compose: [], postgres: [] };
+test('deletes only a project without services', async () => {
+	const args = { projectId: 'p1' };
+	replies = [json({ ...args, environments: [none, none] }), json({ ...args })];
+	await send(options, 'projects.delete', args);
+	expect(paths()).toEqual([
+		'GET project.one?projectId=p1',
+		'POST project.remove',
+	]);
+
+	for (const reply of [
+		{ ...args, environments: [none, { ...none, redis: [{ redisId: 'r1' }] }] },
+		{ ...args, environments: [{ ...none, applications: { length: 0 } }] },
+		args,
+		{ projectId: 'p2', environments: [] },
+		null,
+	]) {
+		calls = [];
+		replies = [json(reply)];
+		const error = await failure(send(options, 'projects.delete', args));
+		expect(error.message).toMatch(/othing was|could not be read/);
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test.each([
+	[
+		'applications.reload',
+		{ applicationId: 'a1' },
+		app,
+		{ applicationId: 'a1', appName: 'web-1' },
+	],
+	[
+		'databases.restart',
+		{ type: 'mysql', databaseId: 'm1' },
+		{ mysqlId: 'm1', appName: 'db-1' },
+		{ mysqlId: 'm1', appName: 'db-1' },
+	],
+	[
+		'applications.setBuild',
+		{ applicationId: 'a1', buildType: 'static', publishDirectory: 'dist' },
+		app,
+		{
+			applicationId: 'a1',
+			buildType: 'static',
+			publishDirectory: 'dist',
+			dockerfile: 'Dockerfile',
+		},
+	],
+	[
+		'applications.setGitRepository',
+		{
+			applicationId: 'a1',
+			customGitUrl: 'https://git.example.org/a.git',
+			enableSubmodules: false,
+		},
+		app,
+		{
+			applicationId: 'a1',
+			customGitUrl: 'https://git.example.org/a.git',
+			enableSubmodules: false,
+			customGitBuildPath: '/api',
+			watchPaths: ['api/**'],
+		},
+	],
+	[
+		'applications.setGithubRepository',
+		{ applicationId: 'a1', watchPaths: null },
+		app,
+		{
+			applicationId: 'a1',
+			watchPaths: null,
+			buildPath: '/',
+			enableSubmodules: true,
+			triggerType: 'tag',
+		},
+	],
+	[
+		'domains.update',
+		{ domainId: 'd1', port: 80 },
+		{ domainId: 'd1', host: 'a.example', port: 1 },
+		{ domainId: 'd1', host: 'a.example', port: 80 },
+	],
+	[
+		'schedules.update',
+		{ scheduleId: 's1', enabled: false },
+		{
+			scheduleId: 's1',
+			scheduleType: 'compose',
+			name: 'n',
+			cronExpression: '@daily',
+			command: 'c',
+			script: 'no',
+		},
+		{
+			scheduleId: 's1',
+			enabled: false,
+			name: 'n',
+			cronExpression: '@daily',
+			command: 'c',
+		},
+	],
+	[
+		'backups.update',
+		{ backupId: 'b1', keepLatestCount: null },
+		{
+			backupId: 'b1',
+			databaseType: 'mongo',
+			schedule: '@daily',
+			enabled: true,
+			prefix: '/',
+			destinationId: 'd',
+			database: 'x',
+			keepLatestCount: 3,
+			serviceName: null,
+			metadata: null,
+			mongoId: 'm',
+		},
+		{
+			backupId: 'b1',
+			databaseType: 'mongo',
+			schedule: '@daily',
+			enabled: true,
+			prefix: '/',
+			destinationId: 'd',
+			database: 'x',
+			keepLatestCount: null,
+			serviceName: null,
+			metadata: null,
+		},
+	],
+	[
+		'volumeBackups.update',
+		{ volumeBackupId: 'v1', prefix: 'b/' },
+		{
+			volumeBackupId: 'v1',
+			name: 'n',
+			volumeName: 'vol',
+			prefix: 'a/',
+			cronExpression: '@daily',
+			destinationId: 'd',
+			enabled: true,
+		},
+		{
+			volumeBackupId: 'v1',
+			prefix: 'b/',
+			name: 'n',
+			volumeName: 'vol',
+			cronExpression: '@daily',
+			destinationId: 'd',
+		},
+	],
+] as [
+	Id,
+	Record<string, unknown>,
+	Record<string, unknown>,
+	Record<string, unknown>,
+][])(
+	'%s fills in what it was not given, after reading the right record',
+	async (id, args, record, body) => {
+		replies = [json(record), json(true)];
+		await send(options, id, args);
+		expect(calls[1]?.body).toEqual(body);
+
+		for (const reply of [
+			json({
+				...record,
+				...Object.fromEntries(
+					Object.keys(record)
+						.filter((name) => name.endsWith('Id'))
+						.map((name) => [name, 'other']),
+				),
+			}),
+			json(null),
+			json({ message: 'x' }, 404),
+		]) {
+			calls = [];
+			replies = [reply];
+			await failure(send(options, id, args));
+			expect(calls).toHaveLength(1);
+		}
+	},
+);
+
+test.each([
+	[
+		'schedules.update',
+		{ scheduleId: 's1', enabled: true },
+		{ scheduleId: 's1', scheduleType: 'dokploy-server' },
+		'server itself',
+	],
+	[
+		'backups.update',
+		{ backupId: 'b1', enabled: true },
+		{ backupId: 'b1', databaseType: 'web-server' },
+		'Dokploy itself',
+	],
+	[
+		'backups.run',
+		{ backupId: 'b1' },
+		{ backupId: 'b1', databaseType: 'web-server' },
+		'cannot run a backup',
+	],
+] as const)(
+	'%s leaves the server itself alone',
+	async (id, args, record, words) => {
+		replies = [json(record)];
+		const error = await failure(send(options, id, args));
+		expect(error.message).toContain(words);
+		expect(calls).toHaveLength(1);
+	},
+);
+
+test('a backup is done only when its last run says so', async () => {
+	replies = [
+		json({ backupId: 'b1', databaseType: 'mysql' }),
+		json(true),
+		json([
+			{ status: 'done', deploymentId: 'd2' },
+			{ status: 'error', deploymentId: 'd1' },
+		]),
+	];
+	expect(await send(options, 'backups.run', { backupId: 'b1' })).toEqual({
+		status: 'done',
+		deploymentId: 'd2',
+	});
+	expect(paths()).toEqual([
+		'GET backup.one?backupId=b1',
+		'POST backup.manualBackupMySql',
+		'GET deployment.allByType?id=b1&type=backup',
+	]);
+
+	for (const runs of [[{ status: 'error' }], [], null]) {
+		replies = [empty(), json(runs)];
+		const error = await failure(
+			send(options, 'volumeBackups.run', { volumeBackupId: 'v1' }),
+		);
+		expect(error.message).toContain('the backup');
+	}
+	replies = [json(false)];
+	expect(
+		(
+			await failure(
+				send(options, 'volumeBackups.run', { volumeBackupId: 'v1' }),
+			)
+		).message,
+	).toContain('did not work');
+});
+
+test('an answer of false is not a success', async () => {
+	replies = [json(false)];
+	const error = await failure(
+		send(options, 'schedules.delete', { scheduleId: 's1' }),
+	);
+	expect(error.message).toContain('Check the outcome');
+});
+
+test('each kind of database has its own route', async () => {
+	replies = [json([]), json({})];
+	await send(options, 'databases.readLogs', {
+		type: 'mariadb',
+		databaseId: 'm1',
+		tail: 5,
+	});
+	await send(options, 'databases.setExternalPort', {
+		type: 'mongo',
+		databaseId: 'm1',
+		externalPort: null,
+	});
+	expect(paths()).toEqual([
+		'GET mariadb.readLogs?tail=5&mariadbId=m1',
+		'POST mongo.saveExternalPort',
+	]);
+	expect(calls[1]?.body).toEqual({ mongoId: 'm1', externalPort: null });
+});
+
+test.each([
+	['projects.update', { projectId: 'p1' }],
+	['databases.update', { type: 'redis', databaseId: 'r1' }],
+	['applications.setVariables', { applicationId: 'a1' }],
+	['applications.setVariables', { applicationId: 'a1', set: {} }],
+	['applications.setVariables', { applicationId: 'a1', set: { 'A B': '1' } }],
+	['compose.delete', { composeId: 'c1' }],
+	[
+		'domains.create',
+		{ https: true, certificateType: 'none', host: 'a.example' },
+	],
+	[
+		'domains.create',
+		{
+			https: true,
+			certificateType: 'none',
+			host: 'a.example',
+			composeId: 'c1',
+		},
+	],
+	[
+		'domains.create',
+		{
+			https: true,
+			certificateType: 'none',
+			host: 'https://a.example/x',
+			applicationId: 'a1',
+		},
+	],
+	[
+		'mounts.create',
+		{ type: 'file', mountPath: '/a', serviceType: 'redis', serviceId: 'r1' },
+	],
+	[
+		'notifications.createSlack',
+		{ name: 'a', channel: '#a', webhookUrl: 'https://hooks.example/a' },
+	],
+	[
+		'notifications.createCustom',
+		{ name: 'a', endpoint: 'http://hooks.example/a', appDeploy: true },
+	],
+	[
+		'databases.changePassword',
+		{ type: 'mysql', databaseId: 'm1', password: "a'; drop" },
+	],
+	[
+		'applications.setGitRepository',
+		{
+			applicationId: 'a1',
+			customGitUrl: 'https://a:b@git.example.org/a',
+			customGitBranch: 'main',
+			customGitSSHKeyId: null,
+		},
+	],
+	[
+		'schedules.create',
+		{
+			name: 'a',
+			applicationId: 'a1',
+			command: 'c',
+			enabled: true,
+			cronExpression: 'daily',
+		},
+	],
+	['applications.setRunOptions', { applicationId: 'a1', memoryLimit: '512m' }],
+	['applications.setRunOptions', { applicationId: 'a1', replicas: -1 }],
+	['containers.remove', { containerId: 'a; rm' }],
+	['containers.remove', { containerId: '' }],
+	['databases.get', { type: 'libsql', databaseId: 'x' }],
+	['applications.stop', { applicationId: '' }],
+	['maintenance.cleanVolumes', { serverId: '' }],
+] as [Id, Record<string, unknown>][])('%s does not take %j', (id, args) => {
+	expect(inputs[id].safeParse(args).success).toBe(false);
+});

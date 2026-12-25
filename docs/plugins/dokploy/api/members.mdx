@@ -1,0 +1,220 @@
+---
+title: "Dokploy API: Members"
+sidebarTitle: "Members"
+description: "Dokploy API reference for Members: 6 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## invite
+
+`members.invite`
+
+Invites a person to the organization for 48 hours. On your own server no mail is sent. The link is not shown here, because whoever has it gets the role: copy it in Dokploy under Settings &gt; Users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.members.invite({ email: 'kim@example.org', role: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Address of the person |
+| `role` | `member \| admin` | Yes | member sees only what members.setPermissions gives, admin manages everything |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `expiresAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+Lists the people in the organization with their role and permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.members.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  organizationId?: string | number | null,
+  userId?: string | number | null,
+  role?: string | number | null,
+  createdAt?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  canCreateProjects?: boolean | number | string | null,
+  canAccessToSSHKeys?: boolean | number | string | null,
+  canCreateServices?: boolean | number | string | null,
+  canDeleteProjects?: boolean | number | string | null,
+  canDeleteServices?: boolean | number | string | null,
+  canAccessToDocker?: boolean | number | string | null,
+  canAccessToAPI?: boolean | number | string | null,
+  canAccessToGitProviders?: boolean | number | string | null,
+  canAccessToTraefikFiles?: boolean | number | string | null,
+  canDeleteEnvironments?: boolean | number | string | null,
+  canCreateEnvironments?: boolean | number | string | null,
+  accessedProjects?: (string | number)[] | null,
+  accessedEnvironments?: (string | number)[] | null,
+  accessedServices?: (string | number)[] | null,
+  accessedGitProviders?: JsonValue[] | null,
+  accessedServers?: JsonValue[] | null,
+  user?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null,
+    banned?: boolean | number | string | null,
+    twoFactorEnabled?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvitations
+
+`members.listInvitations`
+
+Lists the invitations. Their ids are not shown, because whoever has one can use it to sign up.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.members.listInvitations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | number | null,
+  role?: string | number | null,
+  status?: string | number | null,
+  expiresAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`members.remove`
+
+Deletes the account of a person from the server for good, for every organization on it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.members.remove({ userId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Person, from the userId of members.list |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## revokeInvitation
+
+`members.revokeInvitation`
+
+Withdraws the open invitation for an email address. Its link stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.members.revokeInvitation({ email: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Address the invitation is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withdrawn` | `number \| string` | Yes | — |
+
+
+
+---
+
+## setRole
+
+`members.setRole`
+
+Changes the role of a member. An admin can manage everything, other members too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.members.setRole({ memberId: 'm6Tj0FgUi4OcSa8HlDx2K', role: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `string` | Yes | Member, from the id of members.list |
+| `role` | `member \| admin` | Yes | member sees only what members.setPermissions gives, admin manages everything |
+
+
+
+**Output:** `boolean \| number \| string \| null`
+
+
+---
+

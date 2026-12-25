@@ -1,0 +1,278 @@
+---
+title: "Dokploy API: Environments"
+sidebarTitle: "Environments"
+description: "Dokploy API reference for Environments: 6 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Adds an environment to a project, such as staging.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.environments.create({ name: 'shop', projectId: 'BtM4MerpA8yHsP058lHZw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. production is taken |
+| `projectId` | `string` | Yes | Project, from projects.list |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Deletes an environment without services. The first one of a project cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.environments.delete({ environmentId: '3vdVV3mK5BImX9k_jXB3R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Gives one environment with its services. Environment variables show their names only.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.environments.get({ environmentId: '3vdVV3mK5BImX9k_jXB3R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `applications` | `JsonValue[] \| null` | No | — |
+| `mariadb` | `JsonValue[] \| null` | No | — |
+| `mongo` | `JsonValue[] \| null` | No | — |
+| `mysql` | `JsonValue[] \| null` | No | — |
+| `postgres` | `JsonValue[] \| null` | No | — |
+| `redis` | `JsonValue[] \| null` | No | — |
+| `compose` | `JsonValue[] \| null` | No | — |
+| `libsql` | `JsonValue[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  projectId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  organizationId?: string | number | null,
+  env?: (string | number)[] | null,
+  assignedTo?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Lists the environments of a project with the services in them.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.environments.list({ projectId: 'BtM4MerpA8yHsP058lHZw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project, from projects.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  environmentId?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  applications?: JsonValue[] | null,
+  mariadb?: JsonValue[] | null,
+  mongo?: JsonValue[] | null,
+  mysql?: JsonValue[] | null,
+  postgres?: JsonValue[] | null,
+  redis?: JsonValue[] | null,
+  compose?: JsonValue[] | null,
+  libsql?: JsonValue[] | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setVariables
+
+`environments.setVariables`
+
+Changes variables that every service in the environment can use. The others stay. Running services get the change at their next deploy. The old values cannot be read back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.environments.setVariables({
+	environmentId: '3vdVV3mK5BImX9k_jXB3R',
+	set: { LOG_LEVEL: 'info' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment, from environments.list |
+| `set` | `Record<string, string>` | No | Variables to add or change, as names with values. A value can span several lines |
+| `remove` | `string[]` | No | Names of variables to take away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Changes the name or description of an environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.environments.update({ environmentId: '3vdVV3mK5BImX9k_jXB3R', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment, from environments.list |
+| `name` | `string` | No | New name. The first environment of a project keeps its name |
+| `description` | `string` | No | New description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

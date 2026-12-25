@@ -1,0 +1,295 @@
+---
+title: "Dokploy API: Schedules"
+sidebarTitle: "Schedules"
+description: "Dokploy API reference for Schedules: 6 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Saves a command that runs again and again in the container of an application or compose service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.schedules.create({
+	name: 'shop',
+	command: 'node scripts/clean-carts.js',
+	cronExpression: '0 3 * * *',
+	enabled: true,
+	applicationId: 'kQ3v9sLmZx0aTn4RwYb1C',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `applicationId` | `string` | No | Application whose container runs it, from applications.search |
+| `composeId` | `string` | No | Compose service whose container runs it, from compose.search |
+| `serviceName` | `string` | No | Service in the compose file, with composeId |
+| `command` | `string` | Yes | Command to run in the container |
+| `shellType` | `bash \| sh` | No | Shell that runs it |
+| `cronExpression` | `string` | Yes | When it runs, in cron form |
+| `timezone` | `string` | No | Time zone of the schedule. Left out, UTC |
+| `description` | `string` | No | What it is for |
+| `enabled` | `boolean` | Yes | false saves it without starting it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `cronExpression` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `shellType` | `string \| number \| null` | No | — |
+| `scheduleType` | `string \| number \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Deletes a schedule with the logs of its runs. It no longer runs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.schedules.delete({ scheduleId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | Schedule, from schedules.list |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## get
+
+`schedules.get`
+
+Gives one scheduled command.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.schedules.get({ scheduleId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | Schedule, from schedules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `cronExpression` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `shellType` | `string \| number \| null` | No | — |
+| `scheduleType` | `string \| number \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  applicationId?: string | number | null,
+  appName?: string | number | null,
+  environment?: {
+    environmentId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    env?: (string | number)[] | null,
+    projectId?: string | number | null,
+    assignedTo?: string | number | null,
+    isDefault?: boolean | number | string | null,
+    project?: {
+      projectId?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      createdAt?: string | number | null,
+      organizationId?: string | number | null,
+      env?: (string | number)[] | null,
+      assignedTo?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+Lists the scheduled commands of an application, a compose service or a server.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.schedules.list({ id: 'kQ3v9sLmZx0aTn4RwYb1C', scheduleType: 'application' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the record the runs belong to |
+| `scheduleType` | `application \| compose \| server \| dokploy-server` | Yes | What the schedule belongs to |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scheduleId?: string | number | null,
+  name?: string | number | null,
+  cronExpression?: string | number | null,
+  appName?: string | number | null,
+  shellType?: string | number | null,
+  scheduleType?: string | number | null,
+  command?: string | number | null,
+  applicationId?: string | number | null,
+  enabled?: boolean | number | string | null,
+  timezone?: string | number | null,
+  createdAt?: string | number | null,
+  application?: {
+    applicationId?: string | number | null,
+    appName?: string | number | null,
+    name?: string | number | null
+  } | null,
+  deployments?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`schedules.run`
+
+Runs a scheduled command now, and answers when it is done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.schedules.run({ scheduleId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | Schedule, from schedules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `deploymentId` | `string \| number \| null` | No | — |
+| `logPath` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`schedules.update`
+
+Changes a scheduled command. Fields left out stay. Schedules that run on the server itself are refused here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.schedules.update({ scheduleId: 'm6Tj0FgUi4OcSa8HlDx2K', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | Schedule, from schedules.list |
+| `name` | `string` | No | New name |
+| `command` | `string` | No | New command to run in the container |
+| `shellType` | `bash \| sh` | No | Shell that runs it |
+| `cronExpression` | `string` | No | New times, in cron form |
+| `timezone` | `string` | No | Time zone of the schedule |
+| `description` | `string \| null` | No | New description. null clears it |
+| `enabled` | `boolean` | No | false stops it without deleting it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `cronExpression` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `shellType` | `string \| number \| null` | No | — |
+| `scheduleType` | `string \| number \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+

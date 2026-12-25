@@ -1,0 +1,357 @@
+---
+title: "Dokploy API: Projects"
+sidebarTitle: "Projects"
+description: "Dokploy API reference for Projects: 7 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Adds an empty project with an environment called production.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.projects.create({ name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  projectId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  organizationId?: string | number | null,
+  env?: (string | number)[] | null,
+  assignedTo?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Deletes an empty project. One that still has services is refused, because Dokploy would forget them while their containers keep running.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.projects.delete({ projectId: 'BtM4MerpA8yHsP058lHZw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`projects.duplicate`
+
+Copies chosen services with their settings and environment variables into a new project or environment. Data is not copied and nothing is deployed.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.projects.duplicate({ sourceEnvironmentId: '3vdVV3mK5BImX9k_jXB3R', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceEnvironmentId` | `string` | Yes | Environment to copy, from environments.list |
+| `name` | `string` | Yes | Name of the new project, or of the new environment |
+| `description` | `string` | No | What it is for |
+| `selectedServices` | `object[]` | No | Services to copy. Left out, nothing but the empty project is made |
+| `duplicateInSameProject` | `boolean` | No | true makes a new environment in the same project, false a new project |
+
+<AccordionGroup>
+<Accordion title="selectedServices full type">
+
+```text
+{
+  id: string,
+  type: application | compose | libsql | mariadb | mongo | mysql | postgres | redis
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Gives one project with its environments and services. Environment variables show their names only.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.projects.get({ projectId: 'BtM4MerpA8yHsP058lHZw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+| `projectTags` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  applications?: JsonValue[] | null,
+  compose?: JsonValue[] | null,
+  libsql?: JsonValue[] | null,
+  mariadb?: JsonValue[] | null,
+  mongo?: JsonValue[] | null,
+  mysql?: JsonValue[] | null,
+  postgres?: JsonValue[] | null,
+  redis?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Lists the projects with their environments and the services in them.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  projectId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  organizationId?: string | number | null,
+  env?: (string | number)[] | null,
+  assignedTo?: string | number | null,
+  environments?: {
+    name?: string | number | null,
+    environmentId?: string | number | null,
+    isDefault?: boolean | number | string | null,
+    applications?: {
+      applicationId?: string | number | null,
+      name?: string | number | null,
+      applicationStatus?: string | number | null
+    }[] | null,
+    mariadb?: JsonValue[] | null,
+    mongo?: JsonValue[] | null,
+    mysql?: JsonValue[] | null,
+    postgres?: JsonValue[] | null,
+    redis?: JsonValue[] | null,
+    compose?: JsonValue[] | null,
+    libsql?: JsonValue[] | null
+  }[] | null,
+  projectTags?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setVariables
+
+`projects.setVariables`
+
+Changes variables that every service in the project can use. The others stay. Running services get the change at their next deploy. The old values cannot be read back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.projects.setVariables({
+	projectId: 'BtM4MerpA8yHsP058lHZw',
+	set: { LOG_LEVEL: 'info' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project, from projects.list |
+| `set` | `Record<string, string>` | No | Variables to add or change, as names with values. A value can span several lines |
+| `remove` | `string[]` | No | Names of variables to take away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Changes the name or description of a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.projects.update({ projectId: 'BtM4MerpA8yHsP058lHZw', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project, from projects.list |
+| `name` | `string` | No | New name |
+| `description` | `string \| null` | No | New description. null clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+
+
+
+---
+

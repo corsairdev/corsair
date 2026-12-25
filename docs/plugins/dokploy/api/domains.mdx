@@ -1,0 +1,398 @@
+---
+title: "Dokploy API: Domains"
+sidebarTitle: "Domains"
+description: "Dokploy API reference for Domains: 8 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkDns
+
+`domains.checkDns`
+
+Looks up whether the DNS of a host name points at the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.domains.checkDns({ domain: 'shop.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Host name to look up |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isValid` | `boolean \| number \| string \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`domains.create`
+
+Points a host name at an application or compose service, which makes it public. For an application it works at once, for a compose service from its next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.domains.create({
+	host: 'shop.example.org',
+	https: true,
+	certificateType: 'letsencrypt',
+	applicationId: 'kQ3v9sLmZx0aTn4RwYb1C',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | No | Application that answers, from applications.search |
+| `composeId` | `string` | No | Compose service that answers, from compose.search |
+| `serviceName` | `string` | No | Service in the compose file that answers, with composeId |
+| `host` | `string` | Yes | Host name whose DNS points at the server |
+| `path` | `string` | No | Path under the host |
+| `port` | `number` | No | Port the app listens on inside its container |
+| `https` | `boolean` | Yes | Serve it over HTTPS |
+| `certificateType` | `letsencrypt \| none \| custom` | Yes | letsencrypt asks Let's Encrypt for a certificate, none uses no certificate of its own, custom uses customCertResolver |
+| `customCertResolver` | `string` | No | Name of your own certificate resolver in Traefik, for the type custom |
+| `internalPath` | `string` | No | Path inside the app the requests go to |
+| `stripPath` | `boolean` | No | Take path off before the request reaches the app |
+| `middlewares` | `string[]` | No | Traefik middlewares to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string \| number \| null` | No | — |
+| `host` | `string \| number \| null` | No | — |
+| `https` | `boolean \| number \| string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `domainType` | `string \| number \| null` | No | — |
+| `uniqueConfigKey` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `certificateType` | `string \| number \| null` | No | — |
+| `internalPath` | `string \| number \| null` | No | — |
+| `stripPath` | `boolean \| number \| string \| null` | No | — |
+| `middlewares` | `JsonValue[] \| null` | No | — |
+| `forwardAuthEnabled` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `certificateConflicts` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Takes a domain away. For an application the address stops working at once, for a compose service at its next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.domains.delete({ domainId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | Domain, from domains.listByApplication or domains.listByCompose |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string \| number \| null` | No | — |
+| `host` | `string \| number \| null` | No | — |
+| `https` | `boolean \| number \| string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `domainType` | `string \| number \| null` | No | — |
+| `uniqueConfigKey` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `certificateType` | `string \| number \| null` | No | — |
+| `internalPath` | `string \| number \| null` | No | — |
+| `stripPath` | `boolean \| number \| string \| null` | No | — |
+| `middlewares` | `JsonValue[] \| null` | No | — |
+| `forwardAuthEnabled` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Gives one domain with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.domains.get({ domainId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | Domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string \| number \| null` | No | — |
+| `host` | `string \| number \| null` | No | — |
+| `https` | `boolean \| number \| string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `domainType` | `string \| number \| null` | No | — |
+| `uniqueConfigKey` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `certificateType` | `string \| number \| null` | No | — |
+| `internalPath` | `string \| number \| null` | No | — |
+| `stripPath` | `boolean \| number \| string \| null` | No | — |
+| `middlewares` | `JsonValue[] \| null` | No | — |
+| `forwardAuthEnabled` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  applicationId?: string | number | null,
+  appName?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByApplication
+
+`domains.listByApplication`
+
+Lists the domains of an application.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.domains.listByApplication({ applicationId: 'kQ3v9sLmZx0aTn4RwYb1C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | Application, from applications.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domainId?: string | number | null,
+  host?: string | number | null,
+  https?: boolean | number | string | null,
+  port?: number | string | null,
+  path?: string | number | null,
+  domainType?: string | number | null,
+  uniqueConfigKey?: number | string | null,
+  createdAt?: string | number | null,
+  applicationId?: string | number | null,
+  certificateType?: string | number | null,
+  internalPath?: string | number | null,
+  stripPath?: boolean | number | string | null,
+  middlewares?: JsonValue[] | null,
+  forwardAuthEnabled?: boolean | number | string | null,
+  enabled?: boolean | number | string | null,
+  application?: {
+    applicationId?: string | number | null,
+    appName?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompose
+
+`domains.listByCompose`
+
+Lists the domains of a compose service.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.domains.listByCompose({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domainId?: string | number | null,
+  host?: string | number | null,
+  https?: boolean | number | string | null,
+  port?: number | string | null,
+  path?: string | number | null,
+  serviceName?: string | number | null,
+  domainType?: string | number | null,
+  uniqueConfigKey?: number | string | null,
+  createdAt?: string | number | null,
+  composeId?: string | number | null,
+  certificateType?: string | number | null,
+  internalPath?: string | number | null,
+  stripPath?: boolean | number | string | null,
+  middlewares?: JsonValue[] | null,
+  forwardAuthEnabled?: boolean | number | string | null,
+  enabled?: boolean | number | string | null,
+  compose?: {
+    composeId?: string | number | null,
+    appName?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## suggestHost
+
+`domains.suggestHost`
+
+Makes up a free host name that already points at the server. Nothing is saved, use it in domains.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.domains.suggestHost({ appName: 'web-x1y2z3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appName` | `string` | Yes | The appName of the application or compose service |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## update
+
+`domains.update`
+
+Changes a domain. For an application it works at once, for a compose service from its next deploy. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.domains.update({ domainId: 'm6Tj0FgUi4OcSa8HlDx2K', host: 'shop.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | Domain, from domains.listByApplication or domains.listByCompose |
+| `host` | `string` | No | Host name whose DNS points at the server |
+| `path` | `string` | No | Path under the host |
+| `port` | `number` | No | Port the app listens on inside its container |
+| `https` | `boolean` | No | Serve it over HTTPS |
+| `certificateType` | `letsencrypt \| none \| custom` | No | letsencrypt asks Let's Encrypt for a certificate, none uses no certificate of its own, custom uses customCertResolver |
+| `customCertResolver` | `string` | No | Name of your own certificate resolver in Traefik, for the type custom |
+| `internalPath` | `string` | No | Path inside the app the requests go to |
+| `stripPath` | `boolean` | No | Take path off before the request reaches the app |
+| `middlewares` | `string[]` | No | Traefik middlewares to use |
+| `enabled` | `boolean` | No | false turns it off without deleting it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string \| number \| null` | No | — |
+| `host` | `string \| number \| null` | No | — |
+| `https` | `boolean \| number \| string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `path` | `string \| number \| null` | No | — |
+| `domainType` | `string \| number \| null` | No | — |
+| `uniqueConfigKey` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `certificateType` | `string \| number \| null` | No | — |
+| `internalPath` | `string \| number \| null` | No | — |
+| `stripPath` | `boolean \| number \| string \| null` | No | — |
+| `middlewares` | `JsonValue[] \| null` | No | — |
+| `forwardAuthEnabled` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `certificateConflicts` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1050 @@
+---
+title: "Dokploy API: Compose"
+sidebarTitle: "Compose"
+description: "Dokploy API reference for Compose: 22 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelBuild
+
+`compose.cancelBuild`
+
+Stops the build that is running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.cancelBuild({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## cancelQueued
+
+`compose.cancelQueued`
+
+Takes waiting deploys of the compose service out of the queue. One that runs goes on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.cancelQueued({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`compose.create`
+
+Adds a compose service from a file you give. Nothing runs until it is deployed.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.compose.create({ name: 'shop', environmentId: '3vdVV3mK5BImX9k_jXB3R', composeFile: 'services:\n  web:\n    image: nginx:1.29-alpine\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to show |
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `composeFile` | `string` | Yes | The whole Docker Compose file |
+| `composeType` | `docker-compose \| stack` | No | docker-compose runs it on one machine, stack on the swarm. Left out, docker-compose |
+| `description` | `string` | No | What it is |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## createFromTemplate
+
+`compose.createFromTemplate`
+
+Adds a compose service from a template, with made-up passwords and a host name of its own. Nothing runs until compose.deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.compose.createFromTemplate({ environmentId: '3vdVV3mK5BImX9k_jXB3R', id: 'kQ3v9sLmZx0aTn4RwYb1C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `id` | `string` | Yes | Template, from compose.listTemplates |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+| `skippedDomains` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`compose.delete`
+
+Deletes the compose service for good: its containers, files and deployment logs. With deleteVolumes its data goes too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.compose.delete({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', deleteVolumes: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `deleteVolumes` | `boolean` | Yes | true deletes the data in its volumes too, false leaves the volumes on the server |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `deployments` | `object[] \| null` | No | — |
+| `mounts` | `JsonValue[] \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployments full type">
+
+```text
+{
+  deploymentId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logPath?: string | number | null,
+  composeId?: string | number | null,
+  createdAt?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  domainId?: string | number | null,
+  host?: string | number | null,
+  https?: boolean | number | string | null,
+  port?: number | string | null,
+  path?: string | number | null,
+  serviceName?: string | number | null,
+  domainType?: string | number | null,
+  uniqueConfigKey?: number | string | null,
+  createdAt?: string | number | null,
+  composeId?: string | number | null,
+  certificateType?: string | number | null,
+  internalPath?: string | number | null,
+  stripPath?: boolean | number | string | null,
+  middlewares?: JsonValue[] | null,
+  forwardAuthEnabled?: boolean | number | string | null,
+  enabled?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`compose.deploy`
+
+Queues a deploy: fetches the source again, builds it and replaces the running containers. The answer comes before the deploy is done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.deploy({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `title` | `string` | No | Title in the list of deployments |
+| `description` | `string` | No | Note in the list of deployments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `composeId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`compose.get`
+
+Gives one compose service with its source, domains, mounts and last deployments. Environment variables show their names only, and the compose file is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.compose.get({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `deployments` | `JsonValue[] \| null` | No | — |
+| `mounts` | `JsonValue[] \| null` | No | — |
+| `domains` | `JsonValue[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+| `hasGitProviderAccess` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServices
+
+`compose.listServices`
+
+Lists the services in the compose file as it was fetched last.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.compose.listServices({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `type` | `cache \| fetch` | No | cache reads the file as it was fetched last, fetch gets it from the repository again. Left out, cache |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## listTemplates
+
+`compose.listTemplates`
+
+Lists the ready-made templates of Dokploy, such as databases, analytics and chat tools.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.compose.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  version?: string | number | null,
+  tags?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`compose.move`
+
+Moves the compose service to another environment. Who can see it and which shared variables it gets change with that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.move({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', targetEnvironmentId: '3vdVV3mK5BImX9k_jXB3R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `targetEnvironmentId` | `string` | Yes | Environment to move it to, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `customGitUrl` | `string \| number \| null` | No | — |
+| `customGitBranch` | `string \| number \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## readFile
+
+`compose.readFile`
+
+Shows the whole Docker Compose file, with every password that is written in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.readFile({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeFile` | `string \| number` | Yes | — |
+
+
+
+---
+
+## readLogs
+
+`compose.readLogs`
+
+Reads the last lines one container of the compose service wrote, with any secret it wrote.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.compose.readLogs({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', containerId: '9f2c41d07a3b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `containerId` | `string` | Yes | Container, from containers.listByService |
+| `tail` | `number` | No | How many of the last lines to give, up to 10000. Left out, 100 |
+| `since` | `string` | No | How far back: all, or a length such as 15m, 2h or 1d |
+| `search` | `string` | No | Only lines with this text |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## redeploy
+
+`compose.redeploy`
+
+Queues a deploy from the source that was fetched last. The answer comes before it is done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.redeploy({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `title` | `string` | No | Title in the list of deployments |
+| `description` | `string` | No | Note in the list of deployments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `composeId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`compose.search`
+
+Finds Docker Compose services by name, project or environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.compose.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Part of the name, container name or description |
+| `name` | `string` | No | Part of the name |
+| `appName` | `string` | No | The appName of the service, which is also the name of its container |
+| `description` | `string` | No | Part of the description |
+| `projectId` | `string` | No | Project, from projects.list |
+| `environmentId` | `string` | No | Environment, from environments.list |
+| `limit` | `number` | No | Most to give, up to 100. Left out, 20 |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  composeId?: string | number | null,
+  name?: string | number | null,
+  appName?: string | number | null,
+  environmentId?: string | number | null,
+  composeStatus?: string | number | null,
+  sourceType?: string | number | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFile
+
+`compose.setFile`
+
+Replaces the whole Docker Compose file and makes it the source, in place of a repository. It counts from the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.setFile({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', composeFile: 'services:\n  web:\n    image: nginx:1.29-alpine\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `composeFile` | `string` | Yes | The whole new Docker Compose file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## setGithubRepository
+
+`compose.setGithubRepository`
+
+Makes a repository of a connected GitHub account the source, in place of the one before. With automatic deploys on, the next push deploys it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.setGithubRepository({
+	composeId: 'p7Hs2KdQe8VfXu5JtNc0B',
+	githubId: 'm6Tj0FgUi4OcSa8HlDx2K',
+	owner: 'acme',
+	repository: 'shop',
+	branch: 'main',
+	composePath: 'docker-compose.yml',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `githubId` | `string` | Yes | Connected GitHub account, from gitProviders.list |
+| `owner` | `string` | Yes | Owner of the repository |
+| `repository` | `string` | Yes | Name of the repository, without the owner |
+| `branch` | `string` | Yes | Branch |
+| `composePath` | `string` | Yes | Path of the compose file in the repository |
+| `triggerType` | `push \| tag` | No | push deploys on a push to the branch, tag on a new tag |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## setGitRepository
+
+`compose.setGitRepository`
+
+Makes a Git repository the source, in place of the one before. It counts from the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.setGitRepository({
+	composeId: 'p7Hs2KdQe8VfXu5JtNc0B',
+	customGitUrl: 'https://git.example.org/acme/shop.git',
+	customGitBranch: 'main',
+	customGitSSHKeyId: 'm6Tj0FgUi4OcSa8HlDx2K',
+	composePath: 'docker-compose.yml',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `customGitUrl` | `string` | Yes | Address of the repository, over HTTPS or SSH |
+| `customGitBranch` | `string` | Yes | Branch |
+| `customGitSSHKeyId` | `string \| null` | Yes | SSH key for a private repository, from sshKeys.list. null means none |
+| `composePath` | `string` | Yes | Path of the compose file in the repository |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `customGitUrl` | `string \| number \| null` | No | — |
+| `customGitBranch` | `string \| number \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## setOptions
+
+`compose.setOptions`
+
+Changes automatic deploys, the command that starts it or the paths that set off a deploy. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.setOptions({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', autoDeploy: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `autoDeploy` | `boolean` | No | Deploy by itself when the repository changes |
+| `command` | `string` | No | Your own docker compose command. An empty text goes back to the usual one |
+| `watchPaths` | `string[] \| null` | No | Paths that set off a deploy when a push changes them. null means every push does |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## setVariables
+
+`compose.setVariables`
+
+Changes single environment variables. The others stay. The running services get the change at the next deploy. The old values cannot be read back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.setVariables({
+	composeId: 'p7Hs2KdQe8VfXu5JtNc0B',
+	set: { LOG_LEVEL: 'info' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `set` | `Record<string, string>` | No | Variables to add or change, as names with values. A value can span several lines |
+| `remove` | `string[]` | No | Names of variables to take away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## start
+
+`compose.start`
+
+Starts the containers of the compose service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.start({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## stop
+
+`compose.stop`
+
+Stops its containers. The data stays. A stack is taken off the swarm until the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.compose.stop({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## update
+
+`compose.update`
+
+Changes the name or description Dokploy shows.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.compose.update({ composeId: 'p7Hs2KdQe8VfXu5JtNc0B', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string` | Yes | Compose service, from compose.search |
+| `name` | `string` | No | New name to show |
+| `description` | `string \| null` | No | New description. null clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `composeId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `composeFile` | `string \| number \| null` | No | — |
+| `refreshToken` | `string \| number \| null` | No | — |
+| `sourceType` | `string \| number \| null` | No | — |
+| `composeType` | `string \| number \| null` | No | — |
+| `autoDeploy` | `boolean \| number \| string \| null` | No | — |
+| `command` | `string \| number \| null` | No | — |
+| `createEnvFile` | `boolean \| number \| string \| null` | No | — |
+| `enableSubmodules` | `boolean \| number \| string \| null` | No | — |
+| `composePath` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `randomize` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeployment` | `boolean \| number \| string \| null` | No | — |
+| `isolatedDeploymentsVolume` | `boolean \| number \| string \| null` | No | — |
+| `pullImages` | `boolean \| number \| string \| null` | No | — |
+| `triggerType` | `string \| number \| null` | No | — |
+| `composeStatus` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `serviceNetworks` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,300 @@
+---
+title: "Dokploy API: Backups"
+sidebarTitle: "Backups"
+description: "Dokploy API reference for Backups: 6 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`backups.create`
+
+Saves a schedule that copies a database to a storage again and again. Older files beyond keepLatestCount are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.backups.create({
+	type: 'postgres',
+	databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D',
+	destinationId: 'm6Tj0FgUi4OcSa8HlDx2K',
+	schedule: '0 3 * * *',
+	prefix: 'shop/',
+	database: 'shop',
+	enabled: true,
+	keepLatestCount: 14,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo` | Yes | Kind of database. Redis has no database backup, use volumeBackups.create |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `destinationId` | `string` | Yes | Storage for the files, from destinations.list |
+| `schedule` | `string` | Yes | When it runs, in cron form |
+| `prefix` | `string` | Yes | Folder in the storage |
+| `database` | `string` | Yes | Name of the database inside the server |
+| `enabled` | `boolean` | Yes | false saves it without starting it |
+| `keepLatestCount` | `number \| null` | Yes | How many files to keep. After each run older ones are deleted from the storage. null keeps all |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `database` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+| `keepLatestCount` | `number \| string \| null` | No | — |
+| `includeEncryptionKey` | `boolean \| number \| string \| null` | No | — |
+| `backupType` | `string \| number \| null` | No | — |
+| `databaseType` | `string \| number \| null` | No | — |
+| `postgresId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`backups.delete`
+
+Deletes a backup schedule. The files in the storage stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.backups.delete({ backupId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string` | Yes | Backup, from the backups of databases.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `database` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+| `keepLatestCount` | `number \| string \| null` | No | — |
+| `includeEncryptionKey` | `boolean \| number \| string \| null` | No | — |
+| `backupType` | `string \| number \| null` | No | — |
+| `databaseType` | `string \| number \| null` | No | — |
+| `postgresId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`backups.get`
+
+Gives one database backup with its times, storage and last runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.backups.get({ backupId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string` | Yes | Backup, from the backups of databases.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `database` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+| `includeEncryptionKey` | `boolean \| number \| string \| null` | No | — |
+| `backupType` | `string \| number \| null` | No | — |
+| `databaseType` | `string \| number \| null` | No | — |
+| `postgresId` | `string \| number \| null` | No | — |
+| `postgres` | `object \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="postgres full type">
+
+```text
+{
+  postgresId?: string | number | null,
+  name?: string | number | null,
+  appName?: string | number | null,
+  databaseName?: string | number | null,
+  databaseUser?: string | number | null,
+  databasePassword?: string | number | null,
+  dockerImage?: string | number | null,
+  env?: (string | number)[] | null,
+  memoryLimit?: string | number | null,
+  resourceLimitsOverride?: boolean | number | string | null,
+  applicationStatus?: string | number | null,
+  replicas?: number | string | null,
+  createdAt?: string | number | null,
+  environmentId?: string | number | null,
+  assignedTo?: string | number | null,
+  networkIds?: JsonValue[] | null,
+  detachDokployNetwork?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  destinationId?: string | number | null,
+  name?: string | number | null,
+  provider?: string | number | null,
+  bucket?: string | number | null,
+  region?: string | number | null,
+  endpoint?: string | number | null,
+  additionalFlags?: JsonValue[] | null,
+  encryptionEnabled?: boolean | number | string | null,
+  organizationId?: string | number | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`backups.listFiles`
+
+Lists the files and folders in a storage under a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.backups.listFiles({ destinationId: 'm6Tj0FgUi4OcSa8HlDx2K', search: 'shop/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | Storage, from destinations.list |
+| `search` | `string` | Yes | Path in the storage to look in. An empty text gives the top |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Path?: string | number | null,
+  Name?: string | number | null,
+  Size?: number | string | null,
+  ModTime?: string | number | null,
+  IsDir?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`backups.run`
+
+Copies the database to its storage now. Files beyond the number to keep are deleted, as in every run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.backups.run({ backupId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string` | Yes | Backup, from the backups of databases.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `deploymentId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`backups.update`
+
+Changes the schedule, storage or folder of a database backup. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.backups.update({ backupId: 'm6Tj0FgUi4OcSa8HlDx2K', destinationId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backupId` | `string` | Yes | Backup, from the backups of databases.get |
+| `destinationId` | `string` | No | Storage for the files, from destinations.list |
+| `schedule` | `string` | No | New times, in cron form |
+| `prefix` | `string` | No | Folder in the storage |
+| `database` | `string` | No | Name of the database inside the server |
+| `enabled` | `boolean` | No | false stops it without deleting it |
+| `keepLatestCount` | `number \| null` | No | How many files to keep. After each run older ones are deleted from the storage. null keeps all |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

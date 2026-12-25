@@ -1,0 +1,137 @@
+---
+title: "Dokploy plugin"
+sidebarTitle: "Overview"
+description: "Run your own Dokploy server: deploy, start, stop and roll back applications, Docker Compose services and databases, set domains and environment variables, read logs, and manage schedules, backups and projects."
+---
+
+Use **Dokploy** through Corsair: one client, typed API calls.
+
+In Dokploy, open Settings &gt; Profile &gt; API/CLI Keys and make a key. The server address is the one you open Dokploy at, such as https://dokploy.example.org. Corsair has to reach it over HTTPS from the internet.
+
+Tested with Dokploy 0.32.0. The key acts as the person who made it, in the organization it was made for. Passwords, tokens and keys never come back, and an environment variable shows its name but not its value; the operations called setVariables change single variables and keep the others. Most settings are only stored and count from the next deploy, while domains, redirects, logins and external database ports work at once. A deploy is queued: read the result with deployments.listByApplication and deployments.readLogs. Logs show what the app wrote, secrets included. A name in Dokploy (name) differs from the name of its container (appName). Repositories of GitLab, Gitea and Bitbucket can be used through their Git address.
+
+[Dokploy API reference](https://docs.dokploy.com/docs/api)
+
+**What you get:**
+
+- 165 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dokploy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dokploy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dokploy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dokploy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dokploy } from '@corsair-dev/dokploy';
+
+export const corsair = createCorsair({
+	plugins: [
+		dokploy({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Dokploy credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+dokploy({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dokploy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find an application**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dokploy.api.applications.search({ name: 'shop', limit: 10 });
+```
+
+
+**Deploy an application**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dokploy.api.applications.deploy({ applicationId: 'kQ3v9sLmZx0aTn4RwYb1C', title: 'Release 2.4' });
+```
+
+
+See the full list on the [API](/plugins/dokploy/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dokploy/api">
+    Every `dokploy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,196 @@
+---
+title: "Dokploy API: Mounts"
+sidebarTitle: "Mounts"
+description: "Dokploy API reference for Mounts: 4 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mounts.create`
+
+Gives a service a volume, a file or a folder of the server. It counts from the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.mounts.create({
+	serviceType: 'application',
+	serviceId: 'kQ3v9sLmZx0aTn4RwYb1C',
+	type: 'volume',
+	mountPath: '/data',
+	volumeName: 'web-data',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceType` | `application \| compose \| postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of service |
+| `serviceId` | `string` | Yes | Id of that service |
+| `type` | `volume \| file \| bind` | Yes | volume keeps data in a Docker volume, file puts a text file in the container, bind shows a folder of the server |
+| `mountPath` | `string` | Yes | Path in the container. For a file of a compose service it is not used |
+| `volumeName` | `string` | No | Name of the volume, for volume |
+| `filePath` | `string` | No | Name of the file, for file |
+| `content` | `string` | No | Text of the file, for file |
+| `hostPath` | `string` | No | Folder of the server, for bind. The container can read and change everything in it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mountId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `filePath` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `serviceType` | `string \| number \| null` | No | — |
+| `mountPath` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`mounts.delete`
+
+Takes a mount away from the next deploy on. A file is deleted, a volume stays on the server with its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.mounts.delete({ mountId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mountId` | `string` | Yes | Mount, from mounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mountId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `volumeName` | `string \| number \| null` | No | — |
+| `serviceType` | `string \| number \| null` | No | — |
+| `mountPath` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`mounts.list`
+
+Lists the volumes, files and folders a service has. The text of files is not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.mounts.list({ serviceType: 'application', serviceId: 'kQ3v9sLmZx0aTn4RwYb1C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceType` | `application \| compose \| postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of service |
+| `serviceId` | `string` | Yes | Id of that service |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  filePath?: string | number | null,
+  content?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  applicationId?: string | number | null,
+  volumeName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`mounts.update`
+
+Changes a mount. Fields left out stay. It counts from the next deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.mounts.update({ mountId: 'm6Tj0FgUi4OcSa8HlDx2K', mountPath: '/data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mountId` | `string` | Yes | Mount, from mounts.list |
+| `mountPath` | `string` | No | New path in the container |
+| `volumeName` | `string` | No | New volume. The data of the old one is not copied |
+| `filePath` | `string` | No | New name of the file |
+| `content` | `string` | No | The whole new text of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mountId` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `filePath` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `serviceType` | `string \| number \| null` | No | — |
+| `mountPath` | `string \| number \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `application` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  appName?: string | number | null,
+  environment?: {
+    project?: {
+      organizationId?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

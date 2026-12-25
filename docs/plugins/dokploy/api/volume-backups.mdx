@@ -1,0 +1,325 @@
+---
+title: "Dokploy API: Volume Backups"
+sidebarTitle: "Volume Backups"
+description: "Dokploy API reference for Volume Backups: 6 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumeBackups.create`
+
+Saves a schedule that copies a volume to a storage again and again. With turnOff the service stops each time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.volumeBackups.create({
+	serviceType: 'application',
+	serviceId: 'kQ3v9sLmZx0aTn4RwYb1C',
+	name: 'shop',
+	volumeName: 'web-uploads',
+	prefix: 'uploads/',
+	cronExpression: '0 3 * * *',
+	destinationId: 'm6Tj0FgUi4OcSa8HlDx2K',
+	enabled: true,
+	turnOff: false,
+	keepLatestCount: 14,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceType` | `application \| compose \| postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of service |
+| `serviceId` | `string` | Yes | Id of that service |
+| `name` | `string` | Yes | Name |
+| `volumeName` | `string` | Yes | Volume to save, from mounts.list |
+| `serviceName` | `string` | No | Service in the compose file, for a compose service |
+| `prefix` | `string` | Yes | Folder in the storage |
+| `cronExpression` | `string` | Yes | When it runs, in cron form |
+| `destinationId` | `string` | Yes | Storage for the files, from destinations.list |
+| `enabled` | `boolean` | Yes | false saves it without starting it |
+| `turnOff` | `boolean` | Yes | Stop the service while its volume is saved |
+| `keepLatestCount` | `number \| null` | Yes | How many files to keep. After each run older ones are deleted from the storage. null keeps all |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `volumeName` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `serviceType` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `turnOff` | `boolean \| number \| string \| null` | No | — |
+| `cronExpression` | `string \| number \| null` | No | — |
+| `keepLatestCount` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`volumeBackups.delete`
+
+Deletes a volume backup schedule. The files in the storage stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.volumeBackups.delete({ volumeBackupId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string` | Yes | Volume backup, from volumeBackups.list |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## get
+
+`volumeBackups.get`
+
+Gives one volume backup with its times, storage and last runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.volumeBackups.get({ volumeBackupId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string` | Yes | Volume backup, from volumeBackups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `volumeName` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `serviceType` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `turnOff` | `boolean \| number \| string \| null` | No | — |
+| `cronExpression` | `string \| number \| null` | No | — |
+| `keepLatestCount` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  applicationId?: string | number | null,
+  appName?: string | number | null,
+  environment?: {
+    environmentId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    env?: (string | number)[] | null,
+    projectId?: string | number | null,
+    assignedTo?: string | number | null,
+    isDefault?: boolean | number | string | null,
+    project?: {
+      projectId?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      createdAt?: string | number | null,
+      organizationId?: string | number | null,
+      env?: (string | number)[] | null,
+      assignedTo?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  destinationId?: string | number | null,
+  name?: string | number | null,
+  provider?: string | number | null,
+  bucket?: string | number | null,
+  region?: string | number | null,
+  endpoint?: string | number | null,
+  additionalFlags?: JsonValue[] | null,
+  encryptionEnabled?: boolean | number | string | null,
+  organizationId?: string | number | null,
+  createdAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`volumeBackups.list`
+
+Lists the volume backups of a service.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.volumeBackups.list({ id: 'kQ3v9sLmZx0aTn4RwYb1C', volumeBackupType: 'application' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the record the runs belong to |
+| `volumeBackupType` | `application \| compose \| postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of service |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  volumeBackupId?: string | number | null,
+  name?: string | number | null,
+  volumeName?: string | number | null,
+  prefix?: string | number | null,
+  serviceType?: string | number | null,
+  appName?: string | number | null,
+  turnOff?: boolean | number | string | null,
+  cronExpression?: string | number | null,
+  keepLatestCount?: number | string | null,
+  enabled?: boolean | number | string | null,
+  applicationId?: string | number | null,
+  createdAt?: string | number | null,
+  destinationId?: string | number | null,
+  application?: {
+    applicationId?: string | number | null,
+    appName?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`volumeBackups.run`
+
+Copies the volume to its storage now. With turnOff the service stops for that time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.volumeBackups.run({ volumeBackupId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string` | Yes | Volume backup, from volumeBackups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `deploymentId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`volumeBackups.update`
+
+Changes a volume backup. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.volumeBackups.update({ volumeBackupId: 'm6Tj0FgUi4OcSa8HlDx2K', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string` | Yes | Volume backup, from volumeBackups.list |
+| `name` | `string` | No | New name |
+| `prefix` | `string` | No | Folder in the storage |
+| `cronExpression` | `string` | No | New times, in cron form |
+| `destinationId` | `string` | No | Storage for the files, from destinations.list |
+| `enabled` | `boolean` | No | false stops it without deleting it |
+| `turnOff` | `boolean` | No | Stop the service while its volume is saved |
+| `keepLatestCount` | `number \| null` | No | How many files to keep. After each run older ones are deleted from the storage. null keeps all |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeBackupId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `volumeName` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `serviceType` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `turnOff` | `boolean \| number \| string \| null` | No | — |
+| `cronExpression` | `string \| number \| null` | No | — |
+| `keepLatestCount` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+
+
+
+---
+

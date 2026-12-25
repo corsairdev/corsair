@@ -1,0 +1,149 @@
+---
+title: "Dokploy API: Destinations"
+sidebarTitle: "Destinations"
+description: "Dokploy API reference for Destinations: 3 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`destinations.create`
+
+Adds an S3 storage for backups. Nothing is checked or copied yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.destinations.create({
+	name: 'shop',
+	provider: 'Other',
+	bucket: 'shop-backups',
+	region: 'eu-central-1',
+	endpoint: 'https://s3.example.org',
+	accessKey: 'made-up',
+	secretAccessKey: 'made-up',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `provider` | `string` | Yes | Kind of S3 storage, by its rclone name |
+| `bucket` | `string` | Yes | Bucket |
+| `region` | `string` | Yes | Region |
+| `endpoint` | `string` | Yes | Address of the storage |
+| `accessKey` | `string` | Yes | Access key |
+| `secretAccessKey` | `string` | Yes | Secret key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `accessKey` | `string \| number \| null` | No | — |
+| `secretAccessKey` | `string \| number \| null` | No | — |
+| `bucket` | `string \| number \| null` | No | — |
+| `region` | `string \| number \| null` | No | — |
+| `endpoint` | `string \| number \| null` | No | — |
+| `additionalFlags` | `JsonValue[] \| null` | No | — |
+| `encryptionEnabled` | `boolean \| number \| string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`destinations.delete`
+
+Deletes a storage from Dokploy together with every backup schedule that uses it. The files in it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.destinations.delete({ destinationId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | Storage, from destinations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `accessKey` | `string \| number \| null` | No | — |
+| `secretAccessKey` | `string \| number \| null` | No | — |
+| `bucket` | `string \| number \| null` | No | — |
+| `region` | `string \| number \| null` | No | — |
+| `endpoint` | `string \| number \| null` | No | — |
+| `additionalFlags` | `JsonValue[] \| null` | No | — |
+| `encryptionEnabled` | `boolean \| number \| string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`destinations.list`
+
+Lists the S3 storages for backups. Keys are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.destinations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  destinationId?: string | number | null,
+  name?: string | number | null,
+  provider?: string | number | null,
+  accessKey?: string | number | null,
+  secretAccessKey?: string | number | null,
+  bucket?: string | number | null,
+  region?: string | number | null,
+  endpoint?: string | number | null,
+  additionalFlags?: JsonValue[] | null,
+  encryptionEnabled?: boolean | number | string | null,
+  organizationId?: string | number | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

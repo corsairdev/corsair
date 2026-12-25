@@ -1,0 +1,1184 @@
+---
+title: "Dokploy API: Databases"
+sidebarTitle: "Databases"
+description: "Dokploy API reference for Databases: 20 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changePassword
+
+`databases.changePassword`
+
+Changes the password of the database user in the running database. Apps with the old one can no longer sign in. In MySQL and MariaDB the root user stays as it is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.changePassword({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D', password: 'madeUpPassword03' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `password` | `string` | Yes | New password, which you choose. Keep it, because no reply shows it |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## createMariadb
+
+`databases.createMariadb`
+
+Adds a MariaDB database with a volume. It runs after databases.deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.databases.createMariadb({
+	name: 'shop',
+	environmentId: '3vdVV3mK5BImX9k_jXB3R',
+	dockerImage: 'nginx',
+	databaseName: 'shop',
+	databaseUser: 'shop',
+	databasePassword: 'madeUpPassword01',
+	databaseRootPassword: 'madeUpPassword02',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to show |
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `description` | `string` | No | What it is for |
+| `dockerImage` | `string` | Yes | Docker image and version |
+| `databaseName` | `string` | Yes | Name of the first database |
+| `databaseUser` | `string` | Yes | User to make |
+| `databasePassword` | `string` | Yes | Password of that user, which you choose. Keep it, because no reply shows it |
+| `databaseRootPassword` | `string` | Yes | Password of the root user, which you choose |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mariadbId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `databaseRootPassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## createMongo
+
+`databases.createMongo`
+
+Adds a MongoDB database with a volume. It runs after databases.deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.databases.createMongo({
+	name: 'shop',
+	environmentId: '3vdVV3mK5BImX9k_jXB3R',
+	dockerImage: 'nginx',
+	databaseUser: 'shop',
+	databasePassword: 'madeUpPassword01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to show |
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `description` | `string` | No | What it is for |
+| `dockerImage` | `string` | Yes | Docker image and version |
+| `databaseUser` | `string` | Yes | User to make |
+| `databasePassword` | `string` | Yes | Password of that user, which you choose. Keep it, because no reply shows it |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mongoId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `replicaSets` | `boolean \| number \| string \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## createMysql
+
+`databases.createMysql`
+
+Adds a MySQL database with a volume. It runs after databases.deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.databases.createMysql({
+	name: 'shop',
+	environmentId: '3vdVV3mK5BImX9k_jXB3R',
+	dockerImage: 'nginx',
+	databaseName: 'shop',
+	databaseUser: 'shop',
+	databasePassword: 'madeUpPassword01',
+	databaseRootPassword: 'madeUpPassword02',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to show |
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `description` | `string` | No | What it is for |
+| `dockerImage` | `string` | Yes | Docker image and version |
+| `databaseName` | `string` | Yes | Name of the first database |
+| `databaseUser` | `string` | Yes | User to make |
+| `databasePassword` | `string` | Yes | Password of that user, which you choose. Keep it, because no reply shows it |
+| `databaseRootPassword` | `string` | Yes | Password of the root user, which you choose |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mysqlId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `databaseRootPassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## createPostgres
+
+`databases.createPostgres`
+
+Adds a PostgreSQL database with a volume. It runs after databases.deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.databases.createPostgres({
+	name: 'shop',
+	environmentId: '3vdVV3mK5BImX9k_jXB3R',
+	dockerImage: 'nginx',
+	databaseName: 'shop',
+	databaseUser: 'shop',
+	databasePassword: 'madeUpPassword01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to show |
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `description` | `string` | No | What it is for |
+| `dockerImage` | `string` | Yes | Docker image and version |
+| `databaseName` | `string` | Yes | Name of the first database |
+| `databaseUser` | `string` | Yes | User to make |
+| `databasePassword` | `string` | Yes | Password of that user, which you choose. Keep it, because no reply shows it |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## createRedis
+
+`databases.createRedis`
+
+Adds a Redis database with a volume. It runs after databases.deploy.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.databases.createRedis({
+	name: 'shop',
+	environmentId: '3vdVV3mK5BImX9k_jXB3R',
+	dockerImage: 'nginx',
+	databasePassword: 'madeUpPassword01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name to show |
+| `environmentId` | `string` | Yes | Environment it goes into, from environments.list |
+| `description` | `string` | No | What it is for |
+| `dockerImage` | `string` | Yes | Docker image and version |
+| `databasePassword` | `string` | Yes | Password of that user, which you choose. Keep it, because no reply shows it |
+| `serverId` | `string` | No | Remote server, from servers.list. Left out, the machine Dokploy runs on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redisId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`databases.delete`
+
+Deletes the database from Dokploy with its container and backup schedules. The volume with the data stays on the server until maintenance.cleanVolumes, but Dokploy no longer shows it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.databases.delete({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `databaseRootPassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+| `mysqlId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  volumeName?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  mysqlId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`databases.deploy`
+
+Starts the database, or restarts it with its saved settings. The data stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.deploy({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `memoryLimit` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  volumeName?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  postgresId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`databases.get`
+
+Gives one database with its image, limits, mounts and backups. Passwords are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.databases.get({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of record |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `memoryLimit` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `backups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  volumeName?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  postgresId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="backups full type">
+
+```text
+{
+  backupId?: string | number | null,
+  appName?: string | number | null,
+  schedule?: string | number | null,
+  enabled?: boolean | number | string | null,
+  database?: string | number | null,
+  prefix?: string | number | null,
+  destinationId?: string | number | null,
+  keepLatestCount?: number | string | null,
+  includeEncryptionKey?: boolean | number | string | null,
+  backupType?: string | number | null,
+  databaseType?: string | number | null,
+  postgresId?: string | number | null,
+  destination?: {
+    destinationId?: string | number | null,
+    name?: string | number | null,
+    provider?: string | number | null,
+    bucket?: string | number | null,
+    region?: string | number | null,
+    endpoint?: string | number | null,
+    additionalFlags?: JsonValue[] | null,
+    encryptionEnabled?: boolean | number | string | null,
+    organizationId?: string | number | null,
+    createdAt?: string | number | null
+  } | null,
+  deployments?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`databases.move`
+
+Moves the database to another environment. Who can see it and which shared variables it gets change with that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.move({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D', targetEnvironmentId: '3vdVV3mK5BImX9k_jXB3R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `targetEnvironmentId` | `string` | Yes | Environment to move it to, from environments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `memoryLimit` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## readLogs
+
+`databases.readLogs`
+
+Reads the last lines the database wrote, with any secret it wrote.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.databases.readLogs({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tail` | `number` | No | How many of the last lines to give, up to 10000. Left out, 100 |
+| `since` | `string` | No | How far back: all, or a length such as 15m, 2h or 1d |
+| `search` | `string` | No | Only lines with this text |
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of record |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## rebuild
+
+`databases.rebuild`
+
+DELETES ALL DATA of the database and starts it again empty. Dokploy calls this a rebuild.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dokploy.api.databases.rebuild({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## restart
+
+`databases.restart`
+
+Stops the database and starts it again. The data stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.restart({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## search
+
+`databases.search`
+
+Finds databases of one kind by name, project or environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.databases.search({ type: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Part of the name, container name or description |
+| `name` | `string` | No | Part of the name |
+| `appName` | `string` | No | The appName of the service, which is also the name of its container |
+| `description` | `string` | No | Part of the description |
+| `projectId` | `string` | No | Project, from projects.list |
+| `environmentId` | `string` | No | Environment, from environments.list |
+| `limit` | `number` | No | Most to give, up to 100. Left out, 20 |
+| `offset` | `number` | No | How many to skip |
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  appName?: string | number | null,
+  environmentId?: string | number | null,
+  applicationStatus?: string | number | null,
+  createdAt?: string | number | null,
+  mysqlId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setExternalPort
+
+`databases.setExternalPort`
+
+Opens the database to the internet on a port of the server, or closes it. The database restarts at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.setExternalPort({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D', externalPort: 5433 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `externalPort` | `number \| null` | Yes | Port on the server that leads to the database. null closes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `externalPort` | `number \| string \| null` | No | — |
+| `memoryLimit` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  volumeName?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  postgresId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRunOptions
+
+`databases.setRunOptions`
+
+Changes the image, command, memory or CPU of a database. It counts from the next databases.deploy. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.setRunOptions({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D', dockerImage: 'nginx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `dockerImage` | `string` | No | Docker image and version. A newer main version may not read the data of the old one |
+| `command` | `string \| null` | No | Command to start with, in place of the one of the image. null uses the one of the image |
+| `memoryLimit` | `string \| null` | No | Most memory it can use, in bytes as text. null means no limit |
+| `memoryReservation` | `string \| null` | No | Memory kept free for it, in bytes as text. null keeps none |
+| `cpuLimit` | `string \| null` | No | Most CPU it can use, as text in billionths of one processor, so 1000000000 is one. null means no limit |
+| `cpuReservation` | `string \| null` | No | CPU kept free for it, as text in billionths of one processor. null keeps none |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+
+## setVariables
+
+`databases.setVariables`
+
+Changes single environment variables of a database. The others stay. It counts from the next databases.deploy. The old values cannot be read back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.setVariables({
+	type: 'postgres',
+	databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D',
+	set: { LOG_LEVEL: 'info' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `set` | `Record<string, string>` | No | Variables to add or change, as names with values. A value can span several lines |
+| `remove` | `string[]` | No | Names of variables to take away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## start
+
+`databases.start`
+
+Starts a stopped database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.start({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `memoryLimit` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  volumeName?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  postgresId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`databases.stop`
+
+Stops the database. Apps that use it fail until it is started. The data stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.databases.stop({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postgresId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `databaseName` | `string \| number \| null` | No | — |
+| `databaseUser` | `string \| number \| null` | No | — |
+| `databasePassword` | `string \| number \| null` | No | — |
+| `dockerImage` | `string \| number \| null` | No | — |
+| `env` | `(string \| number)[] \| null` | No | — |
+| `memoryLimit` | `string \| number \| null` | No | — |
+| `resourceLimitsOverride` | `boolean \| number \| string \| null` | No | — |
+| `applicationStatus` | `string \| number \| null` | No | — |
+| `replicas` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `environmentId` | `string \| number \| null` | No | — |
+| `assignedTo` | `string \| number \| null` | No | — |
+| `networkIds` | `JsonValue[] \| null` | No | — |
+| `detachDokployNetwork` | `boolean \| number \| string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `backups` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  environmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdAt?: string | number | null,
+  env?: (string | number)[] | null,
+  projectId?: string | number | null,
+  assignedTo?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  project?: {
+    projectId?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    organizationId?: string | number | null,
+    env?: (string | number)[] | null,
+    assignedTo?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  mountId?: string | number | null,
+  type?: string | number | null,
+  volumeName?: string | number | null,
+  serviceType?: string | number | null,
+  mountPath?: string | number | null,
+  postgresId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`databases.update`
+
+Changes the name or description Dokploy shows.
+
+**Risk:** `write`
+
+```ts
+await corsair.dokploy.api.databases.update({ type: 'postgres', databaseId: 'f4Rm1ZyGt6WqLs9EoPa3D', name: 'shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `postgres \| mysql \| mariadb \| mongo \| redis` | Yes | Kind of database |
+| `databaseId` | `string` | Yes | Database, from databases.search |
+| `name` | `string` | No | New name to show |
+| `description` | `string \| null` | No | New description. null clears it |
+
+
+
+**Output:** `boolean \| number \| string`
+
+
+---
+

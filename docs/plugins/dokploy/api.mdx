@@ -1,0 +1,372 @@
+---
+title: "Dokploy API reference"
+sidebarTitle: "API"
+description: "API reference for the Dokploy plugin in Corsair: every `dokploy.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Dokploy has 165 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Applications
+
+Reference: [Applications](/plugins/dokploy/api/applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applications.cancelBuild`](/plugins/dokploy/api/applications#cancelbuild) | `destructive` | Stops the build that is running. |
+| [`applications.cancelQueued`](/plugins/dokploy/api/applications#cancelqueued) | `destructive` | Takes waiting deploys of the application out of the queue. |
+| [`applications.create`](/plugins/dokploy/api/applications#create) | `write` | Adds an application without a source. |
+| [`applications.delete`](/plugins/dokploy/api/applications#delete) | `destructive` · irreversible | Deletes the application for good: its container, code, routing, previews and deployment logs. |
+| [`applications.deploy`](/plugins/dokploy/api/applications#deploy) | `destructive` | Queues a deploy: fetches the source again, builds it and replaces the running version. |
+| [`applications.get`](/plugins/dokploy/api/applications#get) | `read` | Gives one application with its source, build settings, domains, ports, mounts, redirects and last deployments. |
+| [`applications.move`](/plugins/dokploy/api/applications#move) | `destructive` | Moves the application to another environment. |
+| [`applications.readLogs`](/plugins/dokploy/api/applications#readlogs) | `read` | Reads the last lines the application wrote, with any secret it wrote. |
+| [`applications.redeploy`](/plugins/dokploy/api/applications#redeploy) | `destructive` | Queues a rebuild from the source that was fetched last, and replaces the running version. |
+| [`applications.reload`](/plugins/dokploy/api/applications#reload) | `destructive` | Restarts the application with its saved settings, without a new build. |
+| [`applications.search`](/plugins/dokploy/api/applications#search) | `read` | Finds applications by name, repository, image, project or environment. |
+| [`applications.setBuild`](/plugins/dokploy/api/applications#setbuild) | `write` | Chooses how the image is built. |
+| [`applications.setGithubRepository`](/plugins/dokploy/api/applications#setgithubrepository) | `destructive` | Makes a repository of a connected GitHub account the source, in place of the one before. |
+| [`applications.setGitRepository`](/plugins/dokploy/api/applications#setgitrepository) | `destructive` | Makes a Git repository the source, in place of the one before. |
+| [`applications.setImage`](/plugins/dokploy/api/applications#setimage) | `destructive` | Makes a Docker image the source, in place of the repository or image before. |
+| [`applications.setRunOptions`](/plugins/dokploy/api/applications#setrunoptions) | `destructive` | Changes how the application runs: copies, command, memory, CPU and automatic deploys. |
+| [`applications.setVariables`](/plugins/dokploy/api/applications#setvariables) | `destructive` | Changes single environment variables. |
+| [`applications.start`](/plugins/dokploy/api/applications#start) | `destructive` | Starts a stopped application with one copy, also when it had more. |
+| [`applications.stop`](/plugins/dokploy/api/applications#stop) | `destructive` | Stops the application. |
+| [`applications.update`](/plugins/dokploy/api/applications#update) | `write` | Changes the name or description Dokploy shows. |
+
+## Backups
+
+Reference: [Backups](/plugins/dokploy/api/backups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`backups.create`](/plugins/dokploy/api/backups#create) | `destructive` | Saves a schedule that copies a database to a storage again and again. |
+| [`backups.delete`](/plugins/dokploy/api/backups#delete) | `destructive` · irreversible | Deletes a backup schedule. |
+| [`backups.get`](/plugins/dokploy/api/backups#get) | `read` | Gives one database backup with its times, storage and last runs. |
+| [`backups.listFiles`](/plugins/dokploy/api/backups#listfiles) | `read` | Lists the files and folders in a storage under a path. |
+| [`backups.run`](/plugins/dokploy/api/backups#run) | `destructive` | Copies the database to its storage now. |
+| [`backups.update`](/plugins/dokploy/api/backups#update) | `destructive` | Changes the schedule, storage or folder of a database backup. |
+
+## Compose
+
+Reference: [Compose](/plugins/dokploy/api/compose)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`compose.cancelBuild`](/plugins/dokploy/api/compose#cancelbuild) | `destructive` | Stops the build that is running. |
+| [`compose.cancelQueued`](/plugins/dokploy/api/compose#cancelqueued) | `destructive` | Takes waiting deploys of the compose service out of the queue. |
+| [`compose.create`](/plugins/dokploy/api/compose#create) | `write` | Adds a compose service from a file you give. |
+| [`compose.createFromTemplate`](/plugins/dokploy/api/compose#createfromtemplate) | `write` | Adds a compose service from a template, with made-up passwords and a host name of its own. |
+| [`compose.delete`](/plugins/dokploy/api/compose#delete) | `destructive` · irreversible | Deletes the compose service for good: its containers, files and deployment logs. |
+| [`compose.deploy`](/plugins/dokploy/api/compose#deploy) | `destructive` | Queues a deploy: fetches the source again, builds it and replaces the running containers. |
+| [`compose.get`](/plugins/dokploy/api/compose#get) | `read` | Gives one compose service with its source, domains, mounts and last deployments. |
+| [`compose.listServices`](/plugins/dokploy/api/compose#listservices) | `read` | Lists the services in the compose file as it was fetched last. |
+| [`compose.listTemplates`](/plugins/dokploy/api/compose#listtemplates) | `read` | Lists the ready-made templates of Dokploy, such as databases, analytics and chat tools. |
+| [`compose.move`](/plugins/dokploy/api/compose#move) | `destructive` | Moves the compose service to another environment. |
+| [`compose.readFile`](/plugins/dokploy/api/compose#readfile) | `destructive` | Shows the whole Docker Compose file, with every password that is written in it. |
+| [`compose.readLogs`](/plugins/dokploy/api/compose#readlogs) | `read` | Reads the last lines one container of the compose service wrote, with any secret it wrote. |
+| [`compose.redeploy`](/plugins/dokploy/api/compose#redeploy) | `destructive` | Queues a deploy from the source that was fetched last. |
+| [`compose.search`](/plugins/dokploy/api/compose#search) | `read` | Finds Docker Compose services by name, project or environment. |
+| [`compose.setFile`](/plugins/dokploy/api/compose#setfile) | `destructive` | Replaces the whole Docker Compose file and makes it the source, in place of a repository. |
+| [`compose.setGithubRepository`](/plugins/dokploy/api/compose#setgithubrepository) | `destructive` | Makes a repository of a connected GitHub account the source, in place of the one before. |
+| [`compose.setGitRepository`](/plugins/dokploy/api/compose#setgitrepository) | `destructive` | Makes a Git repository the source, in place of the one before. |
+| [`compose.setOptions`](/plugins/dokploy/api/compose#setoptions) | `destructive` | Changes automatic deploys, the command that starts it or the paths that set off a deploy. |
+| [`compose.setVariables`](/plugins/dokploy/api/compose#setvariables) | `destructive` | Changes single environment variables. |
+| [`compose.start`](/plugins/dokploy/api/compose#start) | `destructive` | Starts the containers of the compose service. |
+| [`compose.stop`](/plugins/dokploy/api/compose#stop) | `destructive` | Stops its containers. |
+| [`compose.update`](/plugins/dokploy/api/compose#update) | `write` | Changes the name or description Dokploy shows. |
+
+## Containers
+
+Reference: [Containers](/plugins/dokploy/api/containers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`containers.get`](/plugins/dokploy/api/containers#get) | `read` | Gives the state, image, mounts and networks of a container. |
+| [`containers.getStats`](/plugins/dokploy/api/containers#getstats) | `read` | Gives the CPU, memory and network use of each running container. |
+| [`containers.list`](/plugins/dokploy/api/containers#list) | `read` | Lists all containers on the server, also those Dokploy did not make. |
+| [`containers.listByService`](/plugins/dokploy/api/containers#listbyservice) | `read` | Lists the containers of one application, compose service or database. |
+| [`containers.remove`](/plugins/dokploy/api/containers#remove) | `destructive` · irreversible | Deletes a container by force, also a running one. |
+| [`containers.restart`](/plugins/dokploy/api/containers#restart) | `destructive` | Restarts a container. |
+| [`containers.start`](/plugins/dokploy/api/containers#start) | `destructive` | Starts a stopped container. |
+| [`containers.stop`](/plugins/dokploy/api/containers#stop) | `destructive` | Stops a container. |
+
+## Databases
+
+Reference: [Databases](/plugins/dokploy/api/databases)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`databases.changePassword`](/plugins/dokploy/api/databases#changepassword) | `destructive` | Changes the password of the database user in the running database. |
+| [`databases.createMariadb`](/plugins/dokploy/api/databases#createmariadb) | `write` | Adds a MariaDB database with a volume. |
+| [`databases.createMongo`](/plugins/dokploy/api/databases#createmongo) | `write` | Adds a MongoDB database with a volume. |
+| [`databases.createMysql`](/plugins/dokploy/api/databases#createmysql) | `write` | Adds a MySQL database with a volume. |
+| [`databases.createPostgres`](/plugins/dokploy/api/databases#createpostgres) | `write` | Adds a PostgreSQL database with a volume. |
+| [`databases.createRedis`](/plugins/dokploy/api/databases#createredis) | `write` | Adds a Redis database with a volume. |
+| [`databases.delete`](/plugins/dokploy/api/databases#delete) | `destructive` · irreversible | Deletes the database from Dokploy with its container and backup schedules. |
+| [`databases.deploy`](/plugins/dokploy/api/databases#deploy) | `destructive` | Starts the database, or restarts it with its saved settings. |
+| [`databases.get`](/plugins/dokploy/api/databases#get) | `read` | Gives one database with its image, limits, mounts and backups. |
+| [`databases.move`](/plugins/dokploy/api/databases#move) | `destructive` | Moves the database to another environment. |
+| [`databases.readLogs`](/plugins/dokploy/api/databases#readlogs) | `read` | Reads the last lines the database wrote, with any secret it wrote. |
+| [`databases.rebuild`](/plugins/dokploy/api/databases#rebuild) | `destructive` · irreversible | DELETES ALL DATA of the database and starts it again empty. |
+| [`databases.restart`](/plugins/dokploy/api/databases#restart) | `destructive` | Stops the database and starts it again. |
+| [`databases.search`](/plugins/dokploy/api/databases#search) | `read` | Finds databases of one kind by name, project or environment. |
+| [`databases.setExternalPort`](/plugins/dokploy/api/databases#setexternalport) | `destructive` | Opens the database to the internet on a port of the server, or closes it. |
+| [`databases.setRunOptions`](/plugins/dokploy/api/databases#setrunoptions) | `destructive` | Changes the image, command, memory or CPU of a database. |
+| [`databases.setVariables`](/plugins/dokploy/api/databases#setvariables) | `destructive` | Changes single environment variables of a database. |
+| [`databases.start`](/plugins/dokploy/api/databases#start) | `destructive` | Starts a stopped database. |
+| [`databases.stop`](/plugins/dokploy/api/databases#stop) | `destructive` | Stops the database. |
+| [`databases.update`](/plugins/dokploy/api/databases#update) | `write` | Changes the name or description Dokploy shows. |
+
+## Deployments
+
+Reference: [Deployments](/plugins/dokploy/api/deployments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deployments.listByApplication`](/plugins/dokploy/api/deployments#listbyapplication) | `read` | Lists the deployments of an application, the newest first, with their state and error. |
+| [`deployments.listByCompose`](/plugins/dokploy/api/deployments#listbycompose) | `read` | Lists the deployments of a compose service, the newest first, with their state and error. |
+| [`deployments.listByType`](/plugins/dokploy/api/deployments#listbytype) | `read` | Lists the runs of a schedule, a backup, a volume backup, a preview or a server, the newest first. |
+| [`deployments.listQueue`](/plugins/dokploy/api/deployments#listqueue) | `read` | Lists the deploys that wait or run right now. |
+| [`deployments.listRecent`](/plugins/dokploy/api/deployments#listrecent) | `read` | Lists the last deployments of all applications and compose services. |
+| [`deployments.readLogs`](/plugins/dokploy/api/deployments#readlogs) | `read` | Reads the last lines of the log of one deployment, which show why a build failed. |
+
+## Destinations
+
+Reference: [Destinations](/plugins/dokploy/api/destinations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`destinations.create`](/plugins/dokploy/api/destinations#create) | `write` | Adds an S3 storage for backups. |
+| [`destinations.delete`](/plugins/dokploy/api/destinations#delete) | `destructive` · irreversible | Deletes a storage from Dokploy together with every backup schedule that uses it. |
+| [`destinations.list`](/plugins/dokploy/api/destinations#list) | `read` | Lists the S3 storages for backups. |
+
+## Domains
+
+Reference: [Domains](/plugins/dokploy/api/domains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`domains.checkDns`](/plugins/dokploy/api/domains#checkdns) | `read` | Looks up whether the DNS of a host name points at the server. |
+| [`domains.create`](/plugins/dokploy/api/domains#create) | `destructive` | Points a host name at an application or compose service, which makes it public. |
+| [`domains.delete`](/plugins/dokploy/api/domains#delete) | `destructive` | Takes a domain away. |
+| [`domains.get`](/plugins/dokploy/api/domains#get) | `read` | Gives one domain with its settings. |
+| [`domains.listByApplication`](/plugins/dokploy/api/domains#listbyapplication) | `read` | Lists the domains of an application. |
+| [`domains.listByCompose`](/plugins/dokploy/api/domains#listbycompose) | `read` | Lists the domains of a compose service. |
+| [`domains.suggestHost`](/plugins/dokploy/api/domains#suggesthost) | `read` | Makes up a free host name that already points at the server. |
+| [`domains.update`](/plugins/dokploy/api/domains#update) | `destructive` | Changes a domain. |
+
+## Environments
+
+Reference: [Environments](/plugins/dokploy/api/environments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`environments.create`](/plugins/dokploy/api/environments#create) | `write` | Adds an environment to a project, such as staging. |
+| [`environments.delete`](/plugins/dokploy/api/environments#delete) | `destructive` · irreversible | Deletes an environment without services. |
+| [`environments.get`](/plugins/dokploy/api/environments#get) | `read` | Gives one environment with its services. |
+| [`environments.list`](/plugins/dokploy/api/environments#list) | `read` | Lists the environments of a project with the services in them. |
+| [`environments.setVariables`](/plugins/dokploy/api/environments#setvariables) | `destructive` | Changes variables that every service in the environment can use. |
+| [`environments.update`](/plugins/dokploy/api/environments#update) | `write` | Changes the name or description of an environment. |
+
+## Git Providers
+
+Reference: [Git Providers](/plugins/dokploy/api/git-providers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`gitProviders.list`](/plugins/dokploy/api/git-providers#list) | `read` | Lists the connected GitHub, GitLab, Gitea and Bitbucket accounts. |
+| [`gitProviders.listGithubBranches`](/plugins/dokploy/api/git-providers#listgithubbranches) | `read` | Lists the branches of a GitHub repository. |
+| [`gitProviders.listGithubRepositories`](/plugins/dokploy/api/git-providers#listgithubrepositories) | `read` | Lists the repositories a connected GitHub account can use. |
+
+## Logins
+
+Reference: [Logins](/plugins/dokploy/api/logins)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`logins.create`](/plugins/dokploy/api/logins#create) | `destructive` | Puts a login in front of an application. |
+| [`logins.delete`](/plugins/dokploy/api/logins#delete) | `destructive` | Takes a login away. |
+
+## Maintenance
+
+Reference: [Maintenance](/plugins/dokploy/api/maintenance)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`maintenance.cleanBuildCache`](/plugins/dokploy/api/maintenance#cleanbuildcache) | `destructive` · irreversible | Deletes the build cache. |
+| [`maintenance.cleanContainers`](/plugins/dokploy/api/maintenance#cleancontainers) | `destructive` · irreversible | Deletes every stopped container on the whole server, also those Dokploy did not make. |
+| [`maintenance.cleanImages`](/plugins/dokploy/api/maintenance#cleanimages) | `destructive` · irreversible | Deletes every image no container uses, on the whole server. |
+| [`maintenance.cleanVolumes`](/plugins/dokploy/api/maintenance#cleanvolumes) | `destructive` · irreversible | DELETES THE DATA in every volume no container uses, on the whole server. |
+
+## Members
+
+Reference: [Members](/plugins/dokploy/api/members)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`members.invite`](/plugins/dokploy/api/members#invite) | `destructive` | Invites a person to the organization for 48 hours. |
+| [`members.list`](/plugins/dokploy/api/members#list) | `read` | Lists the people in the organization with their role and permissions. |
+| [`members.listInvitations`](/plugins/dokploy/api/members#listinvitations) | `read` | Lists the invitations. |
+| [`members.remove`](/plugins/dokploy/api/members#remove) | `destructive` · irreversible | Deletes the account of a person from the server for good, for every organization on it. |
+| [`members.revokeInvitation`](/plugins/dokploy/api/members#revokeinvitation) | `destructive` | Withdraws the open invitation for an email address. |
+| [`members.setRole`](/plugins/dokploy/api/members#setrole) | `destructive` | Changes the role of a member. |
+
+## Mounts
+
+Reference: [Mounts](/plugins/dokploy/api/mounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mounts.create`](/plugins/dokploy/api/mounts#create) | `destructive` | Gives a service a volume, a file or a folder of the server. |
+| [`mounts.delete`](/plugins/dokploy/api/mounts#delete) | `destructive` · irreversible | Takes a mount away from the next deploy on. |
+| [`mounts.list`](/plugins/dokploy/api/mounts#list) | `read` | Lists the volumes, files and folders a service has. |
+| [`mounts.update`](/plugins/dokploy/api/mounts#update) | `destructive` | Changes a mount. |
+
+## Nodes
+
+Reference: [Nodes](/plugins/dokploy/api/nodes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`nodes.list`](/plugins/dokploy/api/nodes#list) | `read` | Lists the machines of the Docker swarm with their role and state. |
+
+## Notifications
+
+Reference: [Notifications](/plugins/dokploy/api/notifications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notifications.createCustom`](/plugins/dokploy/api/notifications#createcustom) | `destructive` | Sends the chosen events to your own address from now on. |
+| [`notifications.createDiscord`](/plugins/dokploy/api/notifications#creatediscord) | `destructive` | Sends messages about the chosen events to a Discord channel from now on. |
+| [`notifications.createSlack`](/plugins/dokploy/api/notifications#createslack) | `destructive` | Sends messages about the chosen events to a Slack channel from now on. |
+| [`notifications.delete`](/plugins/dokploy/api/notifications#delete) | `destructive` | Deletes a notification. |
+| [`notifications.list`](/plugins/dokploy/api/notifications#list) | `read` | Lists where Dokploy sends its messages and about what. |
+
+## Ports
+
+Reference: [Ports](/plugins/dokploy/api/ports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ports.create`](/plugins/dokploy/api/ports#create) | `destructive` | Opens a port of the server that leads straight to the application. |
+| [`ports.delete`](/plugins/dokploy/api/ports#delete) | `destructive` | Closes a port from the next deploy or reload on. |
+
+## Previews
+
+Reference: [Previews](/plugins/dokploy/api/previews)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`previews.delete`](/plugins/dokploy/api/previews#delete) | `destructive` · irreversible | Deletes a preview with its container, domain and logs. |
+| [`previews.list`](/plugins/dokploy/api/previews#list) | `read` | Lists the preview deployments that pull requests made for an application. |
+| [`previews.redeploy`](/plugins/dokploy/api/previews#redeploy) | `destructive` | Queues a rebuild of a preview. |
+
+## Projects
+
+Reference: [Projects](/plugins/dokploy/api/projects)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projects.create`](/plugins/dokploy/api/projects#create) | `write` | Adds an empty project with an environment called production. |
+| [`projects.delete`](/plugins/dokploy/api/projects#delete) | `destructive` · irreversible | Deletes an empty project. |
+| [`projects.duplicate`](/plugins/dokploy/api/projects#duplicate) | `write` | Copies chosen services with their settings and environment variables into a new project or environment. |
+| [`projects.get`](/plugins/dokploy/api/projects#get) | `read` | Gives one project with its environments and services. |
+| [`projects.list`](/plugins/dokploy/api/projects#list) | `read` | Lists the projects with their environments and the services in them. |
+| [`projects.setVariables`](/plugins/dokploy/api/projects#setvariables) | `destructive` | Changes variables that every service in the project can use. |
+| [`projects.update`](/plugins/dokploy/api/projects#update) | `write` | Changes the name or description of a project. |
+
+## Redirects
+
+Reference: [Redirects](/plugins/dokploy/api/redirects)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`redirects.create`](/plugins/dokploy/api/redirects#create) | `destructive` | Sends visitors of an application to another address. |
+| [`redirects.delete`](/plugins/dokploy/api/redirects#delete) | `destructive` | Takes a redirect away. |
+
+## Registries
+
+Reference: [Registries](/plugins/dokploy/api/registries)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`registries.create`](/plugins/dokploy/api/registries#create) | `write` | Saves the login of a Docker registry and signs the server in to it. |
+| [`registries.delete`](/plugins/dokploy/api/registries#delete) | `destructive` · irreversible | Deletes the login of a registry and signs the server out. |
+| [`registries.list`](/plugins/dokploy/api/registries#list) | `read` | Lists the Docker registries. |
+
+## Rollbacks
+
+Reference: [Rollbacks](/plugins/dokploy/api/rollbacks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rollbacks.run`](/plugins/dokploy/api/rollbacks#run) | `destructive` | Puts the application back to the version of an earlier deployment, at once. |
+
+## Schedules
+
+Reference: [Schedules](/plugins/dokploy/api/schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`schedules.create`](/plugins/dokploy/api/schedules#create) | `destructive` | Saves a command that runs again and again in the container of an application or compose service. |
+| [`schedules.delete`](/plugins/dokploy/api/schedules#delete) | `destructive` · irreversible | Deletes a schedule with the logs of its runs. |
+| [`schedules.get`](/plugins/dokploy/api/schedules#get) | `read` | Gives one scheduled command. |
+| [`schedules.list`](/plugins/dokploy/api/schedules#list) | `read` | Lists the scheduled commands of an application, a compose service or a server. |
+| [`schedules.run`](/plugins/dokploy/api/schedules#run) | `destructive` | Runs a scheduled command now, and answers when it is done. |
+| [`schedules.update`](/plugins/dokploy/api/schedules#update) | `destructive` | Changes a scheduled command. |
+
+## Server
+
+Reference: [Server](/plugins/dokploy/api/server)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`server.getDiskUsage`](/plugins/dokploy/api/server#getdiskusage) | `read` | Gives the disk space that images, containers, volumes and build cache use. |
+| [`server.getHealth`](/plugins/dokploy/api/server#gethealth) | `read` | Tells whether the database and the router of Dokploy itself work. |
+| [`server.getVersion`](/plugins/dokploy/api/server#getversion) | `read` | Gives the version of Dokploy. |
+
+## Servers
+
+Reference: [Servers](/plugins/dokploy/api/servers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`servers.get`](/plugins/dokploy/api/servers#get) | `read` | Gives one remote server. |
+| [`servers.list`](/plugins/dokploy/api/servers#list) | `read` | Lists the remote servers with their address, state and number of services. |
+
+## Ssh Keys
+
+Reference: [Ssh Keys](/plugins/dokploy/api/ssh-keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sshKeys.list`](/plugins/dokploy/api/ssh-keys#list) | `read` | Lists the names and ids of the SSH keys. |
+
+## Tags
+
+Reference: [Tags](/plugins/dokploy/api/tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tags.assign`](/plugins/dokploy/api/tags#assign) | `write` | Puts a tag on a project. |
+| [`tags.create`](/plugins/dokploy/api/tags#create) | `write` | Adds a tag for projects. |
+| [`tags.delete`](/plugins/dokploy/api/tags#delete) | `destructive` | Deletes a tag and takes it off every project. |
+| [`tags.list`](/plugins/dokploy/api/tags#list) | `read` | Lists the tags for projects. |
+| [`tags.unassign`](/plugins/dokploy/api/tags#unassign) | `write` | Takes a tag off a project. |
+
+## Volume Backups
+
+Reference: [Volume Backups](/plugins/dokploy/api/volume-backups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`volumeBackups.create`](/plugins/dokploy/api/volume-backups#create) | `destructive` | Saves a schedule that copies a volume to a storage again and again. |
+| [`volumeBackups.delete`](/plugins/dokploy/api/volume-backups#delete) | `destructive` · irreversible | Deletes a volume backup schedule. |
+| [`volumeBackups.get`](/plugins/dokploy/api/volume-backups#get) | `read` | Gives one volume backup with its times, storage and last runs. |
+| [`volumeBackups.list`](/plugins/dokploy/api/volume-backups#list) | `read` | Lists the volume backups of a service. |
+| [`volumeBackups.run`](/plugins/dokploy/api/volume-backups#run) | `destructive` | Copies the volume to its storage now. |
+| [`volumeBackups.update`](/plugins/dokploy/api/volume-backups#update) | `destructive` | Changes a volume backup. |

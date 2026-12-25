@@ -1,0 +1,225 @@
+---
+title: "Dokploy API: Notifications"
+sidebarTitle: "Notifications"
+description: "Dokploy API reference for Notifications: 5 `dokploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dokploy API reference](/plugins/dokploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustom
+
+`notifications.createCustom`
+
+Sends the chosen events to your own address from now on. Dokploy does not sign them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.notifications.createCustom({ name: 'shop', endpoint: 'https://hooks.example.org/dokploy', appDeploy: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `endpoint` | `string` | Yes | Address that gets a POST with JSON for each event |
+| `headers` | `Record<string, string>` | No | Headers to send along |
+| `appDeploy` | `boolean` | No | Tell about a finished deploy |
+| `appBuildError` | `boolean` | No | Tell about a failed build |
+| `databaseBackup` | `boolean` | No | Tell about a database backup |
+| `volumeBackup` | `boolean` | No | Tell about a volume backup |
+| `dokployBackup` | `boolean` | No | Tell about a backup of Dokploy itself |
+| `dokployRestart` | `boolean` | No | Tell when Dokploy restarts |
+| `dockerCleanup` | `boolean` | No | Tell about a Docker cleanup |
+| `serverThreshold` | `boolean` | No | Tell when a server uses too much memory or CPU |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## createDiscord
+
+`notifications.createDiscord`
+
+Sends messages about the chosen events to a Discord channel from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.notifications.createDiscord({ name: 'shop', webhookUrl: 'https://discord.example/api/webhooks/made/up', appDeploy: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `webhookUrl` | `string` | Yes | Address of the webhook |
+| `decoration` | `boolean` | No | Use emoji in the messages |
+| `appDeploy` | `boolean` | No | Tell about a finished deploy |
+| `appBuildError` | `boolean` | No | Tell about a failed build |
+| `databaseBackup` | `boolean` | No | Tell about a database backup |
+| `volumeBackup` | `boolean` | No | Tell about a volume backup |
+| `dokployBackup` | `boolean` | No | Tell about a backup of Dokploy itself |
+| `dokployRestart` | `boolean` | No | Tell when Dokploy restarts |
+| `dockerCleanup` | `boolean` | No | Tell about a Docker cleanup |
+| `serverThreshold` | `boolean` | No | Tell when a server uses too much memory or CPU |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## createSlack
+
+`notifications.createSlack`
+
+Sends messages about the chosen events to a Slack channel from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.notifications.createSlack({
+	name: 'shop',
+	webhookUrl: 'https://hooks.slack.example/services/made/up',
+	channel: '#deploys',
+	appDeploy: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `webhookUrl` | `string` | Yes | Address of the incoming webhook |
+| `channel` | `string` | Yes | Channel |
+| `appDeploy` | `boolean` | No | Tell about a finished deploy |
+| `appBuildError` | `boolean` | No | Tell about a failed build |
+| `databaseBackup` | `boolean` | No | Tell about a database backup |
+| `volumeBackup` | `boolean` | No | Tell about a volume backup |
+| `dokployBackup` | `boolean` | No | Tell about a backup of Dokploy itself |
+| `dokployRestart` | `boolean` | No | Tell when Dokploy restarts |
+| `dockerCleanup` | `boolean` | No | Tell about a Docker cleanup |
+| `serverThreshold` | `boolean` | No | Tell when a server uses too much memory or CPU |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Deletes a notification. No more messages go there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dokploy.api.notifications.delete({ notificationId: 'm6Tj0FgUi4OcSa8HlDx2K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string` | Yes | Notification, from notifications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appDeploy` | `boolean \| number \| string \| null` | No | — |
+| `appBuildError` | `boolean \| number \| string \| null` | No | — |
+| `databaseBackup` | `boolean \| number \| string \| null` | No | — |
+| `volumeBackup` | `boolean \| number \| string \| null` | No | — |
+| `dokployRestart` | `boolean \| number \| string \| null` | No | — |
+| `dokployBackup` | `boolean \| number \| string \| null` | No | — |
+| `dockerCleanup` | `boolean \| number \| string \| null` | No | — |
+| `serverThreshold` | `boolean \| number \| string \| null` | No | — |
+| `notificationType` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `discordId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+Lists where Dokploy sends its messages and about what. Addresses with a token in them are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.dokploy.api.notifications.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notificationId?: string | number | null,
+  name?: string | number | null,
+  appDeploy?: boolean | number | string | null,
+  appBuildError?: boolean | number | string | null,
+  databaseBackup?: boolean | number | string | null,
+  volumeBackup?: boolean | number | string | null,
+  dokployRestart?: boolean | number | string | null,
+  dokployBackup?: boolean | number | string | null,
+  dockerCleanup?: boolean | number | string | null,
+  serverThreshold?: boolean | number | string | null,
+  notificationType?: string | number | null,
+  createdAt?: string | number | null,
+  customId?: string | number | null,
+  organizationId?: string | number | null,
+  custom?: {
+    customId?: string | number | null,
+    endpoint?: string | number | null,
+    headers?: string | number | null
+  } | null,
+  discordId?: string | number | null,
+  discord?: {
+    discordId?: string | number | null,
+    webhookUrl?: string | number | null,
+    decoration?: boolean | number | string | null
+  } | null,
+  slackId?: string | number | null,
+  slack?: {
+    slackId?: string | number | null,
+    webhookUrl?: string | number | null,
+    channel?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
