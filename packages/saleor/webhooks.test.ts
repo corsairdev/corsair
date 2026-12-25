@@ -290,6 +290,7 @@ describe('setting itself up', () => {
 			);
 		refused();
 		refused();
+		refused();
 		saved('webhookCreate', { id: 'MQ==' });
 		await contract.subscribe!(ctx, request);
 		const events = (call: number) => sent(call).variables.input.asyncEvents;
@@ -297,6 +298,9 @@ describe('setting itself up', () => {
 		expect(events(2)).not.toContain('PRODUCT_TYPE_CREATED');
 		expect(events(2)).toContain('CUSTOMER_TYPE_CREATED');
 		expect(events(3)).not.toContain('CUSTOMER_TYPE_CREATED');
+		// The first releases of 3.21 did not have this one.
+		expect(events(3)).toContain('CHECKOUT_FULLY_AUTHORIZED');
+		expect(events(4)).not.toContain('CHECKOUT_FULLY_AUTHORIZED');
 		expect(sent(3).variables.input.query).not.toContain('CustomerType');
 	});
 

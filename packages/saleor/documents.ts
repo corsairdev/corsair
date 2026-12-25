@@ -300,7 +300,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'productChannelListingUpdate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'ProductChannelListingUpdateInput!',
 		},
 		select: `product{id name channelListings{${pListing}}} errors{field message code}`,
@@ -395,6 +395,17 @@ export const documents: Record<keyof typeof routes, Document> = {
 			sku: 'String',
 		},
 		select: `productVariant{${variantRow}} errors{field message code}`,
+	},
+	'variants.setTrackInventory': {
+		mutation: true,
+		field: 'productVariantUpdate',
+		args: {
+			externalReference: 'String',
+			id: 'ID',
+			input: 'ProductVariantInput!',
+			sku: 'String',
+		},
+		select: `productVariant{${variantRow} trackInventory} errors{field message code}`,
 	},
 	'variants.updateChannels': {
 		mutation: true,
@@ -496,7 +507,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		args: {
 			stocks: '[StockInput!]!',
 			variantExternalReference: 'String',
-			variantId: 'ID',
+			variantId: 'ID!',
 		},
 		select: `productVariant{id name sku stocks{${stock}}} errors{field message code}`,
 	},
@@ -544,7 +555,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'productMediaUpdate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'ProductMediaUpdateInput!',
 		},
 		select: `media{${media}} errors{field message code}`,
@@ -558,7 +569,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'media.delete': {
 		mutation: true,
 		field: 'productMediaDelete',
-		args: { externalReference: 'String', id: 'ID' },
+		args: { externalReference: 'String', id: 'ID!' },
 		select: 'media{id} product{id name} errors{field message code}',
 	},
 	'media.bulkDelete': {
@@ -697,14 +708,14 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'categories.update': {
 		mutation: true,
 		field: 'categoryUpdate',
-		args: { externalReference: 'String', id: 'ID', input: 'CategoryInput!' },
+		args: { externalReference: 'String', id: 'ID!', input: 'CategoryInput!' },
 		file: 'backgroundImage',
 		select: `category{${category}} errors{field message code}`,
 	},
 	'categories.delete': {
 		mutation: true,
 		field: 'categoryDelete',
-		args: { externalReference: 'String', id: 'ID' },
+		args: { externalReference: 'String', id: 'ID!' },
 		select: 'category{id name} errors{field message code}',
 	},
 	'categories.bulkDelete': {
@@ -767,7 +778,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'collections.update': {
 		mutation: true,
 		field: 'collectionUpdate',
-		args: { externalReference: 'String', id: 'ID', input: 'CollectionInput!' },
+		args: { externalReference: 'String', id: 'ID!', input: 'CollectionInput!' },
 		file: 'backgroundImage',
 		select: `collection{${collection}} errors{field message code}`,
 	},
@@ -776,7 +787,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'collectionChannelListingUpdate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'CollectionChannelListingUpdateInput!',
 		},
 		select: `collection{${collection}} errors{field message code}`,
@@ -786,7 +797,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'collectionAddProducts',
 		args: {
 			collectionExternalReference: 'String',
-			collectionId: 'ID',
+			collectionId: 'ID!',
 			products: '[ID!]!',
 		},
 		select: 'collection{id name} errors{field message code}',
@@ -796,7 +807,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'collectionRemoveProducts',
 		args: {
 			collectionExternalReference: 'String',
-			collectionId: 'ID',
+			collectionId: 'ID!',
 			products: '[ID!]!',
 		},
 		select: 'collection{id name} errors{field message code}',
@@ -806,7 +817,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'collectionReorderProducts',
 		args: {
 			collectionExternalReference: 'String',
-			collectionId: 'ID',
+			collectionId: 'ID!',
 			moves: '[MoveProductInput!]!',
 		},
 		select: 'collection{id name} errors{field message code}',
@@ -814,7 +825,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'collections.delete': {
 		mutation: true,
 		field: 'collectionDelete',
-		args: { externalReference: 'String', id: 'ID' },
+		args: { externalReference: 'String', id: 'ID!' },
 		select: 'collection{id name} errors{field message code}',
 	},
 	'collections.bulkDelete': {
@@ -965,6 +976,16 @@ export const documents: Record<keyof typeof routes, Document> = {
 		select: `warehouse{${warehouse}} errors{field message code}`,
 	},
 	'warehouses.update': {
+		mutation: true,
+		field: 'updateWarehouse',
+		args: {
+			externalReference: 'String',
+			id: 'ID',
+			input: 'WarehouseUpdateInput!',
+		},
+		select: `warehouse{${warehouse}} errors{field message code}`,
+	},
+	'warehouses.setPickup': {
 		mutation: true,
 		field: 'updateWarehouse',
 		args: {
@@ -1771,36 +1792,36 @@ export const documents: Record<keyof typeof routes, Document> = {
 	},
 	'vouchers.get': {
 		field: 'voucher',
-		args: { id: 'ID', externalReference: 'String', channel: 'String' },
+		args: { id: 'ID!', externalReference: 'String', channel: 'String' },
 		select: `${voucher}`,
 	},
 	'vouchers.listCodes': {
 		field: 'voucher',
-		args: { id: 'ID', externalReference: 'String', channel: 'String' },
+		args: { id: 'ID!', externalReference: 'String', channel: 'String' },
 		inner: { field: 'codes', args: { after: 'String', first: 'Int' } },
 		select: `totalCount pageInfo{${page}} edges {node{id code used isActive createdAt}}`,
 	},
 	'vouchers.listProducts': {
 		field: 'voucher',
-		args: { id: 'ID', externalReference: 'String', channel: 'String' },
+		args: { id: 'ID!', externalReference: 'String', channel: 'String' },
 		inner: { field: 'products', args: { after: 'String', first: 'Int' } },
 		select: `totalCount pageInfo{${page}} edges {node{id name slug}}`,
 	},
 	'vouchers.listVariants': {
 		field: 'voucher',
-		args: { id: 'ID', externalReference: 'String', channel: 'String' },
+		args: { id: 'ID!', externalReference: 'String', channel: 'String' },
 		inner: { field: 'variants', args: { after: 'String', first: 'Int' } },
 		select: `totalCount pageInfo{${page}} edges {node{id name sku product{id name}}}`,
 	},
 	'vouchers.listCategories': {
 		field: 'voucher',
-		args: { id: 'ID', externalReference: 'String', channel: 'String' },
+		args: { id: 'ID!', externalReference: 'String', channel: 'String' },
 		inner: { field: 'categories', args: { after: 'String', first: 'Int' } },
 		select: `totalCount pageInfo{${page}} edges {node{id name slug}}`,
 	},
 	'vouchers.listCollections': {
 		field: 'voucher',
-		args: { id: 'ID', externalReference: 'String', channel: 'String' },
+		args: { id: 'ID!', externalReference: 'String', channel: 'String' },
 		inner: { field: 'collections', args: { after: 'String', first: 'Int' } },
 		select: `totalCount pageInfo{${page}} edges {node{id name slug}}`,
 	},
@@ -1813,7 +1834,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'vouchers.update': {
 		mutation: true,
 		field: 'voucherUpdate',
-		args: { externalReference: 'String', id: 'ID', input: 'VoucherInput!' },
+		args: { externalReference: 'String', id: 'ID!', input: 'VoucherInput!' },
 		select: `voucher{${voucher}} errors{field message code}`,
 	},
 	'vouchers.updateChannels': {
@@ -1821,7 +1842,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'voucherChannelListingUpdate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'VoucherChannelListingInput!',
 		},
 		select: `voucher{${voucher}} errors{field message code}`,
@@ -1829,13 +1850,13 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'vouchers.addItems': {
 		mutation: true,
 		field: 'voucherCataloguesAdd',
-		args: { externalReference: 'String', id: 'ID', input: 'CatalogueInput!' },
+		args: { externalReference: 'String', id: 'ID!', input: 'CatalogueInput!' },
 		select: 'voucher{id name} errors{field message code}',
 	},
 	'vouchers.removeItems': {
 		mutation: true,
 		field: 'voucherCataloguesRemove',
-		args: { externalReference: 'String', id: 'ID', input: 'CatalogueInput!' },
+		args: { externalReference: 'String', id: 'ID!', input: 'CatalogueInput!' },
 		select: 'voucher{id name} errors{field message code}',
 	},
 	'vouchers.deleteCodes': {
@@ -1847,7 +1868,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'vouchers.delete': {
 		mutation: true,
 		field: 'voucherDelete',
-		args: { externalReference: 'String', id: 'ID' },
+		args: { externalReference: 'String', id: 'ID!' },
 		select: 'voucher{id name} errors{field message code}',
 	},
 	'vouchers.bulkDelete': {
@@ -1868,7 +1889,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	},
 	'promotions.get': {
 		field: 'promotion',
-		args: { id: 'ID', externalReference: 'String' },
+		args: { id: 'ID!', externalReference: 'String' },
 		select: `${promotion}`,
 	},
 	'promotions.create': {
@@ -1882,7 +1903,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'promotionUpdate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'PromotionUpdateInput!',
 		},
 		select: `promotion{${promotion}} errors{field message code}`,
@@ -1890,7 +1911,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'promotions.delete': {
 		mutation: true,
 		field: 'promotionDelete',
-		args: { externalReference: 'String', id: 'ID' },
+		args: { externalReference: 'String', id: 'ID!' },
 		select: 'promotion{id name} errors{field message code}',
 	},
 	'promotions.bulkDelete': {
@@ -2320,7 +2341,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'productTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'TranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2331,7 +2352,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'productVariantTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'NameTranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2352,7 +2373,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'categoryTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'TranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2363,7 +2384,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'collectionTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'TranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2374,7 +2395,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'attributeTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'NameTranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2385,7 +2406,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'attributeValueTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'AttributeValueTranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2426,7 +2447,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'voucherTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'NameTranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2437,7 +2458,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'promotionTranslate',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: 'PromotionTranslationInput!',
 			languageCode: 'LanguageCodeEnum!',
 		},
@@ -2507,7 +2528,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'updateMetadata',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: '[MetadataInput!]!',
 			type: 'ExternalReferenceTypeEnum',
 		},
@@ -2518,7 +2539,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'deleteMetadata',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			keys: '[String!]!',
 			type: 'ExternalReferenceTypeEnum',
 		},
@@ -2529,7 +2550,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'updatePrivateMetadata',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			input: '[MetadataInput!]!',
 			type: 'ExternalReferenceTypeEnum',
 		},
@@ -2540,7 +2561,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		field: 'deletePrivateMetadata',
 		args: {
 			externalReference: 'String',
-			id: 'ID',
+			id: 'ID!',
 			keys: '[String!]!',
 			type: 'ExternalReferenceTypeEnum',
 		},
@@ -2581,7 +2602,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'webhooks.update': {
 		mutation: true,
 		field: 'webhookUpdate',
-		args: { id: 'ID', identifier: 'String', input: 'WebhookUpdateInput!' },
+		args: { id: 'ID!', identifier: 'String', input: 'WebhookUpdateInput!' },
 		select: `webhook{${hook}} errors{field message code}`,
 	},
 	'webhooks.retryDelivery': {
@@ -2593,7 +2614,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'webhooks.delete': {
 		mutation: true,
 		field: 'webhookDelete',
-		args: { id: 'ID', identifier: 'String' },
+		args: { id: 'ID!', identifier: 'String' },
 		select: 'webhook{id name} errors{field message code}',
 	},
 	'apps.list': {

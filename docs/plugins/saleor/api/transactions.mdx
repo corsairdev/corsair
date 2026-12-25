@@ -13,7 +13,7 @@ Part of the [Saleor API reference](/plugins/saleor/api), which lists every opera
 
 `transactions.create`
 
-Record a payment on an order or checkout that was made in another system. No money moves, but it can mark an order as paid and complete a checkout.
+Record a payment on an order or checkout that was made in another system. No money moves, but it can mark an order as paid and complete a checkout. When this makes an order fully paid, Saleor mails the customer a payment confirmation, and in some channels the codes of digital gift cards. A recorded refund is mailed too.
 
 **Risk:** `destructive`
 
@@ -488,7 +488,7 @@ await corsair.saleor.api.transactions.list({ first: 20 });
 
 `transactions.reportEvent`
 
-Record what a payment provider reported about a transaction, such as a charge that went through. This changes the paid amounts.
+Record what a payment provider reported about a transaction, such as a charge that went through. This changes the paid amounts. When this makes an order fully paid, Saleor mails the customer a payment confirmation, and in some channels the codes of digital gift cards. A recorded refund is mailed too.
 
 **Risk:** `destructive`
 
@@ -650,7 +650,7 @@ await corsair.saleor.api.transactions.reportEvent({
 
 `transactions.requestAction`
 
-Ask the payment app to charge, refund or cancel an amount. CHARGE takes money from the customer and REFUND sends it back. More than what is open is lowered to it. This can't be undone.
+Ask the payment app to charge, refund or cancel an amount. CHARGE takes money from the customer and REFUND sends it back. More than what is open is lowered to it. The reply only says that it was asked. Check transactions.get for a success or failure event before telling anyone it was paid. It can't be undone.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -735,7 +735,7 @@ await corsair.saleor.api.transactions.requestAction({ actionType: 'REFUND', amou
 
 `transactions.update`
 
-Correct a recorded transaction. No money moves, but the order can become paid or unpaid.
+Correct a recorded transaction. No money moves, but the order can become paid or unpaid. When this makes an order fully paid, Saleor mails the customer a payment confirmation, and in some channels the codes of digital gift cards. A recorded refund is mailed too.
 
 **Risk:** `destructive`
 

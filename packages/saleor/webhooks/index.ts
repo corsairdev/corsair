@@ -333,7 +333,10 @@ const added: Record<string, readonly string[]> = {
 		'product_variant_back_in_stock_for_click_and_collect',
 		'customer_deleted',
 	],
-	'3.22': ['product_variant_discounted_price_updated'],
+	'3.22': [
+		'product_variant_discounted_price_updated',
+		'checkout_fully_authorized',
+	],
 };
 
 /** Where a subscription finds the record of an event, when it isn't named like the event. */

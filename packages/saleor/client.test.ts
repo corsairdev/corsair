@@ -72,6 +72,10 @@ it('names only the arguments that were given', () => {
 	expect(write(documents['orders.list'], ['first'])).toMatch(
 		/^query\(\$first: Int\) { orders\(first: \$first\) { totalCount/,
 	);
+	// Saleor 3.21 and 3.22 require this id, and newer versions take either.
+	expect(write(documents['products.updateChannels'], ['id', 'input'])).toMatch(
+		/^mutation\(\$id: ID!, /,
+	);
 	expect(write(documents['apps.getCurrent'], [])).toMatch(/^query { app { id /);
 	expect(write(documents['webhooks.listDeliveries'], ['id', 'first'])).toMatch(
 		/^query\(\$id: ID!, \$first: Int\) { webhook\(id: \$id\) { eventDeliveries\(first: \$first\) {/,
@@ -242,7 +246,16 @@ it('shows no secret that is saved in Saleor, and never saves the mark', async ()
 			input: { targetUrl: 'https://hooks.example.org/x?token=[set]' },
 		}),
 	).rejects.toThrow('[set]');
+	await expect(
+		api.plugins.update({
+			id: 'x',
+			input: { configuration: [{ name: 'Key', value: '[set]' }] },
+		}),
+	).rejects.toThrow('[set]');
 	expect(mock).toHaveBeenCalledTimes(1);
+	// A name may hold the same text.
+	answers({ webhookUpdate: { webhook: { id }, errors: [] } });
+	await api.webhooks.update({ id, input: { name: '[set] launch' } });
 	const configuration = [
 		{ name: 'Key', type: 'SECRET', value: '0p12' },
 		{ name: 'Live', type: 'BOOLEAN', value: 'true' },
@@ -253,6 +266,94 @@ it('shows no secret that is saved in Saleor, and never saves the mark', async ()
 	const shown = JSON.stringify(await api.plugins.get({ id: 'x' }));
 	expect(shown).not.toContain('0p12');
 	expect(shown).toContain('"value":"true"');
+});
+
+describe('refunds.send', () => {
+	const args = {
+		id,
+		orderId: id,
+		grantedRefundId: 'T3JkZXJHcmFudGVkUmVmdW5kOjE=',
+	};
+	const order = (amount?: number) =>
+		answers({
+			order: {
+				id,
+				grantedRefunds: [
+					{ id: 'other', amount: { amount: 9, currency: 'EUR' } },
+					{ id: args.grantedRefundId, amount: { amount, currency: 'EUR' } },
+				],
+			},
+		});
+	const sent = (call: number) =>
+		JSON.parse(String(mock.mock.calls[call]![1]?.body));
+
+	it('looks the refund up before it is paid out', async () => {
+		order(12.5);
+		answers({
+			transactionRequestRefundForGrantedRefund: {
+				transaction: { id },
+				errors: [],
+			},
+		});
+		expect(await api.refunds.send(args)).toEqual({ transaction: { id } });
+		expect(sent(0).variables).toEqual({ id });
+		expect(sent(1).query).toContain(
+			'transactionRequestRefundForGrantedRefund(',
+		);
+		expect(sent(1).variables).toEqual({
+			id,
+			grantedRefundId: args.grantedRefundId,
+		});
+	});
+
+	// Saleor pays out the whole charge for 0.
+	it.each([0, undefined, -3])(
+		'never pays out a refund of %s',
+		async (amount) => {
+			order(amount);
+			const error = await caught(api.refunds.send(args));
+			expect(error).toMatchObject({ status: 422 });
+			expect(error.message).toContain('whole charge');
+			expect(mock).toHaveBeenCalledTimes(1);
+		},
+	);
+
+	it('refuses a refund that is not on the order, or that it may not see', async () => {
+		answers({ order: { id, grantedRefunds: [] } });
+		expect(await caught(api.refunds.send(args))).toMatchObject({ status: 404 });
+		answers({ order: { id, grantedRefunds: null } }, [
+			denied('order', 'grantedRefunds'),
+		]);
+		expect((await caught(api.refunds.send(args))).message).toContain(
+			'MANAGE_ORDERS',
+		);
+		expect(mock).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not say that nothing was saved when Saleor refuses', async () => {
+		order(12.5);
+		answers({
+			transactionRequestRefundForGrantedRefund: {
+				transaction: null,
+				errors: [{ code: 'MISSING_TRANSACTION_ACTION_REQUEST_WEBHOOK' }],
+			},
+		});
+		const { message } = await caught(api.refunds.send(args));
+		expect(message).toContain('failed event');
+		expect(message).not.toContain('nothing was saved');
+	});
+});
+
+it('gives a translated name its own name back', async () => {
+	answers({
+		translation: {
+			id,
+			translation: { id, translatedName: 'Kleur' },
+		},
+	});
+	expect(
+		await api.translations.get({ id, kind: 'ATTRIBUTE', languageCode: 'NL' }),
+	).toEqual({ id, translation: { id, name: 'Kleur' } });
 });
 
 it('sends a file beside the request', async () => {

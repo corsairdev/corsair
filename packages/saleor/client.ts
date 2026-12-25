@@ -155,6 +155,8 @@ function tidy(value: unknown): unknown {
 		Object.entries(value).map(([name, inner]) => {
 			if (name === 'edges' && Array.isArray(inner))
 				return ['nodes', inner.map((edge) => tidy(Object(edge).node))];
+			// GraphQL asks for another name beside a name that can't be empty.
+			if (name === 'translatedName') return ['name', inner];
 			if (ADDRESSES.has(name)) return [name, hidden(inner)];
 			if (name === 'customHeaders')
 				return [name, inner && inner !== '{}' ? '[set]' : inner];
@@ -207,7 +209,10 @@ function changed(id: Id, value: Loose, secret: string): Loose {
 			all.every(({ code }) => code === 'NOT_FOUND') ? 404 : 422,
 			all.every(({ code }) => code === 'NOT_FOUND')
 				? MISSING
-				: 'Saleor did not accept this, and nothing was saved',
+				: // These two note the try, and a failed event, before they answer.
+					['refunds.send', 'transactions.requestAction'].includes(id)
+					? 'Saleor did not accept this. transactions.get can show a failed event for it'
+					: 'Saleor did not accept this, and nothing was saved',
 			secret,
 			all.map(({ code }) => code),
 			all.map(({ field }) => field),
@@ -282,10 +287,50 @@ export function write(document: Document, given: readonly string[]) {
 	return `${document.mutation ? 'mutation' : 'query'}${head.length ? `(${head.join(', ')})` : ''} { ${call(document.field, outer)}${body} }`;
 }
 
-export async function send(resolved: string, id: Id, args: Loose) {
+/** Saleor pays out the whole charge for a granted refund of 0, so the amount is looked up first. */
+async function checkRefund(resolved: string, args: Loose) {
+	const order = Object(
+		await send(resolved, 'orders.get', { id: args.orderId }),
+	);
+	const refunds: unknown[] = Array.isArray(order.grantedRefunds)
+		? order.grantedRefunds
+		: [];
+	const refund = refunds
+		.map(Object)
+		.find((one) => one.id === args.grantedRefundId);
+	const { key } = JSON.parse(resolved);
+	if (!refund)
+		throw failed(
+			'refunds.send',
+			404,
+			'this order has no such refund, or this app cannot see it, which needs MANAGE_ORDERS',
+			key,
+		);
+	if (!(Number(Object(refund.amount).amount) > 0))
+		throw failed(
+			'refunds.send',
+			422,
+			'the amount of this refund is 0, which Saleor would pay out as the whole charge',
+			key,
+		);
+}
+
+export async function send(resolved: string, id: Id, given: Loose) {
+	const { orderId, ...others } = given;
+	const isRefund = id === 'refunds.send';
+	if (isRefund) await checkRefund(resolved, given);
+	const args = isRefund ? others : given;
 	const { baseUrl, key } = JSON.parse(resolved);
 	const document: Document = documents[id];
-	if (/^(webhooks|plugins)\./.test(id)) refuseHidden(args.input);
+	if (/^(webhooks|plugins)\./.test(id)) {
+		// Only these are shown with a mark. A name may hold any text.
+		const { targetUrl, customHeaders, configuration } = Object(args.input);
+		refuseHidden([
+			targetUrl,
+			customHeaders,
+			Object(configuration ?? []).map((item: unknown) => Object(item).value),
+		]);
+	}
 	const variables: Loose = Object.fromEntries(
 		Object.entries(args).filter(([, value]) => value !== undefined),
 	);

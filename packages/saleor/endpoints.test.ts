@@ -236,4 +236,4 @@ it('uses options only for the default account and refuses a broken key', async (
 
 const PATHS: Partial<Record<Id, readonly string[]>> = {};
 // Checked in their own test file.
-const UNSENT: readonly string[] = ['files.upload'];
+const UNSENT: readonly string[] = ['files.upload', 'refunds.send'];

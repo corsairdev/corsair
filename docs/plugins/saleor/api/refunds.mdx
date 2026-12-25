@@ -13,7 +13,7 @@ Part of the [Saleor API reference](/plugins/saleor/api), which lists every opera
 
 `refunds.create`
 
-Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given.
+Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given. That can be 0, such as for free shipping, and Saleor reads a refund of 0 as the whole charge, so refunds.send refuses it.
 
 **Risk:** `destructive`
 
@@ -129,12 +129,12 @@ await corsair.saleor.api.refunds.create({
 
 `refunds.send`
 
-Pay out a granted refund: the payment app is asked to send the money back to the customer. This can't be undone.
+Pay out a granted refund: the payment app is asked to send the money back to the customer. Saleor reads a refund of 0 as the whole charge, so the refund is looked up on the order first, and 0 is refused. That needs MANAGE_ORDERS. The reply only says that it was asked. Check transactions.get for a success or failure event before telling anyone it was paid. grantedRefunds.status in orders.get says it as well. It can't be undone.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.saleor.api.refunds.send({ grantedRefundId: 'T3JkZXJHcmFudGVkUmVmdW5kOjcy', id: 'VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==' });
+await corsair.saleor.api.refunds.send({ grantedRefundId: 'T3JkZXJHcmFudGVkUmVmdW5kOjcy', orderId: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy', id: 'VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==' });
 ```
 
 **Input**
@@ -144,6 +144,7 @@ await corsair.saleor.api.refunds.send({ grantedRefundId: 'T3JkZXJHcmFudGVkUmVmdW
 | `grantedRefundId` | `string` | Yes | The ID of the granted refund. |
 | `id` | `string` | No | The ID of the transaction. One of field id or token is required, if transactionItem is not already assigned to the orderGrantedRefund. If transactionItem is already assigned to the grantedRefund the field will be ignored. |
 | `token` | `string` | No | The token of the transaction. One of field id or token is required, if transactionItem is not already assigned to the orderGrantedRefund. If transactionItem is already assigned to the grantedRefund the field will be ignored. |
+| `orderId` | `string` | Yes | The id of the order the refund is on. The refund is looked up there first. |
 
 
 

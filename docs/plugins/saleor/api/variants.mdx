@@ -1,7 +1,7 @@
 ---
 title: "Saleor API: Variants"
 sidebarTitle: "Variants"
-description: "Saleor API reference for Variants: 14 `saleor.api.*` operations with input and output types."
+description: "Saleor API reference for Variants: 15 `saleor.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -1010,7 +1010,7 @@ Change the order of the values a variant has for one attribute.
 ```ts
 await corsair.saleor.api.variants.reorderAttributeValues({
 	attributeId: 'QXR0cmlidXRlOjcy',
-	moves: [{ id: 'UHJvZHVjdFZhcmlhbnQ6NzI=', sortOrder: 1 }],
+	moves: [{ id: 'QXR0cmlidXRlVmFsdWU6NzI=', sortOrder: 1 }],
 	variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
 });
 ```
@@ -1119,11 +1119,73 @@ await corsair.saleor.api.variants.setAvailability({
 
 ---
 
+## setTrackInventory
+
+`variants.setTrackInventory`
+
+Set whether the stock of a variant is counted. With false it can be ordered without limit, even when it is sold out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.variants.setTrackInventory({
+	input: { trackInventory: true },
+	id: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | The id of the product variant to change. |
+| `input` | `object` | Yes | Fields required to update a product variant. |
+| `sku` | `string` | No | SKU of a product variant to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  trackInventory: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  externalReference?: string | number | null,
+  trackInventory?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `variants.update`
 
-Change a variant: name, SKU, weight, limits or attributes. The store shows it at once. Attributes left out stay.
+Change a variant: name, SKU, weight, limits or attributes. The store shows it at once. Attributes left out stay. variants.setTrackInventory changes whether stock is counted.
 
 **Risk:** `write`
 
@@ -1142,7 +1204,7 @@ await corsair.saleor.api.variants.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
-| `id` | `string` | No | ID of a product to update. |
+| `id` | `string` | No | The id of the product variant to change. |
 | `input` | `object` | Yes | Fields required to update a product variant. |
 | `sku` | `string` | No | SKU of a product variant to update. |
 
@@ -1182,7 +1244,6 @@ await corsair.saleor.api.variants.update({
   }[],
   sku?: string,
   name?: string,
-  trackInventory?: boolean,
   weight?: number | {
     unit: G | LB | OZ | KG | TONNE,
     value: number

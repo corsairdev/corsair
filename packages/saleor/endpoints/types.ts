@@ -37,6 +37,15 @@ const language = z
 	.regex(/^[A-Z]{2,3}(_[A-Z0-9]+)*$/, 'Such as EN or PT_BR');
 const country = z.string().regex(/^[A-Z]{2}$/, 'Two capital letters');
 const eventName = z.string().regex(/^[A-Z_]+$/, 'Such as ORDER_CREATED');
+/** Saleor empties the parts of an address that are left out, and a parcel needs a name. */
+const named = (address?: {
+	streetAddress1?: string;
+	firstName?: string;
+	lastName?: string;
+	companyName?: string;
+}) =>
+	!address?.streetAddress1 ||
+	Boolean(address.firstName || address.lastName || address.companyName);
 /** Saleor reads one of these and ignores or refuses the others. */
 const one =
 	(...names: string[]) =>
@@ -176,7 +185,7 @@ const addressInputInput = z.strictObject({
 	city: z.string().optional().describe('City.'),
 	cityArea: z.string().optional().describe('District.'),
 	postalCode: z.string().optional().describe('Postal code.'),
-	country: country.optional().describe('Country.'),
+	country: country.describe('Country.'),
 	countryArea: z.string().optional().describe('State or province.'),
 	phone: z
 		.string()
@@ -1060,6 +1069,7 @@ const productVariantBulkCreateInputInput = z.strictObject({
 	quantityLimitPerCustomer: z
 		.number()
 		.int()
+		.min(1)
 		.nullable()
 		.optional()
 		.describe(
@@ -1162,6 +1172,7 @@ const productVariantCreateInputInput = z.strictObject({
 	quantityLimitPerCustomer: z
 		.number()
 		.int()
+		.min(1)
 		.nullable()
 		.optional()
 		.describe(
@@ -1187,19 +1198,13 @@ const productVariantCreateInputInput = z.strictObject({
 		.optional()
 		.describe('Stocks of a product available for sale.'),
 });
-const productVariantInputInput = z.strictObject({
+const productVariantUpdateInput = z.strictObject({
 	attributes: z
 		.array(attributeValueInputInput)
 		.optional()
 		.describe('List of attributes specific to this variant.'),
 	sku: z.string().optional().describe('Stock keeping unit.'),
 	name: z.string().optional().describe('Variant name.'),
-	trackInventory: z
-		.boolean()
-		.optional()
-		.describe(
-			"Determines if the inventory of this variant should be tracked. If false, the quantity won't change when customers buy this item. If the field is not provided, Shop.trackInventoryByDefault will be used.",
-		),
 	weight: weight
 		.nullable()
 		.optional()
@@ -1207,6 +1212,7 @@ const productVariantInputInput = z.strictObject({
 	quantityLimitPerCustomer: z
 		.number()
 		.int()
+		.min(1)
 		.nullable()
 		.optional()
 		.describe(
@@ -1226,6 +1232,13 @@ const productVariantInputInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('External ID of this product variant.'),
+});
+const productVariantSetTrackInventoryInput = z.strictObject({
+	trackInventory: z
+		.boolean()
+		.describe(
+			'Whether stock is counted. false lets customers order without limit.',
+		),
 });
 const productVariantChannelListingAvailabilityInputInput = z.strictObject({
 	channelId: gid.describe('The id of the channel, from channels.list.'),
@@ -1311,6 +1324,7 @@ const productVariantBulkUpdateInputInput = z.strictObject({
 	quantityLimitPerCustomer: z
 		.number()
 		.int()
+		.min(1)
 		.nullable()
 		.optional()
 		.describe(
@@ -2174,7 +2188,7 @@ const warehouseCreateInputInput = z.strictObject({
 	name: z.string().describe('Warehouse name.'),
 	address: addressInputInput.describe('Address of the warehouse.'),
 });
-const warehouseUpdateInputInput = z.strictObject({
+const warehouseUpdateUpdateInput = z.strictObject({
 	slug: z.string().optional().describe('Warehouse slug.'),
 	email: z.string().optional().describe('The email address of the warehouse.'),
 	externalReference: z
@@ -2192,11 +2206,19 @@ const warehouseUpdateInputInput = z.strictObject({
 		.optional()
 		.describe('Private metadata. The keys given are set, the others stay.'),
 	name: z.string().optional().describe('Warehouse name.'),
-	address: addressInputInput.optional().describe('Address of the warehouse.'),
+	address: addressInputInput
+		.optional()
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
+});
+const warehouseUpdateSetPickupInput = z.strictObject({
 	clickAndCollectOption: z
 		.enum(['DISABLED', 'LOCAL', 'ALL'])
 		.optional()
-		.describe('Click and collect options: local, all or disabled.'),
+		.describe(
+			'DISABLED for no pickup, LOCAL for items in stock there, ALL for items of every warehouse.',
+		),
 	isPrivate: z.boolean().optional().describe('Visibility of warehouse stocks.'),
 });
 const orderSortingInputInput = z.strictObject({
@@ -2550,7 +2572,9 @@ const orderWhereInputInput = z.strictObject({
 const orderUpdateInputInput = z.strictObject({
 	billingAddress: addressInputInput
 		.optional()
-		.describe('Billing address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	userEmail: z
 		.string()
 		.optional()
@@ -2559,7 +2583,9 @@ const orderUpdateInputInput = z.strictObject({
 		),
 	shippingAddress: addressInputInput
 		.optional()
-		.describe('Shipping address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	externalReference: z
 		.string()
 		.optional()
@@ -3169,7 +3195,9 @@ const draftOrderCreateInputInput = z.strictObject({
 const draftOrderInputInput = z.strictObject({
 	billingAddress: addressInputInput
 		.optional()
-		.describe('Billing address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	saveBillingAddress: z
 		.boolean()
 		.optional()
@@ -3180,7 +3208,9 @@ const draftOrderInputInput = z.strictObject({
 	userEmail: z.string().optional().describe('The email of the customer.'),
 	shippingAddress: addressInputInput
 		.optional()
-		.describe('Shipping address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	saveShippingAddress: z
 		.boolean()
 		.optional()
@@ -3251,7 +3281,9 @@ const orderFulfillInputInput = z.strictObject({
 		.describe('List of items informing how to fulfill the order.'),
 	notifyCustomer: z
 		.boolean()
-		.describe('Whether the customer gets an email about it.'),
+		.describe(
+			'Whether the customer gets an email about the shipment. Codes of digital gift cards are mailed either way.',
+		),
 	allowStockToBeExceeded: z
 		.boolean()
 		.optional()
@@ -3336,6 +3368,7 @@ const orderGrantRefundCreateLineInputInput = z.strictObject({
 	quantity: z
 		.number()
 		.int()
+		.min(1)
 		.describe('The quantity of line items to be marked to refund.'),
 	reason: z
 		.string()
@@ -3350,9 +3383,10 @@ const orderGrantRefundCreateLineInputInput = z.strictObject({
 const orderGrantRefundCreateInputInput = z.strictObject({
 	amount: z
 		.number()
+		.min(0.01)
 		.optional()
 		.describe(
-			'Amount of the granted refund. If not provided, the amount will be calculated automatically based on provided lines and grantRefundForShipping.',
+			'The amount to refund. Left out, it is the sum of the lines and the shipping costs.',
 		),
 	reason: z.string().optional().describe('Reason of the granted refund.'),
 	reasonReference: gid
@@ -3375,6 +3409,7 @@ const orderGrantRefundUpdateLineAddInputInput = z.strictObject({
 	quantity: z
 		.number()
 		.int()
+		.min(1)
 		.describe('The quantity of line items to be marked to refund.'),
 	reason: z
 		.string()
@@ -3389,9 +3424,10 @@ const orderGrantRefundUpdateLineAddInputInput = z.strictObject({
 const orderGrantRefundUpdateInputInput = z.strictObject({
 	amount: z
 		.number()
+		.min(0.01)
 		.optional()
 		.describe(
-			'Amount of the granted refund. if not provided and addLines or removeLines or grantRefundForShipping is provided, amount will be calculated automatically.',
+			'The new amount to refund. Left out, Saleor counts it again when lines or shipping change.',
 		),
 	reason: z.string().optional().describe('Reason of the granted refund.'),
 	reasonReference: gid
@@ -4010,10 +4046,14 @@ const userCreateCreateAndInviteInput = z.strictObject({
 const customerUpdateInput = z.strictObject({
 	defaultBillingAddress: addressInputInput
 		.optional()
-		.describe('Billing address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	defaultShippingAddress: addressInputInput
 		.optional()
-		.describe('Shipping address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	firstName: z.string().optional().describe('Given name.'),
 	lastName: z.string().optional().describe('Family name.'),
 	note: z.string().optional().describe('A note about the user.'),
@@ -4055,10 +4095,14 @@ const customerUpdateAccessInput = z.strictObject({
 const customerInputInput = z.strictObject({
 	defaultBillingAddress: addressInputInput
 		.optional()
-		.describe('Billing address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	defaultShippingAddress: addressInputInput
 		.optional()
-		.describe('Shipping address of the customer.'),
+		.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	firstName: z.string().optional().describe('Given name.'),
 	lastName: z.string().optional().describe('Family name.'),
 	email: z
@@ -4402,6 +4446,7 @@ const voucherInputInput = z.strictObject({
 	usageLimit: z
 		.number()
 		.int()
+		.min(1)
 		.nullable()
 		.optional()
 		.describe('How often each code can be used in total. null for no limit.'),
@@ -6735,16 +6780,11 @@ export const saleorEndpointInputSchemas = {
 			'Fields required to update shop settings.',
 		),
 	}),
-	'shop.setAddress': z
-		.strictObject({
-			input: addressInputInput.describe(
-				'Fields required to update shop address.',
-			),
-		})
-		.refine(
-			({ input }) => Object.values(input).some(Boolean),
-			'An empty address would delete the address of the shop',
+	'shop.setAddress': z.strictObject({
+		input: addressInputInput.describe(
+			'Fields required to update shop address.',
 		),
+	}),
 	'shop.getGiftCardSettings': z.strictObject({}),
 	'shop.updateGiftCardSettings': z.strictObject({
 		input: giftCardSettingsUpdateInputInput.describe(
@@ -7076,8 +7116,29 @@ export const saleorEndpointInputSchemas = {
 				.describe(
 					'The id of the record in another system, as saved in Saleor.',
 				),
-			id: gid.optional().describe('ID of a product to update.'),
-			input: productVariantInputInput.describe(
+			id: gid.optional().describe('The id of the product variant to change.'),
+			input: productVariantUpdateInput.describe(
+				'Fields required to update a product variant.',
+			),
+			sku: z
+				.string()
+				.optional()
+				.describe('SKU of a product variant to update.'),
+		})
+		.refine(
+			one('id', 'sku', 'externalReference'),
+			'Give exactly one of id, sku, externalReference',
+		),
+	'variants.setTrackInventory': z
+		.strictObject({
+			externalReference: z
+				.string()
+				.optional()
+				.describe(
+					'The id of the record in another system, as saved in Saleor.',
+				),
+			id: gid.optional().describe('The id of the product variant to change.'),
+			input: productVariantSetTrackInventoryInput.describe(
 				'Fields required to update a product variant.',
 			),
 			sku: z
@@ -8046,13 +8107,34 @@ export const saleorEndpointInputSchemas = {
 					'The id of the record in another system, as saved in Saleor.',
 				),
 			id: gid.optional().describe('ID of a warehouse to update.'),
-			input: warehouseUpdateInputInput.describe(
+			input: warehouseUpdateUpdateInput.describe(
 				'Fields required to update warehouse.',
 			),
 		})
 		.refine(
 			one('id', 'externalReference'),
 			'Give exactly one of id, externalReference',
+		),
+	'warehouses.setPickup': z
+		.strictObject({
+			externalReference: z
+				.string()
+				.optional()
+				.describe(
+					'The id of the record in another system, as saved in Saleor.',
+				),
+			id: gid.optional().describe('ID of a warehouse to update.'),
+			input: warehouseUpdateSetPickupInput.describe(
+				'Fields required to update warehouse.',
+			),
+		})
+		.refine(
+			one('id', 'externalReference'),
+			'Give exactly one of id, externalReference',
+		)
+		.refine(
+			({ input }) => Object.values(input).some((value) => value !== undefined),
+			'Give clickAndCollectOption or isPrivate',
 		),
 	'warehouses.assignShippingZones': z.strictObject({
 		id: gid.describe('ID of a warehouse to update.'),
@@ -8147,6 +8229,11 @@ export const saleorEndpointInputSchemas = {
 		.refine(
 			one('id', 'externalReference'),
 			'Give exactly one of id, externalReference',
+		)
+		.refine(
+			({ input }) =>
+				named(input.shippingAddress) && named(input.billingAddress),
+			'Give the name of a person or company with the street, as Saleor empties the parts of an address that are left out',
 		),
 	'orders.confirm': z.strictObject({
 		id: gid.describe('ID of an order to confirm.'),
@@ -8281,6 +8368,11 @@ export const saleorEndpointInputSchemas = {
 		.refine(
 			one('id', 'externalReference'),
 			'Give exactly one of id, externalReference',
+		)
+		.refine(
+			({ input }) =>
+				named(input.shippingAddress) && named(input.billingAddress),
+			'Give the name of a person or company with the street, as Saleor empties the parts of an address that are left out',
 		),
 	'draftOrders.complete': z.strictObject({
 		id: gid.describe('ID of the order that will be completed.'),
@@ -8293,7 +8385,7 @@ export const saleorEndpointInputSchemas = {
 				.describe(
 					'The id of the record in another system, as saved in Saleor.',
 				),
-			id: gid.optional().describe('ID of a product to delete.'),
+			id: gid.optional().describe('The id of the draft order to delete.'),
 		})
 		.refine(
 			one('id', 'externalReference'),
@@ -8321,7 +8413,9 @@ export const saleorEndpointInputSchemas = {
 		id: gid.describe('ID of a fulfillment to approve.'),
 		notifyCustomer: z
 			.boolean()
-			.describe('Whether the customer gets an email about it.'),
+			.describe(
+				'Whether the customer gets an email about the shipment. Codes of digital gift cards are mailed either way.',
+			),
 	}),
 	'fulfillments.setTracking': z.strictObject({
 		id: gid.describe('ID of a fulfillment to update.'),
@@ -8379,6 +8473,9 @@ export const saleorEndpointInputSchemas = {
 			.describe(
 				'The token of the transaction. One of field id or token is required, if transactionItem is not already assigned to the orderGrantedRefund. If transactionItem is already assigned to the grantedRefund the field will be ignored.',
 			),
+		orderId: gid.describe(
+			'The id of the order the refund is on. The refund is looked up there first.',
+		),
 	}),
 	'invoices.create': z.strictObject({
 		input: invoiceCreateInputInput.describe(
@@ -8964,7 +9061,9 @@ export const saleorEndpointInputSchemas = {
 	}),
 	'addresses.update': z.strictObject({
 		id: gid.describe('ID of the address to update.'),
-		input: addressInputInput.describe('Fields required to update the address.'),
+		input: addressInputInput.describe(
+			'The whole address. It replaces the old one, and parts left out are emptied.',
+		),
 	}),
 	'addresses.setDefault': z.strictObject({
 		addressId: gid.describe('ID of the address.'),
@@ -9474,7 +9573,7 @@ export const saleorEndpointInputSchemas = {
 		),
 	}),
 	'promotionRules.delete': z.strictObject({
-		id: gid.describe('The ID of the promotion to remove.'),
+		id: gid.describe('The id of the promotion rule to delete.'),
 	}),
 	'shippingZones.list': z.strictObject({
 		filter: shippingZoneFilterInputInput
@@ -9612,7 +9711,7 @@ export const saleorEndpointInputSchemas = {
 			.array(taxClassRateInputInput)
 			.min(1)
 			.describe(
-				'List of tax rates per tax class to update. When {taxClass: id, rate: null} is passed, it deletes the rate object for given taxClass ID. When {rate: Int} is passed without a tax class, it updates the default tax class for this country.',
+				'The rates, such as {"taxClassId":"VGF4Q2xhc3M6NzI=","rate":21}. A rate of null removes it.',
 			),
 	}),
 	'taxes.deleteCountry': z.strictObject({
@@ -10447,7 +10546,13 @@ export const saleorEndpointInputSchemas = {
 				'Fields required to update a webhook.',
 			),
 		})
-		.refine(one('id', 'identifier'), 'Give exactly one of id, identifier'),
+		.refine(one('id', 'identifier'), 'Give exactly one of id, identifier')
+		.refine(
+			({ input }) =>
+				(!input.asyncEvents && !input.syncEvents) ||
+				Boolean(input.asyncEvents?.length || input.syncEvents?.length),
+			'Empty lists change nothing. Set isActive to false to stop deliveries',
+		),
 	'webhooks.retryDelivery': z.strictObject({
 		id: gid.describe('ID of the event delivery to retry.'),
 	}),
@@ -10983,6 +11088,17 @@ export const saleorEndpointOutputSchemas = {
 	'variants.update': z.looseObject({
 		productVariant: variantRowReply.nullish(),
 	}),
+	'variants.setTrackInventory': z.looseObject({
+		productVariant: z
+			.looseObject({
+				id: text.nullish(),
+				name: text.nullish(),
+				sku: text.nullish(),
+				externalReference: text.nullish(),
+				trackInventory: flag.nullish(),
+			})
+			.nullish(),
+	}),
 	'variants.updateChannels': z.looseObject({
 		variant: z
 			.looseObject({
@@ -11504,6 +11620,9 @@ export const saleorEndpointOutputSchemas = {
 	}),
 	'warehouses.create': z.looseObject({ warehouse: warehouseReply.nullish() }),
 	'warehouses.update': z.looseObject({ warehouse: warehouseReply.nullish() }),
+	'warehouses.setPickup': z.looseObject({
+		warehouse: warehouseReply.nullish(),
+	}),
 	'warehouses.assignShippingZones': z.looseObject({
 		warehouse: z
 			.looseObject({ id: text.nullish(), name: text.nullish() })

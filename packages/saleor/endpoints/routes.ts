@@ -317,7 +317,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a variant: name, SKU, weight, limits or attributes. The store shows it at once. Attributes left out stay.',
+			'Change a variant: name, SKU, weight, limits or attributes. The store shows it at once. Attributes left out stay. variants.setTrackInventory changes whether stock is counted.',
+	},
+	'variants.setTrackInventory': {
+		method: 'POST',
+		path: '/graphql/',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Set whether the stock of a variant is counted. With false it can be ordered without limit, even when it is sold out.',
 	},
 	'variants.updateChannels': {
 		method: 'POST',
@@ -453,7 +461,7 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql/',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add an image, or a video or image by address, to a product. The store shows it at once. Give image or mediaUrl. Saleor fetches an address a little later.',
 	},
@@ -601,9 +609,9 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql/',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a category, under parent when you give one. The store can show it at once.',
+			'Create a category, under parent when you give one. The store shows it at once.',
 	},
 	'categories.update': {
 		method: 'POST',
@@ -680,9 +688,9 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql/',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add products to a collection. Promotions for this collection then count for them too.',
+			'Add products to a collection. A published collection shows them at once, and promotions for it then count for them too.',
 	},
 	'collections.removeProducts': {
 		method: 'POST',
@@ -862,7 +870,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a warehouse, or whether customers can collect orders there. An address replaces only the fields you give.',
+			'Change the name, email or address of a warehouse. Give the whole address: parts left out are emptied. Read it first with warehouses.get.',
+	},
+	'warehouses.setPickup': {
+		method: 'POST',
+		path: '/graphql/',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			"Set whether customers can collect orders at a warehouse. DISABLED ends pickup there at once. A private warehouse can't offer LOCAL pickup, so give isPrivate false with it.",
 	},
 	'warehouses.assignShippingZones': {
 		method: 'POST',
@@ -925,7 +941,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the addresses, email or language of an order. A new shipping address changes where it goes. A new email moves the order to the account with that email, or takes it off its account. An address replaces only the fields you give.',
+			'Change the addresses, email or language of an order. A new shipping address changes where it goes. A new email moves the order to the account with that email, or takes it off its account. Give the whole address: parts left out are emptied. Read it first with orders.get.',
 	},
 	'orders.confirm': {
 		method: 'POST',
@@ -1079,7 +1095,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a draft order. An address replaces only the fields you give.',
+			'Change a draft order. Give the whole address: parts left out are emptied. Read it first with orders.get.',
 	},
 	'draftOrders.complete': {
 		method: 'POST',
@@ -1113,7 +1129,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record that items of an order were sent from warehouses. This takes the stock. With notifyCustomer the customer gets an email.',
+			'Record that items of an order were sent from warehouses. This takes the stock, unless the shop has fulfillmentAutoApprove off: then it waits for fulfillments.approve. With notifyCustomer the customer gets an email. Codes of digital gift cards in it are mailed either way.',
 	},
 	'fulfillments.approve': {
 		method: 'POST',
@@ -1121,7 +1137,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Approve a fulfillment that waits for it. This takes the stock. With notifyCustomer the customer gets an email.',
+			'Approve a fulfillment that waits for it. This takes the stock. With notifyCustomer the customer gets an email. Codes of digital gift cards in it are mailed either way.',
 	},
 	'fulfillments.setTracking': {
 		method: 'POST',
@@ -1155,7 +1171,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given.',
+			'Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given. That can be 0, such as for free shipping, and Saleor reads a refund of 0 as the whole charge, so refunds.send refuses it.',
 	},
 	'refunds.update': {
 		method: 'POST',
@@ -1171,7 +1187,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Pay out a granted refund: the payment app is asked to send the money back to the customer. This can't be undone.",
+			"Pay out a granted refund: the payment app is asked to send the money back to the customer. Saleor reads a refund of 0 as the whole charge, so the refund is looked up on the order first, and 0 is refused. That needs MANAGE_ORDERS. The reply only says that it was asked. Check transactions.get for a success or failure event before telling anyone it was paid. grantedRefunds.status in orders.get says it as well. It can't be undone.",
 	},
 	'invoices.create': {
 		method: 'POST',
@@ -1241,7 +1257,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record a payment on an order or checkout that was made in another system. No money moves, but it can mark an order as paid and complete a checkout.',
+			'Record a payment on an order or checkout that was made in another system. No money moves, but it can mark an order as paid and complete a checkout. When this makes an order fully paid, Saleor mails the customer a payment confirmation, and in some channels the codes of digital gift cards. A recorded refund is mailed too.',
 	},
 	'transactions.update': {
 		method: 'POST',
@@ -1249,7 +1265,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Correct a recorded transaction. No money moves, but the order can become paid or unpaid.',
+			'Correct a recorded transaction. No money moves, but the order can become paid or unpaid. When this makes an order fully paid, Saleor mails the customer a payment confirmation, and in some channels the codes of digital gift cards. A recorded refund is mailed too.',
 	},
 	'transactions.reportEvent': {
 		method: 'POST',
@@ -1257,7 +1273,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record what a payment provider reported about a transaction, such as a charge that went through. This changes the paid amounts.',
+			'Record what a payment provider reported about a transaction, such as a charge that went through. This changes the paid amounts. When this makes an order fully paid, Saleor mails the customer a payment confirmation, and in some channels the codes of digital gift cards. A recorded refund is mailed too.',
 	},
 	'transactions.requestAction': {
 		method: 'POST',
@@ -1266,7 +1282,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Ask the payment app to charge, refund or cancel an amount. CHARGE takes money from the customer and REFUND sends it back. More than what is open is lowered to it. This can't be undone.",
+			"Ask the payment app to charge, refund or cancel an amount. CHARGE takes money from the customer and REFUND sends it back. More than what is open is lowered to it. The reply only says that it was asked. Check transactions.get for a success or failure event before telling anyone it was paid. It can't be undone.",
 	},
 	'checkouts.list': {
 		method: 'POST',
@@ -1427,7 +1443,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Turn a checkout into an order. This takes the stock, uses its vouchers and gift cards and tells the customer. A checkout that is completed already gives the same order. It can't be undone.",
+			"Turn a checkout into an order. This takes the stock, uses its vouchers and gift cards and tells the customer. A checkout that is completed already gives the same order. A payment of the older kind is charged by this call. When order is null and confirmationNeeded is true, the customer still has to confirm the payment and there is no order yet. It can't be undone.",
 	},
 	'checkouts.createOrder': {
 		method: 'POST',
@@ -1513,7 +1529,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, note, language or addresses of a customer. An address replaces only the fields you give.',
+			'Change the name, note, language or addresses of a customer. Give the whole address: parts left out are emptied. Read it first with customers.get.',
 	},
 	'customers.updateAccess': {
 		method: 'POST',
@@ -1529,7 +1545,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change several customers. A new email or isConfirmed gives them the orders and gift cards of that email, and isActive false keeps them out.',
+			'Change several customers. A new email or isConfirmed gives them the orders and gift cards of that email, and isActive false keeps them out. Give the whole address: parts left out are emptied. Read it first with customers.get.',
 	},
 	'customers.setActive': {
 		method: 'POST',
@@ -1578,7 +1594,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change an address of a customer. Fields left out stay. Orders keep the address they were placed with.',
+			'Change an address of a customer. Give the whole address: parts left out are emptied. Read it first with addresses.get. Orders keep the address they were placed with.',
 	},
 	'addresses.setDefault': {
 		method: 'POST',
@@ -2396,7 +2412,7 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql/',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add an item to a menu, linked to a category, collection, page or address. The store shows it at once.',
 	},
@@ -2631,7 +2647,7 @@ export const routes = {
 		files: ['file'],
 		riskLevel: 'write',
 		description:
-			'Upload a file, to use its url as the value of a file attribute. Anyone with the address can open it.',
+			'Upload a file, to use its url as the value of a file attribute. The address is public: anyone who has it can open the file.',
 	},
 	'webhooks.get': {
 		method: 'POST',
@@ -2671,7 +2687,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook, or turn it on or off. asyncEvents and syncEvents replace all its events, so give both lists in full.',
+			'Change a webhook, or turn it on or off. asyncEvents and syncEvents replace all its events, so give both lists in full. To stop deliveries set isActive to false, as empty lists change nothing.',
 	},
 	'webhooks.retryDelivery': {
 		method: 'POST',

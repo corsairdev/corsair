@@ -1,7 +1,7 @@
 ---
 title: "Saleor API: Warehouses"
 sidebarTitle: "Warehouses"
-description: "Saleor API reference for Warehouses: 8 `saleor.api.*` operations with input and output types."
+description: "Saleor API reference for Warehouses: 9 `saleor.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -111,7 +111,7 @@ await corsair.saleor.api.warehouses.create({
     city?: string,
     cityArea?: string,
     postalCode?: string,
-    country?: string,
+    country: string,
     countryArea?: string,
     phone?: string,
     metadata?: {
@@ -471,6 +471,91 @@ await corsair.saleor.api.warehouses.listStocks({ id: 'V2FyZWhvdXNlOmE5YjhjN2Q2LW
 
 ---
 
+## setPickup
+
+`warehouses.setPickup`
+
+Set whether customers can collect orders at a warehouse. DISABLED ends pickup there at once. A private warehouse can't offer LOCAL pickup, so give isPrivate false with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.warehouses.setPickup({
+	input: { clickAndCollectOption: 'LOCAL' },
+	id: 'V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a warehouse to update. |
+| `input` | `object` | Yes | Fields required to update warehouse. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clickAndCollectOption?: DISABLED | LOCAL | ALL,
+  isPrivate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warehouse` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warehouse full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  email?: string | number | null,
+  externalReference?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  clickAndCollectOption?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    companyName?: string | number | null,
+    streetAddress1?: string | number | null,
+    streetAddress2?: string | number | null,
+    city?: string | number | null,
+    cityArea?: string | number | null,
+    postalCode?: string | number | null,
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    countryArea?: string | number | null,
+    phone?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## unassignShippingZones
 
 `warehouses.unassignShippingZones`
@@ -521,13 +606,13 @@ await corsair.saleor.api.warehouses.unassignShippingZones({
 
 `warehouses.update`
 
-Change a warehouse, or whether customers can collect orders there. An address replaces only the fields you give.
+Change the name, email or address of a warehouse. Give the whole address: parts left out are emptied. Read it first with warehouses.get.
 
 **Risk:** `write`
 
 ```ts
 await corsair.saleor.api.warehouses.update({
-	input: { clickAndCollectOption: 'LOCAL' },
+	input: { name: 'Amsterdam North' },
 	id: 'V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==',
 });
 ```
@@ -566,16 +651,14 @@ await corsair.saleor.api.warehouses.update({
     city?: string,
     cityArea?: string,
     postalCode?: string,
-    country?: string,
+    country: string,
     countryArea?: string,
     phone?: string,
     metadata?: {
       key: string,
       value: string
     }[]
-  },
-  clickAndCollectOption?: DISABLED | LOCAL | ALL,
-  isPrivate?: boolean
+  }
 }
 ```
 </Accordion>

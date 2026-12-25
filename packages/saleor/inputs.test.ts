@@ -36,7 +36,7 @@ it('asks for the one record a change is about', () => {
 
 it('asks for what Saleor would clear, email or pay in silence', () => {
 	expect(takes('shop.setAddress', { input: {} })).toBe(false);
-	expect(takes('shop.setAddress', { input: { city: '' } })).toBe(false);
+	expect(takes('shop.setAddress', { input: { city: 'Utrecht' } })).toBe(false);
 	expect(takes('shippingZones.update', { id, input: { name: 'EU' } })).toBe(
 		false,
 	);
@@ -66,7 +66,65 @@ it('asks for what Saleor would clear, email or pay in silence', () => {
 	expect(takes('refunds.create', { id, input: { reason: 'Late' } })).toBe(
 		false,
 	);
+	const line = (quantity: number) => ({
+		lines: [{ id, quantity }],
+		transactionId: id,
+	});
+	expect(takes('refunds.create', { id, input: line(1) })).toBe(true);
+	expect(takes('refunds.create', { id, input: line(0) })).toBe(false);
+	for (const amount of [0, -5]) {
+		const input = { amount, transactionId: id };
+		expect(takes('refunds.create', { id, input })).toBe(false);
+		expect(takes('refunds.update', { id, input })).toBe(false);
+	}
+	expect(
+		takes('refunds.update', { id, input: { addLines: [{ id, quantity: 0 }] } }),
+	).toBe(false);
+	expect(takes('refunds.send', { id, grantedRefundId: id })).toBe(false);
 	expect(takes('checkouts.setDeliveryMethod', { id })).toBe(false);
+	const events = (asyncEvents: string[], syncEvents: string[]) =>
+		takes('webhooks.update', { id, input: { asyncEvents, syncEvents } });
+	expect(events([], [])).toBe(false);
+	expect(events(['ORDER_CREATED'], [])).toBe(true);
+	expect(takes('webhooks.update', { id, input: { isActive: false } })).toBe(
+		true,
+	);
+});
+
+it('asks for a whole address, as Saleor empties what is left out', () => {
+	const street = {
+		country: 'NL',
+		city: 'Utrecht',
+		streetAddress1: 'Oudegracht 1',
+	};
+	const person = { ...street, lastName: 'Jansen' };
+	for (const change of ['orders.update', 'draftOrders.update'] as const)
+		for (const which of ['shippingAddress', 'billingAddress']) {
+			const input = (address: object) => ({ id, input: { [which]: address } });
+			expect(takes(change, input({ postalCode: '3511 AB' }))).toBe(false);
+			expect(takes(change, input(street))).toBe(false);
+			expect(takes(change, input(person))).toBe(true);
+			expect(takes(change, input({ ...street, companyName: 'Acme' }))).toBe(
+				true,
+			);
+		}
+	expect(takes('addresses.update', { id, input: { city: 'Utrecht' } })).toBe(
+		false,
+	);
+	expect(takes('addresses.update', { id, input: person })).toBe(true);
+});
+
+it('keeps what can be bought out of the general operations', () => {
+	const pickup = { clickAndCollectOption: 'DISABLED' };
+	expect(takes('warehouses.update', { id, input: pickup })).toBe(false);
+	expect(takes('warehouses.update', { id, input: { isPrivate: true } })).toBe(
+		false,
+	);
+	expect(takes('warehouses.setPickup', { id, input: pickup })).toBe(true);
+	expect(takes('warehouses.setPickup', { id, input: {} })).toBe(false);
+	const input = { trackInventory: false };
+	expect(takes('variants.update', { id, input })).toBe(false);
+	expect(takes('variants.setTrackInventory', { id, input })).toBe(true);
 });
 
 it('keeps access, email and publishing out of the general operations', () => {
