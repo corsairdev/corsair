@@ -56,7 +56,7 @@ const WORDS: Record<number, string> = {
 	429: 'too many requests, wait before the next one',
 };
 
-function retryAfter(response: Response) {
+export function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
 	const ms = Number.isFinite(Number(header))
@@ -99,12 +99,18 @@ function parse(text: string) {
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok } = Object(data);
+	const { error, errors, success, ok, status } = Object(data);
 	return (
 		(Array.isArray(data) &&
 			data.some((part) => Object(part).success === false)) ||
+		// Three deletes answer { data: { success } }.
+		(route.riskLevel !== 'read' &&
+			Object(Object(data).data).success === false) ||
 		success === false ||
 		ok === false ||
+		// In a read, a status can be that of the record.
+		(route.riskLevel !== 'read' &&
+			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }

@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { routes } from './endpoints/routes';
 import type { Problem } from './transport';
-import { run } from './transport';
+import { retryAfter, run } from './transport';
 
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
@@ -16,10 +16,23 @@ const granted = z.object({
 	expires_in: z.number().positive().catch(3600),
 });
 type Token = { value: string; until: number };
+type Slot = { promise: Promise<Token>; ready?: Token };
 /** One token for each account. Calls at the same time wait for the same request. */
-const tokens = new Map<string, Promise<Token>>();
+export const tokens = new Map<string, Slot>();
+const MOST = 500;
 
-const failure = (id: string, status: number, words: string) =>
+/** Expired tokens go, and the oldest ones when there are too many. An account without one signs in again. */
+function tidy() {
+	for (const [key, { ready }] of tokens)
+		if (ready && ready.until <= Date.now()) tokens.delete(key);
+	// A Map keeps the order in which its entries came in.
+	for (const key of tokens.keys()) {
+		if (tokens.size < MOST) return;
+		tokens.delete(key);
+	}
+}
+
+const failure = (id: string, status: number, words: string, wait?: number) =>
 	new ApiError(
 		{ method: 'POST', url: id },
 		{
@@ -30,6 +43,7 @@ const failure = (id: string, status: number, words: string) =>
 			body: undefined,
 		},
 		`Snov.io ${id} failed (${status}): ${words}.`,
+		{ retryAfter: wait },
 	);
 
 async function signIn(id: Id, account: Account): Promise<Token> {
@@ -54,6 +68,7 @@ async function signIn(id: Id, account: Account): Promise<Token> {
 			id,
 			response.status,
 			'the sign-in was refused for now. Nothing was changed, so try again later',
+			retryAfter(response),
 		);
 	if (!response.ok)
 		throw failure(id, 401, 'the API user ID or secret was not accepted');
@@ -75,26 +90,26 @@ const place = ({ clientId, clientSecret }: Account) =>
 
 async function tokenFor(id: Id, account: Account) {
 	const key = place(account);
-	const kept = tokens.get(key);
-	const saved = await kept?.catch(() => undefined);
-	if (saved && saved.until > Date.now()) return saved.value;
-	// Another call may have asked for a new one while this one waited. Nothing waits between here and the new entry.
-	const newer = tokens.get(key);
-	if (newer && newer !== kept) return (await newer).value;
-	const next = signIn(id, account);
-	tokens.set(key, next);
-	next.catch(() => {
-		if (tokens.get(key) === next) tokens.delete(key);
-	});
-	return (await next).value;
+	const now = tokens.get(key);
+	if (now && (!now.ready || now.ready.until > Date.now()))
+		return (await now.promise).value;
+	// Nothing waits between here and the new entry, so only one call signs in.
+	tidy();
+	const slot: Slot = { promise: signIn(id, account) };
+	tokens.set(key, slot);
+	try {
+		slot.ready = await slot.promise;
+		return slot.ready.value;
+	} catch (error) {
+		if (tokens.get(key) === slot) tokens.delete(key);
+		throw error;
+	}
 }
 
 /** Forgets a refused token, unless another call has replaced it already. */
-async function forget(account: Account, value: string) {
+function forget(account: Account, value: string) {
 	const key = place(account);
-	const saved = tokens.get(key);
-	if ((await saved?.catch(() => undefined))?.value === value)
-		if (tokens.get(key) === saved) tokens.delete(key);
+	if (tokens.get(key)?.ready?.value === value) tokens.delete(key);
 }
 
 // The body of a failed reply can be anything. Its text can hold customer data, so only field names are used.
@@ -139,7 +154,7 @@ async function request(resolved: string, id: Id, args: Loose) {
 	} catch (error) {
 		if (!(error instanceof ApiError) || error.status !== 401) throw error;
 		// A refused token ran nothing, so the call is sent once more with a new one.
-		await forget(account, token);
+		forget(account, token);
 		return call(await tokenFor(id, account));
 	}
 }

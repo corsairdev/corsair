@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { tokens } from './client';
 import { snovio } from './index';
 
 const mock = jest.spyOn(globalThis, 'fetch');
@@ -32,7 +33,9 @@ const bearer = (n: number) =>
 // Any call that should fail, whatever it returns.
 const failed = (call: Promise<unknown>) =>
 	call.then(
-		() => new Error('no failure'),
+		() => {
+			throw new Error('The call did not fail.');
+		},
 		(error: Error) => error,
 	);
 const balance = { success: true, data: { balance: '25000.00' } };
@@ -68,6 +71,67 @@ test('calls that find an expired token share one new sign-in', async () => {
 		mock.mock.calls.filter(([address]) => String(address).includes('oauth')),
 	).toHaveLength(1);
 	expect(mock).toHaveBeenCalledTimes(6);
+});
+
+test('a throttled sign-in says how long to wait', async () => {
+	for (const status of [429, 503]) {
+		mock.mockResolvedValueOnce(
+			new Response(null, { status, headers: { 'Retry-After': '120' } }),
+		);
+		// Longer than a minute, so the read is not sent again.
+		expect(await failed(connect().account.getBalance({}))).toMatchObject({
+			status,
+			retryAfter: 120_000,
+		});
+	}
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('forgets expired tokens, and the oldest ones above a limit', async () => {
+	tokens.clear();
+	let lasts = 1;
+	mock.mockImplementation(async (address) =>
+		String(address).includes('oauth')
+			? Response.json({ access_token: 'a', expires_in: lasts })
+			: Response.json(balance),
+	);
+	for (let i = 0; i < 3; i++) await connect().account.getBalance({});
+	lasts = 3600;
+	const first = connect();
+	await first.account.getBalance({});
+	// The three that have run out are gone.
+	expect(tokens.size).toBe(1);
+	for (let i = 0; i < 510; i++) await connect().account.getBalance({});
+	expect(tokens.size).toBe(500);
+	mock.mockClear();
+	await first.account.getBalance({});
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+test('takes a refusal beside or under data for a failed delete', async () => {
+	const api = connect();
+	token();
+	await failed(api.senders.delete({ id: 1 }));
+	// Different operations, whatever they return.
+	const calls: (() => Promise<unknown>)[] = [
+		() => api.senders.delete({ id: 1 }),
+		() => api.webhooks.delete({ id: 1 }),
+		() =>
+			api.steps.deleteContent({ campaign_id: 1, step_id: 2, content_id: 3 }),
+	];
+	for (const call of calls)
+		for (const answer of [
+			{ data: { success: false, message: 'private' } },
+			{ success: false, data: {} },
+		]) {
+			reply(answer);
+			const error = await failed(call());
+			expect(error.message).toContain('the answer reports an error');
+			expect(error.message).toContain('Check the outcome before retrying.');
+			expect(error.message).not.toContain('private');
+		}
+	reply({ data: { success: true } });
+	await expect(calls[0]!()).resolves.toEqual({ data: { success: true } });
 });
 
 test('replaces a refused token once, for a change too', async () => {
