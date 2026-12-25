@@ -66,6 +66,8 @@ it('looks for the data of a person only with a value to look for', () => {
 		'userId==sam',
 		'userId==c2Ft==',
 		'userId==a%2Cb',
+		'userId==a%2C',
+		'userId==a%3B',
 		'visitIp>=192.0.2.0;visitIp<=192.0.2.255',
 		'userId%3D%3Dsam',
 		'userId==100%',
@@ -84,6 +86,9 @@ it('looks for the data of a person only with a value to look for', () => {
 		'userId==sam,visitIp==',
 		'visitIp==;userId==sam',
 		'userId=@',
+		'userId==sam%2CvisitIp%3D%3D',
+		'userId==sam%3BvisitIp%3D%3D',
+		'userId==sam,',
 	])
 		expect([segment, finds(segment)]).toEqual([segment, false]);
 	expect(finds('userId==sam', { filter_offset: 401 })).toBe(true);

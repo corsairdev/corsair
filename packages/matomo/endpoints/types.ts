@@ -82,21 +82,26 @@ const ipAddress = z.union([z.ipv4(), z.ipv6()]);
 const listText = z.string();
 // A condition without a value, or nothing at all.
 const EMPTY = /^\s*([\w.]+\s*([=!][=@]|=[\^$]|[<>]=?)\s*)?$/;
+const decoded = (text: string) => {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return text;
+	}
+};
 /** The visits of a person. Matomo takes `userId==` for everyone without a user id, and a blank text for everybody. */
 const person = z
 	.string()
 	.trim()
 	.min(1)
 	.refine((value) => {
-		let text = value;
-		// Matomo reads encoded text too, also when it is encoded twice.
-		for (let times = 0; times < 2; times++)
-			try {
-				text = decodeURIComponent(text);
-			} catch {
-				break;
-			}
-		return !text.split(/[;,]/).some((part) => EMPTY.test(part));
+		// Matomo tries the text as it is and decoded, and decodes each condition after splitting.
+		// An encoded comma can belong to a value, so one at the end is no separator.
+		const parts = [
+			...value.split(/(?<!\\)[;,]/),
+			...decoded(value).split(/(?<!\\)[;,](?!$)/),
+		];
+		return !parts.some((part) => EMPTY.test(decoded(decoded(part))));
 	}, 'Every condition needs a value, such as userId==sam');
 const visitList = z
 	.array(z.strictObject({ idsite: recordId, idvisit: recordId }))

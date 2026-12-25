@@ -1277,7 +1277,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Make a scheduled report for a period and return it as a file, without sending it. Each table holds the first 23 rows and the sum of the others.',
+			'Make a scheduled report for a period and return it as a file, without sending it. Each table holds the first 23 rows and the sum of the others, unless the server is set to another number.',
 	},
 	'segments.canCreate': {
 		method: 'POST',
