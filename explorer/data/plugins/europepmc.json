@@ -1,0 +1,901 @@
+{
+  "id": "europepmc",
+  "displayName": "Europe PMC",
+  "description": "Search biomedical papers, preprints and patents, and read their abstracts, full text, citations and linked data.",
+  "npmPackageName": "@corsair-dev/europepmc",
+  "authTypes": [],
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "europepmc.api.annotations.findByEntity",
+      "shortPath": "annotations.findByEntity",
+      "description": "Find papers that mention a gene, disease, chemical or other thing, with the words around each mention. A common name can take half a minute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity",
+            "optional": false,
+            "type": "string",
+            "description": "Its name, such as p53."
+          },
+          {
+            "key": "only_matching",
+            "optional": true,
+            "type": "boolean",
+            "description": "false returns everything that text mining found in each paper, not only the matching mentions. Defaults to true."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number",
+            "description": "nextCursorMark of the page before. A page is the last one when it comes back as -1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Papers a page, up to 8. The default is 4."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nextCursorMark",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "cursorMark",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "articles",
+            "optional": false,
+            "type": "{ source?: string | null, extId?: string | null, pmcid?: string | null, annotations?: { prefix?: string | null, exact?: string | null, postfix?: string | null, tags?: { name?: string | null, uri?: string | null }[] | null, id?: string | null, type?: string | null, section?: string | null, provider?: string | null, subType?: string | null, conceptId?: string | null }[] | null, fullTextIdList?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.annotations.findByRelationship",
+      "shortPath": "annotations.findByRelationship",
+      "description": "Find papers that state a relationship between two things, such as a gene and a disease.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first",
+            "optional": false,
+            "type": "string",
+            "description": "The first of the two, such as p53."
+          },
+          {
+            "key": "second",
+            "optional": false,
+            "type": "string",
+            "description": "The second, such as cancer."
+          },
+          {
+            "key": "only_matching",
+            "optional": true,
+            "type": "boolean",
+            "description": "false returns everything that text mining found in each paper, not only the matching mentions. Defaults to true."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number",
+            "description": "nextCursorMark of the page before. A page is the last one when it comes back as -1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Papers a page, up to 8. The default is 4."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nextCursorMark",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "cursorMark",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "articles",
+            "optional": false,
+            "type": "{ source?: string | null, extId?: string | null, pmcid?: string | null, annotations?: { prefix?: string | null, exact?: string | null, postfix?: string | null, tags?: { name?: string | null, uri?: string | null }[] | null, id?: string | null, type?: string | null, section?: string | null, provider?: string | null, subType?: string | null, conceptId?: string | null }[] | null, fullTextIdList?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.annotations.list",
+      "shortPath": "annotations.list",
+      "description": "List the genes, diseases, chemicals, organisms and other things that text mining found in up to 8 papers, each with the words around it. `missing` names the papers without any: they do not exist, or text mining did not cover them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "articles",
+            "optional": false,
+            "type": "{ source: AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR, id: string }[]",
+            "description": "The papers, by source and ID."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "Accession Numbers | Cell | Cell Line | Chemicals | Clinical Drug | Disease Drug Relationship | Diseases | Experimental Methods | Gene Disease OpenTargets | Gene Drug Relationship | Gene Function | Gene Mutations | Gene Ontology | Gene_Proteins | Molecular Process | Organ Tissue | Organisms | Protein Interaction | Resources | Sample-Material | Transcription factor - Target gene",
+            "description": "Only this kind of thing. Leave it out to also get Gene Disease Relationship, which Europe PMC does not find by type."
+          },
+          {
+            "key": "section",
+            "optional": true,
+            "type": "string",
+            "description": "Only this part of the paper, such as Abstract, Results or Methods."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string",
+            "description": "Only what this group found, such as Europe PMC."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "articles",
+            "optional": false,
+            "type": "{ source?: string | null, extId?: string | null, pmcid?: string | null, annotations?: { prefix?: string | null, exact?: string | null, postfix?: string | null, tags?: { name?: string | null, uri?: string | null }[] | null, id?: string | null, type?: string | null, section?: string | null, provider?: string | null, subType?: string | null, conceptId?: string | null }[] | null, fullTextIdList?: string[] | null }[]"
+          },
+          {
+            "key": "missing",
+            "optional": false,
+            "type": "{ source: string, id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.checkStatus",
+      "shortPath": "articles.checkStatus",
+      "description": "Check up to 1000 records for changes after publication: retractions, newer versions, and preprints that were published in a journal. `articlesNotFound` holds the records that do not exist. A retracted paper has the status RETRACTED. The notice about it is a record of its own without a status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "articles",
+            "optional": false,
+            "type": "{ source: AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR, id: string }[]",
+            "description": "The records to check, by source and ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ articlesQueried?: number | null, articlesFoundInTheDatabase?: number | null, articlesWithoutStatusUpdate?: number | null, articlesWithStatusUpdate?: number | null, articlesNotFound?: { src?: string | null, extId?: string | null }[] | null } | null"
+          },
+          {
+            "key": "articlesWithStatusUpdate",
+            "optional": true,
+            "type": "{ title?: string | null, firstPublishDate?: string | null, statusUpdates?: string[] | null, links?: { source?: string, id?: string, rel?: string | null, href?: string | null }[] | null, src?: string | null, ext_ID?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.count",
+      "shortPath": "articles.count",
+      "description": "Count the records that match a search, by source, publication type and subset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Words, a \"phrase in quotes\", or fields such as AUTH:\"Kariko K\", TITLE:malaria, DOI:\"10.1056/nejmoa2034577\", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Write AND, OR, NOT and the TO of a range in capitals. Dates are 2024, 2024-05 or 2024-05-31. Flags take Y or N. reference.listFields names all fields."
+          },
+          {
+            "key": "by",
+            "optional": true,
+            "type": "source | pub_type | all",
+            "description": "What to count by. Defaults to \"all\"."
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also look for MeSH synonyms, such as acetylsalicylic acid for aspirin. The default is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "profileList",
+            "optional": false,
+            "type": "{ source?: { name?: string | null, count?: number | null }[] | null, pubType?: { name?: string | null, count?: number | null }[] | null, subset?: { name?: string | null, count?: number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.get",
+      "shortPath": "articles.get",
+      "description": "Read one record in full: abstract, authors with affiliations, journal, grants, MeSH terms, licence, and links to the full text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR",
+            "description": "Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the record in that source, as `id` in articles.search, such as 33301246."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ citationId?: number | null, id?: string | null, source?: string | null, pmid?: string | null, pmcid?: string | null, fullTextIdList?: { fullTextId?: string[] | null } | null, doi?: string | null, title?: string | null, titleTags?: string | null, authorString?: string | null, authorList?: { author?: { fullName?: string | null, lastName?: string | null, firstName?: string | null, initials?: string | null, collectiveName?: string | null, authorId?: { type?: string | null, value?: string | null } | null, authorAffiliationDetailsList?: { authorAffiliation?: { affiliation?: string | null, affiliationOrgId?: string | null }[] | null } | null }[] | null } | null, investigatorList?: { investigator?: { fullName?: string | null, lastName?: string | null, firstName?: string | null, initials?: string | null, collectiveName?: string | null, authorId?: { type?: string | null, value?: string | null } | null, authorAffiliationDetailsList?: { authorAffiliation?: { affiliation?: string | null, affiliationOrgId?: string | null }[] | null } | null }[] | null } | null, authorIdList?: { authorId?: { type?: string | null, value?: string | null }[] | null } | null, dataLinksTagsList?: { dataLinkstag?: string[] | null } | null, journalInfo?: { issue?: string | null, volume?: string | null, journalIssueId?: number | null, dateOfPublication?: string | null, monthOfPublication?: number | string | null, yearOfPublication?: number | null, journal?: { medlineAbbreviation?: string | null, title?: string | null, essn?: string | null, issn?: string | null, isoabbreviation?: string | null, nlmid?: string | null } | null, printPublicationDate?: string | null } | null, journalTitle?: string | null, issue?: string | null, journalVolume?: string | null, pubYear?: string | null, journalIssn?: string | null, pageInfo?: string | null, abstractText?: string | null, affiliation?: string | null, publicationStatus?: string | null, language?: string | null, pubModel?: string | null, pubType?: string | null, pubTypeList?: { pubType?: string[] | null } | null, brSummary?: string | null, bookOrReportDetails?: { edition?: string | null, extraInformation?: string | null, isbn10?: string | null, isbn13?: string | null, numberOfPages?: string | null, publisher?: string | null, seriesIssn?: string | null, seriesName?: string | null, comprisingTitle?: string | null, comprisingTitleNonAscii?: string | null, dayOfPublication?: string | null, monthOfPublication?: number | string | null, yearOfPublication?: number | null } | null, patentDetails?: { typeCode?: string | null, typeDescription?: string | null, countryCode?: string | null, country?: string | null, classifierList?: { classifier?: { classification?: string | null, classificationType?: string | null, hyperlink?: string | null }[] | null } | null, application?: { applicationNumber?: string | null, applicationDate?: string | null, orderIn?: number | null } | null, priorityList?: { priority?: { priorityNumber?: string | null, orderIn?: number | null, priorityDate?: string | null }[] | null } | null, familyList?: { family?: { familyNumber?: string | null, orderIn?: number | null }[] | null } | null } | null, grantsList?: { grant?: { agency?: string | null, acronym?: string | null, grantId?: string | null, orderIn?: number | null }[] | null } | null, meshHeadingList?: { meshHeading?: { majorTopic_YN?: string | null, descriptorName?: string | null, meshQualifierList?: { meshQualifier?: { majorTopic_YN?: string | null, abbreviation?: string | null, qualifierName?: string | null }[] | null } | null }[] | null } | null, keywordList?: { keyword?: string[] | null } | null, chemicalList?: { chemical?: { name?: string | null, registryNumber?: string | null }[] | null } | null, subsetList?: { subset?: { code?: string | null, name?: string | null }[] | null } | null, fullTextUrlList?: { fullTextUrl?: { availability?: string | null, availabilityCode?: string | null, documentStyle?: string | null, site?: string | null, url?: string | null }[] | null } | null, commentCorrectionList?: { commentCorrection?: { source?: string | null, id?: string | null, reference?: string | null, type?: string | null, note?: string | null, orderIn?: number | null }[] | null } | null, extCommentList?: { extComment?: { extCommentSource?: string | null, info1?: string | null, info2?: string | null }[] | null } | null, isOpenAccess?: string | null, inEPMC?: string | null, inPMC?: string | null, citedByCount?: number | null, hasReferences?: string | null, hasTextMinedTerms?: string | null, hasDbCrossReferences?: string | null, dbCrossReferenceList?: { dbName?: string[] | null } | null, hasSupplementary?: string | null, hasFullTextXML?: string | null, hasPDF?: string | null, hasBook?: string | null, bookid?: string | null, hasSuppl?: string | null, hasLabsLinks?: string | null, hasData?: string | null, license?: string | null, authMan?: string | null, epmcAuthMan?: string | null, nihAuthMan?: string | null, manuscriptId?: string | null, hasTMAccessionNumbers?: string | null, tmAccessionTypeList?: { accessionType?: string[] | null } | null, dateOfCompletion?: string | null, dateOfCreation?: string | null, dateOfRevision?: string | null, electronicPublicationDate?: string | null, firstPublicationDate?: string | null, firstIndexDate?: string | null, fullTextReceivedDate?: string | null, embargoDate?: string | null, luceneScore?: string | null, versionList?: { version?: { id?: string | null, source?: string | null, versionNumber?: number | null, firstPublishDate?: string | null, pubTypeList?: { pubType?: string[] | null } | null, hasEvaluations?: string | null }[] | null } | null, versionNumber?: number | null, hasEvaluations?: string | null, dateUpdated?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.getBook",
+      "shortPath": "articles.getBook",
+      "description": "Download an open access book chapter or report as an XML file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "book_id",
+            "optional": false,
+            "type": "string",
+            "description": "`bookid` from articles.get, such as NBK32884, or its PubMed ID. HAS_BOOK:Y in articles.search finds them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.getFullText",
+      "shortPath": "articles.getFullText",
+      "description": "Download the full text of an open access paper as a JATS XML file. Papers with isOpenAccess Y in articles.search have one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pmcid",
+            "optional": false,
+            "type": "string",
+            "description": "`pmcid` of the paper, such as PMC2231364. An open access preprint takes its PPR ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.listCitations",
+      "shortPath": "articles.listCitations",
+      "description": "List the papers that cite one, as far as Europe PMC knows them. `hitCount` is the total.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR",
+            "description": "Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the record in that source, as `id` in articles.search, such as 33301246."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 1000. The default is 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hitCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "citationList",
+            "optional": true,
+            "type": "{ citation: { source?: string | null, id?: string | null, citationType?: string | null, title?: string | null, authorString?: string | null, journalAbbreviation?: string | null, pubYear?: number | null, volume?: string | null, issue?: string | null, pageInfo?: string | null, citedByCount?: number | null, text?: string | null, issn?: string | null }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.listDataLinks",
+      "shortPath": "articles.listDataLinks",
+      "description": "List data and records linked to a paper: clinical trials, protein structures, sequences, press releases and more. Without a category it returns every category that has links. Dates in the reply are written DD-MM-YYYY.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR",
+            "description": "Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the record in that source, as `id` in articles.search, such as 33301246."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Only this category, by the name in the reply, such as Clinical Trials. Capitals count."
+          },
+          {
+            "key": "obtained_by",
+            "optional": true,
+            "type": "tm_accession | tm_term | ext_links | submission",
+            "description": "How the link was found: accession numbers or terms in the text, links from outside providers, or database submissions."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only links updated on or after this date, as YYYY-MM-DD."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(related_data | supporting_data | plain_english | fulltext | other)[]",
+            "description": "Only these kinds of link. plain_english holds press releases and lay summaries."
+          },
+          {
+            "key": "section_limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many links to return for each section. A section is one way a link was found within a category."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hitCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "dataLinkList",
+            "optional": true,
+            "type": "{ Category: { Name?: string | null, NameLong?: string | null, Tags?: string[] | null, CategoryLinkCount?: number | null, Section?: { ObtainedBy?: string | null, SectionLinkCount?: number | null, Tags?: string[] | null, CollectionURL?: string | null, Linklist?: { Link?: { PublicationDate?: string | null, RelationshipType?: { Name?: string | null } | null, ObtainedBy?: string | null, Source?: { Identifier?: { ID?: string | null, IDScheme?: string | null, IDURL?: string | null } | null, Type?: { Name?: string | null, SubType?: string | null } | null, Title?: string | null, Publisher?: { Name?: string | null } | null, ImageURL?: string | null } | null, Target?: { Identifier?: { ID?: string | null, IDScheme?: string | null, IDURL?: string | null } | null, Type?: { Name?: string | null, SubType?: string | null } | null, Title?: string | null, Publisher?: { Name?: string | null } | null, ImageURL?: string | null } | null, LinkProvider?: { Name?: string | null } | null, Frequency?: number | null }[] | null } | null }[] | null }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.listExternalLinks",
+      "shortPath": "articles.listExternalLinks",
+      "description": "List links that outside providers added to a paper, such as Altmetric or a university repository. The reply counts them by provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR",
+            "description": "Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the record in that source, as `id` in articles.search, such as 33301246."
+          },
+          {
+            "key": "provider_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these providers, by `id` in the reply."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. A page holds 10 providers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hitCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "linksCountList",
+            "optional": true,
+            "type": "{ provider: { providerName?: string | null, linksCount?: number | null }[] } | null"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "{ provider: { id?: number | null, name?: string | null, description?: string | null, frontTab?: string | null, link?: { title?: string | null, url?: string | null, imgUrl?: string | null }[] | null }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.listReferences",
+      "shortPath": "articles.listReferences",
+      "description": "List the works that a paper cites. `match` says whether each is in Europe PMC.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR",
+            "description": "Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the record in that source, as `id` in articles.search, such as 33301246."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 1000. The default is 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hitCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "referenceList",
+            "optional": true,
+            "type": "{ reference: { source?: string | null, id?: string | null, citationType?: string | null, title?: string | null, authorString?: string | null, journalAbbreviation?: string | null, issue?: string | null, pubYear?: number | null, volume?: string | null, pageInfo?: string | null, publicationTitle?: string | null, publisherLoc?: string | null, publisherName?: string | null, seriesName?: string | null, edition?: string | null, editors?: string | null, doi?: string | null, unstructuredInformation?: string | null, externalLink?: string | null, comments?: string | null, citedOrder?: number | null, match?: string | null, essn?: string | null, isbn?: string | null, issn?: string | null }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.listReviews",
+      "shortPath": "articles.listReviews",
+      "description": "List peer reviews and other evaluations of a preprint. Find reviewed preprints with HAS_VERSION_EVALUATIONS:Y in articles.search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "AGR | CBA | CTX | ETH | HIR | MED | PAT | PMC | PPR",
+            "description": "Where the record comes from, as `source` in articles.search: MED is PubMed, PMC is PubMed Central, PPR preprints, PAT patents, AGR Agricola, CBA Chinese abstracts, CTX CiteXplore, ETH theses, HIR NHS guidelines."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the record in that source, as `id` in articles.search, such as 33301246."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "evaluationList",
+            "optional": false,
+            "type": "{ evaluation: { id?: number | null, doi?: string | null, dataOrigin?: string | null, platform?: string | null, url?: string | null, title?: string | null, type?: string | null, evaluatorsList?: { evaluator?: { name?: string | null, orcid?: string | null, affiliation?: string | null }[] | null } | null, evaluationDate?: string | null, dateUpdated?: string | null, logoUrl?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.articles.search",
+      "shortPath": "articles.search",
+      "description": "Search papers, preprints, patents and theses. `hitCount` is the total, and a page without nextCursorMark is the last.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Words, a \"phrase in quotes\", or fields such as AUTH:\"Kariko K\", TITLE:malaria, DOI:\"10.1056/nejmoa2034577\", SRC:PPR, OPEN_ACCESS:Y, FIRST_PDATE:[2024-01-01 TO 2024-12-31]. Write AND, OR, NOT and the TO of a range in capitals. Dates are 2024, 2024-05 or 2024-05-31. Flags take Y or N. reference.listFields names all fields."
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "idlist | lite | core",
+            "description": "How much of each record to return: IDs only, main facts, or everything with abstract, authors, grants and MeSH terms. Defaults to \"lite\"."
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also look for MeSH synonyms, such as acetylsalicylic acid for aspirin. The default is false."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Order, such as CITED desc, P_PDATE_D desc (date of publication), FIRST_IDATE_D desc (date added) or AUTH_FIRST asc. The names that end in _D only sort: in a query, use P_PDATE and FIRST_IDATE. The default is relevance."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursorMark of the page before. Leave it out for the first page."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results a page, up to 1000. The default is 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hitCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextCursorMark",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resultList",
+            "optional": false,
+            "type": "{ result: { citationId?: number | null, id?: string | null, source?: string | null, pmid?: string | null, pmcid?: string | null, fullTextIdList?: { fullTextId?: string[] | null } | null, doi?: string | null, title?: string | null, titleTags?: string | null, authorString?: string | null, authorList?: { author?: { fullName?: string | null, lastName?: string | null, firstName?: string | null, initials?: string | null, collectiveName?: string | null, authorId?: { type?: string | null, value?: string | null } | null, authorAffiliationDetailsList?: { authorAffiliation?: { affiliation?: string | null, affiliationOrgId?: string | null }[] | null } | null }[] | null } | null, investigatorList?: { investigator?: { fullName?: string | null, lastName?: string | null, firstName?: string | null, initials?: string | null, collectiveName?: string | null, authorId?: { type?: string | null, value?: string | null } | null, authorAffiliationDetailsList?: { authorAffiliation?: { affiliation?: string | null, affiliationOrgId?: string | null }[] | null } | null }[] | null } | null, authorIdList?: { authorId?: { type?: string | null, value?: string | null }[] | null } | null, dataLinksTagsList?: { dataLinkstag?: string[] | null } | null, journalInfo?: { issue?: string | null, volume?: string | null, journalIssueId?: number | null, dateOfPublication?: string | null, monthOfPublication?: number | string | null, yearOfPublication?: number | null, journal?: { medlineAbbreviation?: string | null, title?: string | null, essn?: string | null, issn?: string | null, isoabbreviation?: string | null, nlmid?: string | null } | null, printPublicationDate?: string | null } | null, journalTitle?: string | null, issue?: string | null, journalVolume?: string | null, pubYear?: string | null, journalIssn?: string | null, pageInfo?: string | null, abstractText?: string | null, affiliation?: string | null, publicationStatus?: string | null, language?: string | null, pubModel?: string | null, pubType?: string | null, pubTypeList?: { pubType?: string[] | null } | null, brSummary?: string | null, bookOrReportDetails?: { edition?: string | null, extraInformation?: string | null, isbn10?: string | null, isbn13?: string | null, numberOfPages?: string | null, publisher?: string | null, seriesIssn?: string | null, seriesName?: string | null, comprisingTitle?: string | null, comprisingTitleNonAscii?: string | null, dayOfPublication?: string | null, monthOfPublication?: number | string | null, yearOfPublication?: number | null } | null, patentDetails?: { typeCode?: string | null, typeDescription?: string | null, countryCode?: string | null, country?: string | null, classifierList?: { classifier?: { classification?: string | null, classificationType?: string | null, hyperlink?: string | null }[] | null } | null, application?: { applicationNumber?: string | null, applicationDate?: string | null, orderIn?: number | null } | null, priorityList?: { priority?: { priorityNumber?: string | null, orderIn?: number | null, priorityDate?: string | null }[] | null } | null, familyList?: { family?: { familyNumber?: string | null, orderIn?: number | null }[] | null } | null } | null, grantsList?: { grant?: { agency?: string | null, acronym?: string | null, grantId?: string | null, orderIn?: number | null }[] | null } | null, meshHeadingList?: { meshHeading?: { majorTopic_YN?: string | null, descriptorName?: string | null, meshQualifierList?: { meshQualifier?: { majorTopic_YN?: string | null, abbreviation?: string | null, qualifierName?: string | null }[] | null } | null }[] | null } | null, keywordList?: { keyword?: string[] | null } | null, chemicalList?: { chemical?: { name?: string | null, registryNumber?: string | null }[] | null } | null, subsetList?: { subset?: { code?: string | null, name?: string | null }[] | null } | null, fullTextUrlList?: { fullTextUrl?: { availability?: string | null, availabilityCode?: string | null, documentStyle?: string | null, site?: string | null, url?: string | null }[] | null } | null, commentCorrectionList?: { commentCorrection?: { source?: string | null, id?: string | null, reference?: string | null, type?: string | null, note?: string | null, orderIn?: number | null }[] | null } | null, extCommentList?: { extComment?: { extCommentSource?: string | null, info1?: string | null, info2?: string | null }[] | null } | null, isOpenAccess?: string | null, inEPMC?: string | null, inPMC?: string | null, citedByCount?: number | null, hasReferences?: string | null, hasTextMinedTerms?: string | null, hasDbCrossReferences?: string | null, dbCrossReferenceList?: { dbName?: string[] | null } | null, hasSupplementary?: string | null, hasFullTextXML?: string | null, hasPDF?: string | null, hasBook?: string | null, bookid?: string | null, hasSuppl?: string | null, hasLabsLinks?: string | null, hasData?: string | null, license?: string | null, authMan?: string | null, epmcAuthMan?: string | null, nihAuthMan?: string | null, manuscriptId?: string | null, hasTMAccessionNumbers?: string | null, tmAccessionTypeList?: { accessionType?: string[] | null } | null, dateOfCompletion?: string | null, dateOfCreation?: string | null, dateOfRevision?: string | null, electronicPublicationDate?: string | null, firstPublicationDate?: string | null, firstIndexDate?: string | null, fullTextReceivedDate?: string | null, embargoDate?: string | null, luceneScore?: string | null, versionList?: { version?: { id?: string | null, source?: string | null, versionNumber?: number | null, firstPublishDate?: string | null, pubTypeList?: { pubType?: string[] | null } | null, hasEvaluations?: string | null }[] | null } | null, versionNumber?: number | null, hasEvaluations?: string | null, dateUpdated?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.grants.search",
+      "shortPath": "grants.search",
+      "description": "Search grants of the funders behind Europe PMC, such as Wellcome, the ERC and the UK research councils: title, abstract, investigator, institution, amount and dates. `HitCount` is the total.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Words, or fields such as pi:\"Smith\" (investigator), ga:\"Wellcome Trust\" (funder), gid:203141 (grant ID), title:malaria, aff:Oxford, active_date:2024 or 2024-05-31, kw:cancer, abstract:vaccine, rorid:029chgv08 (the ROR ID of the institution), doi:10.35802/203141. All words have to match. OR in capitals works, NOT does not. The fields cat, doid, pi_id and author_id are refused: Europe PMC documents them, but they found nothing when tried. A funder needs its full name, or a short one it uses, such as ERC."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. A page holds 25 grants. Defaults to 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "HitCount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Request",
+            "optional": true,
+            "type": "{ Page?: string | null } | null"
+          },
+          {
+            "key": "RecordList",
+            "optional": false,
+            "type": "{ Record?: { Person?: { FamilyName?: string | null, GivenName?: string | null, Initials?: string | null, Title?: string | null, Alias?: { value?: string | null, Source?: string | null }[] | { value?: string | null, Source?: string | null } | null } | null, Grant?: { Funder?: { Name?: string | null, pubMedSearchTerm?: string | null, FundRefID?: string | null } | null, Id?: string | null, Doi?: string | null, Alias?: string[] | string | null, Title?: string | null, Abstract?: { value?: string | null, Language?: string | null, Type?: string | null } | { value?: string | null, Language?: string | null, Type?: string | null }[] | null, Type?: string | null, Stream?: string | null, StartDate?: string | null, EndDate?: string | null, Amount?: { value?: number | null, Currency?: string | null } | null, Category?: string | null } | null, Institution?: { Name?: string | null, RORID?: string | null, RorOfficialName?: string | null, Department?: string | null } | null }[] | { Person?: { FamilyName?: string | null, GivenName?: string | null, Initials?: string | null, Title?: string | null, Alias?: { value?: string | null, Source?: string | null }[] | { value?: string | null, Source?: string | null } | null } | null, Grant?: { Funder?: { Name?: string | null, pubMedSearchTerm?: string | null, FundRefID?: string | null } | null, Id?: string | null, Doi?: string | null, Alias?: string[] | string | null, Title?: string | null, Abstract?: { value?: string | null, Language?: string | null, Type?: string | null } | { value?: string | null, Language?: string | null, Type?: string | null }[] | null, Type?: string | null, Stream?: string | null, StartDate?: string | null, EndDate?: string | null, Amount?: { value?: number | null, Currency?: string | null } | null, Category?: string | null } | null, Institution?: { Name?: string | null, RORID?: string | null, RorOfficialName?: string | null, Department?: string | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "europepmc.api.reference.listFields",
+      "shortPath": "reference.listFields",
+      "description": "List every field that a search query can use, such as AUTH, TITLE or FIRST_PDATE.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTermList",
+            "optional": false,
+            "type": "{ searchTerms: { term: string }[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

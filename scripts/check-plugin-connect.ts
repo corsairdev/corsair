@@ -5,7 +5,9 @@
  *   - the plugin refuses its own address for a field that is the first part of one, and the field has no `host_of`;
  *   - an app's ID and secret sign in with the key left empty, and nothing says whether a person has a key at all;
  *   - nothing says how a pasted key is tried, or why it can't be;
- *   - the check says nothing about the key: it sends no request, or the same one whatever the key is.
+ *   - the check says nothing about the key: it sends no request, or the same one whatever the key is;
+ *   - it says it runs with nothing stored (`without_key`), and too few reads do, or `needs_key` isn't exactly the
+ *     operations that don't.
  *
  * The plugin runs against an in-memory database with made-up values, and no request leaves: the first one it tries to
  * send ends the call and shows that it got past its own checks.
@@ -35,6 +37,7 @@ import {
 import type { ConnectField, PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
+	needsKey,
 	offeredAuthTypes,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
@@ -226,6 +229,17 @@ export type Run = {
 	blockProblems: string[];
 	/** Why the declared check can't run, if it can't. */
 	checkProblem?: string;
+	/**
+	 * With nothing stored: the operations that sent a request, what the plugin said for those that didn't, those with no
+	 * example to try them with, and which are reads. A request sent is as far as this goes: whether the app answers it
+	 * without a key is for whoever writes `needs_key` to try.
+	 */
+	bare?: {
+		runs: string[];
+		refused: Record<string, string>;
+		untried: string[];
+		reads: string[];
+	};
 };
 
 /** What a plugin that takes a key can't run without, or null when it takes none. */
@@ -375,6 +389,23 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			break;
 		}
 	}
+	// A list that isn't one is connectProblems' to refuse.
+	if (connect?.without_key && Array.isArray(connect.needs_key ?? [])) {
+		run.bare = { runs: [], refused: {}, untried: [], reads: [] };
+		for (const [op, meta] of Object.entries(plugin.endpointMeta ?? {})) {
+			if (meta.riskLevel === 'read') run.bare.reads.push(op);
+			const args = argsOf(op) ?? {};
+			// Refused for its input, an operation says nothing about the key.
+			const input = plugin.endpointSchemas?.[op]?.input;
+			if (input && !input.safeParse(args).success) {
+				run.bare.untried.push(op);
+				continue;
+			}
+			const tried = await call(make, id, authType, {}, op, args);
+			if (tried.reached) run.bare.runs.push(op);
+			else run.bare.refused[op] = tried.said;
+		}
+	}
 	if (fields.length === 0) return run;
 
 	// A field is needed only when no read runs without it: some serve one part of the API (Brave Search's admin key).
@@ -476,6 +507,30 @@ export async function problemsWith(id: string): Promise<string[]> {
 			problems.push(
 				`no read runs with ${field} empty ("${words}"): mark connect.fields.${field} as required, or say what it is needed_for`,
 			);
+	if (run.bare) {
+		for (const op of run.bare.runs)
+			if (needsKey(run.connect, op))
+				problems.push(
+					`connect.needs_key: ${op} sends its request with nothing stored: leave it out`,
+				);
+		for (const [op, words] of Object.entries(run.bare.refused))
+			if (!needsKey(run.connect, op))
+				problems.push(
+					`${op} sends nothing without a key ("${words.slice(0, 100)}"): add it to connect.needs_key`,
+				);
+		for (const op of run.bare.untried)
+			problems.push(
+				`${op} can't be tried without a key: give it an example under apiExamples`,
+			);
+		const { reads, runs } = run.bare;
+		const open = reads.filter((op) => runs.includes(op)).length;
+		// Half for an app added with no form, and a quarter where the form still asks for the key.
+		const share = run.connect?.without_key === 'ready' ? 2 : 4;
+		if (open === 0 || open * share < reads.length)
+			problems.push(
+				`connect.without_key: only ${open} of ${reads.length} reads run with nothing stored`,
+			);
+	}
 	const key = declared[run.authType];
 	if (
 		run.insteadOfKey.length > 0 &&

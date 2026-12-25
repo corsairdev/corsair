@@ -57,6 +57,43 @@ describe('connectMethodFor', () => {
 		);
 	});
 
+	it('asks for no key where the app runs without one, and trusts an older Hub that does not say', () => {
+		const body = { oneClick: [], corsairAccount: [] };
+		const hub = readConnectMethods({
+			...body,
+			noKey: ['wikipedia'],
+			keyOptional: ['zotero'],
+		});
+		assert.equal(connectMethodFor('wikipedia', ['api_key'], hub), 'no_key');
+		assert.equal(connectMethodFor('zotero', ['api_key'], hub), 'key_optional');
+		assert.equal(
+			connectMethodFor('wikipedia', ['api_key'], readConnectMethods(body)),
+			'api_key',
+		);
+		for (const said of [
+			connectBadge('no_key', 'Wikipedia'),
+			permissionsAnswer('no_key', 'Wikipedia'),
+		])
+			assert.doesNotMatch(said ?? '', /Needs your own|^Yes/);
+		assert.match(
+			permissionsAnswer('key_optional', 'Zotero') ?? '',
+			/^Not for public data/,
+		);
+		assert.equal(needsNothingFromVendor('no_key'), true);
+	});
+
+	it('asks for a contact and not for a key where the app only wants to know who calls', () => {
+		assert.equal(connectMethodFor('secedgar', ['api_key'], index), 'contact');
+		for (const said of [
+			connectBadge('contact', 'SEC EDGAR'),
+			connectStep('contact', 'SEC EDGAR'),
+			permissionsAnswer('contact', 'SEC EDGAR'),
+		]) {
+			assert.match(said ?? '', /contact/);
+			assert.doesNotMatch(said ?? '', /Needs your own|^Yes|[Pp]aste/);
+		}
+	});
+
 	it('falls back to what the person must bring', () => {
 		assert.equal(connectMethodFor('kling', ['api_key'], index), 'api_key');
 		// Fitbit's Google sign-in isn't stored in production: the person's own OAuth app.

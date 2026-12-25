@@ -111,6 +111,7 @@ export const BaseProviders = [
 	'appveyor',
 	'appwrite',
 	'argocd',
+	'arizephoenix',
 	'artificialanalysis',
 	'arxiv',
 	'aryn',
@@ -372,6 +373,7 @@ export const BaseProviders = [
 	'contentfulgraphql',
 	'contentsnare',
 	'contentstack',
+	'contentstudio',
 	'contextdev',
 	'contextsevenmcp',
 	'controld',
@@ -781,9 +783,11 @@ export const BaseProviders = [
 	'hetzner',
 	'aiven',
 	'bitrise',
+	'chembl',
 	'clinicaltrials',
 	'confluent',
 	'ensembl',
+	'europepmc',
 	'gbif',
 	'hotmart',
 	'hyros',
@@ -795,8 +799,10 @@ export const BaseProviders = [
 	'kisi',
 	'karbon',
 	'krisp',
+	'langflow',
 	'learndash',
 	'lessannoyingcrm',
+	'litellm',
 	'lofty',
 	'manus',
 	'matomo',
@@ -833,6 +839,7 @@ export const BaseProviders = [
 	'sierrainteractive',
 	'signoz',
 	'simplybook',
+	'smallestai',
 	'snovio',
 	'slicktext',
 	'smoobu',
@@ -840,6 +847,7 @@ export const BaseProviders = [
 	'surveysparrow',
 	'swoogo',
 	'systemeio',
+	'tavus',
 	'tawkto',
 	'teamupcalendar',
 	'temporal',
@@ -1246,6 +1254,7 @@ export const BaseProviders = [
 	'opencage',
 	'openexchangerates',
 	'openfda',
+	'openfoodfacts',
 	'opengraph',
 	'openlayer',
 	'openlibrary',
@@ -1510,6 +1519,7 @@ export const BaseProviders = [
 	'search1api',
 	'searchapi',
 	'seatable',
+	'secedgar',
 	'securitytrails',
 	'segment',
 	'segmetrics',
@@ -1791,6 +1801,7 @@ export const BaseProviders = [
 	'userlist',
 	'userstack',
 	'usgsearthquakes',
+	'usgswater',
 	'valyu',
 	'vanta',
 	'vapi',
@@ -2035,6 +2046,7 @@ export const ProviderDisplayNames = {
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
 	argocd: 'Argo CD',
+	arizephoenix: 'Arize Phoenix',
 	artificialanalysis: 'Artificial Analysis',
 	arxiv: 'arXiv',
 	aryn: 'Aryn',
@@ -2296,6 +2308,7 @@ export const ProviderDisplayNames = {
 	contentfulgraphql: 'Contentful GraphQL',
 	contentsnare: 'Content Snare',
 	contentstack: 'Contentstack',
+	contentstudio: 'ContentStudio',
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
 	controld: 'Control D',
@@ -2705,9 +2718,11 @@ export const ProviderDisplayNames = {
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
+	chembl: 'ChEMBL',
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
 	ensembl: 'Ensembl',
+	europepmc: 'Europe PMC',
 	gbif: 'GBIF',
 	hotmart: 'Hotmart',
 	hyros: 'HYROS',
@@ -2719,8 +2734,10 @@ export const ProviderDisplayNames = {
 	kisi: 'Kisi',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
+	langflow: 'Langflow',
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
+	litellm: 'LiteLLM',
 	lofty: 'Lofty',
 	manus: 'Manus',
 	matomo: 'Matomo',
@@ -2757,6 +2774,7 @@ export const ProviderDisplayNames = {
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
+	smallestai: 'Smallest AI',
 	snovio: 'Snov.io',
 	slicktext: 'SlickText',
 	smoobu: 'Smoobu',
@@ -2764,6 +2782,7 @@ export const ProviderDisplayNames = {
 	surveysparrow: 'SurveySparrow',
 	swoogo: 'Swoogo',
 	systemeio: 'systeme.io',
+	tavus: 'Tavus',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
 	temporal: 'Temporal',
@@ -3170,6 +3189,7 @@ export const ProviderDisplayNames = {
 	opencage: 'OpenCage',
 	openexchangerates: 'OpenExchangeRates',
 	openfda: 'openFDA',
+	openfoodfacts: 'Open Food Facts',
 	opengraph: 'OpenGraph.io',
 	openlayer: 'Openlayer',
 	openlibrary: 'Open Library',
@@ -3434,6 +3454,7 @@ export const ProviderDisplayNames = {
 	search1api: 'Search1API',
 	searchapi: 'SearchAPI',
 	seatable: 'SeaTable',
+	secedgar: 'SEC EDGAR',
 	securitytrails: 'SecurityTrails',
 	segment: 'Segment',
 	segmetrics: 'SegMetrics',
@@ -3715,6 +3736,7 @@ export const ProviderDisplayNames = {
 	userlist: 'Userlist',
 	userstack: 'Userstack',
 	usgsearthquakes: 'USGS Earthquakes',
+	usgswater: 'USGS Water',
 	valyu: 'Valyu',
 	vanta: 'Vanta',
 	vapi: 'Vapi',
@@ -3966,6 +3988,7 @@ export type AllProviders =
 	| 'appveyor'
 	| 'appwrite'
 	| 'argocd'
+	| 'arizephoenix'
 	| 'artificialanalysis'
 	| 'arxiv'
 	| 'aryn'
@@ -4227,6 +4250,7 @@ export type AllProviders =
 	| 'contentfulgraphql'
 	| 'contentsnare'
 	| 'contentstack'
+	| 'contentstudio'
 	| 'contextdev'
 	| 'contextsevenmcp'
 	| 'controld'
@@ -4636,9 +4660,11 @@ export type AllProviders =
 	| 'hetzner'
 	| 'aiven'
 	| 'bitrise'
+	| 'chembl'
 	| 'clinicaltrials'
 	| 'confluent'
 	| 'ensembl'
+	| 'europepmc'
 	| 'gbif'
 	| 'hotmart'
 	| 'hyros'
@@ -4650,8 +4676,10 @@ export type AllProviders =
 	| 'kisi'
 	| 'karbon'
 	| 'krisp'
+	| 'langflow'
 	| 'learndash'
 	| 'lessannoyingcrm'
+	| 'litellm'
 	| 'lofty'
 	| 'manus'
 	| 'matomo'
@@ -4688,6 +4716,7 @@ export type AllProviders =
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'simplybook'
+	| 'smallestai'
 	| 'snovio'
 	| 'slicktext'
 	| 'smoobu'
@@ -4695,6 +4724,7 @@ export type AllProviders =
 	| 'surveysparrow'
 	| 'swoogo'
 	| 'systemeio'
+	| 'tavus'
 	| 'tawkto'
 	| 'teamupcalendar'
 	| 'temporal'
@@ -5101,6 +5131,7 @@ export type AllProviders =
 	| 'opencage'
 	| 'openexchangerates'
 	| 'openfda'
+	| 'openfoodfacts'
 	| 'opengraph'
 	| 'openlayer'
 	| 'openlibrary'
@@ -5365,6 +5396,7 @@ export type AllProviders =
 	| 'search1api'
 	| 'searchapi'
 	| 'seatable'
+	| 'secedgar'
 	| 'securitytrails'
 	| 'segment'
 	| 'segmetrics'
@@ -5646,6 +5678,7 @@ export type AllProviders =
 	| 'userlist'
 	| 'userstack'
 	| 'usgsearthquakes'
+	| 'usgswater'
 	| 'valyu'
 	| 'vanta'
 	| 'vapi'

@@ -19,6 +19,7 @@ const META: Record<string, EndpointMetaEntry> = {
 	purge: { riskLevel: 'destructive' },
 };
 
+type BindOptions = Parameters<typeof bindEndpointsRecursively>[0];
 type Args = { id: number };
 type Api = { purge: (args: Args) => Promise<string> };
 
@@ -56,6 +57,8 @@ describe('one approval runs one call', () => {
 		hooks?: { purge: EndpointHooks };
 		mode?: 'synchronous' | 'asynchronous';
 		keyBuilder?: () => Promise<string>;
+		errorHandlers?: BindOptions['errorHandlers'];
+		meta?: BindOptions['endpointMeta'];
 	}): Api {
 		// unknown: bindEndpointsRecursively declares `tree` an out-param of this
 		// shape and writes the endpoints into it, so nothing narrower is assignable.
@@ -71,10 +74,13 @@ describe('one approval runs one call', () => {
 			ctx: {},
 			tree,
 			pluginId: 'demo',
-			errorHandlers: {},
+			errorHandlers: options?.errorHandlers ?? {},
 			currentPath: [],
-			endpointMeta: META,
-			permissionsConfig: { mode: 'cautious' },
+			endpointMeta: options?.meta ?? META,
+			permissionsConfig: {
+				mode: 'cautious',
+				overrides: { purge: 'require_approval' },
+			},
 			permissionsOptions: {
 				timeout: '10m',
 				onTimeout: 'deny',
@@ -229,17 +235,81 @@ describe('one approval runs one call', () => {
 		).rejects.toThrow('already approved');
 	});
 
-	it('gives the approval back when the call fails', async () => {
+	const refusal = (status: number) =>
+		Object.assign(new Error('provider said no'), { status });
+
+	it('gives the approval back when the provider refuses the call', async () => {
 		const api = bind();
 		await approved(api);
 		body = async () => {
-			throw new Error('provider said no');
+			throw refusal(422);
 		};
 		await expect(api.purge({ id: 1 })).rejects.toThrow('provider said no');
 		expect((await rows())[0]!.status).toBe('approved');
 		body = async () => 'purged';
 		await expect(api.purge({ id: 1 })).resolves.toBe('purged');
 		await expect(api.purge({ id: 1 })).rejects.toThrow(PermissionRequiredError);
+	});
+
+	it.each<[string, () => Error]>([
+		['times out', () => new Error('fetch failed')],
+		['gets a 503', () => refusal(503)],
+		['gets a 408', () => refusal(408)],
+		['gets an answer nobody can read', () => refusal(200)],
+		[
+			'loses the connection under another error',
+			() => new Error('purge failed', { cause: new Error('ECONNRESET') }),
+		],
+	])(
+		'asks again when a call %s, since it may have run',
+		async (_name, error) => {
+			const api = bind();
+			await approved(api);
+			body = async () => {
+				throw error();
+			};
+			await expect(api.purge({ id: 1 })).rejects.toThrow();
+			expect(await rows()).toMatchObject([
+				{ status: 'failed', error: expect.stringContaining('may have run') },
+			]);
+			body = async () => 'purged';
+			await expect(api.purge({ id: 1 })).rejects.toThrow(
+				PermissionRequiredError,
+			);
+			expect(runs).toBe(1);
+			expect((await rows()).map((row) => row.status)).toEqual([
+				'failed',
+				'pending',
+			]);
+		},
+	);
+
+	it('asks again when one try was unclear and the retry was refused', async () => {
+		const api = bind({
+			errorHandlers: {
+				DEFAULT: {
+					match: () => true,
+					handler: async () => ({ maxRetries: 1, headersRetryAfterMs: 1 }),
+				},
+			},
+		});
+		await approved(api);
+		body = async () => {
+			throw refusal(runs === 1 ? 502 : 409);
+		};
+		await expect(api.purge({ id: 1 })).rejects.toThrow('provider said no');
+		expect(runs).toBe(2);
+		expect((await rows())[0]!.status).toBe('failed');
+	});
+
+	it('keeps the approval of a read, which may run again', async () => {
+		const api = bind({ meta: { purge: { riskLevel: 'read' } } });
+		await approved(api);
+		body = async () => {
+			throw refusal(503);
+		};
+		await expect(api.purge({ id: 1 })).rejects.toThrow('provider said no');
+		expect((await rows())[0]!.status).toBe('approved');
 	});
 
 	it('gives the approval back when nothing was called', async () => {
