@@ -290,6 +290,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'admins.update': ['id'],
 	'admins.delete': ['id'],
 	'recipients.get': ['id'],
+	'recipients.allowMessages': ['id'],
 	'recipients.update': ['id'],
 	'recipients.findByName': ['name'],
 	'recipients.findByPhone': ['phone'],

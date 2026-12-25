@@ -205,10 +205,15 @@ it('refuses a changed body, another secret, and a missing or doubled signature',
 		expect(await contract.verify(request, by)).toBe(false);
 });
 
-it('ignores a trigger it does not know and a delivery without a signature', () => {
+it('ignores a trigger it does not know and a delivery without a signature', async () => {
+	// It is signed all the same, so it must not look forged.
+	const later = delivery({ ...started, triggerId: 32 });
+	expect(await contract.verify(later, secret)).toBe(true);
+	expect(contract.eventName(later)).toBeNull();
+	expect(await contract.verify(later, 'b2'.repeat(32))).toBe(false);
 	expect(
-		contract.eventName(delivery({ ...started, triggerId: 11 })),
-	).toBeNull();
+		await handle({ ...started, triggerId: 32 }, 'task.started'),
+	).toMatchObject({ success: false, statusCode: 400 });
 	expect(
 		plugin.pluginWebhookMatcher!({ headers: {}, body: started } as never),
 	).toBe(false);

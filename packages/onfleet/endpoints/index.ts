@@ -74,6 +74,7 @@ export const endpoints = {
 	recipients: {
 		create: operation('recipients.create'),
 		get: operation('recipients.get'),
+		allowMessages: operation('recipients.allowMessages'),
 		update: operation('recipients.update'),
 		findByName: operation('recipients.findByName'),
 		findByPhone: operation('recipients.findByPhone'),

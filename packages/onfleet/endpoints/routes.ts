@@ -76,13 +76,21 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Get one recipient.',
 	},
+	'recipients.allowMessages': {
+		method: 'PUT',
+		path: '/recipients/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Send this person text messages about their deliveries again. Only for someone who agreed to that: the setting also holds that a person asked for no messages.',
+	},
 	'recipients.update': {
 		method: 'PUT',
 		path: '/recipients/{id}',
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, notes, text message setting or metadata of a recipient. A phone number cannot be changed: add a new recipient instead.',
+			'Change the name, notes or metadata of a recipient, or send them no more text messages. recipients.allowMessages turns those on again. A phone number cannot be changed: add a new recipient instead.',
 	},
 	'recipients.findByName': {
 		method: 'GET',
@@ -116,8 +124,9 @@ export const routes = {
 		method: 'POST',
 		path: '/hubs',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Add a hub and give it to teams.',
+		riskLevel: 'destructive',
+		description:
+			'Add a hub. With teams, the routes of those teams start and end there.',
 	},
 	'hubs.update': {
 		method: 'PUT',

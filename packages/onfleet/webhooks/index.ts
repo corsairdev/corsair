@@ -275,8 +275,7 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 			timingSafeEqual(
 				Buffer.from(digest, 'hex'),
 				createHmac('sha512', Buffer.from(key, 'hex')).update(rawBody).digest(),
-			) &&
-			parse(rawBody),
+			),
 	);
 }
 

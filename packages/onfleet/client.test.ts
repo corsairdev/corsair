@@ -83,5 +83,47 @@ it('hides the values in the address of a webhook, and never saves the mark', asy
 	await expect(
 		call('webhooks', 'update', { id: 'a', url: shown }),
 	).rejects.toThrow('stands for a value');
+	await expect(
+		call('webhooks', 'update', { id: 'a', url: encodeURI(shown) }),
+	).rejects.toThrow('stands for a value');
 	expect(fetch).toHaveBeenCalledTimes(1);
+	// Only the address is shown with the mark, so a name can hold it.
+	fetch.mockClear();
+	answer(200, { id: 'a', url });
+	await call('webhooks', 'update', { id: 'a', name: 'Ready [set]' });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('turns text messages on again only in its own operation', async () => {
+	const fetch = answer(200, { id: 'a' });
+	await expect(
+		call('recipients', 'update', { id: 'a', skipSMSNotifications: false }),
+	).rejects.toThrow('skipSMSNotifications');
+	expect(fetch).not.toHaveBeenCalled();
+	await call('recipients', 'update', { id: 'a', skipSMSNotifications: true });
+	await call('recipients', 'allowMessages', { id: 'a' });
+	expect(fetch.mock.calls.map(([, init]) => init!.body)).toEqual([
+		'{"skipSMSNotifications":true}',
+		'{"skipSMSNotifications":false}',
+	]);
+	const meta = plugin.endpointMeta!;
+	expect(meta['recipients.allowMessages']).toMatchObject({
+		riskLevel: 'destructive',
+	});
+	expect(meta['recipients.update']).toMatchObject({ riskLevel: 'write' });
+	expect(meta['hubs.create']).toMatchObject({ riskLevel: 'destructive' });
+});
+
+it('refuses the trigger numbers Onfleet does not have', async () => {
+	const fetch = answer(200, { id: 'a' });
+	const hook = { url: 'https://example.org/hook', name: 'A' };
+	for (const trigger of [11, 21, 32]) {
+		await expect(
+			call('webhooks', 'create', { ...hook, trigger }),
+		).rejects.toThrow('trigger');
+		await expect(
+			call('webhooks', 'update', { id: 'a', trigger }),
+		).rejects.toThrow('trigger');
+	}
+	expect(fetch).not.toHaveBeenCalled();
 });

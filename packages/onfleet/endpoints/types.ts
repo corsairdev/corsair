@@ -798,12 +798,13 @@ export const onfleetEndpointInputSchemas = {
 		metadata: z.array(metadataInput).optional(),
 	}),
 	'recipients.get': z.strictObject({ id: segment.describe('Id') }),
+	'recipients.allowMessages': z.strictObject({ id: segment.describe('Id') }),
 	'recipients.update': z.strictObject({
 		id: segment.describe('Id'),
 		name: z.string().optional(),
 		notes: z.string().optional(),
 		skipSMSNotifications: z
-			.boolean()
+			.literal(true)
 			.optional()
 			.describe('Send this person no text messages'),
 		metadata: metadataAddInput.optional(),
@@ -1609,6 +1610,10 @@ export const onfleetEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(31)
+			.refine(
+				(value) => ![11, 21].includes(value),
+				'Onfleet has no such trigger',
+			)
 			.describe(
 				'The event: 0 taskStarted, 1 taskEta, 2 taskArrival, 3 taskCompleted, 4 taskFailed, 5 workerDuty, 6 taskCreated, 7 taskUpdated, 8 taskDeleted, 9 taskAssigned, 10 taskUnassigned, 12 taskDelayed, 13 taskCloned, 14 smsRecipientResponseMissed, 15 workerCreated, 16 workerDeleted, 17 SMSRecipientOptOut, 18 autoDispatchJobCompleted, 19 taskBatchCreateJobCompleted, 20 routeOptimizationJobCompleted, 22 routePlanCreated, 23 routePlanStarted, 24 routePlanCompleted, 25 workerUpdated, 26…',
 			),
@@ -1633,6 +1638,10 @@ export const onfleetEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.max(31)
+			.refine(
+				(value) => ![11, 21].includes(value),
+				'Onfleet has no such trigger',
+			)
 			.optional()
 			.describe(
 				'The event: 0 taskStarted, 1 taskEta, 2 taskArrival, 3 taskCompleted, 4 taskFailed, 5 workerDuty, 6 taskCreated, 7 taskUpdated, 8 taskDeleted, 9 taskAssigned, 10 taskUnassigned, 12 taskDelayed, 13 taskCloned, 14 smsRecipientResponseMissed, 15 workerCreated, 16 workerDeleted, 17 SMSRecipientOptOut, 18 autoDispatchJobCompleted, 19 taskBatchCreateJobCompleted, 20 routeOptimizationJobCompleted, 22 routePlanCreated, 23 routePlanStarted, 24 routePlanCompleted, 25 workerUpdated, 26…',
@@ -2182,6 +2191,17 @@ export const onfleetEndpointOutputSchemas = {
 		metadata: z.array(open).nullish(),
 	}),
 	'recipients.get': z.looseObject({
+		id: id,
+		organization: text.nullish(),
+		timeCreated: count.nullish(),
+		timeLastModified: count.nullish(),
+		name: text.nullish(),
+		phone: text.nullish(),
+		notes: text.nullish(),
+		skipSMSNotifications: flag.nullish(),
+		metadata: z.array(open).nullish(),
+	}),
+	'recipients.allowMessages': z.looseObject({
 		id: id,
 		organization: text.nullish(),
 		timeCreated: count.nullish(),

@@ -47,8 +47,10 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-/** Onfleet takes the place in the list as the first entry of the task list. */
+/** Fills in what an operation stands for, and the place in a list, which Onfleet takes as its first entry. */
 function prepare(id: keyof typeof routes, args: Record<string, unknown>) {
+	if (id === 'recipients.allowMessages')
+		return { ...args, skipSMSNotifications: false };
 	if (id !== 'containers.insertTasks') return args;
 	const { index, taskIds, ...rest } = args;
 	return {
@@ -72,7 +74,7 @@ export async function send(
 ) {
 	const { key } = JSON.parse(resolved);
 	const hooks = id.startsWith('webhooks.');
-	if (hooks) refuseHidden(args);
+	if (hooks) refuseHidden(args.url);
 	const reply = await run(
 		id,
 		routes[id],
