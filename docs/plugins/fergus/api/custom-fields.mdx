@@ -1,0 +1,343 @@
+---
+title: "Fergus API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Fergus API reference for Custom Fields: 5 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`customFields.archive`
+
+Hide a custom field with its values. customFields.restore brings them back. It works only with a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.customFields.archive({ entityType: 'job', id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | The kind of record a custom field is on: job; phase, a phase of a job; quote; invoice, a customer invoice; customer; site; supplier; enquiry; purchase_order; or supplier_invoice, an invoice or credit received from a supplier. A deleted customer, site, enquiry or purchase order counts as no record when reading or setting one record's values. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entityType?: string | number | null,
+  dataType?: string | number | null,
+  id?: string | number | null,
+  key?: string | number | null,
+  label?: string | number | null,
+  required?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  validation?: {
+    min?: number | string | null,
+    max?: number | string | null,
+    regex?: string | number | null
+  } | null,
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`customFields.create`
+
+Create a custom field. It works only with a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.customFields.create({
+	entityType: 'job',
+	dataType: 'string',
+	key: 'colour',
+	label: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | The kind of record a custom field is on: job; phase, a phase of a job; quote; invoice, a customer invoice; customer; site; supplier; enquiry; purchase_order; or supplier_invoice, an invoice or credit received from a supplier. A deleted customer, site, enquiry or purchase order counts as no record when reading or setting one record's values. |
+| `dataType` | `string \| int \| decimal \| bool \| date \| enum` | Yes | The type of a field's values, fixed when the field is created: string, text; int, a whole number; decimal, a number that can have a fractional part; bool, true or false; date, a calendar date; enum, one of the field's options, like a drop-down list. |
+| `validation` | `object \| null` | No | Optional limits on a field's values. min and max bound the number for int and decimal fields, and the number of characters for string fields. regex applies to string fields only. |
+| `key` | `string` | Yes | A stable name for the field, used by the API, reports and search, e.g. warranty_serial: a lowercase letter, then up to 63 lowercase letters, digits or underscores. Unique per entity type, archived fields included. Can't be changed later. |
+| `label` | `string` | Yes | Name shown to users, e.g. Warranty serial. 1 to 255 characters. |
+| `required` | `boolean` | No | Whether Fergus AI asks for a value when the record is saved. The API doesn't enforce it. |
+| `options` | `string[] \| null` | No | The choices, in order. Required for enum fields and not allowed on other types: 1 to 100 distinct choices of 1 to 255 characters. |
+
+<AccordionGroup>
+<Accordion title="validation full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null,
+  regex?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entityType?: string | number | null,
+  dataType?: string | number | null,
+  id?: string | number | null,
+  key?: string | number | null,
+  label?: string | number | null,
+  required?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  validation?: {
+    min?: number | string | null,
+    max?: number | string | null,
+    regex?: string | number | null
+  } | null,
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+List the custom fields of a kind of record. It works only with a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.customFields.list({ entityType: 'job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | The kind of record a custom field is on: job; phase, a phase of a job; quote; invoice, a customer invoice; customer; site; supplier; enquiry; purchase_order; or supplier_invoice, an invoice or credit received from a supplier. A deleted customer, site, enquiry or purchase order counts as no record when reading or setting one record's values. |
+| `includeArchived` | `boolean` | No | Include archived fields as well as active ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: {
+    entityType?: string | number | null,
+    dataType?: string | number | null,
+    id?: string | number | null,
+    key?: string | number | null,
+    label?: string | number | null,
+    required?: boolean | number | string | null,
+    options?: (string | number)[] | null,
+    validation?: {
+      min?: number | string | null,
+      max?: number | string | null,
+      regex?: string | number | null
+    } | null,
+    archivedAt?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`customFields.replace`
+
+Replace the label, required flag, options and limits of a custom field. Send all of them. It works only with a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fergus.api.customFields.replace({
+	entityType: 'job',
+	id: 9,
+	label: 'example',
+	required: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | The kind of record a custom field is on: job; phase, a phase of a job; quote; invoice, a customer invoice; customer; site; supplier; enquiry; purchase_order; or supplier_invoice, an invoice or credit received from a supplier. A deleted customer, site, enquiry or purchase order counts as no record when reading or setting one record's values. |
+| `id` | `string \| number` | Yes | — |
+| `validation` | `object \| null` | No | Optional limits on a field's values. min and max bound the number for int and decimal fields, and the number of characters for string fields. regex applies to string fields only. |
+| `label` | `string` | Yes | Name shown to users. 1 to 255 characters. |
+| `required` | `boolean` | Yes | Whether Fergus AI asks for a value when the record is saved. The API doesn't enforce it. |
+| `options` | `string[] \| null` | No | The choices, in order, for enum fields. Removing a choice doesn't change values that already hold it. |
+
+<AccordionGroup>
+<Accordion title="validation full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null,
+  regex?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entityType?: string | number | null,
+  dataType?: string | number | null,
+  id?: string | number | null,
+  key?: string | number | null,
+  label?: string | number | null,
+  required?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  validation?: {
+    min?: number | string | null,
+    max?: number | string | null,
+    regex?: string | number | null
+  } | null,
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`customFields.restore`
+
+Bring back an archived custom field with its values. It works only with a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.customFields.restore({ entityType: 'job', id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | The kind of record a custom field is on: job; phase, a phase of a job; quote; invoice, a customer invoice; customer; site; supplier; enquiry; purchase_order; or supplier_invoice, an invoice or credit received from a supplier. A deleted customer, site, enquiry or purchase order counts as no record when reading or setting one record's values. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entityType?: string | number | null,
+  dataType?: string | number | null,
+  id?: string | number | null,
+  key?: string | number | null,
+  label?: string | number | null,
+  required?: boolean | number | string | null,
+  options?: (string | number)[] | null,
+  validation?: {
+    min?: number | string | null,
+    max?: number | string | null,
+    regex?: string | number | null
+  } | null,
+  archivedAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

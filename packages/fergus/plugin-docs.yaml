@@ -1,0 +1,492 @@
+displayName: Fergus
+domain: fergus.com
+description: 'Run a trade business in Fergus: jobs with their phases and quotes, customers, sites, contacts, enquiries,
+  the calendar, tasks, time entries, stock, price books, invoices, notes and files.'
+category: crm
+readmeAuthLine: In Fergus, create a personal access token in the product settings. A token works for 365 days and
+  does what its owner may do.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Fergus gives OAuth credentials to app developers on request. Fill in the form at https://info.fergus.com/developers
+    with your redirect address. You get a client ID and a client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for fergus. Until both are enabled,
+    use a personal access token or your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+      placeholder: abc123
+  check:
+    op: account.get
+overviewNote: 'In Fergus, create a personal access token in the product settings. A token works for 365 days and
+  does what its owner may do.
+
+
+  Lists return 10 rows unless you set pageSize, at most 100. Pass paging.links.next back as pageCursor. Fergus allows
+  100 calls a minute for the whole company.
+
+
+  A job has phases, and work is planned and invoiced by phase. Jobs of type Quote and Estimate have quotes. Make
+  a quote with quotes.create, change it while it is a draft, then publish it. Start unfinished jobs with isDraft:
+  they get a number once jobs.finalise is called.
+
+
+  Invoices are made in Fergus itself; here they can be read. Custom fields work only with a personal access token,
+  not with an OAuth sign-in. Fergus has no webhooks, so this plugin has no events.
+
+
+  Fergus asks that data from its API is not used to train AI models.
+
+
+  [Fergus API reference](https://api.fergus.com/docs)'
+examples:
+  read:
+    path: jobs.list
+    title: List active jobs
+    args:
+      filterJobStatus: Active
+      pageSize: 50
+  write:
+    path: tasks.create
+    title: Create a task for a job
+    args:
+      description: Order the tiles
+      jobId: 1042
+      dueDate: '2027-06-01'
+apiExamples:
+  favourites.list:
+    args: {}
+  favourites.get:
+    args:
+      sectionId: 31
+  jobs.list:
+    args: {}
+  jobs.create:
+    args:
+      jobType: Charge Up
+      title: Fix the hot water
+      description: No hot water since Monday
+      customerId: 311
+      siteId: 522
+  jobs.get:
+    args:
+      jobId: 1042
+  jobs.updateDraft:
+    args:
+      jobId: 1042
+      title: Fix the hot water
+  jobs.archive:
+    args:
+      jobId: 1042
+  jobs.finalise:
+    args:
+      jobId: 1042
+  phases.list:
+    args:
+      jobId: 1042
+  phases.create:
+    args:
+      jobId: 1042
+      title: Example
+      description: example
+  phases.get:
+    args:
+      jobId: 1042
+      jobPhaseId: 88
+  phases.update:
+    args:
+      jobId: 1042
+      jobPhaseId: 88
+      title: Example
+      description: example
+  phases.void:
+    args:
+      jobId: 1042
+      jobPhaseId: 88
+  phases.markReadyForInvoice:
+    args:
+      jobId: 1042
+      jobPhaseId: 88
+  phases.reopen:
+    args:
+      jobId: 1042
+      jobPhaseId: 88
+  jobs.getFinancialSummary:
+    args:
+      jobId: 1042
+  phases.getFinancialSummary:
+    args:
+      jobId: 1042
+      jobPhaseId: 88
+  jobs.hold:
+    args:
+      jobId: 1042
+      holdUntil: '2027-06-01'
+      notes: Waiting for parts
+  jobs.resume:
+    args:
+      jobId: 1042
+  quotes.listForJob:
+    args:
+      jobId: 1042
+  quotes.create:
+    args:
+      jobId: 1042
+      title: Example
+      dueDays: 25
+      sections:
+      - name: Example
+        favouriteSectionId: 25
+        favouriteSectionIds:
+        - 25
+        sectionLineItemMultiplier: 1
+        parentSectionId: 0
+        description: example
+        sortOrder: 25
+        lineItems:
+        - {}
+        sections:
+        - name: Example
+  quotes.updateDraft:
+    args:
+      jobId: 1042
+      quoteId: 640
+      sections:
+      - name: Example
+        favouriteSectionId: 25
+        favouriteSectionIds:
+        - 25
+        sectionLineItemMultiplier: 1
+        parentSectionId: 0
+        description: example
+        sortOrder: 25
+        lineItems:
+        - {}
+        sections:
+        - name: Example
+  quotes.list:
+    args: {}
+  quotes.get:
+    args:
+      quoteId: 640
+  quotes.publish:
+    args:
+      quoteId: 640
+  quotes.markAsSent:
+    args:
+      quoteId: 640
+  quotes.accept:
+    args:
+      quoteId: 640
+      acceptedBy: example
+  quotes.decline:
+    args:
+      quoteId: 640
+  quotes.void:
+    args:
+      quoteId: 640
+  quotes.getTotals:
+    args:
+      quoteId: 640
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      invoiceId: 2210
+  customers.list:
+    args: {}
+  customers.create:
+    args:
+      customerFullName: example
+      mainContact:
+        firstName: example
+        lastName: example
+        position: example
+        company: example
+        contactItems:
+        - contactType: email
+          contactValue: example
+  customers.get:
+    args:
+      customerId: 311
+  customers.replace:
+    args:
+      customerId: 311
+      customerFullName: example
+      mainContact:
+        firstName: example
+        lastName: example
+        position: example
+        company: example
+        contactItems:
+        - contactType: email
+          contactValue: example
+  customers.delete:
+    args:
+      customerId: 311
+  sites.list:
+    args: {}
+  sites.create:
+    args:
+      defaultContact:
+        firstName: example
+        lastName: example
+        position: example
+        company: example
+        contactItems:
+        - contactType: email
+          contactValue: example
+      siteAddress:
+        address1: example
+        address2: example
+        addressSuburb: example
+        addressCity: example
+        addressRegion: example
+        addressPostcode: example
+        addressCountry: example
+        latitude: 25
+        longitude: 25
+  sites.get:
+    args:
+      siteId: 522
+  sites.update:
+    args:
+      siteId: 522
+      siteAddress:
+        address1: example
+        address2: example
+        addressSuburb: example
+        addressCity: example
+        addressRegion: example
+        addressPostcode: example
+        addressCountry: example
+  sites.archive:
+    args:
+      siteId: 522
+  sites.restore:
+    args:
+      siteId: 522
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      firstName: Ana
+      contactType: SITE
+      siteId: 522
+      email: ana@example.com
+  contacts.get:
+    args:
+      contactId: 733
+  contacts.replace:
+    args:
+      contactId: 733
+      firstName: example
+      contactItems:
+      - id: 9
+        contactType: email
+        contactValue: example
+  enquiries.list:
+    args: {}
+  enquiries.create:
+    args:
+      name: Example
+      description: example
+      source: example
+  enquiries.get:
+    args:
+      enquiryId: 54
+  stock.listForPhase:
+    args:
+      jobPhaseId: 88
+  stock.add:
+    args:
+      jobPhaseId: 88
+      itemQuantity: 2
+      priceBookLineItemId: 7001
+  stock.list:
+    args: {}
+  stock.update:
+    args:
+      jobPhaseId: 88
+      stockOnHandId: 91
+      itemQuantity: 3
+  stock.remove:
+    args:
+      jobPhaseId: 88
+      stockOnHandId: 91
+  stock.listUsed:
+    args: {}
+  users.list:
+    args: {}
+  account.get:
+    args: {}
+  users.get:
+    args:
+      userId: 12
+  users.update:
+    args:
+      userId: 12
+      firstName: Ana
+  users.setRates:
+    args:
+      userId: 12
+      chargeOutRate: 95
+  users.setContactItems:
+    args:
+      userId: 12
+      contactItems:
+      - contactType: mobile
+        contactValue: '+64211234567'
+  timeEntries.list:
+    args: {}
+  calendarEvents.list:
+    args: {}
+  calendarEvents.create:
+    args:
+      startTime: '2027-06-01T08:00:00Z'
+      endTime: '2027-06-01T10:00:00Z'
+      eventTitle: Fit the cylinder
+      eventType: JOB_PHASE
+      jobPhaseId: 88
+  calendarEvents.get:
+    args:
+      calendarEventId: 805
+  calendarEvents.update:
+    args:
+      calendarEventId: 805
+      startTime: '2027-06-01T08:00:00Z'
+      endTime: '2027-06-01T10:00:00Z'
+      eventTitle: Fit the cylinder
+      userId: 12
+  calendarEvents.delete:
+    args:
+      calendarEventId: 805
+  pricingTiers.list:
+    args: {}
+  pricingTiers.get:
+    args:
+      id: 9
+  pricebooks.search:
+    args:
+      search: hammer
+  pricebooks.list:
+    args: {}
+  pricebooks.get:
+    args:
+      id: 9
+  pricebooks.listItems:
+    args:
+      id: 9
+  pricebooks.getItem:
+    args:
+      id: 9
+      pricebookItemId: 7001
+  notes.list:
+    args:
+      filterEntityName: JOB
+  notes.create:
+    args:
+      text: Key is with the neighbour
+      entityName: JOB
+      entityId: 1042
+  notes.update:
+    args:
+      noteId: 409
+      text: Gate code is 4711
+  account.getCompany:
+    args: {}
+  tasks.list:
+    args: {}
+  tasks.create:
+    args:
+      description: Order the tiles
+  tasks.get:
+    args:
+      taskId: 66
+  tasks.update:
+    args:
+      taskId: 66
+      dueDate: '2027-06-08'
+  tasks.setAssignees:
+    args:
+      taskId: 66
+      assignedEmployeeIds:
+      - 12
+  tasks.delete:
+    args:
+      taskId: 66
+  tasks.complete:
+    args:
+      taskId: 66
+  tasks.reopen:
+    args:
+      taskId: 66
+  attachments.list:
+    args:
+      entityType: job
+      entityId: 1042
+  attachments.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+      entityType: job
+      entityId: 1042
+  attachments.download:
+    args:
+      id: 9
+  attachments.delete:
+    args:
+      id: 9
+  customFields.list:
+    args:
+      entityType: job
+  customFields.create:
+    args:
+      entityType: job
+      dataType: string
+      key: colour
+      label: example
+  customFields.replace:
+    args:
+      entityType: job
+      id: 9
+      label: example
+      required: true
+  customFields.archive:
+    args:
+      entityType: job
+      id: 9
+  customFields.restore:
+    args:
+      entityType: job
+      id: 9
+  customFieldValues.get:
+    args:
+      entityType: job
+      entityId: 1042
+  customFieldValues.getMany:
+    args:
+      entityType: job
+      entityIds:
+      - 1042
+  customFieldValues.setMany:
+    args:
+      entityType: job
+      records:
+      - entityId: 1042
+        values:
+          colour: Blue
+  customFieldValues.set:
+    args:
+      entityType: job
+      entityId: 1042
+      key: colour
+      value: Blue
+  customFieldValues.remove:
+    args:
+      entityType: job
+      entityId: 1042
+      key: colour

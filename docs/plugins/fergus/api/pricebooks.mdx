@@ -1,0 +1,381 @@
+---
+title: "Fergus API: Pricebooks"
+sidebarTitle: "Pricebooks"
+description: "Fergus API reference for Pricebooks: 5 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`pricebooks.get`
+
+Get one price book.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.pricebooks.get({ id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  supplierName?: string | number | null,
+  supplierId?: string | number | null,
+  type?: string | number | null,
+  itemCount?: number | string | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  supplierContact?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`pricebooks.getItem`
+
+Get one item of a price book, with its price in a pricing tier.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.pricebooks.getItem({ id: 9, pricebookItemId: 7001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `pricebookItemId` | `string \| number` | Yes | — |
+| `filterPricingTierId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  productCode?: string | number | null,
+  priceBookId?: string | number | null,
+  unitType?: string | number | null,
+  costPrice?: number | string | null,
+  retailPrice?: number | string | null,
+  searchValues?: string | number | null,
+  updatedAt?: string | number | null,
+  supplierSku?: string | number | null,
+  pricingTier?: {
+    id?: string | number | null,
+    price?: number | string | null,
+    markup?: number | string | null,
+    discountRate?: number | string | null,
+    links?: {
+      href?: string | number | null,
+      rel?: string | number | null,
+      type?: string | number | null
+    }[] | null
+  }[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pricebooks.list`
+
+List price books.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.pricebooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `createdAt` | No | — |
+| `filterSupplierName` | `string` | No | Filter pricebooks by supplier name containing this string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  supplierName?: string | number | null,
+  supplierId?: string | number | null,
+  type?: string | number | null,
+  itemCount?: number | string | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  supplierContact?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`pricebooks.listItems`
+
+List the items of a price book.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.pricebooks.listItems({ id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  productCode?: string | number | null,
+  priceBookId?: string | number | null,
+  unitType?: string | number | null,
+  costPrice?: number | string | null,
+  retailPrice?: number | string | null,
+  searchValues?: string | number | null,
+  updatedAt?: string | number | null,
+  supplierSku?: string | number | null,
+  pricingTier?: {
+    id?: string | number | null,
+    price?: number | string | null,
+    markup?: number | string | null,
+    discountRate?: number | string | null,
+    links?: {
+      href?: string | number | null,
+      rel?: string | number | null,
+      type?: string | number | null
+    }[] | null
+  }[] | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`pricebooks.search`
+
+Search the items of all price books, or of the suppliers you name with allSuppliers false.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.pricebooks.search({ search: 'hammer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `search` | `string` | Yes | Search term for pricebook items (minimum 3 characters). Searches across: - name - Product or item name - productCode - Product identification code - supplierSku - Supplier SKU/part number |
+| `pricingTierId` | `string \| number` | No | Filter results to show prices for a specific pricing tier ID. If not provided, the default pricing tier will be used |
+| `allSuppliers` | `boolean` | No | When true (default), searches across all supplier pricebooks. When false, only searches pricebooks specified in supplierIds |
+| `supplierIds` | `(string \| number)[]` | No | Array of supplier/pricebook IDs to limit the search scope. Only used when allSuppliers is false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  productCode?: string | number | null,
+  priceBookId?: string | number | null,
+  salesAccountId?: string | number | null,
+  unitType?: string | number | null,
+  costPrice?: number | string | null,
+  retailPrice?: number | string | null,
+  searchValues?: string | number | null,
+  updatedAt?: string | number | null,
+  supplierSku?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

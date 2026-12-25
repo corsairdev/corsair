@@ -1,0 +1,338 @@
+---
+title: "Fergus API: Contacts"
+sidebarTitle: "Contacts"
+description: "Fergus API reference for Contacts: 4 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.contacts.create({
+	firstName: 'Ana',
+	contactType: 'SITE',
+	siteId: 522,
+	email: 'ana@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | No | — |
+| `position` | `string` | No | — |
+| `company` | `string` | No | — |
+| `contactItems` | `object[]` | No | — |
+| `email` | `string` | No | — |
+| `isMain` | `boolean` | No | — |
+| `isBilling` | `boolean` | No | — |
+| `siteId` | `string \| number` | No | — |
+| `customerId` | `string \| number` | No | — |
+| `contactType` | `CUSTOMER \| SITE` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contactItems full type">
+
+```text
+{
+  id?: string | number,
+  contactType: email | phone | mobile | other | fax | website,
+  contactValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  position?: string | number | null,
+  company?: string | number | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  contactType?: string | number | null,
+  isMain?: boolean | number | string | null,
+  isBilling?: boolean | number | string | null,
+  customerId?: string | number | null,
+  siteId?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.contacts.get({ contactId: 733 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  position?: string | number | null,
+  company?: string | number | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  contactType?: string | number | null,
+  isMain?: boolean | number | string | null,
+  isBilling?: boolean | number | string | null,
+  customerId?: string | number | null,
+  siteId?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List or search the contacts of customers and sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `sortField` | `firstName \| lastName \| createdAt` | No | — |
+| `filterContactType` | `CUSTOMER \| SITE` | No | — |
+| `filterCustomerId` | `string \| number` | No | — |
+| `filterSiteId` | `string \| number` | No | — |
+| `filterSearchText` | `string` | No | Searchable fields: - firstName - lastName - email - phoneNumber |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  position?: string | number | null,
+  company?: string | number | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  contactType?: string | number | null,
+  isMain?: boolean | number | string | null,
+  isBilling?: boolean | number | string | null,
+  customerId?: string | number | null,
+  siteId?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`contacts.replace`
+
+Change a contact. isMain and isBilling are false unless you send them. Send every value you want to keep, because Fergus does not say what happens to those left out. For the main contact of a customer use customers.replace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fergus.api.contacts.replace({
+	contactId: 733,
+	firstName: 'example',
+	contactItems: [{ id: 9, contactType: 'email', contactValue: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | No | — |
+| `position` | `string` | No | — |
+| `company` | `string` | No | — |
+| `isMain` | `boolean` | No | — |
+| `isBilling` | `boolean` | No | — |
+| `contactItems` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contactItems full type">
+
+```text
+{
+  id?: string | number,
+  contactType: email | phone | mobile | other | fax | website,
+  contactValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  position?: string | number | null,
+  company?: string | number | null,
+  contactItems?: {
+    id?: string | number | null,
+    contactType?: string | number | null,
+    contactValue?: string | number | null
+  }[] | null,
+  contactType?: string | number | null,
+  isMain?: boolean | number | string | null,
+  isBilling?: boolean | number | string | null,
+  customerId?: string | number | null,
+  siteId?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
