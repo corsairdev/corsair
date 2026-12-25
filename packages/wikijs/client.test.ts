@@ -20,7 +20,7 @@ const saved = (page: object = {}) =>
 	json({ ok: true, page: { id: pageId, ...page } });
 const refused = (status: number, message: string) =>
 	json({ ok: false, statusCode: status, message }, status);
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async <T>(call: Promise<T>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');

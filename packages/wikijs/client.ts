@@ -136,6 +136,7 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 /** Tells that a page has a password without giving it. */
+// The reply has passed no schema yet, and some hold no page at all.
 function safe(page: unknown) {
 	const { password, ...rest } = Object(page);
 	return password === undefined
