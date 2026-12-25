@@ -6,6 +6,7 @@ type Id = keyof typeof routes;
 export async function send(
 	saved: string,
 	id: Id,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	const route = routes[id];
@@ -47,11 +48,11 @@ export async function send(
 	// Imports are one JSON object per line. Calls without input still send an empty JSON body.
 	const lines = 'lines' in route;
 	const body = lines
-		? (args.rows as Ids[]).map((row) => JSON.stringify(textIds(row))).join('\n')
+		? (args.rows as Ids[])
+				.map((row) => JSON.stringify(textIds(id, row)))
+				.join('\n')
 		: args.body !== undefined
-			? JSON.stringify(
-					id.endsWith('.updateProfile') ? args.body : textIds(args.body as Ids),
-				)
+			? JSON.stringify(textIds(id, args.body as Ids))
 			: method === 'POST'
 				? ''
 				: undefined;
@@ -219,19 +220,28 @@ function parseJson(text: string): unknown {
 	}
 }
 // Appcues matches user and group IDs as text, so a number would point at nobody.
-type Ids = {
-	user_id?: string | number;
-	group_id?: string | number;
-	user_ids?: (string | number)[];
-	users?: (string | number)[];
+// Only the ID fields of each call are listed: every other field of a row is the customer's own and stays as it is.
+type Ids = Record<string, string | number | (string | number)[] | undefined>;
+const idFields: Partial<Record<Id, readonly string[]>> = {
+	'users.requestGdprDeletion': ['users'],
+	'users.trackEvent': ['group_id'],
+	'segments.addUsers': ['user_ids'],
+	'segments.removeUsers': ['user_ids'],
+	'groups.addUsers': ['user_ids'],
+	'imports.profiles': ['user_id'],
+	'imports.groups': ['group_id'],
+	'imports.events': ['user_id', 'group_id'],
 };
-function textIds<T extends Ids>(row: T): T {
+function textIds(id: Id, row: Ids): Ids {
+	const ids = (idFields[id] ?? []).filter((k) => row[k] !== undefined);
 	return {
 		...row,
-		...(row.user_id !== undefined && { user_id: String(row.user_id) }),
-		...(row.group_id !== undefined && { group_id: String(row.group_id) }),
-		...(row.user_ids && { user_ids: row.user_ids.map(String) }),
-		...(row.users && { users: row.users.map(String) }),
+		...Object.fromEntries(
+			ids.map((k) => {
+				const v = row[k];
+				return [k, Array.isArray(v) ? v.map(String) : String(v)];
+			}),
+		),
 	};
 }
 // Any field may follow in a later version, so only the key is named.

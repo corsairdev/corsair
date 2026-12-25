@@ -3,11 +3,19 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
-);
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) => /^[\w-]+$/.test(String(value)));
+// Keys the customer chose, such as an email or a code. They may hold a space, but nothing that has a meaning in an address.
+const ownKey = identifier.refine((value) => {
+	const key = String(value);
+	return (
+		key === key.trim() &&
+		key !== '.' &&
+		key !== '..' &&
+		!/[/\\%?#\x00-\x1f\x7f]/.test(key) &&
+		!/[^\S ]/.test(key)
+	);
+});
 // The app also sends empty IDs, for a link that is not set.
 const anyId = z.union([z.string(), z.number()]);
 // Attributes, conditions and experience settings hold whatever the account put there, so they are read as JSON.
@@ -472,16 +480,16 @@ export const appcuesEndpointInputSchemas = {
 		),
 	}),
 	'users.getProfile': z.strictObject({
-		user_id: segment.describe('End user ID, as your app sends it to Appcues.'),
+		user_id: ownKey.describe('End user ID, as your app sends it to Appcues.'),
 	}),
 	'users.updateProfile': z.strictObject({
-		user_id: segment.describe('End user ID, as your app sends it to Appcues.'),
+		user_id: ownKey.describe('End user ID, as your app sends it to Appcues.'),
 		body: attributes
 			.refine((b) => Object.keys(b).length > 0)
 			.describe('Property names and values to set.'),
 	}),
 	'users.deleteProfile': z.strictObject({
-		user_id: segment.describe('End user ID, as your app sends it to Appcues.'),
+		user_id: ownKey.describe('End user ID, as your app sends it to Appcues.'),
 	}),
 	'users.requestGdprDeletion': z.strictObject({
 		body: z.strictObject({
@@ -489,7 +497,7 @@ export const appcuesEndpointInputSchemas = {
 		}),
 	}),
 	'users.listEvents': z.strictObject({
-		user_id: segment.describe('End user ID, as your app sends it to Appcues.'),
+		user_id: ownKey.describe('End user ID, as your app sends it to Appcues.'),
 		limit: z
 			.number()
 			.int()
@@ -505,7 +513,7 @@ export const appcuesEndpointInputSchemas = {
 			),
 	}),
 	'users.trackEvent': z.strictObject({
-		user_id: segment.describe('End user ID, as your app sends it to Appcues.'),
+		user_id: ownKey.describe('End user ID, as your app sends it to Appcues.'),
 		body: z.strictObject({
 			name: z.string().min(1).describe('Event name.'),
 			timestamp: instant.describe(
@@ -520,16 +528,16 @@ export const appcuesEndpointInputSchemas = {
 		}),
 	}),
 	'groups.getProfile': z.strictObject({
-		group_id: segment.describe('Group ID, as your app sends it to Appcues.'),
+		group_id: ownKey.describe('Group ID, as your app sends it to Appcues.'),
 	}),
 	'groups.updateProfile': z.strictObject({
-		group_id: segment.describe('Group ID, as your app sends it to Appcues.'),
+		group_id: ownKey.describe('Group ID, as your app sends it to Appcues.'),
 		body: attributes
 			.refine((b) => Object.keys(b).length > 0)
 			.describe('Property names and values to set.'),
 	}),
 	'groups.addUsers': z.strictObject({
-		group_id: segment.describe('Group ID, as your app sends it to Appcues.'),
+		group_id: ownKey.describe('Group ID, as your app sends it to Appcues.'),
 		body: z.strictObject({
 			user_ids: z
 				.array(identifier)
