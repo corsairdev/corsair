@@ -1,0 +1,557 @@
+---
+title: "Vikunja API: Teams"
+sidebarTitle: "Teams"
+description: "Vikunja API reference for Teams: 9 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`teams.addMember`
+
+Adds a person to a team. They get access to all its projects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.teams.addMember({ team: 2, username: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `number \| string` | Yes | Id of the team, from teams.list |
+| `username` | `string` | Yes | Username, from users.search |
+| `admin` | `boolean` | No | true lets them manage the team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Adds a team with you as its first member.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.teams.create({ name: 'Accounting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_public` | `boolean \| number \| string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  admin?: boolean | number | string | null,
+  bot_owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes a team. Its members lose the access they had through it. People who lose access also lose their task assignments there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.teams.delete({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the team, from teams.list |
+| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
+| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`teams.get`
+
+Gives one team with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.teams.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the team, from teams.list |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_public` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  admin?: boolean | number | string | null,
+  bot_owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists your teams with their members.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+| `include_public` | `boolean` | No | true also gives public teams you are not in, where the server allows them |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  external_id?: string | number | null,
+  id?: string | number | null,
+  is_public?: boolean | number | string | null,
+  members?: {
+    admin?: boolean | number | string | null,
+    bot_owner?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  name?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Takes a person out of a team, with the access they had through it. People who lose access also lose their task assignments there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.teams.removeMember({ team: 2, user: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `number \| string` | Yes | Id of the team, from teams.list |
+| `user` | `string \| number` | Yes | Username of the person |
+| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
+| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPublic
+
+`teams.setPublic`
+
+Chooses whether everyone on the server can find a team. It works where the server allows public teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.teams.setPublic({ id: 3, is_public: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the team, from teams.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `is_public` | `boolean` | Yes | true lets everyone on the server find the team when they share a project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_public` | `boolean \| number \| string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  admin?: boolean | number | string | null,
+  bot_owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggleMemberAdmin
+
+`teams.toggleMemberAdmin`
+
+Turns a member into an administrator of the team, or an administrator into a member. Each call changes it again, so read teams.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.teams.toggleMemberAdmin({ team: 2, user: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `number \| string` | Yes | Id of the team, from teams.list |
+| `user` | `string \| number` | Yes | Username of the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Changes the name or description of a team. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.teams.update({ id: 3, name: 'Accounting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the team, from teams.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `name` | `string` | No | Name |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_public` | `boolean \| number \| string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  admin?: boolean | number | string | null,
+  bot_owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

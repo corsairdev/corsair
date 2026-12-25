@@ -1,0 +1,5992 @@
+---
+title: "Vikunja API: Tasks"
+sidebarTitle: "Tasks"
+description: "Vikunja API reference for Tasks: 22 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countDeleted
+
+`tasks.countDeleted`
+
+Counts what tasks.emptyTrash would delete.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.countDeleted({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_others` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Adds a task to a project. Assigned people are told.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.create({ project: 3, title: 'Send the invoice', due_date: '2027-01-15T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | Yes | Title |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `done` | `boolean` | No | true makes a task that is done |
+| `due_date` | `string` | No | Due date |
+| `start_date` | `string` | No | Start |
+| `end_date` | `string` | No | End |
+| `priority` | `number` | No | From 0 for none to 5 for do now |
+| `percent_done` | `number` | No | Progress from 0 to 1 |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+| `repeat_after` | `number` | No | Seconds after which it repeats once done, at most ten years. 0 stops that |
+| `repeat_mode` | `0 \| 1 \| 2` | No | 0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done |
+| `reminders` | `object[]` | No | All reminders, each with a fixed time or relative to a date |
+| `assignees` | `(number \| string)[]` | No | Ids of the people to assign. They need access to the project |
+| `bucket_id` | `number \| string` | No | Bucket of a kanban view. Left out, it goes to the first one |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder?: string,
+  relative_period?: number,
+  relative_to?: due_date | start_date | end_date
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `cover_image_attachment_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `done_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_unread` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `related_tasks` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `repeat_after` | `number \| string \| null` | No | — |
+| `repeat_mode` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `time_entries_count` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  file?: {
+    created?: string | number | null,
+    id?: string | number | null,
+    mime?: string | number | null,
+    name?: string | number | null,
+    size?: number | string | null
+  } | null,
+  id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="related_tasks full type">
+
+```text
+Record<string, {
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_period?: number | string | null,
+  relative_to?: string | number | null,
+  reminder?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`tasks.createMany`
+
+Adds up to 100 tasks to a project. If one is not valid, none is made. Assigned people are told.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.createMany({
+	project: 3,
+	tasks: [{ title: 'Send the invoice' }, { title: 'Check the payment' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `tasks` | `object[]` | Yes | The tasks, up to 100. If one is not valid, none is made |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  done?: boolean,
+  due_date?: string,
+  start_date?: string,
+  end_date?: string,
+  priority?: number,
+  percent_done?: number,
+  hex_color?: string,
+  is_favorite?: boolean,
+  repeat_after?: number,
+  repeat_mode?: 0 | 1 | 2,
+  reminders?: {
+    reminder?: string,
+    relative_period?: number,
+    relative_to?: due_date | start_date | end_date
+  }[],
+  assignees?: (number | string)[],
+  bucket_id?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Moves a task to the trash. tasks.restore brings it back for 30 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.tasks.delete({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePermanently
+
+`tasks.deletePermanently`
+
+Deletes a task in the trash for good, with its comments and files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.tasks.deletePermanently({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`tasks.duplicate`
+
+Copies a task with its labels, assignees, files and reminders, in the same project.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.duplicate({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `duplicated_task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="duplicated_task full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emptyTrash
+
+`tasks.emptyTrash`
+
+Deletes every task in the trash for good, in the projects you administer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.tasks.emptyTrash({ include_others: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_others` | `boolean` | Yes | true also deletes what other people moved to the trash. false deletes only your own |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Gives one task with its assignees, labels, attachments and related tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.get({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `expand` | `(subtasks \| buckets \| reactions \| comments \| comment_count \| is_unread)[]` | No | More to give with each record |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `cover_image_attachment_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `done_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_unread` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `related_tasks` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `repeat_after` | `number \| string \| null` | No | — |
+| `repeat_mode` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `time_entries_count` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  file?: {
+    created?: string | number | null,
+    id?: string | number | null,
+    mime?: string | number | null,
+    name?: string | number | null,
+    size?: number | string | null
+  } | null,
+  id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="related_tasks full type">
+
+```text
+Record<string, {
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_period?: number | string | null,
+  relative_to?: string | number | null,
+  reminder?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByNumber
+
+`tasks.getByNumber`
+
+Gives the task with this number in a project, such as 12 for LAU-12.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.getByNumber({ project: 3, index: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `index` | `number \| string` | Yes | Number of the task in the project |
+| `expand` | `(subtasks \| buckets \| reactions \| comments \| comment_count \| is_unread)[]` | No | More to give with each record |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `cover_image_attachment_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `done_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_unread` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `related_tasks` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `repeat_after` | `number \| string \| null` | No | — |
+| `repeat_mode` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `time_entries_count` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  file?: {
+    created?: string | number | null,
+    id?: string | number | null,
+    mime?: string | number | null,
+    name?: string | number | null,
+    size?: number | string | null
+  } | null,
+  id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="related_tasks full type">
+
+```text
+Record<string, {
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_period?: number | string | null,
+  relative_to?: string | number | null,
+  reminder?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Finds tasks in all your projects by words or a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+| `filter` | `string` | No | Filter such as done = false && due_date &lt; now+7d. Combine with && and \|\|. Operators are =, !=, &gt;, &gt;=, &lt;, &lt;=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created |
+| `filter_timezone` | `string` | No | Time zone for words such as now in the filter, such as Europe/Berlin |
+| `filter_include_nulls` | `boolean` | No | true also gives tasks that have no value in a field of the filter |
+| `include_subprojects` | `boolean` | No | true also gives the tasks of the projects below this one |
+| `sort_by` | `string[]` | No | Fields to sort by, such as due_date or priority |
+| `order_by` | `(asc \| desc)[]` | No | asc or desc for each field of sort_by |
+| `expand` | `(subtasks \| buckets \| reactions \| comments \| comment_count \| is_unread)[]` | No | More to give with each record |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`tasks.listDeleted`
+
+Lists the tasks in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.listDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  can_delete_permanently?: boolean | number | string | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, {
+    assignees?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[] | null,
+    attachments?: {
+      created?: string | number | null,
+      created_by?: {
+        bot_owner?: JsonValue | null,
+        bot_owner_id?: string | number | null,
+        created?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        updated?: string | number | null,
+        username?: string | number | null
+      } | null,
+      file?: {
+        created?: string | number | null,
+        id?: string | number | null,
+        mime?: string | number | null,
+        name?: string | number | null,
+        size?: number | string | null
+      } | null,
+      id?: string | number | null,
+      task_id?: string | number | null
+    }[] | null,
+    bucket_id?: string | number | null,
+    buckets?: {
+      count?: number | string | null,
+      created?: string | number | null,
+      created_by?: {
+        bot_owner?: JsonValue | null,
+        bot_owner_id?: string | number | null,
+        created?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        updated?: string | number | null,
+        username?: string | number | null
+      } | null,
+      id?: string | number | null,
+      limit?: number | string | null,
+      position?: number | string | null,
+      project_view_id?: string | number | null,
+      tasks?: JsonValue[] | null,
+      title?: string | number | null,
+      updated?: string | number | null
+    }[] | null,
+    comment_count?: number | string | null,
+    comments?: {
+      author?: {
+        bot_owner?: JsonValue | null,
+        bot_owner_id?: string | number | null,
+        created?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        updated?: string | number | null,
+        username?: string | number | null
+      } | null,
+      comment?: string | number | null,
+      created?: string | number | null,
+      id?: string | number | null,
+      reactions?: Record<string, {
+        bot_owner?: JsonValue | null,
+        bot_owner_id?: string | number | null,
+        created?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        updated?: string | number | null,
+        username?: string | number | null
+      }[]> | null,
+      updated?: string | number | null
+    }[] | null,
+    cover_image_attachment_id?: string | number | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    deleted_at?: string | number | null,
+    deleted_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    done?: boolean | number | string | null,
+    done_at?: string | number | null,
+    due_date?: string | number | null,
+    end_date?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    identifier?: string | number | null,
+    index?: number | string | null,
+    is_favorite?: boolean | number | string | null,
+    is_unread?: boolean | number | string | null,
+    labels?: {
+      created?: string | number | null,
+      created_by?: {
+        bot_owner?: JsonValue | null,
+        bot_owner_id?: string | number | null,
+        created?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        updated?: string | number | null,
+        username?: string | number | null
+      } | null,
+      description?: string | number | null,
+      hex_color?: string | number | null,
+      id?: string | number | null,
+      title?: string | number | null,
+      updated?: string | number | null
+    }[] | null,
+    percent_done?: number | string | null,
+    position?: number | string | null,
+    positions?: {
+      position?: number | string | null,
+      project_view_id?: string | number | null,
+      task_id?: string | number | null
+    }[] | null,
+    priority?: number | string | null,
+    project_id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    related_tasks?: Record<string, JsonValue[]> | null,
+    reminders?: {
+      relative_period?: number | string | null,
+      relative_to?: string | number | null,
+      reminder?: string | number | null
+    }[] | null,
+    repeat_after?: number | string | null,
+    repeat_mode?: number | string | null,
+    start_date?: string | number | null,
+    subscription?: {
+      created?: string | number | null,
+      entity?: string | number | null,
+      entity_id?: string | number | null,
+      id?: string | number | null
+    } | null,
+    time_entries_count?: number | string | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInProject
+
+`tasks.listInProject`
+
+Finds the tasks of a project, or of a saved filter by its negative id.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.listInProject({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+| `filter` | `string` | No | Filter such as done = false && due_date &lt; now+7d. Combine with && and \|\|. Operators are =, !=, &gt;, &gt;=, &lt;, &lt;=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created |
+| `filter_timezone` | `string` | No | Time zone for words such as now in the filter, such as Europe/Berlin |
+| `filter_include_nulls` | `boolean` | No | true also gives tasks that have no value in a field of the filter |
+| `include_subprojects` | `boolean` | No | true also gives the tasks of the projects below this one |
+| `sort_by` | `string[]` | No | Fields to sort by, such as due_date or priority |
+| `order_by` | `(asc \| desc)[]` | No | asc or desc for each field of sort_by |
+| `expand` | `(subtasks \| buckets \| reactions \| comments \| comment_count \| is_unread)[]` | No | More to give with each record |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInView
+
+`tasks.listInView`
+
+Finds the tasks of a view, in the order and with the filter of that view.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.tasks.listInView({ project: 3, view: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `view` | `number \| string` | Yes | Id of the view, from views.list |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+| `filter` | `string` | No | Filter such as done = false && due_date &lt; now+7d. Combine with && and \|\|. Operators are =, !=, &gt;, &gt;=, &lt;, &lt;=, like, in and not in. Fields include done, priority, percentDone, due_date, start_date, end_date, assignees, labels, project and created |
+| `filter_timezone` | `string` | No | Time zone for words such as now in the filter, such as Europe/Berlin |
+| `filter_include_nulls` | `boolean` | No | true also gives tasks that have no value in a field of the filter |
+| `include_subprojects` | `boolean` | No | true also gives the tasks of the projects below this one |
+| `sort_by` | `string[]` | No | Fields to sort by, such as due_date or priority |
+| `order_by` | `(asc \| desc)[]` | No | asc or desc for each field of sort_by |
+| `expand` | `(subtasks \| buckets \| reactions \| comments \| comment_count \| is_unread)[]` | No | More to give with each record |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`tasks.markRead`
+
+Takes away the mark that something in a task is new to you.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.markRead({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## move
+
+`tasks.move`
+
+Moves a task to another project, where the people of that project can see it. It gets a new number and goes to the default bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.move({ task: 12, project_id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `project_id` | `number \| string` | Yes | Project it goes to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `cover_image_attachment_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `done_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_unread` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `related_tasks` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `repeat_after` | `number \| string \| null` | No | — |
+| `repeat_mode` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `time_entries_count` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  file?: {
+    created?: string | number | null,
+    id?: string | number | null,
+    mime?: string | number | null,
+    name?: string | number | null,
+    size?: number | string | null
+  } | null,
+  id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="related_tasks full type">
+
+```text
+Record<string, {
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_period?: number | string | null,
+  relative_to?: string | number | null,
+  reminder?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveMany
+
+`tasks.moveMany`
+
+Moves several tasks to another project, where the people of that project can see them.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.moveMany({
+	task_ids: [12, 13],
+	project_id: 4,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `task_ids` | `(number \| string)[]` | Yes | Tasks to move |
+| `project_id` | `number \| string` | Yes | Project they go to |
+| `bucket_id` | `number \| string` | No | Bucket of a kanban view there. The bucket for done tasks marks them done |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| number)[] \| null` | No | — |
+| `task_ids` | `(string \| number)[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placeInBucket
+
+`tasks.placeInBucket`
+
+Moves a task to a bucket of a kanban view. The bucket for done tasks marks it done, and leaving that bucket opens it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.placeInBucket({
+	project: 3,
+	view: 17,
+	bucket: 9,
+	task_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `view` | `number \| string` | Yes | Id of the view, from views.list |
+| `bucket` | `number \| string` | Yes | Id of the bucket, from buckets.list |
+| `task_id` | `number \| string` | Yes | Task to move |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `object \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `project_view_id` | `string \| number \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`tasks.restore`
+
+Brings a task back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.restore({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `cover_image_attachment_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `done_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_unread` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `related_tasks` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `repeat_after` | `number \| string \| null` | No | — |
+| `repeat_mode` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `time_entries_count` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  file?: {
+    created?: string | number | null,
+    id?: string | number | null,
+    mime?: string | number | null,
+    name?: string | number | null,
+    size?: number | string | null
+  } | null,
+  id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="related_tasks full type">
+
+```text
+Record<string, {
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_period?: number | string | null,
+  relative_to?: string | number | null,
+  reminder?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPosition
+
+`tasks.setPosition`
+
+Moves a task up or down in one view.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.setPosition({ task: 12, project_view_id: 17, position: 98304 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `project_view_id` | `number \| string` | Yes | View it is sorted in, from views.list |
+| `position` | `number` | Yes | Place in the view. To put it between two tasks, take the middle of their positions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position` | `number \| string \| null` | No | — |
+| `project_view_id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Changes a task. Fields left out stay. Labels, assignees and the project have their own operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.update({ task: 12, title: 'Send the invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | No | Title |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `done` | `boolean` | No | true marks it done. A repeating task opens again with new dates |
+| `due_date` | `string \| null` | No | Due date. null removes it |
+| `start_date` | `string \| null` | No | Start. null removes it |
+| `end_date` | `string \| null` | No | End. null removes it |
+| `priority` | `number` | No | From 0 for none to 5 for do now |
+| `percent_done` | `number` | No | Progress from 0 to 1 |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+| `repeat_after` | `number` | No | Seconds after which it repeats once done, at most ten years. 0 stops that |
+| `repeat_mode` | `0 \| 1 \| 2` | No | 0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done |
+| `reminders` | `object[]` | No | All reminders, each with a fixed time or relative to a date. They replace the ones it has, and an empty list removes them |
+| `cover_image_attachment_id` | `0 \| number \| string` | No | Attachment shown as the cover, or 0 for none |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder?: string,
+  relative_period?: number,
+  relative_to?: due_date | start_date | end_date
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `bucket_id` | `string \| number \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `cover_image_attachment_id` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `done_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_unread` | `boolean \| number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `related_tasks` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `repeat_after` | `number \| string \| null` | No | — |
+| `repeat_mode` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `time_entries_count` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  file?: {
+    created?: string | number | null,
+    id?: string | number | null,
+    mime?: string | number | null,
+    name?: string | number | null,
+    size?: number | string | null
+  } | null,
+  id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  count?: number | string | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  limit?: number | string | null,
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  tasks?: JsonValue[] | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  position?: number | string | null,
+  project_view_id?: string | number | null,
+  task_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="related_tasks full type">
+
+```text
+Record<string, {
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_period?: number | string | null,
+  relative_to?: string | number | null,
+  reminder?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`tasks.updateMany`
+
+Changes the same fields on several tasks, and puts labels on or takes them off.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.tasks.updateMany({
+	task_ids: [12, 13],
+	priority: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `task_ids` | `(number \| string)[]` | Yes | Tasks to change |
+| `done` | `boolean` | No | true marks it done. A repeating task opens again with new dates |
+| `due_date` | `string \| null` | No | Due date. null removes it |
+| `start_date` | `string \| null` | No | Start. null removes it |
+| `end_date` | `string \| null` | No | End. null removes it |
+| `priority` | `number` | No | From 0 for none to 5 for do now |
+| `percent_done` | `number` | No | Progress from 0 to 1 |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+| `repeat_after` | `number` | No | Seconds after which it repeats once done, at most ten years. 0 stops that |
+| `repeat_mode` | `0 \| 1 \| 2` | No | 0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done |
+| `reminders` | `object[]` | No | All reminders, each with a fixed time or relative to a date. They replace the ones it has, and an empty list removes them |
+| `add_labels` | `(number \| string)[]` | No | Labels to put on |
+| `remove_labels` | `(number \| string)[]` | No | Labels to take off |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder?: string,
+  relative_period?: number,
+  relative_to?: due_date | start_date | end_date
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| number)[] \| null` | No | — |
+| `task_ids` | `(string \| number)[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMatching
+
+`tasks.updateMatching`
+
+Changes every task a filter finds in a view of a project, up to 1000. Try the filter with tasks.listInView first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.tasks.updateMatching({
+	project_id: 3,
+	project_view_id: 17,
+	filter: 'done = false && priority = 0',
+	priority: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `project_id` | `number \| string` | Yes | Project to look in |
+| `project_view_id` | `number \| string` | Yes | View of the project. Its own filter counts too |
+| `filter` | `string` | Yes | Which tasks to change, such as done = false && priority = 0 |
+| `s` | `string` | No | Words the tasks have to contain |
+| `filter_include_nulls` | `boolean` | No | true also takes tasks that have no value in a field of the filter |
+| `include_subprojects` | `boolean` | No | true also takes the tasks of the projects below |
+| `filter_timezone` | `string` | No | Time zone for words such as now in the filter |
+| `done` | `boolean` | No | true marks it done. A repeating task opens again with new dates |
+| `due_date` | `string \| null` | No | Due date. null removes it |
+| `start_date` | `string \| null` | No | Start. null removes it |
+| `end_date` | `string \| null` | No | End. null removes it |
+| `priority` | `number` | No | From 0 for none to 5 for do now |
+| `percent_done` | `number` | No | Progress from 0 to 1 |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+| `repeat_after` | `number` | No | Seconds after which it repeats once done, at most ten years. 0 stops that |
+| `repeat_mode` | `0 \| 1 \| 2` | No | 0 repeats from the last date by repeat_after, 1 repeats every month, 2 repeats from the day it was done |
+| `reminders` | `object[]` | No | All reminders, each with a fixed time or relative to a date. They replace the ones it has, and an empty list removes them |
+| `add_labels` | `(number \| string)[]` | No | Labels to put on |
+| `remove_labels` | `(number \| string)[]` | No | Labels to take off |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder?: string,
+  relative_period?: number,
+  relative_to?: due_date | start_date | end_date
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| number)[] \| null` | No | — |
+| `task_ids` | `(string \| number)[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  assignees?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[] | null,
+  attachments?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    file?: {
+      created?: string | number | null,
+      id?: string | number | null,
+      mime?: string | number | null,
+      name?: string | number | null,
+      size?: number | string | null
+    } | null,
+    id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  bucket_id?: string | number | null,
+  buckets?: {
+    count?: number | string | null,
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    id?: string | number | null,
+    limit?: number | string | null,
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    tasks?: JsonValue[] | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  comment_count?: number | string | null,
+  comments?: {
+    author?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    comment?: string | number | null,
+    created?: string | number | null,
+    id?: string | number | null,
+    reactions?: Record<string, {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    }[]> | null,
+    updated?: string | number | null
+  }[] | null,
+  cover_image_attachment_id?: string | number | null,
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  done?: boolean | number | string | null,
+  done_at?: string | number | null,
+  due_date?: string | number | null,
+  end_date?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  index?: number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_unread?: boolean | number | string | null,
+  labels?: {
+    created?: string | number | null,
+    created_by?: {
+      bot_owner?: JsonValue | null,
+      bot_owner_id?: string | number | null,
+      created?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      updated?: string | number | null,
+      username?: string | number | null
+    } | null,
+    description?: string | number | null,
+    hex_color?: string | number | null,
+    id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null
+  }[] | null,
+  percent_done?: number | string | null,
+  position?: number | string | null,
+  positions?: {
+    position?: number | string | null,
+    project_view_id?: string | number | null,
+    task_id?: string | number | null
+  }[] | null,
+  priority?: number | string | null,
+  project_id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  related_tasks?: Record<string, JsonValue[]> | null,
+  reminders?: {
+    relative_period?: number | string | null,
+    relative_to?: string | number | null,
+    reminder?: string | number | null
+  }[] | null,
+  repeat_after?: number | string | null,
+  repeat_mode?: number | string | null,
+  start_date?: string | number | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  time_entries_count?: number | string | null,
+  title?: string | number | null,
+  updated?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

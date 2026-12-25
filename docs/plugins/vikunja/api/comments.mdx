@@ -1,0 +1,325 @@
+---
+title: "Vikunja API: Comments"
+sidebarTitle: "Comments"
+description: "Vikunja API reference for Comments: 5 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Adds a comment to a task. Everyone with access to the project can see it. People it mentions are told.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.comments.create({ task: 12, comment: '<p>Sent today</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `comment` | `string` | Yes | The comment, as HTML unless format is markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `reactions` | `object \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Deletes a comment of yours.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.comments.delete({ task: 12, commentid: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `commentid` | `number \| string` | Yes | Id of the comment, from comments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`comments.get`
+
+Gives one comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.comments.get({ task: 12, commentid: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `commentid` | `number \| string` | Yes | Id of the comment, from comments.list |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `reactions` | `object \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists the comments on a task, oldest first unless order_by says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.comments.list({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `order_by` | `asc \| desc` | No | asc gives the oldest first, desc the newest |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  author?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  comment?: string | number | null,
+  created?: string | number | null,
+  id?: string | number | null,
+  reactions?: Record<string, {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  }[]> | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Changes a comment of yours. People it newly mentions are told.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.comments.update({ task: 12, commentid: 6, comment: '<p>Sent on Monday</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `commentid` | `number \| string` | Yes | Id of the comment, from comments.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `comment` | `string` | Yes | The whole new comment, as HTML unless format is markdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `reactions` | `object \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

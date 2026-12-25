@@ -1,0 +1,296 @@
+---
+title: "Vikunja API: Filters"
+sidebarTitle: "Filters"
+description: "Vikunja API reference for Filters: 4 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`filters.create`
+
+Saves a filter, which then shows up like a project. tasks.listInProject with its negative id gives the tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.filters.create({
+	title: 'Due this week',
+	filters: {
+		filter: 'done = false',
+		s: 'invoice',
+		sort_by: ['due_date'],
+		order_by: ['asc'],
+		filter_include_nulls: false,
+		include_subprojects: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | Yes | Name |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `filters` | `object` | Yes | What it finds |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter?: string,
+  s?: string,
+  sort_by?: string[],
+  order_by?: (asc | desc)[],
+  filter_include_nulls?: boolean,
+  include_subprojects?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`filters.delete`
+
+Deletes a saved filter. The tasks stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.filters.delete({ filter: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `number \| string` | Yes | Id of the saved filter, from filters.create |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`filters.get`
+
+Gives one saved filter. projects.list shows them all with a negative id: project -3 is filter 2, and -4 is filter 3.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.filters.get({ filter: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `number \| string` | Yes | Id of the saved filter, from filters.create |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`filters.update`
+
+Changes a saved filter. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.filters.update({ filter: 2, title: 'Due this week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `number \| string` | Yes | Id of the saved filter, from filters.create |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | No | Name |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `filters` | `object` | No | What it finds. Parts left out stay |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter?: string,
+  s?: string,
+  sort_by?: string[],
+  order_by?: (asc | desc)[],
+  filter_include_nulls?: boolean,
+  include_subprojects?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

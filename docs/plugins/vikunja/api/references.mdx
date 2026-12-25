@@ -1,0 +1,262 @@
+---
+title: "Vikunja API: References"
+sidebarTitle: "References"
+description: "Vikunja API reference for References: 4 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`references.delete`
+
+Deletes a link to an item. The item itself stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.references.delete({ task: 12, reference: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `reference` | `number \| string` | Yes | Id of the linked item, from references.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`references.get`
+
+Gives one linked item.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.references.get({ task: 12, reference: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `reference` | `number \| string` | Yes | Id of the linked item, from references.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `kind` | `string \| number \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `mime_type` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  label?: string | number | null,
+  tone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`references.list`
+
+Lists the items in other tools a task is linked to, such as a pull request.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.references.list({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  id?: string | number | null,
+  kind?: string | number | null,
+  mime_type?: string | number | null,
+  provider?: string | number | null,
+  status?: {
+    label?: string | number | null,
+    tone?: string | number | null
+  } | null,
+  task_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`references.set`
+
+Links a task to an item in another tool. When the task has a link to this address already, the new details replace all the old ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.references.set({ task: 12, url: 'https://github.com/example/app/pull/12', title: 'Fix the totals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `url` | `string` | Yes | Address of the item. It tells the references of a task apart |
+| `title` | `string` | Yes | Title to show |
+| `provider` | `string` | No | Where it lives, such as github |
+| `kind` | `string` | No | What it is there, such as pull_request |
+| `mime_type` | `string` | No | Type, for a file |
+| `status` | `object` | No | State of the item. Left out, none is shown |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  label: string,
+  tone?: neutral | info | success | warning | danger
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `kind` | `string \| number \| null` | No | — |
+| `mime_type` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  label?: string | number | null,
+  tone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,176 @@
+---
+title: "Vikunja API: Project Users"
+sidebarTitle: "Project Users"
+description: "Vikunja API reference for Project Users: 4 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`projectUsers.add`
+
+Gives a person access to a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projectUsers.add({ project: 3, username: 'sam', permission: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `username` | `string` | Yes | Username, from users.search |
+| `permission` | `0 \| 1 \| 2` | Yes | 0 lets the person read, 1 read and write, 2 administer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `permission` | `number \| string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectUsers.list`
+
+Lists the people a project is shared with directly.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projectUsers.list({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bot_owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  permission?: number | string | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`projectUsers.remove`
+
+Takes away the direct access of a person to a project. People who lose access also lose their task assignments there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projectUsers.remove({ project: 3, user: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `user` | `string \| number` | Yes | Username of the person |
+| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
+| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setPermission
+
+`projectUsers.setPermission`
+
+Changes what a person may do in a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projectUsers.setPermission({ project: 3, user: 'sam', permission: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `user` | `string \| number` | Yes | Username of the person |
+| `permission` | `0 \| 1 \| 2` | Yes | 0 lets the person read, 1 read and write, 2 administer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `permission` | `number \| string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+
+
+
+---
+

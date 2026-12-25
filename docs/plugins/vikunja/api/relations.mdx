@@ -1,0 +1,92 @@
+---
+title: "Vikunja API: Relations"
+sidebarTitle: "Relations"
+description: "Vikunja API reference for Relations: 2 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relations.create`
+
+Relates two tasks. The other task gets the opposite relation by itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.relations.create({ task: 12, other_task_id: 13, relation_kind: 'subtask' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `other_task_id` | `number \| string` | Yes | The other task |
+| `relation_kind` | `subtask \| parenttask \| related \| duplicateof \| duplicates \| blocking \| blocked \| precedes \| follows \| copiedfrom \| copiedto` | Yes | What the other task is to this one: subtask puts it under this one, blocking says this one blocks it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `other_task_id` | `string \| number \| null` | No | — |
+| `relation_kind` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`relations.delete`
+
+Ends the relation of two tasks, on both of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.relations.delete({ task: 12, relationKind: 'subtask', otherTask: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `relationKind` | `subtask \| parenttask \| related \| duplicateof \| duplicates \| blocking \| blocked \| precedes \| follows \| copiedfrom \| copiedto` | Yes | Kind of the relation, seen from this task |
+| `otherTask` | `number \| string` | Yes | Id of the other task |
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1727,6 +1727,7 @@ export const BaseProviders = [
 	'vestaboard',
 	'videoask',
 	'vidyard',
+	'vikunja',
 	'vimeo',
 	'vincere',
 	'virustotal',
@@ -3564,6 +3565,7 @@ export const ProviderDisplayNames = {
 	vestaboard: 'Vestaboard',
 	videoask: 'VideoAsk',
 	vidyard: 'Vidyard',
+	vikunja: 'Vikunja',
 	vimeo: 'Vimeo',
 	vincere: 'Vincere',
 	virustotal: 'VirusTotal',
@@ -5408,6 +5410,7 @@ export type AllProviders =
 	| 'vestaboard'
 	| 'videoask'
 	| 'vidyard'
+	| 'vikunja'
 	| 'vimeo'
 	| 'vincere'
 	| 'virustotal'

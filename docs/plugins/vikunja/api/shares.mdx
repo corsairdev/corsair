@@ -1,0 +1,219 @@
+---
+title: "Vikunja API: Shares"
+sidebarTitle: "Shares"
+description: "Vikunja API reference for Shares: 4 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shares.create`
+
+Makes a public link to a project. Anyone with the link gets in, without an account. The link is the server address, /share/, the hash, /auth.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.shares.create({ project: 3, permission: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `name` | `string` | No | Name people get who come through the link |
+| `permission` | `0 \| 1 \| 2` | Yes | 0 lets anyone with the link read, 1 read and write, 2 administer |
+| `password` | `string` | No | Password to ask for. It is never shown again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `permission` | `number \| string \| null` | No | — |
+| `shared_by` | `object \| null` | No | — |
+| `sharing_type` | `number \| string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shared_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shares.delete`
+
+Deletes a public link. It stops working at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.shares.delete({ project: 3, share: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `share` | `number \| string` | Yes | Id of the public link, from shares.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`shares.get`
+
+Gives one public link to a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.shares.get({ project: 3, share: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `share` | `number \| string` | Yes | Id of the public link, from shares.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `permission` | `number \| string \| null` | No | — |
+| `shared_by` | `object \| null` | No | — |
+| `sharing_type` | `number \| string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shared_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shares.list`
+
+Lists the public links to a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.shares.list({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | number | null,
+  hash?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  password?: string | number | null,
+  permission?: number | string | null,
+  shared_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  sharing_type?: number | string | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

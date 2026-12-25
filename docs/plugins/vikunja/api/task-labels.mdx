@@ -1,0 +1,192 @@
+---
+title: "Vikunja API: Task Labels"
+sidebarTitle: "Task Labels"
+description: "Vikunja API reference for Task Labels: 4 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`taskLabels.add`
+
+Puts a label on a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.taskLabels.add({ task: 12, label_id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `label_id` | `number \| string` | Yes | Label, from labels.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `label_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taskLabels.list`
+
+Lists the labels of a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.taskLabels.list({ task: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`taskLabels.remove`
+
+Takes a label off a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.taskLabels.remove({ task: 12, label: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `label` | `number \| string` | Yes | Id of the label |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`taskLabels.replace`
+
+Gives a task exactly these labels. The others are taken off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.taskLabels.replace({
+	task: 12,
+	labels: [4],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `number \| string` | Yes | Id of the task |
+| `labels` | `(number \| string)[]` | Yes | Ids of all labels it should have. An empty list takes them all off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

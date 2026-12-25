@@ -1,0 +1,134 @@
+---
+title: "Vikunja API: Reactions"
+sidebarTitle: "Reactions"
+description: "Vikunja API reference for Reactions: 3 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`reactions.add`
+
+Reacts to a task or comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.reactions.add({ entitykind: 'tasks', entityid: 12, value: '👍' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitykind` | `tasks \| comments` | Yes | What is reacted to |
+| `entityid` | `number \| string` | Yes | Id of the task or comment |
+| `value` | `string` | Yes | The reaction, such as an emoji |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reactions.list`
+
+Lists the reactions to a task or comment, with who gave them.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.reactions.list({ entitykind: 'tasks', entityid: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitykind` | `tasks \| comments` | Yes | What is reacted to |
+| `entityid` | `number \| string` | Yes | Id of the task or comment |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`reactions.remove`
+
+Takes back your reaction to a task or comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.reactions.remove({ entitykind: 'tasks', entityid: 12, value: '👍' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitykind` | `tasks \| comments` | Yes | What is reacted to |
+| `entityid` | `number \| string` | Yes | Id of the task or comment |
+| `value` | `string` | Yes | The reaction to take back |
+
+
+
+**Output:** `null`
+
+
+---
+

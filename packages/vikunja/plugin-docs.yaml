@@ -1,0 +1,537 @@
+displayName: Vikunja
+domain: vikunja.io
+description: 'Work with projects and tasks on your own Vikunja server or on Vikunja Cloud: create, find, assign,
+  label, move and comment on tasks, and manage projects, kanban boards, sharing, teams and webhooks.'
+category: projects
+readmeAuthLine: In Vikunja, open Settings > API Tokens, make a token, and choose the permissions it should have.
+  The server address is the one you open Vikunja at, such as https://vikunja.example.org, or https://app.vikunja.cloud
+  for Vikunja Cloud. Corsair has to reach your own server over HTTPS from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://vikunja.example.org
+    api_key:
+      required: true
+      label: API token
+      placeholder: tk_..., from Settings > API Tokens
+  check:
+    op: user.get
+overviewNote: 'In Vikunja, open Settings > API Tokens, make a token, and choose the permissions it should have.
+  The server address is the one you open Vikunja at, such as https://vikunja.example.org, or https://app.vikunja.cloud
+  for Vikunja Cloud. Corsair has to reach your own server over HTTPS from the internet.
+
+
+  Made for Vikunja 2.9 and later. An older server has no trash, so deleting there is final. The token acts as the
+  person who made it and only where its permissions allow; Vikunja answers a missing permission the same way as
+  a wrong token. A date of 0001-01-01T00:00:00Z in a reply means no date. Descriptions and comments are HTML; set
+  format to markdown to read or write Markdown. A saved filter also appears as a project with a negative id. Time
+  entries, subscriptions and personal settings are not covered, because Vikunja does not let API tokens reach them.
+  To receive events, make a webhook for a project with webhooks.create or in the project settings, give it a secret,
+  and enter the same secret as webhook_signature.
+
+
+  [Vikunja API reference](https://vikunja.io/docs/api-documentation/)'
+examples:
+  read:
+    path: tasks.list
+    title: Find open tasks due this week
+    args:
+      filter: done = false && due_date < now+7d
+      sort_by:
+      - due_date
+      per_page: 20
+  write:
+    path: tasks.create
+    title: Add a task
+    args:
+      project: 3
+      title: Send the invoice
+      due_date: '2027-01-15T10:00:00Z'
+apiExamples:
+  users.getAvatar:
+    args:
+      username: sam
+  filters.create:
+    args:
+      title: Due this week
+      filters:
+        filter: done = false
+        s: invoice
+        sort_by:
+        - due_date
+        order_by:
+        - asc
+        filter_include_nulls: false
+        include_subprojects: false
+  filters.get:
+    args:
+      filter: 2
+  filters.update:
+    args:
+      filter: 2
+      title: Due this week
+  filters.delete:
+    args:
+      filter: 2
+  server.getInfo:
+    args: {}
+  labels.list:
+    args: {}
+  labels.create:
+    args:
+      title: Urgent
+  labels.get:
+    args:
+      id: 3
+  labels.update:
+    args:
+      id: 3
+      title: Urgent
+  labels.delete:
+    args:
+      id: 3
+  notifications.list:
+    args: {}
+  notifications.markAllRead:
+    args: {}
+  notifications.deleteAll:
+    args: {}
+  notifications.setRead:
+    args:
+      notificationid: 5
+      read: true
+  projects.list:
+    args: {}
+  projects.create:
+    args:
+      title: Launch
+  projects.listDeleted:
+    args: {}
+  projects.emptyTrash:
+    args:
+      include_others: false
+  projects.countDeleted:
+    args: {}
+  projects.get:
+    args:
+      id: 3
+  projects.update:
+    args:
+      id: 3
+      title: Launch
+  projects.setArchived:
+    args:
+      id: 3
+      is_archived: true
+  projects.move:
+    args:
+      id: 3
+      parent_project_id: 2
+  projects.delete:
+    args:
+      id: 3
+  projects.countContents:
+    args:
+      id: 3
+  projects.deletePermanently:
+    args:
+      id: 3
+  projects.restore:
+    args:
+      id: 3
+  projects.duplicate:
+    args:
+      projectid: 3
+  projects.duplicateWithAccess:
+    args:
+      projectid: 3
+  projects.getBackground:
+    args:
+      project: 3
+  projects.removeBackground:
+    args:
+      project: 3
+  projects.setBackground:
+    args:
+      project: 3
+      background:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  shares.list:
+    args:
+      project: 3
+  shares.create:
+    args:
+      project: 3
+      permission: 1
+  shares.get:
+    args:
+      project: 3
+      share: 2
+  shares.delete:
+    args:
+      project: 3
+      share: 2
+  tasks.listInProject:
+    args:
+      project: 3
+  tasks.create:
+    args:
+      project: 3
+      title: Send the invoice
+      due_date: '2027-01-15T10:00:00Z'
+  tasks.createMany:
+    args:
+      project: 3
+      tasks:
+      - title: Send the invoice
+      - title: Check the payment
+  tasks.getByNumber:
+    args:
+      project: 3
+      index: 12
+  projectTeams.list:
+    args:
+      project: 3
+  projectTeams.add:
+    args:
+      project: 3
+      team_id: 2
+      permission: 1
+  projectTeams.setPermission:
+    args:
+      project: 3
+      team: 2
+      permission: 1
+  projectTeams.remove:
+    args:
+      project: 3
+      team: 2
+  projectUsers.list:
+    args:
+      project: 3
+  projectUsers.add:
+    args:
+      project: 3
+      username: sam
+      permission: 1
+  projects.searchUsers:
+    args:
+      project: 3
+  projectUsers.setPermission:
+    args:
+      project: 3
+      user: sam
+      permission: 1
+  projectUsers.remove:
+    args:
+      project: 3
+      user: sam
+  views.list:
+    args:
+      project: 3
+  views.create:
+    args:
+      project: 3
+      title: Board
+      view_kind: kanban
+      bucket_configuration_mode: manual
+  views.get:
+    args:
+      project: 3
+      view: 17
+  views.update:
+    args:
+      project: 3
+      view: 17
+      title: Board
+  views.setBuckets:
+    args:
+      project: 3
+      view: 17
+      bucket_configuration_mode: filter
+      bucket_configuration:
+      - title: Urgent
+        filter:
+          filter: priority >= 4
+  views.delete:
+    args:
+      project: 3
+      view: 17
+  buckets.list:
+    args:
+      project: 3
+      view: 17
+  buckets.create:
+    args:
+      project: 3
+      view: 17
+      title: Waiting
+  buckets.listWithTasks:
+    args:
+      project: 3
+      view: 17
+  buckets.update:
+    args:
+      project: 3
+      view: 17
+      bucket: 9
+      title: Waiting
+      limit: 5
+      position: 300
+  buckets.delete:
+    args:
+      project: 3
+      view: 17
+      bucket: 9
+  tasks.placeInBucket:
+    args:
+      project: 3
+      view: 17
+      bucket: 9
+      task_id: 12
+  tasks.listInView:
+    args:
+      project: 3
+      view: 17
+  webhooks.list:
+    args:
+      project: 3
+  webhooks.create:
+    args:
+      project: 3
+      target_url: https://hooks.example.org/vikunja
+      events:
+      - task.created
+      - task.updated
+  webhooks.setEvents:
+    args:
+      project: 3
+      webhook: 1
+      events:
+      - task.created
+      - task.updated
+  webhooks.delete:
+    args:
+      project: 3
+      webhook: 1
+  webhooks.enable:
+    args:
+      project: 3
+      webhook: 1
+  tasks.list:
+    args: {}
+  tasks.updateMany:
+    args:
+      task_ids:
+      - 12
+      - 13
+      priority: 3
+  tasks.updateMatching:
+    args:
+      project_id: 3
+      project_view_id: 17
+      filter: done = false && priority = 0
+      priority: 3
+  tasks.moveMany:
+    args:
+      task_ids:
+      - 12
+      - 13
+      project_id: 4
+  tasks.listDeleted:
+    args: {}
+  tasks.emptyTrash:
+    args:
+      include_others: false
+  tasks.countDeleted:
+    args: {}
+  tasks.get:
+    args:
+      task: 12
+  tasks.update:
+    args:
+      task: 12
+      title: Send the invoice
+  tasks.move:
+    args:
+      task: 12
+      project_id: 4
+  tasks.delete:
+    args:
+      task: 12
+  assignees.list:
+    args:
+      task: 12
+  assignees.add:
+    args:
+      task: 12
+      user_id: 2
+  assignees.replace:
+    args:
+      task: 12
+      assignees:
+      - 2
+  assignees.remove:
+    args:
+      task: 12
+      user: 2
+  attachments.list:
+    args:
+      task: 12
+  attachments.upload:
+    args:
+      task: 12
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  attachments.download:
+    args:
+      task: 12
+      attachment: 8
+  attachments.delete:
+    args:
+      task: 12
+      attachment: 8
+  attachments.preview:
+    args:
+      task: 12
+      attachment: 8
+      size: sm
+  comments.list:
+    args:
+      task: 12
+  comments.create:
+    args:
+      task: 12
+      comment: <p>Sent today</p>
+  comments.get:
+    args:
+      task: 12
+      commentid: 6
+  comments.update:
+    args:
+      task: 12
+      commentid: 6
+      comment: <p>Sent on Monday</p>
+  comments.delete:
+    args:
+      task: 12
+      commentid: 6
+  tasks.duplicate:
+    args:
+      task: 12
+  taskLabels.list:
+    args:
+      task: 12
+  taskLabels.add:
+    args:
+      task: 12
+      label_id: 4
+  taskLabels.replace:
+    args:
+      task: 12
+      labels:
+      - 4
+  taskLabels.remove:
+    args:
+      task: 12
+      label: 4
+  tasks.deletePermanently:
+    args:
+      task: 12
+  tasks.setPosition:
+    args:
+      task: 12
+      project_view_id: 17
+      position: 98304
+  tasks.markRead:
+    args:
+      task: 12
+  references.list:
+    args:
+      task: 12
+  references.set:
+    args:
+      task: 12
+      url: https://github.com/example/app/pull/12
+      title: Fix the totals
+  references.get:
+    args:
+      task: 12
+      reference: 1
+  references.delete:
+    args:
+      task: 12
+      reference: 1
+  relations.create:
+    args:
+      task: 12
+      other_task_id: 13
+      relation_kind: subtask
+  relations.delete:
+    args:
+      task: 12
+      relationKind: subtask
+      otherTask: 13
+  tasks.restore:
+    args:
+      task: 12
+  teams.list:
+    args: {}
+  teams.create:
+    args:
+      name: Accounting
+  teams.get:
+    args:
+      id: 3
+  teams.update:
+    args:
+      id: 3
+      name: Accounting
+  teams.setPublic:
+    args:
+      id: 3
+      is_public: false
+  teams.delete:
+    args:
+      id: 3
+  teams.addMember:
+    args:
+      team: 2
+      username: sam
+  teams.removeMember:
+    args:
+      team: 2
+      user: sam
+  teams.toggleMemberAdmin:
+    args:
+      team: 2
+      user: sam
+  user.getTokenPermissions:
+    args: {}
+  user.get:
+    args: {}
+  users.search:
+    args: {}
+  webhooks.listEvents:
+    args: {}
+  reactions.list:
+    args:
+      entitykind: tasks
+      entityid: 12
+  reactions.add:
+    args:
+      entitykind: tasks
+      entityid: 12
+      value: 👍
+  reactions.remove:
+    args:
+      entitykind: tasks
+      entityid: 12
+      value: 👍

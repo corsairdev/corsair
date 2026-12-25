@@ -1,0 +1,143 @@
+---
+title: "Vikunja API: Notifications"
+sidebarTitle: "Notifications"
+description: "Vikunja API reference for Notifications: 4 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteAll
+
+`notifications.deleteAll`
+
+Deletes all your notifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.notifications.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`notifications.list`
+
+Lists your notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notification?: JsonValue | null,
+  read_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`notifications.markAllRead`
+
+Marks all your notifications as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.notifications.markAllRead({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setRead
+
+`notifications.setRead`
+
+Marks one of your notifications as read or not read.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.notifications.setRead({ notificationid: 5, read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationid` | `number \| string` | Yes | Id of the notification, from notifications.list |
+| `read` | `boolean` | Yes | false marks it as not read |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `notification` | `JsonValue \| null` | No | — |
+| `read` | `boolean \| number \| string \| null` | No | — |
+| `read_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

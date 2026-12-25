@@ -1,0 +1,507 @@
+---
+title: "Vikunja API: Views"
+sidebarTitle: "Views"
+description: "Vikunja API reference for Views: 6 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Adds a view to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.views.create({
+	project: 3,
+	title: 'Board',
+	view_kind: 'kanban',
+	bucket_configuration_mode: 'manual',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `title` | `string` | Yes | Name |
+| `filter` | `object` | No | What the view shows |
+| `position` | `number` | No | Place among the views. Lower goes first |
+| `view_kind` | `list \| gantt \| table \| kanban` | Yes | Kind of view |
+| `bucket_configuration_mode` | `manual \| filter \| none` | No | manual has buckets people move tasks between, filter makes a bucket of each filter, none has no buckets |
+| `bucket_configuration` | `object[]` | No | All buckets, for the mode filter |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  filter?: string,
+  s?: string,
+  sort_by?: string[],
+  order_by?: (asc | desc)[],
+  filter_include_nulls?: boolean,
+  include_subprojects?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="bucket_configuration full type">
+
+```text
+{
+  title: string,
+  filter: {
+    filter?: string,
+    s?: string,
+    sort_by?: string[],
+    order_by?: (asc | desc)[],
+    filter_include_nulls?: boolean,
+    include_subprojects?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket_configuration` | `object[] \| null` | No | — |
+| `bucket_configuration_mode` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `default_bucket_id` | `string \| number \| null` | No | — |
+| `done_bucket_id` | `string \| number \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `position` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `view_kind` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket_configuration full type">
+
+```text
+{
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Deletes a view with its buckets and the order of its tasks. The tasks stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.views.delete({ project: 3, view: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `view` | `number \| string` | Yes | Id of the view, from views.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`views.get`
+
+Gives one view of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.views.get({ project: 3, view: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `view` | `number \| string` | Yes | Id of the view, from views.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket_configuration` | `object[] \| null` | No | — |
+| `bucket_configuration_mode` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `default_bucket_id` | `string \| number \| null` | No | — |
+| `done_bucket_id` | `string \| number \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `view_kind` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket_configuration full type">
+
+```text
+{
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+Lists the views of a project: list, gantt, table and kanban.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.views.list({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBuckets
+
+`views.setBuckets`
+
+Chooses how a kanban view gets its buckets. bucket_configuration replaces all the filters it had.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.views.setBuckets({
+	project: 3,
+	view: 17,
+	bucket_configuration_mode: 'filter',
+	bucket_configuration: [{
+		title: 'Urgent',
+		filter: { filter: 'priority >= 4' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `view` | `number \| string` | Yes | Id of the view, from views.list |
+| `bucket_configuration_mode` | `manual \| filter \| none` | Yes | manual has buckets people move tasks between, filter makes a bucket of each filter, none has no buckets |
+| `bucket_configuration` | `object[]` | No | All buckets, for the mode filter |
+
+<AccordionGroup>
+<Accordion title="bucket_configuration full type">
+
+```text
+{
+  title: string,
+  filter: {
+    filter?: string,
+    s?: string,
+    sort_by?: string[],
+    order_by?: (asc | desc)[],
+    filter_include_nulls?: boolean,
+    include_subprojects?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket_configuration` | `object[] \| null` | No | — |
+| `bucket_configuration_mode` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `default_bucket_id` | `string \| number \| null` | No | — |
+| `done_bucket_id` | `string \| number \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `position` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `view_kind` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket_configuration full type">
+
+```text
+{
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`views.update`
+
+Changes a view. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.views.update({ project: 3, view: 17, title: 'Board' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `view` | `number \| string` | Yes | Id of the view, from views.list |
+| `title` | `string` | No | Name |
+| `filter` | `object` | No | What the view shows |
+| `position` | `number` | No | Place among the views. Lower goes first |
+| `default_bucket_id` | `number \| string` | No | Bucket new tasks go to |
+| `done_bucket_id` | `number \| string` | No | Bucket for done tasks. A task moved there is marked done |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  filter?: string,
+  s?: string,
+  sort_by?: string[],
+  order_by?: (asc | desc)[],
+  filter_include_nulls?: boolean,
+  include_subprojects?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket_configuration` | `object[] \| null` | No | — |
+| `bucket_configuration_mode` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `default_bucket_id` | `string \| number \| null` | No | — |
+| `done_bucket_id` | `string \| number \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `position` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `view_kind` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket_configuration full type">
+
+```text
+{
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  filter?: string | number | null,
+  filter_include_nulls?: boolean | number | string | null,
+  include_subprojects?: boolean | number | string | null,
+  order_by?: (string | number)[] | null,
+  s?: string | number | null,
+  sort_by?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

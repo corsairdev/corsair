@@ -1,0 +1,270 @@
+---
+title: "Vikunja API: Labels"
+sidebarTitle: "Labels"
+description: "Vikunja API reference for Labels: 5 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`labels.create`
+
+Adds a label.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.labels.create({ title: 'Urgent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | Yes | Name |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`labels.delete`
+
+Deletes a label of yours. Every task loses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.labels.delete({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the label, from labels.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`labels.get`
+
+Gives one label.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.labels.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the label, from labels.list |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`labels.list`
+
+Lists the labels you can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.labels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created?: string | number | null,
+  created_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`labels.update`
+
+Changes a label of yours, on every task that has it. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.labels.update({ id: 3, title: 'Urgent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the label, from labels.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | No | Name |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

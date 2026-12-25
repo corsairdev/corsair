@@ -1,0 +1,1818 @@
+---
+title: "Vikunja API: Projects"
+sidebarTitle: "Projects"
+description: "Vikunja API reference for Projects: 19 `vikunja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vikunja API reference](/plugins/vikunja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countContents
+
+`projects.countContents`
+
+Counts the projects, tasks and time entries that projects.delete would take along.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.countContents({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_projects` | `number \| string \| null` | No | — |
+| `tasks` | `number \| string \| null` | No | — |
+| `time_entries` | `number \| string \| null` | No | — |
+| `time_entry_authors` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## countDeleted
+
+`projects.countDeleted`
+
+Counts what projects.emptyTrash would delete.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.countDeleted({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_others` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Adds a project with the usual views.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.projects.create({ title: 'Launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | Yes | Title |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `identifier` | `string` | No | Short name for task numbers, such as LAU for LAU-12 |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+| `position` | `number` | No | Place in the list of projects. Lower goes first |
+| `parent_project_id` | `number \| string` | No | Project it goes under. Everyone with access there gets access here too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Moves a project and the ones below it to the trash. projects.restore brings them back for 30 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projects.delete({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePermanently
+
+`projects.deletePermanently`
+
+Deletes a project in the trash for good, with the projects below it and all tasks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.projects.deletePermanently({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`projects.duplicate`
+
+Copies a project with its tasks, files, comments and labels. The people and links it is shared with are not copied.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.projects.duplicate({ projectid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectid` | `number \| string` | Yes | Id of the project, from projects.list |
+| `parent_project_id` | `number \| string` | No | Project the copy goes under. Left out, it goes to the top level |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `duplicate_shares` | `boolean \| number \| string \| null` | No | — |
+| `duplicated_project` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="duplicated_project full type">
+
+```text
+{
+  background_blur_hash?: string | number | null,
+  background_information?: JsonValue | null,
+  created?: string | number | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  is_archived?: boolean | number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_shared?: boolean | number | string | null,
+  max_permission?: number | string | null,
+  owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  parent_project_id?: string | number | null,
+  position?: number | string | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  views?: {
+    bucket_configuration?: {
+      filter?: {
+        filter?: string | number | null,
+        filter_include_nulls?: boolean | number | string | null,
+        include_subprojects?: boolean | number | string | null,
+        order_by?: (string | number)[] | null,
+        s?: string | number | null,
+        sort_by?: (string | number)[] | null
+      } | null,
+      title?: string | number | null
+    }[] | null,
+    bucket_configuration_mode?: string | number | null,
+    created?: string | number | null,
+    default_bucket_id?: string | number | null,
+    done_bucket_id?: string | number | null,
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    id?: string | number | null,
+    position?: number | string | null,
+    project_id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null,
+    view_kind?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicateWithAccess
+
+`projects.duplicateWithAccess`
+
+Copies a project with its tasks, and gives the same people and teams access to the copy. Public links are copied too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projects.duplicateWithAccess({ projectid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectid` | `number \| string` | Yes | Id of the project, from projects.list |
+| `parent_project_id` | `number \| string` | No | Project the copy goes under. Left out, it goes to the top level |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `duplicate_shares` | `boolean \| number \| string \| null` | No | — |
+| `duplicated_project` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="duplicated_project full type">
+
+```text
+{
+  background_blur_hash?: string | number | null,
+  background_information?: JsonValue | null,
+  created?: string | number | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  is_archived?: boolean | number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_shared?: boolean | number | string | null,
+  max_permission?: number | string | null,
+  owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  parent_project_id?: string | number | null,
+  position?: number | string | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  views?: {
+    bucket_configuration?: {
+      filter?: {
+        filter?: string | number | null,
+        filter_include_nulls?: boolean | number | string | null,
+        include_subprojects?: boolean | number | string | null,
+        order_by?: (string | number)[] | null,
+        s?: string | number | null,
+        sort_by?: (string | number)[] | null
+      } | null,
+      title?: string | number | null
+    }[] | null,
+    bucket_configuration_mode?: string | number | null,
+    created?: string | number | null,
+    default_bucket_id?: string | number | null,
+    done_bucket_id?: string | number | null,
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    id?: string | number | null,
+    position?: number | string | null,
+    project_id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null,
+    view_kind?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emptyTrash
+
+`projects.emptyTrash`
+
+Deletes every project in the trash for good, as far as you may.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.projects.emptyTrash({ include_others: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_others` | `boolean` | Yes | true also deletes what other people moved to the trash. false deletes only your own |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projects.get`
+
+Gives one project with its views.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ask_before_access_loss` | `boolean \| number \| string \| null` | No | — |
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `delete_webhooks` | `boolean \| number \| string \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `revoke_link_shares` | `boolean \| number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackground
+
+`projects.getBackground`
+
+Gives the background picture of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.getBackground({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Lists the projects you can see. Saved filters are among them, with negative ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+| `expand` | `permissions` | No | More to give with each record |
+| `is_archived` | `boolean` | No | true also gives archived projects |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  background_blur_hash?: string | number | null,
+  background_information?: JsonValue | null,
+  created?: string | number | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  is_archived?: boolean | number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_shared?: boolean | number | string | null,
+  max_permission?: number | string | null,
+  owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  parent_project_id?: string | number | null,
+  position?: number | string | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  views?: {
+    bucket_configuration?: {
+      filter?: {
+        filter?: string | number | null,
+        filter_include_nulls?: boolean | number | string | null,
+        include_subprojects?: boolean | number | string | null,
+        order_by?: (string | number)[] | null,
+        s?: string | number | null,
+        sort_by?: (string | number)[] | null
+      } | null,
+      title?: string | number | null
+    }[] | null,
+    bucket_configuration_mode?: string | number | null,
+    created?: string | number | null,
+    default_bucket_id?: string | number | null,
+    done_bucket_id?: string | number | null,
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    id?: string | number | null,
+    position?: number | string | null,
+    project_id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null,
+    view_kind?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`projects.listDeleted`
+
+Lists the projects in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.listDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `per_page` | `number` | No | Records on one page. The server has its own limit, mostly 50 |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  background_blur_hash?: string | number | null,
+  background_information?: JsonValue | null,
+  created?: string | number | null,
+  deleted_at?: string | number | null,
+  deleted_by?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  description?: string | number | null,
+  hex_color?: string | number | null,
+  id?: string | number | null,
+  identifier?: string | number | null,
+  is_archived?: boolean | number | string | null,
+  is_favorite?: boolean | number | string | null,
+  is_shared?: boolean | number | string | null,
+  max_permission?: number | string | null,
+  owner?: {
+    bot_owner?: JsonValue | null,
+    bot_owner_id?: string | number | null,
+    created?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    updated?: string | number | null,
+    username?: string | number | null
+  } | null,
+  parent_project_id?: string | number | null,
+  position?: number | string | null,
+  subscription?: {
+    created?: string | number | null,
+    entity?: string | number | null,
+    entity_id?: string | number | null,
+    id?: string | number | null
+  } | null,
+  title?: string | number | null,
+  trashed_sub_projects?: {
+    depth?: number | string | null,
+    id?: string | number | null,
+    parent_project_id?: string | number | null,
+    title?: string | number | null
+  }[] | null,
+  updated?: string | number | null,
+  views?: {
+    bucket_configuration?: {
+      filter?: {
+        filter?: string | number | null,
+        filter_include_nulls?: boolean | number | string | null,
+        include_subprojects?: boolean | number | string | null,
+        order_by?: (string | number)[] | null,
+        s?: string | number | null,
+        sort_by?: (string | number)[] | null
+      } | null,
+      title?: string | number | null
+    }[] | null,
+    bucket_configuration_mode?: string | number | null,
+    created?: string | number | null,
+    default_bucket_id?: string | number | null,
+    done_bucket_id?: string | number | null,
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    id?: string | number | null,
+    position?: number | string | null,
+    project_id?: string | number | null,
+    title?: string | number | null,
+    updated?: string | number | null,
+    view_kind?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`projects.move`
+
+Puts a project under another one or at the top level. This changes who has access. People who lose access also lose their task assignments there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projects.move({ id: 3, parent_project_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `parent_project_id` | `0 \| number \| string` | Yes | Project it goes under, or 0 for the top level |
+| `delete_webhooks` | `boolean` | No | false keeps the webhooks of people who lose access: they become yours, or are turned off. Left out, they are deleted |
+| `revoke_link_shares` | `boolean` | No | true also deletes the public links those people made. Left out, the links keep working |
+| `ask_before_access_loss` | `boolean` | No | true changes nothing and fails when a webhook or public link of someone who loses access is at stake |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBackground
+
+`projects.removeBackground`
+
+Removes the background picture of a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vikunja.api.projects.removeBackground({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`projects.restore`
+
+Brings a project and the ones below it back from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.projects.restore({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for descriptions and comments in the reply. Left out, html |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUsers
+
+`projects.searchUsers`
+
+Finds the people who have access to a project, to assign tasks to.
+
+**Risk:** `read`
+
+```ts
+await corsair.vikunja.api.projects.searchUsers({ project: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `q` | `string` | No | Words to look for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setArchived
+
+`projects.setArchived`
+
+Archives a project or brings it back. An archived project and the ones below it can only be read.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.projects.setArchived({ id: 3, is_archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `is_archived` | `boolean` | Yes | true archives it, false brings it back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBackground
+
+`projects.setBackground`
+
+Gives a project a background picture. One that is there already is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vikunja.api.projects.setBackground({
+	project: 3,
+	background: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `number \| string` | Yes | Id of the project, from projects.list |
+| `background` | `string \| object` | Yes | The picture: JPEG, PNG, GIF, BMP or WebP |
+
+<AccordionGroup>
+<Accordion title="background full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Changes the details of a project. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.vikunja.api.projects.update({ id: 3, title: 'Launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the project, from projects.list |
+| `format` | `html \| markdown` | No | html or markdown, for the description or comment that is sent and given back. Left out, html |
+| `title` | `string` | No | Title |
+| `description` | `string` | No | Description, as HTML unless format is markdown |
+| `identifier` | `string` | No | Short name for task numbers, such as LAU for LAU-12 |
+| `hex_color` | `string` | No | Color as six hex digits without #, such as 1973ff. Empty text removes it |
+| `is_favorite` | `boolean` | No | true puts it in your favorites |
+| `position` | `number` | No | Place in the list of projects. Lower goes first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background_blur_hash` | `string \| number \| null` | No | — |
+| `background_information` | `JsonValue \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `deleted_by` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `hex_color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| number \| null` | No | — |
+| `is_archived` | `boolean \| number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| number \| string \| null` | No | — |
+| `is_shared` | `boolean \| number \| string \| null` | No | — |
+| `max_permission` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `parent_project_id` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deleted_by full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  bot_owner?: JsonValue | null,
+  bot_owner_id?: string | number | null,
+  created?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  updated?: string | number | null,
+  username?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  created?: string | number | null,
+  entity?: string | number | null,
+  entity_id?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  bucket_configuration?: {
+    filter?: {
+      filter?: string | number | null,
+      filter_include_nulls?: boolean | number | string | null,
+      include_subprojects?: boolean | number | string | null,
+      order_by?: (string | number)[] | null,
+      s?: string | number | null,
+      sort_by?: (string | number)[] | null
+    } | null,
+    title?: string | number | null
+  }[] | null,
+  bucket_configuration_mode?: string | number | null,
+  created?: string | number | null,
+  default_bucket_id?: string | number | null,
+  done_bucket_id?: string | number | null,
+  filter?: {
+    filter?: string | number | null,
+    filter_include_nulls?: boolean | number | string | null,
+    include_subprojects?: boolean | number | string | null,
+    order_by?: (string | number)[] | null,
+    s?: string | number | null,
+    sort_by?: (string | number)[] | null
+  } | null,
+  id?: string | number | null,
+  position?: number | string | null,
+  project_id?: string | number | null,
+  title?: string | number | null,
+  updated?: string | number | null,
+  view_kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
