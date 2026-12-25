@@ -1,0 +1,319 @@
+---
+title: "Bonzo API: Companies"
+sidebarTitle: "Companies"
+description: "Bonzo API reference for Companies: 7 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companies.create`
+
+Create a company with its first user, who can then sign in. addons are paid parts of the plan. For superusers of an enterprise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.companies.create({
+	team_name: 'Example Loans',
+	name: 'Ana Ruiz',
+	email: 'ana@example.com',
+	password: 'choose-a-long-one',
+	internal_name: 'example-loans',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `phone` | `string \| null` | No | — |
+| `password` | `string` | Yes | — |
+| `token_limit` | `number \| null` | No | — |
+| `internal_name` | `string` | Yes | — |
+| `user_external_id` | `string \| number \| null` | No | — |
+| `team_external_id` | `string \| number \| null` | No | — |
+| `is_lite` | `boolean \| null` | No | — |
+| `region_ids` | `(string \| number)[] \| null` | No | — |
+| `addons` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  quantity: number,
+  type: team_members | lite_members | team_leaders | mmi | absolute | legends | ivr | reputation | pipelines | superuser | member_success | local_presence | mmi_seat | monitor_base | email_account_ip | content_studio | tokens_per_seat | tokens_flat_monthly | csp_campaign | token_subscription_bundle | token_subscription_5k | token_subscription_10k | token_subscription_100k | token_subscription_1m
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createUser
+
+`companies.createUser`
+
+Create a user in a company, who can then sign in. For superusers of an enterprise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.companies.createUser({
+	business: 77,
+	name: 'Ana Ruiz',
+	email: 'ana@example.com',
+	phone: '+14155550100',
+	password: 'choose-a-long-one',
+	role: 'team_member',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `phone` | `string` | Yes | — |
+| `password` | `string` | Yes | — |
+| `permissions` | `string[] \| null` | No | — |
+| `role` | `root \| admin \| moderator \| superuser \| team_lead \| team_member \| lite` | Yes | — |
+| `external_id` | `string \| number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  external_id?: string | number | null,
+  business_id?: string | number | null,
+  name?: JsonValue | null,
+  email?: JsonValue | null,
+  phone_number?: string | number | null,
+  phone?: string | number | null,
+  disabled?: boolean | number | string | null,
+  round_robin?: boolean | number | string | null,
+  campaign_phone_number?: string | number | null,
+  avatar_url?: string | number | null,
+  roles?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    description?: string | number | null,
+    guard_name?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    business_entity_id?: string | number | null,
+    org_id?: string | number | null
+  }[] | null,
+  last_login_at?: string | number | null,
+  email_verified_at?: string | number | null,
+  phone_verified_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  nmls?: {
+    id?: string | number | null,
+    org_id?: string | number | null,
+    model_type?: JsonValue | null,
+    model_id?: string | number | null,
+    nmls_number?: JsonValue | null,
+    last_synced_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    states?: {
+      id?: string | number | null,
+      org_id?: string | number | null,
+      nmls_data_id?: string | number | null,
+      state?: JsonValue | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    }[] | null
+  } | null,
+  two_factor?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    method?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    org_id?: string | number | null
+  } | null,
+  business?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    name?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companies.delete`
+
+Delete a company. For superusers of an enterprise.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.companies.delete({ business: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`companies.get`
+
+Get one company. For superusers of an enterprise.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.companies.get({ business: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`companies.list`
+
+List all companies. For superusers of an enterprise.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.companies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listNames
+
+`companies.listNames`
+
+List the names of all companies. For superusers of an enterprise.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.companies.listNames({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `only_active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businesses` | `JsonValue \| null` | No | — |
+| `details` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## update
+
+`companies.update`
+
+Change a company. permissions and addons change what it can do and pays for. Send every value you want to keep, because Bonzo does not say what happens to those left out. For superusers of an enterprise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.companies.update({ business: 77, name: 'Example Loans' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string \| number` | Yes | The business ID |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `region_ids` | `(string \| number)[] \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `addons` | `string[] \| null` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

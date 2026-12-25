@@ -1,0 +1,1454 @@
+---
+title: "Bonzo API: Chat"
+sidebarTitle: "Chat"
+description: "Bonzo API reference for Chat: 17 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`chat.addMembers`
+
+Add colleagues to a chat room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.chat.addMembers({
+	chatRoom: 12,
+	selectedUsers: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `selectedUsers` | `number[]` | Yes | Ids of the colleagues. chat.listUsers has them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  type?: number | string | null,
+  owner_id?: string | number | null,
+  new_messages?: JsonValue | null,
+  topic?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  }[] | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRoom
+
+`chat.createRoom`
+
+Create a chat room with colleagues, who see it at once. For type the reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.chat.createRoom({
+	selectedUsers: [12],
+	name: 'Friday closings',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selectedUsers` | `number[]` | Yes | Ids of the colleagues. chat.listUsers has them. |
+| `type` | `1 \| 2 \| 3 \| 4` | No | The reference gives numbers without names: read an existing record to see which one you need. |
+| `name` | `string` | Yes | — |
+| `isReadOnly` | `boolean` | No | Only read, not write. Default: false. |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    type?: number | string | null,
+    owner_id?: string | number | null,
+    new_messages?: JsonValue | null,
+    topic?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    members?: {
+      id?: string | number | null,
+      business_id?: string | number | null,
+      avatar_url?: string | number | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      name?: JsonValue | null,
+      chat_rooms?: {
+        id?: string | number | null,
+        name?: JsonValue | null,
+        topic?: string | number | null,
+        description?: string | number | null,
+        owner_id?: string | number | null,
+        type?: number | string | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        business_id?: string | number | null,
+        external_thread_id?: string | number | null,
+        bot_type?: string | number | null,
+        org_id?: string | number | null,
+        is_read_only?: boolean | number | string | null,
+        bot?: JsonValue | null
+      }[] | null
+    }[] | null,
+    owner?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  } | null
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMessage
+
+`chat.deleteMessage`
+
+Delete a chat message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.chat.deleteMessage({ chatMessage: 640 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatMessage` | `string \| number` | Yes | The chat message ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## deleteRoom
+
+`chat.deleteRoom`
+
+Delete a chat room with its messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.chat.deleteRoom({ chatRoom: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## leaveRoom
+
+`chat.leaveRoom`
+
+Leave a chat room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.chat.leaveRoom({ chatRoom: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  type?: number | string | null,
+  owner_id?: string | number | null,
+  new_messages?: JsonValue | null,
+  topic?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  }[] | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`chat.listDocuments`
+
+List the documents in a chat room, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.chat.listDocuments({ chatRoom: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`chat.listMessages`
+
+List the messages of a chat room, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.chat.listMessages({ chatRoom: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhotos
+
+`chat.listPhotos`
+
+List the pictures in a chat room, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.chat.listPhotos({ chatRoom: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRooms
+
+`chat.listRooms`
+
+List the chat rooms you are in.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.chat.listRooms({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  type?: number | string | null,
+  owner_id?: string | number | null,
+  new_messages?: JsonValue | null,
+  topic?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  }[] | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`chat.listUsers`
+
+List the colleagues you can chat with.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.chat.listUsers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  business_id?: string | number | null,
+  avatar_url?: string | number | null,
+  email?: JsonValue | null,
+  phone?: string | number | null,
+  name?: JsonValue | null,
+  chat_rooms?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    topic?: string | number | null,
+    description?: string | number | null,
+    owner_id?: string | number | null,
+    type?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    business_id?: string | number | null,
+    external_thread_id?: string | number | null,
+    bot_type?: string | number | null,
+    org_id?: string | number | null,
+    is_read_only?: boolean | number | string | null,
+    bot?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`chat.markRead`
+
+Mark a chat message as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.chat.markRead({ chatRoom: 12, chatMessage: 640 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `chatMessage` | `string \| number` | Yes | The chat message ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## openDirect
+
+`chat.openDirect`
+
+Open a private chat room with a colleague.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.chat.openDirect({ user: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| number` | Yes | The user ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  type?: number | string | null,
+  owner_id?: string | number | null,
+  new_messages?: JsonValue | null,
+  topic?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  }[] | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`chat.removeMember`
+
+Remove a colleague from a chat room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.chat.removeMember({ chatRoom: 12, user: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `user` | `string \| number` | Yes | The user ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  type?: number | string | null,
+  owner_id?: string | number | null,
+  new_messages?: JsonValue | null,
+  topic?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  }[] | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`chat.search`
+
+Search the messages of a chat room.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.chat.search({ chatRoom: 12, search: 'appraisal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `search` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`chat.send`
+
+Send a message to everyone in a chat room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.chat.send({ chatRoom: 12, content: 'The Ruiz file is complete.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendGif
+
+`chat.sendGif`
+
+Send a GIF from an address to everyone in a chat room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.chat.sendGif({ chatRoom: 12, url: 'https://example.org/thanks.gif' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  chat_room_id?: string | number | null,
+  content?: JsonValue | null,
+  sender_id?: string | number | null,
+  updated_at?: JsonValue | null,
+  created_at?: JsonValue | null,
+  sender?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    reaction?: JsonValue | null,
+    user?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      email?: JsonValue | null,
+      phone?: string | number | null,
+      avatar_url?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRoom
+
+`chat.updateRoom`
+
+Change the name, description or topic of a chat room.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.chat.updateRoom({ chatRoom: 12, topic: 'Closings this week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatRoom` | `string \| number` | Yes | The chat room ID |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  type?: number | string | null,
+  owner_id?: string | number | null,
+  new_messages?: JsonValue | null,
+  topic?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    business_id?: string | number | null,
+    avatar_url?: string | number | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    name?: JsonValue | null,
+    chat_rooms?: {
+      id?: string | number | null,
+      name?: JsonValue | null,
+      topic?: string | number | null,
+      description?: string | number | null,
+      owner_id?: string | number | null,
+      type?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      business_id?: string | number | null,
+      external_thread_id?: string | number | null,
+      bot_type?: string | number | null,
+      org_id?: string | number | null,
+      is_read_only?: boolean | number | string | null,
+      bot?: JsonValue | null
+    }[] | null
+  }[] | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

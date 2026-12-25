@@ -1,0 +1,143 @@
+---
+title: "Bonzo plugin"
+sidebarTitle: "Overview"
+description: "Work leads in Bonzo: prospects with their notes, tasks, messages and consent, campaigns, pipelines, conversations, team chat, templates, videos, phone numbers and team settings."
+---
+
+Use **Bonzo** through Corsair: one client, typed API calls.
+
+In Bonzo, open Settings, then Integrations, then API, and add a token. It does what you may do, within the scopes you pick.
+
+Sends, calls and anything that puts a prospect in a campaign or pipeline stage reach real people, so each needs approval. Campaigns and pipeline stages send their own texts, emails and voicemails, and automated messages use the account's Bonzo tokens.
+
+Lists come in pages. meta.last_page in the reply says how many there are; pass page to read the next one. Bonzo's reference has no search on prospects, so read the pages to find someone.
+
+Some fields are numbers that the reference does not explain, such as the type of a chat room or template. Read an existing record to see which number you need.
+
+Not here: mass messages, mass deletes and imports, because the reference does not say who they reach. Bonzo's event hooks are set up only in the app and carry a fixed code instead of a signature, so this plugin has no events.
+
+[Bonzo API reference](https://docs.getbonzo.com/api/public-api/new)
+
+**What you get:**
+
+- 195 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bonzo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bonzo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bonzo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bonzo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bonzo } from '@corsair-dev/bonzo';
+
+export const corsair = createCorsair({
+	plugins: [
+		bonzo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Bonzo credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bonzo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bonzo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List prospects**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bonzo.api.prospects.list({ page: 1 });
+```
+
+
+**Add a note to a prospect**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bonzo.api.prospectNotes.create({ prospect: 1042, content: 'Prefers a call after 5 pm' });
+```
+
+
+See the full list on the [API](/plugins/bonzo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bonzo/api">
+    Every `bonzo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

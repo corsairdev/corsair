@@ -1,0 +1,141 @@
+---
+title: "Bonzo API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Bonzo API reference for Phone Numbers: 4 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buy
+
+`phoneNumbers.buy`
+
+Buy a phone number. The account pays for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.phoneNumbers.buy({ number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`phoneNumbers.list`
+
+List the phone numbers of the account. For type the reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.phoneNumbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `0 \| 1 \| 2 \| 3` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listAvailable
+
+`phoneNumbers.listAvailable`
+
+List phone numbers that can be bought.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.phoneNumbers.listAvailable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `us \| ca` | No | — |
+| `area_code` | `string` | No | — |
+| `postal_code` | `string` | No | — |
+| `locality` | `string` | No | — |
+| `region` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number?: JsonValue | null,
+  postal_code?: string | number | null,
+  locality?: string | number | null,
+  region?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`phoneNumbers.transfer`
+
+Move a phone number from one person to another. Calls and texts to it then reach the other person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.phoneNumbers.transfer({ losingUser: 12, gainingUser: 13, number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `losingUser` | `string \| number` | Yes | The losing user ID |
+| `gainingUser` | `string \| number` | Yes | The gaining user ID |
+| `number` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

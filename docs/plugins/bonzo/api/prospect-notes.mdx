@@ -1,0 +1,318 @@
+---
+title: "Bonzo API: Prospect Notes"
+sidebarTitle: "Prospect Notes"
+description: "Bonzo API reference for Prospect Notes: 5 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prospectNotes.create`
+
+Add a note to a prospect. It is not sent to the agents of the deal: use prospectNotes.createAndSend for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.prospectNotes.create({ prospect: 1042, content: 'Prefers a call after 5 pm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+| `content` | `string` | Yes | — |
+| `is_pinned` | `boolean` | No | Default: false. |
+| `include_in_conversation` | `boolean` | No | Show the note in the conversation with the prospect in Bonzo. Default: false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  prospect_id?: string | number | null,
+  content?: JsonValue | null,
+  is_pinned?: boolean | number | string | null,
+  include_in_conversation?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndSend
+
+`prospectNotes.createAndSend`
+
+Add a note to a prospect and send it to the listing agent, the buyer agent or both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.prospectNotes.createAndSend({ prospect: 1042, content: 'Closing moved to Friday', send_to_buyer_agent: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+| `content` | `string` | Yes | — |
+| `is_pinned` | `boolean` | No | Default: false. |
+| `include_in_conversation` | `boolean` | No | Show the note in the conversation with the prospect in Bonzo. Default: false. |
+| `send_to_listing_agent` | `boolean` | No | — |
+| `send_to_buyer_agent` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  prospect_id?: string | number | null,
+  content?: JsonValue | null,
+  is_pinned?: boolean | number | string | null,
+  include_in_conversation?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`prospectNotes.delete`
+
+Delete a note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.prospectNotes.delete({ prospect: 1042, note: 409 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+| `note` | `string \| number` | Yes | The note ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`prospectNotes.list`
+
+List the notes on a prospect.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.prospectNotes.list({ prospect: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  prospect_id?: string | number | null,
+  content?: JsonValue | null,
+  is_pinned?: boolean | number | string | null,
+  include_in_conversation?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prospectNotes.update`
+
+Replace the text of a note. A pin or a place in the conversation is lost unless you send it again. It is not sent to the agents of the deal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.prospectNotes.update({ prospect: 1042, note: 409, content: 'Prefers a call after 6 pm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+| `note` | `string \| number` | Yes | The note ID |
+| `content` | `string` | Yes | — |
+| `is_pinned` | `boolean` | No | — |
+| `include_in_conversation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  prospect_id?: string | number | null,
+  content?: JsonValue | null,
+  is_pinned?: boolean | number | string | null,
+  include_in_conversation?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  attachment?: {
+    id?: string | number | null,
+    display_name?: JsonValue | null,
+    mime_type?: JsonValue | null,
+    disk?: JsonValue | null,
+    private?: boolean | number | string | null,
+    size?: number | string | null,
+    url?: string | number | null,
+    additional_data?: JsonValue[] | null,
+    extension?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

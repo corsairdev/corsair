@@ -1,0 +1,565 @@
+---
+title: "Bonzo API: Templates"
+sidebarTitle: "Templates"
+description: "Bonzo API reference for Templates: 14 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSmsAttachment
+
+`templates.addSmsAttachment`
+
+Add a file to a text template. Later texts made from it carry the file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.templates.addSmsAttachment({
+	templateSms: 21,
+	attachment: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateSms` | `string \| number` | Yes | The template sms ID |
+| `attachment` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_sms` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## copyVoicemail
+
+`templates.copyVoicemail`
+
+Put the recording of one voicemail template in another. It takes the place of the recording there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.templates.copyVoicemail({ toVoicemail: 22, fromVoicemail: 23 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toVoicemail` | `string \| number` | Yes | The to voicemail ID |
+| `fromVoicemail` | `string \| number` | Yes | The from voicemail ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: JsonValue | null
+} | {
+  message?: JsonValue | null,
+  template_voicemail?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`templates.create`
+
+Create a template that is not public. templates.update can share it. For target_type the reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.templates.create({ type: 'sms', name: 'Rate update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `task \| sms \| email \| voicemail \| call-script \| video-script \| action` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `delay` | `number \| null` | No | — |
+| `assigned_to` | `number \| null` | No | — |
+| `target_type` | `0 \| 1 \| 2 \| 3 \| 4` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  notes?: string | number | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  delay?: number | string | null,
+  user_id?: string | number | null,
+  parent_id?: string | number | null,
+  folder_id?: string | number | null,
+  target_type?: number | string | null,
+  assigned_to?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  is_public?: number | string | null,
+  template?: JsonValue | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  is_favorite?: JsonValue | null,
+  folder?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFolder
+
+`templates.createFolder`
+
+Create a folder for templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.templates.createFolder({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `user` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.templates.delete({ templateEvent: 88 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateEvent` | `string \| number` | Yes | The template event ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFolder
+
+`templates.deleteFolder`
+
+Delete a folder of templates. Bonzo does not say what happens to the templates in it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.templates.deleteFolder({ templateFolder: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateFolder` | `string \| number` | Yes | The template folder ID |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`templates.list`
+
+List message and task templates. For target_type and visibility the reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string \| number` | No | — |
+| `only_favorites` | `boolean` | No | — |
+| `template_type` | `task \| sms \| email \| voicemail \| call-script \| video-script \| action` | No | — |
+| `target_type` | `0 \| 1 \| 2 \| 3 \| 4` | No | — |
+| `name` | `string` | No | — |
+| `team_ids` | `string \| number` | No | — |
+| `user_ids` | `string \| number` | No | — |
+| `visibility` | `0 \| 1 \| 2` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  notes?: string | number | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  delay?: number | string | null,
+  user_id?: string | number | null,
+  parent_id?: string | number | null,
+  folder_id?: string | number | null,
+  target_type?: number | string | null,
+  assigned_to?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  is_public?: number | string | null,
+  template?: JsonValue | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  is_favorite?: JsonValue | null,
+  folder?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`templates.listFolders`
+
+List the folders of templates. The reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.templates.listFolders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `0 \| 1 \| 2` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listMergeTags
+
+`templates.listMergeTags`
+
+List the merge tags that messages can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.templates.listMergeTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listVoicemails
+
+`templates.listVoicemails`
+
+List the voicemail templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.templates.listVoicemails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## removeSmsAttachment
+
+`templates.removeSmsAttachment`
+
+Remove a file from a text template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.templates.removeSmsAttachment({ templateSms: 21, file: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateSms` | `string \| number` | Yes | The template sms ID |
+| `file` | `string \| number` | Yes | The file ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## removeVoicemailRecording
+
+`templates.removeVoicemailRecording`
+
+Remove the recording from a voicemail template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.templates.removeVoicemailRecording({ templateVoicemail: 22 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateVoicemail` | `string \| number` | Yes | The template voicemail ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue \| null` | No | — |
+| `template_voicemail` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## renameFolder
+
+`templates.renameFolder`
+
+Rename a folder of templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.templates.renameFolder({ templateFolder: 6, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateFolder` | `string \| number` | Yes | The template folder ID |
+| `name` | `string` | Yes | — |
+| `user` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Change a template. is_public shows it to others in Bonzo. Send every value you want to keep, because Bonzo does not say what happens to those left out. The reference gives numbers without names: read an existing record to see which one you need.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.templates.update({ templateEvent: 88, type: 'sms', name: 'Rate update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateEvent` | `string \| number` | Yes | The template event ID |
+| `type` | `task \| sms \| email \| voicemail \| call-script \| video-script \| action` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `delay` | `number \| null` | No | — |
+| `assigned_to` | `number \| null` | No | — |
+| `target_type` | `0 \| 1 \| 2 \| 3 \| 4` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  notes?: string | number | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  delay?: number | string | null,
+  user_id?: string | number | null,
+  parent_id?: string | number | null,
+  folder_id?: string | number | null,
+  target_type?: number | string | null,
+  assigned_to?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  is_public?: number | string | null,
+  template?: JsonValue | null,
+  user?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  is_favorite?: JsonValue | null,
+  folder?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

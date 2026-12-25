@@ -1,0 +1,396 @@
+---
+title: "Bonzo API: Conversations"
+sidebarTitle: "Conversations"
+description: "Bonzo API reference for Conversations: 8 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`conversations.count`
+
+Count the conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.conversations.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## createGroup
+
+`conversations.createGroup`
+
+Start a group conversation of prospects and phone numbers. conversations.sendToGroup writes to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.conversations.createGroup({
+	prospect: 'example',
+	phones: ['+14155550100'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | — |
+| `prospect_ids` | `(string \| number)[] \| null` | No | Ids of more prospects. |
+| `phones` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getGroupHistory
+
+`conversations.getGroupHistory`
+
+Read the messages of a group conversation, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.conversations.getGroupHistory({ groupConversation: 640 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupConversation` | `string \| number` | Yes | The group conversation ID |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List conversations with prospects, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude` | `string` | No | — |
+| `view` | `string` | No | — |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  is_new?: JsonValue | null,
+  unread_messages_count?: JsonValue | null,
+  conversation_hidden?: boolean | number | string | null,
+  avatar?: string | number | null,
+  full_name?: string | number | null,
+  shared_users_count?: JsonValue | null,
+  do_not_call?: boolean | number | string | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  phone_type?: string | number | null,
+  new_response?: boolean | number | string | null,
+  last_contact?: string | number | null,
+  is_favorite?: boolean | number | string | null,
+  last_outgoing_message?: {
+    id?: string | number | null,
+    campaign_id?: string | number | null,
+    sequence_id?: string | number | null,
+    prospect_id?: string | number | null,
+    user_id?: string | number | null,
+    conversationalist_id?: string | number | null,
+    type?: string | number | null,
+    subject?: string | number | null,
+    content?: JsonValue | null,
+    status?: JsonValue | null,
+    response_time?: number | string | null,
+    call_duration?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    event_date?: string | number | null,
+    event_id?: string | number | null,
+    pipeline_event_id?: string | number | null,
+    image_path?: string | number | null,
+    audio_path?: string | number | null,
+    source?: string | number | null,
+    batch_id?: string | number | null,
+    deleted_at?: string | number | null,
+    send_at?: string | number | null,
+    error_message?: string | number | null,
+    email_message_id?: string | number | null,
+    thread_id?: string | number | null,
+    external_id?: string | number | null,
+    business_id?: string | number | null,
+    segments?: number | string | null,
+    group_conversation_id?: string | number | null,
+    custom_source?: string | number | null,
+    org_id?: string | number | null
+  } | null,
+  last_incoming_message?: {
+    id?: string | number | null,
+    message_id?: string | number | null,
+    prospect_id?: string | number | null,
+    recipient_id?: string | number | null,
+    subject?: string | number | null,
+    content?: JsonValue | null,
+    audio_path?: string | number | null,
+    call_duration?: number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: JsonValue | null,
+    email_message_id?: string | number | null,
+    thread_id?: string | number | null,
+    group_conversation_id?: string | number | null,
+    external_id?: string | number | null,
+    custom_source?: string | number | null,
+    org_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`conversations.listGroups`
+
+List the group conversations a prospect is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.conversations.listGroups({ prospect: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## markRead
+
+`conversations.markRead`
+
+Mark the conversation with a prospect as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.conversations.markRead({ prospect: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## renameGroup
+
+`conversations.renameGroup`
+
+Rename a group conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.conversations.renameGroup({ prospect: 1042, groupConversation: 640, name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+| `groupConversation` | `string \| number` | Yes | The group conversation ID |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## sendToGroup
+
+`conversations.sendToGroup`
+
+Send a text to everyone in a group conversation, at once or at send_at.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.conversations.sendToGroup({ prospect: 1042, conversation: 640, message: 'Shall we meet on Friday?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect` | `string \| number` | Yes | The prospect ID |
+| `conversation` | `string \| number` | Yes | — |
+| `send_at` | `string` | No | When to send it. Without it the text goes out at once. |
+| `message` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+

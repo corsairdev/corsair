@@ -1,0 +1,132 @@
+---
+title: "Bonzo API: Compliance"
+sidebarTitle: "Compliance"
+description: "Bonzo API reference for Compliance: 3 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`compliance.approve`
+
+Approve a campaign, pipeline or broadcast, which lets it send to prospects, from send_at when given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.compliance.approve({ type: 'campaign', id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `send_at` | `string` | No | When it may start sending. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`compliance.list`
+
+List campaigns, pipelines or broadcasts that wait for a compliance decision.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.compliance.list({ type: 'campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`compliance.reject`
+
+Reject a campaign, pipeline or broadcast, with a reason for its author.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.compliance.reject({ type: 'campaign', id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
