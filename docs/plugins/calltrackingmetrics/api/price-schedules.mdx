@@ -1,0 +1,438 @@
+---
+title: "CallTrackingMetrics API: Price Schedules"
+sidebarTitle: "Price Schedules"
+description: "CallTrackingMetrics API reference for Price Schedules: 7 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAccount
+
+`priceSchedules.addAccount`
+
+Charge an account by a price schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.addAccount({
+	price_schedule_id: '12',
+	body: { account_id: '12345' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_schedule_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`priceSchedules.create`
+
+Make a price schedule. It charges nobody until you add an account.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.create({
+	body: {
+		price_schedule: {
+			name: 'Standard',
+			billing_style: 'usage',
+			cost_call_markup: { charges_enabled: '1', price_type: 'mmp', markup_percentage: '10' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price_schedule: {
+    name: string,
+    description?: string,
+    billing_style: usage | usage_plus_stripe,
+    stripe_plan?: string,
+    signup_pages?: string,
+    cost_call_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: mmp | cpc | fcm,
+      markup_percentage?: string,
+      cost_per_call?: string,
+      cost_per_call_length?: string,
+      fixed_price?: string
+    },
+    cost_number_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fcn | cpn | nmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_sms_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: cpt | tmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_user_license_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: lmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_transcription_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fcm | mmp,
+      markup_percentage?: string,
+      fixed_price?: string
+    },
+    cost_spam_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fpl | ppl,
+      markup_percentage?: string,
+      fixed_price?: string
+    },
+    cost_lookup_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fpl | ppl,
+      markup_percentage?: string,
+      fixed_price?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`priceSchedules.get`
+
+Get one price schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.get({ price_schedule_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_schedule_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`priceSchedules.list`
+
+List price schedules, which set what an agency charges its accounts. Needs agency keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`priceSchedules.remove`
+
+Delete a price schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.remove({ price_schedule_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_schedule_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAccount
+
+`priceSchedules.removeAccount`
+
+Stop charging an account by a price schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.removeAccount({
+	price_schedule_id: '12',
+	body: { account_id: '12345' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_schedule_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: string | number,
+  remove_billing?: 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`priceSchedules.update`
+
+Change a price schedule. The accounts on it are charged the new prices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSchedules.update({
+	price_schedule_id: '12',
+	body: {
+		price_schedule: { name: 'Standard', billing_style: 'usage' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_schedule_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price_schedule: {
+    name: string,
+    description?: string,
+    billing_style: usage | usage_plus_stripe,
+    stripe_plan?: string,
+    signup_pages?: string,
+    cost_call_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: mmp | cpc | fcm,
+      markup_percentage?: string,
+      cost_per_call?: string,
+      cost_per_call_length?: string,
+      fixed_price?: string
+    },
+    cost_number_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fcn | cpn | nmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_sms_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: cpt | tmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_user_license_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: lmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_transcription_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fcm | mmp,
+      markup_percentage?: string,
+      fixed_price?: string
+    },
+    cost_spam_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fpl | ppl,
+      markup_percentage?: string,
+      fixed_price?: string
+    },
+    cost_lookup_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fpl | ppl,
+      markup_percentage?: string,
+      fixed_price?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

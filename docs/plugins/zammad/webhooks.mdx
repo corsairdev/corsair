@@ -1,0 +1,126 @@
+---
+title: "Zammad webhooks"
+sidebarTitle: "Webhooks"
+description: "Zammad incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Zammad plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/zammad/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `ticket`
+  - `triggered` (`ticket.triggered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Ticket
+
+### Triggered
+
+`ticket.triggered`
+
+A trigger or scheduler job of your Zammad sent a ticket. tickets.get and articles.get with the ids give the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket` | Yes | — |
+| `ticketId` | `number` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `stateId` | `number \| string \| null` | Yes | — |
+| `priorityId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `ownerId` | `number \| string \| null` | Yes | — |
+| `customerId` | `number \| string \| null` | Yes | — |
+| `organizationId` | `number \| string \| null` | Yes | — |
+| `articleCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `updatedAt` | `string \| null` | Yes | — |
+| `articleId` | `number \| string \| null` | Yes | — |
+| `articleType` | `string \| null` | Yes | — |
+| `articleSender` | `string \| null` | Yes | — |
+| `articleInternal` | `boolean \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket,
+  ticketId: number,
+  number: string | null,
+  state: string | null,
+  stateId: number | string | null,
+  priorityId: number | string | null,
+  groupId: number | string | null,
+  ownerId: number | string | null,
+  customerId: number | string | null,
+  organizationId: number | string | null,
+  articleCount?: number | null,
+  createdAt: string | null,
+  updatedAt: string | null,
+  articleId: number | string | null,
+  articleType: string | null,
+  articleSender: string | null,
+  articleInternal?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zammad({
+    webhookHooks: {
+        ticket: {
+            triggered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
