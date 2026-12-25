@@ -49,6 +49,7 @@ function safe(id: keyof typeof routes, reply: unknown) {
 		const { [name]: _, ...rest } = record as Loose;
 		return rest;
 	};
+	// The list is as unchecked as the record in it.
 	const all = (list: unknown, name: string) =>
 		Array.isArray(list)
 			? list.map((item) => without(item, name))

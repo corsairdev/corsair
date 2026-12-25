@@ -57,3 +57,16 @@ test('gives an invoice as HTML or as JSON, whichever comes', async () => {
 	expect(await get()).toEqual(invoice);
 	await expect(get()).rejects.toThrow('reports an error');
 });
+
+test('leaves out a date that is undefined, and refuses an empty invoice', async () => {
+	const { api } = (await ready).checkfront;
+	mock.mockResolvedValueOnce(Response.json({ request, item: {} }));
+	await api.items.get({ item_id: 18, start_date: undefined, date: undefined });
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://your-company.checkfront.com/api/3.0/item/18',
+	);
+	mock.mockResolvedValueOnce(new Response(' '));
+	await expect(
+		api.bookings.getInvoice({ booking_id: 'PVCA-050314' }),
+	).rejects.toThrow('the answer is empty');
+});

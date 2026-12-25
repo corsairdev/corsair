@@ -174,3 +174,43 @@ it('reads a refusal in the request part of a reply', async () => {
 	await expect(failed).rejects.toThrow('reports an error form_error');
 	await expect(failed).rejects.not.toThrow('Ann');
 });
+
+it('renews a refused token once for a change, and repeats only that change', async () => {
+	const app = await connect({
+		host: 'your-company.checkfront.com',
+		permissions: { mode: 'open' },
+	});
+	const refused = () =>
+		Response.json({ error: 'invalid_token' }, { status: 401 });
+	const renewed = () =>
+		Response.json({
+			access_token: 'next',
+			refresh_token: 'two',
+			expires_in: 14000,
+		});
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(refused())
+		.mockResolvedValueOnce(renewed())
+		.mockResolvedValueOnce(Response.json({ request: { status: 'OK' } }));
+	const { bookings } = app.checkfront.api;
+	const change = { booking_id: 'PVCA-050314', status_id: 'VOID' };
+	await bookings.setStatus(change);
+	const [first, , again] = mock.mock.calls;
+	expect(mock).toHaveBeenCalledTimes(3);
+	expect(String(again![0])).toBe(String(first![0]));
+	expect(String(again![1]?.body)).toBe(String(first![1]?.body));
+	expect(new Headers(again![1]?.headers).get('Authorization')).toBe(
+		'Bearer next',
+	);
+	// A second refusal is final.
+	mock
+		.mockReset()
+		.mockResolvedValueOnce(refused())
+		.mockResolvedValueOnce(renewed())
+		.mockResolvedValueOnce(refused());
+	await expect(bookings.setStatus(change)).rejects.toMatchObject({
+		status: 401,
+	});
+	expect(mock).toHaveBeenCalledTimes(3);
+});
