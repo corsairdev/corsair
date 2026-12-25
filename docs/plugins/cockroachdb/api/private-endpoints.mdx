@@ -1,0 +1,533 @@
+---
+title: "CockroachDB API: Private Endpoints"
+sidebarTitle: "Private Endpoints"
+description: "CockroachDB API reference for Private Endpoints: 11 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addConnection
+
+`privateEndpoints.addConnection`
+
+Accept a private connection to a cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.addConnection({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { endpoint_id: 'vpce-0123456789abcdef0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the id of the cluster to which the private endpoint connection will be added. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endpoint_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_provider` | `string \| null` | No | — |
+| `endpoint_id` | `string \| number \| null` | No | — |
+| `endpoint_service_id` | `string \| number \| null` | No | — |
+| `external_owner_id` | `string \| number \| null` | No | — |
+| `region_name` | `string \| null` | No | — |
+| `service_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## addTrustedOwner
+
+`privateEndpoints.addTrustedOwner`
+
+Trust a cloud account, so its private connections are accepted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.addTrustedOwner({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { type: 'AWS_ACCOUNT_ID', external_owner_id: '123456789012' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_owner_id: string | number,
+  type: AWS_ACCOUNT_ID
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trusted_owner` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trusted_owner full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  external_owner_id?: string | number | null,
+  id?: string | number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createServices
+
+`privateEndpoints.createServices`
+
+Create the private connection services for every region of a cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.createServices({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  availability_zone_ids?: (string | null)[] | null,
+  aws?: {
+    availability_zone_ids?: (string | null)[] | null,
+    service_id?: string | number | null,
+    service_name?: string | null
+  } | null,
+  cloud_provider?: string | null,
+  endpoint_service_id?: string | number | null,
+  name?: string | null,
+  region_name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrustedOwner
+
+`privateEndpoints.getTrustedOwner`
+
+Get one trusted cloud account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.getTrustedOwner({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', owner_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+| `owner_id` | `string \| number` | Yes | owner_id corresponds to the UUID of the private endpoint trusted owner entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trusted_owner` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trusted_owner full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  external_owner_id?: string | number | null,
+  id?: string | number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAwsConnections
+
+`privateEndpoints.listAwsConnections`
+
+List AWS PrivateLink connections to a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.listAwsConnections({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  endpoint_id?: string | number | null,
+  external_owner_id?: string | number | null,
+  region_name?: string | null,
+  service_id?: string | number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnections
+
+`privateEndpoints.listConnections`
+
+List the private connections to a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.listConnections({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  cloud_provider?: string | null,
+  endpoint_id?: string | number | null,
+  endpoint_service_id?: string | number | null,
+  external_owner_id?: string | number | null,
+  region_name?: string | null,
+  service_name?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServices
+
+`privateEndpoints.listServices`
+
+List the services that private connections to a cluster use.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.listServices({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  availability_zone_ids?: (string | null)[] | null,
+  aws?: {
+    availability_zone_ids?: (string | null)[] | null,
+    service_id?: string | number | null,
+    service_name?: string | null
+  } | null,
+  cloud_provider?: string | null,
+  endpoint_service_id?: string | number | null,
+  name?: string | null,
+  region_name?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrustedOwners
+
+`privateEndpoints.listTrustedOwners`
+
+List cloud accounts whose private connections are accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.listTrustedOwners({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trusted_owners` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trusted_owners full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  external_owner_id?: string | number | null,
+  id?: string | number | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeConnection
+
+`privateEndpoints.removeConnection`
+
+Remove a private connection. Clients behind it lose their access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.removeConnection({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', endpoint_id: 'vpce-0123456789abcdef0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the id of the cluster from which the private endpoint connection will be removed. |
+| `endpoint_id` | `string \| number` | Yes | endpoint_id is the id of the private endpoint associated with a cluster's private endpoint service. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## removeTrustedOwner
+
+`privateEndpoints.removeTrustedOwner`
+
+Stop trusting a cloud account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.removeTrustedOwner({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', owner_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+| `owner_id` | `string \| number` | Yes | owner_id corresponds to the UUID of the private endpoint trusted owner entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trusted_owner` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trusted_owner full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  external_owner_id?: string | number | null,
+  id?: string | number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAwsConnection
+
+`privateEndpoints.setAwsConnection`
+
+Accept or reject an AWS PrivateLink connection. The status in the reply is the one from before the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.privateEndpoints.setAwsConnection({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	endpoint_id: 'vpce-0123456789abcdef0',
+	body: { status: 'AVAILABLE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID for the cluster. |
+| `endpoint_id` | `string \| number` | Yes | endpoint_id is the ID for the VPC endpoint on the customer's side. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: AVAILABLE | REJECTED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_provider` | `string \| null` | No | — |
+| `endpoint_id` | `string \| number \| null` | No | — |
+| `external_owner_id` | `string \| number \| null` | No | — |
+| `region_name` | `string \| null` | No | — |
+| `service_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,304 @@
+---
+title: "CockroachDB API: Jwt Issuers"
+sidebarTitle: "Jwt Issuers"
+description: "CockroachDB API reference for Jwt Issuers: 5 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jwtIssuers.create`
+
+Trust a token issuer, so its users can sign in to clusters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.jwtIssuers.create({
+	body: { issuer_url: 'https://login.example.org', audience: 'cockroach' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience: string,
+  claim?: string,
+  identity_map?: {
+    cc_identity: string,
+    token_identity: string
+  }[],
+  issuer_url: string,
+  jwks?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string \| null` | No | — |
+| `claim` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identity_map` | `object[] \| null` | No | — |
+| `issuer_url` | `string \| null` | No | — |
+| `jwks` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identity_map full type">
+
+```text
+{
+  cc_identity?: string | null,
+  token_identity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jwtIssuers.get`
+
+Get one token issuer.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.jwtIssuers.get({ id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The unique identifier of the JWT Issuer resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string \| null` | No | — |
+| `claim` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identity_map` | `object[] \| null` | No | — |
+| `issuer_url` | `string \| null` | No | — |
+| `jwks` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identity_map full type">
+
+```text
+{
+  cc_identity?: string | null,
+  token_identity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jwtIssuers.list`
+
+List the token issuers whose users can sign in to clusters.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.jwtIssuers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jwt_issuers` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jwt_issuers full type">
+
+```text
+{
+  audience?: string | null,
+  claim?: string | null,
+  id?: string | number | null,
+  identity_map?: {
+    cc_identity?: string | null,
+    token_identity?: string | null
+  }[] | null,
+  issuer_url?: string | null,
+  jwks?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`jwtIssuers.remove`
+
+Stop trusting a token issuer. Its users can't sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.jwtIssuers.remove({ id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The unique identifier of the JWT Issuer resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string \| null` | No | — |
+| `claim` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identity_map` | `object[] \| null` | No | — |
+| `issuer_url` | `string \| null` | No | — |
+| `jwks` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identity_map full type">
+
+```text
+{
+  cc_identity?: string | null,
+  token_identity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jwtIssuers.update`
+
+Change a trusted token issuer. CockroachDB does not document what happens to fields you leave out, so send all you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.jwtIssuers.update({
+	id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+	body: { audience: 'cockroach-prod' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The unique identifier of the JWT Issuer resource |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience?: string,
+  claim?: string,
+  identity_map?: {
+    cc_identity: string,
+    token_identity: string
+  }[],
+  issuer_url?: string,
+  jwks?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string \| null` | No | — |
+| `claim` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `identity_map` | `object[] \| null` | No | — |
+| `issuer_url` | `string \| null` | No | — |
+| `jwks` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identity_map full type">
+
+```text
+{
+  cc_identity?: string | null,
+  token_identity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

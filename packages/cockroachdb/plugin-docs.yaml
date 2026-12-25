@@ -1,0 +1,708 @@
+displayName: CockroachDB
+domain: cockroachlabs.com
+description: 'Manage CockroachDB Cloud clusters: size, upgrades, backups, databases, SQL users, networking, access and invoices.'
+category: databases
+readmeAuthLine: In the CockroachDB Cloud Console, open Access Management, then Service Accounts. Create a service account,
+  give it the roles it needs, and create an API key for it. Copy the secret key, which is shown once.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Service account key
+      required: true
+  check:
+    op: clusters.list
+overviewNote: 'In the CockroachDB Cloud Console, open Access Management, then Service Accounts. Create a service account,
+  give it the roles it needs, and create an API key for it. Copy the secret key, which is shown once.
+
+
+  This connects the CockroachDB Cloud API, which manages clusters. It doesn''t run SQL. Use a SQL connection for queries.
+
+
+  Start with clusters.list to get cluster IDs. The role of the service account decides what works: Cluster Admin can do most
+  things, and a read-only role can look around. Calls are limited to 10 a second.
+
+
+  Changes to a cluster take a while. Read clusters.get until `state` is `CREATED` and `operation_status` shows nothing running.
+
+
+  Lists return `pagination.next_page`. Pass it as `page` for the next page. A new Basic or Standard cluster lets nobody in
+  until you add an address with allowlist.add.
+
+
+  [API reference](https://www.cockroachlabs.com/docs/api/cloud/v1)'
+examples:
+  read:
+    path: clusters.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  organization.get:
+    args: {}
+  organization.listAuditLogs:
+    args:
+      starting_from: '2026-12-01T00:00:00Z'
+      sort_order: ASC
+      limit: 100
+  clusters.list:
+    args:
+      show_inactive: false
+      limit: 50
+  clusters.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  clusters.listNodes:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  clusters.getConnectionString:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      database: defaultdb
+      sql_user: app
+      os: LINUX
+  clusters.listRegions:
+    args:
+      provider: AWS
+      serverless: true
+  clusters.listVersions:
+    args: {}
+  clusters.create:
+    args:
+      body:
+        name: orders
+        provider: AWS
+        spec:
+          plan: STANDARD
+          serverless:
+            regions:
+            - us-east-1
+            usage_limits:
+              provisioned_virtual_cpus: '2'
+            with_empty_ip_allowlist: true
+          delete_protection: ENABLED
+  clusters.update:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        serverless:
+          usage_limits:
+            provisioned_virtual_cpus: '4'
+  clusters.updateLabels:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        labels:
+          team: orders
+  clusters.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  clusters.getVersionDeferral:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  clusters.setVersionDeferral:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        deferral_policy: DEFERRAL_60_DAYS
+  clusters.getSecuritySettings:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  clusters.updateSecuritySettings:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        tls_policy: TLS_1_3_ONLY
+  databases.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  databases.create:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: orders
+  databases.rename:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      name: orders
+      body:
+        name: orders
+        new_name: orders_archive
+  databases.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      name: orders
+  sqlUsers.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  sqlUsers.create:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: app
+        password: long-random-password
+  sqlUsers.setPassword:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      name: app
+      body:
+        password: new-long-random-password
+  sqlUsers.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      name: app
+  backups.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      start_time: '2026-12-01T00:00:00Z'
+      end_time: '2026-12-08T00:00:00Z'
+  backups.getConfig:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  backups.updateConfig:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        enabled: true
+        frequency_minutes: 60
+  restores.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  restores.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      restore_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  restores.create:
+    args:
+      destination_cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        type: DATABASE
+        backup_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+        source_cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        objects:
+        - database: orders
+        restore_opts:
+          new_db_name: orders_restored
+  maintenance.getWindow:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  maintenance.setWindow:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        offset_duration: 172800s
+        window_duration: 21600s
+  maintenance.removeWindow:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  maintenance.listBlackouts:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  maintenance.getBlackout:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      blackout_window_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  maintenance.createBlackout:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        start_time: '2026-12-20T00:00:00Z'
+        end_time: '2027-01-03T00:00:00Z'
+  maintenance.updateBlackout:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      blackout_window_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        end_time: '2027-01-05T00:00:00Z'
+  maintenance.removeBlackout:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      blackout_window_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  disruptions.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  disruptions.set:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        regional_disruptor_specifications:
+        - region_code: us-east-1
+          is_whole_region: false
+          azs:
+          - us-east-1a
+  allowlist.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  allowlist.add:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        cidr_ip: 203.0.113.0
+        cidr_mask: 24
+        name: Office
+        sql: true
+        ui: true
+  allowlist.update:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      cidr_ip: 203.0.113.0
+      cidr_mask: 24
+      body:
+        name: Office
+        sql: true
+        ui: false
+  allowlist.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      cidr_ip: 203.0.113.0
+      cidr_mask: 24
+  egressRules.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  egressRules.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      rule_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  egressRules.create:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: backups
+        type: FQDN
+        destination: storage.example.org
+        ports:
+        - 443
+        description: Backup bucket
+  egressRules.update:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      rule_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        ports:
+        - 443
+        - 9092
+  egressRules.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      rule_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  egressRules.setPolicy:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        allow_all: false
+  privateEndpoints.listServices:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  privateEndpoints.createServices:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  privateEndpoints.listConnections:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  privateEndpoints.addConnection:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        endpoint_id: vpce-0123456789abcdef0
+  privateEndpoints.removeConnection:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      endpoint_id: vpce-0123456789abcdef0
+  privateEndpoints.listAwsConnections:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  privateEndpoints.setAwsConnection:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      endpoint_id: vpce-0123456789abcdef0
+      body:
+        status: AVAILABLE
+  privateEndpoints.listTrustedOwners:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  privateEndpoints.getTrustedOwner:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      owner_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  privateEndpoints.addTrustedOwner:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        type: AWS_ACCOUNT_ID
+        external_owner_id: '123456789012'
+  privateEndpoints.removeTrustedOwner:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      owner_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  egressEndpoints.list:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  egressEndpoints.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  egressEndpoints.create:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        region: us-east-1
+        target_service_type: PRIVATE_SERVICE
+        target_service_identifier: com.amazonaws.vpce.us-east-1.vpce-svc-0123456789abcdef0
+  egressEndpoints.update:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        domain_names:
+        - kafka.example.org
+  egressEndpoints.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  encryption.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  encryption.enable:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        region_specs:
+        - region: us-east-1
+          key_spec:
+            type: AWS_KMS
+            uri: arn:aws:kms:us-east-1:123456789012:key/1
+            auth_principal: arn:aws:iam::123456789012:role/crdb
+  encryption.update:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        region_specs:
+        - region: us-east-1
+          key_spec:
+            type: AWS_KMS
+            uri: arn:aws:kms:us-east-1:123456789012:key/1
+            auth_principal: arn:aws:iam::123456789012:role/crdb
+  encryption.revoke:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        action: REVOKE
+  clientCertificates.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  clientCertificates.set:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        x509_pem_cert: '-----BEGIN CERTIFICATE-----
+
+          MIIB
+
+          -----END CERTIFICATE-----'
+  clientCertificates.update:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        x509_pem_cert: '-----BEGIN CERTIFICATE-----
+
+          MIIB
+
+          -----END CERTIFICATE-----'
+        update_mode: APPEND
+  clientCertificates.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  logExport.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  logExport.enable:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        type: AWS_CLOUDWATCH
+        log_name: orders
+        auth_principal: arn:aws:iam::123456789012:role/crdb-logs
+        region: us-east-1
+        redact: true
+  logExport.disable:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.getCloudWatch:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.enableCloudWatch:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        role_arn: arn:aws:iam::123456789012:role/crdb-metrics
+        target_region: us-east-1
+  metricExport.disableCloudWatch:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.getDatadog:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.enableDatadog:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        site: US1
+        api_key: datadog-key
+  metricExport.disableDatadog:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.getOtlp:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.enableOtlp:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        cloudwatch:
+          role_arn: arn:aws:iam::123456789012:role/crdb-metrics
+  metricExport.disableOtlp:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.getPrometheus:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.enablePrometheus:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metricExport.disablePrometheus:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  runtimeScanning.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  runtimeScanning.enable:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        type: WIZ
+  runtimeScanning.disable:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  migrationAssistant.get:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  migrationAssistant.create:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        region: us-east-1
+  migrationAssistant.remove:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  migrationAssistant.getSourceCertificate:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  migrationAssistant.setSourceCertificate:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        x509_pem_cert: '-----BEGIN CERTIFICATE-----
+
+          MIIB
+
+          -----END CERTIFICATE-----'
+  migrationAssistant.removeSourceCertificate:
+    args:
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  folders.list:
+    args: {}
+  folders.get:
+    args:
+      folder_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  folders.listContents:
+    args:
+      folder_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  folders.create:
+    args:
+      body:
+        name: Shop
+  folders.update:
+    args:
+      folder_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: Webshop
+  folders.move:
+    args:
+      folder_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        parent_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  folders.remove:
+    args:
+      folder_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      invoice_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  invoices.listDailyUsage:
+    args:
+      invoice_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  roles.list:
+    args: {}
+  roles.get:
+    args:
+      user_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  roles.replace:
+    args:
+      user_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        roles:
+        - name: CLUSTER_ADMIN
+          resource:
+            type: CLUSTER
+            id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  roles.add:
+    args:
+      user_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resource_type: CLUSTER
+      resource_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      role_name: CLUSTER_ADMIN
+  roles.remove:
+    args:
+      user_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      resource_type: CLUSTER
+      resource_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      role_name: CLUSTER_ADMIN
+  roles.findPerson:
+    args:
+      email: sam@example.org
+  serviceAccounts.list:
+    args: {}
+  serviceAccounts.get:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  serviceAccounts.create:
+    args:
+      body:
+        name: deployer
+        description: Runs the pipeline
+        roles:
+        - name: CLUSTER_CREATOR
+          resource:
+            type: ORGANIZATION
+  serviceAccounts.update:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        description: Runs the nightly pipeline
+  serviceAccounts.remove:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  serviceAccounts.listCredentials:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.createCredential:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: ci
+        algorithm: ES256
+        public_key: '-----BEGIN PUBLIC KEY-----
+
+          MFkw
+
+          -----END PUBLIC KEY-----'
+        expires_at: '2027-06-01T00:00:00Z'
+  serviceAccounts.removeCredential:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      credential_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.listAllowlist:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.addAllowlistEntry:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        cidr_ip: 203.0.113.0
+        cidr_mask: 24
+        name: CI
+  serviceAccounts.updateAllowlistEntry:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      cidr_ip: 203.0.113.0
+      cidr_mask: 24
+      body:
+        name: Build machines
+  serviceAccounts.removeAllowlistEntry:
+    args:
+      service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      cidr_ip: 203.0.113.0
+      cidr_mask: 24
+  apiKeys.list:
+    args: {}
+  apiKeys.get:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  apiKeys.create:
+    args:
+      body:
+        name: pipeline
+        service_account_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  apiKeys.rename:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        name: pipeline-2027
+  apiKeys.remove:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  jwtIssuers.list:
+    args: {}
+  jwtIssuers.get:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  jwtIssuers.create:
+    args:
+      body:
+        issuer_url: https://login.example.org
+        audience: cockroach
+  jwtIssuers.update:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        audience: cockroach-prod
+  jwtIssuers.remove:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  replication.list:
+    args: {}
+  replication.get:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  replication.create:
+    args:
+      body:
+        primary_cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        standby_cluster_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  replication.update:
+    args:
+      id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        status: FAILING_OVER
+  workspaces.list:
+    args: {}
+  workspaces.get:
+    args:
+      workspace_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  workspaces.update:
+    args:
+      workspace_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: Shop
+  workspaces.createCluster:
+    args:
+      workspace_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: orders-dev
+        virtual_cpu_burst_limit: 4
+  workspaces.updateCluster:
+    args:
+      workspace_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      cluster_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        virtual_cpu_burst_limit: 8

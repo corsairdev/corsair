@@ -1,0 +1,284 @@
+---
+title: "CockroachDB API: Restores"
+sidebarTitle: "Restores"
+description: "CockroachDB API reference for Restores: 3 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`restores.create`
+
+Restore a cluster, databases or tables from a backup into a cluster. Restoring a whole cluster deletes all its current data and takes it offline until it is done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.restores.create({
+	destination_cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		type: 'DATABASE',
+		backup_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+		source_cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+		objects: [{ database: 'orders' }],
+		restore_opts: { new_db_name: 'orders_restored' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_cluster_id` | `string \| number` | Yes | The ID of the cluster where the backup will be restored. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  backup_id?: string | number,
+  objects?: {
+    database: string,
+    schema?: string,
+    table?: string
+  }[],
+  restore_opts?: {
+    into_db?: string,
+    new_db_name?: string,
+    online_restore?: boolean,
+    schema_only?: boolean,
+    skip_localities_check?: boolean,
+    skip_missing_foreign_keys?: boolean,
+    skip_missing_sequences?: boolean,
+    skip_missing_views?: boolean
+  },
+  source_cluster_id?: string | number,
+  type: CLUSTER | DATABASE | TABLE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup_end_time` | `string \| null` | No | — |
+| `backup_id` | `string \| number \| null` | No | — |
+| `client_error_code` | `number \| string \| null` | No | — |
+| `client_error_message` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `completion_percent` | `number \| string \| null` | No | — |
+| `crdb_job_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `destination_cluster_name` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `objects` | `object[] \| null` | No | — |
+| `pause_reason` | `string \| null` | No | — |
+| `restore_opts` | `object \| null` | No | — |
+| `source_cluster_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  database?: string | null,
+  schema?: string | null,
+  table?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restore_opts full type">
+
+```text
+{
+  into_db?: string | null,
+  new_db_name?: string | null,
+  online_restore?: boolean | null,
+  schema_only?: boolean | null,
+  skip_localities_check?: boolean | null,
+  skip_missing_foreign_keys?: boolean | null,
+  skip_missing_sequences?: boolean | null,
+  skip_missing_views?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`restores.get`
+
+Get one restore job with its progress or error.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.restores.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', restore_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | The ID of the cluster where the restore ran or is currently running. |
+| `restore_id` | `string \| number` | Yes | The ID of the restore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup_end_time` | `string \| null` | No | — |
+| `backup_id` | `string \| number \| null` | No | — |
+| `client_error_code` | `number \| string \| null` | No | — |
+| `client_error_message` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `completion_percent` | `number \| string \| null` | No | — |
+| `crdb_job_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `destination_cluster_name` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `objects` | `object[] \| null` | No | — |
+| `pause_reason` | `string \| null` | No | — |
+| `restore_opts` | `object \| null` | No | — |
+| `source_cluster_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  database?: string | null,
+  schema?: string | null,
+  table?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restore_opts full type">
+
+```text
+{
+  into_db?: string | null,
+  new_db_name?: string | null,
+  online_restore?: boolean | null,
+  schema_only?: boolean | null,
+  skip_localities_check?: boolean | null,
+  skip_missing_foreign_keys?: boolean | null,
+  skip_missing_sequences?: boolean | null,
+  skip_missing_views?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`restores.list`
+
+List restore jobs of a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.restores.list({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | The ID of the cluster where the restores ran or are currently running. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+| `start_time` | `string` | No | The beginning of the time range (inclusive) used to search for restores. |
+| `end_time` | `string` | No | The end of the time range (exclusive) used to search for restores. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `restores` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restores full type">
+
+```text
+{
+  backup_end_time?: string | null,
+  backup_id?: string | number | null,
+  client_error_code?: number | string | null,
+  client_error_message?: string | null,
+  completed_at?: string | null,
+  completion_percent?: number | string | null,
+  crdb_job_id?: string | number | null,
+  created_at?: string | null,
+  destination_cluster_name?: string | null,
+  id?: string | number | null,
+  objects?: {
+    database?: string | null,
+    schema?: string | null,
+    table?: string | null
+  }[] | null,
+  pause_reason?: string | null,
+  restore_opts?: {
+    into_db?: string | null,
+    new_db_name?: string | null,
+    online_restore?: boolean | null,
+    schema_only?: boolean | null,
+    skip_localities_check?: boolean | null,
+    skip_missing_foreign_keys?: boolean | null,
+    skip_missing_sequences?: boolean | null,
+    skip_missing_views?: boolean | null
+  } | null,
+  source_cluster_name?: string | null,
+  status?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

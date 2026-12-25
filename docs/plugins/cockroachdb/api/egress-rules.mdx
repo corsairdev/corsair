@@ -1,0 +1,376 @@
+---
+title: "CockroachDB API: Egress Rules"
+sidebarTitle: "Egress Rules"
+description: "CockroachDB API reference for Egress Rules: 6 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`egressRules.create`
+
+Let a cluster send traffic to an address or domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressRules.create({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		name: 'backups',
+		type: 'FQDN',
+		destination: 'storage.example.org',
+		ports: [443],
+		description: 'Backup bucket',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the cluster to which this egress rule applies. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  destination: string,
+  idempotency_key?: string,
+  name: string,
+  paths?: string[],
+  ports?: number[],
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Rule full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  crl_managed?: boolean | null,
+  description?: string | null,
+  destination?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  paths?: (string | null)[] | null,
+  ports?: (number | string | null)[] | null,
+  state?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`egressRules.get`
+
+Get one egress rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.egressRules.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', rule_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id uniquely identifies the cluster owning the egress rule. |
+| `rule_id` | `string \| number` | Yes | rule_id is the UUID of an existing egress rule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  crl_managed?: boolean | null,
+  description?: string | null,
+  destination?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  paths?: (string | null)[] | null,
+  ports?: (number | string | null)[] | null,
+  state?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`egressRules.list`
+
+List where a cluster may send traffic.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.egressRules.list({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the CockroachDB cluster owning the set of returned egress rules. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  crl_managed?: boolean | null,
+  description?: string | null,
+  destination?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  paths?: (string | null)[] | null,
+  ports?: (number | string | null)[] | null,
+  state?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`egressRules.remove`
+
+Delete an egress rule. Backups, exports and changefeeds that need it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressRules.remove({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', rule_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id uniquely identifies the cluster owning the egress rule. |
+| `rule_id` | `string \| number` | Yes | rule_id is the UUID of an existing egress rule. This field is required. |
+| `idempotency_key` | `string` | No | idempotency_key uniquely identifies this request. If not set, it will be set by the server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Rule full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  crl_managed?: boolean | null,
+  description?: string | null,
+  destination?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  paths?: (string | null)[] | null,
+  ports?: (number | string | null)[] | null,
+  state?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPolicy
+
+`egressRules.setPolicy`
+
+Allow all outgoing traffic of a cluster, or block everything without a rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressRules.setPolicy({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { allow_all: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the cluster whose egress policy will be updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allow_all: boolean,
+  idempotency_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## update
+
+`egressRules.update`
+
+Change an egress rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressRules.update({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	rule_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		ports: [443, 9092],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id uniquely identifies the cluster owning the egress rule. |
+| `rule_id` | `string \| number` | Yes | rule_id is the UUID of an existing egress rule. This field is required. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  destination?: string,
+  idempotency_key?: string,
+  paths?: string[],
+  ports?: number[],
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Rule full type">
+
+```text
+{
+  cluster_id?: string | number | null,
+  created_at?: string | null,
+  crl_managed?: boolean | null,
+  description?: string | null,
+  destination?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  paths?: (string | null)[] | null,
+  ports?: (number | string | null)[] | null,
+  state?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
