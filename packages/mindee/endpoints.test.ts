@@ -143,7 +143,10 @@ it('covers every operation', () => {
 			.sort(),
 	);
 	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
-	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
+	for (const [id, name] of Object.entries(OWN_TEST)) {
+		expect(tests).toContain(id);
+		expect(tests).toContain(name);
+	}
 });
 
 it('accepts every example in the API reference', () => {
@@ -364,9 +367,9 @@ const LISTS: readonly Id[] = ['models.list', 'ragDocuments.list'];
 // These send more than one request, or change what they send. The test of each in client.test.ts:
 const OWN_TEST: Partial<Record<Id, string>> = {
 	'documents.extract': 'sends a file with all its options',
-	'documents.classify': 'documents.%s takes other classes',
-	'documents.crop': 'documents.%s takes other classes',
-	'documents.split': 'documents.%s takes other classes',
+	'documents.classify': '%s takes other classes',
+	'documents.crop': '%s takes other classes',
+	'documents.split': '%s takes other classes',
 	'documents.readText': 'reads text with nothing but the file and the model',
 	'documents.verifyIdentity':
 		'sends both sides of an identity document under one name',

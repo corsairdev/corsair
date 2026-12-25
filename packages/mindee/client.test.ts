@@ -88,10 +88,10 @@ test('sends a file with all its options', async () => {
 });
 
 test.each([
-	['classify', 'classification'],
-	['crop', 'crop'],
-	['split', 'split'],
-] as const)('documents.%s takes other classes', async (name, product) => {
+	['documents.classify', 'classify', 'classification'],
+	['documents.crop', 'crop', 'crop'],
+	['documents.split', 'split', 'split'],
+] as const)('%s takes other classes', async (_, name, product) => {
 	mock.mockResolvedValue(json(job, 202));
 	const classes = {
 		classification_values: [{ name: 'invoice', chained_model_id: model_id }],
@@ -235,6 +235,74 @@ test('takes an annotation back as ragDocuments.get gave it', async () => {
 		app().ragDocuments.update({ document_id, annotation: part } as never),
 	).rejects.toThrow('Missing: locale.country. Nothing was changed.');
 	expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
+});
+
+test('takes rows of a list away or in another order, but none without its fields', async () => {
+	const row = (base: number, rate: number) => ({
+		fields: { base: { value: base }, rate: { value: rate } },
+	});
+	const taxes = (...items: object[]) => ({
+		fields: { taxes: { items, selected: true, guidelines: null } },
+	});
+	// The rows that are missing a field do not fit the type.
+	const update = (annotation: object) =>
+		app().ragDocuments.update({ document_id, annotation } as never);
+	mock.mockImplementation(async () =>
+		json({ id: document_id, annotation: taxes(row(1, 10), row(2, 20)) }),
+	);
+	for (const items of [
+		[row(2, 20), row(1, 10)],
+		[row(2, 20)],
+		[],
+		[row(1, 10), row(2, 20), row(3, 30)],
+	])
+		await update(taxes(...items));
+	expect(
+		mock.mock.calls.filter(([, init]) => init?.method === 'PATCH'),
+	).toHaveLength(4);
+	mock.mockClear();
+	for (const items of [
+		[row(1, 10), { fields: { base: { value: 2 } } }],
+		[{ fields: { base: { value: 2 } } }],
+		[{ fields: {} }, { fields: { base: { value: 1 } } }],
+	])
+		await expect(update(taxes(...items))).rejects.toThrow(
+			'taxes.rate. Nothing was changed.',
+		);
+	expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+		true,
+	);
+});
+
+test('changes no annotation when the stored one cannot be read', async () => {
+	const annotation = {
+		fields: { date: { value: '2019-11-02', selected: true, guidelines: null } },
+	};
+	for (const reply of [
+		{},
+		[],
+		{ annotation: 'x' },
+		{ annotation: {} },
+		{ annotation: { fields: 'x' } },
+	]) {
+		mock.mockImplementation(async () => json(reply));
+		await expect(
+			app().ragDocuments.update({ document_id, annotation }),
+		).rejects.toThrow(
+			'the fields of the document could not be read. Nothing was changed.',
+		);
+	}
+	expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+		true,
+	);
+	mock.mockImplementation(async (_, init) =>
+		json({
+			id: document_id,
+			annotation: init?.method === 'GET' ? null : annotation,
+		}),
+	);
+	await app().ragDocuments.update({ document_id, annotation });
+	expect(mock.mock.calls.at(-1)?.[1]?.method).toBe('PATCH');
 });
 
 test('switches an example document without reading it first', async () => {

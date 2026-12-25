@@ -53,10 +53,24 @@ function hosts(reply: unknown) {
 const json = (value: unknown) =>
 	value === undefined ? undefined : JSON.stringify(value);
 
-/** The fields that `now` has no longer, also those inside another field. Rows of a list may go. */
+// Any part of an annotation.
+const rows = (value: unknown): object[] => {
+	const { items } = Object(value);
+	return Array.isArray(items) ? items.map(Object) : [];
+};
+
+/**
+ * The fields that `now` has no longer, also those inside another field. Rows of a list may go
+ * or move. All rows have the same fields, so each that is given needs those of the stored ones.
+ */
 // Any part of an annotation.
 function lost(before: unknown, now: unknown, path = ''): string[] {
 	const given = Object(Object(now).fields);
+	const row = {
+		fields: Object.assign({}, ...rows(before).map((one) => Object(one).fields)),
+	};
+	const inside = rows(now).flatMap((one) => lost(row, one, path));
+	if (inside.length) return [...new Set(inside)];
 	return Object.entries(Object(Object(before).fields)).flatMap(([name, one]) =>
 		Object.hasOwn(given, name)
 			? lost(one, given[name], `${path}${name}.`)
@@ -86,6 +100,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				problem,
 			),
 		);
+		// Null is a document without an annotation. Without either, nothing tells what would be lost.
+		const { fields } = Object(annotation);
+		if (annotation !== null && (!fields || typeof fields !== 'object'))
+			throw new Error(
+				`Mindee ${id}: the fields of the document could not be read. Nothing was changed.`,
+			);
 		const missing = lost(annotation, args.annotation);
 		if (missing.length)
 			throw new Error(
