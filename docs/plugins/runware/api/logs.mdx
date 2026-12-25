@@ -1,0 +1,64 @@
+---
+title: "Runware API: Logs"
+sidebarTitle: "Logs"
+description: "Runware API reference for Logs: 1 `runware.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listEntries
+
+`logs.listEntries`
+
+Read the logs of apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.logs.listEntries({ queryId: 'throughput', window: '24h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | Id from metrics.listQueries. |
+| `window` | `1h \| 6h \| 24h \| 7d \| 30d` | Yes | How far back. |
+| `deployment` | `string` | No | Only this app, by appId. |
+| `endpoint` | `string` | No | Only this endpoint, by its id from endpoints.list. Needs deployment. |
+| `sort` | `newest \| oldest` | No | — |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+| `prevCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  time?: number | string | null,
+  level?: string | number | null,
+  body?: string | number | null,
+  fields?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

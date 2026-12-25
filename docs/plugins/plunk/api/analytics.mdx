@@ -1,0 +1,514 @@
+---
+title: "Plunk API: Analytics"
+sidebarTitle: "Analytics"
+description: "Plunk API reference for Analytics: 8 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAudience
+
+`analytics.getAudience`
+
+Get how the list of contacts grew and how many unsubscribed.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getAudience({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalContacts` | `number \| string \| null` | No | — |
+| `subscribedContacts` | `number \| string \| null` | No | — |
+| `granularity` | `string \| number \| null` | No | — |
+| `current` | `object[] \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `previousTotals` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current full type">
+
+```text
+{
+  bucket?: string | number | null,
+  newContacts?: number | string | null,
+  unsubscribed?: number | string | null,
+  suppressed?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  bucket?: string | number | null,
+  newContacts?: number | string | null,
+  unsubscribed?: number | string | null,
+  suppressed?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previousTotals full type">
+
+```text
+{
+  bucket?: string | number | null,
+  newContacts?: number | string | null,
+  unsubscribed?: number | string | null,
+  suppressed?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliverability
+
+`analytics.getDeliverability`
+
+Get bounces and complaints, and the rates per mailbox provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getDeliverability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hardBounces` | `number \| string \| null` | No | — |
+| `softBounces` | `number \| string \| null` | No | — |
+| `complaints` | `number \| string \| null` | No | — |
+| `providers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  domain?: string | number | null,
+  sent?: number | string | null,
+  deliveryRate?: number | string | null,
+  openRate?: number | string | null,
+  bounceRate?: number | string | null,
+  complaintRate?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHeatmap
+
+`analytics.getHeatmap`
+
+Get opens and clicks by day of the week and hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getHeatmap({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cells` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cells full type">
+
+```text
+{
+  day?: number | string | null,
+  hour?: number | string | null,
+  opens?: number | string | null,
+  clicks?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeaderboard
+
+`analytics.getLeaderboard`
+
+Compare campaigns, templates or workflows by their numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getLeaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+| `kind` | `campaigns \| templates \| workflows` | No | campaigns without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| number \| null` | No | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sentAt?: string | number | null,
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  complained?: number | string | null,
+  unsubscribed?: number | string | null,
+  deliveryRate?: number | string | null,
+  openRate?: number | string | null,
+  clickRate?: number | string | null,
+  clickToOpenRate?: number | string | null,
+  bounceRate?: number | string | null,
+  complaintRate?: number | string | null,
+  unsubscribeRate?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinks
+
+`analytics.getLinks`
+
+List the links people clicked most.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getLinks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalClicks` | `number \| string \| null` | No | — |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  url?: string | number | null,
+  clicks?: number | string | null,
+  uniqueClickers?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverview
+
+`analytics.getOverview`
+
+Get totals and rates in percent for a period and the one before, also by kind of email.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current` | `object` | Yes | — |
+| `previous` | `object \| null` | No | — |
+| `streams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current full type">
+
+```text
+{
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  complained?: number | string | null,
+  unsubscribed?: number | string | null,
+  deliveryRate?: number | string | null,
+  openRate?: number | string | null,
+  clickRate?: number | string | null,
+  clickToOpenRate?: number | string | null,
+  bounceRate?: number | string | null,
+  complaintRate?: number | string | null,
+  unsubscribeRate?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  complained?: number | string | null,
+  unsubscribed?: number | string | null,
+  deliveryRate?: number | string | null,
+  openRate?: number | string | null,
+  clickRate?: number | string | null,
+  clickToOpenRate?: number | string | null,
+  bounceRate?: number | string | null,
+  complaintRate?: number | string | null,
+  unsubscribeRate?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="streams full type">
+
+```text
+{
+  stream?: string | number | null,
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  complained?: number | string | null,
+  unsubscribed?: number | string | null,
+  deliveryRate?: number | string | null,
+  openRate?: number | string | null,
+  clickRate?: number | string | null,
+  clickToOpenRate?: number | string | null,
+  bounceRate?: number | string | null,
+  complaintRate?: number | string | null,
+  unsubscribeRate?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeseries
+
+`analytics.getTimeseries`
+
+Get the numbers per day or hour, for a period and the one before.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getTimeseries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `granularity` | `string \| number \| null` | No | — |
+| `current` | `object[]` | Yes | — |
+| `previous` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current full type">
+
+```text
+{
+  bucket?: string | number | null,
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  complained?: number | string | null,
+  unsubscribed?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  bucket?: string | number | null,
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  complained?: number | string | null,
+  unsubscribed?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopEvents
+
+`analytics.getTopEvents`
+
+List the events tracked most, with the period before.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.analytics.getTopEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start. 30 days before the end without it, at most a year. |
+| `to` | `string` | No | End. Now without it. |
+| `tz` | `string` | No | Time zone for days and hours, UTC without it. |
+| `stream` | `ALL \| TRANSACTIONAL \| CAMPAIGN \| WORKFLOW` | No | Which emails, all without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  name?: string | number | null,
+  count?: number | string | null,
+  previousCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
