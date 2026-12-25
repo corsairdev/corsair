@@ -1,0 +1,241 @@
+displayName: Pi-hole
+domain: pi-hole.net
+description: 'Look after the DNS filter of your own network: see what was blocked and for whom, allow or deny domains,
+  pause blocking for a while, subscribe to lists, and manage groups, clients, local DNS records and fixed addresses.'
+category: security
+readmeAuthLine: In Pi-hole, open Settings > Web interface / API, switch to Expert and create an app password for
+  Corsair. The server address is the one you open Pi-hole at, such as https://pihole.example.org. Corsair has to
+  reach your own server over HTTPS from the internet, with a certificate it can check. To change settings, local
+  DNS records or DHCP, also switch on webserver.api.app_sudo under Settings > All settings.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://pihole.example.org
+    api_key:
+      required: true
+      label: App password
+      placeholder: From Settings > Web interface / API
+  check:
+    op: blocking.get
+overviewNote: 'In Pi-hole, open Settings > Web interface / API, switch to Expert and create an app password for
+  Corsair. The server address is the one you open Pi-hole at, such as https://pihole.example.org. Corsair has to
+  reach your own server over HTTPS from the internet, with a certificate it can check. To change settings, local
+  DNS records or DHCP, also switch on webserver.api.app_sudo under Settings > All settings.
+
+
+  Made for Pi-hole 6.0 and later, tested on 6.7 with FTL 6.9. An app password can do all that its owner can, and
+  with webserver.api.app_sudo on also change the settings, so keep the server address private and protect it. Each
+  call signs in and signs out again, because Pi-hole allows only 16 sessions at a time. Calls that run together
+  share one. Queries and statistics show which sites each person on the network visits: treat them as personal data.
+  Without a period, statistics cover the last 24 hours. Changes to settings, local records and DHCP restart the
+  DNS server, and the call returns when it is back. Fields without a value are left out of a reply. Passwords, sessions,
+  backups and other settings are not offered.
+
+
+  [Pi-hole API reference](https://docs.pi-hole.net/api/)'
+examples:
+  read:
+    path: stats.topDomains
+    title: See what is blocked most
+    args:
+      blocked: true
+      count: 10
+  write:
+    path: domains.add
+    title: Block a domain
+    args:
+      type: deny
+      kind: exact
+      domains:
+      - ads.example.com
+      comment: Too many ads
+apiExamples:
+  blocking.get:
+    args: {}
+  blocking.enable:
+    args: {}
+  blocking.disable:
+    args:
+      seconds: 300
+  domains.list:
+    args: {}
+  domains.add:
+    args:
+      type: deny
+      kind: exact
+      domains:
+      - ads.example.com
+  domains.update:
+    args:
+      type: deny
+      kind: exact
+      domain: ads.example.com
+      enabled: false
+  domains.move:
+    args:
+      type: deny
+      kind: exact
+      domain: ads.example.com
+      to: allow
+  domains.delete:
+    args:
+      type: deny
+      kind: exact
+      domain: ads.example.com
+  lists.list:
+    args: {}
+  lists.add:
+    args:
+      type: block
+      addresses:
+      - https://example.org/hosts.txt
+  lists.update:
+    args:
+      listId: 1
+      enabled: false
+  lists.delete:
+    args:
+      listId: 1
+  groups.list:
+    args: {}
+  groups.add:
+    args:
+      names:
+      - Kids
+  groups.update:
+    args:
+      name: Kids
+      newName: Children
+  groups.delete:
+    args:
+      name: Kids
+  clients.list:
+    args: {}
+  clients.add:
+    args:
+      clients:
+      - 192.168.1.20
+  clients.listUnconfigured:
+    args: {}
+  clients.update:
+    args:
+      client: 192.168.1.20
+      groups:
+      - 0
+  clients.delete:
+    args:
+      client: 192.168.1.20
+  search.domain:
+    args:
+      domain: ads.example.com
+  queries.list:
+    args: {}
+  queries.listSuggestions:
+    args: {}
+  stats.summary:
+    args: {}
+  stats.topDomains:
+    args: {}
+  stats.topClients:
+    args: {}
+  stats.upstreams:
+    args: {}
+  stats.queryTypes:
+    args: {}
+  stats.recentlyBlocked:
+    args: {}
+  history.get:
+    args: {}
+  history.byClient:
+    args: {}
+  dhcp.listLeases:
+    args: {}
+  dhcp.deleteLease:
+    args:
+      ip: 192.168.1.77
+  dhcp.updateSettings:
+    args:
+      active: false
+  dns.updateSettings:
+    args:
+      queryLogging: false
+  settings.setPrivacyLevel:
+    args:
+      level: 1
+  dhcp.addStaticLease:
+    args:
+      mac: 00:20:e0:3b:13:af
+      ip: 192.168.1.50
+      hostname: laptop
+  dhcp.removeStaticLease:
+    args:
+      entry: 00:20:e0:3b:13:af,192.168.1.50,laptop
+  dns.addRecord:
+    args:
+      ip: 192.168.1.5
+      hostname: nas.home.example
+  dns.removeRecord:
+    args:
+      entry: 192.168.1.5 nas.home.example
+  dns.addCname:
+    args:
+      alias: files.home.example
+      target: nas.home.example
+  dns.removeCname:
+    args:
+      entry: files.home.example,nas.home.example
+  dns.addUpstream:
+    args:
+      upstream: 9.9.9.9#53
+  dns.removeUpstream:
+    args:
+      entry: 9.9.9.9#53
+  dns.restart:
+    args: {}
+  gravity.update:
+    args: {}
+  network.listDevices:
+    args: {}
+  network.deleteDevice:
+    args:
+      deviceId: 3
+  network.forgetAll:
+    args: {}
+  network.getGateway:
+    args: {}
+  network.listInterfaces:
+    args: {}
+  network.listRoutes:
+    args: {}
+  logs.read:
+    args:
+      log: dnsmasq
+  logs.flush:
+    args: {}
+  messages.list:
+    args: {}
+  messages.count:
+    args: {}
+  messages.delete:
+    args:
+      messageId: 2
+  system.getVersion:
+    args: {}
+  system.getLoad:
+    args: {}
+  system.getHost:
+    args: {}
+  system.getTemperature:
+    args: {}
+  system.getStatus:
+    args: {}
+  system.getDatabase:
+    args: {}
+  system.getMetrics:
+    args: {}
+  settings.get:
+    args:
+      section: dns

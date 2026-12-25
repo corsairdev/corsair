@@ -1,0 +1,103 @@
+---
+title: "Pi-hole API: Search"
+sidebarTitle: "Search"
+description: "Pi-hole API reference for Search: 1 `pihole.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## domain
+
+`search.domain`
+
+Finds which domain rules and lists hold a domain, to see why it is blocked or allowed.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.search.domain({ domain: 'ads.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain or regular expression as domains.list shows it |
+| `partial` | `boolean` | No | true also finds rules and lists that hold it as a part |
+| `N` | `number` | No | How many of each kind. 20 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | — |
+| `gravity` | `object[] \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | number | null,
+  type?: string | number | null,
+  kind?: string | number | null,
+  comment?: string | number | null,
+  enabled?: boolean | number | string | null,
+  id?: number | string | null,
+  date_added?: string | number | null,
+  date_modified?: string | number | null,
+  groups?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gravity full type">
+
+```text
+{
+  domain?: string | number | null,
+  type?: string | number | null,
+  address?: string | number | null,
+  comment?: string | number | null,
+  enabled?: boolean | number | string | null,
+  id?: number | string | null,
+  date_added?: string | number | null,
+  date_modified?: string | number | null,
+  date_updated?: string | number | null,
+  number?: number | string | null,
+  invalid_domains?: number | string | null,
+  abp_entries?: number | string | null,
+  status?: string | number | null,
+  groups?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  domains?: {
+    exact?: number | string | null,
+    regex?: number | string | null
+  } | null,
+  gravity?: {
+    allow?: number | string | null,
+    block?: number | string | null
+  } | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

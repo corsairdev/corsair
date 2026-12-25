@@ -1,0 +1,162 @@
+---
+title: "Pi-hole API: Groups"
+sidebarTitle: "Groups"
+description: "Pi-hole API reference for Groups: 4 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`groups.add`
+
+Makes a group. It does nothing until clients and rules are in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.pihole.api.groups.add({
+	names: ['Kids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | Names |
+| `comment` | `string` | No | Your own note |
+| `enabled` | `boolean` | No | false saves it switched off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `(string \| number)[] \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  item?: string | number | null,
+  reason?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes a group. Rules and lists that were in no other group then apply to nobody.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.groups.delete({ name: 'Kids' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the group, from groups.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the groups that tie clients to domain rules and lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  comment?: string | number | null,
+  enabled?: boolean | number | string | null,
+  id?: number | string | null,
+  date_added?: string | number | null,
+  date_modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Renames a group, switches it on or off, or changes its comment. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.groups.update({ name: 'Kids', newName: 'Children' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the group, from groups.list |
+| `newName` | `string` | No | New name |
+| `enabled` | `boolean` | No | false makes the rules and lists of the group stop working for its clients |
+| `comment` | `string \| null` | No | Your own note. null takes it away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `date_modified` | `string \| number \| null` | No | — |
+
+
+
+---
+

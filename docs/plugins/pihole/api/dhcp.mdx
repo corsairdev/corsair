@@ -1,0 +1,194 @@
+---
+title: "Pi-hole API: Dhcp"
+sidebarTitle: "Dhcp"
+description: "Pi-hole API reference for Dhcp: 5 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addStaticLease
+
+`dhcp.addStaticLease`
+
+Ties a MAC address to a fixed IP address, a host name or both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.dhcp.addStaticLease({ mac: '00:20:e0:3b:13:af', ip: '192.168.1.50', hostname: 'laptop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mac` | `string` | Yes | MAC address of the device |
+| `ip` | `string \| string` | No | Address it always gets |
+| `hostname` | `string` | No | Name it gets |
+| `leaseTime` | `string` | No | How long the address stays given out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `router` | `string \| number \| null` | No | — |
+| `leaseTime` | `string \| number \| null` | No | — |
+| `ipv6` | `boolean \| number \| string \| null` | No | — |
+| `rapidCommit` | `boolean \| number \| string \| null` | No | — |
+| `multiDNS` | `boolean \| number \| string \| null` | No | — |
+| `logging` | `boolean \| number \| string \| null` | No | — |
+| `ignoreUnknownClients` | `boolean \| number \| string \| null` | No | — |
+| `hosts` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## deleteLease
+
+`dhcp.deleteLease`
+
+Takes back the lease of an address. The device keeps using it until it asks again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.dhcp.deleteLease({ ip: '192.168.1.77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| string` | Yes | IP address, from dhcp.listLeases |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listLeases
+
+`dhcp.listLeases`
+
+Lists the addresses that the DHCP server of Pi-hole has given out now.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.dhcp.listLeases({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="leases full type">
+
+```text
+{
+  hwaddr?: string | number | null,
+  ip?: string | number | null,
+  name?: string | number | null,
+  clientid?: string | number | null,
+  expires?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeStaticLease
+
+`dhcp.removeStaticLease`
+
+Removes a fixed address. The device gets one from the range at its next lease.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.dhcp.removeStaticLease({ entry: '00:20:e0:3b:13:af,192.168.1.50,laptop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `string` | Yes | The whole entry as hosts of settings.get shows it, section dhcp |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateSettings
+
+`dhcp.updateSettings`
+
+Switches the DHCP server on or off, or changes its range, router or lease time. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.dhcp.updateSettings({ active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | true makes Pi-hole hand out addresses. Two DHCP servers in one network disturb each other, so switch the one in the router off first |
+| `start` | `string \| string` | No | First address of the range |
+| `end` | `string \| string` | No | Last address of the range |
+| `router` | `string \| string` | No | Address of the router |
+| `netmask` | `string \| string \| ""` | No | Netmask. An empty text takes it from the interface |
+| `leaseTime` | `string \| ""` | No | How long an address stays given out, such as 24h. An empty text is the default: one hour for IPv4, one day for IPv6 |
+| `ipv6` | `boolean` | No | true also gives out IPv6 addresses |
+| `rapidCommit` | `boolean` | No | true answers in one step. Only for a network with no other DHCP server |
+| `multiDNS` | `boolean` | No | true names Pi-hole several times as DNS server, for devices that add one of their own |
+| `logging` | `boolean` | No | true logs all DHCP traffic |
+| `ignoreUnknownClients` | `boolean` | No | true gives addresses only to devices with a fixed one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `router` | `string \| number \| null` | No | — |
+| `leaseTime` | `string \| number \| null` | No | — |
+| `ipv6` | `boolean \| number \| string \| null` | No | — |
+| `rapidCommit` | `boolean \| number \| string \| null` | No | — |
+| `multiDNS` | `boolean \| number \| string \| null` | No | — |
+| `logging` | `boolean \| number \| string \| null` | No | — |
+| `ignoreUnknownClients` | `boolean \| number \| string \| null` | No | — |
+| `hosts` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

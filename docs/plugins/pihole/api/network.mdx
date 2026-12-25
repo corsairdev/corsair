@@ -1,0 +1,254 @@
+---
+title: "Pi-hole API: Network"
+sidebarTitle: "Network"
+description: "Pi-hole API reference for Network: 6 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteDevice
+
+`network.deleteDevice`
+
+Forgets a device with its known addresses. It comes back when it is seen again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.network.deleteDevice({ deviceId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number` | Yes | Id of the device, from network.listDevices |
+
+
+
+**Output:** `null`
+
+
+---
+
+## forgetAll
+
+`network.forgetAll`
+
+Forgets every device in the network table, with first and last sight.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.network.forgetAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## getGateway
+
+`network.getGateway`
+
+Reads the gateway that the server of Pi-hole uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.network.getGateway({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="gateway full type">
+
+```text
+{
+  family?: string | number | null,
+  interface?: string | number | null,
+  address?: string | number | null,
+  local?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevices
+
+`network.listDevices`
+
+Lists devices seen on the network, with their addresses, names, vendor and last query.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.network.listDevices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_devices` | `number` | No | How many devices. 10 if left out |
+| `max_addresses` | `number` | No | How many addresses for each. 3 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id?: number | string | null,
+  hwaddr?: string | number | null,
+  interface?: string | number | null,
+  firstSeen?: string | number | null,
+  lastQuery?: string | number | null,
+  numQueries?: number | string | null,
+  ips?: {
+    ip?: string | number | null,
+    name?: string | number | null,
+    lastSeen?: string | number | null,
+    nameUpdated?: string | number | null
+  }[] | null,
+  macVendor?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInterfaces
+
+`network.listInterfaces`
+
+Lists the network interfaces of the server with their addresses and traffic.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.network.listInterfaces({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interfaces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="interfaces full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  state?: string | number | null,
+  carrier?: boolean | number | string | null,
+  address?: string | number | null,
+  stats?: {
+    rx_bytes?: {
+      value?: number | string | null,
+      unit?: string | number | null
+    } | null,
+    tx_bytes?: {
+      value?: number | string | null,
+      unit?: string | number | null
+    } | null,
+    bits?: number | string | null
+  } | null,
+  addresses?: {
+    family?: string | number | null,
+    address?: string | number | null,
+    prefixlen?: number | string | null,
+    scope?: string | number | null
+  }[] | null,
+  speed?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoutes
+
+`network.listRoutes`
+
+Lists the routing table of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.network.listRoutes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="routes full type">
+
+```text
+{
+  table?: number | string | null,
+  family?: string | number | null,
+  protocol?: string | number | null,
+  scope?: string | number | null,
+  type?: string | number | null,
+  flags?: JsonValue[] | null,
+  gateway?: string | number | null,
+  oif?: string | number | null,
+  dst?: string | number | null,
+  prefsrc?: string | number | null,
+  priority?: number | string | null,
+  pref?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

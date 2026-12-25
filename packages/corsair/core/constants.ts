@@ -812,6 +812,7 @@ export const BaseProviders = [
 	'ovhcloud',
 	'ownerrez',
 	'partnerstack',
+	'pihole',
 	'pipefy',
 	'planday',
 	'plugandpay',
@@ -2729,6 +2730,7 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	ownerrez: 'OwnerRez',
 	partnerstack: 'PartnerStack',
+	pihole: 'Pi-hole',
 	pipefy: 'Pipefy',
 	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
@@ -4653,6 +4655,7 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'ownerrez'
 	| 'partnerstack'
+	| 'pihole'
 	| 'pipefy'
 	| 'planday'
 	| 'plugandpay'

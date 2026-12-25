@@ -1,0 +1,112 @@
+---
+title: "Pi-hole API: History"
+sidebarTitle: "History"
+description: "Pi-hole API reference for History: 2 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## byClient
+
+`history.byClient`
+
+Follows the number of queries of each client over time, in slots of ten minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.history.byClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+| `N` | `number` | No | How many clients, the busiest first. The rest is counted together as others. 0 gives all. If left out, the number in the settings, 10 at first. Without effect for a period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[] \| null` | No | — |
+| `clients` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  timestamp?: string | number | null,
+  data?: Record<string, string | number> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+Record<string, {
+  total?: number | string | null,
+  name?: string | number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`history.get`
+
+Follows the number of queries over time, in slots of ten minutes: all, cached, blocked and forwarded.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.history.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  timestamp?: string | number | null,
+  total?: number | string | null,
+  cached?: number | string | null,
+  blocked?: number | string | null,
+  forwarded?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
