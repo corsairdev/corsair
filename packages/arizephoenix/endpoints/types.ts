@@ -597,8 +597,10 @@ export const arizephoenixEndpointInputSchemas = {
 		example_ids: z
 			.array(z.string().min(1))
 			.min(1)
-			.max(1000)
-			.describe('Examples, by id or node_id from datasets.listExamples'),
+			.max(100)
+			.describe(
+				'Up to 100 examples, by id or node_id from datasets.listExamples',
+			),
 	}),
 	'datasetSplits.list': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -961,7 +963,7 @@ export const arizephoenixEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Left out, Phoenix also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none',
+					'true also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none. Left out, it stays as it is',
 				),
 		})
 		.refine(

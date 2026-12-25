@@ -365,6 +365,19 @@ test('says when the examples went to another dataset', async () => {
 	expect(error.message).toContain('to another one');
 });
 
+test('knows a dataset by an id with padding', async () => {
+	replies = [
+		json({ data: { id: 'RGF0YXNldDox', name: 'refunds' } }),
+		json({ data: { dataset_id: 'RGF0YXNldDox' } }),
+	];
+	expect(
+		await send(options, 'datasets.addExamples', {
+			dataset_id: 'RGF0YXNldDox=',
+			examples: [{ input: { q: 1 } }],
+		}),
+	).toEqual({ data: { dataset_id: 'RGF0YXNldDox' } });
+});
+
 test('exports a dataset without examples as an empty file', async () => {
 	for (const id of [
 		'datasets.exportJsonl',

@@ -26,6 +26,6 @@ const result = await corsair.arizephoenix.api.traces.list({"project": "support-b
 
 ## Good to know
 
-Made for your own server with Phoenix 23.3 or later. Phoenix Cloud has closed. Traces hold what people said to your app and what it answered, so treat replies as private. Phoenix gives ids such as UHJvamVjdDoy, which are only valid on your server. A tag like production can decide which version of a prompt your app uses, so setting one changes what the app does. Phoenix also ties each evaluator to its prompt with a tag of its own, which the tag operations leave alone. An evaluator on a project makes model calls for new traces, which cost money.
+Made for your own server with Phoenix 23.3 or later. Phoenix Cloud has closed. Traces hold what people said to your app and what it answered, so treat replies as private. Phoenix gives ids such as UHJvamVjdDoy, which are only valid on your server. A tag like production can decide which version of a prompt your app uses, so setting one changes what the app does. Phoenix also ties each evaluator to its prompt with a tag of its own, which the tag operations leave alone unless change_evaluator is true. An evaluator on a project makes model calls for new traces, which cost money.
 
 [Arize Phoenix API reference](https://arize.com/docs/phoenix/sdk-api-reference/rest-api/overview)

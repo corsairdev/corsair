@@ -281,7 +281,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			const { data } = Object(
 				await call('datasets.get', { dataset_id: args.dataset_id }),
 			);
-			const { name } = Object(data);
+			const { id: dataset, name } = Object(data);
 			if (typeof name !== 'string')
 				throw new Error('The dataset could not be read, so nothing was added.');
 			const reply = await call(
@@ -291,7 +291,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 			const { dataset_id } = Object(Object(reply).data);
 			// Somebody can rename or delete the dataset in between.
-			if (typeof dataset_id === 'string' && dataset_id !== args.dataset_id)
+			if (typeof dataset_id === 'string' && dataset_id !== dataset)
 				throw new Error(
 					'Somebody renamed or deleted the dataset meanwhile, so Phoenix added the examples to another one with the old name. Look at datasets.list before you try again.',
 				);
