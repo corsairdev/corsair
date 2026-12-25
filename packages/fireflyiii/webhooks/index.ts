@@ -10,6 +10,7 @@ import type {
 import { z } from 'zod';
 import type { FireflyIIIContext } from '../index';
 import { subscribe, unsubscribe } from '../subscribe';
+import type { Raw } from '../transport';
 
 /** The name the plugin gives each event, by the name Firefly III sends. */
 const events = {
@@ -96,7 +97,7 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 }
 
 // A delivery is untrusted until its signature and shape have been checked.
-function parse(body: unknown): Payload | undefined {
+function parse(body: Raw): Payload | undefined {
 	try {
 		const value = incoming.safeParse(
 			typeof body === 'string' ? JSON.parse(body) : body,

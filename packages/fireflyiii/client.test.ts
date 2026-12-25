@@ -1,21 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import {
 	fireflyiiiEndpointInputSchemas as inputs,
 	fireflyiiiEndpointOutputSchemas as outputs,
 } from './index';
+import type { Raw } from './transport';
 
 const ORIGIN = 'https://firefly.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -29,7 +32,7 @@ beforeEach(() => {
 	replies = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 		const { body } = init ?? {};
-		let read: unknown = body;
+		let read: Raw = body;
 		if (typeof body === 'string')
 			try {
 				read = JSON.parse(body);
@@ -1316,7 +1319,7 @@ describe('rules that leave something out by its name', () => {
 		id: '1',
 		attributes: { name, type },
 	});
-	const cases: [object, unknown, string, string][] = [
+	const cases: [object, Raw, string, string][] = [
 		[not('category_is', 'Fod'), [], 'categories', 'category'],
 		[
 			not('category_is', 'food'),
@@ -1487,7 +1490,7 @@ const hooked = {
 };
 const euro = () =>
 	record('1', { name: 'Checking', type: 'asset', currency_code: 'EUR' });
-test.each<[Id, object, Response[], string[], unknown]>([
+test.each<[Id, object, Response[], string[], Raw]>([
 	[
 		'accounts.create',
 		{
@@ -1828,3 +1831,44 @@ test.each<[Id, object, Response[], string[], unknown]>([
 		expect(calls.at(-1)!.body).toEqual(body);
 	},
 );
+
+describe('recorded changes', () => {
+	type Recorded = { id: string; method: string; body: Raw; response: Raw };
+	const recorded: Recorded[] = JSON.parse(
+		readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+	);
+	/** Every single value in there, with its name. */
+	const values = (value: Raw, name = ''): [string, Raw][] =>
+		value !== null && typeof value === 'object'
+			? Object.entries(value).flatMap(([key, one]) =>
+					values(one, Array.isArray(value) ? name : key),
+				)
+			: [[name, value]];
+	const same = (sent: Raw, back: Raw) =>
+		String(sent) === String(back) ||
+		(String(sent) !== '' && Number(sent) === Number(back)) ||
+		(/^\d{4}-\d{2}-\d{2}/.test(String(sent)) &&
+			String(back).startsWith(String(sent).slice(0, 10)));
+	// The server takes these and does not give them back under the same name.
+	const SILENT =
+		/^(fire_webhooks|apply_rules|error_if_duplicate_hash|auto_budget_currency_code|transaction_currency_code)$/;
+
+	it.each(
+		recorded.filter(
+			({ id, method, body, response }) =>
+				method !== 'GET' &&
+				body &&
+				response &&
+				!id.startsWith('exchangeRates.'),
+		),
+	)('the reply of $id has what was sent', ({ body, response }) => {
+		const back = values(response);
+		for (const [name, sent] of values(body))
+			if (sent !== null && !SILENT.test(name))
+				expect([
+					name,
+					sent,
+					back.some(([other, value]) => other === name && same(sent, value)),
+				]).toEqual([name, sent, true]);
+	});
+});

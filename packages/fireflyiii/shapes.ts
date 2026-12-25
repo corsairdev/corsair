@@ -1,10 +1,12 @@
+import type { Raw } from './transport';
+
 // What the server sends has passed no schema yet; it is checked by the output schema after this.
-export type Loose = Record<string, unknown>;
-export const record = (value: unknown): Loose =>
+export type Loose = Record<string, Raw>;
+export const record = (value: Raw): Loose =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Loose)
 		: {};
-export const list = (value: unknown) =>
+export const list = (value: Raw) =>
 	Array.isArray(value) ? value.map(record) : [];
 
 /** Names and signs of a currency repeat beside its code, and the rest is for the pages of Firefly III. */
@@ -20,7 +22,7 @@ const short = (value: string) =>
 		: value;
 
 /** Shows only the server of an address: a path or a query can be a password. */
-export function origin(value: unknown) {
+export function origin(value: Raw) {
 	try {
 		return new URL(String(value)).origin;
 	} catch {
@@ -30,7 +32,7 @@ export function origin(value: unknown) {
 const masked = (text: string) =>
 	text.replace(/https?:\/\/[^\s"'<>]+/gi, (found) => origin(found));
 
-function tidy(value: unknown): unknown {
+function tidy(value: Raw): Raw {
 	if (Array.isArray(value)) return value.map(tidy);
 	if (!value || typeof value !== 'object') return value;
 	const { currency_code, primary_currency_code } = record(value);
@@ -57,12 +59,12 @@ function tidy(value: unknown): unknown {
 }
 
 /** A record is an id with its attributes. */
-function flat(value: unknown): unknown {
+function flat(value: Raw): Raw {
 	const { id, attributes, ...rest } = record(value);
 	return tidy(attributes === undefined ? value : { id, ...record(attributes) });
 }
 
-function hook(value: unknown) {
+function hook(value: Raw) {
 	const { url, responses, deliveries, ...rest } = record(flat(value));
 	return {
 		...rest,
@@ -72,9 +74,9 @@ function hook(value: unknown) {
 }
 
 /** The text of a message holds the address of its webhook. */
-function message(value: unknown) {
+function message(value: Raw) {
 	const { message: text, ...rest } = record(flat(value));
-	let content: unknown;
+	let content: Raw;
 	try {
 		content = record(JSON.parse(String(text)));
 	} catch {}
@@ -82,7 +84,7 @@ function message(value: unknown) {
 	return { ...rest, trigger, response, content: tidy(record(content).content) };
 }
 
-function attempt(value: unknown) {
+function attempt(value: Raw) {
 	const { logs, response, ...rest } = record(flat(value));
 	return {
 		...rest,
@@ -97,7 +99,7 @@ function attempt(value: unknown) {
 }
 
 /** Gives a reply the form an agent can use. */
-export function shape(id: string, reply: unknown): unknown {
+export function shape(id: string, reply: Raw): Raw {
 	if (id === 'summary.get')
 		return { data: Object.values(record(reply)).map(tidy) };
 	if (!reply || typeof reply !== 'object') return reply;
@@ -113,7 +115,7 @@ export function shape(id: string, reply: unknown): unknown {
 					? hook
 					: flat;
 	// What is no record goes on as it is, and the output schema refuses it.
-	const one = (item: unknown) =>
+	const one = (item: Raw) =>
 		item && typeof item === 'object' && !Array.isArray(item) ? cut(item) : item;
 	if (!Array.isArray(data)) return one(data);
 	const { total, per_page, current_page, total_pages } = record(

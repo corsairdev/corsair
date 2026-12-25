@@ -5,7 +5,7 @@ import type { Names } from './names';
 import { namesExist, namesStay } from './names';
 import type { Loose } from './shapes';
 import { list, record, shape } from './shapes';
-import type { Problem, Route, Target } from './transport';
+import type { Problem, Raw, Route, Target } from './transport';
 import { run } from './transport';
 import { inTurn } from './turns';
 
@@ -50,7 +50,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything.
-function problem(status: number, body: unknown, id: string): Problem {
+function problem(status: number, body: Raw, id: string): Problem {
 	const { message, errors } = record(body);
 	const texts = [message, ...Object.values(record(errors)).flat()].filter(
 		(value) => typeof value === 'string',
@@ -78,7 +78,7 @@ const given = (args: Loose) =>
 	Object.fromEntries(
 		Object.entries(args).filter(([, value]) => value !== undefined),
 	);
-const attributes = (reply: unknown) =>
+const attributes = (reply: Raw) =>
 	record(record(record(reply).data).attributes);
 
 function connect(resolved: string, id: Id): Tools {
@@ -110,7 +110,7 @@ function connect(resolved: string, id: Id): Tools {
 	};
 	const get = (route: Pick<Route, 'path'> & Partial<Route>, sent: Loose) =>
 		run(id, { ...routes['rules.list'], ...route }, target, sent, problem);
-	const rules = async (ruleGroupId?: unknown) => {
+	const rules = async (ruleGroupId?: Raw) => {
 		const from =
 			routes[ruleGroupId === undefined ? 'rules.list' : 'ruleGroups.listRules'];
 		const all: Loose[] = [];
@@ -185,7 +185,7 @@ export const unshaped = (resolved: string, id: Id, args: Loose) =>
 
 type Tools = {
 	// The replies are checked by the output schema after `send`.
-	call: (sent: Loose, route?: Partial<Route>) => Promise<unknown>;
+	call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>;
 	before: (from: Id, sent: Loose) => Promise<Loose>;
 } & Names;
 
@@ -206,8 +206,7 @@ const OWN: Record<string, readonly string[]> = {
 	deposit: ['destination'],
 	transfer: ['source', 'destination'],
 };
-const sidesOf = (type: unknown) =>
-	OWN[String(type)] ?? ['source', 'destination'];
+const sidesOf = (type: Raw) => OWN[String(type)] ?? ['source', 'destination'];
 
 const OURS = /^(Asset account|Default account|Loan|Debt|Mortgage)$/;
 /** Between two accounts of your own, each side has its amount in the currency of that account. */
@@ -271,8 +270,8 @@ async function sameCurrency(
 
 /** With only one of the two amounts, the server writes the same number on both sides. */
 function bothAmounts(
-	from: unknown,
-	to: unknown,
+	from: Raw,
+	to: Raw,
 	change: Loose,
 	name: string,
 	stop: Tools['stop'],
@@ -295,12 +294,7 @@ function bothAmounts(
 }
 
 /** Paid to a loan or taken from one: the server records a foreign amount that does not fit, and one account never sees it. Gives the currency of the amount. */
-async function loanAmounts(
-	type: unknown,
-	one: Loose,
-	name: string,
-	tools: Tools,
-) {
+async function loanAmounts(type: Raw, one: Loose, name: string, tools: Tools) {
 	if (type === 'transfer') return;
 	const loan = await accountOf(
 		one,
@@ -467,7 +461,7 @@ async function piggyAccounts(
 }
 
 /** An amount is always in the currency of one's own account; the server ignores or mislabels any other. */
-async function currencyOf(type: unknown, one: Loose, { before, stop }: Tools) {
+async function currencyOf(type: Raw, one: Loose, { before, stop }: Tools) {
 	const accountId = type === 'deposit' ? one.destination_id : one.source_id;
 	const { currency_code } = await before('accounts.get', { accountId });
 	if (typeof currency_code !== 'string')
@@ -587,10 +581,10 @@ async function upload(args: Loose, { call }: Tools) {
 	});
 }
 
-const pairs = (value: unknown, key: string) =>
+const pairs = (value: Raw, key: string) =>
 	Object.fromEntries(list(value).map((one) => [String(one[key]), one.rate]));
 
-async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
+async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const { call, before, stop } = tools;
 	switch (id) {
 		case 'transactions.create':
@@ -670,7 +664,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 			// The server breaks on a part without a value, also where none is needed.
 			if (args.triggers !== undefined)
 				await namesExist({ triggers: args.triggers }, tools);
-			const valued = (parts: unknown, value: string | null) =>
+			const valued = (parts: Raw, value: string | null) =>
 				list(parts).map((one) => ({ value, ...given(one) }));
 			return call({
 				// Left out, the server would let one matching trigger be enough.

@@ -1,5 +1,6 @@
 import type { Loose } from './shapes';
 import { list } from './shapes';
+import type { Raw } from './transport';
 
 /**
  * "Not this category", "not this tag" or "not this account" counts only while the name exists.
@@ -17,7 +18,7 @@ export type Names = {
 	/** Every record of a kind whose name has this text in it. */
 	find: (kind: Kind, text: string) => Promise<Loose[]>;
 	/** Every rule, or those of one group. */
-	rules: (ruleGroupId?: unknown) => Promise<Loose[]>;
+	rules: (ruleGroupId?: Raw) => Promise<Loose[]>;
 	stop: (why: string) => never;
 };
 
@@ -106,7 +107,7 @@ export async function namesExist(rule: Loose, { find, stop }: Names) {
 /** Refuses a new name, or a delete, that would make an active rule take in what it leaves out. */
 export async function namesStay(
 	kind: Kind,
-	name: unknown,
+	name: Raw,
 	next: string | undefined,
 	{ rules, stop }: Names,
 ) {
