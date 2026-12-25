@@ -43,3 +43,32 @@ test('gives the content of a large file', async () => {
 	expect(file).toHaveProperty('contentBase64');
 	mock.mockRestore();
 });
+
+test.each(['text/csv', 'application/json', ''])(
+	'gives an empty file as it is: %s',
+	async (type) => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				new Response('', { headers: { 'Content-Type': type } }),
+			);
+		const file = await run(
+			'things.download',
+			{
+				method: 'GET',
+				path: '/',
+				reply: 'file',
+				riskLevel: 'read',
+				description: '',
+			},
+			{ base: 'https://example.org', headers: {}, secrets: [] },
+			{},
+			() => ({}),
+		);
+		expect(file).toMatchObject({
+			byteLength: 0,
+			contentType: type || 'application/octet-stream',
+		});
+		mock.mockRestore();
+	},
+);

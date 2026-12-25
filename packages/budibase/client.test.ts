@@ -1,6 +1,7 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import type { Raw } from './hide';
 import { budibaseEndpointInputSchemas as inputs } from './index';
 
 const options = JSON.stringify({
@@ -8,22 +9,22 @@ const options = JSON.stringify({
 	key: 'fixture-key',
 });
 type Id = keyof typeof routes;
-type Args = Record<string, unknown>;
+type Args = Record<string, Raw>;
 // Each test checks its own body.
 let calls: {
 	method?: string;
 	url: string;
-	body: unknown;
+	body: Raw;
 	headers: Record<string, string>;
 }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 // The reply a request gets: nothing for null, else JSON with data around it.
-const replyOf = (look: unknown) =>
+const replyOf = (look: Raw) =>
 	look === null ? new Response(null, { status: 204 }) : json({ data: look });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -246,7 +247,7 @@ test.each([
 
 // The operation, its input, what the server answers to the requests before the last one and to
 // the last one, the last request, and its body.
-const wants: [Id, Args, unknown[], string, unknown?][] = [
+const wants: [Id, Args, Raw[], string, Raw?][] = [
 	['workspaces.search', {}, [[workspace]], 'POST workspaces/search', {}],
 	[
 		'workspaces.search',
@@ -887,7 +888,7 @@ test.each(CHANGES)(
 	},
 );
 
-test.each<[string, Id, Args, unknown[], string]>([
+test.each<[string, Id, Args, Raw[], string]>([
 	[
 		'a column that is not there',
 		'rows.create',
@@ -1161,6 +1162,33 @@ test.each<[string, Id, Args, unknown[], string]>([
 		'no column town',
 	],
 	[
+		'two results with one name',
+		'views.update',
+		{
+			...V,
+			calculations: [
+				{ name: 'total', type: 'sum', column: 'amount' },
+				{ name: 'total', type: 'avg', column: 'amount' },
+			],
+		},
+		[sums, orders],
+		'total is there twice',
+	],
+	[
+		'a column that comes twice',
+		'views.update',
+		{ ...V, columns: [{ name: 'city' }, { name: 'city', width: 90 }] },
+		[view, orders],
+		'city is there twice',
+	],
+	[
+		'a result with the name of a column that stays',
+		'views.update',
+		{ ...V, calculations: [{ name: 'city', type: 'sum', column: 'amount' }] },
+		[sums, orders],
+		'city is there twice',
+	],
+	[
 		'a result with the name of a column',
 		'views.create',
 		{
@@ -1269,7 +1297,7 @@ test.each<[string, Id, Args, unknown[], string]>([
 	).toHaveLength(0);
 });
 
-test.each<[string, Id, Args, unknown[]]>([
+test.each<[string, Id, Args, Raw[]]>([
 	[
 		'a formula that is worked out when it is read',
 		'tables.update',
@@ -1324,7 +1352,7 @@ test.each<[string, Id, Args, unknown[]]>([
 		'// $(USD) and $\nreturn $ /* the sum */ ("amount")',
 		'/* $ */ return `$(USD) ${$(`amount`)} $`',
 		'return $("note").replace(/[$/"]$/, "$").replace(/\$(\d)/, \'$1\')',
-	].map((code): [string, Id, Args, unknown[]] => [
+	].map((code): [string, Id, Args, Raw[]] => [
 		`a sign that is no call: ${code}`,
 		'tables.renameColumn',
 		{ ...T, column: 'city', new_name: 'town' },
@@ -1477,11 +1505,29 @@ test('hides in rows only what a column calls a secret', async () => {
 		photo: { key: 'app/x.png', url: '/files/x.png?X-Amz-Signature=abc' },
 		customer: [{ _id: 'ro_1', password: S, primaryDisplay: 'Ana' }],
 		pin_code: null,
+		meta: {
+			password: {
+				name: S,
+				id: S,
+				type: 'string',
+				on: true,
+				more: [{ description: S, format: S }],
+			},
+		},
 	};
 	const shown = {
 		...stored,
 		api_key: '[hidden]',
 		customer: [{ _id: 'ro_1', password: '[hidden]', primaryDisplay: 'Ana' }],
+		meta: {
+			password: {
+				name: '[hidden]',
+				id: '[hidden]',
+				type: '[hidden]',
+				on: true,
+				more: [{ description: '[hidden]', format: '[hidden]' }],
+			},
+		},
 	};
 	replies = [
 		replyOf([stored]),
@@ -1501,7 +1547,7 @@ test('hides in rows only what a column calls a secret', async () => {
 	});
 });
 
-test.each<[string, Id, Args, unknown]>([
+test.each<[string, Id, Args, Raw]>([
 	[
 		'another role than the one asked for',
 		'roles.assign',
@@ -1530,7 +1576,7 @@ test.each<[string, Id, Args, unknown]>([
 	},
 );
 
-test.each<[string, Args, unknown]>([
+test.each<[string, Args, Raw]>([
 	['equal', { value: 'Lyon' }, { equal: { c: 'Lyon' } }],
 	['equal', { value: false }, { equal: { c: false } }],
 	['not_equal', { value: 0 }, { notEqual: { c: 0 } }],
@@ -1613,7 +1659,7 @@ test('shows tables, views and counts in a short form', async () => {
 	);
 });
 
-test.each<[number, unknown, number, string]>([
+test.each<[number, Raw, number, string]>([
 	[
 		403,
 		{
@@ -1862,7 +1908,7 @@ const people = {
 };
 // Requests from the API description and the API tests of Budibase 4.6.0, with the names of fields
 // used here. The example of a view also has a range, which this plugin does not take there.
-const examples: [Id, Args, unknown[], string, unknown?][] = [
+const examples: [Id, Args, Raw[], string, Raw?][] = [
 	[
 		'rows.create',
 		{

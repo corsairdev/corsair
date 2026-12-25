@@ -1,6 +1,7 @@
 import { ApiError } from 'corsair/http';
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import type { Raw } from './hide';
 import { HIDDEN, hide, hideText, refuseMarks, secretName } from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -33,7 +34,7 @@ export function server(raw: string) {
 }
 
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 type Id = keyof typeof routes;
 
 // What the server says in words, what it means here, and the status it should have had.
@@ -147,7 +148,7 @@ const SAYS: readonly [says: RegExp, meaning: string, status?: number][] = [
 ];
 
 // The body has passed no schema. Only names of columns are repeated from it.
-function problem(_status: number, body: unknown): Problem {
+function problem(_status: number, body: Raw): Problem {
 	const { message, validationErrors } = Object(body) as Loose;
 	const says = String(message ?? '').slice(0, 2000);
 	const columns = Object.keys(Object(validationErrors));
@@ -170,9 +171,10 @@ function problem(_status: number, body: unknown): Problem {
 
 /** Rows are what was asked for. Only what a column calls a password, token or the like is hidden. */
 // Rows have passed no schema: their columns are up to the customer.
-function shownRow(value: unknown, name = ''): unknown {
+function shownRow(value: Raw, name = ''): Raw {
 	// A column called key names a thing, and in a file it is the place in the storage.
-	if (secretName(name) && !/^keys?$/i.test(name)) return hide(value, name);
+	if (secretName(name) && !/^keys?$/i.test(name))
+		return hide(value, name, true);
 	if (Array.isArray(value)) return value.map((item) => shownRow(item));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
@@ -210,7 +212,7 @@ function savedQuery(query: Loose): Loose {
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
-function pick(value: unknown, fields: readonly string[]): Loose {
+function pick(value: Raw, fields: readonly string[]): Loose {
 	return Object.fromEntries(
 		Object.entries(Object(value)).filter(
 			([name, item]) => fields.includes(name) && item !== null,
@@ -218,14 +220,14 @@ function pick(value: unknown, fields: readonly string[]): Loose {
 	);
 }
 
-const list = (value: unknown, what: string): Loose[] => {
+const list = (value: Raw, what: string): Loose[] => {
 	if (!Array.isArray(value)) throw new Error(`The ${what} could not be read.`);
 	return value.map((item) => Object(item));
 };
 
-const data = (reply: unknown): Loose => Object(Object(reply).data);
+const data = (reply: Raw): Loose => Object(Object(reply).data);
 
-function columnOf(value: unknown): Loose {
+function columnOf(value: Raw): Loose {
 	const {
 		type,
 		constraints,
@@ -263,14 +265,14 @@ const RELATION: Record<string, string> = {
 	to_many: 'many-to-one',
 };
 
-const tableOf = (value: unknown): Loose => ({
+const tableOf = (value: Raw): Loose => ({
 	...pick(value, ['_id', 'name', 'primaryDisplay']),
 	connected_database: String(Object(value)._id).startsWith('datasource_'),
 	columns: Object.values(Object(Object(value).schema)).map(columnOf),
 });
 
 /** Its table is a part of the id of a view. */
-const tableOfView = (id: unknown) =>
+const tableOfView = (id: Raw) =>
 	/^view_(.+)_[0-9a-f]{32}$/.exec(String(id))?.[1];
 
 const CALCULATION = ['calculationType', 'field', 'distinct'];
@@ -284,12 +286,12 @@ const VIEW_COLUMN = [
 	...CALCULATION,
 ];
 
-function viewOf(value: unknown): Loose {
+function viewOf(value: Raw): Loose {
 	const { id, schema, query, sort } = Object(value);
 	const columns = Object.entries(Object(schema)).filter(
 		([, item]) => Object(item).visible === true,
 	);
-	const place = ([, item]: [string, unknown]) =>
+	const place = ([, item]: [string, Raw]) =>
 		Object(item).order ?? Number.MAX_SAFE_INTEGER;
 	return {
 		...pick(value, ['id', 'name', 'type', 'primaryDisplay', 'sort']),
@@ -338,7 +340,7 @@ const MOST_RELATED = 500;
 const NO_LIMIT = Number.MAX_SAFE_INTEGER;
 
 /** The counts come in the text format of Prometheus. */
-function metricsOf(text: unknown) {
+function metricsOf(text: Raw) {
 	const about = new Map<string, string>();
 	const found: Loose[] = [];
 	for (const line of String(text).split('\n')) {
@@ -360,7 +362,7 @@ function metricsOf(text: unknown) {
 
 /** The record that comes back is what says that a change was made. It has no id when a connected database kept a row. */
 // The reply has passed no schema yet.
-function confirm(id: Id, reply: unknown, record: unknown, users: unknown) {
+function confirm(id: Id, reply: Raw, record: Raw, users: Raw) {
 	const { _id, id: viewId, status, userIds } = data(reply);
 	const made = /\.create$/.test(id);
 	const done =
@@ -386,12 +388,12 @@ function confirm(id: Id, reply: unknown, record: unknown, users: unknown) {
 }
 
 // The reply has passed no schema yet.
-function show(id: Id, reply: unknown): unknown {
+function show(id: Id, reply: Raw): Raw {
 	if (/^(rows|server)\.|^queries\.execute$/.test(id)) return shape(id, reply);
 	return hide(shape(id, reply));
 }
 
-function shape(id: Id, reply: unknown): unknown {
+function shape(id: Id, reply: Raw): Raw {
 	switch (id) {
 		case 'workspaces.search':
 			return list(Object(reply).data, 'workspaces').map((item) =>
@@ -465,9 +467,9 @@ function shape(id: Id, reply: unknown): unknown {
 type Filter = {
 	column: string;
 	operator: string;
-	value?: unknown;
-	from?: unknown;
-	to?: unknown;
+	value?: Raw;
+	from?: Raw;
+	to?: Raw;
 };
 
 const OPERATOR: Record<string, string> = {
@@ -486,7 +488,7 @@ const OPERATOR: Record<string, string> = {
 };
 
 /** Filters as the search takes them. */
-function queryOf(filters: Filter[], match: unknown) {
+function queryOf(filters: Filter[], match: Raw) {
 	return {
 		[match === 'any' ? '$or' : '$and']: {
 			conditions: filters.map(({ column, operator, value, from, to }) =>
@@ -494,7 +496,7 @@ function queryOf(filters: Filter[], match: unknown) {
 					? {
 							// With several values at once, Budibase leaves out only rows that have all of them.
 							$and: {
-								conditions: (value as unknown[]).map((one) => ({
+								conditions: (value as Raw[]).map((one) => ({
 									notContains: { [column]: [one] },
 								})),
 							},
@@ -516,12 +518,12 @@ function queryOf(filters: Filter[], match: unknown) {
 }
 
 /** Filters as a view keeps them. */
-function viewQuery(given: Filter[], match: unknown) {
+function viewQuery(given: Filter[], match: Raw) {
 	if (
 		match === 'any' &&
 		given.some(
 			({ operator, value }) =>
-				operator === 'has_none' && (value as unknown[]).length > 1,
+				operator === 'has_none' && (value as Raw[]).length > 1,
 		)
 	)
 		throw new Error(
@@ -529,7 +531,7 @@ function viewQuery(given: Filter[], match: unknown) {
 		);
 	const filters = given.flatMap((filter) =>
 		filter.operator === 'has_none'
-			? (filter.value as unknown[]).map((one) => ({ ...filter, value: [one] }))
+			? (filter.value as Raw[]).map((one) => ({ ...filter, value: [one] }))
 			: [filter],
 	);
 	return {
@@ -552,18 +554,18 @@ function viewQuery(given: Filter[], match: unknown) {
 
 /** The server shows the filters of a view as a search, but takes them the way a view keeps them. */
 // The view has passed no schema yet.
-function keptQuery(query: unknown) {
+function keptQuery(query: Raw) {
 	const unreadable = () =>
 		new Error(
 			'This view has filters that this plugin cannot send back, so nothing was changed. Give filters for it.',
 		);
 	/** The one entry of an object. */
-	const only = (value: unknown): [string, unknown] => {
+	const only = (value: Raw): [string, Raw] => {
 		const [entry, more] = Object.entries(Object(value));
 		if (!entry || more) throw unreadable();
 		return entry;
 	};
-	const parts = (value: unknown) => {
+	const parts = (value: Raw) => {
 		const { onEmptyFilter: _, ...rest } = Object(value);
 		const [sign, inner] = only(rest);
 		if (sign !== '$and' && sign !== '$or') throw unreadable();
@@ -686,10 +688,10 @@ const viewCalculations = (calculations: Calculation[]) =>
 /** Columns that a view needs to choose, sort or calculate its rows. */
 // The view has passed no schema yet.
 function columnsUsed(view: Loose) {
-	const found: unknown[] = [Object(view.sort).field];
+	const found: Raw[] = [Object(view.sort).field];
 	for (const column of Object.values(Object(view.schema)))
 		found.push(Object(column).calculationType && Object(column).field);
-	const walk = (query: unknown) => {
+	const walk = (query: Raw) => {
 		for (const [name, inner] of Object.entries(Object(query))) {
 			if (name === '$and' || name === '$or') {
 				const { conditions } = Object(inner);
@@ -708,7 +710,7 @@ const twice = (names: string[]) =>
 	names.find((name, at) => names.indexOf(name) !== at);
 
 /** The parts of a formula that are worked out. JavaScript stands in it encoded. */
-const codeOf = (formula: unknown) =>
+const codeOf = (formula: Raw) =>
 	[...String(formula ?? '').matchAll(/\{\{([\s\S]*?)\}\}/g)].map(
 		([, inside = '']) => {
 			const script = /^\s*js\s+["']([\w+/=]*)["']\s*$/.exec(inside)?.[1];
@@ -779,7 +781,7 @@ function bare(code: string) {
 	return out;
 }
 /** JavaScript reads a column with $("name"). Whether a script asks for one by a name that does not stand in it. */
-const unclear = (formula: unknown) =>
+const unclear = (formula: Raw) =>
 	codeOf(formula).some(
 		({ text, js }) =>
 			js &&
@@ -788,7 +790,7 @@ const unclear = (formula: unknown) =>
 			),
 	);
 /** Whether a formula uses a column, or could. */
-function uses(formula: unknown, column: unknown) {
+function uses(formula: Raw, column: Raw) {
 	const name = String(column).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 	const named = new RegExp(
 		`(?<![\\p{L}\\p{N}_])${name}(?![\\p{L}\\p{N}_])`,
@@ -811,7 +813,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const call = (
 		name: Id,
 		inPath: Loose = {},
-		body?: unknown,
+		body?: Raw,
 		more: Partial<Route> = {},
 	) => {
 		const route: Route = { ...table[name], ...more };
@@ -839,7 +841,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			problem,
 		);
 	};
-	const finish = async (inPath?: Loose, body?: unknown) => {
+	const finish = async (inPath?: Loose, body?: Raw) => {
 		const reply = await call(id, inPath, body);
 		if (table[id].riskLevel !== 'read') {
 			const record =
@@ -864,9 +866,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			columns: Object(now.schema) as Record<string, Loose>,
 		};
 	};
-	const has = (columns: Loose, name: unknown) =>
+	const has = (columns: Loose, name: Raw) =>
 		Object.hasOwn(columns, String(name));
-	const mustHave = (columns: Loose, names: unknown[]) => {
+	const mustHave = (columns: Loose, names: Raw[]) => {
 		const missing = names.filter((name) => !has(columns, name));
 		if (missing.length)
 			throw new Error(
@@ -885,7 +887,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		Object.values(Object(one.schema)).map((column) => Object(column) as Loose);
 	const formulasOf = (one: Loose) =>
 		columnsOf(one).filter(({ type }) => type === 'formula');
-	const viewsOf = async (wanted: unknown) =>
+	const viewsOf = async (wanted: Raw) =>
 		list(Object(await call('views.search', {}, {})).data, 'views').filter(
 			(view) => tableOfView(view.id) === wanted,
 		);
@@ -893,8 +895,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const saveTable = async (
 		now: Awaited<ReturnType<typeof tableNow>>,
 		change: {
-			name?: unknown;
-			primaryDisplay?: unknown;
+			name?: Raw;
+			primaryDisplay?: Raw;
 			schema?: Loose;
 			_rename?: Loose;
 		},
@@ -1066,7 +1068,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			throw new Error('The view could not be read, so nothing was changed.');
 		return now;
 	};
-	const nameIsFree = async (wanted: unknown) => {
+	const nameIsFree = async (wanted: Raw) => {
 		// Budibase would put the new view in the place of the old one.
 		if (
 			(await viewsOf(wanted)).some(
@@ -1377,21 +1379,24 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				...(calculations ?? []).map(({ column }) => column),
 				...(filters ?? []).map(({ column }) => column),
 			]);
-			const [shown, results] = [
-				wanted ? viewColumns(wanted) : kept(false),
-				calculations ? viewCalculations(calculations) : kept(true),
-			];
+			// Of two with one name, an object would keep only the last one.
+			const namesOf = (
+				given: { name: string }[] | undefined,
+				calculated: boolean,
+			) =>
+				given ? given.map(({ name }) => name) : Object.keys(kept(calculated));
 			const double = twice([
-				...Object.keys(shown),
-				...Object.keys(results),
-				...(wanted ?? [])
-					.map(({ name }) => name)
-					.filter((name, at, all) => all.indexOf(name) !== at),
+				...namesOf(wanted, false),
+				...namesOf(calculations, true),
 			]);
 			if (double)
 				throw new Error(
 					`The name ${double} is there twice, so nothing was changed.`,
 				);
+			const [shown, results] = [
+				wanted ? viewColumns(wanted) : kept(false),
+				calculations ? viewCalculations(calculations) : kept(true),
+			];
 			if (
 				args.sort_by !== undefined &&
 				!has(columns, args.sort_by) &&
@@ -1529,7 +1534,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			const without = users.filter(
 				(user) => userIds.includes(String(user._id)) && !holds(user),
 			);
-			const change = async (ids: unknown[]) => {
+			const change = async (ids: Raw[]) => {
 				const reply = await finish({}, { ...rights, userIds: ids });
 				// Budibase can say yes to something else, so the users are read again.
 				const read = await usersNow().catch(() => {
