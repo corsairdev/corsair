@@ -39,7 +39,7 @@ pnpm add @corsair-dev/hardcover
 | `library.removeBook` | `hardcover.api.library.removeBook` | `destructive` | Take a book out of your library, with its rating, review, notes and reading dates. |
 | `library.setPrivacy` | `hardcover.api.library.setPrivacy` | `destructive` | Decide who can see a book in your library with its rating and review. |
 | `library.update` | `hardcover.api.library.update` | `write` | Change the status, rating, edition or private notes of a book in your library. Status 2 starts a read, or a new one if you read it before. Status 3 finishes it. Hardcover writes the journal entries by itself. Followers can see it if your Hardcover settings share your activity. |
-| `lists.addBook` | `hardcover.api.lists.addBook` | `write` | Put a book on a list of yours that only you can see. For a list that others can see, use lists.addBookToShared. |
+| `lists.addBook` | `hardcover.api.lists.addBook` | `write` | Put a book on a list of yours that only you can see. It checks that just before it adds the book, so do not share the list at the same moment. For a list that others can see, use lists.addBookToShared. |
 | `lists.addBookToShared` | `hardcover.api.lists.addBookToShared` | `destructive` | Put a book on a list that others can see. |
 | `lists.create` | `hardcover.api.lists.create` | `write` | Create a list that only you can see. lists.setPrivacy shares it. |
 | `lists.delete` | `hardcover.api.lists.delete` | `destructive` | Delete a list. |
