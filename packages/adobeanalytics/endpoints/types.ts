@@ -1239,10 +1239,14 @@ export const adobeanalyticsEndpointInputSchemas = {
 	'usageLogs.list': z.strictObject({
 		startDate: z
 			.string()
-			.describe('Start date for the maximum of a 3 month period.'),
+			.describe(
+				'Start date for the maximum of a 3 month period. Such as 2026-01-01T00:00:00-07:00.',
+			),
 		endDate: z
 			.string()
-			.describe('End date for the maximum of a 3 month period.'),
+			.describe(
+				'End date for the maximum of a 3 month period. Such as 2026-01-01T00:00:00-07:00.',
+			),
 		login: z
 			.string()
 			.optional()
@@ -1423,13 +1427,13 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include segments tied to specified RSID list (comma-delimited)',
+				'Filter list to only include segments tied to specified RSID list (with commas between them)',
 			),
 		segmentFilter: z
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include segments in the specified list (comma-delimited list of IDs)',
+				'Filter list to only include segments in the specified list (IDs with commas between them)',
 			),
 		name: z
 			.string()
@@ -1476,14 +1480,14 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional segment metadata fields to include on response.',
+				'More additional segment metadata fields to include on response.',
 			),
 		includeType: z
 			.array(z.enum(['shared', 'all', 'templates']))
 			.min(1)
 			.optional()
 			.describe(
-				'Include additional segments not owned by user. The "all" option takes precedence over "shared"',
+				'shared adds what others shared with you. all adds everything in the company and needs an admin.',
 			),
 	}),
 	'segments.get': z.strictObject({
@@ -1505,7 +1509,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional segment metadata fields to include on response.',
+				'More additional segment metadata fields to include on response.',
 			),
 	}),
 	'segments.create': z.strictObject({
@@ -1536,7 +1540,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include calculated metrics tied to specified RSID list (comma-delimited)',
+				'Filter list to only include calculated metrics tied to specified RSID list (with commas between them)',
 			),
 		ownerId: identifier
 			.optional()
@@ -1547,7 +1551,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include calculated metrics in the specified list (comma-delimited list of IDs) (this is the same as calculatedMetricFilter, and is overwritten by calculatedMetricFilter',
+				'Filter list to only include calculated metrics in the specified list (IDs with commas between them) (this is the same as calculatedMetricFilter, and is overwritten by calculatedMetricFilter',
 			),
 		toBeUsedInRsid: z
 			.string()
@@ -1606,14 +1610,14 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional calculated metric metadata fields to include on response.',
+				'More additional calculated metric metadata fields to include on response.',
 			),
 		includeType: z
 			.array(z.enum(['all', 'shared', 'templates']))
 			.min(1)
 			.optional()
 			.describe(
-				'Include additional calculated metrics not owned by user. The "all" option takes precedence over "shared"',
+				'shared adds what others shared with you. all adds everything in the company and needs an admin.',
 			),
 	}),
 	'calculatedMetrics.get': z.strictObject({
@@ -1633,7 +1637,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional calculated metric metadata fields to include on response.',
+				'More additional calculated metric metadata fields to include on response.',
 			),
 	}),
 	'calculatedMetrics.create': z.strictObject({
@@ -1676,7 +1680,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Include additional projects not owned by user. The "all" option takes precedence over "shared". If neither guided, or project is included, both types are returned',
+				'shared adds what others shared with you. all adds everything in the company and needs an admin.',
 			),
 		expansion: z
 			.array(
@@ -1693,13 +1697,13 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional project metadata fields to include on response.',
+				'More additional project metadata fields to include on response.',
 			),
 		filterByIds: z
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include projects in the specified list (comma-delimited list of IDs)',
+				'Filter list to only include projects in the specified list (IDs with commas between them)',
 			),
 		ownerId: identifier
 			.optional()
@@ -1726,7 +1730,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional project metadata fields to include on response.',
+				'More additional project metadata fields to include on response.',
 			),
 	}),
 	'projects.create': z.strictObject({
@@ -1754,7 +1758,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Include additional dateranges not owned by user. The "all" option takes precedence over "shared"',
+				'shared adds what others shared with you. all adds everything in the company and needs an admin.',
 			),
 		expansion: z
 			.array(
@@ -1774,13 +1778,13 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional date range metadata fields to include on response.',
+				'More additional date range metadata fields to include on response.',
 			),
 		filterByIds: z
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include date ranges in the specified list (comma-delimited list of IDs)',
+				'Filter list to only include date ranges in the specified list (IDs with commas between them)',
 			),
 		filterByModifiedAfter: z
 			.string()
@@ -1811,7 +1815,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional date range metadata fields to include on response.',
+				'More additional date range metadata fields to include on response.',
 			),
 	}),
 	'dateRanges.create': z.strictObject({
@@ -1860,14 +1864,14 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional annotation metadata fields to include on response.',
+				'More additional annotation metadata fields to include on response.',
 			),
 		includeType: z
 			.array(z.enum(['all', 'shared']))
 			.min(1)
 			.optional()
 			.describe(
-				'Include additional annotations not owned by user. The "all" option takes precedence over "shared"',
+				'shared adds what others shared with you. all adds everything in the company and needs an admin.',
 			),
 		filterByIds: z.string().optional(),
 		filterByModifiedAfter: z
@@ -1925,7 +1929,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional annotation metadata fields to include on response.',
+				'More additional annotation metadata fields to include on response.',
 			),
 		id: segment.describe('Annotation ID to retrieve'),
 	}),
@@ -1975,14 +1979,12 @@ export const adobeanalyticsEndpointInputSchemas = {
 			)
 			.min(1)
 			.optional()
-			.describe(
-				'Comma-delimited list of additional suite metadata fields to include on response',
-			),
+			.describe('More additional suite metadata fields to include on response'),
 		rsids: z
 			.string()
 			.optional()
 			.describe(
-				'Filter list to only include suites in this RSID list (comma-delimited)',
+				'Filter list to only include suites in this RSID list (with commas between them)',
 			),
 		rsidContains: z
 			.string()
@@ -2004,9 +2006,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			)
 			.min(1)
 			.optional()
-			.describe(
-				'Comma-delimited list of additional suite metadata fields to include on response',
-			),
+			.describe('More additional suite metadata fields to include on response'),
 		rsid: segment,
 	}),
 	'reportSuites.listTimezones': z.strictObject({}),
@@ -2041,7 +2041,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional virtual report suite metadata fields to include on response',
+				'More additional virtual report suite metadata fields to include on response',
 			),
 		idContains: z
 			.string()
@@ -2076,7 +2076,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional virtual report suite metadata fields to include on response',
+				'More additional virtual report suite metadata fields to include on response',
 			),
 		id: segment,
 	}),
@@ -2084,7 +2084,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 		body: z.record(z.string(), z.json()),
 	}),
 	'virtualReportSuites.create': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			name: id,
 			description,
 			parentRsid: rsid,
@@ -2110,7 +2110,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 	'virtualReportSuites.update': z.strictObject({
 		id: segment,
 		body: z
-			.looseObject({
+			.strictObject({
 				name: id.optional(),
 				description,
 				parentRsid: rsid.optional(),
@@ -2209,7 +2209,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-delimited list of additional project metadata fields to include on response.',
+				'More additional project metadata fields to include on response.',
 			),
 		limit: paging.limit,
 		page: paging.page,

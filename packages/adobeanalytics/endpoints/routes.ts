@@ -309,7 +309,7 @@ export const routes = {
 	},
 	'projects.list': {
 		method: 'GET',
-		path: '/projects',
+		path: '/projects?pagination=true',
 		query: [
 			'includeType',
 			'expansion',

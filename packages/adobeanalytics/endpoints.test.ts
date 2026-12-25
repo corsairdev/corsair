@@ -384,6 +384,11 @@ it.each<[string, Json, string]>([
 		'body.rsid',
 	],
 	['tags.removeFromComponents', { componentType: 'segment' }, 'componentIds'],
+	[
+		'virtualReportSuites.create',
+		{ body: { name: 'a', parentRsid: 'b', owner: 1 } },
+		'body',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -436,4 +441,14 @@ it('leaves the logins of upload accounts out of every reply', async () => {
 			const said = await call(c.id, c.args).then(JSON.stringify, String);
 			expect(said).not.toContain('private');
 		}
+});
+
+it('asks for project pages, which Adobe otherwise returns whole', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json({ content: [] }));
+	await call('projects.list', { limit: 5 });
+	const { searchParams } = new URL(String(spy.mock.calls[0]![0]));
+	expect([searchParams.get('pagination'), searchParams.get('limit')]).toEqual([
+		'true',
+		'5',
+	]);
 });
