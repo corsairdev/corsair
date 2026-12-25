@@ -731,7 +731,8 @@ export const routes = {
 		body: 'json',
 		wrap: 'document',
 		riskLevel: 'destructive',
-		description: 'Change a document of an order.',
+		description:
+			'Change a document of an order. Give at least one field to change.',
 	},
 	'documents.delete': {
 		method: 'DELETE',
@@ -978,6 +979,7 @@ export const routes = {
 		method: 'GET',
 		path: '/customers/{customer_id}/orders/status/{status}.json',
 		query: ['fields', 'limit', 'page'],
+		phrases: ['status'],
 		riskLevel: 'read',
 		description: 'List the orders of a customer with a status.',
 	},

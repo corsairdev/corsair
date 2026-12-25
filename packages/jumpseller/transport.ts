@@ -7,6 +7,8 @@ export type Route = {
 	query?: readonly string[];
 	/** Query lists sent as one comma-separated value. */
 	comma?: readonly string[];
+	/** Path fields whose values come from a fixed list and can hold a space. */
+	phrases?: readonly string[];
 	body?: 'json' | 'form' | 'multipart' | 'raw';
 	/** The name the fields are wrapped in. */
 	wrap?: string;
@@ -130,12 +132,14 @@ function refused(route: Route, data: unknown) {
 
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
-function segment(name: string, value: unknown) {
+function segment(name: string, value: unknown, phrase = false) {
 	const text = String(value ?? '');
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(text)
+		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(
+			phrase ? text.replaceAll(' ', '_') : text,
+		)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -227,7 +231,7 @@ export async function run(
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		used.add(name);
-		return segment(name, args[name]);
+		return segment(name, args[name], route.phrases?.includes(name));
 	});
 	const url = new URL(target.base + path);
 	for (const [name, value] of Object.entries(target.query ?? {}))
@@ -331,9 +335,7 @@ export async function run(
 		);
 	};
 	if (file) {
-		// A file has a name; JSON without one can be a refusal.
-		if (type === 'application/json' && !filename(response))
-			checked(parse(bytes.toString('utf8')));
+		// What the file says is its own: JSON with an "error" in it is still the file.
 		if (!bytes.length) throw new Error(`Jumpseller ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),

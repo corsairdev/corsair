@@ -80,7 +80,7 @@ pnpm add @corsair-dev/jumpseller
 | `documents.delete` | `jumpseller.api.documents.delete` | `destructive` | Delete a document from an order. |
 | `documents.list` | `jumpseller.api.documents.list` | `read` | List the documents of all orders, such as invoices. |
 | `documents.listByOrder` | `jumpseller.api.documents.listByOrder` | `read` | List the documents of one order. The reference names no paging for it, so exactly 50 records can mean that there are more. |
-| `documents.update` | `jumpseller.api.documents.update` | `destructive` | Change a document of an order. |
+| `documents.update` | `jumpseller.api.documents.update` | `destructive` | Change a document of an order. Give at least one field to change. |
 | `fulfillments.count` | `jumpseller.api.fulfillments.count` | `read` | Count all shipments. |
 | `fulfillments.create` | `jumpseller.api.fulfillments.create` | `destructive` | Ship an order. Every type but manual books a shipment with that carrier, which can cost money. send_email decides whether the customer gets the shipping email. |
 | `fulfillments.get` | `jumpseller.api.fulfillments.get` | `read` | Get one shipment. |

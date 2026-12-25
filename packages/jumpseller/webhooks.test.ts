@@ -117,6 +117,7 @@ test('names no event whose body does not fit it', () => {
 		signed('order_paid', { product: { id: 1 } }),
 		signed('subscription_created', order),
 		signed('contact', order),
+		signed('contact', { customer: { id: 1, email: 'private@example.com' } }),
 		signed('store_deleted', order),
 		signed('constructor', order),
 	])

@@ -383,3 +383,32 @@ it.each([
 	).rejects.toThrow('Invalid Jumpseller');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it.each([
+	['Pending Payment', 'Pending%20Payment'],
+	['Paid', 'Paid'],
+] as const)(
+	'lists the orders of a customer with the status %s',
+	async (status, part) => {
+		answer([]);
+		expect(
+			await api.orders.listByCustomerAndStatus({ customer_id: 7, status }),
+		).toEqual([]);
+		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+			`/v1/customers/7/orders/status/${part}.json`,
+		);
+	},
+);
+
+it.each(['Pending%20Payment', 'pending_payment', 'Paid/../..', ''])(
+	'takes no other status in the path: %s',
+	async (status) => {
+		await expect(
+			(api as unknown as Loose).orders!.listByCustomerAndStatus!({
+				customer_id: 7,
+				status,
+			}),
+		).rejects.toThrow('Invalid');
+		expect(mock).not.toHaveBeenCalled();
+	},
+);

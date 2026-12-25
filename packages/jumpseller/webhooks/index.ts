@@ -106,7 +106,7 @@ function read(
 		kind === 'subscription'
 			? inner || 'recurring_period' in value || 'next_order_date' in value
 			: loose
-				? !value.order && !value.product
+				? !value.order && !value.product && !value.customer
 				: inner;
 	const found = record.safeParse(loose ? (inner ?? value) : inner);
 	if (!fits || !found.success) return undefined;
