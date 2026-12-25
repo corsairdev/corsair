@@ -32,7 +32,7 @@ const link = z.url({ protocol: /^https$/ });
 const tongue = z
 	.string()
 	.regex(
-		/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/,
+		/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/,
 		'Give a language code, such as en or pt-br',
 	);
 
@@ -1579,7 +1579,14 @@ export const tavusEndpointInputSchemas = {
 			'Give at least one value to change',
 		)
 		.refine(
-			(value) => !(value.clear ?? []).some((name) => name in value),
+			(value) =>
+				!(value.clear ?? []).some(
+					(name) =>
+						name
+							.split('.')
+							.reduce<unknown>((part, key) => Object(part)[key], value) !==
+						undefined,
+				),
 			'Do not give a value for a setting you clear',
 		)
 		.refine(
@@ -2068,7 +2075,14 @@ export const tavusEndpointInputSchemas = {
 			'Give at least one value to change',
 		)
 		.refine(
-			(value) => !(value.clear ?? []).some((name) => name in value),
+			(value) =>
+				!(value.clear ?? []).some(
+					(name) =>
+						name
+							.split('.')
+							.reduce<unknown>((part, key) => Object(part)[key], value) !==
+						undefined,
+				),
 			'Do not give a value for a setting you clear',
 		)
 		.refine(

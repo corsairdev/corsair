@@ -94,6 +94,8 @@ export async function unsubscribe(
 		// Somebody may have put in another address since.
 		if (!target || (await tavus.address()) !== target) return;
 		await tavus.save([
+			// Tavus then refuses it when somebody has just put in another one.
+			{ op: 'test', path: '/callback_url', value: target },
 			{ op: 'add', path: '/callback_url', value: null },
 			{ op: 'add', path: '/callback_secret', value: null },
 		]);

@@ -223,6 +223,7 @@ describe('setup', () => {
 		replies = [has(target), has(null), has('https://other.example.org')];
 		await contract.unsubscribe!(ctx, subscription);
 		expect(calls[1]?.body).toEqual([
+			{ op: 'test', path: '/callback_url', value: target },
 			{ op: 'add', path: '/callback_url', value: null },
 			{ op: 'add', path: '/callback_secret', value: null },
 		]);

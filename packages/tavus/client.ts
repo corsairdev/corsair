@@ -77,11 +77,11 @@ function names(part: unknown) {
 }
 /** PALs hold keys of models and voices, tools hold keys and headers of the addresses they call. */
 // A reply can have any shape here, before its schema has seen it.
-function clean(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(clean);
+function clean(value: unknown, name = ''): unknown {
+	if (Array.isArray(value)) return value.map((entry) => clean(entry));
 	if (typeof value !== 'object' || value === null) return value;
 	// What a tool or an action after a conversation calls has a method beside its address.
-	const request = 'method' in value;
+	const request = 'method' in value || name === 'api';
 	return Object.fromEntries(
 		Object.entries(value).map(([name, part]) => {
 			if (/^(api_key|callback_secret|oauth_state|password)$/.test(name))
@@ -98,7 +98,7 @@ function clean(value: unknown): unknown {
 					(name === 'url' && request))
 			)
 				return [name, address(part)];
-			return [name, clean(part)];
+			return [name, clean(part, name)];
 		}),
 	);
 }
@@ -125,7 +125,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	return clean(await ask(call, id, args));
 }
 
-export type Step = { op: 'add' | 'remove'; path: string; value?: unknown };
+export type Step = {
+	op: 'add' | 'remove' | 'test';
+	path: string;
+	value?: unknown;
+};
 
 /** Tavus answers 304 when a record has these values already. That is no failure. */
 async function patch(
@@ -170,7 +174,14 @@ function steps(
 						out.push({ op: 'add', path: `/layers/${layer}/${name}`, value });
 			}
 	}
-	for (const name of clear) {
+	// A PAL has a voice of Tavus or one of another service, so the new one takes the place of the other.
+	const { voice_id, external_voice_id } = Object(Object(layers).tts);
+	const other = voice_id
+		? ['layers.tts.external_voice_id']
+		: external_voice_id
+			? ['layers.tts.voice_id']
+			: [];
+	for (const name of [...other, ...clear]) {
 		const parts = name.split('.');
 		const old = parts.reduce<unknown>(
 			(part, key) => (plain(part) ? part[key] : undefined),
@@ -191,6 +202,15 @@ const PICTURES = [
 	'image/heif',
 ];
 const MB = 1024 * 1024;
+
+/** The server of an address. A placeholder in it makes it differ from every other. */
+function host(address: unknown) {
+	try {
+		return new URL(String(address)).host;
+	} catch {
+		return address;
+	}
+}
 
 const delivery = (api: unknown, connectors: unknown) =>
 	api
@@ -340,6 +360,15 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 			)
 				throw new Error(
 					'This tool holds a key or headers, which would be lost. Nothing was changed. Change where it calls in Tavus.',
+				);
+			if (
+				plain(api) &&
+				api.url &&
+				host(api.url) !== host(old.url) &&
+				Object.keys(Object(old.query_params)).length
+			)
+				throw new Error(
+					'This tool sends values in its address, which would go to another server. Nothing was changed. Make a new tool for it.',
 				);
 			// What the tool does not have comes back as null.
 			const kept = Object.fromEntries(

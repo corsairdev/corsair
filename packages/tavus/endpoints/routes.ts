@@ -77,7 +77,6 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/faces/image-validation',
 		body: 'json',
-		contentType: 'multipart/form-data',
 		riskLevel: 'read',
 		description: 'Checks a picture before faces.create.',
 	},

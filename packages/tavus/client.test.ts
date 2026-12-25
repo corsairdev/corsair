@@ -248,6 +248,21 @@ test('changes a PAL field by field and leaves the rest', async () => {
 	expect(JSON.stringify(reply)).not.toContain('private');
 });
 
+test.each([
+	['voice_id', 'external_voice_id'],
+	['external_voice_id', 'voice_id'],
+])('a new %s takes the place of %s', async (wanted, old) => {
+	replies = [json({ ...pal, layers: { tts: { [old]: 'a' } } }), json(pal)];
+	await send(options, 'pals.update', {
+		pal_id,
+		layers: { tts: { [wanted]: 'b' } },
+	});
+	expect(calls[1]?.body).toEqual([
+		{ op: 'add', path: `/layers/tts/${wanted}`, value: 'b' },
+		{ op: 'remove', path: `/layers/tts/${old}` },
+	]);
+});
+
 test('changes nothing on a PAL it could not read, or that has the values already', async () => {
 	replies = [
 		json({ data: 'odd' }),
@@ -358,6 +373,14 @@ const tool = {
 		},
 	},
 };
+
+test('hides the address of a tool that names no method', async () => {
+	const { method: _, ...api } = tool.delivery.api;
+	replies = [json({ ...tool, delivery: { api } })];
+	expect(
+		JSON.stringify(await send(options, 'tools.get', { tool_id })),
+	).not.toContain('private');
+});
 
 test('shows tools, connections and what ran after a conversation without secrets', async () => {
 	replies = [
@@ -497,6 +520,41 @@ test('keeps where a tool calls, and refuses to lose its key', async () => {
 	expect(calls).toHaveLength(5);
 });
 
+test('sends the values of a tool to no other server', async () => {
+	const held = {
+		...tool,
+		delivery: {
+			api: { url: 'https://api.example.org/a', query_params: { a: '1' } },
+		},
+	};
+	replies = [json(held)];
+	const error = await failure(
+		send(options, 'tools.update', {
+			tool_id,
+			api: { url: 'https://other.example.org/a' },
+		}),
+	);
+	expect(error.message).toContain('another server');
+	expect(calls).toHaveLength(1);
+});
+
+test.each<[Id, object, string]>([
+	['tools.list', { limit: 1 }, 'GET tools?limit=1'],
+	['pals.listTools', { pal_id }, `GET pals/${pal_id}/tools`],
+	['connectors.list', {}, 'GET connectors'],
+	[
+		'connectors.reconnect',
+		{ connector_id: 'c8-1' },
+		'POST connectors/c8-1/oauth/reconnect',
+	],
+])('%s hides what it finds', async (id, args, path) => {
+	replies = [json({ data: [tool], oauth_state: 'private' })];
+	expect(JSON.stringify(await send(options, id, { ...args }))).not.toContain(
+		'private',
+	);
+	expect(calls.map(({ method, url }) => `${method} ${url}`)).toEqual([path]);
+});
+
 test('checks a picture as it is, and only a picture', async () => {
 	const image = {
 		base64: Buffer.from('JPEG').toString('base64'),
@@ -515,6 +573,10 @@ test('checks a picture as it is, and only a picture', async () => {
 			},
 		},
 	]);
+	const [, init] = jest.mocked(fetch).mock.calls[0] ?? [];
+	expect(new Headers(init?.headers).get('content-type')).toBe(
+		'application/json',
+	);
 	expect(
 		(
 			await failure(
@@ -549,6 +611,11 @@ const documented: [Id, object][] = [
 		'conversations.sendMessage',
 		{ conversation_id, text: 'What are your opening hours?' },
 	],
+	[
+		'pals.update',
+		{ pal_id, layers: { stt: { hotwords: 'a' } }, clear: ['objectives_id'] },
+	],
+	['pals.update', { pal_id, languages: ['en-us-x-southern', 'PT-br'] }],
 	[
 		'conversations.joinMeeting',
 		{ pal_id, meeting_url: 'https://us02web.zoom.us/j/123456789' },
@@ -686,6 +753,15 @@ test.each<[Id, object]>([
 	['pals.create', { pal_name: 'A', default_face_id: face_id }],
 	['pals.update', { pal_id }],
 	['pals.update', { pal_id, greeting: 'Hi', clear: ['greeting'] }],
+	[
+		'pals.update',
+		{
+			pal_id,
+			layers: { stt: { hotwords: 'a' } },
+			clear: ['layers.stt.hotwords'],
+		},
+	],
+	['pals.update', { pal_id, languages: ['English, please'] }],
 	['pals.update', { pal_id, layers: { conferencing: { username: 'anna' } } }],
 	['pals.update', { pal_id, layers: { llm: { api_key: 'a' } } }],
 	['pals.setMeetingEmail', { pal_id, username: 'acme-anna' }],
