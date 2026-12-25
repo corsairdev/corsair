@@ -1,0 +1,428 @@
+---
+title: "Lofty API: Tasks"
+sidebarTitle: "Tasks"
+description: "Lofty API reference for Tasks: 8 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a new follow-up task or appointment on the target lead. Whether an appointment or a regular task is created depends on the payload's type field.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.tasks.create({
+	body: { type: 'Call' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content?: string,
+  leadId?: string | number,
+  type: string,
+  assignedRole?: string,
+  startAt?: string,
+  endAt?: string,
+  timeZoneCode?: string,
+  address?: string,
+  assignedRoleId?: string | number,
+  ownerUserId?: string | number,
+  participants?: {
+    agents?: (string | number)[],
+    leads?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes a task or appointment by ID. You need manage permission on the entry's lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.tasks.delete({ taskId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | ID of the task or appointment to delete. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## finish
+
+`tasks.finish`
+
+Marks a task or appointment as completed. You need manage permission on the entry's lead. Smart-plan tasks cannot be finished through this call (TASK_IS_SMARTPLAN).
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.tasks.finish({ taskId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | ID of the task or appointment to finish. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns a single task or appointment by its ID. Tasks and appointments share the same taskId namespace; the endpoint resolves the target automatically. You need manage permission on the task's lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.tasks.get({ taskId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | ID of the task or appointment to retrieve. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  creatorId?: number | string | null,
+  content?: string | null,
+  type?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeZoneCode?: string | null,
+  allDay?: boolean | null,
+  finishFlag?: boolean | null,
+  overdueFlag?: boolean | null,
+  finishTime?: string | null,
+  createTime?: string | null,
+  lastUpdate?: string | null,
+  leadName?: string | null,
+  leadEmail?: string | null,
+  leadPhone?: string | null,
+  leadFirstName?: string | null,
+  leadLastName?: string | null,
+  reminderType?: number | string | null,
+  assignedRole?: string | null,
+  assignedUser?: string | null,
+  teamId?: number | string | null,
+  subject?: string | null,
+  body?: string | null,
+  assignedUserId?: number | string | null,
+  pipelineId?: number | string | null,
+  queryInfo?: string | null,
+  leadUserId?: number | string | null,
+  queryId?: number | string | null,
+  address?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForLead
+
+`tasks.listForLead`
+
+Returns all tasks and appointments attached to the given lead. You need manage permission on the lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.tasks.listForLead({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose tasks and appointments to return. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  creatorId?: number | string | null,
+  content?: string | null,
+  type?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeZoneCode?: string | null,
+  allDay?: boolean | null,
+  finishFlag?: boolean | null,
+  overdueFlag?: boolean | null,
+  finishTime?: string | null,
+  createTime?: string | null,
+  lastUpdate?: string | null,
+  leadName?: string | null,
+  leadEmail?: string | null,
+  leadPhone?: string | null,
+  leadFirstName?: string | null,
+  leadLastName?: string | null,
+  reminderType?: number | string | null,
+  assignedRole?: string | null,
+  assignedUser?: string | null,
+  teamId?: number | string | null,
+  subject?: string | null,
+  body?: string | null,
+  assignedUserId?: number | string | null,
+  pipelineId?: number | string | null,
+  queryInfo?: string | null,
+  leadUserId?: number | string | null,
+  queryId?: number | string | null,
+  address?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`tasks.listMine`
+
+Returns tasks assigned to you, sorted by startTime descending. Supports cursor-based pagination via currentId (offset) + limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.tasks.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number \| null` | No | User ID to query tasks for. |
+| `currentId` | `string \| number` | No | Cursor-based pagination anchor. |
+| `limit` | `number` | No | Page size, 1–100. |
+| `timeZoneCode` | `string \| null` | No | IANA timezone code (e.g. 'America/New_York'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  creatorId?: number | string | null,
+  content?: string | null,
+  type?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeZoneCode?: string | null,
+  allDay?: boolean | null,
+  finishFlag?: boolean | null,
+  overdueFlag?: boolean | null,
+  finishTime?: string | null,
+  createTime?: string | null,
+  lastUpdate?: string | null,
+  leadName?: string | null,
+  leadEmail?: string | null,
+  leadPhone?: string | null,
+  leadFirstName?: string | null,
+  leadLastName?: string | null,
+  reminderType?: number | string | null,
+  assignedRole?: string | null,
+  assignedUser?: string | null,
+  teamId?: number | string | null,
+  subject?: string | null,
+  body?: string | null,
+  assignedUserId?: number | string | null,
+  pipelineId?: number | string | null,
+  queryInfo?: string | null,
+  leadUserId?: number | string | null,
+  queryId?: number | string | null,
+  address?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`tasks.reopen`
+
+Reopens a task or appointment, reverting it to the not-finished state - the opposite of Finish Task. You need manage permission on the entry's lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.tasks.reopen({ taskId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | ID of the task or appointment to revert to not-completed. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates a task or appointment. Only the fields you send change. Use tasks.finish and tasks.reopen for its state.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.tasks.update({
+	taskId: 563172647619608,
+	body: { content: 'Send an email to my lead' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | ID of the task or appointment to update. Starts at 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content?: string,
+  startAt?: string,
+  endAt?: string,
+  timeZoneCode?: string,
+  address?: string,
+  assignedRoleId?: string | number,
+  ownerUserId?: string | number,
+  participants?: {
+    agents?: (string | number)[],
+    leads?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

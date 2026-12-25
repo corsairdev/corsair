@@ -755,6 +755,7 @@ export const BaseProviders = [
 	'hotmart',
 	'jobtread',
 	'krisp',
+	'lofty',
 	'memberful',
 	'meraki',
 	'onepagecrm',
@@ -2571,6 +2572,7 @@ export const ProviderDisplayNames = {
 	hotmart: 'Hotmart',
 	jobtread: 'JobTread',
 	krisp: 'Krisp',
+	lofty: 'Lofty',
 	memberful: 'Memberful',
 	meraki: 'Cisco Meraki',
 	onepagecrm: 'OnePageCRM',
@@ -4394,6 +4396,7 @@ export type AllProviders =
 	| 'hotmart'
 	| 'jobtread'
 	| 'krisp'
+	| 'lofty'
 	| 'memberful'
 	| 'meraki'
 	| 'onepagecrm'
