@@ -1,0 +1,536 @@
+---
+title: "Guesty API: Expenses"
+sidebarTitle: "Expenses"
+description: "Guesty API reference for Expenses: 6 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachments
+
+`expenses.addAttachments`
+
+Adds one or more attachments to an existing expense without replacing previously added ones. Accepts up to 10 attachments per request. Each attachment requires: url, urlThumbnail, extension, and fileName. Needs a paid Guesty add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.expenses.addAttachments({
+	id: '67890123-e89b-12d3-a456-426614174000',
+	body: {
+		attachments: [{
+			url: 'https://cdn.filepicker.io/api/file/bBnKEk8TlmJAUHcLApRx',
+			urlThumbnail: 'https://cdn.filepicker.io/api/file/bBnKEk8TlmJAUHcLApRx',
+			extension: 'pdf',
+			fileName: 'receipt.pdf',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID (UUID) |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments: {
+    url: string,
+    urlThumbnail: string,
+    extension: string,
+    fileName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    url?: string | null,
+    urlThumbnail?: string | null,
+    publicId?: number | string | null,
+    originalExtension?: string | null,
+    originalFilename?: string | null,
+    bytes?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  currentVersionId?: number | string | null,
+  createdBy?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  vendorId?: number | string | null,
+  currency?: string | null,
+  listingId?: number | string | null,
+  ownerId?: number | string | null,
+  taskId?: number | string | null,
+  reservationId?: number | string | null,
+  expenseRuleId?: number | string | null,
+  originType?: string | null,
+  name?: string | null,
+  categoryId?: number | string | null,
+  description?: string | null,
+  expenseRuleShare?: JsonValue[] | null,
+  taxCategoryCode?: string | null,
+  taxName?: string | null,
+  taxDescription?: string | null,
+  taxPayeeTypes?: string[] | null,
+  externalRefId?: number | string | null,
+  currentVersion?: {
+    amount?: number | string | null,
+    expenseDate?: string | null,
+    status?: string | null,
+    taxAmount?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`expenses.cancel`
+
+Sets the expense status to CANCELED, deletes all associated Journal Entries. Supports cancellation of expenses in SCHEDULED, SUBMITTED, or INSUFFICIENT_FUNDS status. Rejects cancellation for PAID or already CANCELED expenses. Rejects cancellation when any associated Journal Entry is locked, reconciled, or disbursed. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.expenses.cancel({ id: '67890123-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID (UUID) to cancel |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`expenses.create`
+
+Creates a new manual expense. Validates the expense date against the lock period and rejects creation if the date is locked. Required fields: name, expenseDate, categoryId, chargeableAmount, currency, paymentShareAmountType, revenueShareAmountType, shares, and shareOption. Type (owner_charge or pmc_expense) is optional. If omitted, it is derived from the shares array: PMC_EXPENSE when PMC pays (or both PMC and Owner pay), OWNER_CHARGE when only Owner pays. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.expenses.create({
+	body: {
+		name: 'Full feat Exp Rule',
+		expenseDate: '2025-05-16',
+		categoryId: '091b9801-e66f-4bcc-bca7-69536e18bc1d',
+		chargeableAmount: 20,
+		currency: 'USD',
+		paymentShareAmountType: 'fixed',
+		revenueShareAmountType: 'percent',
+		shares: [{ type: 'payment', businessEntityType: 'OWNER', share: 1 }, { type: 'revenue', businessEntityType: 'PMC', share: 0.3 }, { type: 'revenue', businessEntityType: 'VENDOR', share: 0.7 }],
+		shareOption: 'owner_pays_to_pmc',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: owner_charge | pmc_expense,
+  name: string,
+  expenseDate: string,
+  categoryId: number | string,
+  description?: string,
+  chargeableAmount: number,
+  currency: string,
+  paymentShareAmountType: fixed | percent,
+  revenueShareAmountType: fixed | percent,
+  taxCategoryCode?: vat | gst,
+  taxCategoryId?: number | string,
+  taxName?: string,
+  taxDescription?: string,
+  taxAmountType?: percent,
+  taxAmount?: number,
+  taxPayeeTypes?: (VENDOR | PMC | OWNER)[],
+  isPmcAsVendor?: boolean,
+  vendorId?: number | string,
+  reservationId?: number | string,
+  externalRefId?: number | string,
+  owners?: {
+    ownerId: number | string,
+    listingId?: number | string
+  }[],
+  listingIds?: string[],
+  shares: {
+    type: revenue | payment,
+    businessEntityType: OWNER | GUEST | PMC | VENDOR | CHANNEL | GOV,
+    share: number
+  }[],
+  shareOption: pmc_pays_to_vendor | owner_pays_to_vendor | pmc_and_owner_pay_to_vendor | owner_pays_to_pmc_and_vendor | owner_pays_to_pmc,
+  attachments?: {
+    url: string,
+    urlThumbnail: string,
+    extension: string,
+    fileName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    url?: string | null,
+    urlThumbnail?: string | null,
+    publicId?: number | string | null,
+    originalExtension?: string | null,
+    originalFilename?: string | null,
+    bytes?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  currentVersionId?: number | string | null,
+  createdBy?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  vendorId?: number | string | null,
+  currency?: string | null,
+  listingId?: number | string | null,
+  ownerId?: number | string | null,
+  taskId?: number | string | null,
+  reservationId?: number | string | null,
+  expenseRuleId?: number | string | null,
+  originType?: string | null,
+  name?: string | null,
+  categoryId?: number | string | null,
+  description?: string | null,
+  expenseRuleShare?: JsonValue[] | null,
+  taxCategoryCode?: string | null,
+  taxName?: string | null,
+  taxDescription?: string | null,
+  taxPayeeTypes?: string[] | null,
+  externalRefId?: number | string | null,
+  currentVersion?: {
+    amount?: number | string | null,
+    expenseDate?: string | null,
+    status?: string | null,
+    taxAmount?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAttachment
+
+`expenses.deleteAttachment`
+
+Deletes a single attachment from an existing expense by its attachment ID. Returns the updated expense after the attachment is removed. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.expenses.deleteAttachment({ id: '67890123-e89b-12d3-a456-426614174000', attachmentId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID (UUID) |
+| `attachmentId` | `number \| string` | Yes | Attachment ID (string) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    url?: string | null,
+    urlThumbnail?: string | null,
+    publicId?: number | string | null,
+    originalExtension?: string | null,
+    originalFilename?: string | null,
+    bytes?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  currentVersionId?: number | string | null,
+  createdBy?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  vendorId?: number | string | null,
+  currency?: string | null,
+  listingId?: number | string | null,
+  ownerId?: number | string | null,
+  taskId?: number | string | null,
+  reservationId?: number | string | null,
+  expenseRuleId?: number | string | null,
+  originType?: string | null,
+  name?: string | null,
+  categoryId?: number | string | null,
+  description?: string | null,
+  expenseRuleShare?: JsonValue[] | null,
+  taxCategoryCode?: string | null,
+  taxName?: string | null,
+  taxDescription?: string | null,
+  taxPayeeTypes?: string[] | null,
+  externalRefId?: number | string | null,
+  currentVersion?: {
+    amount?: number | string | null,
+    expenseDate?: string | null,
+    status?: string | null,
+    taxAmount?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`expenses.get`
+
+Retrieves a specific expense by its ID. Returns expense details including current version (amount, status, dates) and attachments. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.expenses.get({ id: '67890123-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Expense ID (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    url?: string | null,
+    urlThumbnail?: string | null,
+    publicId?: number | string | null,
+    originalExtension?: string | null,
+    originalFilename?: string | null,
+    bytes?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  currentVersionId?: number | string | null,
+  createdBy?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  vendorId?: number | string | null,
+  currency?: string | null,
+  listingId?: number | string | null,
+  ownerId?: number | string | null,
+  taskId?: number | string | null,
+  reservationId?: number | string | null,
+  expenseRuleId?: number | string | null,
+  originType?: string | null,
+  name?: string | null,
+  categoryId?: number | string | null,
+  description?: string | null,
+  expenseRuleShare?: JsonValue[] | null,
+  taxCategoryCode?: string | null,
+  taxName?: string | null,
+  taxDescription?: string | null,
+  taxPayeeTypes?: string[] | null,
+  externalRefId?: number | string | null,
+  currentVersion?: {
+    amount?: number | string | null,
+    expenseDate?: string | null,
+    status?: string | null,
+    taxAmount?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+Retrieves expenses with optional filtering and pagination. Filters by status (comma-separated), category, vendor, owner, listing, reservation IDs, and date ranges. Returns up to 100 items per page. Defaults to 50 items, sorted by creation date descending. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.expenses.list({
+	limit: 50,
+	status: ['scheduled', 'submitted'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(scheduled \| submitted \| insufficient_funds \| paid \| canceled)[]` | No | Comma-separated expense statuses to filter by. Valid values: scheduled, submitted, insufficient_funds, paid, canceled |
+| `categoryId` | `number \| string` | No | Category ID to filter expenses by |
+| `vendorId` | `number \| string` | No | Vendor ID to filter expenses by (MongoDB ObjectId) |
+| `ownerId` | `number \| string` | No | Owner ID to filter expenses by (MongoDB ObjectId) |
+| `listingId` | `number \| string` | No | Listing ID to filter expenses by (MongoDB ObjectId) |
+| `reservationId` | `number \| string` | No | Reservation ID to filter expenses by (MongoDB ObjectId) |
+| `expenseRuleId` | `number \| string` | No | Expense Rule ID to filter expenses by |
+| `expenseDateFrom` | `string` | No | Filter expenses from this date (inclusive, ISO date format) |
+| `expenseDateTo` | `string` | No | Filter expenses to this date (inclusive, ISO date format) |
+| `limit` | `number` | No | 50 if you leave it out, 100 at most. |
+| `skip` | `number` | No | Number of expenses to skip for pagination |
+| `sortBy` | `expenseDate \| createdAt \| amount` | No | Field to sort expenses by |
+| `sortOrder` | `ASC \| DESC` | No | Sort order for the results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    url?: string | null,
+    urlThumbnail?: string | null,
+    publicId?: number | string | null,
+    originalExtension?: string | null,
+    originalFilename?: string | null,
+    bytes?: number | string | null,
+    id?: number | string | null
+  }[] | null,
+  id?: number | string | null,
+  customerAccountId?: number | string | null,
+  currentVersionId?: number | string | null,
+  createdBy?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  vendorId?: number | string | null,
+  currency?: string | null,
+  listingId?: number | string | null,
+  ownerId?: number | string | null,
+  taskId?: number | string | null,
+  reservationId?: number | string | null,
+  expenseRuleId?: number | string | null,
+  originType?: string | null,
+  name?: string | null,
+  categoryId?: number | string | null,
+  description?: string | null,
+  expenseRuleShare?: JsonValue[] | null,
+  taxCategoryCode?: string | null,
+  taxName?: string | null,
+  taxDescription?: string | null,
+  taxPayeeTypes?: string[] | null,
+  externalRefId?: number | string | null,
+  currentVersion?: {
+    amount?: number | string | null,
+    expenseDate?: string | null,
+    status?: string | null,
+    taxAmount?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

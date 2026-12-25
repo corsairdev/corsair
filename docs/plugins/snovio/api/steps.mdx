@@ -1,0 +1,220 @@
+---
+title: "Snov.io API: Steps"
+sidebarTitle: "Steps"
+description: "Snov.io API reference for Steps: 4 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteContent
+
+`steps.deleteContent`
+
+Delete one version of the email of a step. The last version cannot be deleted. Only while the campaign is a draft, paused or scheduled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snovio.api.steps.deleteContent({ campaign_id: 25, step_id: 25, content_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `step_id` | `string \| number` | Yes | ID of the email step: its _ref in campaigns.get. |
+| `content_id` | `string \| number` | Yes | ID of the version, from content in campaigns.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContent
+
+`steps.getContent`
+
+Get one version of the email of a step.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.steps.getContent({ campaign_id: 25, step_id: 25, content_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `step_id` | `string \| number` | Yes | ID of the email step: its _ref in campaigns.get. |
+| `content_id` | `string \| number` | Yes | ID of the version, from content in campaigns.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  plain_text?: boolean | number | string | null,
+  usage?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`steps.updateContent`
+
+Change parts of one version of the email of a step. What you leave out stays. A campaign that is scheduled sends the new text. Only while the campaign is a draft, paused or scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.steps.updateContent({
+	campaign_id: 25,
+	step_id: 25,
+	content_id: 25,
+	subject: 'Updated subject',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `step_id` | `string \| number` | Yes | ID of the email step: its _ref in campaigns.get. |
+| `content_id` | `string \| number` | Yes | ID of the version, from content in campaigns.get. |
+| `subject` | `string` | No | Subject. It can hold &#123;&#123;variables&#125;&#125;. |
+| `body` | `string` | No | HTML text. |
+| `plain_text` | `boolean` | No | true sends plain text. |
+| `usage` | `active \| pause` | No | Whether this version is used. |
+| `list_id` | `string \| number \| null` | No | ID of the list whose variables are checked, for a draft. Leave it out for the list of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  plain_text?: boolean | number | string | null,
+  usage?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## writeContent
+
+`steps.writeContent`
+
+Write one version of the email of a step. It overwrites what that version holds. Only while the campaign is a draft, paused or scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.steps.writeContent({
+	campaign_id: 25,
+	step_id: 25,
+	content_id: 11111,
+	subject: 'Hey, I have something for you',
+	body: '<p>Hi {{first_name}}</p>',
+	plain_text: false,
+	usage: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `step_id` | `string \| number` | Yes | ID of the email step: its _ref in campaigns.get. |
+| `content_id` | `string \| number` | Yes | ID of the version, from content in campaigns.get. |
+| `subject` | `string` | Yes | Subject. It can hold &#123;&#123;variables&#125;&#125;. |
+| `body` | `string` | Yes | HTML text. |
+| `plain_text` | `boolean` | Yes | true sends plain text. |
+| `usage` | `active \| pause` | Yes | Whether this version is used. |
+| `list_id` | `string \| number \| null` | No | ID of the list whose variables are checked, for a draft. Leave it out for the list of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  plain_text?: boolean | number | string | null,
+  usage?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,508 @@
+---
+title: "Novu API: Environments"
+sidebarTitle: "Environments"
+description: "Novu API reference for Environments: 7 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compare
+
+`environments.compare`
+
+Compare the workflows and layouts of two environments. Use the secret key of the target environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.environments.compare({
+	targetEnvironmentId: '507f1f77bcf86cd799439011',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetEnvironmentId` | `string \| number` | Yes | Target environment ID (MongoDB ObjectId) to compare against |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceEnvironmentId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceEnvironmentId?: string | number | null,
+  targetEnvironmentId?: string | number | null,
+  resources?: {
+    resourceType?: string | null,
+    sourceResource?: {
+      id?: string | number | null,
+      name?: string | null,
+      updatedBy?: {
+        _id?: string | number | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        externalId?: string | number | null,
+        email?: string | null
+      } | null,
+      updatedAt?: string | null
+    } | null,
+    targetResource?: {
+      id?: string | number | null,
+      name?: string | null,
+      updatedBy?: {
+        _id?: string | number | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        externalId?: string | number | null,
+        email?: string | null
+      } | null,
+      updatedAt?: string | null
+    } | null,
+    changes?: {
+      sourceResource?: {
+        id?: string | number | null,
+        name?: string | null,
+        updatedBy?: {
+          _id?: string | number | null,
+          firstName?: string | null,
+          lastName?: string | null,
+          externalId?: string | number | null,
+          email?: string | null
+        } | null,
+        updatedAt?: string | null
+      } | null,
+      targetResource?: {
+        id?: string | number | null,
+        name?: string | null,
+        updatedBy?: {
+          _id?: string | number | null,
+          firstName?: string | null,
+          lastName?: string | null,
+          externalId?: string | number | null,
+          email?: string | null
+        } | null,
+        updatedAt?: string | null
+      } | null,
+      resourceType?: string | null,
+      action?: string | null,
+      diffs?: {
+        previous?: Record<string, JsonValue> | null,
+        new?: Record<string, JsonValue> | null
+      } | null,
+      stepType?: string | null,
+      previousIndex?: number | string | null,
+      newIndex?: number | string | null
+    }[] | null,
+    summary?: {
+      added?: number | string | null,
+      modified?: number | string | null,
+      deleted?: number | string | null,
+      unchanged?: number | string | null
+    } | null,
+    dependencies?: {
+      resourceType?: string | null,
+      resourceId?: string | number | null,
+      resourceName?: string | null,
+      isBlocking?: boolean | null,
+      reason?: string | null
+    }[] | null
+  }[] | null,
+  summary?: {
+    totalEntities?: number | string | null,
+    totalChanges?: number | string | null,
+    hasChanges?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Create an environment. Copy its secret key from the dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.environments.create({
+	body: { name: 'Staging', color: '#FF5733' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  parentId?: string | number,
+  color: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  _organizationId?: string | number | null,
+  identifier?: string | null,
+  type?: string | null,
+  apiKeys?: {
+    key?: string | null,
+    _userId?: string | number | null,
+    hash?: string | null
+  }[] | null,
+  _parentId?: string | number | null,
+  slug?: string | null,
+  subscriberTokens?: {
+    requiredAt?: string | null,
+    lockedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List the environments of the organization. API keys are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.environments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  _organizationId?: string | number | null,
+  identifier?: string | null,
+  type?: string | null,
+  apiKeys?: {
+    key?: string | null,
+    _userId?: string | number | null,
+    hash?: string | null
+  }[] | null,
+  _parentId?: string | number | null,
+  slug?: string | null,
+  subscriberTokens?: {
+    requiredAt?: string | null,
+    lockedAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`environments.listTags`
+
+List the workflow tags used in an environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.environments.listTags({ environmentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number` | Yes | Environment internal ID (MongoDB ObjectId) or identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`environments.publish`
+
+Publish workflows, layouts and agents from Development to another environment, all of them unless you name some in resources. What Development no longer has is deleted there. Set dryRun to see the changes first. Use the secret key of the target environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.environments.publish({
+	targetEnvironmentId: '507f1f77bcf86cd799439011',
+	body: {
+		dryRun: true,
+		resources: [{ resourceType: 'workflow', resourceId: 'order-shipped' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetEnvironmentId` | `string \| number` | Yes | Target environment ID (MongoDB ObjectId) to publish resources to |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceEnvironmentId?: string | number,
+  dryRun: boolean,
+  resources?: {
+    resourceType: workflow | layout | agent,
+    resourceId: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    resourceType?: string | null,
+    successful?: {
+      resourceType?: string | null,
+      resourceId?: string | number | null,
+      resourceName?: string | null,
+      action?: string | null
+    }[] | null,
+    failed?: {
+      resourceType?: string | null,
+      resourceId?: string | number | null,
+      resourceName?: string | null,
+      error?: string | null,
+      stack?: string | null
+    }[] | null,
+    skipped?: {
+      resourceType?: string | null,
+      resourceId?: string | number | null,
+      resourceName?: string | null,
+      reason?: string | null
+    }[] | null,
+    totalProcessed?: number | string | null
+  }[] | null,
+  summary?: {
+    resources?: number | string | null,
+    successful?: number | string | null,
+    failed?: number | string | null,
+    skipped?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`environments.remove`
+
+Delete an environment with everything in it. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.environments.remove({ environmentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number` | Yes | The unique identifier of the environment |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`environments.update`
+
+Change an environment's name, color, inbound domain or bridge address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.environments.update({
+	environmentId: '507f1f77bcf86cd799439011',
+	body: { name: 'QA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| number` | Yes | The unique identifier of the environment |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  identifier?: string,
+  parentId?: string | number,
+  color?: string,
+  dns?: {
+    inboundParseDomain?: string
+  },
+  bridge?: {
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | null,
+  _organizationId?: string | number | null,
+  identifier?: string | null,
+  type?: string | null,
+  apiKeys?: {
+    key?: string | null,
+    _userId?: string | number | null,
+    hash?: string | null
+  }[] | null,
+  _parentId?: string | number | null,
+  slug?: string | null,
+  subscriberTokens?: {
+    requiredAt?: string | null,
+    lockedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

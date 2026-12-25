@@ -1,0 +1,5323 @@
+{
+  "id": "teable",
+  "displayName": "Teable",
+  "description": "Read and change the tables, records, fields, views, comments and automations in Teable.",
+  "npmPackageName": "@corsair-dev/teable",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 114,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://help.teable.ai/en/api-doc/overview",
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal access token"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "teable.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the user this connection acts as.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.automations.delete",
+      "shortPath": "automations.delete",
+      "description": "Delete an automation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Read one automation with its steps. The settings of the steps are left out, because they can hold tokens and passwords.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hasDraft",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, name?: string | null, description?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.automations.getRun",
+      "shortPath": "automations.getRun",
+      "description": "Read the steps of one run with their status, output and error. The input of each step is left out, because it can hold tokens and passwords. An output can hold one too, if the step fetched it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, status?: string | null, nodeId?: number | string | null, nodeType?: string | null, nodeName?: string | null, nodeCategory?: string | null, createdTime?: string | null, testedTime?: string | null, spent?: number | string | null, outputRaw?: JsonValue | null, outputVariables?: JsonValue | null, errorMsg?: JsonValue | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "List the automations of a project and whether they are on. The settings of the steps are left out, because they can hold tokens and passwords.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name?: string | null, description?: string | null, isActive?: boolean | null, hasDraft?: boolean | null, nodes?: { id?: string | null, type?: string | null, name?: string | null, description?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.automations.listRuns",
+      "shortPath": "automations.listRuns",
+      "description": "List the runs of an automation, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "success | failed | running | canceled | pending"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. Teable does not name its default, so send it."
+          },
+          {
+            "key": "createdTimeStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdTimeEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rowCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "runs",
+            "optional": false,
+            "type": "{ id?: number | string | null, status?: string | null, errorMsg?: JsonValue | null, spent?: number | string | null, createdTime?: string | null, retryOfRunId?: number | string | null, snapshotId?: number | string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.automations.rerun",
+      "shortPath": "automations.rerun",
+      "description": "Run a failed automation run again. Steps such as emails are sent again, unless it starts after them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ resumeFromNodeId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "newRunId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.automations.setActive",
+      "shortPath": "automations.setActive",
+      "description": "Turn an automation on or off. When it is on it runs by itself and can send messages. Turning it on also publishes its unpublished changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workflowId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ method: activate | deactivate }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.bases.create",
+      "shortPath": "bases.create",
+      "description": "Create an empty project in a space.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ spaceId: string, name: string, icon?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.bases.delete",
+      "shortPath": "bases.delete",
+      "description": "Move a project and all its tables to the trash. Restoring it is only possible in the Teable app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.bases.duplicate",
+      "shortPath": "bases.duplicate",
+      "description": "Copy a project into a space. Everyone in that space can open the copy, with the records if you include them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fromBaseId: string, spaceId: string, withRecords?: boolean, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.bases.get",
+      "shortPath": "bases.get",
+      "description": "Read one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collaboratorType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "restrictedAuthority",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enabledAuthority",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personalOrder",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "createdUser",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, avatar?: string | null } | null"
+          },
+          {
+            "key": "isCanary",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "v2Status",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isShared",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.bases.getPermissions",
+      "shortPath": "bases.getPermissions",
+      "description": "Read what this connection may do in a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "teable.api.bases.list",
+      "shortPath": "bases.list",
+      "description": "List every project (base) the account can open, with its space and role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "space | personal"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, spaceId?: number | string | null, icon?: string | null, role?: string | null, collaboratorType?: string | null, restrictedAuthority?: boolean | null, enabledAuthority?: boolean | null, lastModifiedTime?: string | null, createdTime?: string | null, createdBy?: string | null, personalOrder?: number | string | null, template?: JsonValue | null, createdUser?: { id?: number | string | null, name?: string | null, avatar?: string | null } | null, isCanary?: boolean | null, v2Status?: JsonValue | null, isShared?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.bases.listCollaborators",
+      "shortPath": "bases.listCollaborators",
+      "description": "List the people and departments that can open a project, with their roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 50."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "user | department"
+          },
+          {
+            "key": "includeSystem",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include bot users."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collaborators",
+            "optional": false,
+            "type": "({ userId?: number | string | null, userName?: string | null, email?: string | null, role?: string | null, avatar?: string | null, createdTime?: string | null, lastSignTime?: string | null, type?: string | null, resourceType?: string | null, isSystem?: boolean | null, billable?: boolean | null, base?: { id?: number | string | null, name?: string | null } | null } | { departmentId?: number | string | null, departmentName?: string | null, role?: string | null, createdTime?: string | null, type?: string | null, resourceType?: string | null, base?: { id?: number | string | null, name?: string | null } | null })[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.bases.listInSpace",
+      "shortPath": "bases.listInSpace",
+      "description": "List the projects in one space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, spaceId?: number | string | null, icon?: string | null, role?: string | null, collaboratorType?: string | null, restrictedAuthority?: boolean | null, enabledAuthority?: boolean | null, lastModifiedTime?: string | null, createdTime?: string | null, createdBy?: string | null, personalOrder?: number | string | null, template?: JsonValue | null, createdUser?: { id?: number | string | null, name?: string | null, avatar?: string | null } | null, isCanary?: boolean | null, v2Status?: JsonValue | null, isShared?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.bases.listUsers",
+      "shortPath": "bases.listUsers",
+      "description": "List the users of a project with their IDs, for user fields and mentions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, avatar?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.bases.update",
+      "shortPath": "bases.update",
+      "description": "Change the name or icon of a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, icon?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.comments.addReaction",
+      "shortPath": "comments.addReaction",
+      "description": "React to a comment with an emoji. Teable notifies its author.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reaction: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.comments.count",
+      "shortPath": "comments.count",
+      "description": "Count the comments on several records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recordIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ recordId?: number | string | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Comment on a record. Teable notifies the people who follow or are mentioned in the comments of the record, by email too if they have that on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: { type: p, children: ({ type: span, value: string } | { type: a, url: string, title: string } | { type: mention, value: string })[] }[], quoteId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "Delete your own comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.comments.follow",
+      "shortPath": "comments.follow",
+      "description": "Get notified about comments on a record.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List the comments on a record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 20."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "forward | backward"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id?: number | string | null, content?: ({ type?: string | null, value?: JsonValue | null, children?: JsonValue | null } | { type?: string | null, value?: JsonValue | null, path?: string | null, width?: number | string | null, url?: string | null })[] | null, createdBy?: { id?: number | string | null, name?: string | null, avatar?: string | null } | null, reaction?: { reaction?: string | null, user?: { id?: number | string | null, name?: string | null, avatar?: string | null }[] | null }[] | null, createdTime?: string | null, lastModifiedTime?: string | null, quoteId?: number | string | null, deletedTime?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.comments.removeReaction",
+      "shortPath": "comments.removeReaction",
+      "description": "Take back your reaction to a comment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reaction: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.comments.unfollow",
+      "shortPath": "comments.unfollow",
+      "description": "Stop notifications about comments on a record.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "Replace the text of your own comment. Teable notifies the people who follow or are mentioned in the comments of the record, by email too if they have that on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: { type: p, children: ({ type: span, value: string } | { type: a, url: string, title: string } | { type: mention, value: string })[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.dashboards.create",
+      "shortPath": "dashboards.create",
+      "description": "Create an empty dashboard.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.dashboards.delete",
+      "shortPath": "dashboards.delete",
+      "description": "Delete a dashboard with its charts. The tables stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.dashboards.get",
+      "shortPath": "dashboards.get",
+      "description": "Read one dashboard with its layout and the charts on it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ pluginInstallId?: number | string | null, x?: number | string | null, y?: number | string | null, w?: number | string | null, h?: number | string | null }[] | null"
+          },
+          {
+            "key": "pluginMap",
+            "optional": true,
+            "type": "Record<string, { id?: number | string | null, pluginInstallId?: number | string | null, name?: string | null, url?: string | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.dashboards.list",
+      "shortPath": "dashboards.list",
+      "description": "List the dashboards of a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ id: string, name?: string | null } | { id: string, name?: string | null }[])[]"
+      }
+    },
+    {
+      "path": "teable.api.dashboards.rename",
+      "shortPath": "dashboards.rename",
+      "description": "Rename a dashboard.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.fields.convert",
+      "shortPath": "fields.convert",
+      "description": "Change the type or settings of a field. Values that do not fit the new type are lost. Send the whole field: settings you leave out go back to their defaults, and a select option that is missing from choices disappears from every record. It takes no aiConfig, so an AI field can lose its AI setup.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: singleLineText | longText | user | attachment | checkbox | multipleSelect | singleSelect | date | number | rating | formula | rollup | conditionalRollup | link | createdTime | lastModifiedTime | createdBy | lastModifiedBy | autoNumber | button, name?: string, description?: string, unique?: boolean, notNull?: boolean, isLookup?: boolean, lookupOptions?: { foreignTableId: string, linkFieldId: string, lookupFieldId: string }, options?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "aiConfig",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isConditionalLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lookupOptions",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "notNull",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unique",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPrimary",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isComputed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPending",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "computeMeta",
+            "optional": true,
+            "type": "{ status?: string | null, estimatedComplexity?: number | string | null, estimatedDirtyRecords?: number | string | null, startedAt?: string | null, lastDurationMs?: number | string | null, lastError?: { code?: string | null, message?: string | null, context?: Record<string, JsonValue> | null } | null } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "cellValueType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isMultipleCellValue",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dbFieldType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dbFieldName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recordRead",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recordCreate",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Add a field to a table. An aiConfig is not accepted here, because it fills cells with paid AI.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: singleLineText | longText | user | attachment | checkbox | multipleSelect | singleSelect | date | number | rating | formula | rollup | conditionalRollup | link | createdTime | lastModifiedTime | createdBy | lastModifiedBy | autoNumber | button, name?: string, description?: string, unique?: boolean, notNull?: boolean, isLookup?: boolean, lookupOptions?: { foreignTableId: string, linkFieldId: string, lookupFieldId: string }, options?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "aiConfig",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isConditionalLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lookupOptions",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "notNull",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unique",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPrimary",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isComputed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPending",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "computeMeta",
+            "optional": true,
+            "type": "{ status?: string | null, estimatedComplexity?: number | string | null, estimatedDirtyRecords?: number | string | null, startedAt?: string | null, lastDurationMs?: number | string | null, lastError?: { code?: string | null, message?: string | null, context?: Record<string, JsonValue> | null } | null } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "cellValueType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isMultipleCellValue",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dbFieldType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dbFieldName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recordRead",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recordCreate",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Remove a field and its values from every record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.fields.duplicate",
+      "shortPath": "fields.duplicate",
+      "description": "Copy a field with its values.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, viewId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "aiConfig",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isConditionalLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lookupOptions",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "notNull",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unique",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPrimary",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isComputed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPending",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "computeMeta",
+            "optional": true,
+            "type": "{ status?: string | null, estimatedComplexity?: number | string | null, estimatedDirtyRecords?: number | string | null, startedAt?: string | null, lastDurationMs?: number | string | null, lastError?: { code?: string | null, message?: string | null, context?: Record<string, JsonValue> | null } | null } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "cellValueType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isMultipleCellValue",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dbFieldType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dbFieldName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recordRead",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recordCreate",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.fields.fillWithAi",
+      "shortPath": "fields.fillWithAi",
+      "description": "Fill an AI field for the records of a table or view. It uses the AI credits of the space and can replace values. mode emptyOnly leaves filled cells alone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mode: all | emptyOnly, viewId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rowCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "processedCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isLimited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.fields.get",
+      "shortPath": "fields.get",
+      "description": "Read one field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "aiConfig",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isConditionalLookup",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lookupOptions",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "notNull",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unique",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPrimary",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isComputed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPending",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "computeMeta",
+            "optional": true,
+            "type": "{ status?: string | null, estimatedComplexity?: number | string | null, estimatedDirtyRecords?: number | string | null, startedAt?: string | null, lastDurationMs?: number | string | null, lastError?: { code?: string | null, message?: string | null, context?: Record<string, JsonValue> | null } | null } | null"
+          },
+          {
+            "key": "hasError",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "cellValueType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isMultipleCellValue",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dbFieldType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dbFieldName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recordRead",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recordCreate",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List the fields of a table with their types, IDs and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": true,
+            "type": "string",
+            "description": "Only the fields of this view."
+          },
+          {
+            "key": "filterHidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out fields the view hides."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, type?: string | null, description?: string | null, options?: JsonValue | null, meta?: JsonValue | null, aiConfig?: JsonValue | null, isLookup?: boolean | null, isConditionalLookup?: boolean | null, lookupOptions?: JsonValue | null, notNull?: boolean | null, unique?: boolean | null, isPrimary?: boolean | null, isComputed?: boolean | null, isPending?: boolean | null, computeMeta?: { status?: string | null, estimatedComplexity?: number | string | null, estimatedDirtyRecords?: number | string | null, startedAt?: string | null, lastDurationMs?: number | string | null, lastError?: { code?: string | null, message?: string | null, context?: Record<string, JsonValue> | null } | null } | null, hasError?: boolean | null, cellValueType?: string | null, isMultipleCellValue?: boolean | null, dbFieldType?: string | null, dbFieldName?: string | null, recordRead?: boolean | null, recordCreate?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.fields.listDependents",
+      "shortPath": "fields.listDependents",
+      "description": "List the fields, views and automations that use the given fields, before you delete them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { workflowNodes?: { id: string, name?: string | null, type?: string | null }[] | null, authorityMatrixRoles?: { id: string, name?: string | null }[] | null }>"
+      }
+    },
+    {
+      "path": "teable.api.fields.stopFill",
+      "shortPath": "fields.stopFill",
+      "description": "Stop an AI fill that is running on a field.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Change the name or description of a field. A new name breaks requests that use the old one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a folder in a project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete a folder. It can move every table, dashboard and automation in it to the trash, also ones you cannot see. The reference of Teable says they move up one level, its server says they go to the trash. Move them out first with nodes.move.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.folders.rename",
+      "shortPath": "folders.rename",
+      "description": "Rename a folder. The folder ID is resourceId in nodes.list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.nodes.get",
+      "shortPath": "nodes.get",
+      "description": "Read one item of the project tree.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "nodeId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, defaultViewId?: number | string | null, loginAppId?: number | string | null, loginApps?: JsonValue | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, isActive?: boolean | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, publicUrl?: string | null, publishedVersion?: number | string | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, status?: string | null } | null }"
+      }
+    },
+    {
+      "path": "teable.api.nodes.list",
+      "shortPath": "nodes.list",
+      "description": "List the tables, dashboards, automations, apps and folders of a project in one flat list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, defaultViewId?: number | string | null, loginAppId?: number | string | null, loginApps?: JsonValue | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, isActive?: boolean | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, publicUrl?: string | null, publishedVersion?: number | string | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, status?: string | null } | null })[]"
+      }
+    },
+    {
+      "path": "teable.api.nodes.move",
+      "shortPath": "nodes.move",
+      "description": "Move an item into a folder, or place it before or after another one. In a folder that has a public link, it can become public too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "nodeId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parentId?: string | null, anchorId?: string, position?: before | after }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, defaultViewId?: number | string | null, loginAppId?: number | string | null, loginApps?: JsonValue | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, isActive?: boolean | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, publicUrl?: string | null, publishedVersion?: number | string | null } | null } | { id?: number | string | null, parentId?: number | string | null, resourceId?: number | string | null, order?: number | string | null, defaultUrl?: string | null, parent?: JsonValue | null, children?: JsonValue | null, resourceType?: string | null, resourceMeta?: { name?: string | null, icon?: string | null, createdByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, createdTime?: string | null, lastModifiedByUser?: { id?: number | string | null, name?: string | null, avatar?: string | null, email?: string | null } | null, lastModifiedTime?: string | null, status?: string | null } | null }"
+      }
+    },
+    {
+      "path": "teable.api.notifications.send",
+      "shortPath": "notifications.send",
+      "description": "Send an in-app notification to the person who signed in. It works for OAuth apps only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalId: string, text: string, url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.clickButton",
+      "shortPath": "records.clickButton",
+      "description": "Press a button field. It starts the automation behind the button, which can send messages or change data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tableId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fieldId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, fields: Record<string, JsonValue>, autoNumber?: number | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.create",
+      "shortPath": "records.create",
+      "description": "Add up to 1,000 records. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ records: { fields: Record<string, JsonValue> }[], fieldKeyType?: name | id | dbFieldName, typecast?: boolean, order?: { viewId: string, anchorId: string, position: before | after } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, fields: Record<string, JsonValue>, autoNumber?: number | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Delete one record. The Teable reference calls this permanent. trash.listItems shows whether it can still be restored.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.records.deleteMany",
+      "shortPath": "records.deleteMany",
+      "description": "Delete the named records. The Teable reference calls this permanent. trash.listItems shows whether they can still be restored.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 200, because they go in the address of the request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.records.duplicate",
+      "shortPath": "records.duplicate",
+      "description": "Copy a record. If a user field has notifications on, Teable tells each person in the copied record, by email too. Automations of the table can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ viewId: string, anchorId: string, position: before | after }",
+            "description": "Where to place the copy in a view."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, fields: Record<string, JsonValue>, autoNumber?: number | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null }[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.fillWithAi",
+      "shortPath": "records.fillWithAi",
+      "description": "Fill one cell of an AI field. It uses the AI credits of the space and replaces the value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.get",
+      "shortPath": "records.get",
+      "description": "Read one record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "projection",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "cellFormat",
+            "optional": true,
+            "type": "json | text"
+          },
+          {
+            "key": "fieldKeyType",
+            "optional": true,
+            "type": "name | id | dbFieldName",
+            "description": "How fields are named in the request and the reply. The default is name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "autoNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.getHistory",
+      "shortPath": "records.getHistory",
+      "description": "List the changes of one record with the values before and after. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fieldIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "createdByIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Changes by these users."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "historyList",
+            "optional": false,
+            "type": "{ id?: number | string | null, tableId?: number | string | null, recordId?: number | string | null, fieldId?: number | string | null, before?: JsonValue | null, after?: JsonValue | null, createdTime?: string | null, createdBy?: string | null }[]"
+          },
+          {
+            "key": "userMap",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.list",
+      "shortPath": "records.list",
+      "description": "List records, filtered, sorted and searched. A filter on a field that does not exist is ignored, so check the field ID before you change or delete what this returns. Page with skip, or with nextCursor from extra. A take of more than 100 is refused for personal access tokens made since September 10, 2026.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "projection",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields, named as fieldKeyType says."
+          },
+          {
+            "key": "cellFormat",
+            "optional": true,
+            "type": "json | text"
+          },
+          {
+            "key": "fieldKeyType",
+            "optional": true,
+            "type": "name | id | dbFieldName",
+            "description": "How fields are named in the request and the reply. The default is name."
+          },
+          {
+            "key": "viewId",
+            "optional": true,
+            "type": "string",
+            "description": "Use the filter, sort and visible fields of this view."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: { fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean }[] })[] })[] }",
+            "description": "Conditions on fields, such as {\"conjunction\":\"and\",\"filterSet\":[{\"fieldId\":\"fld…\",\"operator\":\"is\",\"value\":\"Done\"}]}. Groups can be nested twice. Teable ignores a condition on a field that does not exist."
+          },
+          {
+            "key": "filterByTql",
+            "optional": true,
+            "type": "string",
+            "description": "A filter written as text, such as {Status} = 'Done' AND {Amount} > 5."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string[]",
+            "description": "Text to find, then optionally the field ID to look in, then \"true\" to return only the matches, such as [\"mug\",\"fld…\",\"true\"]."
+          },
+          {
+            "key": "ignoreViewQuery",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ignore the filter and sort of the view."
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "{ fieldId: string, order: asc | desc }[]"
+          },
+          {
+            "key": "selectedRecordIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these records."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 100."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before, with the same filter and sort. Not together with skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, fields: Record<string, JsonValue>, autoNumber?: number | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null }[]"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "{ nextCursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.listFieldUsers",
+      "shortPath": "records.listFieldUsers",
+      "description": "List the people chosen in a user field across the table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 50."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId?: number | string | null, userName?: string | null, email?: string | null, avatar?: string | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.records.listHistory",
+      "shortPath": "records.listHistory",
+      "description": "List the changes of all records in a table with the values before and after. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fieldIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "createdByIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Changes by these users."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "historyList",
+            "optional": false,
+            "type": "{ id?: number | string | null, tableId?: number | string | null, recordId?: number | string | null, fieldId?: number | string | null, before?: JsonValue | null, after?: JsonValue | null, createdTime?: string | null, createdBy?: string | null }[]"
+          },
+          {
+            "key": "userMap",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.resetButton",
+      "shortPath": "records.resetButton",
+      "description": "Set the click count of a button field back to zero, so it can be pressed again.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "autoNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.submitForm",
+      "shortPath": "records.submitForm",
+      "description": "Send in a form view as a person would. It adds a record and runs the automations that wait for the form, which can send messages.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ viewId: string, fields: Record<string, JsonValue>, typecast?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "autoNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.update",
+      "shortPath": "records.update",
+      "description": "Change some fields of a record. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ record: { fields: Record<string, JsonValue> }, fieldKeyType?: name | id | dbFieldName, typecast?: boolean, order?: { viewId: string, anchorId: string, position: before | after } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "autoNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.updateMany",
+      "shortPath": "records.updateMany",
+      "description": "Change some fields of several records at once. Fields you leave out keep their values. A list, such as a multiple select or several links, is replaced as a whole. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ records: { id: string, fields: Record<string, JsonValue> }[], fieldKeyType?: name | id | dbFieldName, typecast?: boolean, order?: { viewId: string, anchorId: string, position: before | after } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name?: string | null, fields: Record<string, JsonValue>, autoNumber?: number | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.records.uploadAttachment",
+      "shortPath": "records.uploadAttachment",
+      "description": "Add a file to an attachment field of a record. It is added after the files that are already there. Automations of the table can run on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string",
+            "description": "An attachment field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "autoNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.records.upsert",
+      "shortPath": "records.upsert",
+      "description": "Sync records from another source by a unique field, such as an order number. Records without a match are created. For a match, update overwrites the fields you send, ignore skips it, and error refuses the whole request. If a user field has notifications on, Teable tells each person you put in it, by email too. Automations of the table can run on it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ matchField: string, onConflict: error | ignore | update, records: { fields: Record<string, JsonValue> }[], fieldKeyType?: name | id | dbFieldName, typecast?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ index: number, status: string, recordId?: string | null, record?: { id: string, name?: string | null, fields: Record<string, JsonValue>, autoNumber?: number | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null } | null }[]"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ requested?: number | null, created?: number | null, updated?: number | null, unchanged?: number | null, skipped?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.routines.activate",
+      "shortPath": "routines.activate",
+      "description": "Turn on an AI routine. It then runs on its schedule, uses AI credits and can change data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "routineId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "baseId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currentSnapshotId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hasDraft",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextRunAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alertContact",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, avatar?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.routines.get",
+      "shortPath": "routines.get",
+      "description": "Read one AI routine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "routineId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "baseId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currentSnapshotId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hasDraft",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextRunAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alertContact",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, avatar?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.routines.getRun",
+      "shortPath": "routines.getRun",
+      "description": "Read one run of an AI routine.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "routineId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "routineId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "snapshotId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "chatId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMsg",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "plannedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finishedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastAssistantText",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.routines.list",
+      "shortPath": "routines.list",
+      "description": "List the AI routines of a project with their schedule and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, baseId?: number | string | null, name?: string | null, status?: string | null, currentSnapshotId?: number | string | null, config?: JsonValue | null, hasDraft?: boolean | null, createdBy?: string | null, createdTime?: string | null, lastModifiedBy?: string | null, lastModifiedTime?: string | null, nextRunAt?: string | null, alertContact?: { id?: number | string | null, name?: string | null, email?: string | null, avatar?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.routines.listRuns",
+      "shortPath": "routines.listRuns",
+      "description": "List the runs of an AI routine, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "routineId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | running | success | failed | canceled"
+          },
+          {
+            "key": "createdTimeStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdTimeEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. Teable does not name its default, so send it."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runs",
+            "optional": false,
+            "type": "{ id?: number | string | null, routineId?: number | string | null, snapshotId?: number | string | null, chatId?: number | string | null, status?: string | null, errorMsg?: JsonValue | null, plannedAt?: string | null, startedAt?: string | null, finishedAt?: string | null, spent?: number | string | null, createdTime?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.routines.pause",
+      "shortPath": "routines.pause",
+      "description": "Pause an AI routine. Its scheduled runs stop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "routineId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "baseId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currentSnapshotId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "hasDraft",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextRunAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alertContact",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, avatar?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.routines.runNow",
+      "shortPath": "routines.runNow",
+      "description": "Run an AI routine now. It uses AI credits and can change data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "routineId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.spaces.create",
+      "shortPath": "spaces.create",
+      "description": "Create a space. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.spaces.delete",
+      "shortPath": "spaces.delete",
+      "description": "Move a space with all its projects to the trash. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.spaces.invite",
+      "shortPath": "spaces.invite",
+      "description": "Invite people to a space by email. They get access to all its projects, and a new seat can cost money. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emails: string[], role: owner | creator | editor | commenter | viewer }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "teable.api.spaces.list",
+      "shortPath": "spaces.list",
+      "description": "List the spaces the account belongs to. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, avatar?: string | null, role?: string | null, organization?: { id?: number | string | null, name?: string | null } | null, dataDb?: JsonValue | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.spaces.listCollaborators",
+      "shortPath": "spaces.listCollaborators",
+      "description": "List the people and departments of a space with their roles. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 50."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "user | department"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collaborators",
+            "optional": false,
+            "type": "({ userId?: number | string | null, userName?: string | null, email?: string | null, role?: string | null, avatar?: string | null, createdTime?: string | null, lastSignTime?: string | null, type?: string | null, resourceType?: string | null, isSystem?: boolean | null, billable?: boolean | null, base?: { id?: number | string | null, name?: string | null } | null } | { departmentId?: number | string | null, departmentName?: string | null, role?: string | null, createdTime?: string | null, type?: string | null, resourceType?: string | null, base?: { id?: number | string | null, name?: string | null } | null })[]"
+          },
+          {
+            "key": "uniqTotal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.spaces.removeCollaborator",
+      "shortPath": "spaces.removeCollaborator",
+      "description": "Take a person or department out of a space. They lose access to its projects. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "principalId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "principalType",
+            "optional": false,
+            "type": "user | department"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.spaces.rename",
+      "shortPath": "spaces.rename",
+      "description": "Rename a space. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.spaces.search",
+      "shortPath": "spaces.search",
+      "description": "Find projects, tables, views, fields, records and automations by name in a space. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "space | base | table | view | field | record | workflow | app"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 10."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, type?: string | null, icon?: string | null, baseId?: number | string | null, baseName?: string | null, createdTime?: string | null, createdUser?: { id?: number | string | null, name?: string | null, avatar?: string | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.spaces.setRole",
+      "shortPath": "spaces.setRole",
+      "description": "Change the role of a person or department in a space. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ principalId: string, principalType: user | department, role: owner | creator | editor | commenter | viewer }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.tables.create",
+      "shortPath": "tables.create",
+      "description": "Create a table, with fields, views and first records if you send them. Without fields Teable adds its default ones.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, icon?: string, fields?: { type: singleLineText | longText | user | attachment | checkbox | multipleSelect | singleSelect | date | number | rating | formula | rollup | conditionalRollup | link | createdTime | lastModifiedTime | createdBy | lastModifiedBy | autoNumber | button, name?: string, description?: string, unique?: boolean, notNull?: boolean, isLookup?: boolean, lookupOptions?: { foreignTableId: string, linkFieldId: string, lookupFieldId: string }, options?: Record<string, JsonValue> }[], views?: { name?: string, type: grid | calendar | kanban | form | gallery }[], records?: { fields: Record<string, JsonValue> }[], fieldKeyType?: name | id | dbFieldName }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dbTableName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, type?: string | null, description?: string | null, options?: JsonValue | null, meta?: JsonValue | null, aiConfig?: JsonValue | null, isLookup?: boolean | null, isConditionalLookup?: boolean | null, lookupOptions?: JsonValue | null, notNull?: boolean | null, unique?: boolean | null, isPrimary?: boolean | null, isComputed?: boolean | null, isPending?: boolean | null, computeMeta?: { status?: string | null, estimatedComplexity?: number | string | null, estimatedDirtyRecords?: number | string | null, startedAt?: string | null, lastDurationMs?: number | string | null, lastError?: { code?: string | null, message?: string | null, context?: Record<string, JsonValue> | null } | null } | null, hasError?: boolean | null, cellValueType?: string | null, isMultipleCellValue?: boolean | null, dbFieldType?: string | null, dbFieldName?: string | null, recordRead?: boolean | null, recordCreate?: boolean | null }[]"
+          },
+          {
+            "key": "views",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, type?: string | null, description?: string | null, order?: number | string | null, options?: JsonValue | null, sort?: JsonValue | null, filter?: JsonValue | null, group?: JsonValue | null, isLocked?: boolean | null, shareId?: number | string | null, enableShare?: boolean | null, shareMeta?: { allowCopy?: boolean | null, includeHiddenField?: boolean | null, password?: string | null, includeRecords?: boolean | null, submit?: { requireLogin?: boolean | null } | null, allowEdit?: boolean | null } | null, createdBy?: string | null, lastModifiedBy?: string | null, createdTime?: string | null, lastModifiedTime?: string | null, columnMeta?: JsonValue | null, pluginId?: number | string | null }[]"
+          },
+          {
+            "key": "records",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, fields?: Record<string, JsonValue> | null, autoNumber?: number | string | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null, permissions?: JsonValue | null, undeletable?: boolean | null }[]"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "defaultViewId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.tables.delete",
+      "shortPath": "tables.delete",
+      "description": "Move a table with its records to the trash. trash.restore brings it back while Teable keeps it. Fields in other tables that link to it are converted: tables.listDependents names them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.tables.duplicate",
+      "shortPath": "tables.duplicate",
+      "description": "Copy a table, with or without its records.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, includeRecords: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.tables.get",
+      "shortPath": "tables.get",
+      "description": "Read one table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dbTableName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "defaultViewId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.tables.getPermissions",
+      "shortPath": "tables.getPermissions",
+      "description": "Read what this connection may do with a table, its views, fields and records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": true,
+            "type": "Record<string, boolean> | null"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "Record<string, boolean> | null"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "Record<string, boolean> | null"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "Record<string, boolean> | null"
+          },
+          {
+            "key": "recordReadFilter",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "List the tables of a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, dbTableName?: string | null, description?: string | null, icon?: string | null, order?: number | string | null, lastModifiedTime?: string | null, defaultViewId?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.tables.listDependents",
+      "shortPath": "tables.listDependents",
+      "description": "List the fields in other tables that would break or change if this table were deleted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dependentFields",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, type?: string | null, source?: { id?: number | string | null, name?: string | null, icon?: string | null, base?: { id?: number | string | null, name?: string | null, icon?: string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.tables.rename",
+      "shortPath": "tables.rename",
+      "description": "Change the name of a table.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.tables.setDescription",
+      "shortPath": "tables.setDescription",
+      "description": "Change the description of a table. null removes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.tables.setIcon",
+      "shortPath": "tables.setIcon",
+      "description": "Change the icon of a table. null removes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "baseId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ icon: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.totals.countByGroup",
+      "shortPath": "totals.countByGroup",
+      "description": "Count records per group, such as per status. A filter on a field that does not exist is ignored, and every record counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": true,
+            "type": "string",
+            "description": "Use the filter, sort and visible fields of this view."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: { fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean }[] })[] })[] }",
+            "description": "Conditions on fields, such as {\"conjunction\":\"and\",\"filterSet\":[{\"fieldId\":\"fld…\",\"operator\":\"is\",\"value\":\"Done\"}]}. Groups can be nested twice. Teable ignores a condition on a field that does not exist."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string[]",
+            "description": "Text to find, then optionally the field ID to look in, then \"true\" to return only the matches, such as [\"mug\",\"fld…\",\"true\"]."
+          },
+          {
+            "key": "ignoreViewQuery",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ignore the filter and sort of the view."
+          },
+          {
+            "key": "groupBy",
+            "optional": false,
+            "type": "{ fieldId: string, order: asc | desc }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ id?: number | string | null, type?: number | string | null, depth?: number | string | null, value?: JsonValue | null, isCollapsed?: boolean | null } | { type?: number | string | null, count?: number | string | null })[] | null"
+      }
+    },
+    {
+      "path": "teable.api.totals.countRecords",
+      "shortPath": "totals.countRecords",
+      "description": "Count the records of a table or view, with a filter if you send one. A filter on a field that does not exist is ignored, and every record counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": true,
+            "type": "string",
+            "description": "Use the filter, sort and visible fields of this view."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: { fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean }[] })[] })[] }",
+            "description": "Conditions on fields, such as {\"conjunction\":\"and\",\"filterSet\":[{\"fieldId\":\"fld…\",\"operator\":\"is\",\"value\":\"Done\"}]}. Groups can be nested twice. Teable ignores a condition on a field that does not exist."
+          },
+          {
+            "key": "filterByTql",
+            "optional": true,
+            "type": "string",
+            "description": "A filter written as text, such as {Status} = 'Done' AND {Amount} > 5."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string[]",
+            "description": "Text to find, then optionally the field ID to look in, then \"true\" to return only the matches, such as [\"mug\",\"fld…\",\"true\"]."
+          },
+          {
+            "key": "ignoreViewQuery",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ignore the filter and sort of the view."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rowCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.totals.get",
+      "shortPath": "totals.get",
+      "description": "Calculate sums, averages, counts and other totals of fields, for the whole table or per group. A filter on a field that does not exist is ignored, and every record counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": true,
+            "type": "string",
+            "description": "Use the filter, sort and visible fields of this view."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: { fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean }[] })[] })[] }",
+            "description": "Conditions on fields, such as {\"conjunction\":\"and\",\"filterSet\":[{\"fieldId\":\"fld…\",\"operator\":\"is\",\"value\":\"Done\"}]}. Groups can be nested twice. Teable ignores a condition on a field that does not exist."
+          },
+          {
+            "key": "filterByTql",
+            "optional": true,
+            "type": "string",
+            "description": "A filter written as text, such as {Status} = 'Done' AND {Amount} > 5."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string[]",
+            "description": "Text to find, then optionally the field ID to look in, then \"true\" to return only the matches, such as [\"mug\",\"fld…\",\"true\"]."
+          },
+          {
+            "key": "ignoreViewQuery",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ignore the filter and sort of the view."
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Function names with field IDs, such as {\"sum\":[\"fld…\"],\"average\":[\"fld…\"]}. Others are count, empty, filled, unique, max, min, percentFilled, earliestDate and latestDate."
+          },
+          {
+            "key": "groupBy",
+            "optional": true,
+            "type": "{ fieldId: string, order: asc | desc }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ aggregations?: { fieldId?: number | string | null, total?: { value?: JsonValue | null, aggFunc?: string | null } | null, group?: JsonValue | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.trash.listItems",
+      "shortPath": "trash.listItems",
+      "description": "List what is in the trash of a project (tables and more) or of a table (records, fields, views).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": false,
+            "type": "string",
+            "description": "Project or table ID."
+          },
+          {
+            "key": "resourceType",
+            "optional": false,
+            "type": "base | table"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. The default is 20."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trashItems",
+            "optional": false,
+            "type": "({ id?: number | string | null, resourceId?: number | string | null, resourceType?: string | null, deletedTime?: string | null, deletedBy?: string | null } | { id?: number | string | null, resourceIds?: string[] | null, totalResourceCount?: number | string | null, resourceType?: string | null, deletedTime?: string | null, deletedBy?: string | null })[]"
+          },
+          {
+            "key": "userMap",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "resourceMap",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.trash.listRecords",
+      "shortPath": "trash.listRecords",
+      "description": "List the deleted records in one trash item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trashId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return. Teable does not name its default, so send it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, recordId?: number | string | null, record?: { id?: number | string | null, name?: string | null, fields?: Record<string, JsonValue> | null, autoNumber?: number | string | null, createdTime?: string | null, lastModifiedTime?: string | null, createdBy?: string | null, lastModifiedBy?: string | null, permissions?: JsonValue | null, undeletable?: boolean | null } | null, deletedTime?: string | null, deletedBy?: string | null, recordCreatedTime?: string | null, recordCreatedBy?: string | null, recordLastModifiedTime?: string | null, recordLastModifiedBy?: string | null }[]"
+          },
+          {
+            "key": "userMap",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.trash.restore",
+      "shortPath": "trash.restore",
+      "description": "Put something from the trash back where it was. Restoring brings back its records, links and automations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trashId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "tableId",
+            "optional": true,
+            "type": "string",
+            "description": "Needed for records, fields and views of a table."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.create",
+      "shortPath": "views.create",
+      "description": "Create a view. It starts private to the project: views.share makes a public link.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: grid | calendar | kanban | form | gallery, name?: string, description?: string, filter?: { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: { fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean }[] })[] })[] }, sort?: { sortObjs: { fieldId: string, order: asc | desc }[] }, group?: { fieldId: string, order: asc | desc }[], options?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "shareId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableShare",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "shareMeta",
+            "optional": true,
+            "type": "{ allowCopy?: boolean | null, includeHiddenField?: boolean | null, password?: string | null, includeRecords?: boolean | null, submit?: { requireLogin?: boolean | null } | null, allowEdit?: boolean | null } | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "columnMeta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "pluginId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.views.delete",
+      "shortPath": "views.delete",
+      "description": "Delete a view. The records stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.duplicate",
+      "shortPath": "views.duplicate",
+      "description": "Copy a view. The copy has no public link, even if the original has one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "shareId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableShare",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "shareMeta",
+            "optional": true,
+            "type": "{ allowCopy?: boolean | null, includeHiddenField?: boolean | null, password?: string | null, includeRecords?: boolean | null, submit?: { requireLogin?: boolean | null } | null, allowEdit?: boolean | null } | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "columnMeta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "pluginId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.views.get",
+      "shortPath": "views.get",
+      "description": "Read one view with its filter, sort, grouping and columns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "isLocked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "shareId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableShare",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "shareMeta",
+            "optional": true,
+            "type": "{ allowCopy?: boolean | null, includeHiddenField?: boolean | null, password?: string | null, includeRecords?: boolean | null, submit?: { requireLogin?: boolean | null } | null, allowEdit?: boolean | null } | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "columnMeta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "pluginId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.views.list",
+      "shortPath": "views.list",
+      "description": "List the views of a table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, type?: string | null, description?: string | null, order?: number | string | null, options?: JsonValue | null, sort?: JsonValue | null, filter?: JsonValue | null, group?: JsonValue | null, isLocked?: boolean | null, shareId?: number | string | null, enableShare?: boolean | null, shareMeta?: { allowCopy?: boolean | null, includeHiddenField?: boolean | null, password?: string | null, includeRecords?: boolean | null, submit?: { requireLogin?: boolean | null } | null, allowEdit?: boolean | null } | null, createdBy?: string | null, lastModifiedBy?: string | null, createdTime?: string | null, lastModifiedTime?: string | null, columnMeta?: JsonValue | null, pluginId?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "teable.api.views.refreshShare",
+      "shortPath": "views.refreshShare",
+      "description": "Give the public link of a view a new address. Everyone needs the new link, and the old one should stop working. Check that it does if that is why you change it. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.views.rename",
+      "shortPath": "views.rename",
+      "description": "Change the name of a view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.setColumns",
+      "shortPath": "views.setColumns",
+      "description": "Show, hide, order or resize fields in a view. A field you make visible also appears on a public link to the view.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fieldId: string, columnMeta: { order?: number, width?: number, hidden?: boolean, visible?: boolean, required?: boolean } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.setDescription",
+      "shortPath": "views.setDescription",
+      "description": "Change the description of a view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.setFilter",
+      "shortPath": "views.setFilter",
+      "description": "Replace the filter of a view. null removes it, which shows every record. People who use the view, and a public link to it, see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: ({ fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean } | { conjunction: and | or, filterSet: { fieldId: string, operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter, value?: JsonValue, isSymbol?: boolean }[] })[] })[] } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.setGrouping",
+      "shortPath": "views.setGrouping",
+      "description": "Replace the grouping of a view. null removes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ group: { fieldId: string, order: asc | desc }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.setLocked",
+      "shortPath": "views.setLocked",
+      "description": "Lock a view so that others cannot change its setup, or unlock one that someone locked on purpose.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ isLocked: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.setSort",
+      "shortPath": "views.setSort",
+      "description": "Replace the sort of a view. null removes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sort: { sortObjs: { fieldId: string, order: asc | desc }[] } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.share",
+      "shortPath": "views.share",
+      "description": "Make a public link for a view. Anyone with the link can see its records. The page is https://app.teable.ai/share/ followed by the shareId and /view. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teable.api.views.unshare",
+      "shortPath": "views.unshare",
+      "description": "Turn off the public link of a view. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "teable.api.views.updateShare",
+      "shortPath": "views.updateShare",
+      "description": "Change what the public link of a view allows. Settings you leave out stay, the password too: the plugin reads them first, because Teable would clear them. Teable can not refuse an outdated change, so two changes at the same moment can undo each other: make one at a time, and look at the result with views.get when others work on the link. includeHiddenField shows hidden fields to anyone with the link. Without a password, anyone with the link can open it. OAuth apps cannot ask for this right, so it needs a personal access token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ allowCopy?: boolean, allowEdit?: boolean, includeHiddenField?: boolean, includeRecords?: boolean, password?: string | null, submit?: { requireLogin: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

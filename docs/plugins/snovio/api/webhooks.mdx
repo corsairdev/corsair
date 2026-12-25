@@ -1,0 +1,221 @@
+---
+title: "Snov.io API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Snov.io API reference for Webhooks: 4 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send an event of the account to a web address from now on. Snov.io does not sign what it sends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.webhooks.create({ event_object: 'campaign_email', event_action: 'sent', endpoint_url: 'https://hooks.yourdomain.com/hooks/catch/1237321/abwfpcz/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_object` | `string` | Yes | What it is about: campaign_email, campaign_reply, campaign_li_reply, campaign_li, company, prospect, email_verification, email or database_search. |
+| `event_action` | `string` | Yes | What happened. campaign_email: sent, first_sent, opened, bounced, clicked. campaign_reply: received, first_received, autoreply_received. campaign_li_reply: received, first_received. campaign_li: connection_request_accepted. prospect: campaign_finished, unsubscribed, found_by_li_url, found_emails_by_name_by_domain, found_company_by_domain. company: found_domains_by_names, found_company_by_domain. email_verification: verified. email: found_emails_by_domain, found_generic_contacts_by_domain, found_prospect_emails. database_search: task_result. |
+| `endpoint_url` | `string` | Yes | HTTPS address that gets the events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  end_point?: string | number | null,
+  event_object?: string | number | null,
+  event_action?: string | number | null,
+  created_at?: number | string | null,
+  status?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  user_id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snovio.api.webhooks.delete({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks of the account. Only the host of each address is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    end_point?: string | number | null,
+    event_object?: string | number | null,
+    event_action?: string | number | null,
+    status?: string | number | null,
+    created_at?: number | string | null
+  } | JsonValue[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  webhooks_count?: number | string | null,
+  user_id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`webhooks.setStatus`
+
+Turn a webhook on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.webhooks.setStatus({ id: 25, status: 'deactivated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the webhook. |
+| `status` | `active \| deactivated` | Yes | New status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[]` | Yes | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  end_point?: string | number | null,
+  event_object?: string | number | null,
+  event_action?: string | number | null,
+  created_at?: number | string | null,
+  status?: string | number | null
+} | JsonValue[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  user_id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

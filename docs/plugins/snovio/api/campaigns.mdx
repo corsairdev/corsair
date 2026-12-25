@@ -1,0 +1,1262 @@
+---
+title: "Snov.io API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Snov.io API reference for Campaigns: 15 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeState
+
+`campaigns.changeState`
+
+Start, pause, resume, complete or archive a campaign. Starting and resuming send emails and LinkedIn messages to its recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.campaigns.changeState({ campaign_id: 25, action: 'pause' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `action` | `start \| pause \| resume \| complete \| archived` | Yes | What to do. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a campaign with its steps. It stays a draft until campaigns.changeState starts it. The emails are empty: write them with steps.writeContent.
+
+**Risk:** `write`
+
+```ts
+await corsair.snovio.api.campaigns.create({
+	title: 'Autumn outreach',
+	priority: 'medium',
+	recipients: { list_id: 32 },
+	complete_campaign_after_last_step: true,
+	archive_in_months: 3,
+	sequence: {
+		entry: 'first',
+		steps: [{
+			_ref: 'first',
+			type: 'email',
+			content_slots: 1,
+			subject: 'Hello',
+			next: 'done',
+		}, { _ref: 'done', type: 'goal', goal_name: 'end' }],
+	},
+	email_accounts: [649079],
+	tracking: { open: true, link_click: true },
+	sending_settings: { sending_priority: 'first_email', skip_who_replied: true, one_click_unsubscribe: true },
+	provider_matching: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name. |
+| `priority` | `low \| medium \| high` | Yes | Sending priority. |
+| `email_accounts` | `number[]` | No | IDs from senders.list. Only for campaigns with an email step. |
+| `linkedin_accounts` | `number[]` | No | IDs of LinkedIn accounts, up to 5. The ID is in the address when you open the account in Snov.io. |
+| `tracking` | `object` | No | Needed for campaigns with an email step, and not allowed without one. |
+| `sending_settings` | `object` | No | How emails go out, and who is skipped. |
+| `recipients` | `object` | Yes | Who gets the campaign. |
+| `schedule_id` | `string \| number` | No | ID from campaigns.listSchedules. |
+| `complete_campaign_at` | `string` | No | When the campaign stops by itself. |
+| `timezone` | `string` | No | Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time. |
+| `complete_campaign_after_last_step` | `boolean` | Yes | Stop once everyone passed the last step. |
+| `archive_in_months` | `1 \| 2 \| 3 \| 6` | Yes | Archive after this many months. |
+| `provider_matching` | `boolean` | No | Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts. |
+| `deals` | `object \| null` | No | Create a CRM deal when something happens. |
+| `sequence` | `object` | Yes | The steps of the campaign. |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  open?: boolean,
+  link_click?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sending_settings full type">
+
+```text
+{
+  sending_priority?: first_email | follow_up,
+  daily_sending_all?: number | null,
+  daily_sending_new_recipients?: number | null,
+  skip_unverifiable?: boolean,
+  skip_unverified?: boolean,
+  skip_who_replied?: boolean,
+  skip_company_domain_who_replied?: boolean,
+  skip_recipients_without_variables_data?: boolean,
+  skip_other_recipients_email_addresses?: boolean,
+  skip_recipients_added_to_my_another_campaign?: boolean,
+  skip_recipients_added_to_team_another_campaign?: boolean,
+  one_click_unsubscribe?: boolean,
+  delay_type?: fixed | random,
+  delay_fixed?: number,
+  delay_from?: number,
+  delay_to?: number
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  list_id: string | number,
+  black_list_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  event: (open | click | reply)[],
+  pipeline_id: string | number,
+  stage_id: string | number,
+  potential_value?: number,
+  currency?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  entry: string,
+  steps: {
+    _ref: string | number,
+    type: email | delay | trigger | goal | linkedin,
+    next?: string | null,
+    yes?: string,
+    no?: string,
+    waiting_type?: minutes | hours | days,
+    waiting_val?: number,
+    action?: visit | like | follow | invite | message | in_mail | connected_on_linkedin | check_connection_level | endorse_skills | open | click | calendly | linkedin_in_mail_sent | null,
+    goal_name?: string,
+    content_slots?: number,
+    content?: {
+      id: string | number,
+      plain_text?: boolean,
+      usage?: string
+    }[],
+    subject?: string | null,
+    body?: string,
+    value?: number | number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  email_accounts?: (number | string)[] | null,
+  linkedin_accounts?: JsonValue | null,
+  priority?: string | number | null,
+  tracking?: {
+    open?: boolean | number | string | null,
+    link_click?: boolean | number | string | null
+  } | JsonValue[] | null,
+  sending_settings?: {
+    sending_priority?: string | number | null,
+    daily_sending_all?: number | string | null,
+    daily_sending_new_recipients?: number | string | null,
+    skip_unverifiable?: boolean | number | string | null,
+    skip_unverified?: boolean | number | string | null,
+    skip_who_replied?: boolean | number | string | null,
+    skip_company_domain_who_replied?: boolean | number | string | null,
+    skip_recipients_without_variables_data?: boolean | number | string | null,
+    skip_other_recipients_email_addresses?: boolean | number | string | null,
+    skip_recipients_added_to_my_another_campaign?: boolean | number | string | null,
+    skip_recipients_added_to_team_another_campaign?: boolean | number | string | null,
+    one_click_unsubscribe?: boolean | number | string | null,
+    delay_type?: string | number | null,
+    delay_from?: number | string | null,
+    delay_to?: number | string | null
+  } | JsonValue[] | null,
+  recipients?: {
+    list_id?: string | number | null,
+    black_list_id?: string | number | null
+  } | JsonValue[] | null,
+  schedule_id?: string | number | null,
+  start_campaign_at?: string | number | null,
+  complete_campaign_at?: string | number | null,
+  timezone?: string | number | null,
+  complete_campaign_after_last_step?: boolean | number | string | null,
+  archive_in_months?: number | string | null,
+  provider_matching?: boolean | number | string | null,
+  sequence?: {
+    entry?: string | number | null,
+    steps?: {
+      _ref?: string | number | null,
+      type?: string | number | null,
+      content_slots?: number | string | null,
+      content?: {
+        id?: JsonValue | null,
+        plain_text?: JsonValue | null,
+        usage?: JsonValue | null
+      }[] | null,
+      next?: string | number | null
+    }[] | null
+  } | JsonValue[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createScheduled
+
+`campaigns.createScheduled`
+
+Create a campaign that starts by itself at start_campaign_at and then writes to everyone on the list. The emails are empty: write them with steps.writeContent before that time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.campaigns.createScheduled({
+	title: 'Autumn outreach',
+	priority: 'medium',
+	recipients: { list_id: 32 },
+	start_campaign_at: '2027-03-25 09:00:00',
+	timezone: 'America/New_York',
+	complete_campaign_after_last_step: true,
+	archive_in_months: 3,
+	sequence: {
+		entry: 'first',
+		steps: [{
+			_ref: 'first',
+			type: 'email',
+			content_slots: 1,
+			subject: 'Hello',
+			next: 'done',
+		}, { _ref: 'done', type: 'goal', goal_name: 'end' }],
+	},
+	email_accounts: [649079],
+	tracking: { open: true, link_click: true },
+	sending_settings: { sending_priority: 'first_email', skip_who_replied: true, one_click_unsubscribe: true },
+	provider_matching: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name. |
+| `priority` | `low \| medium \| high` | Yes | Sending priority. |
+| `email_accounts` | `number[]` | No | IDs from senders.list. Only for campaigns with an email step. |
+| `linkedin_accounts` | `number[]` | No | IDs of LinkedIn accounts, up to 5. The ID is in the address when you open the account in Snov.io. |
+| `tracking` | `object` | No | Needed for campaigns with an email step, and not allowed without one. |
+| `sending_settings` | `object` | No | How emails go out, and who is skipped. |
+| `recipients` | `object` | Yes | Who gets the campaign. |
+| `schedule_id` | `string \| number` | No | ID from campaigns.listSchedules. |
+| `start_campaign_at` | `string` | Yes | When the campaign starts by itself. |
+| `complete_campaign_at` | `string` | No | When the campaign stops by itself. |
+| `timezone` | `string` | Yes | Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time. |
+| `complete_campaign_after_last_step` | `boolean` | Yes | Stop once everyone passed the last step. |
+| `archive_in_months` | `1 \| 2 \| 3 \| 6` | Yes | Archive after this many months. |
+| `provider_matching` | `boolean` | No | Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts. |
+| `deals` | `object \| null` | No | Create a CRM deal when something happens. |
+| `sequence` | `object` | Yes | The steps of the campaign. |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  open?: boolean,
+  link_click?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sending_settings full type">
+
+```text
+{
+  sending_priority?: first_email | follow_up,
+  daily_sending_all?: number | null,
+  daily_sending_new_recipients?: number | null,
+  skip_unverifiable?: boolean,
+  skip_unverified?: boolean,
+  skip_who_replied?: boolean,
+  skip_company_domain_who_replied?: boolean,
+  skip_recipients_without_variables_data?: boolean,
+  skip_other_recipients_email_addresses?: boolean,
+  skip_recipients_added_to_my_another_campaign?: boolean,
+  skip_recipients_added_to_team_another_campaign?: boolean,
+  one_click_unsubscribe?: boolean,
+  delay_type?: fixed | random,
+  delay_fixed?: number,
+  delay_from?: number,
+  delay_to?: number
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  list_id: string | number,
+  black_list_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  event: (open | click | reply)[],
+  pipeline_id: string | number,
+  stage_id: string | number,
+  potential_value?: number,
+  currency?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  entry: string,
+  steps: {
+    _ref: string | number,
+    type: email | delay | trigger | goal | linkedin,
+    next?: string | null,
+    yes?: string,
+    no?: string,
+    waiting_type?: minutes | hours | days,
+    waiting_val?: number,
+    action?: visit | like | follow | invite | message | in_mail | connected_on_linkedin | check_connection_level | endorse_skills | open | click | calendly | linkedin_in_mail_sent | null,
+    goal_name?: string,
+    content_slots?: number,
+    content?: {
+      id: string | number,
+      plain_text?: boolean,
+      usage?: string
+    }[],
+    subject?: string | null,
+    body?: string,
+    value?: number | number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  email_accounts?: (number | string)[] | null,
+  linkedin_accounts?: JsonValue | null,
+  priority?: string | number | null,
+  tracking?: {
+    open?: boolean | number | string | null,
+    link_click?: boolean | number | string | null
+  } | JsonValue[] | null,
+  sending_settings?: {
+    sending_priority?: string | number | null,
+    daily_sending_all?: number | string | null,
+    daily_sending_new_recipients?: number | string | null,
+    skip_unverifiable?: boolean | number | string | null,
+    skip_unverified?: boolean | number | string | null,
+    skip_who_replied?: boolean | number | string | null,
+    skip_company_domain_who_replied?: boolean | number | string | null,
+    skip_recipients_without_variables_data?: boolean | number | string | null,
+    skip_other_recipients_email_addresses?: boolean | number | string | null,
+    skip_recipients_added_to_my_another_campaign?: boolean | number | string | null,
+    skip_recipients_added_to_team_another_campaign?: boolean | number | string | null,
+    one_click_unsubscribe?: boolean | number | string | null,
+    delay_type?: string | number | null,
+    delay_from?: number | string | null,
+    delay_to?: number | string | null
+  } | JsonValue[] | null,
+  recipients?: {
+    list_id?: string | number | null,
+    black_list_id?: string | number | null
+  } | JsonValue[] | null,
+  schedule_id?: string | number | null,
+  start_campaign_at?: string | number | null,
+  complete_campaign_at?: string | number | null,
+  timezone?: string | number | null,
+  complete_campaign_after_last_step?: boolean | number | string | null,
+  archive_in_months?: number | string | null,
+  provider_matching?: boolean | number | string | null,
+  sequence?: {
+    entry?: string | number | null,
+    steps?: {
+      _ref?: string | number | null,
+      type?: string | number | null,
+      content_slots?: number | string | null,
+      content?: {
+        id?: JsonValue | null,
+        plain_text?: JsonValue | null,
+        usage?: JsonValue | null
+      }[] | null,
+      next?: string | number | null
+    }[] | null
+  } | JsonValue[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a campaign that is a draft, complete or archived.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snovio.api.campaigns.delete({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get one campaign with its settings and steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.get({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  email_accounts?: (number | string)[] | null,
+  linkedin_accounts?: JsonValue | null,
+  priority?: string | number | null,
+  tracking?: {
+    open?: boolean | number | string | null,
+    link_click?: boolean | number | string | null
+  } | JsonValue[] | null,
+  sending_settings?: {
+    sending_priority?: string | number | null,
+    daily_sending_all?: number | string | null,
+    daily_sending_new_recipients?: number | string | null,
+    skip_unverifiable?: boolean | number | string | null,
+    skip_unverified?: boolean | number | string | null,
+    skip_who_replied?: boolean | number | string | null,
+    skip_company_domain_who_replied?: boolean | number | string | null,
+    skip_recipients_without_variables_data?: boolean | number | string | null,
+    skip_other_recipients_email_addresses?: boolean | number | string | null,
+    skip_recipients_added_to_my_another_campaign?: boolean | number | string | null,
+    skip_recipients_added_to_team_another_campaign?: boolean | number | string | null,
+    one_click_unsubscribe?: boolean | number | string | null
+  } | JsonValue[] | null,
+  recipients?: {
+    list_id?: string | number | null,
+    black_list_id?: string | number | null
+  } | JsonValue[] | null,
+  schedule_id?: string | number | null,
+  start_campaign_at?: string | number | null,
+  complete_campaign_at?: string | number | null,
+  timezone?: string | number | null,
+  complete_campaign_after_last_step?: boolean | number | string | null,
+  archive_in_months?: number | string | null,
+  provider_matching?: boolean | number | string | null,
+  sequence?: {
+    entry?: string | number | null,
+    steps?: {
+      _ref?: string | number | null,
+      type?: string | number | null,
+      content_slots?: number | string | null,
+      content?: {
+        id?: JsonValue | null,
+        plain_text?: JsonValue | null,
+        usage?: JsonValue | null
+      }[] | null,
+      next?: string | number | null
+    }[] | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalytics
+
+`campaigns.getAnalytics`
+
+Get totals and rates for a period: sent, opened, clicked, replied, bounced and LinkedIn actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.getAnalytics({ date_from: '2027-06-01', date_to: '2027-06-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `(string \| number)[]` | No | IDs of campaigns. All active ones when left out. |
+| `sender_email` | `number[]` | No | IDs of email accounts. |
+| `sender_linkedin` | `number[]` | No | IDs of LinkedIn accounts. |
+| `campaign_owner` | `string[]` | No | Email addresses of team members. It needs a Pro plan and the right to see team records. |
+| `date_from` | `string` | Yes | First day. |
+| `date_to` | `string` | Yes | Last day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_contacted` | `number \| string \| null` | No | — |
+| `emails_sent` | `number \| string \| null` | No | — |
+| `first_emails` | `number \| string \| null` | No | — |
+| `first_emails_rate` | `string \| number \| null` | No | — |
+| `follow_ups` | `number \| string \| null` | No | — |
+| `follow_ups_rate` | `string \| number \| null` | No | — |
+| `delivered` | `number \| string \| null` | No | — |
+| `delivered_rate` | `string \| number \| null` | No | — |
+| `bounced` | `number \| string \| null` | No | — |
+| `bounced_rate` | `string \| number \| null` | No | — |
+| `contacted_by_email` | `number \| string \| null` | No | — |
+| `email_opens` | `number \| string \| null` | No | — |
+| `email_opens_rate` | `string \| number \| null` | No | — |
+| `link_clicks` | `number \| string \| null` | No | — |
+| `link_clicks_rate` | `string \| number \| null` | No | — |
+| `email_replies` | `number \| string \| null` | No | — |
+| `email_replies_rate` | `string \| number \| null` | No | — |
+| `unsubscribed` | `number \| string \| null` | No | — |
+| `unsubscribed_rate` | `string \| number \| null` | No | — |
+| `auto_replied` | `number \| string \| null` | No | — |
+| `auto_replied_rate` | `string \| number \| null` | No | — |
+| `contacted_by_linkedin` | `number \| string \| null` | No | — |
+| `linkedin_total_replies` | `number \| string \| null` | No | — |
+| `linkedin_total_replies_rate` | `string \| number \| null` | No | — |
+| `connection_request_replies` | `number \| string \| null` | No | — |
+| `connection_request_replies_rate` | `string \| number \| null` | No | — |
+| `message_replies` | `number \| string \| null` | No | — |
+| `message_replies_rate` | `string \| number \| null` | No | — |
+| `in_mail_replies` | `number \| string \| null` | No | — |
+| `in_mail_replies_rate` | `string \| number \| null` | No | — |
+| `connection_requests` | `number \| string \| null` | No | — |
+| `accepted_requests` | `number \| string \| null` | No | — |
+| `accepted_requests_rate` | `string \| number \| null` | No | — |
+| `failed_connection_requests` | `number \| string \| null` | No | — |
+| `messages_sent` | `number \| string \| null` | No | — |
+| `linkedin_views` | `number \| string \| null` | No | — |
+| `linkedin_likes` | `number \| string \| null` | No | — |
+| `linkedin_follows` | `number \| string \| null` | No | — |
+| `in_mail_sent` | `number \| string \| null` | No | — |
+| `interested` | `number \| string \| null` | No | — |
+| `interested_rate` | `string \| number \| null` | No | — |
+| `maybe` | `number \| string \| null` | No | — |
+| `maybe_rate` | `string \| number \| null` | No | — |
+| `not_interested` | `number \| string \| null` | No | — |
+| `not_interested_rate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getProgress
+
+`campaigns.getProgress`
+
+Get the status and progress of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.getProgress({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `unfinished` | `number \| string \| null` | No | — |
+| `progress` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  campaign?: string | number | null,
+  list_id?: string | number | null,
+  status?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  started_at?: number | string | null,
+  hash?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClicks
+
+`campaigns.listClicks`
+
+List the link clicks in the emails of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.listClicks({ campaignId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | ID of the campaign. |
+| `offset` | `number` | No | How many of the newest to skip. A page has up to 10000. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  visitedAt?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  campaignId?: string | number | null,
+  campaign?: string | number | null,
+  prospectId?: string | number | null,
+  prospectFirstName?: string | number | null,
+  prospectLastName?: string | number | null,
+  prospectName?: string | number | null,
+  sourcePage?: string | number | null,
+  source?: string | number | null,
+  locality?: string | number | null,
+  industry?: string | number | null,
+  country?: string | number | null,
+  prospectEmail?: string | number | null,
+  hash?: string | number | null,
+  emailSubject?: string | number | null,
+  emailBody?: string | number | null,
+  skills?: JsonValue | null,
+  links?: JsonValue | null,
+  customFields?: Record<string, JsonValue> | JsonValue[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmailReplies
+
+`campaigns.listEmailReplies`
+
+List the email replies to a campaign, with details of the person.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.listEmailReplies({ campaignId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | ID of the campaign. |
+| `offset` | `number` | No | How many of the newest to skip. A page has up to 100. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  visitedAt?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  campaignId?: string | number | null,
+  campaign?: string | number | null,
+  prospectId?: string | number | null,
+  prospectFirstName?: string | number | null,
+  prospectLastName?: string | number | null,
+  prospectName?: string | number | null,
+  sourcePage?: string | number | null,
+  source?: string | number | null,
+  locality?: string | number | null,
+  industry?: string | number | null,
+  country?: string | number | null,
+  prospectEmail?: string | number | null,
+  hash?: string | number | null,
+  emailSubject?: string | number | null,
+  emailBody?: string | number | null,
+  skills?: JsonValue | null,
+  links?: JsonValue | null,
+  customFields?: Record<string, JsonValue> | JsonValue[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOpens
+
+`campaigns.listOpens`
+
+List the opens of the emails of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.listOpens({ campaignId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | ID of the campaign. |
+| `offset` | `number` | No | How many of the newest to skip. A page has up to 10000. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  visitedAt?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  campaignId?: string | number | null,
+  campaign?: string | number | null,
+  prospectId?: string | number | null,
+  prospectFirstName?: string | number | null,
+  prospectLastName?: string | number | null,
+  prospectName?: string | number | null,
+  sourcePage?: string | number | null,
+  source?: string | number | null,
+  locality?: string | number | null,
+  industry?: string | number | null,
+  country?: string | number | null,
+  prospectEmail?: string | number | null,
+  hash?: string | number | null,
+  emailSubject?: string | number | null,
+  emailBody?: string | number | null,
+  skills?: JsonValue | null,
+  links?: JsonValue | null,
+  customFields?: Record<string, JsonValue> | JsonValue[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReplies
+
+`campaigns.listReplies`
+
+List the replies to a campaign, by email and on LinkedIn.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.listReplies({ campaign_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `offset` | `number` | No | How many of the newest to skip. A page has up to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: string | number | null,
+  campaign?: string | number | null,
+  prospectId?: string | number | null,
+  prospectName?: string | number | null,
+  prospectEmail?: string | number | null,
+  linkedInProfile?: string | number | null,
+  replyType?: string | number | null,
+  receivedAt?: string | number | null,
+  replies?: {
+    subject?: string | number | null,
+    message?: string | number | null,
+    receivedAt?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchedules
+
+`campaigns.listSchedules`
+
+List sending schedules: the days and hours when campaigns may send.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.listSchedules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  timezone?: string | number | null,
+  days?: {
+    day?: string | number | null,
+    enabled?: boolean | number | string | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSent
+
+`campaigns.listSent`
+
+List the emails a campaign sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.campaigns.listSent({ campaignId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | ID of the campaign. |
+| `offset` | `number` | No | How many of the newest to skip. A page has up to 10000. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sentDate?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  userName?: string | number | null,
+  userEmail?: string | number | null,
+  campaign?: string | number | null,
+  hash?: string | number | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change a campaign, also one that is running. What you leave out stays, but lists of accounts and the steps you send take the place of those there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snovio.api.campaigns.update({ campaign_id: 25, title: 'Autumn outreach 2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | ID of the campaign. |
+| `title` | `string` | No | Name. |
+| `priority` | `low \| medium \| high` | No | Sending priority. |
+| `email_accounts` | `number[]` | No | IDs from senders.list. They take the place of those there. |
+| `linkedin_accounts` | `number[]` | No | IDs of LinkedIn accounts. They take the place of those there. |
+| `tracking` | `object` | No | Needed for campaigns with an email step, and not allowed without one. |
+| `sending_settings` | `object` | No | How emails go out, and who is skipped. |
+| `recipients` | `object` | No | Who gets the campaign. Only for a draft. |
+| `schedule_id` | `string \| number \| null` | No | ID from campaigns.listSchedules. |
+| `start_campaign_at` | `string \| null` | No | When the campaign starts by itself. It cannot be added when the campaign was created without one. null changes nothing. |
+| `complete_campaign_at` | `string \| null` | No | When the campaign stops by itself. null changes nothing. |
+| `timezone` | `string \| null` | No | Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time. |
+| `complete_campaign_after_last_step` | `boolean` | No | Stop once everyone passed the last step. |
+| `archive_in_months` | `1 \| 2 \| 3 \| 6` | No | Archive after this many months. |
+| `provider_matching` | `boolean` | No | Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts. |
+| `deals` | `object \| null` | No | Create a CRM deal when something happens. null takes the rule away. |
+| `sequence` | `object` | No | All steps. They take the place of those there: a step you leave out is deleted. Keep the number in _ref of a step that stays. |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  open?: boolean,
+  link_click?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sending_settings full type">
+
+```text
+{
+  sending_priority?: first_email | follow_up,
+  daily_sending_all?: number | null,
+  daily_sending_new_recipients?: number | null,
+  skip_unverifiable?: boolean,
+  skip_unverified?: boolean,
+  skip_who_replied?: boolean,
+  skip_company_domain_who_replied?: boolean,
+  skip_recipients_without_variables_data?: boolean,
+  skip_other_recipients_email_addresses?: boolean,
+  skip_recipients_added_to_my_another_campaign?: boolean,
+  skip_recipients_added_to_team_another_campaign?: boolean,
+  one_click_unsubscribe?: boolean,
+  delay_type?: fixed | random,
+  delay_fixed?: number,
+  delay_from?: number,
+  delay_to?: number
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  list_id?: string | number,
+  black_list_id?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  event: (open | click | reply)[],
+  pipeline_id: string | number,
+  stage_id: string | number,
+  potential_value?: number,
+  currency?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  entry: string,
+  steps: {
+    _ref: string | number,
+    type: email | delay | trigger | goal | linkedin,
+    next?: string | null,
+    yes?: string,
+    no?: string,
+    waiting_type?: minutes | hours | days,
+    waiting_val?: number,
+    action?: visit | like | follow | invite | message | in_mail | connected_on_linkedin | check_connection_level | endorse_skills | open | click | calendly | linkedin_in_mail_sent | null,
+    goal_name?: string,
+    content_slots?: number,
+    content?: {
+      id: string | number,
+      plain_text?: boolean,
+      usage?: string
+    }[],
+    subject?: string | null,
+    body?: string,
+    value?: number | number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  email_accounts?: (number | string)[] | null,
+  linkedin_accounts?: JsonValue | null,
+  priority?: string | number | null,
+  tracking?: {
+    open?: boolean | number | string | null,
+    link_click?: boolean | number | string | null
+  } | JsonValue[] | null,
+  sending_settings?: {
+    sending_priority?: string | number | null,
+    daily_sending_all?: JsonValue | null,
+    daily_sending_new_recipients?: number | string | null,
+    skip_unverifiable?: boolean | number | string | null,
+    skip_unverified?: boolean | number | string | null,
+    skip_who_replied?: boolean | number | string | null,
+    skip_company_domain_who_replied?: boolean | number | string | null,
+    skip_recipients_without_variables_data?: boolean | number | string | null,
+    skip_other_recipients_email_addresses?: boolean | number | string | null,
+    skip_recipients_added_to_my_another_campaign?: boolean | number | string | null,
+    skip_recipients_added_to_team_another_campaign?: boolean | number | string | null,
+    one_click_unsubscribe?: boolean | number | string | null
+  } | JsonValue[] | null,
+  recipients?: {
+    list_id?: string | number | null,
+    black_list_id?: string | number | null
+  } | JsonValue[] | null,
+  schedule_id?: string | number | null,
+  start_campaign_at?: string | number | null,
+  complete_campaign_at?: string | number | null,
+  timezone?: string | number | null,
+  complete_campaign_after_last_step?: boolean | number | string | null,
+  archive_in_months?: number | string | null,
+  provider_matching?: boolean | number | string | null,
+  sequence?: {
+    entry?: string | number | null,
+    steps?: {
+      _ref?: string | number | null,
+      type?: string | number | null,
+      content_slots?: number | string | null,
+      content?: {
+        id?: JsonValue | null,
+        plain_text?: JsonValue | null,
+        usage?: JsonValue | null
+      }[] | null,
+      next?: string | number | null
+    }[] | null
+  } | JsonValue[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

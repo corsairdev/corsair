@@ -1,0 +1,215 @@
+---
+title: "Prefect API: Tag Limits"
+sidebarTitle: "Tag Limits"
+description: "Prefect API reference for Tag Limits: 5 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tagLimits.get`
+
+Get the concurrency limit on a task tag, with the task runs that hold a slot.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.tagLimits.get({ tag: 'database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| number` | Yes | The tag name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `active_slots` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tagLimits.list`
+
+List the concurrency limits on task tags. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.tagLimits.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  tag?: string | null,
+  concurrency_limit?: number | string | null,
+  active_slots?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`tagLimits.remove`
+
+Delete the concurrency limit on a task tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.tagLimits.remove({ tag: 'database' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| number` | Yes | The tag name |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## reset
+
+`tagLimits.reset`
+
+Free the slots of a tag's limit, for example after a crash. Task runs that still hold one keep running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.tagLimits.reset({
+	tag: 'database',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| number` | Yes | The tag name |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slot_override?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## save
+
+`tagLimits.save`
+
+Limit how many task runs with a tag can run at once. A limit that exists for the tag is changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.tagLimits.save({
+	body: { tag: 'database', concurrency_limit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag: string,
+  concurrency_limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `active_slots` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+

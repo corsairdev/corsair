@@ -1,0 +1,897 @@
+---
+title: "Crelate API: Activities"
+sidebarTitle: "Activities"
+description: "Crelate API reference for Activities: 6 `crelate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Crelate API reference](/plugins/crelate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`activities.create`
+
+Record an activity on a contact, company or job. VerbId is its type, from activityTypes.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.activities.create({
+	Display: 'Called about the offer',
+	ParentId: { EntityName: 'Contacts', Id: '62bae789-24c8-4407-3f13-deab8172db08' },
+	VerbId: { Id: '0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Announced` | `boolean \| null` | No | Whether the Activity is announced within Crelate. |
+| `Completed` | `boolean \| null` | No | Whether the Activity is completed. |
+| `CompletedOn` | `string \| string \| null` | No | The date the Activity was completed on. |
+| `Display` | `string \| null` | No | The plain text to display with the Activity. This is always returned wrapped in a JSON string array (ex: ["Follow up tomorrow"]). Mutually exclusive with the Html field. |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `Pinned` | `boolean \| null` | No | Whether the Activity is pinned to the top of its parent record's activity stream. |
+| `When` | `string \| string \| null` | No | Records the date and time an event occured. |
+| `WhenEnd` | `string \| string \| null` | No | The date and time when the Activity ends. |
+| `BCC` | `string \| null` | No | The Blind Carbon Copy (BCC) recipients for Email Activities. |
+| `CC` | `string \| null` | No | The Carbon Copy (CC) recipients for Email Activities. |
+| `From` | `string \| null` | No | The sender address for Email Activities. |
+| `Html` | `string \| null` | No | The HTML content of the Activity. Not all HTML is allowed and some tags may be removed. Mutually exclusive with the Display field. |
+| `IsEngagement` | `boolean \| null` | No | Whether the Activity is considered engagement with the parent record. |
+| `IsReachOut` | `boolean \| null` | No | Whether the Activity is considered a reach-out to the parent record. |
+| `Owners` | `object[] \| null` | No | The people who own the record, one as the primary owner. This decides who owns the record. |
+| `ParentId` | `object \| null` | No | The parent record of the Activity. |
+| `RegardingId` | `object \| null` | No | The Job the Activity is regarding. |
+| `Subject` | `string \| null` | No | The subject line for Email Activities. |
+| `To` | `string \| null` | No | The primary recipient(s) for Email Activities. |
+| `VerbId` | `object \| null` | No | Specifies the Activity Type of the record, which controls its behavior and available functionality. |
+
+<AccordionGroup>
+<Accordion title="Owners full type">
+
+```text
+{
+  Id: string | number,
+  IsPrimary: boolean,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ParentId full type">
+
+```text
+{
+  EntityName: string,
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RegardingId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VerbId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`activities.delete`
+
+Delete an activity for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crelate.api.activities.delete({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`activities.get`
+
+Get one activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.activities.get({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to retrieve. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Announced?: boolean | number | string | null,
+  Completed?: boolean | number | string | null,
+  CompletedOn?: string | number | null,
+  Display?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Pinned?: boolean | number | string | null,
+  When?: string | number | null,
+  WhenEnd?: string | number | null,
+  AllDay?: boolean | number | string | null,
+  AttachmentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Attendees?: string | number | null,
+  BCC?: string | number | null,
+  CC?: string | number | null,
+  ChildExperienceCount?: number | string | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  DocumentTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  DueDate?: string | number | null,
+  Duration?: number | string | null,
+  EmailAlternateHtml?: string | number | null,
+  EmailAttachmentIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  EmailFlagReason?: string | number | null,
+  EmailImportance?: number | string | null,
+  EmailStatus?: number | string | null,
+  FormId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  From?: string | number | null,
+  HasAlternateEmail?: boolean | number | string | null,
+  Html?: string | number | null,
+  Id?: string | number | null,
+  IsCallCompleted?: boolean | number | string | null,
+  IsEngagement?: boolean | number | string | null,
+  IsInvite?: boolean | number | string | null,
+  IsReachOut?: boolean | number | string | null,
+  IsTeamsMeeting?: boolean | number | string | null,
+  Location?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentExperienceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ParentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Rating?: number | string | null,
+  RegardingId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Subject?: string | number | null,
+  TimezoneId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  To?: string | number | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerbId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  WhatEntityIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhenOffset?: number | string | null,
+  WhoAttendeeIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoBccIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoCcIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WorkflowItemId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFields
+
+`activities.getFields`
+
+Get the fields of activities, such as calls, meetings and emails: which ones are required in this account, custom fields, statuses and picklist values.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.activities.getFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  CustomFields?: Record<string, {
+    BoundValues?: (string | number)[] | null,
+    Categories?: (string | number)[] | null,
+    DisplayName?: string | number | null,
+    IsEncrypted?: boolean | number | string | null,
+    Items?: {
+      Name?: string | number | null,
+      Value?: number | string | null
+    }[] | null,
+    LookupSources?: (string | number)[] | null,
+    Statuses?: {
+      AllowContactOption?: number | string | null,
+      IsSystemReservedStatus?: boolean | number | string | null,
+      Name?: string | number | null,
+      Value?: number | string | null,
+      VisibilityOption?: number | string | null
+    }[] | null,
+    Type?: string | number | null,
+    ValidFor?: (string | number)[] | null,
+    ValueMaskingMode?: number | string | null,
+    Values?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    }[] | null
+  }> | null,
+  Fields?: Record<string, {
+    BoundValues?: (string | number)[] | null,
+    Categories?: (string | number)[] | null,
+    DisplayName?: string | number | null,
+    IsEncrypted?: boolean | number | string | null,
+    Items?: {
+      Name?: string | number | null,
+      Value?: number | string | null
+    }[] | null,
+    LookupSources?: (string | number)[] | null,
+    Statuses?: {
+      AllowContactOption?: number | string | null,
+      IsSystemReservedStatus?: boolean | number | string | null,
+      Name?: string | number | null,
+      Value?: number | string | null,
+      VisibilityOption?: number | string | null
+    }[] | null,
+    Type?: string | number | null,
+    ValidFor?: (string | number)[] | null,
+    ValueMaskingMode?: number | string | null,
+    Values?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+List activities, such as calls, meetings and emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.activities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announced` | `boolean` | No | The announcement status to filter on. |
+| `external_primary_keys` | `string[]` | No | External Primary Keys of Activities to filter on. |
+| `ids` | `(string \| number)[]` | No | List of comma-separated Ids to filter on. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | Activities that have been modified after this date. |
+| `modified_before` | `string \| string` | No | Activities that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. Highly recommended to set a sort_by if setting this |
+| `owner_ids` | `(string \| number)[]` | No | List of comma-separated owner (user) Ids to filter on. |
+| `parent_ids` | `(string \| number)[]` | No | List of comma-separated Parent Ids to filter on. |
+| `pinned` | `boolean` | No | The pinned status to filter on. |
+| `recent` | `number` | No | Activities that have been modified in the last recent minutes. |
+| `regarding_ids` | `(string \| number)[]` | No | List of comma-separated Regarding Ids to filter on. |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided |
+| `verb_ids` | `(string \| number)[]` | No | List of comma-separated Verb Ids to filter on. |
+| `when_after` | `string \| string` | No | Activities whose own activity date is after this date. |
+| `when_before` | `string \| string` | No | Activities whose own activity date is before this date. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Announced?: boolean | number | string | null,
+  Completed?: boolean | number | string | null,
+  CompletedOn?: string | number | null,
+  Display?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Pinned?: boolean | number | string | null,
+  When?: string | number | null,
+  WhenEnd?: string | number | null,
+  AllDay?: boolean | number | string | null,
+  AttachmentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Attendees?: string | number | null,
+  BCC?: string | number | null,
+  CC?: string | number | null,
+  ChildExperienceCount?: number | string | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  DocumentTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  DueDate?: string | number | null,
+  Duration?: number | string | null,
+  EmailAlternateHtml?: string | number | null,
+  EmailAttachmentIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  EmailFlagReason?: string | number | null,
+  EmailImportance?: number | string | null,
+  EmailStatus?: number | string | null,
+  FormId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  From?: string | number | null,
+  HasAlternateEmail?: boolean | number | string | null,
+  Html?: string | number | null,
+  Id?: string | number | null,
+  IsCallCompleted?: boolean | number | string | null,
+  IsEngagement?: boolean | number | string | null,
+  IsInvite?: boolean | number | string | null,
+  IsReachOut?: boolean | number | string | null,
+  IsTeamsMeeting?: boolean | number | string | null,
+  Location?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentExperienceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ParentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Rating?: number | string | null,
+  RegardingId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Subject?: string | number | null,
+  TimezoneId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  To?: string | number | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerbId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  WhatEntityIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhenOffset?: number | string | null,
+  WhoAttendeeIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoBccIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WhoCcIds?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  }[] | null,
+  WorkflowItemId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`activities.update`
+
+Change an activity. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.activities.update({ id: '62bae789-24c8-4407-3f13-deab8172db08', Display: 'Called back' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to update. |
+| `Announced` | `boolean \| null` | No | Whether the Activity is announced within Crelate. |
+| `Completed` | `boolean \| null` | No | Whether the Activity is completed. |
+| `CompletedOn` | `string \| string \| null` | No | The date the Activity was completed on. |
+| `Display` | `string \| null` | No | The plain text to display with the Activity. This is always returned wrapped in a JSON string array (ex: ["Follow up tomorrow"]). Mutually exclusive with the Html field. |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `Pinned` | `boolean \| null` | No | Whether the Activity is pinned to the top of its parent record's activity stream. |
+| `When` | `string \| string \| null` | No | Records the date and time an event occured. |
+| `WhenEnd` | `string \| string \| null` | No | The date and time when the Activity ends. |
+| `Owners` | `object[] \| null` | No | The people who own the record, one as the primary owner. This decides who owns the record. |
+| `RegardingId` | `object \| null` | No | The Job the Activity is regarding. |
+
+<AccordionGroup>
+<Accordion title="Owners full type">
+
+```text
+{
+  Id: string | number,
+  IsPrimary: boolean,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="RegardingId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

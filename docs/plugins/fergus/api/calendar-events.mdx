@@ -1,0 +1,360 @@
+---
+title: "Fergus API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Fergus API reference for Calendar Events: 5 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendarEvents.create`
+
+Plan an event for people: for a phase of a job, a quote, an estimate or something else. frequency repeats it.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.calendarEvents.create({
+	startTime: '2027-06-01T08:00:00Z',
+	endTime: '2027-06-01T10:00:00Z',
+	eventTitle: 'Fit the cylinder',
+	eventType: 'JOB_PHASE',
+	jobPhaseId: 88,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | — |
+| `linkedUserIds` | `(string \| number)[]` | No | — |
+| `startTime` | `string` | Yes | — |
+| `endTime` | `string` | Yes | — |
+| `jobId` | `string \| number` | No | — |
+| `jobPhaseId` | `string \| number` | No | — |
+| `eventTitle` | `string` | Yes | — |
+| `eventType` | `JOB_PHASE \| QUOTE \| ESTIMATE \| OTHER` | Yes | — |
+| `description` | `string` | No | — |
+| `frequency` | `DAILY \| WEEKLY \| MONTHLY \| YEARLY \| NEVER` | No | — |
+| `interval` | `number` | No | — |
+| `repeatEndType` | `NEVER \| ON_DATE \| AFTER` | No | — |
+| `repeatEndDate` | `string \| null` | No | — |
+| `repeatCount` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  userId?: string | number | null,
+  userName?: string | number | null,
+  groupId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  eventType?: string | number | null,
+  jobPhaseId?: string | number | null,
+  jobId?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  isActive?: boolean | number | string | null,
+  isAllDay?: boolean | number | string | null,
+  isRecurring?: boolean | number | string | null,
+  recurringEventDetails?: {
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    rRule?: string | number | null,
+    text?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calendarEvents.delete`
+
+Delete a calendar event. For a repeating event say with deleteAllRecurring whether later ones go too, for a group event with deleteAllGrouped.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fergus.api.calendarEvents.delete({ calendarEventId: 805 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarEventId` | `string \| number` | Yes | — |
+| `deleteOnDate` | `string \| null` | No | — |
+| `deleteAllRecurring` | `TRUE \| FALSE \| null` | No | — |
+| `deleteAllGrouped` | `TRUE \| FALSE \| null` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`calendarEvents.get`
+
+Get one calendar event.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.calendarEvents.get({ calendarEventId: 805 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarEventId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  userId?: string | number | null,
+  userName?: string | number | null,
+  groupId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  eventType?: string | number | null,
+  jobPhaseId?: string | number | null,
+  jobId?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  isActive?: boolean | number | string | null,
+  isAllDay?: boolean | number | string | null,
+  isRecurring?: boolean | number | string | null,
+  recurringEventDetails?: {
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    rRule?: string | number | null,
+    text?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calendarEvents.list`
+
+List calendar events.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.calendarEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterCalendarEventType` | `JOB_PHASE \| QUOTE \| ESTIMATE \| OTHER` | No | — |
+| `filterUserId` | `string \| number` | No | — |
+| `filterJobId` | `string \| number` | No | — |
+| `filterJobPhaseId` | `string \| number` | No | — |
+| `filterJobEventsOnly` | `boolean` | No | — |
+| `filterNonJobEventsOnly` | `boolean` | No | — |
+| `filterUnassignedEventsOnly` | `boolean` | No | — |
+| `filterActiveOnly` | `boolean` | No | — |
+| `filterDateFrom` | `string` | No | The start date for filtering calendar events, in ISO 8601 format. - The time portion is discarded only the date is used. - A timezone offset (+/-HH:MM or +/-HHMM) is expected to ensure accurate timezone interpretation. - If none is provided, the value will be treated as UTC. Defaults to the current day if not provided. |
+| `filterCalendarRange` | `DAY \| THREE_DAY \| WEEK \| FORTNIGHT \| MONTH` | No | The filterDateFrom (or currentDate if not provided) sets the start of the period. - For DAY and THREE_DAY options, it's that exact date. - For WEEK and MONTH options, it's the week or month that includes that date (weeks run Monday to Sunday). - For FORTNIGHT option, it starts at the Monday of the week that contains that date. This defaults to WEEK if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  userId?: string | number | null,
+  userName?: string | number | null,
+  groupId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  eventType?: string | number | null,
+  jobPhaseId?: string | number | null,
+  jobId?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  isActive?: boolean | number | string | null,
+  isAllDay?: boolean | number | string | null,
+  isRecurring?: boolean | number | string | null,
+  recurringEventDetails?: {
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    rRule?: string | number | null,
+    text?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calendarEvents.update`
+
+Change a calendar event. Send userId or linkedUserIds again, or nobody has the event any more. Send frequency too: NEVER for an event that does not repeat, and for one that does its frequency, interval and end again, as recurring details with an rRule show them, or it can stop repeating. For a repeating event say with updateAllRecurring whether later ones change too, for a group event with updateAllGrouped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fergus.api.calendarEvents.update({
+	calendarEventId: 805,
+	startTime: '2027-06-01T08:00:00Z',
+	endTime: '2027-06-01T10:00:00Z',
+	eventTitle: 'Fit the cylinder',
+	frequency: 'NEVER',
+	userId: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarEventId` | `string \| number` | Yes | — |
+| `startTime` | `string` | Yes | — |
+| `endTime` | `string` | Yes | — |
+| `eventTitle` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `userId` | `string \| number` | No | — |
+| `linkedUserIds` | `(string \| number)[]` | No | — |
+| `frequency` | `DAILY \| WEEKLY \| MONTHLY \| YEARLY \| NEVER` | Yes | — |
+| `interval` | `number` | No | — |
+| `repeatEndType` | `NEVER \| ON_DATE \| AFTER` | No | — |
+| `repeatEndDate` | `string \| null` | No | — |
+| `repeatCount` | `number` | No | — |
+| `repeatSplitOnDate` | `string \| null` | No | — |
+| `updateAllRecurring` | `TRUE \| FALSE \| null` | No | — |
+| `updateAllGrouped` | `TRUE \| FALSE \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  userId?: string | number | null,
+  userName?: string | number | null,
+  groupId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  eventType?: string | number | null,
+  jobPhaseId?: string | number | null,
+  jobId?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  isActive?: boolean | number | string | null,
+  isAllDay?: boolean | number | string | null,
+  isRecurring?: boolean | number | string | null,
+  recurringEventDetails?: {
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    rRule?: string | number | null,
+    text?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

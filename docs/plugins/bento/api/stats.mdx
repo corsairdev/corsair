@@ -1,0 +1,144 @@
+---
+title: "Bento API: Stats"
+sidebarTitle: "Stats"
+description: "Bento API reference for Stats: 3 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAds
+
+`stats.getAds`
+
+Get sign-ups, customers and revenue by source, campaign, medium, content or ad. Money is in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.stats.getAds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimension` | `source \| campaign \| medium \| content \| ad` | No | source (default), campaign, medium, content, or ad. |
+| `value` | `string` | No | Exact dimension value to filter to. |
+| `start_date` | `string` | No | Window start. Natural language is accepted, such as 3 days ago. |
+| `end_date` | `string` | No | Window end. Defaults to now. |
+| `revenue_mode` | `all_revenue \| first_revenue \| subscriptions` | No | all_revenue (default), first_revenue, or subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionLabel` | `string \| number \| null` | No | — |
+| `attribution` | `Record<string, JsonValue> \| null` | No | — |
+| `revenueMode` | `Record<string, JsonValue> \| null` | No | — |
+| `chartData` | `Record<string, JsonValue>[] \| null` | No | — |
+| `revenueTruncated` | `boolean \| number \| string \| null` | No | — |
+| `dimension` | `string \| number \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `breakdown` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  revenueCurrency?: string | number | null,
+  revenueByCurrency?: Record<string, JsonValue> | null,
+  customerRate?: number | string | null,
+  revenueVisitorCount?: number | string | null,
+  signups?: number | string | null,
+  customers?: number | string | null,
+  revenueCents?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="breakdown full type">
+
+```text
+{
+  revenueCurrency?: string | number | null,
+  revenueByCurrency?: Record<string, JsonValue> | null,
+  customerRate?: number | string | null,
+  key?: string | number | null,
+  label?: string | number | null,
+  signups?: number | string | null,
+  customers?: number | string | null,
+  revenueCents?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSegment
+
+`stats.getSegment`
+
+Get the same numbers for a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.stats.getSegment({ segment_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | Segment id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_count` | `number \| string \| null` | No | — |
+| `subscriber_count` | `number \| string \| null` | No | — |
+| `unsubscriber_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getSite
+
+`stats.getSite`
+
+Get the number of people, subscribers and unsubscribed people of the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.stats.getSite({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_count` | `number \| string \| null` | No | — |
+| `subscriber_count` | `number \| string \| null` | No | — |
+| `unsubscriber_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

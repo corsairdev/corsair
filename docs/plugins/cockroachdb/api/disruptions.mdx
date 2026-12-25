@@ -1,0 +1,125 @@
+---
+title: "CockroachDB API: Disruptions"
+sidebarTitle: "Disruptions"
+description: "CockroachDB API reference for Disruptions: 2 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`disruptions.get`
+
+See which failures are being simulated on a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.disruptions.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the cluster we are requesting disruption information for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regional_disruptor_specifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="regional_disruptor_specifications full type">
+
+```text
+{
+  azs?: (string | null)[] | null,
+  is_whole_region?: boolean | null,
+  pods?: (string | null)[] | null,
+  region_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`disruptions.set`
+
+Simulate failures to test how a cluster copes. It takes the regions, zones or pods you name offline. An empty list ends the test.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.disruptions.set({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		regional_disruptor_specifications: [{
+			region_code: 'us-east-1',
+			is_whole_region: false,
+			azs: ['us-east-1a'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id specifies the cluster for this request. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  regional_disruptor_specifications?: {
+    azs?: string[],
+    is_whole_region: boolean,
+    pods?: string[],
+    region_code: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regional_disruptor_specifications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="regional_disruptor_specifications full type">
+
+```text
+{
+  azs?: (string | null)[] | null,
+  is_whole_region?: boolean | null,
+  pods?: (string | null)[] | null,
+  region_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,88 @@
+---
+title: "Bento API: Push"
+sidebarTitle: "Push"
+description: "Bento API reference for Push: 1 `bento.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`push.send`
+
+Send a push notification to a person, on the device they used last. Give the same idempotency_key when you try again, so that it is not sent twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.push.send({
+	title: 'Your order shipped',
+	body: 'It arrives tomorrow.',
+	email: 'ann@example.org',
+	idempotency_key: 'order-1042-shipped',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitor_id` | `string \| number` | No | — |
+| `uuid` | `string` | No | — |
+| `email` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `subtitle` | `string` | No | — |
+| `body` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `image_url` | `string` | No | — |
+| `collapse_key` | `string` | No | — |
+| `priority` | `high \| normal` | No | — |
+| `data` | `Record<string, string>` | No | Named texts for the app. |
+| `actions` | `object[]` | No | Up to 3 buttons. |
+| `ttl_seconds` | `number` | No | — |
+| `device_target` | `last_used \| all` | No | all sends to every device of the person. last_used when left out. |
+| `platform_overrides` | `Record<string, JsonValue>` | No | — |
+| `idempotency_key` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id: string,
+  title: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `send` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="send full type">
+
+```text
+{
+  status?: string | number | null,
+  source_key?: string | number | null,
+  delivery_ids?: (string | number)[] | null,
+  reason?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

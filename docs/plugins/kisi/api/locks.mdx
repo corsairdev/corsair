@@ -1,0 +1,482 @@
+---
+title: "Kisi API: Locks"
+sidebarTitle: "Locks"
+description: "Kisi API reference for Locks: 11 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelLockdown
+
+`locks.cancelLockdown`
+
+End the lockdown of a door. People can open it again, and it can stand open at once if an unlock schedule runs at this moment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.locks.cancelLockdown({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`locks.create`
+
+Add a door to a place. People with a role in the whole place or organization can open it at once, others when a group gets it.
+
+**Risk:** `write`
+
+```ts
+await corsair.kisi.api.locks.create({ name: 'Example', place_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the lock |
+| `description` | `string \| null` | No | The description of the lock |
+| `latitude` | `number \| null` | No | The latitude of the lock. |
+| `longitude` | `number \| null` | No | The longitude of the lock. |
+| `geofence_restriction_enabled` | `boolean \| null` | No | Whether the lock is geofence restricted. Geofence restriction enforces that users may only unlock when they are near the lock. |
+| `proximity_restriction_enabled` | `boolean \| null` | No | Whether proximity restriction is enabled. Proximity restriction enforces that users may only unlock in-app when they are near a reader. |
+| `time_restriction_enabled` | `boolean \| null` | No | Whether the lock is time restricted. Time restriction enforces that users may only unlock at specific hours. |
+| `order_id` | `string \| number \| null` | No | The position of the lock, determining the sort order of the locks. |
+| `floor_id` | `string \| number \| null` | No | The floor ID of the lock |
+| `place_id` | `string \| number` | Yes | The place ID of the lock |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `configured` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `locked_down_since` | `string \| number \| null` | No | — |
+| `locked_down` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `open` | `boolean \| number \| string \| null` | No | — |
+| `unlocked_until` | `string \| number \| null` | No | — |
+| `unlocked` | `boolean \| number \| string \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `first_to_arrive_required_until` | `string \| number \| null` | No | — |
+| `first_to_arrive_satisfied` | `boolean \| number \| string \| null` | No | — |
+| `latitude` | `number \| string \| null` | No | — |
+| `longitude` | `number \| string \| null` | No | — |
+| `on_scheduled_unlock` | `boolean \| number \| string \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `geofence_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+| `geofence_restriction_radius` | `number \| string \| null` | No | — |
+| `proximity_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+| `time_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+| `time_restriction_time_zone` | `string \| number \| null` | No | — |
+| `favorite` | `boolean \| number \| string \| null` | No | — |
+| `floor_id` | `string \| number \| null` | No | — |
+| `groups_count` | `number \| string \| null` | No | — |
+| `reader_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`locks.delete`
+
+Delete a door. Nobody can open it through Kisi any more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.locks.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`locks.get`
+
+Get one door with its state.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.locks.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `favorite` | `boolean` | No | Include favorite status in response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `configured` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `locked_down_since` | `string \| number \| null` | No | — |
+| `locked_down` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `open` | `boolean \| number \| string \| null` | No | — |
+| `unlocked_until` | `string \| number \| null` | No | — |
+| `unlocked` | `boolean \| number \| string \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `first_to_arrive_required_until` | `string \| number \| null` | No | — |
+| `first_to_arrive_satisfied` | `boolean \| number \| string \| null` | No | — |
+| `latitude` | `number \| string \| null` | No | — |
+| `longitude` | `number \| string \| null` | No | — |
+| `on_scheduled_unlock` | `boolean \| number \| string \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `geofence_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+| `geofence_restriction_radius` | `number \| string \| null` | No | — |
+| `proximity_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+| `time_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+| `time_restriction_time_zone` | `string \| number \| null` | No | — |
+| `favorite` | `boolean \| number \| string \| null` | No | — |
+| `floor_id` | `string \| number \| null` | No | — |
+| `groups_count` | `number \| string \| null` | No | — |
+| `reader_restriction_enabled` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locks.list`
+
+List doors, with their state.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.locks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `query` | `string` | No | Filter by a freetext string. Properties searched: name |
+| `floor_id` | `string \| number` | No | Filter by floor ID |
+| `place_id` | `string \| number` | No | Filter by place ID |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
+| `offset` | `number` | No | The number of objects to offset |
+| `configured` | `boolean` | No | Filter by whether the lock has been configured. |
+| `online` | `boolean` | No | Filter by whether the lock is online. |
+| `unlocked` | `boolean` | No | Filter by whether the lock is unlocked or locked. |
+| `locked_down` | `boolean` | No | Filter by whether the lock is locked down. |
+| `favorite` | `true \| false \| *` | No | Include favorite status in response and/or filter by it. - include favorite field in response true - include favorite field in response and return favorites false - include favorite field in response and return non-favorites |
+| `sort` | `favorite \| name \| -name` | No | Sort the results. Prepend - to sort in reverse order. favorite - sort by favorite, most recent favorites first name - sort by lock name, alphabetically |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    configured?: boolean | number | string | null,
+    description?: string | number | null,
+    locked_down_since?: string | number | null,
+    locked_down?: boolean | number | string | null,
+    name?: string | number | null,
+    online?: boolean | number | string | null,
+    open?: boolean | number | string | null,
+    unlocked_until?: string | number | null,
+    unlocked?: boolean | number | string | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    configured?: boolean | number | string | null,
+    description?: string | number | null,
+    first_to_arrive_required_until?: string | number | null,
+    first_to_arrive_satisfied?: boolean | number | string | null,
+    latitude?: number | string | null,
+    locked_down?: boolean | number | string | null,
+    locked_down_since?: string | number | null,
+    longitude?: number | string | null,
+    name?: string | number | null,
+    on_scheduled_unlock?: boolean | number | string | null,
+    online?: boolean | number | string | null,
+    open?: boolean | number | string | null,
+    order_id?: string | number | null,
+    unlocked?: boolean | number | string | null,
+    geofence_restriction_enabled?: boolean | number | string | null,
+    geofence_restriction_radius?: number | string | null,
+    proximity_restriction_enabled?: boolean | number | string | null,
+    time_restriction_enabled?: boolean | number | string | null,
+    time_restriction_time_zone?: string | number | null,
+    favorite?: boolean | number | string | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    floor_id?: string | number | null,
+    groups_count?: number | string | null,
+    unlocked_until?: string | number | null,
+    reader_restriction_enabled?: boolean | number | string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lockDown
+
+`locks.lockDown`
+
+Lock down a door. Kisi says that nobody can enter or exit until the lockdown is cancelled, so people inside may not get out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.locks.lockDown({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## markFirstArrived
+
+`locks.markFirstArrived`
+
+Act as if the first person arrived. A scheduled unlock that waits for them starts, which opens the door.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.locks.markFirstArrived({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## markLastLeft
+
+`locks.markLastLeft`
+
+Act as if the last person left. It ends a scheduled unlock, so the door locks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.locks.markLastLeft({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRestrictions
+
+`locks.setRestrictions`
+
+Change where and how a door can be opened from the app: near the door, near a reader or at certain times. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.locks.setRestrictions({ id: 5678, geofence_restriction_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `latitude` | `number \| null` | No | The latitude of the lock. |
+| `longitude` | `number \| null` | No | The longitude of the lock. |
+| `geofence_restriction_enabled` | `boolean \| null` | No | Whether the lock is geofence restricted. Geofence restriction enforces that users may only unlock when they are near the lock. |
+| `proximity_restriction_enabled` | `boolean \| null` | No | Whether proximity restriction is enabled. Proximity restriction enforces that users may only unlock in-app when they are near a reader. |
+| `time_restriction_enabled` | `boolean \| null` | No | Whether the lock is time restricted. Time restriction enforces that users may only unlock at specific hours. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unlock
+
+`locks.unlock`
+
+Unlock a door now. This opens a real door. It locks again after the time set on the door.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.locks.unlock({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`locks.update`
+
+Change the name, description, floor or order of a door. Only what you send changes. For its limits use locks.setRestrictions.
+
+**Risk:** `write`
+
+```ts
+await corsair.kisi.api.locks.update({ id: 5678, name: 'Main entrance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `name` | `string` | No | The name of the lock |
+| `description` | `string \| null` | No | The description of the lock |
+| `order_id` | `string \| number \| null` | No | The position of the lock, determining the sort order of the locks. |
+| `floor_id` | `string \| number \| null` | No | The floor ID of the lock |
+
+
+
+**Output:** `null`
+
+
+---
+

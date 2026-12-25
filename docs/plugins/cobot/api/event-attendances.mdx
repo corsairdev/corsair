@@ -1,0 +1,662 @@
+---
+title: "Cobot API: Event Attendances"
+sidebarTitle: "Event Attendances"
+description: "Cobot API reference for Event Attendances: 4 `cobot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventAttendances.create`
+
+Sign up for an event as the member you are signed in as. If it has a price, the member is charged. Cobot always emails a confirmation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.eventAttendances.create({
+	body: { event_id: 'b8f21a71ac8df98d29de357180d27358', membership_id: '89da3cb66b5e6b39007690854fd66da4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  visibility?: admins | members | public,
+  event_id: string,
+  membership_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    createdAt?: string | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    accountingCode?: string | null,
+    numberOfAttendees?: number | string | null,
+    visibility?: string | null,
+    name?: string | null
+  } | null,
+  relationships?: {
+    event?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    attendee?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    type?: string | null,
+    attributes?: {
+      name?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      company?: string | null,
+      confirmedAt?: string | null,
+      canceledAt?: string | null,
+      photo?: {
+        thumb?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        small?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        large?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        xlarge?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        hd?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null
+      } | null
+    } | null,
+    relationships?: {
+      bookingCredits?: {
+        links?: {
+          related?: string | null
+        } | null
+      } | null,
+      space?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null,
+      team?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: number | string | null,
+    type?: string | null,
+    attributes?: {
+      email?: string | null,
+      address?: {
+        name?: string | null,
+        company?: string | null,
+        fullAddress?: string | null
+      } | null,
+      phone?: string | null,
+      photo?: {
+        thumb?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        small?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        large?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        xlarge?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        hd?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null
+      } | null
+    } | null,
+    relationships?: {
+      space?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null,
+      membership?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`eventAttendances.delete`
+
+Take back a sign-up for an event. A paid ticket is refunded if the rules of the space allow it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.eventAttendances.delete({ event_attendance_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_attendance_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`eventAttendances.get`
+
+Read one sign-up for an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.eventAttendances.get({ event_attendance_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_attendance_id` | `string` | Yes | — |
+| `include` | `string[]` | No | Include attendee. Requires `read_memberships` and `read_contacts` scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    createdAt?: string | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    accountingCode?: string | null,
+    numberOfAttendees?: number | string | null,
+    visibility?: string | null,
+    name?: string | null
+  } | null,
+  relationships?: {
+    event?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    attendee?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    type?: string | null,
+    attributes?: {
+      name?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      company?: string | null,
+      confirmedAt?: string | null,
+      canceledAt?: string | null,
+      photo?: {
+        thumb?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        small?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        large?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        xlarge?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        hd?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null
+      } | null
+    } | null,
+    relationships?: {
+      bookingCredits?: {
+        links?: {
+          related?: string | null
+        } | null
+      } | null,
+      space?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null,
+      team?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: number | string | null,
+    type?: string | null,
+    attributes?: {
+      email?: string | null,
+      address?: {
+        name?: string | null,
+        company?: string | null,
+        fullAddress?: string | null
+      } | null,
+      phone?: string | null,
+      photo?: {
+        thumb?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        small?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        large?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        xlarge?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        hd?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null
+      } | null
+    } | null,
+    relationships?: {
+      space?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null,
+      membership?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`eventAttendances.list`
+
+List who signed up for an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.eventAttendances.list({ event_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `include` | `string[]` | No | Include attendees. Requires `read_memberships` scope. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    createdAt?: string | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    accountingCode?: string | null,
+    numberOfAttendees?: number | string | null,
+    visibility?: string | null,
+    name?: string | null
+  } | null,
+  relationships?: {
+    event?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    attendee?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    type?: string | null,
+    attributes?: {
+      name?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      company?: string | null,
+      confirmedAt?: string | null,
+      canceledAt?: string | null,
+      photo?: {
+        thumb?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        small?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        large?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        xlarge?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        hd?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null
+      } | null
+    } | null,
+    relationships?: {
+      bookingCredits?: {
+        links?: {
+          related?: string | null
+        } | null
+      } | null,
+      space?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null,
+      team?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: number | string | null,
+    type?: string | null,
+    attributes?: {
+      email?: string | null,
+      address?: {
+        name?: string | null,
+        company?: string | null,
+        fullAddress?: string | null
+      } | null,
+      phone?: string | null,
+      photo?: {
+        thumb?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        small?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        large?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        xlarge?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        hd?: {
+          url?: string | null,
+          width?: number | string | null,
+          height?: number | string | null
+        } | null
+      } | null
+    } | null,
+    relationships?: {
+      space?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null,
+      membership?: {
+        data?: {
+          type?: string | null,
+          id?: number | string | null
+        } | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

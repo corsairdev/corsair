@@ -1,0 +1,90 @@
+---
+title: "Appcues API: Filtering Rules"
+sidebarTitle: "Filtering Rules"
+description: "Appcues API reference for Filtering Rules: 2 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`filteringRules.get`
+
+Get the list of profile properties, events and group properties that Appcues may store or must drop. An account without rules answers not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.filteringRules.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `profile_rules` | `string[] \| null` | No | — |
+| `event_rules` | `string[] \| null` | No | — |
+| `group_rules` | `string[] \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`filteringRules.replace`
+
+Replace all ingestion filtering rules of the account. Rules you leave out are gone, so read filteringRules.get first. With allow, Appcues drops everything that is not listed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.filteringRules.replace({
+	mode: 'allow',
+	rows: [{ type: 'profile', value: 'email' }, { type: 'group', value: 'company' }, { type: 'event', value: 'purchase' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `allow \| deny \| allow_pattern \| deny_pattern` | Yes | allow stores only what is listed. deny drops what is listed. The pattern forms take regular expressions. |
+| `rows` | `object[]` | Yes | The complete new list. |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  type: profile | event | group,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `profile_rules` | `string[] \| null` | No | — |
+| `event_rules` | `string[] \| null` | No | — |
+| `group_rules` | `string[] \| null` | No | — |
+
+
+
+---
+
