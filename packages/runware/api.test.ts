@@ -11,7 +11,7 @@ if (!enabled)
 	'reads from a real account',
 	async () => {
 		const app = createCorsair({ plugins: [runware({ key })] });
-		expect(await app.runware.api.models.search({"limit": 1})).toBeDefined();
+		expect(await app.runware.api.models.search({ limit: 1 })).toBeDefined();
 	},
 	65_000,
 );

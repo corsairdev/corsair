@@ -36,20 +36,37 @@ const TASKS: Partial<Record<Id, Loose>> = {
 	'tasks.getResult': { taskType: 'getResponse' },
 	'tasks.getDetails': { taskType: 'getTaskDetails' },
 	'models.search': { taskType: 'modelSearch' },
-	'models.upload': { taskType: 'modelUpload', format: 'safetensors', private: true },
+	'models.upload': {
+		taskType: 'modelUpload',
+		format: 'safetensors',
+		private: true,
+	},
 	'media.upload': { taskType: 'mediaStorage', operation: 'upload' },
 	'media.delete': { taskType: 'mediaStorage', operation: 'delete' },
-	'account.getDetails': { taskType: 'accountManagement', operation: 'getDetails' },
-	'account.getUsage': { taskType: 'accountManagement', operation: 'getUsageActivity' },
-	'account.getPerformance': { taskType: 'accountManagement', operation: 'getUsagePerformance' },
-	'account.getErrors': { taskType: 'accountManagement', operation: 'getUsageErrors' },
+	'account.getDetails': {
+		taskType: 'accountManagement',
+		operation: 'getDetails',
+	},
+	'account.getUsage': {
+		taskType: 'accountManagement',
+		operation: 'getUsageActivity',
+	},
+	'account.getPerformance': {
+		taskType: 'accountManagement',
+		operation: 'getUsagePerformance',
+	},
+	'account.getErrors': {
+		taskType: 'accountManagement',
+		operation: 'getUsageErrors',
+	},
 };
 
 /** The codes of https://runware.ai/docs/models-api/errors and https://runware.ai/docs/serverless/errors */
 const REASONS: Record<string, string> = {
 	invalidApiKey: 'the API key was not accepted',
 	missingParameter: 'the model needs another parameter, see models.getSchema',
-	unsupportedParameter: 'the model does not take this parameter, see models.getSchema',
+	unsupportedParameter:
+		'the model does not take this parameter, see models.getSchema',
 	invalidType: 'a value has the wrong type, see models.getSchema',
 	invalidValue: 'the model does not take this value',
 	conflictParameters: 'the model does not take these parameters together',
@@ -61,18 +78,21 @@ const REASONS: Record<string, string> = {
 	failedGeneration: 'the model could not finish the task',
 	timedOutTask: 'the task took too long',
 	serviceOverloaded: 'the model is busy. The task was not started',
-	conflictTaskUUID: 'there is a task with this taskUUID already, see tasks.getResult',
+	conflictTaskUUID:
+		'there is a task with this taskUUID already, see tasks.getResult',
 	'scope-forbidden':
 		'the API key lacks the Serverless permission. Make a key with it in the Runware console',
 	'limited-key-forbidden': 'the API key is limited to a part of the account',
 	'environment-paused': 'the environment is paused, as its budget is used up',
-	'environment-cap-reached': 'the environment is at its limit of workers or GPUs',
+	'environment-cap-reached':
+		'the environment is at its limit of workers or GPUs',
 	'insufficient-credit': 'there is not enough credit for this',
 	'capacity-unavailable': 'there are no free GPUs of this type now',
 	'volume-in-use': 'an app uses this volume, see volumes.listReferences',
 	'volume-rollback-confirmation-required':
 		'older versions of apps need this volume. confirmRollbackLoss deletes it anyway',
-	'volume-removal-path-is-folder': 'a path is a folder. recursive removes it with its files',
+	'volume-removal-path-is-folder':
+		'a path is a folder. recursive removes it with its files',
 	'precondition-failed':
 		'someone else changed it at the same moment. Nothing was changed, so read it again first',
 	'task-not-cancelable': 'the task has started or ended',
@@ -119,7 +139,12 @@ function problem(status: number, body: unknown): Problem {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key } = JSON.parse(resolved);
 	const headers = { Authorization: `Bearer ${key}` };
-	const call = (base: string, route: Route, values: Loose, more: Partial<Target> = {}) =>
+	const call = (
+		base: string,
+		route: Route,
+		values: Loose,
+		more: Partial<Target> = {},
+	) =>
 		run(id, route, { base, headers, secrets: [key], ...more }, values, problem);
 	const task = TASKS[id];
 	if (task) {
@@ -131,20 +156,28 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				{ body: [{ ...given, ...task }] },
 			);
 			const rows = list(Object(answer).data);
-			if (own && (!rows.length || rows.some((one) => !one.taskUUID))) throw unclear(id);
+			if (own && (!rows.length || rows.some((one) => !one.taskUUID)))
+				throw unclear(id);
 			return own ? fits(id, answer) : answer;
 		});
 		if (id === 'tasks.getResult') return result(reply, args.taskUUID);
 		return id === 'tasks.getDetails' ? masked(reply) : reply;
 	}
 	const route: Route = routes[id];
-	const ask = (values: Loose = args, changed: Partial<Route> = {}, more?: Partial<Target>) =>
-		call(SERVERLESS, { ...route, ...changed }, values, more);
+	const ask = (
+		values: Loose = args,
+		changed: Partial<Route> = {},
+		more?: Partial<Target>,
+	) => call(SERVERLESS, { ...route, ...changed }, values, more);
 	/** The record as it is now, for a change that replaces all of it. */
 	const current = async (version?: Target['version']) => {
 		const { appId: _, ...rest } = args;
 		return Object(
-			await ask(rest, { method: 'GET', body: undefined, riskLevel: 'read' }, { version }),
+			await ask(
+				rest,
+				{ method: 'GET', body: undefined, riskLevel: 'read' },
+				{ version },
+			),
 		) as Loose;
 	};
 
@@ -152,7 +185,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'models.getSchema':
 			return schema(id, String(args.model), (path) =>
 				// The pages are public, so the key stays out.
-				run(id, { ...route, path }, { base: SITE, headers: {}, secrets: [key] }, {}, problem),
+				run(
+					id,
+					{ ...route, path },
+					{ base: SITE, headers: {}, secrets: [key] },
+					{},
+					problem,
+				),
 			);
 		case 'environmentDefaults.update':
 		case 'environmentDefaults.setUnauthenticatedAccess': {
@@ -205,19 +244,28 @@ export async function send(resolved: string, id: Id, args: Loose) {
 }
 
 /** The parameters of one task for the Models API. `own` is set for work that is paid. */
-async function fill(id: Id, args: Loose): Promise<{ given: Loose; own?: unknown }> {
+async function fill(
+	id: Id,
+	args: Loose,
+): Promise<{ given: Loose; own?: unknown }> {
 	if (id === 'media.delete') return { given: { media: args.mediaUUID } };
 	if (id === 'media.upload') {
 		// The input schema for this field is FileInputSchema.
-		const { bytes, contentType } = await resolveFileInput(args.file as FileInput, {
-			maxBytes: 50 * MB,
-			httpsOnly: true,
-		});
+		const { bytes, contentType } = await resolveFileInput(
+			args.file as FileInput,
+			{
+				maxBytes: 50 * MB,
+				httpsOnly: true,
+			},
+		);
 		return {
-			given: { media: `data:${contentType};base64,${Buffer.from(bytes).toString('base64')}` },
+			given: {
+				media: `data:${contentType};base64,${Buffer.from(bytes).toString('base64')}`,
+			},
 		};
 	}
-	if (routes[id].riskLevel === 'read' || id === 'models.upload') return { given: args };
+	if (routes[id].riskLevel === 'read' || id === 'models.upload')
+		return { given: args };
 	const { options, importModel, ...rest } = args;
 	const taskUUID = args.taskUUID ?? randomUUID();
 	return {
@@ -245,7 +293,11 @@ function fits(id: Id, reply: unknown) {
 }
 
 /** When it is not clear whether paid work was taken, the error says how to find out. */
-async function known(own: unknown, where: string, work: () => Promise<unknown>) {
+async function known(
+	own: unknown,
+	where: string,
+	work: () => Promise<unknown>,
+) {
 	try {
 		return await work();
 	} catch (error) {
@@ -260,7 +312,10 @@ async function known(own: unknown, where: string, work: () => Promise<unknown>) 
 function result(reply: unknown, taskUUID: unknown) {
 	const { data, errors } = Object(reply);
 	const failed = list(errors);
-	if (failed.some((one) => one.taskUUID !== taskUUID) || (!failed.length && !Array.isArray(data))) {
+	if (
+		failed.some((one) => one.taskUUID !== taskUUID) ||
+		(!failed.length && !Array.isArray(data))
+	) {
 		const { code, text } = problem(200, reply);
 		const safe = /^[\w-]{1,64}$/.test(String(code ?? '')) ? ` (${code})` : '';
 		throw new Error(
@@ -281,7 +336,9 @@ function masked(reply: unknown) {
 				Object.fromEntries(
 					Object.entries(sent).map(([name, value]) => [
 						name,
-						['apiKey', 'webhookURL', 'uploadEndpoint'].includes(name) ? HIDDEN : value,
+						['apiKey', 'webhookURL', 'uploadEndpoint'].includes(name)
+							? HIDDEN
+							: value,
 					]),
 				),
 			),
@@ -301,7 +358,9 @@ function quiet(reply: unknown) {
 					),
 				}
 			: app;
-	return Array.isArray(one.data) ? { ...one, data: list(one.data).map(names) } : names(one);
+	return Array.isArray(one.data)
+		? { ...one, data: list(one.data).map(names) }
+		: names(one);
 }
 
 /** The schema of a model without what the plugin sets by itself. */
@@ -316,19 +375,31 @@ async function schema(
 		throw new Error(
 			`Runware ${id}: there is no schema for this. For a community model, give its architecture from models.search.`,
 		);
-	const { info, components } = Object(await read(`/docs/models/${found.id}/schema.json`));
+	const { info, components } = Object(
+		await read(`/docs/models/${found.id}/schema.json`),
+	);
 	const { properties, required, ...rest } = Object(
 		Object(components).schemas?.RequestBody?.items,
 	);
 	const type = Object(properties).taskType?.const;
-	const skip = ['taskType', 'taskUUID', 'webhookURL', 'uploadEndpoint', 'deliveryMethod', 'outputType', 'includeCost'];
+	const skip = [
+		'taskType',
+		'taskUUID',
+		'webhookURL',
+		'uploadEndpoint',
+		'deliveryMethod',
+		'outputType',
+		'includeCost',
+	];
 	if (!type) throw new Error(`Runware ${id}: the schema could not be read.`);
 	return {
 		model: found.air ?? model,
 		name: found.name,
 		summary: Object(info).summary,
 		status: found.status,
-		operation: Object.keys(TASKS).find((name) => TASKS[name as Id]?.taskType === type),
+		operation: Object.keys(TASKS).find(
+			(name) => TASKS[name as Id]?.taskType === type,
+		),
 		pricing: Object(info)['x-pricing'],
 		modes: Object(info)['x-modes'],
 		parameters: slim({
@@ -336,7 +407,9 @@ async function schema(
 			properties: Object.fromEntries(
 				Object.entries(properties).filter(([name]) => !skip.includes(name)),
 			),
-			required: (Array.isArray(required) ? required : []).filter((name) => !skip.includes(name)),
+			required: (Array.isArray(required) ? required : []).filter(
+				(name) => !skip.includes(name),
+			),
 		}),
 	};
 }

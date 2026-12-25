@@ -313,11 +313,10 @@ export async function run(
 		if (type === 'application/json' && !filename(response))
 			checked(parse(bytes.toString('utf8')));
 		if (!bytes.length) throw new Error(`Runware ${id}: the file is empty.`);
-		return toFileOutput(
-			bytes,
-			type || 'application/octet-stream',
-			{ filename: filename(response), maxBytes: 100 * MB },
-		);
+		return toFileOutput(bytes, type || 'application/octet-stream', {
+			filename: filename(response),
+			maxBytes: 100 * MB,
+		});
 	}
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {

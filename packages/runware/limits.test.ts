@@ -39,7 +39,9 @@ it('waits as told, then answers', async () => {
 		)
 		.mockResolvedValueOnce(new Response(null, { status: 404 }));
 	const app = createCorsair({ plugins: [runware({ key: 'fixture' })] });
-	await expect(app.runware.api.models.search({"limit": 1})).rejects.toMatchObject({
+	await expect(
+		app.runware.api.models.search({ limit: 1 }),
+	).rejects.toMatchObject({
 		status: 404,
 	});
 	expect(mock).toHaveBeenCalledTimes(2);
