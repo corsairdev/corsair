@@ -1,0 +1,185 @@
+---
+title: "Gandi API: Zone Keys"
+sidebarTitle: "Zone Keys"
+description: "Gandi API reference for Zone Keys: 5 `gandi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gandi API reference](/plugins/gandi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`zoneKeys.create`
+
+Create a DNSSEC key for a zone. LiveDNS handles the key itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.zoneKeys.create({ fqdn: 'example.com', flags: 256 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `flags` | `256 \| 257` | Yes | Key flags (ZSK=256, KSK=257) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`zoneKeys.delete`
+
+Delete a DNSSEC key of a zone. If the registry still has it, the domain becomes unreachable. zoneKeys.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.zoneKeys.delete({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Key identifier |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`zoneKeys.get`
+
+Get one DNSSEC key of a zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.zoneKeys.get({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Key identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fqdn` | `string \| number \| null` | No | — |
+| `key_href` | `string \| number \| null` | No | — |
+| `ds` | `string \| number \| null` | No | — |
+| `algorithm` | `number \| string \| null` | No | — |
+| `algorithm_name` | `string \| number \| null` | No | — |
+| `flags` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `fingerprint` | `string \| number \| null` | No | — |
+| `public_key` | `string \| number \| null` | No | — |
+| `tag` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`zoneKeys.list`
+
+List the DNSSEC keys LiveDNS signs a zone with.
+
+**Risk:** `read`
+
+```ts
+await corsair.gandi.api.zoneKeys.list({ fqdn: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  fqdn?: string | number | null,
+  key_href?: string | number | null,
+  ds?: string | number | null,
+  algorithm?: number | string | null,
+  algorithm_name?: string | number | null,
+  flags?: number | string | null,
+  status?: string | number | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`zoneKeys.restore`
+
+Bring back a deleted DNSSEC key of a zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gandi.api.zoneKeys.restore({ fqdn: 'example.com', id: '5a53edc7-b514-416a-98c2-2d477a288eb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fqdn` | `string \| number` | Yes | Domain name. |
+| `id` | `string \| number` | Yes | Key identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

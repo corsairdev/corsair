@@ -1,0 +1,279 @@
+---
+title: "VWO API: Goals"
+sidebarTitle: "Goals"
+description: "VWO API reference for Goals: 5 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`goals.create`
+
+Add a goal to a campaign. A running campaign starts to count it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.goals.create({
+	account_id: 'current',
+	campaign_id: 7,
+	name: 'Thank you page',
+	type: 'visitPage',
+	urls: [{ type: 'url', value: 'https://example.org/' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `name` | `string` | Yes | Name |
+| `type` | `visitPage \| engagement \| formSubmit \| clickLink \| clickElement \| revenue \| custom-conversion` | Yes | Type. engagement needs no urls, clickElement needs cssSelectors, all others need urls |
+| `urls` | `object[]` | No | Pages the goal counts on |
+| `cssSelectors` | `string[]` | No | Elements that count when clicked |
+
+<AccordionGroup>
+<Accordion title="urls full type">
+
+```text
+{
+  type: url | startsWith | endsWith | contains | pattern | regex,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  isPrimary?: boolean | number | string | null,
+  urls?: JsonValue | null,
+  excludedUrls?: JsonValue | null,
+  cssSelectors?: JsonValue | null,
+  isCreatedInEditor?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`goals.delete`
+
+Delete a goal of a campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vwo.api.goals.delete({ account_id: 'current', campaign_id: 7, goal_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `goal_id` | `number` | Yes | Goal ID, from goals.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`goals.get`
+
+Get one goal of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.goals.get({ account_id: 'current', campaign_id: 7, goal_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `goal_id` | `number` | Yes | Goal ID, from goals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  isPrimary?: boolean | number | string | null,
+  urls?: JsonValue | null,
+  excludedUrls?: JsonValue | null,
+  cssSelectors?: JsonValue | null,
+  isCreatedInEditor?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`goals.list`
+
+List the goals of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.goals.list({ account_id: 'current', campaign_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  isPrimary?: boolean | number | string | null,
+  urls?: JsonValue | null,
+  excludedUrls?: JsonValue | null,
+  cssSelectors?: JsonValue | null,
+  isCreatedInEditor?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`goals.update`
+
+Change a goal. VWO warns that a new type can affect the data that is collected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.goals.update({
+	account_id: 'current',
+	campaign_id: 7,
+	goal_id: 2,
+	name: 'Thank you page',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `goal_id` | `number` | Yes | Goal ID, from goals.list |
+| `name` | `string` | No | Name |
+| `type` | `visitPage \| engagement \| formSubmit \| clickLink \| clickElement \| revenue \| custom-conversion` | No | Type |
+| `urls` | `object[]` | No | Pages the goal counts on |
+| `cssSelectors` | `string[]` | No | Elements that count when clicked |
+
+<AccordionGroup>
+<Accordion title="urls full type">
+
+```text
+{
+  type: url | startsWith | endsWith | contains | pattern | regex,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  isPrimary?: boolean | number | string | null,
+  urls?: JsonValue | null,
+  excludedUrls?: JsonValue | null,
+  cssSelectors?: JsonValue | null,
+  isCreatedInEditor?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
