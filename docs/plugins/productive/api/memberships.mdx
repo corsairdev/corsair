@@ -1,0 +1,393 @@
+---
+title: "Productive API: Memberships"
+sidebarTitle: "Memberships"
+description: "Productive API reference for Memberships: 5 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`memberships.create`
+
+Give a person or team access to a project, deal, doc, dashboard or survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.memberships.create({
+	body: {
+		access_type_id: 1,
+		type_id: 1,
+		person_id: '12',
+		project_id: '31002',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_type_id: 1 | 2 | 3 | 4 | 5 | string | number,
+  dynamic_group_id?: 2 | 6 | 8 | 9 | 10 | 11 | 12 | 13 | string | number | null,
+  message?: string,
+  options?: Record<string, JsonValue>,
+  type_id: 1 | 2 | 3 | string | number,
+  agent_id?: string | number | null,
+  dashboard_id?: string | number | null,
+  deal_id?: string | number | null,
+  filter_id?: string | number | null,
+  page_id?: string | number | null,
+  person_id?: string | number,
+  project_id?: string | number | null,
+  survey_id?: string | number | null,
+  team_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    access_type_id?: string | number | null,
+    dynamic_group_id?: string | number | null | null,
+    options?: Record<string, JsonValue> | null | null,
+    target_type?: string | null | null,
+    type_id?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`memberships.get`
+
+Get an access right.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.memberships.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    access_type_id?: string | number | null,
+    dynamic_group_id?: string | number | null | null,
+    options?: Record<string, JsonValue> | null | null,
+    target_type?: string | null | null,
+    type_id?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`memberships.list`
+
+List who has access to projects, deals, docs, dashboards and surveys.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.memberships.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: agent_id, meeting_id, artifact_id, skill_id, whiteboard_id, access_type_id, dashboard_id, deal_id, dynamic_group_id, filter_id, id, page_id, person_id, project_id, survey_id, target_id, target_type, type_id. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. |
+| `include` | `string[]` | No | Linked records to return in full: organization, person, team, dashboard, deal, filter, meeting, page, project, survey, agent, skill, artifact, whiteboard. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    access_type_id?: string | number | null,
+    dynamic_group_id?: string | number | null | null,
+    options?: Record<string, JsonValue> | null | null,
+    target_type?: string | null | null,
+    type_id?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`memberships.remove`
+
+Take away an access right.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.memberships.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`memberships.update`
+
+Change the level of an access right.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.memberships.update({
+	id: '120',
+	body: { access_type_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_type_id?: 1 | 2 | 3 | 4 | 5
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    access_type_id?: string | number | null,
+    dynamic_group_id?: string | number | null | null,
+    options?: Record<string, JsonValue> | null | null,
+    target_type?: string | null | null,
+    type_id?: string | number | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

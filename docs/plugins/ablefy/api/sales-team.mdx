@@ -1,0 +1,268 @@
+---
+title: "ablefy API: Sales Team"
+sidebarTitle: "Sales Team"
+description: "ablefy API reference for Sales Team: 4 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMember
+
+`salesTeam.getMember`
+
+Get one member of the sales teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.salesTeam.getMember({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Member id |
+| `extra_fields` | `role_incentives` | No | Give role_incentives to add the roles of each member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    terms_accepted?: boolean | number | string | null,
+    payout_enabled?: boolean | number | string | null,
+    sales_team_ids?: (string | number)[] | null,
+    role_incentives?: {
+      product_id?: string | number | null,
+      role_name?: string | number | null,
+      can_create_deal?: boolean | number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommissions
+
+`salesTeam.listCommissions`
+
+List commissions, one row for each member and movement of money. Refunds are negative rows, so add up amount for a balance. The bonus is already in amount.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.salesTeam.listCommissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sales_team_member_id` | `string \| number` | No | Member who earns it |
+| `deal_id` | `string \| number` | No | Deal number (id_for_seller), not the id of the deal |
+| `date_from` | `string \| string` | No | From this date or time |
+| `date_to` | `string \| string` | No | Up to this date, the whole day included, or time |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    sales_team_member_id?: string | number | null,
+    deal_id?: string | number | null,
+    role_name?: string | number | null,
+    commission_rate?: number | string | null,
+    bonus?: number | string | null,
+    amount?: number | string | null,
+    payout_via_ablefy?: boolean | number | string | null,
+    created_at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvites
+
+`salesTeam.listInvites`
+
+List invites to the sales teams with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.salesTeam.listInvites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The invited address |
+| `sales_team_member_id` | `string \| number` | No | Member the invite belongs to |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    email?: string | number | null,
+    status?: string | number | null,
+    sales_team_member_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`salesTeam.listMembers`
+
+List the members of the sales teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.salesTeam.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Member id |
+| `email` | `string` | No | Exact email the member signs in with |
+| `sales_team_id` | `string \| number` | No | Team id |
+| `extra_fields` | `role_incentives` | No | Give role_incentives to add the roles of each member |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    terms_accepted?: boolean | number | string | null,
+    payout_enabled?: boolean | number | string | null,
+    sales_team_ids?: (string | number)[] | null,
+    role_incentives?: {
+      product_id?: string | number | null,
+      role_name?: string | number | null,
+      can_create_deal?: boolean | number | string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

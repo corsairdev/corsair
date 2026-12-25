@@ -1,0 +1,822 @@
+---
+title: "Vitally API: Custom Object Records"
+sidebarTitle: "Custom Object Records"
+description: "Vitally API reference for Custom Object Records: 12 `vitally.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vitally API reference](/plugins/vitally/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`customObjectRecords.archive`
+
+Archive a record of a custom object. customObjectRecords.unarchive brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.customObjectRecords.archive({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`customObjectRecords.create`
+
+Add a record of a custom object for an account, an organization or both. If the externalId exists, Vitally may change that record instead. Upper and lower case count as the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.customObjectRecords.create({
+	customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { name: 'Late renewal', customerId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', description: '<p>Contract ends soon.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  customerId?: string | number,
+  organizationId?: string | number,
+  externalId?: string,
+  createdByVitallyUserId?: string | number,
+  ownedByVitallyUserId?: string | number,
+  traits?: Record<string, JsonValue>,
+  timestamp?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `customObjectId` | `string \| number \| null` | No | — |
+| `createdByVitallyUserId` | `string \| number \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `customerId` | `string \| number \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `customers` | `object[] \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `organizations` | `object[] \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `descriptionBody` | `JsonValue \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkAccount
+
+`customObjectRecords.linkAccount`
+
+Link a record of a custom object to an account. created is false when it was linked already.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.customObjectRecords.linkAccount({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | Vitally ID or your externalId of the record. |
+| `accountId` | `string \| number` | Yes | Vitally ID or your externalId of the account. |
+| `source` | `string` | No | Integration name. Send it when recordId is an externalId from that integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean` | Yes | — |
+
+
+
+---
+
+## linkOrganization
+
+`customObjectRecords.linkOrganization`
+
+Link a record of a custom object to an organization. created is false when it was linked already.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.customObjectRecords.linkOrganization({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', organizationId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | Vitally ID or your externalId of the record. |
+| `organizationId` | `string \| number` | Yes | Vitally ID or your externalId of the organization. |
+| `source` | `string` | No | Integration name. Send it when recordId is an externalId from that integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`customObjectRecords.list`
+
+List the records of a custom object.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.customObjectRecords.list({
+	customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	limit: 10,
+	from: 'c29tZWJhc2U2NA==',
+	archived: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `archived` | `boolean` | No | true lists only archived ones. |
+| `source` | `string` | No | Integration name, such as salesforce. The reply then has the externalId from there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  externalId?: string | number | null,
+  customObjectId?: string | number | null,
+  createdByVitallyUserId?: string | number | null,
+  ownedByVitallyUserId?: string | number | null,
+  customerId?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  customers?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizationId?: string | number | null,
+  organization?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null,
+  descriptionBody?: JsonValue | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccount
+
+`customObjectRecords.listByAccount`
+
+List the records of a custom object for one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.customObjectRecords.listByAccount({
+	accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	limit: 10,
+	from: 'c29tZWJhc2U2NA==',
+	archived: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Vitally ID or your externalId of the account. |
+| `customObjectId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `archived` | `boolean` | No | true lists only archived ones. |
+| `source` | `string` | No | Integration name, such as salesforce. The reply then has the externalId from there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  externalId?: string | number | null,
+  customObjectId?: string | number | null,
+  createdByVitallyUserId?: string | number | null,
+  ownedByVitallyUserId?: string | number | null,
+  customerId?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  customers?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizationId?: string | number | null,
+  organization?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null,
+  descriptionBody?: JsonValue | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByOrganization
+
+`customObjectRecords.listByOrganization`
+
+List the records of a custom object for one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.customObjectRecords.listByOrganization({
+	organizationId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	limit: 10,
+	from: 'c29tZWJhc2U2NA==',
+	archived: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | Vitally ID or your externalId of the organization. |
+| `customObjectId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `archived` | `boolean` | No | true lists only archived ones. |
+| `source` | `string` | No | Integration name, such as salesforce. The reply then has the externalId from there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  externalId?: string | number | null,
+  customObjectId?: string | number | null,
+  createdByVitallyUserId?: string | number | null,
+  ownedByVitallyUserId?: string | number | null,
+  customerId?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  customers?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizationId?: string | number | null,
+  organization?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null,
+  descriptionBody?: JsonValue | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`customObjectRecords.search`
+
+Find records of a custom object by ID, account, organization or the value of one field.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.customObjectRecords.search({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', externalId: 'risk-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | No | — |
+| `externalId` | `string` | No | — |
+| `customerId` | `string \| number` | No | Account: Vitally ID or externalId. |
+| `organizationId` | `string \| number` | No | Vitally ID or externalId. |
+| `customFieldId` | `string \| number` | No | ID of the field from customObjects.get. Send customFieldValue too. |
+| `customFieldValue` | `string` | No | — |
+| `source` | `string` | No | Integration name, such as salesforce. The reply then has the externalId from there. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  externalId?: string | number | null,
+  customObjectId?: string | number | null,
+  createdByVitallyUserId?: string | number | null,
+  ownedByVitallyUserId?: string | number | null,
+  customerId?: string | number | null,
+  customer?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  customers?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizationId?: string | number | null,
+  organization?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null,
+  descriptionBody?: JsonValue | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unarchive
+
+`customObjectRecords.unarchive`
+
+Bring back an archived record of a custom object.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.customObjectRecords.unarchive({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `customObjectId` | `string \| number \| null` | No | — |
+| `createdByVitallyUserId` | `string \| number \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `customerId` | `string \| number \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `customers` | `object[] \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `organizations` | `object[] \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `descriptionBody` | `JsonValue \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlinkAccount
+
+`customObjectRecords.unlinkAccount`
+
+Remove the link between a record of a custom object and an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.customObjectRecords.unlinkAccount({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | Vitally ID or your externalId of the record. |
+| `accountId` | `string \| number` | Yes | Vitally ID or your externalId of the account. |
+| `source` | `string` | No | Integration name. Send it when recordId is an externalId from that integration. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkOrganization
+
+`customObjectRecords.unlinkOrganization`
+
+Remove the link between a record of a custom object and an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.customObjectRecords.unlinkOrganization({ customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', organizationId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | Vitally ID or your externalId of the record. |
+| `organizationId` | `string \| number` | Yes | Vitally ID or your externalId of the organization. |
+| `source` | `string` | No | Integration name. Send it when recordId is an externalId from that integration. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customObjectRecords.update`
+
+Change a record of a custom object.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.customObjectRecords.update({
+	customObjectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	recordId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { name: 'Late renewal' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customObjectId` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  ownedByVitallyUserId?: string | number,
+  traits?: Record<string, JsonValue>,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `customObjectId` | `string \| number \| null` | No | — |
+| `createdByVitallyUserId` | `string \| number \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `customerId` | `string \| number \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `customers` | `object[] \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `organizations` | `object[] \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `descriptionBody` | `JsonValue \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
