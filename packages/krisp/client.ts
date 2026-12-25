@@ -41,6 +41,25 @@ function problem(_status: number, body: unknown): Problem {
 	return { text: known?.[1], code: error_code };
 }
 
+/** The import id and the upload address of a started import. Only Krisp's own storage may receive a recording. */
+// The reply has passed no schema yet.
+function upload(id: string, started: unknown) {
+	const { import_id, url } = Object(started);
+	if (typeof import_id !== 'string' || !/^\w[\w.:-]{0,199}$/.test(import_id))
+		throw new Error(
+			`Krisp ${id}: the answer has no usable import id, so nothing was uploaded. The import may be open and waiting for its file.`,
+		);
+	const address = URL.canParse(url) ? new URL(url) : undefined;
+	if (
+		address?.protocol !== 'https:' ||
+		!address.hostname.endsWith('.amazonaws.com')
+	)
+		throw new Error(
+			`Krisp ${id}: the answer has no address in Krisp's storage, so the recording was not uploaded. Import ${import_id} is still waiting for its file, so start a new one.`,
+		);
+	return { import_id, address };
+}
+
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -53,8 +72,11 @@ export async function send(
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key],
 	};
-	if (id !== 'recordings.import')
-		return run(id, routes[id], target, args, problem);
+	if (id !== 'recordings.import') {
+		const reply = await run(id, routes[id], target, args, problem);
+		if (id === 'recordings.createUpload') upload(id, reply);
+		return reply;
+	}
 
 	// The file is read first, so a bad link never leaves an empty import behind.
 	const { file: input, ...rest } = args;
@@ -70,16 +92,8 @@ export async function send(
 		{ title: file.name, ...rest, size: bytes.byteLength },
 		problem,
 	);
-	const { import_id, url } = Object(started);
-	const address = URL.canParse(url) ? new URL(url) : undefined;
-	const name = /^[\w-]{1,96}$/.test(import_id) ? import_id : 'started';
-	const refused = `Krisp recordings.import: the recording was not uploaded. Import ${name} is still waiting for its file, so start a new one.`;
-	// Only Krisp's own storage may receive the recording, and never with the API key.
-	if (
-		address?.protocol !== 'https:' ||
-		!address.hostname.endsWith('.amazonaws.com')
-	)
-		throw new Error(refused);
+	const { import_id, address } = upload(id, started);
+	// The storage never gets the API key.
 	const uploaded = await fetch(address, {
 		method: 'PUT',
 		body: file,
@@ -89,8 +103,11 @@ export async function send(
 	// Without a clear answer the storage may hold the recording after all.
 	if (!uploaded || uploaded.status >= 500)
 		throw new Error(
-			`Krisp recordings.import: no clear answer to the upload, so the recording may have arrived. Check import ${name} with recordings.getImportStatus before you start another one.`,
+			`Krisp recordings.import: no clear answer to the upload, so the recording may have arrived. Check import ${import_id} with recordings.getImportStatus before you start another one.`,
 		);
-	if (!uploaded.ok) throw new Error(refused);
+	if (!uploaded.ok)
+		throw new Error(
+			`Krisp recordings.import: the storage refused the recording. Import ${import_id} is still waiting for its file, so start a new one.`,
+		);
 	return { import_id };
 }

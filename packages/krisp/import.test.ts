@@ -60,6 +60,35 @@ it('sends the recording only to Krisp storage and says when it did not arrive', 
 	);
 });
 
+it('sends nothing for an import it could not follow', async () => {
+	const url = 'https://s3.amazonaws.com/a';
+	for (const import_id of [undefined, null, '', 'a/b', 'a b', { a: 1 }]) {
+		mock.mockResolvedValueOnce(
+			Response.json({ import_id, url }, { status: 201 }),
+		);
+		await expect(app.krisp.api.recordings.import({ file })).rejects.toThrow(
+			'no usable import id',
+		);
+	}
+	// One call each: the import was started, and the recording stayed here.
+	expect(mock).toHaveBeenCalledTimes(6);
+});
+
+it('hands out only an upload address in Krisp storage', async () => {
+	const start = () =>
+		app.krisp.api.recordings.createUpload({ title: 'Call', size: 5 });
+	mock.mockResolvedValueOnce(started('https://s3.amazonaws.com/a'));
+	expect(await start()).toMatchObject({ url: 'https://s3.amazonaws.com/a' });
+	for (const url of [
+		'https://example.org/a',
+		'http://s3.amazonaws.com/a',
+		'',
+	]) {
+		mock.mockResolvedValueOnce(started(url));
+		await expect(start()).rejects.toThrow('Import imp_1');
+	}
+});
+
 it('says to check the import when the upload got no clear answer', async () => {
 	for (const answer of [undefined, new Response(null, { status: 503 })]) {
 		mock.mockResolvedValueOnce(started('https://s3.amazonaws.com/a'));
