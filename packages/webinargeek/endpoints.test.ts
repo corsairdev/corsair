@@ -73,6 +73,7 @@ async function sent(init: RequestInit | undefined) {
 	return Buffer.from(body as Uint8Array).toString('utf8');
 }
 // How a form carries one value, by the rules in the API reference.
+// Form values differ per operation, and each part is a name with its text or file.
 function form(name: string, value: unknown): unknown[] {
 	if (value === null || value === undefined) return [];
 	if (Array.isArray(value)) return value.flatMap((v) => form(`${name}[]`, v));

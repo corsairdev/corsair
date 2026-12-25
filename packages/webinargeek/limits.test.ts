@@ -4,7 +4,7 @@ import { routes } from './endpoints/routes';
 import { errorHandlers } from './error-handlers';
 import { webinargeek } from './index';
 
-const throttled = (id: string, retryAfter: number) =>
+const throttled = (id: string, retryAfter?: number) =>
 	new ApiError(
 		{ method: 'GET', url: id },
 		{ url: id, ok: false, status: 429, statusText: '', body: undefined },
@@ -28,6 +28,9 @@ it('tries only reads again, after a short wait', async () => {
 	}
 	expect(
 		await errorHandlers.RATE_LIMIT.handler(throttled('account.get', 61_000)),
+	).toEqual({ maxRetries: 0 });
+	expect(
+		await errorHandlers.RATE_LIMIT.handler(throttled('account.get')),
 	).toEqual({ maxRetries: 0 });
 });
 

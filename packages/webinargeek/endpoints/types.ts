@@ -13,6 +13,8 @@ const id = z.union([z.string().min(1), z.number()]);
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
+// Values the API reference leaves open: custom fields and settings that differ per account.
+const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
 
@@ -1160,16 +1162,37 @@ export const webinargeekEndpointOutputSchemas = {
 	'broadcasts.list': z.looseObject({
 		broadcasts: z.array(
 			z.looseObject({
-				id: id.nullish(),
-				date: count.nullish(),
-				has_ended: flag.nullish(),
-				cancelled: flag.nullish(),
 				episode: episodeWebinarReply.nullish(),
 				webinar: z
 					.looseObject({ registration_page: registrationPageReply.nullish() })
 					.nullish(),
+				id: id.nullish(),
+				date: count.nullish(),
+				has_ended: flag.nullish(),
+				cancelled: flag.nullish(),
+				started_at: count.nullish(),
+				ended_at: count.nullish(),
+				duration: count.nullish(),
+				subscriptions_count: count.nullish(),
+				viewers_count: count.nullish(),
+				live_viewers_count: count.nullish(),
+				replay_available: flag.nullish(),
+				replay_available_until: count.nullish(),
+				public_replay_link: text.nullish(),
+				replay_viewers_count: count.nullish(),
+				active_yesterdays_replay: flag.nullish(),
+				active_jit: flag.nullish(),
+				enrichments: map.nullish(),
 			}),
 		),
+		total_count: count.nullish(),
+		pages: z
+			.looseObject({
+				page: count.nullish(),
+				per_page: count.nullish(),
+				total_pages: count.nullish(),
+			})
+			.nullish(),
 	}),
 	'contacts.list': z.looseObject({
 		total_count: count.nullish(),
@@ -1555,14 +1578,58 @@ export const webinargeekEndpointOutputSchemas = {
 	'webinars.list': z.looseObject({
 		webinars: z.array(
 			z.looseObject({
-				id: id.nullish(),
-				title: text.nullish(),
-				url: text.nullish(),
 				published: flag.nullish(),
 				episodes: z.array(episodeWebinarReply).nullish(),
 				registration_page: registrationPageReply.nullish(),
+				id: id.nullish(),
+				title: text.nullish(),
+				language: text.nullish(),
+				url: text.nullish(),
+				view_without_registration_url: text.nullish(),
+				ondemand: flag.nullish(),
+				maximum_number_of_subscribers: count.nullish(),
+				maximum_number_of_viewers: count.nullish(),
+				metadata_title: text.nullish(),
+				metadata_description: text.nullish(),
+				metadata_image: text.nullish(),
+				archived: flag.nullish(),
+				created_at: count.nullish(),
+				registration_fields: z
+					.array(
+						z.looseObject({
+							name: text.nullish(),
+							label: text.nullish(),
+							input_type: text.nullish(),
+							position: count.nullish(),
+							mandatory: flag.nullish(),
+							extra_field: flag.nullish(),
+							field_options: z
+								.array(z.looseObject({ label: open.nullish() }))
+								.nullish(),
+						}),
+					)
+					.nullish(),
+				department: z
+					.looseObject({ id: id.nullish(), name: text.nullish() })
+					.nullish(),
+				user: z
+					.looseObject({
+						id: id.nullish(),
+						firstname: text.nullish(),
+						surname: text.nullish(),
+						email: text.nullish(),
+					})
+					.nullish(),
 			}),
 		),
+		total_count: count.nullish(),
+		pages: z
+			.looseObject({
+				page: count.nullish(),
+				per_page: count.nullish(),
+				total_pages: count.nullish(),
+			})
+			.nullish(),
 	}),
 	'broadcasts.listChapters': z.looseObject({
 		total_count: count.nullish(),
@@ -1766,7 +1833,204 @@ export const webinargeekEndpointOutputSchemas = {
 		created_at: z.union([count, text]).nullish(),
 		updated_at: z.union([count, text]).nullish(),
 	}),
-	'subscriptions.get': z.looseObject({ episode: episodeWebinarReply }),
+	'subscriptions.get': z.looseObject({
+		episode: episodeWebinarReply.nullish(),
+		id: id,
+		firstname: text.nullish(),
+		surname: text.nullish(),
+		company: text.nullish(),
+		job_title: text.nullish(),
+		street: text.nullish(),
+		house_number: text.nullish(),
+		city: text.nullish(),
+		postcode: text.nullish(),
+		province: text.nullish(),
+		country: text.nullish(),
+		phone: text.nullish(),
+		external_id: id.nullish(),
+		extra_fields: map.nullish(),
+		consent_fields: map.nullish(),
+		custom_field: text.nullish(),
+		registration_ip: text.nullish(),
+		registration_source: text.nullish(),
+		auto_subscribe: flag.nullish(),
+		utm_source: text.nullish(),
+		utm_medium: text.nullish(),
+		utm_campaign: text.nullish(),
+		utm_term: text.nullish(),
+		utm_content: text.nullish(),
+		confirmation_link: text.nullish(),
+		watch_link: text.nullish(),
+		watched: flag.nullish(),
+		watched_true_set_at: count.nullish(),
+		watch_start: count.nullish(),
+		watch_end: count.nullish(),
+		watch_duration: count.nullish(),
+		watched_live: flag.nullish(),
+		watched_replay: flag.nullish(),
+		watch_start_replay: count.nullish(),
+		watch_end_replay: count.nullish(),
+		watch_duration_replay: count.nullish(),
+		captions_language: text.nullish(),
+		viewer_limit_hit_reason: text.nullish(),
+		given_access_after_viewer_limit: flag.nullish(),
+		payment_to_watch_completed: flag.nullish(),
+		eligible_to_watch: flag.nullish(),
+		unsubscribed: flag.nullish(),
+		time_zone: text.nullish(),
+		browser_language: text.nullish(),
+		created_at: count.nullish(),
+		email_updated_at: count.nullish(),
+		email_verified: flag.nullish(),
+		email_verified_at: count.nullish(),
+		assessment: z
+			.looseObject({
+				result: flag.nullish(),
+				criteria: z
+					.array(
+						z.looseObject({ type: text.nullish(), result: flag.nullish() }),
+					)
+					.nullish(),
+			})
+			.nullish(),
+		poll_votes: z
+			.array(
+				z.looseObject({
+					question: text.nullish(),
+					answers: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
+		quiz_answers: z
+			.array(
+				z.looseObject({
+					question: text.nullish(),
+					answered_correctly: flag.nullish(),
+					answers: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
+		evaluation_form_answers: z
+			.array(
+				z.looseObject({
+					question: text.nullish(),
+					answers: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
+		calls_to_action: z
+			.array(
+				z.looseObject({
+					title: text.nullish(),
+					type: text.nullish(),
+					url: text.nullish(),
+					created_at: count.nullish(),
+					form: z
+						.array(
+							z.looseObject({ key: text.nullish(), value: text.nullish() }),
+						)
+						.nullish(),
+				}),
+			)
+			.nullish(),
+		messages: z
+			.array(
+				z.looseObject({
+					id: id.nullish(),
+					type: text.nullish(),
+					message: text.nullish(),
+					created_at: count.nullish(),
+				}),
+			)
+			.nullish(),
+		questions: z
+			.array(
+				z.looseObject({
+					id: id.nullish(),
+					question_request_id: id.nullish(),
+					question: text.nullish(),
+					upvotes_count: count.nullish(),
+					created_at: count.nullish(),
+				}),
+			)
+			.nullish(),
+		payments: z
+			.array(
+				z.looseObject({
+					payment_key: text.nullish(),
+					provider_payment_id: id.nullish(),
+					provider_payment_state: text.nullish(),
+					payment_method: text.nullish(),
+					amount: text.nullish(),
+					amount_paid: text.nullish(),
+					amount_includes_taxes: flag.nullish(),
+					amount_tax_calculated_automatically: flag.nullish(),
+					currency: text.nullish(),
+					discount_used: flag.nullish(),
+					application_fee: text.nullish(),
+					created_at: count.nullish(),
+					payment_completed_at: count.nullish(),
+				}),
+			)
+			.nullish(),
+		broadcast: z
+			.looseObject({
+				id: id.nullish(),
+				date: count.nullish(),
+				has_ended: flag.nullish(),
+				cancelled: flag.nullish(),
+				started_at: count.nullish(),
+				ended_at: count.nullish(),
+				duration: count.nullish(),
+				subscriptions_count: count.nullish(),
+				viewers_count: count.nullish(),
+				live_viewers_count: count.nullish(),
+				replay_viewers_count: count.nullish(),
+				active_yesterdays_replay: flag.nullish(),
+				active_jit: flag.nullish(),
+				enrichments: z
+					.looseObject({
+						summaries: z
+							.looseObject({
+								short: z.looseObject({ en: text.nullish() }).nullish(),
+								long: z.looseObject({ en: text.nullish() }).nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		webinar: z
+			.looseObject({
+				id: id.nullish(),
+				title: text.nullish(),
+				url: text.nullish(),
+				ondemand: flag.nullish(),
+			})
+			.nullish(),
+		viewing_sessions: z
+			.array(
+				z.looseObject({
+					start_at: count.nullish(),
+					end_at: count.nullish(),
+					start_position: count.nullish(),
+					end_position: count.nullish(),
+					duration: count.nullish(),
+				}),
+			)
+			.nullish(),
+		replay_viewing_sessions: z
+			.array(
+				z.looseObject({
+					start_at: count.nullish(),
+					end_at: count.nullish(),
+					start_position: count.nullish(),
+					end_position: count.nullish(),
+					duration: count.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
 	'videos.getTranscription': z.looseObject({
 		id: id,
 		video_id: id.nullish(),
@@ -1793,6 +2057,45 @@ export const webinargeekEndpointOutputSchemas = {
 		published: flag.nullish(),
 		episodes: z.array(episodeWebinarReply).nullish(),
 		registration_page: registrationPageReply.nullish(),
+		id: id,
+		title: text.nullish(),
+		language: text.nullish(),
+		url: text.nullish(),
+		view_without_registration_url: text.nullish(),
+		ondemand: flag.nullish(),
+		maximum_number_of_subscribers: count.nullish(),
+		maximum_number_of_viewers: count.nullish(),
+		metadata_title: text.nullish(),
+		metadata_description: text.nullish(),
+		metadata_image: text.nullish(),
+		archived: flag.nullish(),
+		created_at: count.nullish(),
+		registration_fields: z
+			.array(
+				z.looseObject({
+					name: text.nullish(),
+					label: text.nullish(),
+					input_type: text.nullish(),
+					position: count.nullish(),
+					mandatory: flag.nullish(),
+					extra_field: flag.nullish(),
+					field_options: z
+						.array(z.looseObject({ label: text.nullish() }))
+						.nullish(),
+				}),
+			)
+			.nullish(),
+		department: z
+			.looseObject({ id: id.nullish(), name: text.nullish() })
+			.nullish(),
+		user: z
+			.looseObject({
+				id: id.nullish(),
+				firstname: text.nullish(),
+				surname: text.nullish(),
+				email: text.nullish(),
+			})
+			.nullish(),
 	}),
 	'account.get': z.looseObject({
 		company: text.nullish(),
@@ -1902,28 +2205,335 @@ export const webinargeekEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'broadcasts.subscribe': z.looseObject({
-		id: id,
-		email: text.nullish(),
-		watch_link: text.nullish(),
-		confirmation_link: text.nullish(),
 		episode: episodeWebinarReply.nullish(),
+		id: id,
+		firstname: text.nullish(),
+		surname: text.nullish(),
+		company: text.nullish(),
+		job_title: text.nullish(),
+		email: text.nullish(),
+		country: text.nullish(),
+		phone: text.nullish(),
+		external_id: id.nullish(),
+		extra_fields: map.nullish(),
+		consent_fields: map.nullish(),
+		custom_field: text.nullish(),
+		registration_ip: text.nullish(),
+		registration_source: text.nullish(),
+		auto_subscribe: flag.nullish(),
+		utm_source: text.nullish(),
+		utm_medium: text.nullish(),
+		utm_campaign: text.nullish(),
+		utm_term: text.nullish(),
+		utm_content: text.nullish(),
+		confirmation_link: text.nullish(),
+		watch_link: text.nullish(),
+		watched: flag.nullish(),
+		watched_live: flag.nullish(),
+		watched_replay: flag.nullish(),
+		watch_duration_replay: count.nullish(),
+		captions_language: text.nullish(),
+		viewer_limit_hit_reason: text.nullish(),
+		given_access_after_viewer_limit: flag.nullish(),
+		payment_to_watch_completed: flag.nullish(),
+		eligible_to_watch: flag.nullish(),
+		unsubscribed: flag.nullish(),
+		time_zone: text.nullish(),
+		browser_language: text.nullish(),
+		created_at: count.nullish(),
+		email_verified: flag.nullish(),
+		email_verified_at: count.nullish(),
+		broadcast: z
+			.looseObject({
+				id: id.nullish(),
+				date: count.nullish(),
+				has_ended: flag.nullish(),
+				cancelled: flag.nullish(),
+				duration: count.nullish(),
+				subscriptions_count: count.nullish(),
+				viewers_count: count.nullish(),
+				live_viewers_count: count.nullish(),
+				replay_available: flag.nullish(),
+				replay_available_until: count.nullish(),
+				public_replay_link: text.nullish(),
+				replay_viewers_count: count.nullish(),
+				active_yesterdays_replay: flag.nullish(),
+				active_jit: flag.nullish(),
+				enrichments: z
+					.looseObject({
+						summaries: z
+							.looseObject({
+								short: z.looseObject({ en: text.nullish() }).nullish(),
+								long: z.looseObject({ en: text.nullish() }).nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		webinar: z
+			.looseObject({
+				id: id.nullish(),
+				title: text.nullish(),
+				url: text.nullish(),
+				ondemand: flag.nullish(),
+			})
+			.nullish(),
 	}),
 	'webinars.subscribe': z.looseObject({
 		subscriptions: z.array(
 			z.looseObject({
-				id: id.nullish(),
-				email: text.nullish(),
-				watch_link: text.nullish(),
-				confirmation_link: text.nullish(),
 				episode: episodeWebinarReply.nullish(),
+				id: id.nullish(),
+				firstname: text.nullish(),
+				surname: text.nullish(),
+				company: text.nullish(),
+				job_title: text.nullish(),
+				email: text.nullish(),
+				country: text.nullish(),
+				phone: text.nullish(),
+				external_id: id.nullish(),
+				extra_fields: map.nullish(),
+				consent_fields: map.nullish(),
+				custom_field: text.nullish(),
+				registration_ip: text.nullish(),
+				registration_source: text.nullish(),
+				auto_subscribe: flag.nullish(),
+				utm_source: text.nullish(),
+				utm_medium: text.nullish(),
+				utm_campaign: text.nullish(),
+				utm_term: text.nullish(),
+				utm_content: text.nullish(),
+				watch_link: text.nullish(),
+				watched: flag.nullish(),
+				watched_true_set_at: count.nullish(),
+				watch_start: count.nullish(),
+				watch_end: count.nullish(),
+				watch_duration: count.nullish(),
+				watched_live: flag.nullish(),
+				watched_replay: flag.nullish(),
+				watch_start_replay: count.nullish(),
+				watch_end_replay: count.nullish(),
+				watch_duration_replay: count.nullish(),
+				captions_language: text.nullish(),
+				viewer_limit_hit_reason: text.nullish(),
+				given_access_after_viewer_limit: flag.nullish(),
+				payment_to_watch_completed: flag.nullish(),
+				eligible_to_watch: flag.nullish(),
+				unsubscribed: flag.nullish(),
+				time_zone: text.nullish(),
+				browser_language: text.nullish(),
+				created_at: count.nullish(),
+				email_updated_at: count.nullish(),
+				email_verified: flag.nullish(),
+				email_verified_at: count.nullish(),
+				broadcast: z
+					.looseObject({
+						id: id.nullish(),
+						date: count.nullish(),
+						has_ended: flag.nullish(),
+						cancelled: flag.nullish(),
+						started_at: count.nullish(),
+						ended_at: count.nullish(),
+						duration: count.nullish(),
+						subscriptions_count: count.nullish(),
+						viewers_count: count.nullish(),
+						live_viewers_count: count.nullish(),
+						replay_viewers_count: count.nullish(),
+						active_yesterdays_replay: flag.nullish(),
+						active_jit: flag.nullish(),
+						enrichments: z
+							.looseObject({
+								summaries: z
+									.looseObject({
+										short: z.looseObject({ en: open.nullish() }).nullish(),
+										long: z.looseObject({ en: open.nullish() }).nullish(),
+									})
+									.nullish(),
+							})
+							.nullish(),
+						public_replay_viewers_count: count.nullish(),
+					})
+					.nullish(),
+				webinar: z
+					.looseObject({
+						id: id.nullish(),
+						title: text.nullish(),
+						internal_title: text.nullish(),
+						url: text.nullish(),
+						ondemand: flag.nullish(),
+					})
+					.nullish(),
 			}),
 		),
+		total_count: count.nullish(),
 	}),
 	'subscriptions.unsubscribe': z.looseObject({
-		id: id,
-		email: text.nullish(),
-		watch_link: text.nullish(),
-		confirmation_link: text.nullish(),
 		episode: episodeWebinarReply.nullish(),
+		id: id,
+		firstname: text.nullish(),
+		surname: text.nullish(),
+		company: text.nullish(),
+		job_title: text.nullish(),
+		email: text.nullish(),
+		street: text.nullish(),
+		house_number: text.nullish(),
+		city: text.nullish(),
+		postcode: text.nullish(),
+		province: text.nullish(),
+		country: text.nullish(),
+		phone: text.nullish(),
+		external_id: id.nullish(),
+		extra_fields: map.nullish(),
+		consent_fields: map.nullish(),
+		custom_field: text.nullish(),
+		registration_ip: text.nullish(),
+		registration_source: text.nullish(),
+		auto_subscribe: flag.nullish(),
+		utm_source: text.nullish(),
+		utm_medium: text.nullish(),
+		utm_campaign: text.nullish(),
+		utm_term: text.nullish(),
+		utm_content: text.nullish(),
+		confirmation_link: text.nullish(),
+		watch_link: text.nullish(),
+		watched: flag.nullish(),
+		watched_true_set_at: count.nullish(),
+		watch_start: count.nullish(),
+		watch_end: count.nullish(),
+		watch_duration: count.nullish(),
+		watched_live: flag.nullish(),
+		watched_replay: flag.nullish(),
+		watch_start_replay: count.nullish(),
+		watch_end_replay: count.nullish(),
+		watch_duration_replay: count.nullish(),
+		captions_language: text.nullish(),
+		viewer_limit_hit_reason: text.nullish(),
+		given_access_after_viewer_limit: flag.nullish(),
+		payment_to_watch_completed: flag.nullish(),
+		eligible_to_watch: flag.nullish(),
+		unsubscribed: flag.nullish(),
+		unsubscription_source: text.nullish(),
+		unsubscribed_at: count.nullish(),
+		time_zone: text.nullish(),
+		browser_language: text.nullish(),
+		created_at: count.nullish(),
+		email_updated_at: count.nullish(),
+		email_verified: flag.nullish(),
+		email_verified_at: count.nullish(),
+		assessment: z
+			.looseObject({
+				result: flag.nullish(),
+				criteria: z
+					.array(
+						z.looseObject({ type: text.nullish(), result: flag.nullish() }),
+					)
+					.nullish(),
+			})
+			.nullish(),
+		poll_votes: z
+			.array(
+				z.looseObject({
+					question: text.nullish(),
+					answers: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
+		quiz_answers: z
+			.array(
+				z.looseObject({
+					question: text.nullish(),
+					answered_correctly: flag.nullish(),
+					answers: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
+		evaluation_form_answers: z
+			.array(
+				z.looseObject({
+					question: text.nullish(),
+					answers: z.array(text).nullish(),
+				}),
+			)
+			.nullish(),
+		calls_to_action: z
+			.array(
+				z.looseObject({
+					title: text.nullish(),
+					type: text.nullish(),
+					url: text.nullish(),
+					created_at: count.nullish(),
+					form: z
+						.array(
+							z.looseObject({ key: text.nullish(), value: text.nullish() }),
+						)
+						.nullish(),
+				}),
+			)
+			.nullish(),
+		messages: z
+			.array(
+				z.looseObject({
+					id: id.nullish(),
+					type: text.nullish(),
+					message: text.nullish(),
+					created_at: count.nullish(),
+				}),
+			)
+			.nullish(),
+		payments: z
+			.array(
+				z.looseObject({
+					payment_key: text.nullish(),
+					provider_payment_id: id.nullish(),
+					provider_payment_state: text.nullish(),
+					payment_method: text.nullish(),
+					amount: text.nullish(),
+					amount_paid: text.nullish(),
+					amount_includes_taxes: flag.nullish(),
+					amount_tax_calculated_automatically: flag.nullish(),
+					currency: text.nullish(),
+					discount_used: flag.nullish(),
+					application_fee: text.nullish(),
+					created_at: count.nullish(),
+					payment_completed_at: count.nullish(),
+				}),
+			)
+			.nullish(),
+		broadcast: z
+			.looseObject({
+				id: id.nullish(),
+				date: count.nullish(),
+				has_ended: flag.nullish(),
+				cancelled: flag.nullish(),
+				started_at: count.nullish(),
+				ended_at: count.nullish(),
+				duration: count.nullish(),
+				subscriptions_count: count.nullish(),
+				viewers_count: count.nullish(),
+				live_viewers_count: count.nullish(),
+				replay_viewers_count: count.nullish(),
+				active_yesterdays_replay: flag.nullish(),
+				active_jit: flag.nullish(),
+				enrichments: z
+					.looseObject({
+						summaries: z
+							.looseObject({
+								short: z.looseObject({ en: text.nullish() }).nullish(),
+								long: z.looseObject({ en: text.nullish() }).nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		webinar: z
+			.looseObject({
+				id: id.nullish(),
+				title: text.nullish(),
+				url: text.nullish(),
+				ondemand: flag.nullish(),
+			})
+			.nullish(),
 	}),
 };
