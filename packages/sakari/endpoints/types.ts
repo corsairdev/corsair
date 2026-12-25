@@ -53,10 +53,13 @@ const definition = z.strictObject({
 			z.strictObject({
 				name: z.string().min(1),
 				dataType: z.enum(['string', 'number', 'boolean', 'date']),
+				created: z.looseObject({}).optional(),
 			}),
 		)
 		.optional(),
 });
+/** A list or group as it was read. Only these two are sent back. */
+const named = z.looseObject({ id: z.string(), name: z.string().optional() });
 const executions = z.looseObject({
 	id: z.union([z.string(), z.number()]).nullish(),
 	status: z.string().nullish(),
@@ -1362,7 +1365,7 @@ export const sakariEndpointInputSchemas = {
 			.enum(['append', 'core'])
 			.optional()
 			.describe(
-				'How a contact who already has this mobile number is treated. Sakari names the two choices but does not explain them',
+				'How a contact who already has this mobile number is treated. append without it. Sakari names the two choices but does not explain them',
 			),
 		mobile: z
 			.strictObject({
@@ -1370,7 +1373,6 @@ export const sakariEndpointInputSchemas = {
 				country: z
 					.string()
 					.regex(/^[A-Z]{2}$/)
-					.optional()
 					.describe('Two letters, such as US'),
 			})
 			.describe('Mobile number'),
@@ -1391,7 +1393,7 @@ export const sakariEndpointInputSchemas = {
 			.enum(['append', 'core'])
 			.optional()
 			.describe(
-				'How a contact who already has this mobile number is treated. Sakari names the two choices but does not explain them',
+				'How a contact who already has this mobile number is treated. append without it. Sakari names the two choices but does not explain them',
 			),
 		mobile: z
 			.strictObject({
@@ -1399,7 +1401,6 @@ export const sakariEndpointInputSchemas = {
 				country: z
 					.string()
 					.regex(/^[A-Z]{2}$/)
-					.optional()
 					.describe('Two letters, such as US'),
 			})
 			.describe('Mobile number'),
@@ -1425,7 +1426,7 @@ export const sakariEndpointInputSchemas = {
 			.enum(['append', 'core'])
 			.optional()
 			.describe(
-				'How a contact who already has this mobile number is treated. Sakari names the two choices but does not explain them',
+				'How a contact who already has this mobile number is treated. append without it. Sakari names the two choices but does not explain them',
 			),
 		body: FileInputSchema,
 	}),
@@ -1474,7 +1475,6 @@ export const sakariEndpointInputSchemas = {
 				country: z
 					.string()
 					.regex(/^[A-Z]{2}$/)
-					.optional()
 					.describe('Two letters, such as US'),
 			})
 			.describe('New mobile number'),
@@ -1553,10 +1553,7 @@ export const sakariEndpointInputSchemas = {
 					z.strictObject({
 						mobile: z.strictObject({
 							number: phone(),
-							country: z
-								.string()
-								.regex(/^[A-Z]{2}$/)
-								.optional(),
+							country: z.string().regex(/^[A-Z]{2}$/),
 						}),
 						firstName: z.string().optional(),
 						lastName: z.string().optional(),
@@ -1938,22 +1935,11 @@ export const sakariEndpointInputSchemas = {
 		description: z.string().optional(),
 		trigger: z
 			.strictObject({
-				type: z
-					.string()
-					.min(1)
-					.describe(
-						'What starts it. Sakari does not list the kinds, so copy one from dripCampaigns.get',
-					),
+				type: z.string(),
 				message: z.string().optional(),
-				groups: z
-					.array(z.strictObject({ id: id, name: z.string().optional() }))
-					.optional(),
-				list: z
-					.strictObject({ id: id, name: z.string().optional() })
-					.optional(),
-				group: z
-					.strictObject({ id: id, name: z.string().optional() })
-					.optional(),
+				groups: z.array(named).optional(),
+				list: named.optional(),
+				group: named.optional(),
 				delay: z
 					.strictObject({
 						days: z.number().min(0),
@@ -1962,10 +1948,11 @@ export const sakariEndpointInputSchemas = {
 					})
 					.describe('How long to wait after it'),
 			})
-			.describe('What starts it for a contact'),
+			.describe('What starts it for a contact, as dripCampaigns.get shows it'),
 		messages: z
 			.array(
 				z.strictObject({
+					id: id.optional(),
 					message: z.string().min(1),
 					media: z
 						.array(
@@ -1984,11 +1971,12 @@ export const sakariEndpointInputSchemas = {
 						hours: z.number().min(0),
 						minutes: z.number().min(0),
 					}),
+					stats: z.looseObject({}).optional(),
 				}),
 			)
 			.min(1)
 			.max(100)
-			.describe('The texts, in order'),
+			.describe('All texts, in order, as dripCampaigns.get shows them'),
 	}),
 	'dripCampaigns.delete': z.strictObject({
 		dripCampaignId: segment.describe(
@@ -2863,6 +2851,7 @@ export const sakariEndpointInputSchemas = {
 				z.strictObject({
 					name: z.string().min(1),
 					dataType: z.enum(['string', 'number', 'boolean', 'date']),
+					created: z.looseObject({}).optional(),
 				}),
 			)
 			.optional()

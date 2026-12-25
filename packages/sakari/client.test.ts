@@ -204,6 +204,7 @@ it('confirms the values of automatic top-ups', async () => {
 	for (const data of [
 		{ amount: 500, below: 10 },
 		{ amount: 50, below: 100 },
+		{ amount: 50, below: null },
 		{},
 	]) {
 		reply(ok(data));
@@ -233,7 +234,209 @@ describe('webhooks', () => {
 			await expect(
 				send(options, id, { url: 'https://example.org/hook?token=[set]' }),
 			).rejects.toThrow('does not show');
+		for (const login of [
+			'https://user:pw@example.org/a',
+			'https:user:pw@example.org/a',
+		])
+			await expect(
+				send(options, 'webhooks.subscribe', { url: login }),
+			).rejects.toThrow('without a user name and password');
 		expect(mock).toHaveBeenCalledTimes(2);
+	});
+});
+
+it('keeps values of a contact who is already there', async () => {
+	const args = { mobile: { number: '+13125550123', country: 'US' } };
+	reply(token());
+	for (const [given, strategy] of [
+		[{}, 'append'],
+		[{ mergeStrategy: undefined }, 'append'],
+		[{ mergeStrategy: 'core' }, 'core'],
+	] as const) {
+		reply(ok(), ok());
+		await send(options, 'contacts.create', { ...args, ...given });
+		await send(options, 'contacts.createInLists', { ...args, ...given });
+		for (const { url } of calls().slice(-2))
+			expect(url).toBe(`v1/accounts/acc5/contacts?mergeStrategy=${strategy}`);
+	}
+	reply(ok());
+	await send(options, 'contacts.import', {
+		body: { base64: 'YQ==', filename: 'a.csv' },
+	});
+	expect(calls().at(-1)?.url).toBe(
+		'v1/accounts/acc5/contacts?mergeStrategy=append',
+	);
+});
+
+describe('changes of a contact', () => {
+	const contact = {
+		id: 'c1',
+		firstName: 'Chris',
+		lastName: 'Thomson',
+		email: 'chris@example.org',
+		attributes: { color: 'blue', size: 4 },
+		mobile: { number: '+13125550123', country: 'US' },
+		lists: [{ id: 'l1', optIn: '2026-01-01T00:00:00Z' }],
+		optIn: '2026-01-01T00:00:00Z',
+		blocked: '2026-02-01T00:00:00Z',
+	};
+	const {
+		id: _id,
+		lists: _lists,
+		optIn: _in,
+		blocked: _blocked,
+		...kept
+	} = contact;
+
+	it('send along what is not given and leave consent alone', async () => {
+		const saved = { ...contact, firstName: 'Bob' };
+		reply(token(), ok(contact), ok(saved), ok(saved));
+		expect(
+			await send(options, 'contacts.update', {
+				contactId: 'c1',
+				firstName: 'Bob',
+				lastName: undefined,
+				attributes: { color: 'red' },
+			}),
+		).toEqual({ success: true, data: saved });
+		expect(calls().slice(1)).toMatchObject([
+			{ method: 'GET', url: 'v1/accounts/acc5/contacts/c1' },
+			{ method: 'PUT', url: 'v1/accounts/acc5/contacts/c1' },
+			{ method: 'GET', url: 'v1/accounts/acc5/contacts/c1' },
+		]);
+		expect(calls()[2]?.body).toEqual({
+			...kept,
+			firstName: 'Bob',
+			attributes: { color: 'red', size: 4 },
+		});
+		const mobile = { number: '+13125550199', country: 'US' };
+		reply(ok(contact), ok(), ok({ ...contact, mobile }));
+		await send(options, 'contacts.setMobileNumber', {
+			contactId: 'c1',
+			mobile,
+		});
+		expect(calls()[5]?.body).toEqual({ ...kept, mobile });
+	});
+
+	it.each(['mobile', 'lists', 'optIn', 'blocked'])(
+		'say when Sakari cleared %s',
+		async (name) => {
+			reply(token(), ok(contact), ok(), ok({ ...contact, [name]: null }));
+			await expect(
+				send(options, 'contacts.update', { contactId: 'c1', firstName: 'Bob' }),
+			).rejects.toThrow(`Sakari also changed ${name} of this record`);
+		},
+	);
+
+	it('say when the contact cannot be read again', async () => {
+		reply(token(), ok(contact), ok(), new Response(null, { status: 404 }));
+		await expect(
+			send(options, 'contacts.update', { contactId: 'c1', firstName: 'Bob' }),
+		).rejects.toThrow('the change was accepted, but the record could not');
+	});
+});
+
+describe('campaigns', () => {
+	const campaign = {
+		id: 'c1',
+		name: 'Sale',
+		template: 'Hi',
+		trigger: { code: 'M', name: 'Manual' },
+		filters: { tags: [{ tag: 'vip', visible: true }], contacts: ['a'] },
+		phoneNumberFilter: { group: { id: 'g1' } },
+		reporting: { when: 'NoReport' },
+		lastJob: { id: 'j1' },
+	};
+	const args = { campaignId: 'c1', name: 'Spring', template: 'Hello' };
+
+	it('are saved with the manual type', async () => {
+		reply(token(), ok());
+		const given = { name: 'a', template: 'b', filters: { tags: ['vip'] } };
+		await send(options, 'campaigns.createManual', given);
+		expect(calls()[1]?.body).toEqual({ ...given, trigger: { code: 'M' } });
+	});
+
+	it('keep their audience and settings', async () => {
+		const saved = { ...campaign, name: 'Spring', template: 'Hello' };
+		reply(token(), ok(campaign), ok(saved), ok(saved));
+		await send(options, 'campaigns.update', args);
+		expect(calls()[2]).toMatchObject({
+			method: 'PUT',
+			url: 'v1/accounts/acc5/campaigns/c1',
+		});
+		expect(calls()[2]?.body).toEqual({
+			name: 'Spring',
+			template: 'Hello',
+			trigger: { code: 'M' },
+			filters: { tags: ['vip'], contacts: ['a'] },
+			phoneNumberFilter: { group: { id: 'g1' } },
+			reporting: { when: 'NoReport' },
+		});
+		reply(ok(campaign), ok(), ok({ ...saved, filters: {} }));
+		await expect(send(options, 'campaigns.update', args)).rejects.toThrow(
+			'Sakari also changed filters',
+		);
+	});
+
+	it('are left alone when that cannot be done', async () => {
+		reply(token());
+		for (const other of [
+			{ trigger: { code: 'S' } },
+			{ trigger: undefined },
+			{ filters: { list: { id: 'l1' } } },
+			{ filters: { q: 'chris' } },
+			{ filters: { attributes: [{ attribute: 'a' }] } },
+		]) {
+			reply(ok({ ...campaign, ...other }));
+			await expect(send(options, 'campaigns.update', args)).rejects.toThrow(
+				'nothing was changed',
+			);
+		}
+		expect(calls().some(({ method }) => method === 'PUT')).toBe(false);
+	});
+});
+
+it('sends back only what can be written', async () => {
+	reply(token(), ok(), ok(), ok());
+	const delay = { days: 1, hours: 0, minutes: 0 };
+	await send(options, 'dripCampaigns.update', {
+		dripCampaignId: 'd1',
+		name: 'a',
+		trigger: {
+			type: 'list',
+			list: { id: 'l1', name: 'News', doubleOptIn: { enabled: true } },
+			groups: [{ id: 'g1', numbers: [] }],
+			delay,
+		},
+		messages: [{ id: 'm1', message: 'Hi', delay, stats: { entered: 4 } }],
+	});
+	expect(calls()[1]?.body).toEqual({
+		name: 'a',
+		trigger: {
+			type: 'list',
+			list: { id: 'l1', name: 'News' },
+			groups: [{ id: 'g1' }],
+			delay,
+		},
+		messages: [{ id: 'm1', message: 'Hi', delay }],
+	});
+	const steps = { nodes: [], edges: [] };
+	const value = { name: 'visits', dataType: 'number' };
+	const read = { ...value, created: { at: 'x' } };
+	await send(options, 'workflows.updateVersion', {
+		workflowId: 'w1',
+		versionId: 'v1',
+		...steps,
+		properties: [read],
+	});
+	expect(calls()[2]?.body).toEqual({ ...steps, properties: [value] });
+	await send(options, 'workflows.create', {
+		name: 'a',
+		definition: { ...steps, properties: [read] },
+	});
+	expect(calls()[3]?.body).toEqual({
+		name: 'a',
+		definition: { ...steps, properties: [value] },
 	});
 });
 
@@ -302,7 +505,7 @@ describe('records Sakari takes whole', () => {
 	it.each<[Id, object, object, string, object]>([
 		[
 			'meetings.update',
-			{ meetingId: 'm1', name: 'Tour' },
+			{ meetingId: 'm1', name: 'Tour', attendees: undefined },
 			{ ...meeting, created: { at: 'x' } },
 			'meetings/m1',
 			{ ...kept, name: 'Tour' },

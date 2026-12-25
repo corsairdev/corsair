@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { ApiError } from 'corsair/http';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
@@ -142,8 +143,36 @@ function masked(value: unknown): unknown {
 	);
 }
 
-/** Sakari takes these records whole, so what is not given is read and sent along. */
-const WHOLE = {
+type Whole = { read: Id; fields: string[]; same?: string[] };
+/**
+ * Sakari takes these records whole, or does not say that it keeps what is left
+ * out. So they are read first and sent along. What must not change by the way
+ * (same) is read again afterwards.
+ */
+const WHOLE: Partial<Record<Id, Whole>> = {
+	'contacts.update': {
+		read: 'contacts.get',
+		fields: ['firstName', 'lastName', 'email', 'attributes', 'mobile'],
+		same: ['mobile', 'lists', 'optIn', 'blocked'],
+	},
+	'contacts.setMobileNumber': {
+		read: 'contacts.get',
+		fields: ['firstName', 'lastName', 'email', 'attributes'],
+		same: ['lists', 'optIn', 'blocked'],
+	},
+	'campaigns.update': {
+		read: 'campaigns.get',
+		fields: [
+			'description',
+			'fieldMappings',
+			'filters',
+			'media',
+			'phoneNumberFilter',
+			'schedule',
+			'reporting',
+		],
+		same: ['trigger', 'filters', 'schedule', 'phoneNumberFilter', 'paused'],
+	},
 	'meetings.update': {
 		read: 'meetings.get',
 		fields: [
@@ -176,8 +205,76 @@ const WHOLE = {
 			'hosts',
 		],
 	},
-} as const;
-const isWhole = (id: Id): id is keyof typeof WHOLE => id in WHOLE;
+};
+
+const defined = (values: Loose): Loose =>
+	Object.fromEntries(
+		Object.entries(values).filter(([, value]) => value !== undefined),
+	);
+const pick = (record: Loose, fields: string[]): Loose =>
+	Object.fromEntries(
+		fields
+			.filter((name) => record[name] != null)
+			.map((name) => [name, record[name]]),
+	);
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** A campaign is read in one form and written in another. */
+function campaign(record: Loose, kept: Loose): Loose {
+	if (Object(record.trigger).code !== 'M')
+		throw new Error(
+			'Sakari campaigns.update: only campaigns of the manual type are changed here, so nothing was changed. Change this one in Sakari.',
+		);
+	const { contacts, tags, list: from, q, attributes } = Object(record.filters);
+	if (from || q || list(attributes).length)
+		throw new Error(
+			'Sakari campaigns.update: this campaign picks people by a list or conditions, which cannot be sent back, so nothing was changed. Change it in Sakari.',
+		);
+	return {
+		...kept,
+		trigger: { code: 'M' },
+		filters: defined({
+			contacts,
+			tags: tags && list(tags).map((one) => Object(one).tag ?? one),
+		}),
+	};
+}
+
+/** The parts of a drip campaign and of a workflow that can only be read. */
+function writable(id: Id, args: Loose): Loose {
+	const named = (value: unknown) =>
+		value && pick(Object(value), ['id', 'name']);
+	const properties = (value: unknown) =>
+		value && list(value).map((one) => pick(Object(one), ['name', 'dataType']));
+	if (id === 'dripCampaigns.update') {
+		const trigger = Object(args.trigger);
+		return {
+			...args,
+			trigger: defined({
+				...trigger,
+				list: named(trigger.list),
+				group: named(trigger.group),
+				groups: trigger.groups && list(trigger.groups).map(named),
+			}),
+			messages: list(args.messages).map((one) =>
+				defined({ ...Object(one), stats: undefined }),
+			),
+		};
+	}
+	if (id === 'workflows.updateVersion')
+		return defined({ ...args, properties: properties(args.properties) });
+	if (id === 'workflows.create' && args.definition) {
+		const definition = Object(args.definition);
+		return {
+			...args,
+			definition: defined({
+				...definition,
+				properties: properties(definition.properties),
+			}),
+		};
+	}
+	return args;
+}
 
 export async function send(resolved: string, id: Id, given: Loose) {
 	const { key: clientSecret, clientId, accountId } = JSON.parse(resolved);
@@ -204,11 +301,18 @@ export async function send(resolved: string, id: Id, given: Loose) {
 	};
 
 	let route: Route = routes[id];
-	let args = given;
+	let args = writable(id, defined(given));
 	if (route.path.includes('{accountId}') && args.accountId === undefined)
 		args = { ...args, accountId: accountId ?? (await only(id, call)) };
 
-	if (id === 'webhooks.subscribe') refuseHidden(args.url);
+	if (id === 'webhooks.subscribe') {
+		refuseHidden(args.url);
+		const { username, password } = new URL(String(args.url));
+		if (username || password)
+			throw new Error(
+				'Sakari webhooks.subscribe: give an address without a user name and password in it.',
+			);
+	}
 	if (id === 'webhooks.unsubscribe') {
 		refuseHidden(args.url);
 		// The one place where a path part is an address, slashes included.
@@ -220,30 +324,56 @@ export async function send(resolved: string, id: Id, given: Loose) {
 			typeof args.body === 'string' ? { url: args.body } : Object(args.body);
 		args = { ...args, body: { ...file, contentType: 'text/csv' } };
 	}
+	if (/^contacts\.(create|createInLists|import)$/.test(id))
+		args = { mergeStrategy: 'append', ...args };
+	if (id === 'campaigns.createManual')
+		args = { ...args, trigger: { code: 'M' } };
 	// Starting either of these is an operation of its own.
 	if (id === 'dripCampaigns.create') args = { ...args, activate: false };
 	if (id === 'meetingEvents.create') args = { ...args, enabled: false };
-	if (isWhole(id)) {
-		const { read, fields } = WHOLE[id];
-		const record = Object(await call(read, routes[read], args)).data;
-		if (!record || typeof record !== 'object')
+	const whole = WHOLE[id];
+	let before: Loose = {};
+	if (whole) {
+		before = Object(await call(whole.read, routes[whole.read], args)).data;
+		if (!before || typeof before !== 'object')
 			throw new Error(
 				`Sakari ${id}: the record could not be read, so nothing was changed.`,
 			);
-		const kept = Object.fromEntries(
-			fields
-				.filter((name) => Object(record)[name] != null)
-				.map((name) => [name, Object(record)[name]]),
-		);
-		args = { ...kept, ...args };
+		const kept = pick(before, whole.fields);
+		if (args.attributes)
+			args.attributes = {
+				...Object(kept.attributes),
+				...Object(args.attributes),
+			};
+		args = {
+			...(id === 'campaigns.update' ? campaign(before, kept) : kept),
+			...args,
+		};
 	}
 
 	const reply = await call(id, route, args);
+	if (whole?.same) {
+		const after = Object(
+			await call(whole.read, routes[whole.read], args).catch(() => undefined),
+		).data;
+		if (!after || typeof after !== 'object')
+			throw new Error(
+				`Sakari ${id}: the change was accepted, but the record could not be read again. Check it with ${whole.read} before you go on.`,
+			);
+		const other = whole.same.filter(
+			(name) => !isDeepStrictEqual(before[name] ?? null, after[name] ?? null),
+		);
+		if (other.length)
+			throw new Error(
+				`Sakari ${id}: the change was saved, but Sakari also changed ${other.join(', ')} of this record. Compare it with ${whole.read} and put it right in Sakari before anyone is texted.`,
+			);
+	}
 	if (id.startsWith('accounts.')) {
 		const { amount, below } = Object(Object(reply).data);
 		if (
 			id === 'accounts.setAutoTopup' &&
-			(Number(amount) !== args.amount || Number(below) !== args.below)
+			(Number.parseFloat(amount) !== args.amount ||
+				Number.parseFloat(below) !== args.below)
 		)
 			throw new Error(
 				'Sakari accounts.setAutoTopup: Sakari did not confirm these values, and automatic top-ups may be on with others. Check them in Sakari, or turn them off with accounts.disableAutoTopup.',

@@ -1272,108 +1272,6 @@
     "unconfirmed": true
   },
   {
-    "id": "contacts.update",
-    "args": {
-      "contactId": "abc123",
-      "accountId": "acc5",
-      "firstName": "Chris",
-      "lastName": "Thomson",
-      "email": "chris@example.org",
-      "attributes": { "favoriteColor": "blue" }
-    },
-    "method": "PUT",
-    "path": "/v1/accounts/acc5/contacts/abc123",
-    "query": [],
-    "body": {
-      "firstName": "Chris",
-      "lastName": "Thomson",
-      "email": "chris@example.org",
-      "attributes": { "favoriteColor": "blue" }
-    },
-    "encode": "json",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "success": true,
-      "data": {
-        "id": "abc123",
-        "email": "chris@sakari.io",
-        "firstName": "Chris",
-        "lastName": "Bloggs",
-        "mobile": {
-          "country": "example",
-          "number": "123-456-7890",
-          "verified": "2026-12-01T10:00:00Z",
-          "valid": true,
-          "lineType": "mobile"
-        },
-        "lists": [{ "id": "abc123", "name": "Example" }],
-        "attributes": {},
-        "optIn": "2026-12-01T10:00:00Z",
-        "blocked": "2026-12-01T10:00:00Z",
-        "activecampaign": { "id": 25 },
-        "hubspot": { "id": 25 },
-        "pipedrive": { "id": 25 },
-        "valid": true,
-        "error": {
-          "code": "CONT-010",
-          "description": "Contact has requested no further communication"
-        },
-        "created": { "at": "2026-12-01T10:00:00Z", "by": {} },
-        "updated": { "at": "2026-12-01T10:00:00Z", "by": {} }
-      }
-    },
-    "risk": "write",
-    "unconfirmed": true
-  },
-  {
-    "id": "contacts.setMobileNumber",
-    "args": {
-      "contactId": "abc123",
-      "accountId": "acc5",
-      "mobile": { "number": "+13125550123", "country": "US" }
-    },
-    "method": "PUT",
-    "path": "/v1/accounts/acc5/contacts/abc123",
-    "query": [],
-    "body": { "mobile": { "number": "+13125550123", "country": "US" } },
-    "encode": "json",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "success": true,
-      "data": {
-        "id": "abc123",
-        "email": "chris@sakari.io",
-        "firstName": "Chris",
-        "lastName": "Bloggs",
-        "mobile": {
-          "country": "example",
-          "number": "123-456-7890",
-          "verified": "2026-12-01T10:00:00Z",
-          "valid": true,
-          "lineType": "mobile"
-        },
-        "lists": [{ "id": "abc123", "name": "Example" }],
-        "attributes": {},
-        "optIn": "2026-12-01T10:00:00Z",
-        "blocked": "2026-12-01T10:00:00Z",
-        "activecampaign": { "id": 25 },
-        "hubspot": { "id": 25 },
-        "pipedrive": { "id": 25 },
-        "valid": true,
-        "error": {
-          "code": "CONT-010",
-          "description": "Contact has requested no further communication"
-        },
-        "created": { "at": "2026-12-01T10:00:00Z", "by": {} },
-        "updated": { "at": "2026-12-01T10:00:00Z", "by": {} }
-      }
-    },
-    "risk": "destructive",
-    "unconfirmed": true
-  },
-  {
     "id": "contacts.delete",
     "args": { "contactId": "abc123", "accountId": "acc5" },
     "method": "DELETE",
@@ -1952,7 +1850,8 @@
     "body": {
       "name": "Spring sale",
       "template": "Hi {{{contact.firstName}}}, 20% off today.",
-      "filters": { "contacts": ["example"], "tags": ["example"] }
+      "filters": { "contacts": ["example"], "tags": ["example"] },
+      "trigger": { "code": "M" }
     },
     "encode": "json",
     "accept": "application/json",
@@ -2027,38 +1926,6 @@
       }
     },
     "risk": "read",
-    "unconfirmed": true
-  },
-  {
-    "id": "campaigns.update",
-    "args": {
-      "campaignId": "abc123",
-      "accountId": "acc5",
-      "name": "Spring sale",
-      "template": "Hi {{{contact.firstName}}}, 20% off today."
-    },
-    "method": "PUT",
-    "path": "/v1/accounts/acc5/campaigns/abc123",
-    "query": [],
-    "body": {
-      "name": "Spring sale",
-      "template": "Hi {{{contact.firstName}}}, 20% off today."
-    },
-    "encode": "json",
-    "accept": "application/json",
-    "status": 200,
-    "response": {
-      "success": true,
-      "data": {
-        "id": "abc123",
-        "name": "Spring sale",
-        "template": "Hi {{{contact.firstName}}}, 20% off today.",
-        "filters": { "tags": [{ "tag": "vip", "visible": true }] },
-        "trigger": { "code": "M", "name": "Manual" },
-        "created": { "at": "2026-12-01T10:00:00Z" }
-      }
-    },
-    "risk": "destructive",
     "unconfirmed": true
   },
   {
@@ -2442,15 +2309,13 @@
       "name": "Welcome series",
       "description": "For new subscribers",
       "trigger": {
-        "type": "example",
-        "message": "example",
-        "groups": [{ "id": "abc123" }],
-        "list": { "id": "abc123" },
-        "group": { "id": "abc123" },
-        "delay": { "days": 25, "hours": 25, "minutes": 25 }
+        "type": "list",
+        "list": { "id": "abc123", "name": "Newsletter" },
+        "delay": { "days": 0, "hours": 0, "minutes": 5 }
       },
       "messages": [
         {
+          "id": "m1",
           "message": "Welcome to Acme.",
           "delay": { "days": 0, "hours": 0, "minutes": 0 }
         }
@@ -2463,15 +2328,13 @@
       "name": "Welcome series",
       "description": "For new subscribers",
       "trigger": {
-        "type": "example",
-        "message": "example",
-        "groups": [{ "id": "abc123" }],
-        "list": { "id": "abc123" },
-        "group": { "id": "abc123" },
-        "delay": { "days": 25, "hours": 25, "minutes": 25 }
+        "type": "list",
+        "list": { "id": "abc123", "name": "Newsletter" },
+        "delay": { "days": 0, "hours": 0, "minutes": 5 }
       },
       "messages": [
         {
+          "id": "m1",
           "message": "Welcome to Acme.",
           "delay": { "days": 0, "hours": 0, "minutes": 0 }
         }
@@ -3648,7 +3511,7 @@
         "updated": { "at": "2026-12-01T10:00:00Z", "by": {} }
       }
     },
-    "risk": "write",
+    "risk": "destructive",
     "unconfirmed": true
   },
   {

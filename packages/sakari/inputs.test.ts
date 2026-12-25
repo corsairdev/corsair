@@ -23,7 +23,10 @@ const step = { id: 'n1', type: { id: 'delay', name: 'delay' }, config: {} };
 test.each([
 	[
 		'messages.send',
-		{ template: 'Hi', contacts: [{ mobile: { number: '+4915112345678' } }] },
+		{
+			template: 'Hi',
+			contacts: [{ mobile: { number: '+4915112345678', country: 'DE' } }],
+		},
 	],
 	['messages.send', { template: 'Hi', conversations: ['c1'] }],
 	['messages.sendToTags', { template: 'Hi', filters: { tags: ['vip'] } }],
@@ -37,6 +40,32 @@ test.each([
 	['meetings.update', { meetingId: '1', start, end: '2027-01-15T10:30:00Z' }],
 	['meetings.update', { meetingId: '1', notes: '' }],
 	['forms.getAnalytics', { formId: '1', start: '2028-02-29', end: start }],
+	// What was read can be given back.
+	[
+		'dripCampaigns.update',
+		{
+			dripCampaignId: '1',
+			name: 'Welcome',
+			trigger: {
+				type: 'list',
+				delay,
+				list: { id: 'l1', name: 'News', keyword: 'JOIN' },
+			},
+			messages: [{ id: 'm1', message: 'Hi', delay, stats: { entered: 1 } }],
+		},
+	],
+	[
+		'workflows.updateVersion',
+		{
+			workflowId: '1',
+			versionId: '2',
+			nodes: [step],
+			edges: [],
+			properties: [
+				{ name: 'visits', dataType: 'number', created: { at: start } },
+			],
+		},
+	],
 	// Steps keep what Sakari adds to them.
 	[
 		'workflows.updateVersion',
@@ -56,6 +85,15 @@ test.each([
 	['messages.send', { template: 'Hi' }],
 	['messages.send', { template: 'Hi', contacts: [] }],
 	['messages.send', { template: 'Hi', contacts: [{ firstName: 'Chris' }] }],
+	[
+		'messages.send',
+		{ template: 'Hi', contacts: [{ mobile: { number: '+13125550123' } }] },
+	],
+	['contacts.create', { mobile: { number: '+13125550123' } }],
+	[
+		'contacts.setMobileNumber',
+		{ contactId: '1', mobile: { number: '+13125550123' } },
+	],
 	['messages.send', { template: 'Hi', conversations: [''] }],
 	[
 		'messages.send',
@@ -100,7 +138,10 @@ test.each([
 	['messages.send', { template: '', conversations: ['1'] }],
 	[
 		'messages.send',
-		{ template: 'Hi', contacts: [{ mobile: { number: '312-555-0123' } }] },
+		{
+			template: 'Hi',
+			contacts: [{ mobile: { number: '312-555-0123', country: 'US' } }],
+		},
 	],
 	[
 		'messages.send',

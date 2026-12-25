@@ -455,6 +455,9 @@ const LISTS: readonly Id[] = [
 // Checked in their own test file.
 const UNSENT: readonly string[] = [
 	'contacts.import',
+	'contacts.update',
+	'contacts.setMobileNumber',
+	'campaigns.update',
 	'meetings.update',
 	'meetingEvents.update',
 ];

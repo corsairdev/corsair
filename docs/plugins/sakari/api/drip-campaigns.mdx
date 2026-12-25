@@ -2781,7 +2781,7 @@ await corsair.sakari.api.dripCampaigns.migrateToWorkflow({ dripCampaignId: 'abc1
 
 `dripCampaigns.update`
 
-Replace the trigger and messages of a drip campaign. An active one texts people with the new messages, which uses the balance.
+Replace the trigger and messages of a drip campaign. Read it with dripCampaigns.get first and send everything back with your changes, with the id of each message that stays. An active one texts people with the new messages, which uses the balance.
 
 **Risk:** `destructive`
 
@@ -2790,14 +2790,12 @@ await corsair.sakari.api.dripCampaigns.update({
 	dripCampaignId: 'abc123',
 	name: 'Welcome series',
 	trigger: {
-		type: 'example',
-		message: 'example',
-		groups: [{ id: 'abc123' }],
-		list: { id: 'abc123' },
-		group: { id: 'abc123' },
-		delay: { days: 25, hours: 25, minutes: 25 },
+		type: 'list',
+		list: { id: 'abc123', name: 'Newsletter' },
+		delay: { days: 0, hours: 0, minutes: 5 },
 	},
 	messages: [{
+		id: 'm1',
 		message: 'Welcome to Acme.',
 		delay: { days: 0, hours: 0, minutes: 0 },
 	}],
@@ -2812,8 +2810,8 @@ await corsair.sakari.api.dripCampaigns.update({
 | `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
 | `name` | `string` | Yes | Name of the drip campaign |
 | `description` | `string` | No | — |
-| `trigger` | `object` | Yes | What starts it for a contact |
-| `messages` | `object[]` | Yes | The texts, in order |
+| `trigger` | `object` | Yes | What starts it for a contact, as dripCampaigns.get shows it |
+| `messages` | `object[]` | Yes | All texts, in order, as dripCampaigns.get shows them |
 
 <AccordionGroup>
 <Accordion title="trigger full type">
@@ -2823,15 +2821,15 @@ await corsair.sakari.api.dripCampaigns.update({
   type: string,
   message?: string,
   groups?: {
-    id: string | number,
+    id: string,
     name?: string
   }[],
   list?: {
-    id: string | number,
+    id: string,
     name?: string
   },
   group?: {
-    id: string | number,
+    id: string,
     name?: string
   },
   delay: {
@@ -2847,6 +2845,7 @@ await corsair.sakari.api.dripCampaigns.update({
 
 ```text
 {
+  id?: string | number,
   message: string,
   media?: {
     url: string,
@@ -2858,6 +2857,8 @@ await corsair.sakari.api.dripCampaigns.update({
     days: number,
     hours: number,
     minutes: number
+  },
+  stats?: {
   }
 }[]
 ```

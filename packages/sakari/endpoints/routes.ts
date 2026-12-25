@@ -254,7 +254,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Add a contact and put them on lists, which campaigns and drip campaigns text. Only for people who agreed to that. When the mobile number already belongs to a contact, that contact is changed instead. The account's automations may message the contact.",
+			"Add a contact and put them on lists, which campaigns and drip campaigns text. A list can also send its own opt-in or confirmation message at once. Only for people who agreed to be texted. When the mobile number already belongs to a contact, that contact is changed instead. The account's automations may message the contact.",
 	},
 	'contacts.import': {
 		method: 'POST',
@@ -265,7 +265,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			"Add many contacts from a CSV file. Contacts whose mobile number is already there are changed. The reply counts what was added and changed, and lists the rows that failed. The account's automations may message the contact.",
+			"Add many contacts from a CSV file. Contacts whose mobile number is already there are changed. The reply counts what was added and changed, and lists the rows that failed. Only for people who agreed to be texted. The account's automations may message the contact.",
 	},
 	'contacts.get': {
 		method: 'GET',
@@ -280,7 +280,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			"Change a contact. Give every value you want to keep, as Sakari does not say whether left-out ones stay, and compare the reply. Consent and blocking are not changed here. The account's automations may message the contact.",
+			"Change the name, email or custom attributes of a contact. The contact is read first and what you leave out is sent along. Afterwards it is read again, and an error says so if the number, lists, consent or blocking are no longer the same. The account's automations may message the contact.",
 	},
 	'contacts.setMobileNumber': {
 		method: 'PUT',
@@ -288,7 +288,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Give a contact another mobile number. Messages go to the new number from then on. The account's automations may message the contact.",
+			"Give a contact another mobile number. Messages go to the new number from then on, so the consent of the person has to cover it. The contact is read first and the name, email and attributes are sent along. Afterwards it is read again, and an error says so if the lists, consent or blocking are no longer the same. The account's automations may message the contact.",
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -379,7 +379,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the name and text of a campaign. One that is scheduled goes out with the new text. Compare the reply with what it was before, as Sakari does not say whether other settings stay.',
+			'Change the name and text of a campaign of the manual type. The campaign is read first and its other settings are sent along. Afterwards it is read again, and an error says so if its audience or schedule is no longer the same. Other types, and audiences made of a list or conditions, are refused: change those in Sakari.',
 	},
 	'campaigns.delete': {
 		method: 'DELETE',
@@ -464,7 +464,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the trigger and messages of a drip campaign. An active one texts people with the new messages, which uses the balance.',
+			'Replace the trigger and messages of a drip campaign. Read it with dripCampaigns.get first and send everything back with your changes, with the id of each message that stays. An active one texts people with the new messages, which uses the balance.',
 	},
 	'dripCampaigns.delete': {
 		method: 'DELETE',
@@ -747,8 +747,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/v1/accounts/{accountId}/workflows/{workflowId}',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Change the name of a workflow.',
+		riskLevel: 'destructive',
+		description:
+			'Change the name of a workflow. Sakari describes the whole workflow as the body of this call and does not say whether steps that are left out stay, so the versions with their steps could be lost. Copy it with workflows.duplicate first and check it with workflows.listVersions afterwards.',
 	},
 	'workflows.delete': {
 		method: 'DELETE',

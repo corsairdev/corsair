@@ -28,7 +28,7 @@ await corsair.sakari.api.contacts.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
-| `mergeStrategy` | `append \| core` | No | How a contact who already has this mobile number is treated. Sakari names the two choices but does not explain them |
+| `mergeStrategy` | `append \| core` | No | How a contact who already has this mobile number is treated. append without it. Sakari names the two choices but does not explain them |
 | `mobile` | `object` | Yes | Mobile number |
 | `firstName` | `string` | No | — |
 | `lastName` | `string` | No | — |
@@ -41,7 +41,7 @@ await corsair.sakari.api.contacts.create({
 ```text
 {
   number: string,
-  country?: string
+  country: string
 }
 ```
 </Accordion>
@@ -169,7 +169,7 @@ await corsair.sakari.api.contacts.create({
 
 `contacts.createInLists`
 
-Add a contact and put them on lists, which campaigns and drip campaigns text. Only for people who agreed to that. When the mobile number already belongs to a contact, that contact is changed instead. The account's automations may message the contact.
+Add a contact and put them on lists, which campaigns and drip campaigns text. A list can also send its own opt-in or confirmation message at once. Only for people who agreed to be texted. When the mobile number already belongs to a contact, that contact is changed instead. The account's automations may message the contact.
 
 **Risk:** `destructive`
 
@@ -185,7 +185,7 @@ await corsair.sakari.api.contacts.createInLists({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
-| `mergeStrategy` | `append \| core` | No | How a contact who already has this mobile number is treated. Sakari names the two choices but does not explain them |
+| `mergeStrategy` | `append \| core` | No | How a contact who already has this mobile number is treated. append without it. Sakari names the two choices but does not explain them |
 | `mobile` | `object` | Yes | Mobile number |
 | `lists` | `object[]` | Yes | Lists by id |
 | `firstName` | `string` | No | — |
@@ -199,7 +199,7 @@ await corsair.sakari.api.contacts.createInLists({
 ```text
 {
   number: string,
-  country?: string
+  country: string
 }
 ```
 </Accordion>
@@ -492,7 +492,7 @@ await corsair.sakari.api.contacts.get({ contactId: 'abc123' });
 
 `contacts.import`
 
-Add many contacts from a CSV file. Contacts whose mobile number is already there are changed. The reply counts what was added and changed, and lists the rows that failed. The account's automations may message the contact.
+Add many contacts from a CSV file. Contacts whose mobile number is already there are changed. The reply counts what was added and changed, and lists the rows that failed. Only for people who agreed to be texted. The account's automations may message the contact.
 
 **Risk:** `destructive`
 
@@ -507,7 +507,7 @@ await corsair.sakari.api.contacts.import({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
-| `mergeStrategy` | `append \| core` | No | How a contact who already has this mobile number is treated. Sakari names the two choices but does not explain them |
+| `mergeStrategy` | `append \| core` | No | How a contact who already has this mobile number is treated. append without it. Sakari names the two choices but does not explain them |
 | `body` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
 
 <AccordionGroup>
@@ -871,7 +871,7 @@ await corsair.sakari.api.contacts.list({});
 
 `contacts.setMobileNumber`
 
-Give a contact another mobile number. Messages go to the new number from then on. The account's automations may message the contact.
+Give a contact another mobile number. Messages go to the new number from then on, so the consent of the person has to cover it. The contact is read first and the name, email and attributes are sent along. Afterwards it is read again, and an error says so if the lists, consent or blocking are no longer the same. The account's automations may message the contact.
 
 **Risk:** `destructive`
 
@@ -896,7 +896,7 @@ await corsair.sakari.api.contacts.setMobileNumber({
 ```text
 {
   number: string,
-  country?: string
+  country: string
 }
 ```
 </Accordion>
@@ -1012,7 +1012,7 @@ await corsair.sakari.api.contacts.setMobileNumber({
 
 `contacts.update`
 
-Change a contact. Give every value you want to keep, as Sakari does not say whether left-out ones stay, and compare the reply. Consent and blocking are not changed here. The account's automations may message the contact.
+Change the name, email or custom attributes of a contact. The contact is read first and what you leave out is sent along. Afterwards it is read again, and an error says so if the number, lists, consent or blocking are no longer the same. The account's automations may message the contact.
 
 **Risk:** `write`
 
