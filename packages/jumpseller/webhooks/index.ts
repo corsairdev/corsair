@@ -39,7 +39,8 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'order.updated':
 		'An order changed. It also comes with each of the other order events.',
 	'order.pending': 'An order was placed and waits for its payment.',
-	'order.paid': 'The payment of an order was confirmed.',
+	'order.paid':
+		'The payment of an order was confirmed. Read the order before you act on it, because Jumpseller does not sign the name of an event.',
 	'order.shipped': 'An order was shipped.',
 	'order.canceled': 'An order was canceled.',
 	'order.abandoned': 'A customer left the checkout without an order.',

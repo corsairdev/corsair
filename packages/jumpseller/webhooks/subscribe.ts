@@ -91,25 +91,35 @@ export const subscriber = (events: readonly string[]) => ({
 		const { secret, token } = await signingToken(ctx, wanted);
 		const found = await at(ctx, target);
 		const kept = new Set<string | number>();
+		const made: (string | number)[] = [];
 		// Jumpseller has one webhook for each event, and pauses one whose address failed too often.
-		for (const event of events) {
-			const have = found.find((one) => one.event === event);
-			const fields = { event, url: target, ...(token && { token }) };
-			if (have) {
-				kept.add(have.id);
-				await call(
-					ctx,
-					'webhooks.update',
-					{ id: have.id, ...fields, enabled: true },
-					hook,
-				);
-			} else
-				await call(
-					ctx,
-					'webhooks.create',
-					{ name: 'Corsair', ...fields },
-					hook,
-				);
+		try {
+			for (const event of events) {
+				const have = found.find((one) => one.event === event);
+				const fields = { event, url: target, ...(token && { token }) };
+				if (have) {
+					kept.add(have.id);
+					await call(
+						ctx,
+						'webhooks.update',
+						{ id: have.id, ...fields, enabled: true },
+						hook,
+					);
+				} else {
+					const { hook: added } = await call(
+						ctx,
+						'webhooks.create',
+						{ name: 'Corsair', ...fields },
+						hook,
+					);
+					made.push(added.id);
+				}
+			}
+		} catch (error) {
+			// Nobody has the signing key of a setup that broke off, so what it made goes again.
+			if (!wanted.current)
+				await Promise.allSettled(made.map((id) => remove(ctx, id)));
+			throw error;
 		}
 		// A second one for the same event would deliver it twice.
 		for (const { id } of found) if (!kept.has(id)) await remove(ctx, id);

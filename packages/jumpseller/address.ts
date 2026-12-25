@@ -1,12 +1,17 @@
 const MARK = '[set]';
 const MARKED = /\[set\]/i;
 
-/** Undoes the encoding of an address, also when it was encoded more than once. */
-function decoded(text: string): string {
-	const plain = text.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
-		String.fromCharCode(Number.parseInt(code, 16)),
-	);
-	return plain === text ? text : decoded(plain);
+/** Undoes the encoding of an address, also when it was encoded more than once. No server decodes more than a few times. */
+function decoded(text: string) {
+	let plain = text;
+	for (let pass = 0; pass < 4; pass++) {
+		const next = plain.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
+			String.fromCharCode(Number.parseInt(code, 16)),
+		);
+		if (next === plain) break;
+		plain = next;
+	}
+	return plain;
 }
 
 /** An address someone saved, as its host only. A login, the path and the query can each hold a token. */

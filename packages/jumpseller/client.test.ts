@@ -130,6 +130,34 @@ it('always sends the safe status with a hidden product and a draft', async () =>
 	expect(body()).toEqual({ page: { title: 'About', status: 'draft' } });
 });
 
+it('returns the rates beside the carriers that gave none', async () => {
+	const reply = {
+		rates: [{ fulfillment_company: 'dhl', amount: '4.99' }],
+		errors: [{ fulfillment_company: 'ctt', message: 'No service' }],
+	};
+	answer(reply);
+	expect(
+		await api.fulfillments.getRates({ order_id: 1, include_errors: true }),
+	).toEqual(reply);
+});
+
+it('takes a document type by name or number, and a page template by name or id', async () => {
+	const document = {
+		order_id: 1,
+		external_id: 'F-1',
+		public_id: 'F-1',
+		url: 'https://example.com/f',
+	};
+	for (const document_type of ['invoice', 1] as const) {
+		answer({ order_document: {} });
+		await api.documents.create({ ...document, document_type });
+		expect(body().document.document_type).toBe(document_type);
+	}
+	answer({ page: { id: 1 } });
+	await api.pages.setDisplay({ id: 1, template: 7 });
+	expect(body()).toEqual({ page: { template: 7 } });
+});
+
 // The calls are wrong on purpose, so the typed inputs are left aside.
 type Loose = Record<string, Record<string, (args: object) => Promise<object>>>;
 it.each([

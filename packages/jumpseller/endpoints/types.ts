@@ -3381,9 +3381,12 @@ export const jumpsellerEndpointInputSchemas = {
 	'documents.create': z.strictObject({
 		order_id: segment.describe('Id of the Order'),
 		document_type: z
-			.literal([0, 1, 2, 3])
+			.union([
+				z.enum(['credit_note', 'invoice', 'document', 'receipt']),
+				z.literal([0, 1, 2, 3]),
+			])
 			.describe(
-				'Type of Document: 0 credit note, 1 invoice, 2 document, 3 receipt. The name (e.g. invoice) is also accepted; any other value returns 400.',
+				'credit_note, invoice, document or receipt, or their numbers 0 to 3.',
 			),
 		external_id: id.describe('Document ID on the external service'),
 		public_id: id.describe('Human recognizable document ID'),
@@ -3402,10 +3405,13 @@ export const jumpsellerEndpointInputSchemas = {
 				'The public_id the document has now.',
 			),
 			document_type: z
-				.literal([0, 1, 2, 3])
+				.union([
+					z.enum(['credit_note', 'invoice', 'document', 'receipt']),
+					z.literal([0, 1, 2, 3]),
+				])
 				.optional()
 				.describe(
-					'Type of Document: 0 credit note, 1 invoice, 2 document, 3 receipt. The name (e.g. invoice) is also accepted; any other value returns 400.',
+					'credit_note, invoice, document or receipt, or their numbers 0 to 3.',
 				),
 			external_id: id
 				.optional()
@@ -3809,7 +3815,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.optional()
 			.describe('Ids of the Page Categories the Page belongs to'),
 		template: z
-			.string()
+			.union([z.string(), z.number().int()])
 			.nullable()
 			.optional()
 			.describe(
@@ -3836,7 +3842,7 @@ export const jumpsellerEndpointInputSchemas = {
 			.optional()
 			.describe('Ids of the Page Categories the Page belongs to'),
 		template: z
-			.string()
+			.union([z.string(), z.number().int()])
 			.nullable()
 			.optional()
 			.describe(
@@ -3881,7 +3887,7 @@ export const jumpsellerEndpointInputSchemas = {
 				.optional()
 				.describe('Ids of the Page Categories the Page belongs to'),
 			template: z
-				.string()
+				.union([z.string(), z.number().int()])
 				.nullable()
 				.optional()
 				.describe(
@@ -4951,7 +4957,7 @@ export const jumpsellerEndpointInputSchemas = {
 				.array(z.string())
 				.optional()
 				.describe(
-					"All the possible Values of the Custom Field (for type 'selection'). On update, replaces the current options.",
+					'The whole new list of options. Needed when type is selection.',
 				),
 			product_visibility: z
 				.boolean()
@@ -5120,13 +5126,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent.',
+					'FIPS region code where the Tax applies, or for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (). Ignored when region_iso is sent. A new tax needs region_iso or region.',
 				),
 			region_iso: z
 				.string()
 				.optional()
 				.describe(
-					'ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region.',
+					'ISO 3166-2 region code where the Tax applies, without the country prefix, or for every region. A new tax needs region_iso or region.',
 				),
 			category_id: id
 				.optional()

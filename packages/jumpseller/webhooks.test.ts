@@ -10,8 +10,13 @@ const options = {
 };
 const plugin = jumpseller(options);
 const contract = plugin.webhookContract!;
-const now = () => Math.floor(Date.now() / 1000);
+const now = () => 1811851200;
 /** Signed as the API page says: base64 HMAC-SHA256 of "{timestamp}.{delivery id}.{raw body}". */
+// The clock stands still, so a time at the edge of the window stays there.
+const NOW = Date.parse('2027-06-01T12:00:00.500Z');
+beforeEach(() => {
+	jest.spyOn(Date, 'now').mockReturnValue(NOW);
+});
 const signed = (
 	event: string,
 	body: object,
@@ -271,6 +276,22 @@ describe('setup', () => {
 			const again = await subscribe(first.secret, { vendorId: target });
 			expect(again.secret).toBe(first.secret);
 		}
+	});
+	test('takes back what it made when a first setup breaks off', async () => {
+		hooks = [
+			{ id: 1, event: 'order_paid', url: 'https://someone.example/hook' },
+		];
+		const answer = mock.getMockImplementation()!;
+		mock.mockImplementation(async (address, init) =>
+			init?.method === 'POST' && hooks.length === 4
+				? Response.json(
+						{ message: 'Too many requests to add hooks.' },
+						{ status: 429 },
+					)
+				: answer(address, init),
+		);
+		await expect(subscribe()).rejects.toMatchObject({ status: 429 });
+		expect(hooks.map(({ id }) => id)).toEqual([1]);
 	});
 	test('removes only the webhooks at its own address', async () => {
 		hooks = [

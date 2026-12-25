@@ -740,6 +740,7 @@ export const routes = {
 		query: ['include_errors'],
 		body: 'json',
 		wrap: 'rates',
+		mixed: true,
 		riskLevel: 'read',
 		description:
 			'Get what the carriers would charge for a shipment. Nothing is booked.',
