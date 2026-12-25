@@ -1,0 +1,2626 @@
+---
+title: "Virtuous API: Contacts"
+sidebarTitle: "Contacts"
+description: "Virtuous API reference for Contacts: 30 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCollection
+
+`contacts.addCollection`
+
+Adds a new instance of the custom collection to the contact and sets its field values. Send one entry in fields for each field you want to populate. The response includes the collectionInstanceId you need to update or delete the instance later.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.addCollection({
+	contactId: 4821,
+	customCollectionId: 4821,
+	body: {
+		fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `customCollectionId` | `string \| number` | Yes | The custom collection identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customCollectionId` | `string \| number \| null` | No | — |
+| `customCollectionName` | `string \| number \| null` | No | — |
+| `collectionInstanceId` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`contacts.archive`
+
+Archives the contact so it no longer appears in everyday lists and searches. Send an archiveReason to record why. Archived contacts are retained, along with their gifts and history, and can be restored with contacts.unarchive.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.archive({
+	contactId: 4821,
+	body: { archiveReason: 'Optional reason for Archiving the contact' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archiveReason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`contacts.create`
+
+Creates a contact directly, along with the individuals, addresses, and contact methods you send. Will not check for contact duplicates. To have the contact checked for changes and duplicates first, use contacts.createTransaction instead. The organization's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.create({
+	body: {
+		contactType: 'Household',
+		referenceSource: 'Stripe',
+		referenceId: 'cus_123',
+		name: 'Bruce Wayne',
+		informalName: 'Bruce',
+		description: 'Clean water for 200 homes',
+		website: 'https://example.org',
+		maritalStatus: 'Annual fund',
+		anniversaryMonth: 1,
+		anniversaryDay: 1,
+		anniversaryYear: 1,
+		originSegmentId: 1,
+		isPrivate: true,
+		isArchived: true,
+		contactAddresses: [{
+			label: 'Annual fund',
+			address1: '1007 Mountain Drive',
+			address2: 'Suite 1',
+			city: 'Gotham',
+			stateCode: 'Annual fund',
+			postal: '07001',
+			countryCode: 'Annual fund',
+			isPrimary: true,
+			latitude: 25.5,
+			longitude: 25.5,
+		}],
+		contactIndividuals: [{
+			firstName: 'Bruce',
+			lastName: 'Wayne',
+			prefix: 'Annual fund',
+			middleName: 'T',
+			suffix: 'Annual fund',
+			birthMonth: 1,
+			birthDay: 1,
+			birthYear: 1,
+			approximateAge: 1,
+			gender: 'Male',
+			passion: 'Annual fund',
+			isPrimary: true,
+			isSecondary: true,
+			isDeceased: true,
+			contactMethods: [{
+				type: 'Home Email',
+				value: 'Annual fund',
+				isOptedIn: false,
+				isPrimary: true,
+			}],
+			customFields: {},
+		}],
+		customFields: {},
+		customCollections: [{
+			name: 'Bruce Wayne',
+			fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactType?: string,
+  referenceSource?: string,
+  referenceId?: string | number,
+  name?: string,
+  informalName?: string,
+  description?: string,
+  website?: string,
+  maritalStatus?: string,
+  anniversaryMonth?: number,
+  anniversaryDay?: number,
+  anniversaryYear?: number,
+  originSegmentId?: string | number,
+  isPrivate?: boolean,
+  isArchived?: boolean,
+  contactAddresses?: {
+    label?: string,
+    address1?: string,
+    address2?: string,
+    city?: string,
+    stateCode?: string,
+    postal?: string,
+    countryCode?: string,
+    isPrimary?: boolean,
+    latitude?: number,
+    longitude?: number
+  }[],
+  contactIndividuals?: {
+    firstName?: string,
+    lastName?: string,
+    prefix?: string,
+    middleName?: string,
+    suffix?: string,
+    birthMonth?: number,
+    birthDay?: number,
+    birthYear?: number,
+    approximateAge?: number,
+    gender?: string,
+    passion?: string,
+    isPrimary?: boolean,
+    isSecondary?: boolean,
+    isDeceased?: boolean,
+    contactMethods?: {
+      type?: string,
+      value?: string,
+      isOptedIn?: false,
+      isPrimary?: boolean
+    }[],
+    customFields?: Record<string, JsonValue>
+  }[],
+  customFields?: Record<string, JsonValue>,
+  customCollections?: {
+    name?: string,
+    fields?: {
+      name?: string,
+      value?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactType` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `informalName` | `string \| number \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `maritalStatus` | `JsonValue \| null` | No | — |
+| `anniversaryMonth` | `JsonValue \| null` | No | — |
+| `anniversaryDay` | `JsonValue \| null` | No | — |
+| `anniversaryYear` | `JsonValue \| null` | No | — |
+| `mergedIntoContactId` | `JsonValue \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `giftAskAmount` | `JsonValue \| null` | No | — |
+| `giftAskType` | `JsonValue \| null` | No | — |
+| `lifeToDateGiving` | `string \| number \| null` | No | — |
+| `yearToDateGiving` | `string \| number \| null` | No | — |
+| `lastGiftAmount` | `string \| number \| null` | No | — |
+| `lastGiftDate` | `JsonValue \| null` | No | — |
+| `financialScore` | `JsonValue \| null` | No | — |
+| `contactIndividuals` | `object[] \| null` | No | — |
+| `contactGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPassthroughGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPlannedGiftsUrl` | `string \| number \| null` | No | — |
+| `contactRecurringGiftsUrl` | `string \| number \| null` | No | — |
+| `contactImportantNotesUrl` | `string \| number \| null` | No | — |
+| `contactNotesUrl` | `string \| number \| null` | No | — |
+| `contactTagsUrl` | `string \| number \| null` | No | — |
+| `contactRelationshipsUrl` | `string \| number \| null` | No | — |
+| `primaryAvatarUrl` | `string \| number \| null` | No | — |
+| `contactReferences` | `object[] \| null` | No | — |
+| `originSegmentId` | `JsonValue \| null` | No | — |
+| `originSegment` | `JsonValue \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number \| null)[] \| null` | No | — |
+| `organizationGroups` | `(string \| number \| null)[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customCollections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactIndividuals full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  prefix?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: JsonValue | null,
+  lastName?: string | number | null,
+  suffix?: JsonValue | null,
+  gender?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  isSecondary?: boolean | string | null,
+  canBeSecondary?: boolean | string | null,
+  birthMonth?: number | string | number | null,
+  birthDay?: number | string | number | null,
+  birthYear?: number | string | number | null,
+  birthDate?: string | number | null,
+  approximateAge?: number | string | number | null,
+  isDeceased?: boolean | string | null,
+  passion?: JsonValue | null,
+  avatarUrl?: string | number | null,
+  contactMethods?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    isOptedIn?: boolean | string | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    isArchived?: boolean | string | null
+  }[] | null,
+  createDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null,
+  customCollections?: {
+    customCollectionId?: string | number | null,
+    customCollectionName?: string | number | null,
+    collectionInstanceId?: string | number | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contactReferences full type">
+
+```text
+{
+  source?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customCollections full type">
+
+```text
+{
+  customCollectionId?: string | number | null,
+  customCollectionName?: string | number | null,
+  collectionInstanceId?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createImport
+
+`contacts.createImport`
+
+Submits a batch of contacts through the import process, where each contact is checked for changes and duplicates before it is applied. The organization's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.createImport({
+	body: {
+		referenceSource: 'Stripe',
+		contacts: [{
+			referenceId: 'cus_123',
+			contactType: 'Household',
+			name: 'Bruce Wayne',
+			title: 'Clean Water 2027',
+			firstName: 'Bruce',
+			middleName: 'T',
+			lastName: 'Wayne',
+			suffix: 'Annual fund',
+			emailType: 'Home Email',
+			email: 'bruce@example.com',
+			phoneType: 'Home Phone',
+			phone: '555-0100',
+			address1: '1007 Mountain Drive',
+			address2: 'Suite 1',
+			city: 'Gotham',
+			state: 'NJ',
+			postal: '07001',
+			country: 'US',
+			eventId: 1,
+			eventName: 'Annual fund',
+			invited: true,
+			rsvp: true,
+			rsvpResponse: true,
+			attended: true,
+			tags: 'Major Donor',
+			originSegmentCode: 'Annual fund',
+			customFields: {},
+			volunteerAttendances: [{
+				volunteerOpportunityId: 1,
+				volunteerOpportunityName: 'Annual fund',
+				date: 'Annual fund',
+				hours: 'Annual fund',
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  referenceSource?: string,
+  contacts?: {
+    referenceId?: string | number,
+    contactType?: string,
+    name?: string,
+    title?: string,
+    firstName?: string,
+    middleName?: string,
+    lastName?: string,
+    suffix?: string,
+    emailType?: string,
+    email?: string,
+    phoneType?: string,
+    phone?: string,
+    address1?: string,
+    address2?: string,
+    city?: string,
+    state?: string,
+    postal?: string,
+    country?: string,
+    eventId?: string | number,
+    eventName?: string,
+    invited?: boolean,
+    rsvp?: boolean,
+    rsvpResponse?: boolean,
+    attended?: boolean,
+    tags?: string,
+    originSegmentCode?: string,
+    customFields?: Record<string, JsonValue>,
+    volunteerAttendances?: {
+      volunteerOpportunityId?: string | number,
+      volunteerOpportunityName?: string,
+      date?: string,
+      hours?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createTransaction
+
+`contacts.createTransaction`
+
+Submit a contact from another system. Virtuous matches it to an existing contact, or creates one, so it can take until the next day to appear. The organization's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.createTransaction({
+	body: {
+		referenceSource: 'Stripe',
+		referenceId: 'cus_123',
+		contactType: 'Household',
+		name: 'Bruce Wayne',
+		title: 'Clean Water 2027',
+		firstName: 'Bruce',
+		middleName: 'T',
+		lastName: 'Wayne',
+		suffix: 'Annual fund',
+		emailType: 'Home Email',
+		email: 'bruce@example.com',
+		phoneType: 'Home Phone',
+		phone: '555-0100',
+		address1: '1007 Mountain Drive',
+		address2: 'Suite 1',
+		city: 'Gotham',
+		state: 'NJ',
+		postal: '07001',
+		country: 'US',
+		eventId: 1,
+		eventName: 'Annual fund',
+		invited: true,
+		rsvp: true,
+		rsvpResponse: true,
+		attended: true,
+		tags: 'Major Donor',
+		originSegmentCode: 'Annual fund',
+		customFields: {},
+		volunteerAttendances: [{
+			volunteerOpportunityId: 1,
+			volunteerOpportunityName: 'Annual fund',
+			date: 'Annual fund',
+			hours: 'Annual fund',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  referenceSource?: string,
+  referenceId?: string | number,
+  contactType?: string,
+  name?: string,
+  title?: string,
+  firstName?: string,
+  middleName?: string,
+  lastName?: string,
+  suffix?: string,
+  emailType?: string,
+  email?: string,
+  phoneType?: string,
+  phone?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  postal?: string,
+  country?: string,
+  eventId?: string | number,
+  eventName?: string,
+  invited?: boolean,
+  rsvp?: boolean,
+  rsvpResponse?: boolean,
+  attended?: boolean,
+  tags?: string,
+  originSegmentCode?: string,
+  customFields?: Record<string, JsonValue>,
+  volunteerAttendances?: {
+    volunteerOpportunityId?: string | number,
+    volunteerOpportunityName?: string,
+    date?: string,
+    hours?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## find
+
+`contacts.find`
+
+Either email address *or* reference source and id are required. Providing both will prioritize the reference source and id.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.find({ email: 'jane@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address. |
+| `referenceSource` | `string` | No | The reference source. Examples: Stripe, MailChimp, Shopify |
+| `referenceId` | `string \| number` | No | The reference identifier that belongs to the reference source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactType` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `informalName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `maritalStatus` | `string \| number \| null` | No | — |
+| `anniversaryMonth` | `JsonValue \| null` | No | — |
+| `anniversaryDay` | `JsonValue \| null` | No | — |
+| `anniversaryYear` | `JsonValue \| null` | No | — |
+| `mergedIntoContactId` | `JsonValue \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `giftAskAmount` | `string \| number \| null` | No | — |
+| `giftAskType` | `string \| number \| null` | No | — |
+| `lifeToDateGiving` | `string \| number \| null` | No | — |
+| `yearToDateGiving` | `string \| number \| null` | No | — |
+| `lastGiftAmount` | `string \| number \| null` | No | — |
+| `lastGiftDate` | `string \| number \| null` | No | — |
+| `financialScore` | `number \| string \| number \| null` | No | — |
+| `contactIndividuals` | `object[] \| null` | No | — |
+| `contactGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPassthroughGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPlannedGiftsUrl` | `string \| number \| null` | No | — |
+| `contactRecurringGiftsUrl` | `string \| number \| null` | No | — |
+| `contactImportantNotesUrl` | `string \| number \| null` | No | — |
+| `contactNotesUrl` | `string \| number \| null` | No | — |
+| `contactTagsUrl` | `string \| number \| null` | No | — |
+| `contactRelationshipsUrl` | `string \| number \| null` | No | — |
+| `primaryAvatarUrl` | `string \| number \| null` | No | — |
+| `contactReferences` | `object[] \| null` | No | — |
+| `originSegmentId` | `string \| number \| null` | No | — |
+| `originSegment` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number \| null)[] \| null` | No | — |
+| `organizationGroups` | `(string \| number \| null)[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customCollections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactIndividuals full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  prefix?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  lastName?: string | number | null,
+  suffix?: JsonValue | null,
+  gender?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  isSecondary?: boolean | string | null,
+  canBeSecondary?: boolean | string | null,
+  birthMonth?: number | string | number | null,
+  birthDay?: number | string | number | null,
+  birthYear?: number | string | number | null,
+  birthDate?: string | number | null,
+  approximateAge?: number | string | number | null,
+  isDeceased?: boolean | string | null,
+  passion?: string | number | null,
+  avatarUrl?: string | number | null,
+  contactMethods?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    isOptedIn?: boolean | string | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    isArchived?: boolean | string | null
+  }[] | null,
+  createDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null,
+  customCollections?: {
+    customCollectionId?: string | number | null,
+    customCollectionName?: string | number | null,
+    collectionInstanceId?: string | number | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contactReferences full type">
+
+```text
+{
+  source?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customCollections full type">
+
+```text
+{
+  customCollectionId?: string | number | null,
+  customCollectionName?: string | number | null,
+  collectionInstanceId?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Returns the full contact record, including its individuals, primary address, giving summary, and custom fields. The response also includes URLs you can follow to the contact's gifts, recurring gifts, planned gifts, and other related records.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.get({ contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isCurrentUserFollowing` | `boolean \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `contactType` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `informalName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `maritalStatus` | `string \| number \| null` | No | — |
+| `anniversaryMonth` | `JsonValue \| null` | No | — |
+| `anniversaryDay` | `JsonValue \| null` | No | — |
+| `anniversaryYear` | `JsonValue \| null` | No | — |
+| `mergedIntoContactId` | `JsonValue \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `giftAskAmount` | `string \| number \| null` | No | — |
+| `giftAskType` | `string \| number \| null` | No | — |
+| `lifeToDateGiving` | `string \| number \| null` | No | — |
+| `yearToDateGiving` | `string \| number \| null` | No | — |
+| `lastGiftAmount` | `string \| number \| null` | No | — |
+| `lastGiftDate` | `string \| number \| null` | No | — |
+| `financialScore` | `number \| string \| number \| null` | No | — |
+| `contactIndividuals` | `object[] \| null` | No | — |
+| `contactGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPassthroughGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPlannedGiftsUrl` | `string \| number \| null` | No | — |
+| `contactRecurringGiftsUrl` | `string \| number \| null` | No | — |
+| `contactImportantNotesUrl` | `string \| number \| null` | No | — |
+| `contactNotesUrl` | `string \| number \| null` | No | — |
+| `contactTagsUrl` | `string \| number \| null` | No | — |
+| `contactRelationshipsUrl` | `string \| number \| null` | No | — |
+| `primaryAvatarUrl` | `string \| number \| null` | No | — |
+| `contactReferences` | `object[] \| null` | No | — |
+| `originSegmentId` | `string \| number \| null` | No | — |
+| `originSegment` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number \| null)[] \| null` | No | — |
+| `organizationGroups` | `(string \| number \| null)[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customCollections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactIndividuals full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  prefix?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  lastName?: string | number | null,
+  suffix?: JsonValue | null,
+  gender?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  isSecondary?: boolean | string | null,
+  canBeSecondary?: boolean | string | null,
+  birthMonth?: number | string | number | null,
+  birthDay?: number | string | number | null,
+  birthYear?: number | string | number | null,
+  birthDate?: string | number | null,
+  approximateAge?: number | string | number | null,
+  isDeceased?: boolean | string | null,
+  passion?: string | number | null,
+  avatarUrl?: string | number | null,
+  contactMethods?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    isOptedIn?: boolean | string | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    isArchived?: boolean | string | null
+  }[] | null,
+  createDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null,
+  customCollections?: {
+    customCollectionId?: string | number | null,
+    customCollectionName?: string | number | null,
+    collectionInstanceId?: string | number | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contactReferences full type">
+
+```text
+{
+  source?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customCollections full type">
+
+```text
+{
+  customCollectionId?: string | number | null,
+  customCollectionName?: string | number | null,
+  collectionInstanceId?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByReference
+
+`contacts.getByReference`
+
+Returns the contact carrying the given reference from an external system, for example the donor record in the platform you sync from. References are set when the contact is created or imported, or through references.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.getByReference({ referenceSource: 'Stripe', referenceId: 'cus_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceSource` | `string \| number` | Yes | The reference source. |
+| `referenceId` | `string \| number` | Yes | The reference identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isCurrentUserFollowing` | `boolean \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `contactType` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `informalName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `maritalStatus` | `string \| number \| null` | No | — |
+| `anniversaryMonth` | `JsonValue \| null` | No | — |
+| `anniversaryDay` | `JsonValue \| null` | No | — |
+| `anniversaryYear` | `JsonValue \| null` | No | — |
+| `mergedIntoContactId` | `JsonValue \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `giftAskAmount` | `string \| number \| null` | No | — |
+| `giftAskType` | `string \| number \| null` | No | — |
+| `lifeToDateGiving` | `string \| number \| null` | No | — |
+| `yearToDateGiving` | `string \| number \| null` | No | — |
+| `lastGiftAmount` | `string \| number \| null` | No | — |
+| `lastGiftDate` | `string \| number \| null` | No | — |
+| `financialScore` | `number \| string \| number \| null` | No | — |
+| `contactIndividuals` | `object[] \| null` | No | — |
+| `contactGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPassthroughGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPlannedGiftsUrl` | `string \| number \| null` | No | — |
+| `contactRecurringGiftsUrl` | `string \| number \| null` | No | — |
+| `contactImportantNotesUrl` | `string \| number \| null` | No | — |
+| `contactNotesUrl` | `string \| number \| null` | No | — |
+| `contactTagsUrl` | `string \| number \| null` | No | — |
+| `contactRelationshipsUrl` | `string \| number \| null` | No | — |
+| `primaryAvatarUrl` | `string \| number \| null` | No | — |
+| `contactReferences` | `object[] \| null` | No | — |
+| `originSegmentId` | `string \| number \| null` | No | — |
+| `originSegment` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number \| null)[] \| null` | No | — |
+| `organizationGroups` | `(string \| number \| null)[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customCollections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactIndividuals full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  prefix?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  lastName?: string | number | null,
+  suffix?: JsonValue | null,
+  gender?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  isSecondary?: boolean | string | null,
+  canBeSecondary?: boolean | string | null,
+  birthMonth?: number | string | number | null,
+  birthDay?: number | string | number | null,
+  birthYear?: number | string | number | null,
+  birthDate?: string | number | null,
+  approximateAge?: number | string | number | null,
+  isDeceased?: boolean | string | null,
+  passion?: string | number | null,
+  avatarUrl?: string | number | null,
+  contactMethods?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    isOptedIn?: boolean | string | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    isArchived?: boolean | string | null
+  }[] | null,
+  createDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null,
+  customCollections?: {
+    customCollectionId?: string | number | null,
+    customCollectionName?: string | number | null,
+    collectionInstanceId?: string | number | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contactReferences full type">
+
+```text
+{
+  source?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customCollections full type">
+
+```text
+{
+  customCollectionId?: string | number | null,
+  customCollectionName?: string | number | null,
+  collectionInstanceId?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByReferenceId
+
+`contacts.getByReferenceId`
+
+Returns the contact carrying the given reference id from an external system, without needing to know the reference source. HMAC Auth only.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.getByReferenceId({ referenceId: 'cus_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceId` | `string \| number` | Yes | The reference identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactType` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `informalName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `maritalStatus` | `string \| number \| null` | No | — |
+| `anniversaryMonth` | `JsonValue \| null` | No | — |
+| `anniversaryDay` | `JsonValue \| null` | No | — |
+| `anniversaryYear` | `JsonValue \| null` | No | — |
+| `giftAskAmount` | `string \| number \| null` | No | — |
+| `giftAskType` | `string \| number \| null` | No | — |
+| `lifeToDateGiving` | `string \| number \| null` | No | — |
+| `yearToDateGiving` | `string \| number \| null` | No | — |
+| `lastGiftAmount` | `string \| number \| null` | No | — |
+| `lastGiftDate` | `string \| number \| null` | No | — |
+| `contactIndividuals` | `object[] \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contactIndividuals full type">
+
+```text
+{
+  id?: string | number | null,
+  prefix?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  lastName?: string | number | null,
+  suffix?: JsonValue | null,
+  gender?: string | number | null,
+  isPrimary?: boolean | string | null,
+  isSecondary?: boolean | string | null,
+  birthMonth?: number | string | number | null,
+  birthDay?: number | string | number | null,
+  birthYear?: number | string | number | null,
+  birthDate?: string | number | null,
+  approximateAge?: number | string | number | null,
+  isDeceased?: boolean | string | null,
+  passion?: string | number | null,
+  contactMethods?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    isOptedIn?: boolean | string | null,
+    isPrimary?: boolean | string | null,
+    isArchived?: boolean | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueryOptions
+
+`contacts.getQueryOptions`
+
+Returns the fields, operators, and values you can use when building a contact query. Use it to build the groups and conditions you send to contacts.query.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReceipt
+
+`contacts.getReceipt`
+
+Returns a single receipt, including the gifts it covers and the contact it was issued to.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.getReceipt({ receiptId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptId` | `string \| number` | Yes | The donor receipt identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listByTag
+
+`contacts.listByTag`
+
+Returns the contacts that carry the given tag. Use filter to narrow the results by contact name, and sortBy and descending to control the order. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listByTag({
+	tagId: 4821,
+	descending: true,
+	skip: 0,
+	take: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | The tag identifier. |
+| `filter` | `string` | No | The filter. If provided will filter by Id, Name or Email address. |
+| `sortBy` | `string` | No | The field to be sorted. Supported: Id, Name, CreatedDateTime. |
+| `descending` | `boolean` | No | The direction to sort the results. Set to true to sort in descending order. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  contactType?: string | number | null,
+  contactName?: string | number | null,
+  address?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  contactViewUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomCollections
+
+`contacts.listCustomCollections`
+
+Returns the custom collections available for the Contact object, including the fields defined on each one. Use the collection identifier from this response when creating, updating, or deleting a collection instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listCustomCollections({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  entityType?: string | number | null,
+  name?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null,
+  fields?: {
+    dataType?: string | number | null,
+    name?: string | number | null,
+    displayName?: string | number | null,
+    required?: boolean | string | null,
+    options?: (string | number | null)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomFields
+
+`contacts.listCustomFields`
+
+Will return all enabled custom fields available for the Contact object.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dataType?: string | number | null,
+  name?: string | number | null,
+  displayName?: string | number | null,
+  options?: (string | number | null)[] | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFollowed
+
+`contacts.listFollowed`
+
+Returns the contacts the authenticated user follows. Use contacts.toggleFollow to add or remove a contact from this list. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listFollowed({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  contactType?: string | number | null,
+  contactName?: string | number | null,
+  address?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  contactViewUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowedActivity
+
+`contacts.listFollowedActivity`
+
+Returns recent activity on the contacts the authenticated user follows. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listFollowedActivity({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  contactId?: string | number | null,
+  contactName?: string | number | null,
+  activity?: string | number | null,
+  contactViewUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNearby
+
+`contacts.listNearby`
+
+Returns the contacts whose address falls within distanceInMiles of the latitude and longitude in the request body, along with each contact's coordinates and life-to-date giving. Useful for planning visits or finding donors near an event. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listNearby({
+	skip: 0,
+	take: 25,
+	body: { latitude: 25.5, longitude: 25.5, distanceInMiles: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number,
+  distanceInMiles?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  address?: string | number | null,
+  lifeToDateGiving?: string | number | null,
+  contactViewUrl?: string | number | null,
+  latitude?: number | string | number | null,
+  longitude?: number | string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrefixes
+
+`contacts.listPrefixes`
+
+Returns the prefixes and titles — such as Mr., Mrs., and Dr. — that can be set on an individual. Configurable via CRM.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listPrefixes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number \| null)[]`
+
+
+---
+
+## listReceipts
+
+`contacts.listReceipts`
+
+Returns the receipts issued to the contact with the given email address. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listReceipts({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listTypes
+
+`contacts.listTypes`
+
+Default types include Household, Organization and Foundation. Configurable via CRM.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  parentType?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`contacts.query`
+
+Returns the contacts that match the conditions in the request body. To see which options can be sent, use contacts.getQueryOptions. Each contact is returned in abbreviated form; use contacts.queryFull if you need full contact details. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.query({
+	skip: 0,
+	take: 25,
+	body: {
+		includeArchived: true,
+		queryLocation: {
+			topLatitude: 25.5,
+			leftLongitude: 25.5,
+			bottomLatitude: 25.5,
+			rightLongitude: 25.5,
+		},
+		groups: [{
+			conditions: [{
+				parameter: 'Gift Date',
+				operator: 'Between',
+				value: '2024-01-01',
+				secondaryValue: '2024-12-31',
+			}],
+		}],
+		sortBy: 'Id',
+		descending: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  includeArchived?: boolean,
+  queryLocation?: {
+    topLatitude?: number,
+    leftLongitude?: number,
+    bottomLatitude?: number,
+    rightLongitude?: number
+  },
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  contactType?: string | number | null,
+  contactName?: string | number | null,
+  address?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  contactViewUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryFull
+
+`contacts.queryFull`
+
+Includes full contact details instead of an abbreviated contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.queryFull({
+	skip: 0,
+	take: 25,
+	body: {
+		includeArchived: true,
+		queryLocation: {
+			topLatitude: 25.5,
+			leftLongitude: 25.5,
+			bottomLatitude: 25.5,
+			rightLongitude: 25.5,
+		},
+		groups: [{
+			conditions: [{
+				parameter: 'Gift Date',
+				operator: 'Between',
+				value: '2024-01-01',
+				secondaryValue: '2024-12-31',
+			}],
+		}],
+		sortBy: 'Id',
+		descending: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  includeArchived?: boolean,
+  queryLocation?: {
+    topLatitude?: number,
+    leftLongitude?: number,
+    bottomLatitude?: number,
+    rightLongitude?: number
+  },
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactType?: string | number | null,
+  isPrivate?: boolean | string | null,
+  name?: string | number | null,
+  informalName?: string | number | null,
+  description?: string | number | null,
+  website?: JsonValue | null,
+  maritalStatus?: string | number | null,
+  anniversaryMonth?: JsonValue | null,
+  anniversaryDay?: JsonValue | null,
+  anniversaryYear?: JsonValue | null,
+  mergedIntoContactId?: JsonValue | null,
+  address?: {
+    id?: string | number | null,
+    label?: string | number | null,
+    address1?: string | number | null,
+    address2?: JsonValue | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postal?: string | number | null,
+    country?: string | number | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    startMonth?: JsonValue | null,
+    startDay?: JsonValue | null,
+    endMonth?: JsonValue | null,
+    endDay?: JsonValue | null
+  } | null,
+  giftAskAmount?: string | number | null,
+  giftAskType?: string | number | null,
+  lifeToDateGiving?: string | number | null,
+  yearToDateGiving?: string | number | null,
+  lastGiftAmount?: string | number | null,
+  lastGiftDate?: string | number | null,
+  financialScore?: number | string | number | null,
+  contactIndividuals?: {
+    id?: string | number | null,
+    contactId?: string | number | null,
+    prefix?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    lastName?: string | number | null,
+    suffix?: JsonValue | null,
+    gender?: string | number | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    isSecondary?: boolean | string | null,
+    canBeSecondary?: boolean | string | null,
+    birthMonth?: number | string | number | null,
+    birthDay?: number | string | number | null,
+    birthYear?: number | string | number | null,
+    birthDate?: string | number | null,
+    approximateAge?: number | string | number | null,
+    isDeceased?: boolean | string | null,
+    passion?: string | number | null,
+    avatarUrl?: string | number | null,
+    contactMethods?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null,
+      isOptedIn?: boolean | string | null,
+      isPrimary?: boolean | string | null,
+      canBePrimary?: boolean | string | null,
+      isArchived?: boolean | string | null
+    }[] | null,
+    createDateTimeUtc?: string | number | null,
+    modifiedDateTimeUtc?: string | number | null,
+    customFields?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      displayName?: string | number | null
+    }[] | null,
+    customCollections?: {
+      customCollectionId?: string | number | null,
+      customCollectionName?: string | number | null,
+      collectionInstanceId?: string | number | null,
+      fields?: JsonValue[] | null
+    }[] | null
+  }[] | null,
+  contactGiftsUrl?: string | number | null,
+  contactPassthroughGiftsUrl?: string | number | null,
+  contactPlannedGiftsUrl?: string | number | null,
+  contactRecurringGiftsUrl?: string | number | null,
+  contactImportantNotesUrl?: string | number | null,
+  contactNotesUrl?: string | number | null,
+  contactTagsUrl?: string | number | null,
+  contactRelationshipsUrl?: string | number | null,
+  primaryAvatarUrl?: string | number | null,
+  contactReferences?: {
+    source?: string | number | null,
+    id?: string | number | null
+  }[] | null,
+  originSegmentId?: string | number | null,
+  originSegment?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null,
+  tags?: (string | number | null)[] | null,
+  organizationGroups?: (string | number | null)[] | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null,
+  customCollections?: {
+    customCollectionId?: string | number | null,
+    customCollectionName?: string | number | null,
+    collectionInstanceId?: string | number | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCollection
+
+`contacts.removeCollection`
+
+Removes an instance of the custom collection from the contact. The collection definition itself is not affected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.contacts.removeCollection({ contactId: 4821, customCollectionId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `customCollectionId` | `string \| number` | Yes | The custom collection identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`contacts.replace`
+
+Write a whole contact. Every field you leave out is cleared, so read it first and send each value you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.contacts.replace({
+	contactId: 4821,
+	body: {
+		contactType: 'Household',
+		name: 'Bruce Wayne',
+		informalName: 'Bruce',
+		description: 'Clean water for 200 homes',
+		website: 'https://example.org',
+		maritalStatus: 'Annual fund',
+		anniversaryMonth: 1,
+		anniversaryDay: 1,
+		anniversaryYear: 1,
+		originSegmentId: 1,
+		isPrivate: true,
+		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+		customCollections: [{
+			name: 'Bruce Wayne',
+			fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactType?: string | null,
+  name?: string | null,
+  informalName?: string | null,
+  description?: string | null,
+  website?: string | null,
+  maritalStatus?: string | null,
+  anniversaryMonth?: number | null,
+  anniversaryDay?: number | null,
+  anniversaryYear?: number | null,
+  originSegmentId?: string | number | null,
+  isPrivate?: boolean | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | null,
+    displayName?: string | null
+  }[] | null,
+  customCollections?: {
+    name?: string | null,
+    fields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isCurrentUserFollowing` | `boolean \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `contactType` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `informalName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `website` | `JsonValue \| null` | No | — |
+| `maritalStatus` | `string \| number \| null` | No | — |
+| `anniversaryMonth` | `JsonValue \| null` | No | — |
+| `anniversaryDay` | `JsonValue \| null` | No | — |
+| `anniversaryYear` | `JsonValue \| null` | No | — |
+| `mergedIntoContactId` | `JsonValue \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `giftAskAmount` | `string \| number \| null` | No | — |
+| `giftAskType` | `string \| number \| null` | No | — |
+| `lifeToDateGiving` | `string \| number \| null` | No | — |
+| `yearToDateGiving` | `string \| number \| null` | No | — |
+| `lastGiftAmount` | `string \| number \| null` | No | — |
+| `lastGiftDate` | `string \| number \| null` | No | — |
+| `financialScore` | `number \| string \| number \| null` | No | — |
+| `contactIndividuals` | `object[] \| null` | No | — |
+| `contactGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPassthroughGiftsUrl` | `string \| number \| null` | No | — |
+| `contactPlannedGiftsUrl` | `string \| number \| null` | No | — |
+| `contactRecurringGiftsUrl` | `string \| number \| null` | No | — |
+| `contactImportantNotesUrl` | `string \| number \| null` | No | — |
+| `contactNotesUrl` | `string \| number \| null` | No | — |
+| `contactTagsUrl` | `string \| number \| null` | No | — |
+| `contactRelationshipsUrl` | `string \| number \| null` | No | — |
+| `primaryAvatarUrl` | `string \| number \| null` | No | — |
+| `contactReferences` | `object[] \| null` | No | — |
+| `originSegmentId` | `string \| number \| null` | No | — |
+| `originSegment` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number \| null)[] \| null` | No | — |
+| `organizationGroups` | `(string \| number \| null)[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customCollections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  address1?: string | number | null,
+  address2?: JsonValue | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  startMonth?: JsonValue | null,
+  startDay?: JsonValue | null,
+  endMonth?: JsonValue | null,
+  endDay?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactIndividuals full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  prefix?: string | number | null,
+  firstName?: string | number | null,
+  middleName?: string | number | null,
+  lastName?: string | number | null,
+  suffix?: JsonValue | null,
+  gender?: string | number | null,
+  isPrimary?: boolean | string | null,
+  canBePrimary?: boolean | string | null,
+  isSecondary?: boolean | string | null,
+  canBeSecondary?: boolean | string | null,
+  birthMonth?: number | string | number | null,
+  birthDay?: number | string | number | null,
+  birthYear?: number | string | number | null,
+  birthDate?: string | number | null,
+  approximateAge?: number | string | number | null,
+  isDeceased?: boolean | string | null,
+  passion?: string | number | null,
+  avatarUrl?: string | number | null,
+  contactMethods?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    isOptedIn?: boolean | string | null,
+    isPrimary?: boolean | string | null,
+    canBePrimary?: boolean | string | null,
+    isArchived?: boolean | string | null
+  }[] | null,
+  createDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null,
+  customCollections?: {
+    customCollectionId?: string | number | null,
+    customCollectionName?: string | number | null,
+    collectionInstanceId?: string | number | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contactReferences full type">
+
+```text
+{
+  source?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customCollections full type">
+
+```text
+{
+  customCollectionId?: string | number | null,
+  customCollectionName?: string | number | null,
+  collectionInstanceId?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceCollection
+
+`contacts.replaceCollection`
+
+Replaces the field values on an existing instance of the custom collection on the contact. Fields left out of the request are cleared, so send the full set of values you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.contacts.replaceCollection({
+	contactId: 4821,
+	customCollectionId: 4821,
+	body: {
+		fields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `customCollectionId` | `string \| number` | Yes | The custom collection identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customCollectionId` | `string \| number \| null` | No | — |
+| `customCollectionName` | `string \| number \| null` | No | — |
+| `collectionInstanceId` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Returns the contacts that match, fully or partially, the search term in the request body. The search covers names, email addresses, and other identifying details, so it is a good fit for type-ahead lookups. For structured filtering on specific fields, use the Query Contacts endpoint instead. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contacts.search({
+	skip: 0,
+	take: 25,
+	body: { search: 'Weyland' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  individualId?: string | number | null,
+  name?: string | number | null,
+  id?: string | number | null,
+  contactType?: string | number | null,
+  contactName?: string | number | null,
+  address?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  contactViewUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggleFollow
+
+`contacts.toggleFollow`
+
+Follow a contact with the user of this key, or stop following if they already do.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.toggleFollow({ contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unarchive
+
+`contacts.unarchive`
+
+Restores an archived contact so it appears in lists and searches again. Nothing else on the record changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.unarchive({ contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates only the fields you send. Fields you leave out keep their current values, and the contact identifier comes from the route. Sending null or an empty value for a regular field leaves the stored value in place, so use contacts.replace to clear one. `customFields` is the exception: a key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use contacts.addCollection to add an instance and `PUT /api/Contact/{contactId}/Collection/{collectionInstanceId}` to update one. The organization's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.update({
+	contactId: 4821,
+	body: {
+		informalName: 'Bruce',
+		website: 'https://wayne.example',
+		customFields: { 'Volunteer Interest': 'Events', 'Former Employer': '' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  informalName?: string,
+  website?: string,
+  customFields?: Record<string, JsonValue>,
+  contactType?: string,
+  name?: string,
+  formalName?: string,
+  alternateName?: string,
+  description?: string,
+  isPrivate?: boolean,
+  originSegmentId?: string | number,
+  maritalStatus?: string,
+  anniversaryMonth?: number,
+  anniversaryDay?: number,
+  anniversaryYear?: number,
+  preferredAddressee?: ContactName | InformalName | FormalContactName | AlternateContactName,
+  preferredSalutation?: ContactName | InformalName | FormalContactName | AlternateContactName,
+  nameFieldsLocked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateMany
+
+`contacts.updateMany`
+
+Updates up to 1,000 contacts in one request. Each item carries the contact `id` and only the fields to change for that contact. Fields follow the same rules as contacts.update: null or empty values on regular fields are ignored, and a `customFields` key with a null or empty value removes that custom field value. Custom collections can't be changed here. Use this endpoint when you update more than one contact. The response body is empty. The organization's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contacts.updateMany({
+	body: [{ id: 1234, informalName: 'Bruce' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  customFields?: Record<string, JsonValue>,
+  informalName?: string,
+  contactType?: string,
+  name?: string,
+  formalName?: string,
+  alternateName?: string,
+  description?: string,
+  website?: string,
+  isPrivate?: boolean,
+  originSegmentId?: string | number,
+  maritalStatus?: string,
+  anniversaryMonth?: number,
+  anniversaryDay?: number,
+  anniversaryYear?: number,
+  preferredAddressee?: ContactName | InformalName | FormalContactName | AlternateContactName,
+  preferredSalutation?: ContactName | InformalName | FormalContactName | AlternateContactName,
+  nameFieldsLocked?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

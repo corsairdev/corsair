@@ -1,0 +1,730 @@
+---
+title: "Virtuous API: Volunteer Opportunities"
+sidebarTitle: "Volunteer Opportunities"
+description: "Virtuous API reference for Volunteer Opportunities: 8 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volunteerOpportunities.create`
+
+Creates a volunteer opportunity that individuals can be signed up for. Send startDateTime and endDateTime in the opportunity's local time along with a timeZone, use currentNeed and currentPriority to show how many volunteers are still needed and how urgent it is, and projectId to tie the work to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.create({
+	body: {
+		name: 'Bruce Wayne',
+		startDateTime: '2026-12-01T10:00:00',
+		endDateTime: '2026-12-01T10:00:00',
+		timeZone: 'US/Arizona',
+		preferredNumberOfHours: 25.5,
+		projectId: 1,
+		locationName: 'Annual fund',
+		description: 'Clean water for 200 homes',
+		isActive: true,
+		isLocalOnly: true,
+		address1: '1007 Mountain Drive',
+		address2: 'Suite 1',
+		city: 'Gotham',
+		state: 'NJ',
+		postal: '07001',
+		country: 'US',
+		preferredDateTime: '2026-12-01T10:00:00',
+		currentPriority: 'Annual fund',
+		currentNeed: 1,
+		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  startDateTime?: string | string,
+  endDateTime?: string | string,
+  timeZone?: string,
+  preferredNumberOfHours?: number,
+  projectId?: string | number,
+  locationName?: string,
+  description?: string,
+  isActive?: boolean,
+  isLocalOnly?: boolean,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  postal?: string,
+  country?: string,
+  preferredDateTime?: string | string,
+  currentPriority?: string,
+  currentNeed?: number,
+  customFields?: {
+    name?: string,
+    value?: string,
+    displayName?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `volunteerOpportunityUrl` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `locationName` | `string \| number \| null` | No | — |
+| `displayAddress` | `string \| number \| null` | No | — |
+| `startDateTime` | `string \| number \| null` | No | — |
+| `endDateTime` | `string \| number \| null` | No | — |
+| `preferredDateTime` | `string \| number \| null` | No | — |
+| `timeZone` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| string \| null` | No | — |
+| `isLocalOnly` | `boolean \| string \| null` | No | — |
+| `preferredNumberOfHours` | `number \| string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `totalVolunteers` | `number \| string \| number \| null` | No | — |
+| `totalVolunteerHours` | `number \| string \| number \| null` | No | — |
+| `volunteerOrganizers` | `object[] \| null` | No | — |
+| `currentNeed` | `number \| string \| number \| null` | No | — |
+| `currentPriority` | `string \| number \| null` | No | — |
+| `currentPriorityName` | `string \| number \| null` | No | — |
+| `currentNeedFilledPercentage` | `number \| string \| number \| null` | No | — |
+| `hoursFilledPercentage` | `number \| string \| number \| null` | No | — |
+| `volunteerOrganizersUrl` | `string \| number \| null` | No | — |
+| `volunteersUrl` | `string \| number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="volunteerOrganizers full type">
+
+```text
+{
+  id?: string | number | null,
+  volunteerOrganizerUrl?: string | number | null,
+  contactId?: string | number | null,
+  displayName?: string | number | null,
+  firstName?: string | number | null,
+  avatarUrl?: string | number | null,
+  primaryPhone?: string | number | null,
+  primaryEmail?: string | number | null,
+  contactUrl?: string | number | null,
+  volunteerOpportunityUrl?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`volunteerOpportunities.get`
+
+Returns a single volunteer opportunity, including its schedule, location, organizers, current need, and volunteer and hour totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.get({ volunteerOpportunityId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volunteerOpportunityId` | `string \| number` | Yes | The volunteer opportunity identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `volunteerOpportunityUrl` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `locationName` | `string \| number \| null` | No | — |
+| `displayAddress` | `string \| number \| null` | No | — |
+| `startDateTime` | `string \| number \| null` | No | — |
+| `endDateTime` | `string \| number \| null` | No | — |
+| `preferredDateTime` | `string \| number \| null` | No | — |
+| `timeZone` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| string \| null` | No | — |
+| `isLocalOnly` | `boolean \| string \| null` | No | — |
+| `preferredNumberOfHours` | `number \| string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `totalVolunteers` | `number \| string \| number \| null` | No | — |
+| `totalVolunteerHours` | `number \| string \| number \| null` | No | — |
+| `volunteerOrganizers` | `object[] \| null` | No | — |
+| `currentNeed` | `number \| string \| number \| null` | No | — |
+| `currentPriority` | `string \| number \| null` | No | — |
+| `currentPriorityName` | `string \| number \| null` | No | — |
+| `currentNeedFilledPercentage` | `number \| string \| number \| null` | No | — |
+| `hoursFilledPercentage` | `number \| string \| number \| null` | No | — |
+| `volunteerOrganizersUrl` | `string \| number \| null` | No | — |
+| `volunteersUrl` | `string \| number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="volunteerOrganizers full type">
+
+```text
+{
+  id?: string | number | null,
+  volunteerOrganizerUrl?: string | number | null,
+  contactId?: string | number | null,
+  displayName?: string | number | null,
+  firstName?: string | number | null,
+  avatarUrl?: string | number | null,
+  primaryPhone?: string | number | null,
+  primaryEmail?: string | number | null,
+  contactUrl?: string | number | null,
+  volunteerOpportunityUrl?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueryOptions
+
+`volunteerOpportunities.getQueryOptions`
+
+Returns the fields, operators, and values you can use when building a volunteer opportunity query. Use it to build the groups and conditions you send to volunteerOpportunities.query.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`volunteerOpportunities.list`
+
+Returns the volunteer opportunities defined in the organization, including each one's schedule, current need, and volunteer and hour totals. Use filter to narrow the results by name. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.list({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The optional filter. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  description?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null,
+  anytime?: boolean | string | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  timeZone?: string | number | null,
+  isActive?: boolean | string | null,
+  isLocalOnly?: boolean | string | null,
+  currentPriority?: string | number | null,
+  currentNeed?: number | string | number | null,
+  preferredNumberOfHours?: number | string | number | null,
+  anywhere?: boolean | string | null,
+  locationName?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  totalVolunteers?: number | string | number | null,
+  totalVolunteerHours?: number | string | number | null,
+  currentNeedFilledPercentage?: number | string | number | null,
+  hoursFilledPercentage?: number | string | number | null,
+  volunteerOrganizers?: {
+    id?: string | number | null,
+    contactId?: string | number | null,
+    contactIndividualId?: string | number | null,
+    displayName?: string | number | null,
+    firstName?: string | number | null,
+    avatarUrl?: JsonValue | null,
+    primaryPhone?: string | number | null,
+    primaryEmail?: string | number | null,
+    contactUrl?: string | number | null,
+    volunteerOrganizerUrl?: string | number | null,
+    volunteerOpportunityUrl?: string | number | null
+  }[] | null,
+  volunteerOpportunityUrl?: string | number | null,
+  volunteerOrganizersUrl?: string | number | null,
+  volunteersUrl?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`volunteerOpportunities.listCustomFields`
+
+Will return all enabled custom fields available for the Volunteer Opportunity object.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dataType?: string | number | null,
+  name?: string | number | null,
+  displayName?: string | number | null,
+  options?: (string | number | null)[] | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`volunteerOpportunities.query`
+
+Returns the volunteer opportunities that match the conditions in the request body. To see which options can be sent, use volunteerOpportunities.getQueryOptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.query({
+	body: {
+		groups: [{
+			conditions: [{
+				parameter: 'Gift Date',
+				operator: 'Between',
+				value: '2024-01-01',
+				secondaryValue: '2024-12-31',
+			}],
+		}],
+		sortBy: 'Id',
+		descending: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  description?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null,
+  anytime?: boolean | string | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  timeZone?: string | number | null,
+  isActive?: boolean | string | null,
+  isLocalOnly?: boolean | string | null,
+  currentPriority?: string | number | null,
+  currentNeed?: number | string | number | null,
+  preferredNumberOfHours?: number | string | number | null,
+  anywhere?: boolean | string | null,
+  locationName?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal?: string | number | null,
+  country?: string | number | null,
+  totalVolunteers?: number | string | number | null,
+  totalVolunteerHours?: number | string | number | null,
+  currentNeedFilledPercentage?: number | string | number | null,
+  hoursFilledPercentage?: number | string | number | null,
+  volunteerOrganizers?: {
+    id?: string | number | null,
+    contactId?: string | number | null,
+    contactIndividualId?: string | number | null,
+    displayName?: string | number | null,
+    firstName?: string | number | null,
+    avatarUrl?: JsonValue | null,
+    primaryPhone?: string | number | null,
+    primaryEmail?: string | number | null,
+    contactUrl?: string | number | null,
+    volunteerOrganizerUrl?: string | number | null,
+    volunteerOpportunityUrl?: string | number | null
+  }[] | null,
+  volunteerOpportunityUrl?: string | number | null,
+  volunteerOrganizersUrl?: string | number | null,
+  volunteersUrl?: string | number | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`volunteerOpportunities.remove`
+
+Delete a volunteer opportunity. Once an Opportunity has any Organizers or Volunteers, the Opportunity can no longer be deleted, only archived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.remove({ volunteerOpportunityId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volunteerOpportunityId` | `string \| number` | Yes | The volunteer opportunity identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`volunteerOpportunities.replace`
+
+Write a whole volunteer opportunity. Every field you leave out is cleared, so read it first and send each value you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.volunteerOpportunities.replace({
+	volunteerOpportunityId: 4821,
+	body: {
+		name: 'Bruce Wayne',
+		startDateTime: '2026-12-01T10:00:00',
+		endDateTime: '2026-12-01T10:00:00',
+		timeZone: 'US/Arizona',
+		preferredNumberOfHours: 25.5,
+		projectId: 1,
+		locationName: 'Annual fund',
+		description: 'Clean water for 200 homes',
+		isActive: true,
+		isLocalOnly: true,
+		address1: '1007 Mountain Drive',
+		address2: 'Suite 1',
+		city: 'Gotham',
+		state: 'NJ',
+		postal: '07001',
+		country: 'US',
+		preferredDateTime: '2026-12-01T10:00:00',
+		currentPriority: 'Annual fund',
+		currentNeed: 1,
+		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund', displayName: 'Annual fund' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volunteerOpportunityId` | `string \| number` | Yes | The volunteer opportunity identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  startDateTime?: string | string | null,
+  endDateTime?: string | string | null,
+  timeZone?: string | null,
+  preferredNumberOfHours?: number | null,
+  projectId?: string | number | null,
+  locationName?: string | null,
+  description?: string | null,
+  isActive?: boolean | null,
+  isLocalOnly?: boolean | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal?: string | null,
+  country?: string | null,
+  preferredDateTime?: string | string | null,
+  currentPriority?: string | null,
+  currentNeed?: number | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | null,
+    displayName?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `volunteerOpportunityUrl` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `locationName` | `string \| number \| null` | No | — |
+| `displayAddress` | `string \| number \| null` | No | — |
+| `startDateTime` | `string \| number \| null` | No | — |
+| `endDateTime` | `string \| number \| null` | No | — |
+| `preferredDateTime` | `string \| number \| null` | No | — |
+| `timeZone` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| string \| null` | No | — |
+| `isLocalOnly` | `boolean \| string \| null` | No | — |
+| `preferredNumberOfHours` | `number \| string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `totalVolunteers` | `number \| string \| number \| null` | No | — |
+| `totalVolunteerHours` | `number \| string \| number \| null` | No | — |
+| `volunteerOrganizers` | `object[] \| null` | No | — |
+| `currentNeed` | `number \| string \| number \| null` | No | — |
+| `currentPriority` | `string \| number \| null` | No | — |
+| `currentPriorityName` | `string \| number \| null` | No | — |
+| `currentNeedFilledPercentage` | `number \| string \| number \| null` | No | — |
+| `hoursFilledPercentage` | `number \| string \| number \| null` | No | — |
+| `volunteerOrganizersUrl` | `string \| number \| null` | No | — |
+| `volunteersUrl` | `string \| number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="volunteerOrganizers full type">
+
+```text
+{
+  id?: string | number | null,
+  volunteerOrganizerUrl?: string | number | null,
+  contactId?: string | number | null,
+  displayName?: string | number | null,
+  firstName?: string | number | null,
+  avatarUrl?: string | number | null,
+  primaryPhone?: string | number | null,
+  primaryEmail?: string | number | null,
+  contactUrl?: string | number | null,
+  volunteerOpportunityUrl?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

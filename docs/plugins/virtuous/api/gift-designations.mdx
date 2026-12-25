@@ -1,0 +1,129 @@
+---
+title: "Virtuous API: Gift Designations"
+sidebarTitle: "Gift Designations"
+description: "Virtuous API reference for Gift Designations: 2 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getQueryOptions
+
+`giftDesignations.getQueryOptions`
+
+Returns the fields, operators, and values you can use when building a gift designation query. Use it to build the groups and conditions you send to giftDesignations.query.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.giftDesignations.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`giftDesignations.query`
+
+Returns gifts broken out by designation, so a gift split across several projects is returned once per project. To see which options can be sent, use giftDesignations.getQueryOptions. You can sort by Id, Amount, GiftDate, ReceiptDate and Batch. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.giftDesignations.query({
+	skip: 0,
+	take: 25,
+	body: {
+		groups: [{
+			conditions: [{
+				parameter: 'Gift Date',
+				operator: 'Between',
+				value: '2024-01-01',
+				secondaryValue: '2024-12-31',
+			}],
+		}],
+		sortBy: 'Id',
+		descending: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+

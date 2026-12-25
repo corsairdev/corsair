@@ -1,0 +1,317 @@
+---
+title: "Virtuous API: References"
+sidebarTitle: "References"
+description: "Virtuous API reference for References: 6 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`references.create`
+
+Creates a reference that links a contact to a record in an external system. The response includes a numeric id for this Contact Reference record; it is different from the external referenceId. Use the numeric id to retrieve, update, or delete this specific reference. Query for an existing contact, referenceSource, and referenceId match before creating a reference if you need to avoid duplicates.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.references.create({
+	body: {
+		contactId: 501,
+		contactIndividualId: null,
+		referenceSource: 'Stripe',
+		referenceId: 'cus_123456',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactId?: string | number,
+  contactIndividualId?: JsonValue,
+  referenceSource?: string,
+  referenceId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `JsonValue \| null` | No | — |
+| `referenceSource` | `string \| number \| null` | No | — |
+| `referenceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`references.get`
+
+Returns the Contact Reference with this numeric record id, if it is visible to the current user. The record id is different from the external referenceId.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.references.get({ id: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The numeric id of the Contact Reference record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `JsonValue \| null` | No | — |
+| `referenceSource` | `string \| number \| null` | No | — |
+| `referenceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getQueryOptions
+
+`references.getQueryOptions`
+
+Returns the parameters and operators available for Contact Reference queries. Use these options when building conditions for Query Contact References. Filter parameters are Contact Id, Contact Individual Id, Reference Source, Reference Id, Create DateTime UTC, and Last Modified DateTime UTC. Id can be sorted but is not a filter. Do not assume an operator is supported unless it appears in this response.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.references.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`references.query`
+
+Returns a paginated list of Contact References visible to the current user. Use Get Contact Reference Query Options to see supported filters and operators. Conditions in each group are combined with AND; groups are combined with OR. Id can be sorted but is not a filter. Sort by Id, Contact Id, Create DateTime UTC, or Last Modified DateTime UTC; an unsupported sortBy value falls back to Id. Archived contacts are excluded from results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.references.query({
+	skip: 0,
+	take: 25,
+	body: {
+		groups: [{
+			conditions: [{
+				parameter: 'Gift Date',
+				operator: 'Between',
+				value: '2024-01-01',
+				secondaryValue: '2024-12-31',
+			}],
+		}],
+		sortBy: 'Id',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean,
+  includeArchived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  contactIndividualId?: JsonValue | null,
+  referenceSource?: string | number | null,
+  referenceId?: string | number | null,
+  createdDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`references.remove`
+
+Deletes a Contact Reference without deleting its contact. If the referenceId query parameter is supplied, referenceSource is matched with that external id. If referenceId is omitted, the numeric value in the referenceSource path is treated as the Contact Reference record id. Use the numeric id to delete a specific record when duplicates exist. If multiple visible records match the source and external id, the lowest numeric record id is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.references.remove({ referenceSource: 'Stripe', referenceId: 'cus_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceSource` | `string \| number` | Yes | The reference source when referenceId is supplied, or the numeric Contact Reference record id when referenceId is omitted. |
+| `referenceId` | `string \| number` | No | The external reference identifier. Supply this with referenceSource to delete by the external source and identifier pair. Omit it to delete by numeric Contact Reference record id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`references.replace`
+
+Write a whole contact reference. Every field you leave out is cleared, so read it first and send each value you want to keep. Updates the external referenceId and, optionally, the associated contactIndividualId. The contact and referenceSource cannot be changed. Omit contactIndividualId or set it to null to clear the association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.references.replace({
+	id: 4821,
+	body: { referenceId: 'cus_123456_updated', contactIndividualId: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The numeric id of the Contact Reference record. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  referenceId: string | number,
+  contactIndividualId?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `JsonValue \| null` | No | — |
+| `referenceSource` | `string \| number \| null` | No | — |
+| `referenceId` | `string \| number \| null` | No | — |
+
+
+
+---
+

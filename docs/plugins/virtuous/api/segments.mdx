@@ -1,0 +1,364 @@
+---
+title: "Virtuous API: Segments"
+sidebarTitle: "Segments"
+description: "Virtuous API reference for Segments: 6 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Creates a segment within a communication — the audience for one version of an appeal. code must be unique, and totalContacts and costPerContact let Virtuous report on the segment's return.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.segments.create({
+	body: {
+		name: 'Bruce Wayne',
+		code: 'WATER',
+		communicationId: 1,
+		description: 'Clean water for 200 homes',
+		totalContacts: 1,
+		contactQueryId: 1,
+		costPerContact: 25.5,
+		packageCode: 'Annual fund',
+		packageDescription: 'Annual fund',
+		receiptSegmentId: 1,
+		segmentOrganizerId: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  code?: string,
+  communicationId?: string | number,
+  description?: string,
+  totalContacts?: number,
+  contactQueryId?: string | number,
+  costPerContact?: number,
+  packageCode?: string,
+  packageDescription?: string,
+  receiptSegmentId?: string | number,
+  segmentOrganizerId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactQueryId` | `string \| number \| null` | No | — |
+| `receiptSegmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `communicationId` | `string \| number \| null` | No | — |
+| `communicationName` | `string \| number \| null` | No | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `campaignName` | `string \| number \| null` | No | — |
+| `segmentOrganizerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Returns a single segment, including its code, the communication and campaign it belongs to, and its contact count and cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.segments.get({ segmentId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | The segment identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactQueryId` | `string \| number \| null` | No | — |
+| `receiptSegmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `communicationId` | `string \| number \| null` | No | — |
+| `communicationName` | `string \| number \| null` | No | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `campaignName` | `string \| number \| null` | No | — |
+| `segmentOrganizerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getByCode
+
+`segments.getByCode`
+
+Returns the segment with the given code. Useful when matching gifts back to the appeal they came from, since segment codes travel with response devices and online forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.segments.getByCode({ segmentCode: 'YE26' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentCode` | `string \| number` | Yes | The segment code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactQueryId` | `string \| number \| null` | No | — |
+| `receiptSegmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `communicationId` | `string \| number \| null` | No | — |
+| `communicationName` | `string \| number \| null` | No | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `campaignName` | `string \| number \| null` | No | — |
+| `segmentOrganizerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listByContact
+
+`segments.listByContact`
+
+Returns the segments the contact belongs to, so you can see which appeals they were included in. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.segments.listByContact({ contactId: 4821, skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactQueryId?: string | number | null,
+  receiptSegmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  code?: string | number | null,
+  communicationId?: string | number | null,
+  communicationName?: string | number | null,
+  campaignId?: string | number | null,
+  campaignName?: string | number | null,
+  segmentOrganizerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`segments.replace`
+
+Write a whole segment. Every field you leave out is cleared, so read it first and send each value you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.segments.replace({
+	segmentId: 4821,
+	body: {
+		name: 'Bruce Wayne',
+		code: 'WATER',
+		description: 'Clean water for 200 homes',
+		totalContacts: 1,
+		contactQueryId: 1,
+		costPerContact: 25.5,
+		packageCode: 'Annual fund',
+		packageDescription: 'Annual fund',
+		receiptSegmentId: 1,
+		segmentOrganizerId: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | The segment identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  code?: string | null,
+  description?: string | null,
+  totalContacts?: number | null,
+  contactQueryId?: string | number | null,
+  costPerContact?: number | null,
+  packageCode?: string | null,
+  packageDescription?: string | null,
+  receiptSegmentId?: string | number | null,
+  segmentOrganizerId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactQueryId` | `string \| number \| null` | No | — |
+| `receiptSegmentId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `communicationId` | `string \| number \| null` | No | — |
+| `communicationName` | `string \| number \| null` | No | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `campaignName` | `string \| number \| null` | No | — |
+| `segmentOrganizerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`segments.search`
+
+Returns the segments whose name or code matches, fully or partially, the search term in the request body. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.segments.search({
+	skip: 0,
+	take: 25,
+	body: { search: 'wayne' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactQueryId?: string | number | null,
+  receiptSegmentId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  code?: string | number | null,
+  communicationId?: string | number | null,
+  communicationName?: string | number | null,
+  campaignId?: string | number | null,
+  campaignName?: string | number | null,
+  segmentOrganizerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

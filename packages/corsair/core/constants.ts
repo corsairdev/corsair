@@ -1728,6 +1728,7 @@ export const BaseProviders = [
 	'vidyard',
 	'vimeo',
 	'vincere',
+	'virtuous',
 	'virustotal',
 	'visualping',
 	'vivaengage',
@@ -3564,6 +3565,7 @@ export const ProviderDisplayNames = {
 	vidyard: 'Vidyard',
 	vimeo: 'Vimeo',
 	vincere: 'Vincere',
+	virtuous: 'Virtuous',
 	virustotal: 'VirusTotal',
 	visualping: 'Visualping',
 	vivaengage: 'Viva Engage',
@@ -5407,6 +5409,7 @@ export type AllProviders =
 	| 'vidyard'
 	| 'vimeo'
 	| 'vincere'
+	| 'virtuous'
 	| 'virustotal'
 	| 'visualping'
 	| 'vivaengage'

@@ -1,0 +1,678 @@
+---
+title: "Virtuous API: Pledges"
+sidebarTitle: "Pledges"
+description: "Virtuous API reference for Pledges: 8 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pledges.create`
+
+Records a pledge — a commitment to give a set amount, usually over several payments. Send payments to define the schedule the pledge is expected to be paid on, and expectedFulfillmentDate for when it should be paid in full. The organization's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.pledges.create({
+	body: {
+		contactId: 1,
+		amountPledged: 25.5,
+		frequency: 'Once',
+		pledgeDate: '2026-12-01T10:00:00',
+		expectedFulfillmentDate: '2026-12-01T10:00:00',
+		giftAskId: 1,
+		segmentId: 1,
+		projectId: 1,
+		isPrivate: true,
+		payments: [{ expectedPaymentDate: '2026-12-01T10:00:00', expectedAmount: 25.5 }],
+		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactId: string | number,
+  amountPledged: number,
+  frequency: Once | Weekly | Monthly | Quarterly | Semiannually | Annually | Biennially | Custom,
+  pledgeDate: string | string,
+  expectedFulfillmentDate: string | string,
+  giftAskId?: string | number,
+  segmentId?: string | number,
+  projectId?: string | number,
+  isPrivate: boolean,
+  payments?: {
+    expectedPaymentDate: string | string,
+    expectedAmount: number
+  }[],
+  customFields?: {
+    name: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `amountPledged` | `number \| string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `pledgeDate` | `string \| number \| null` | No | — |
+| `expectedFulfillmentDate` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `segment` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `project` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  expectedPaymentDate?: string | number | null,
+  expectedAmount?: number | string | number | null,
+  giftId?: JsonValue | null,
+  actualAmount?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pledges.get`
+
+Returns a single pledge, including its amount, frequency, expected payments, and how much has been paid so far.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.pledges.get({ pledgeId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pledgeId` | `string \| number` | Yes | The pledge identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `amountPledged` | `number \| string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `pledgeDate` | `string \| number \| null` | No | — |
+| `expectedFulfillmentDate` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `segment` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `project` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  expectedPaymentDate?: string | number | null,
+  expectedAmount?: number | string | number | null,
+  giftId?: string | number | null,
+  actualAmount?: number | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueryOptions
+
+`pledges.getQueryOptions`
+
+Returns the fields, operators, and values you can use when building a pledge query. Use it to build the groups and conditions you send to pledges.query.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.pledges.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByContact
+
+`pledges.listByContact`
+
+Returns the pledges recorded for the contact, including each pledge's payment schedule and status. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.pledges.listByContact({
+	contactId: 4821,
+	descending: true,
+	skip: 0,
+	take: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `sortBy` | `string` | No | The field to be sorted. Supported: Id, PledgeDate, AmountPledged, CreatedDateTime. |
+| `descending` | `boolean` | No | The direction to sort the results. Set to true to sort in descending order. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  amountPledged?: number | string | number | null,
+  frequency?: string | number | null,
+  pledgeDate?: string | number | null,
+  expectedFulfillmentDate?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null,
+  segmentId?: string | number | null,
+  segment?: string | number | null,
+  projectId?: string | number | null,
+  project?: string | number | null,
+  isPrivate?: boolean | string | null,
+  status?: string | number | null,
+  payments?: {
+    id?: string | number | null,
+    expectedPaymentDate?: string | number | null,
+    expectedAmount?: number | string | number | null,
+    giftId?: string | number | null,
+    actualAmount?: number | string | number | null
+  }[] | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`pledges.listCustomFields`
+
+Will return all enabled custom fields available for the Pledge object.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.pledges.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dataType?: string | number | null,
+  name?: string | number | null,
+  displayName?: string | number | null,
+  options?: (string | number | null)[] | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`pledges.query`
+
+Returns the pledges that match the conditions in the request body. To see which options can be sent, use pledges.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.pledges.query({
+	skip: 0,
+	take: 25,
+	body: {
+		groups: [{
+			conditions: [{
+				parameter: 'Gift Date',
+				operator: 'Between',
+				value: '2024-01-01',
+				secondaryValue: '2024-12-31',
+			}],
+		}],
+		sortBy: 'Id',
+		descending: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  amountPledged?: number | string | number | null,
+  frequency?: string | number | null,
+  pledgeDate?: string | number | null,
+  expectedFulfillmentDate?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null,
+  segmentId?: string | number | null,
+  segment?: string | number | null,
+  projectId?: string | number | null,
+  project?: string | number | null,
+  isPrivate?: boolean | string | null,
+  status?: string | number | null,
+  payments?: {
+    id?: string | number | null,
+    expectedPaymentDate?: string | number | null,
+    expectedAmount?: number | string | number | null,
+    giftId?: string | number | null,
+    actualAmount?: number | string | number | null
+  }[] | null,
+  customFields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    displayName?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`pledges.replace`
+
+Write a whole pledge. Every field you leave out is cleared, so read it first and send each value you want to keep. In payments send only expectedPaymentDate and expectedAmount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.pledges.replace({
+	pledgeId: 4821,
+	body: {
+		amountPledged: 25.5,
+		frequency: 'Once',
+		pledgeDate: '2026-12-01T10:00:00',
+		expectedFulfillmentDate: '2026-12-01T10:00:00',
+		giftAskId: 1,
+		segmentId: 1,
+		projectId: 1,
+		isPrivate: true,
+		payments: [{ expectedPaymentDate: '2026-12-01T10:00:00', expectedAmount: 25.5 }],
+		customFields: [{ name: 'Bruce Wayne', value: 'Annual fund' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pledgeId` | `string \| number` | Yes | The pledge identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amountPledged: number,
+  frequency: Once | Weekly | Monthly | Quarterly | Semiannually | Annually | Biennially | Custom,
+  pledgeDate: string | string,
+  expectedFulfillmentDate: string | string,
+  giftAskId?: string | number | null,
+  segmentId?: string | number | null,
+  projectId?: string | number | null,
+  isPrivate: boolean,
+  payments?: {
+    expectedPaymentDate: string | string,
+    expectedAmount: number
+  }[] | null,
+  customFields?: {
+    name: string,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `amountPledged` | `number \| string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `pledgeDate` | `string \| number \| null` | No | — |
+| `expectedFulfillmentDate` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `segment` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `project` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  expectedPaymentDate?: string | number | null,
+  expectedAmount?: number | string | number | null,
+  giftId?: string | number | null,
+  actualAmount?: number | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## writeOff
+
+`pledges.writeOff`
+
+Writes off the unpaid balance of the pledge so it no longer counts as expected revenue. Send a reason to record why. Payments already applied are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.pledges.writeOff({
+	pledgeId: 4821,
+	body: { reason: 'Donor moved away' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pledgeId` | `string \| number` | Yes | The pledge identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `amountPledged` | `number \| string \| number \| null` | No | — |
+| `frequency` | `string \| number \| null` | No | — |
+| `pledgeDate` | `string \| number \| null` | No | — |
+| `expectedFulfillmentDate` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `segment` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `project` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  expectedPaymentDate?: string | number | null,
+  expectedAmount?: number | string | number | null,
+  giftId?: string | number | null,
+  actualAmount?: number | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  displayName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

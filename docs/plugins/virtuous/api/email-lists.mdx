@@ -1,0 +1,115 @@
+---
+title: "Virtuous API: Email Lists"
+sidebarTitle: "Email Lists"
+description: "Virtuous API reference for Email Lists: 2 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addIndividuals
+
+`emailLists.addIndividuals`
+
+Add people to email lists, so they start getting those emails. This can take up to four hours. Virtuous asks to add people in bulk, not one at a time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.emailLists.addIndividuals({
+	body: {
+		emailListIds: [1],
+		contactIndividualIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emailListIds: number[],
+  contactIndividualIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## search
+
+`emailLists.search`
+
+Returns the email lists whose name matches, fully or partially, the search term in the request body. Use it to find the list you need for emailLists.addIndividuals. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.emailLists.search({
+	skip: 0,
+	take: 25,
+	body: { search: 'wayne' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  emailListId?: string | number | null,
+  name?: string | number | null,
+  total?: number | string | number | null,
+  totalUnsubscribes?: number | string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

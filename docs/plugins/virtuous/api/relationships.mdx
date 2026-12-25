@@ -1,0 +1,241 @@
+---
+title: "Virtuous API: Relationships"
+sidebarTitle: "Relationships"
+description: "Virtuous API reference for Relationships: 5 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relationships.create`
+
+Records a relationship between two contacts, or between individuals on them. Use relationships.listTypes for the values relationshipType accepts; the matching inverse relationship is recorded on the related contact automatically.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.relationships.create({
+	body: {
+		contactId: 1,
+		relationshipType: 'Annual fund',
+		contactIndividualId: 1,
+		relatedContactId: 1,
+		relatedContactIndividualId: 1,
+		notes: 'Spoke at the gala',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactId?: string | number,
+  relationshipType?: string,
+  contactIndividualId?: string | number,
+  relatedContactId?: string | number,
+  relatedContactIndividualId?: string | number,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contact` | `string \| number \| null` | No | — |
+| `contactIndividual` | `string \| number \| null` | No | — |
+| `relatedContactId` | `string \| number \| null` | No | — |
+| `relatedContact` | `string \| number \| null` | No | — |
+| `relatedContactIndividual` | `string \| number \| null` | No | — |
+| `relationshipType` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `relatedContactViewUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listByContact
+
+`relationships.listByContact`
+
+Returns the relationships recorded on the contact — board members, employers, family outside the household — including the related contact and individual on each side. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.relationships.listByContact({ contactId: 4821, skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  contactId?: string | number | null,
+  contact?: string | number | null,
+  contactIndividual?: string | number | null,
+  relatedContactId?: string | number | null,
+  relatedContact?: string | number | null,
+  relatedContactIndividual?: string | number | null,
+  relationshipType?: string | number | null,
+  notes?: string | number | null,
+  relatedContactViewUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`relationships.listTypes`
+
+Returns the relationship types that can be set on a relationship, each with the inverse recorded on the other side — for example Employer and Employee. Configurable via CRM.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.relationships.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group?: string | number | null,
+  relationship?: string | number | null,
+  inverseRelationship?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`relationships.remove`
+
+Deletes the relationship, including the inverse recorded on the related contact. Neither contact is affected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.relationships.remove({ relationshipId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationshipId` | `string \| number` | Yes | The relationship identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`relationships.replace`
+
+Write a whole relationship. Every field you leave out is cleared, so read it first and send each value you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.relationships.replace({
+	relationshipId: 4821,
+	body: { relationshipType: 'Annual fund', notes: 'Spoke at the gala' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationshipId` | `string \| number` | Yes | The relationship identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  relationshipType?: string | null,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contact` | `string \| number \| null` | No | — |
+| `contactIndividual` | `string \| number \| null` | No | — |
+| `relatedContactId` | `string \| number \| null` | No | — |
+| `relatedContact` | `string \| number \| null` | No | — |
+| `relatedContactIndividual` | `string \| number \| null` | No | — |
+| `relationshipType` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `relatedContactViewUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,297 @@
+---
+title: "Virtuous API: Contact Methods"
+sidebarTitle: "Contact Methods"
+description: "Virtuous API reference for Contact Methods: 8 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`contactMethods.archive`
+
+Archives the contact method so it is no longer used for outreach while remaining on the record for history. Contact and individual reads still return the archived method, with `isArchived` set to `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contactMethods.archive({ contactMethodId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactMethodId` | `string \| number` | Yes | The contact method identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`contactMethods.create`
+
+Add an email, phone number or other contact method to a person. It starts without consent: opting someone in is a separate step with contactMethods.replace.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contactMethods.create({
+	body: {
+		contactIndividualId: 1,
+		type: 'Home Email',
+		value: 'Annual fund',
+		isOptedIn: false,
+		setAsPrimary: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactIndividualId?: string | number,
+  type?: string,
+  value?: string,
+  isOptedIn?: false,
+  setAsPrimary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `isOptedIn` | `boolean \| string \| null` | No | — |
+| `isPrimary` | `boolean \| string \| null` | No | — |
+| `canBePrimary` | `boolean \| string \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contactMethods.get`
+
+Returns a single contact method, including its type, value, opt-in status, and whether it is primary.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contactMethods.get({ contactMethodId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactMethodId` | `string \| number` | Yes | The contact method identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `isOptedIn` | `boolean \| string \| null` | No | — |
+| `isPrimary` | `boolean \| string \| null` | No | — |
+| `canBePrimary` | `boolean \| string \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+## listRelatedTypes
+
+`contactMethods.listRelatedTypes`
+
+Returns only the contact method types related to the type you pass in name. Use it when you need the alternatives for one kind of contact method rather than the full list.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contactMethods.listRelatedTypes({ name: 'Home Email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name to use when restricting the returned types to only related contact method types. |
+
+
+
+**Output:** `(string \| number \| null)[]`
+
+
+---
+
+## listTypes
+
+`contactMethods.listTypes`
+
+Returns the contact method types that can be set on an individual, such as Home Email, Work Phone, and Mobile Phone. Configurable via CRM.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.contactMethods.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number \| null)[]`
+
+
+---
+
+## remove
+
+`contactMethods.remove`
+
+Deletes the contact method from its individual. To keep it for history, archive it instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.contactMethods.remove({ contactMethodId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactMethodId` | `string \| number` | Yes | The contact method identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`contactMethods.replace`
+
+Write a whole contact method. Every field you leave out is cleared, so read it first and send each value you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.contactMethods.replace({
+	contactMethodId: 4821,
+	body: {
+		type: 'Home Email',
+		value: 'Annual fund',
+		isOptedIn: true,
+		setAsPrimary: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactMethodId` | `string \| number` | Yes | The contact method identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  isOptedIn?: boolean | null,
+  setAsPrimary?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+| `isOptedIn` | `boolean \| string \| null` | No | — |
+| `isPrimary` | `boolean \| string \| null` | No | — |
+| `canBePrimary` | `boolean \| string \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+## unarchive
+
+`contactMethods.unarchive`
+
+Restores an archived contact method so it can be used again. It does not become the primary method.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.contactMethods.unarchive({ contactMethodId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactMethodId` | `string \| number` | Yes | The contact method identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+

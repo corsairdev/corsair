@@ -1,0 +1,417 @@
+---
+title: "Virtuous API: Tasks"
+sidebarTitle: "Tasks"
+description: "Virtuous API reference for Tasks: 7 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a task with a due date, optionally tied to a contact. Use tasks.listTypes for the values taskType accepts.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.tasks.create({
+	body: {
+		taskType: 'General',
+		task: 'Call Jane about the spring gala',
+		description: 'Confirm her table sponsorship.',
+		dueDateTime: '2026-10-20T15:00:00',
+		contactId: 10,
+		contactIndividualId: 22,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  taskType: string,
+  task: string,
+  description?: string,
+  dueDateTime: string | string,
+  contactId?: string | number,
+  contactIndividualId?: string | number,
+  ownerEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `taskType` | `string \| number \| null` | No | — |
+| `task` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDateTime` | `string \| number \| null` | No | — |
+| `dueDateTimeUtc` | `string \| number \| null` | No | — |
+| `taskStatus` | `string \| number \| null` | No | — |
+| `taskStatusDisplayName` | `string \| number \| null` | No | — |
+| `resolutionDateTimeUtc` | `JsonValue \| null` | No | — |
+| `isResolved` | `boolean \| string \| null` | No | — |
+| `isPastDue` | `boolean \| string \| null` | No | — |
+| `taskKind` | `string \| number \| null` | No | — |
+| `taskKindDisplayName` | `string \| number \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `JsonValue \| null` | No | — |
+| `contact` | `string \| number \| null` | No | — |
+| `contactUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns a task by its identifier, including its status, due date, and whether it is resolved or past due. You can get any task you could also find with tasks.query: administrators can get any task in the organization, and other users can get only the tasks they created or own. When you can't view the task's contact, the task is still returned with `contactId`, `contact`, and `contactUrl` set to null.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.tasks.get({ id: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The task identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `taskType` | `string \| number \| null` | No | — |
+| `task` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDateTime` | `string \| number \| null` | No | — |
+| `dueDateTimeUtc` | `string \| number \| null` | No | — |
+| `taskStatus` | `string \| number \| null` | No | — |
+| `taskStatusDisplayName` | `string \| number \| null` | No | — |
+| `resolutionDateTimeUtc` | `JsonValue \| null` | No | — |
+| `isResolved` | `boolean \| string \| null` | No | — |
+| `isPastDue` | `boolean \| string \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contact` | `string \| number \| null` | No | — |
+| `contactUrl` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `createdByAvatarUrl` | `JsonValue \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `taskKind` | `string \| number \| null` | No | — |
+| `taskKindDisplayName` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getQueryOptions
+
+`tasks.getQueryOptions`
+
+Returns the fields, operators, and values you can use when building a task query. Use it to build the groups and conditions you send to tasks.query.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.tasks.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`tasks.listTypes`
+
+Returns the task types that can be set on a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.tasks.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| number \| null)[]`
+
+
+---
+
+## query
+
+`tasks.query`
+
+To see which options can be sent, use tasks.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000. To filter by status, use the `Task Status` parameter with the `Is` or `IsNot` operator. Send the status name (for example `InProgress`) or its display name (for example `In Progress`) as the value, spelled exactly; this value is case sensitive. To sort by when tasks were completed or dismissed, send `ResolutionDate` as `sortBy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.tasks.query({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  taskType?: string | number | null,
+  task?: string | number | null,
+  description?: string | number | null,
+  dueDateTime?: string | number | null,
+  dueDateTimeUtc?: string | number | null,
+  taskStatus?: string | number | null,
+  taskStatusDisplayName?: string | number | null,
+  taskKind?: string | number | null,
+  taskKindDisplayName?: string | number | null,
+  resolutionDateTimeUtc?: string | number | null,
+  isResolved?: boolean | string | null,
+  isPastDue?: boolean | string | null,
+  contactId?: string | number | null,
+  contactIndividualId?: string | number | null,
+  contact?: string | number | null,
+  contactUrl?: string | number | null,
+  createDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  createdByAvatarUrl?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`tasks.replace`
+
+Write a whole task. Every field you leave out is cleared, so read it first and send each value you want to keep. Replaces a task's type, title, description, due date, contact, and contact individual with the values you send, and returns the task in its resulting state. This is a full update: `description`, `contactId`, and `contactIndividualId` are cleared when you leave them out. The one exception is a task whose contact you can't view. If you send no `contactId` for that task, its contact and contact individual are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.tasks.replace({
+	id: 4821,
+	body: {
+		taskType: 'General',
+		task: 'Call Jane about the spring gala',
+		description: 'Confirm her table sponsorship and seating.',
+		dueDateTime: '2026-10-22T15:00:00',
+		contactId: 10,
+		contactIndividualId: 22,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The task identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  taskType: string,
+  task: string,
+  description?: string | null,
+  dueDateTime: string | string,
+  contactId?: string | number | null,
+  contactIndividualId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `taskType` | `string \| number \| null` | No | — |
+| `task` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDateTime` | `string \| number \| null` | No | — |
+| `dueDateTimeUtc` | `string \| number \| null` | No | — |
+| `taskStatus` | `string \| number \| null` | No | — |
+| `taskStatusDisplayName` | `string \| number \| null` | No | — |
+| `taskKind` | `string \| number \| null` | No | — |
+| `taskKindDisplayName` | `string \| number \| null` | No | — |
+| `resolutionDateTimeUtc` | `JsonValue \| null` | No | — |
+| `isResolved` | `boolean \| string \| null` | No | — |
+| `isPastDue` | `boolean \| string \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `string \| number \| null` | No | — |
+| `contact` | `string \| number \| null` | No | — |
+| `contactUrl` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `createdByAvatarUrl` | `JsonValue \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setStatus
+
+`tasks.setStatus`
+
+Completes, dismisses, or reopens a task, and returns the task in its resulting state. Send the new status as `status`. The value is not case sensitive and can be the status name (`NotStarted`, `InProgress`, `Blocked`, `Completed`, `Dismissed`), its display name (for example `In Progress`), its number (0 to 4), or one of the aliases `Upcoming`, `In-progress`, `Complete`, `Done`, and `Finished`. Completing or dismissing a task sets `resolutionDateTimeUtc`. Moving it back to Not Started, In Progress, or Blocked clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.tasks.setStatus({
+	id: 4821,
+	body: { status: 'Completed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The task identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `taskType` | `string \| number \| null` | No | — |
+| `task` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDateTime` | `string \| number \| null` | No | — |
+| `dueDateTimeUtc` | `string \| number \| null` | No | — |
+| `taskStatus` | `string \| number \| null` | No | — |
+| `taskStatusDisplayName` | `string \| number \| null` | No | — |
+| `resolutionDateTimeUtc` | `string \| number \| null` | No | — |
+| `isResolved` | `boolean \| string \| null` | No | — |
+| `isPastDue` | `boolean \| string \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contact` | `string \| number \| null` | No | — |
+| `contactUrl` | `string \| number \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `createdByAvatarUrl` | `JsonValue \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+| `taskKind` | `string \| number \| null` | No | — |
+| `taskKindDisplayName` | `string \| number \| null` | No | — |
+| `contactIndividualId` | `string \| number \| null` | No | — |
+
+
+
+---
+
