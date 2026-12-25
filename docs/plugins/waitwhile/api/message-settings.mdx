@@ -1,0 +1,259 @@
+---
+title: "Waitwhile API: Message Settings"
+sidebarTitle: "Message Settings"
+description: "Waitwhile API reference for Message Settings: 4 `waitwhile.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Waitwhile API reference](/plugins/waitwhile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`messageSettings.delete`
+
+Delete the settings of one type of message at a location.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.waitwhile.api.messageSettings.delete({ locationId: 'FejxZ0WWpXTjzIScVEq0', messageType: 'waitlist-added' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `messageType` | `string \| number` | Yes | Custom message type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`messageSettings.get`
+
+Get when a location sends one type of message.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.messageSettings.get({ locationId: 'FejxZ0WWpXTjzIScVEq0', messageType: 'waitlist-added' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `messageType` | `string \| number` | Yes | Custom message type |
+| `includeLanguages` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+| `conditions` | `JsonValue \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `scheduleTimes` | `(number \| string)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `languages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  type?: string | number | null,
+  token?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: string | number | null,
+  value?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  short?: (string | number)[] | null,
+  subject?: (string | number)[] | null,
+  body?: (string | number)[] | null,
+  push?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messageSettings.list`
+
+List when a location messages guests, and by which channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.messageSettings.list({ locationId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `includeLanguages` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channels?: {
+    type?: string | number | null,
+    token?: string | number | null
+  }[] | null,
+  conditions?: JsonValue | null,
+  trigger?: {
+    type?: string | number | null,
+    value?: (string | number)[] | null
+  } | null,
+  scheduleTimes?: (number | string)[] | null,
+  type?: string | number | null,
+  languages?: {
+    short?: (string | number)[] | null,
+    subject?: (string | number)[] | null,
+    body?: (string | number)[] | null,
+    push?: (string | number)[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`messageSettings.set`
+
+Set when and how a location sends one type of message. Guests get it from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.messageSettings.set({
+	locationId: 'FejxZ0WWpXTjzIScVEq0',
+	messageType: 'waitlist-added',
+	channels: ['SMS'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `messageType` | `string \| number` | Yes | Custom message type |
+| `channels` | `(EMAIL \| SMS \| APP)[]` | No | Message channels |
+| `conditions` | `JsonValue` | No | Send it in the form the matching read shows. |
+| `trigger` | `object \| null` | No | Message trigger that determines when the message is sent |
+| `scheduleTimes` | `number[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: STATE_CHANGED_FROM | STATE_CHANGED_TO | TAG_ADDED | TAG_REMOVED | ALERTED | CHANGED_ANY | BOOKING_STARTS | BOOKING_ENDS,
+  value: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+| `conditions` | `JsonValue \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `scheduleTimes` | `(number \| string)[] \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `languages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  type?: string | number | null,
+  token?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: string | number | null,
+  value?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  short?: (string | number)[] | null,
+  subject?: (string | number)[] | null,
+  body?: (string | number)[] | null,
+  push?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

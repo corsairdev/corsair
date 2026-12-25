@@ -1,0 +1,377 @@
+---
+title: "Waitwhile API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Waitwhile API reference for Webhooks: 5 `waitwhile.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Waitwhile API reference](/plugins/waitwhile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events to an address. They hold the names and contact details of guests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.webhooks.create({
+	eventTypes: ['visit.created'],
+	url: 'https://example.org/hook',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customHeaders` | `Record<string, JsonValue>` | No | Custom headers to include in the webhook request |
+| `secret` | `string` | No | The key that signs events: 24 letters and digits. |
+| `eventTypes` | `(location-status.updated \| visit.created \| visit.updated \| visit.removed \| message.created \| message.updated \| location.created \| location.updated \| location.removed)[]` | Yes | Event types for trigger webhook for |
+| `locationIds` | `(string \| number)[] \| null` | No | Location identifiers |
+| `visitStates` | `object[] \| null` | No | Only visits with one of these. Leave it out for all. |
+| `isActive` | `boolean` | No | — |
+| `oAuth` | `object \| null` | No | — |
+| `url` | `string` | Yes | An https address. |
+| `authMethod` | `NONE \| OAUTH_JWT_BEARER \| OAUTH_CLIENT_CREDENTIALS` | No | Webhook authentication method |
+
+<AccordionGroup>
+<Accordion title="visitStates full type">
+
+```text
+{
+  or?: (NO-SHOW | CANCELLED | REMOVED | ALERTED | ARRIVED | DELAYED | CONFIRMED | EXPIRED | FLAGGED | IMPORTED | PRIORITIZED | CAPACITY | REJECTED | QUICK)[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oAuth full type">
+
+```text
+{
+  tokenUrl: string,
+  customHeaders?: Record<string, JsonValue>,
+  customParameters?: Record<string, JsonValue>,
+  expirationPeriod?: number,
+  privateKey?: string,
+  claims?: Record<string, JsonValue>,
+  clientId?: string | number,
+  clientSecret?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number \| null` | No | — |
+| `customHeaders` | `Record<string, JsonValue> \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `visitStates` | `(string \| number)[] \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `authMethod` | `string \| number \| null` | No | — |
+| `oAuth` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `numRequests` | `number \| string \| null` | No | — |
+| `failError` | `string \| number \| null` | No | — |
+| `failFirst` | `string \| number \| null` | No | — |
+| `failLast` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oAuth full type">
+
+```text
+{
+  tokenUrl?: string | number | null,
+  customHeaders?: Record<string, JsonValue> | null,
+  customParameters?: Record<string, JsonValue> | null,
+  expirationPeriod?: number | string | null,
+  privateKey?: string | number | null,
+  claims?: Record<string, JsonValue> | null,
+  clientId?: string | number | null,
+  clientSecret?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.waitwhile.api.webhooks.delete({ webhookId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the server is shown, and secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.webhooks.get({ webhookId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number \| null` | No | — |
+| `customHeaders` | `Record<string, JsonValue> \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `visitStates` | `(string \| number)[] \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `authMethod` | `string \| number \| null` | No | — |
+| `oAuth` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `numRequests` | `number \| string \| null` | No | — |
+| `failError` | `string \| number \| null` | No | — |
+| `failFirst` | `string \| number \| null` | No | — |
+| `failLast` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oAuth full type">
+
+```text
+{
+  tokenUrl?: string | number | null,
+  customHeaders?: Record<string, JsonValue> | null,
+  customParameters?: Record<string, JsonValue> | null,
+  expirationPeriod?: number | string | null,
+  privateKey?: string | number | null,
+  claims?: Record<string, JsonValue> | null,
+  clientId?: string | number | null,
+  clientSecret?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of their addresses only the server is shown, and secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 20. |
+| `startAfter` | `string` | No | endAt of the page before. |
+| `desc` | `boolean` | No | Newest or highest first. |
+| `locationId` | `string \| number` | No | Identifier of location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `startAt` | `string \| number \| null` | No | — |
+| `endAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | number | null,
+  customHeaders?: Record<string, JsonValue> | null,
+  secret?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  locationIds?: (string | number)[] | null,
+  visitStates?: (string | number)[] | null,
+  isActive?: boolean | number | string | null,
+  authMethod?: string | number | null,
+  oAuth?: {
+    tokenUrl?: string | number | null,
+    customHeaders?: Record<string, JsonValue> | null,
+    customParameters?: Record<string, JsonValue> | null,
+    expirationPeriod?: number | string | null,
+    privateKey?: string | number | null,
+    claims?: Record<string, JsonValue> | null,
+    clientId?: string | number | null,
+    clientSecret?: string | number | null
+  } | null,
+  id?: string | number | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  createdBy?: string | number | null,
+  updatedBy?: string | number | null,
+  numRequests?: number | string | null,
+  failError?: string | number | null,
+  failFirst?: string | number | null,
+  failLast?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook, or switch it off. eventTypes is the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.webhooks.update({ webhookId: 'FejxZ0WWpXTjzIScVEq0', isActive: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Unique identifier |
+| `url` | `string` | No | An https address. |
+| `customHeaders` | `Record<string, JsonValue>` | No | Custom headers to include in the webhook request |
+| `secret` | `string` | No | Signature secret for request verification |
+| `eventTypes` | `(location-status.updated \| visit.created \| visit.updated \| visit.removed \| message.created \| message.updated \| location.created \| location.updated \| location.removed)[]` | No | Event types for trigger webhook for |
+| `locationIds` | `(string \| number)[] \| null` | No | Location identifiers |
+| `visitStates` | `(PENDING \| DRAFT \| BOOKED \| WAITING \| SERVING \| COMPLETE)[] \| null` | No | Only visits with one of these. Leave it out for all. |
+| `isActive` | `boolean` | No | — |
+| `authMethod` | `NONE \| OAUTH_JWT_BEARER \| OAUTH_CLIENT_CREDENTIALS` | No | Webhook authentication method |
+| `oAuth` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oAuth full type">
+
+```text
+{
+  tokenUrl: string,
+  customHeaders?: Record<string, JsonValue>,
+  customParameters?: Record<string, JsonValue>,
+  expirationPeriod?: number,
+  privateKey?: string,
+  claims?: Record<string, JsonValue>,
+  clientId?: string | number,
+  clientSecret?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number \| null` | No | — |
+| `customHeaders` | `Record<string, JsonValue> \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `visitStates` | `(string \| number)[] \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `authMethod` | `string \| number \| null` | No | — |
+| `oAuth` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `numRequests` | `number \| string \| null` | No | — |
+| `failError` | `string \| number \| null` | No | — |
+| `failFirst` | `string \| number \| null` | No | — |
+| `failLast` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oAuth full type">
+
+```text
+{
+  tokenUrl?: string | number | null,
+  customHeaders?: Record<string, JsonValue> | null,
+  customParameters?: Record<string, JsonValue> | null,
+  expirationPeriod?: number | string | null,
+  privateKey?: string | number | null,
+  claims?: Record<string, JsonValue> | null,
+  clientId?: string | number | null,
+  clientSecret?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

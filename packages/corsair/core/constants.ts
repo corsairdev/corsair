@@ -1788,6 +1788,7 @@ export const BaseProviders = [
 	'vultr',
 	'waboxapp',
 	'wachete',
+	'waitwhile',
 	'waiverfile',
 	'wakatime',
 	'walmart',
@@ -3675,6 +3676,7 @@ export const ProviderDisplayNames = {
 	vultr: 'Vultr',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
+	waitwhile: 'Waitwhile',
 	waiverfile: 'WaiverFile',
 	wakatime: 'WakaTime',
 	walmart: 'Walmart Marketplace',
@@ -5569,6 +5571,7 @@ export type AllProviders =
 	| 'vultr'
 	| 'waboxapp'
 	| 'wachete'
+	| 'waitwhile'
 	| 'waiverfile'
 	| 'wakatime'
 	| 'walmart'

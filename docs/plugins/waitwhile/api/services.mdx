@@ -1,0 +1,2555 @@
+---
+title: "Waitwhile API: Services"
+sidebarTitle: "Services"
+description: "Waitwhile API reference for Services: 7 `waitwhile.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Waitwhile API reference](/plugins/waitwhile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`services.create`
+
+Create a service. Guests see it at once when it is public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.services.create({
+	name: 'Haircut',
+	locationIds: ['FejxZ0WWpXTjzIScVEq0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoAssignResources` | `boolean` | No | Enables automatic assignment of the created service to resources on the same locations |
+| `displayName` | `string \| null` | No | Display name used in customer facing pages |
+| `description` | `string` | No | — |
+| `photoUrl` | `string \| null` | No | Photo URL or (only if creating/updating) image contained in Base64-encoded data URI |
+| `color` | `string \| null` | No | Color code in any valid CSS format |
+| `isActiveWaitlist` | `boolean` | No | Flag to indicate if available for waitlist |
+| `isActiveBooking` | `boolean` | No | Flag to indicate if available for booking |
+| `isActive` | `boolean` | No | Flag to indicate if active |
+| `isPublic` | `boolean` | No | Flag to indicate if available on public check-in (DEPRECATED, use "access" instead) |
+| `externalId` | `string \| number \| null` | No | External identifier, optionally provided by client |
+| `access` | `PUBLIC \| PUBLIC-DISPLAY \| PRIVATE \| HIDDEN` | No | Access mode for data-field |
+| `order` | `number \| null` | No | Order in the user interface, null means default order |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `i18n` | `Record<string, JsonValue> \| null` | No | Resource/Service localizations |
+| `type` | `RESOURCE \| SERVICE \| DATA-FIELD` | No | — |
+| `parentId` | `string \| number` | No | Parent identifier |
+| `isCategory` | `boolean` | No | Flag to indicate if this is a category |
+| `price` | `number \| null` | No | Service price |
+| `orderValue` | `number \| null` | No | Order value for the service |
+| `currency` | `string \| null` | No | Currency in ISO 4217 format |
+| `duration` | `number \| null` | No | Service duration in seconds |
+| `slotDuration` | `number \| null` | No | Duration in seconds |
+| `publicSlotDuration` | `number \| null` | No | Duration in seconds |
+| `bufferDuration` | `number \| null` | No | Service buffer duration in seconds |
+| `bookingSyncDisabled` | `boolean` | No | Flag to indicate if bookings with this service should not sync to waitlist |
+| `allowSharing` | `boolean` | No | — |
+| `bookingSpotsPerDay` | `number \| null` | No | Maximum booking spots per day for this field |
+| `minSelection` | `number \| null` | No | Minimum services required in public checkin for this service |
+| `maxSelection` | `number \| null` | No | Maximum services required in public checkin for this service |
+| `hours` | `object \| null` | No | Hours by day of week |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `waitlistHours` | `object \| null` | No | Hours by day of week |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `bookingHours` | `object \| null` | No | Hours by day of week |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format |
+| `sessions` | `object[] \| null` | No | — |
+| `addLocationIds` | `(string \| number)[]` | No | Unique identifiers |
+| `removeLocationIds` | `(string \| number)[]` | No | Unique identifiers |
+| `alias` | `string \| null` | No | Alias (used in SMS signup) |
+| `minBookingLeadDuration` | `number` | No | Service booking lead time in seconds |
+| `maxBookingLeadDuration` | `number` | No | Service booking lead time in seconds |
+| `staffSelectionComponent` | `BUTTON \| SELECT \| null` | No | Component type used by staff when selecting a value |
+| `name` | `string \| null` | Yes | Name |
+| `locationIds` | `(string \| number)[]` | Yes | Location identifiers |
+| `schedulingMode` | `HOURS \| SESSIONS` | No | — |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number,
+  rrules: {
+    start: string,
+    frequency: DAILY | WEEKLY | MONTHLY,
+    interval: number,
+    count?: number | null,
+    until?: string | null,
+    byMinute?: number[] | null,
+    byHour?: number[] | null,
+    byWeekday?: (mon | tue | wed | thu | fri | sat | sun)[] | null,
+    byMonthDay?: number[] | null,
+    byMonth?: number[] | null,
+    bySetPos?: number[] | null,
+    wkst?: mon | tue | wed | thu | fri | sat | sun | null
+  }[],
+  rdates: string[],
+  exdates: {
+    date: string,
+    reason: EXCEPTION | CANCELLED
+  }[],
+  resourceIds: (string | number)[] | null,
+  duration?: number,
+  spots: number,
+  respectOpeningHours?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `photoUrl` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `isActiveWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isActiveBooking` | `boolean \| number \| string \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `access` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `isCategory` | `boolean \| number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `orderValue` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `slotDuration` | `number \| string \| null` | No | — |
+| `publicSlotDuration` | `number \| string \| null` | No | — |
+| `bufferDuration` | `number \| string \| null` | No | — |
+| `bookingSyncDisabled` | `boolean \| number \| string \| null` | No | — |
+| `allowSharing` | `boolean \| number \| string \| null` | No | — |
+| `bookingSpotsPerDay` | `number \| string \| null` | No | — |
+| `minSelection` | `number \| string \| null` | No | — |
+| `maxSelection` | `number \| string \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `addLocationIds` | `(string \| number)[] \| null` | No | — |
+| `removeLocationIds` | `(string \| number)[] \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `minBookingLeadDuration` | `number \| string \| null` | No | — |
+| `maxBookingLeadDuration` | `number \| string \| null` | No | — |
+| `staffSelectionComponent` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `schedulingMode` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  rrules?: {
+    start?: string | number | null,
+    frequency?: string | number | null,
+    interval?: number | string | null,
+    count?: number | string | null,
+    until?: string | number | null,
+    byMinute?: (number | string)[] | null,
+    byHour?: (number | string)[] | null,
+    byWeekday?: (string | number)[] | null,
+    byMonthDay?: (number | string)[] | null,
+    byMonth?: (number | string)[] | null,
+    bySetPos?: (number | string)[] | null,
+    wkst?: string | number | null
+  }[] | null,
+  rdates?: (string | number)[] | null,
+  exdates?: {
+    date?: string | number | null,
+    reason?: string | number | null
+  }[] | null,
+  resourceIds?: (string | number)[] | null,
+  duration?: number | string | null,
+  spots?: number | string | null,
+  respectOpeningHours?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`services.delete`
+
+Delete a service. It is gone at all locations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.waitwhile.api.services.delete({ serviceId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string \| number` | Yes | Identifier of service |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`services.duplicate`
+
+Copy a service with its settings. Guests see it at once when it is public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.services.duplicate({ serviceId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string \| number` | Yes | Identifier of service |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `photoUrl` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `isActiveWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isActiveBooking` | `boolean \| number \| string \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `access` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `isCategory` | `boolean \| number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `orderValue` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `slotDuration` | `number \| string \| null` | No | — |
+| `publicSlotDuration` | `number \| string \| null` | No | — |
+| `bufferDuration` | `number \| string \| null` | No | — |
+| `bookingSyncDisabled` | `boolean \| number \| string \| null` | No | — |
+| `allowSharing` | `boolean \| number \| string \| null` | No | — |
+| `bookingSpotsPerDay` | `number \| string \| null` | No | — |
+| `minSelection` | `number \| string \| null` | No | — |
+| `maxSelection` | `number \| string \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `addLocationIds` | `(string \| number)[] \| null` | No | — |
+| `removeLocationIds` | `(string \| number)[] \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `minBookingLeadDuration` | `number \| string \| null` | No | — |
+| `maxBookingLeadDuration` | `number \| string \| null` | No | — |
+| `staffSelectionComponent` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `schedulingMode` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  rrules?: {
+    start?: string | number | null,
+    frequency?: string | number | null,
+    interval?: number | string | null,
+    count?: number | string | null,
+    until?: string | number | null,
+    byMinute?: (number | string)[] | null,
+    byHour?: (number | string)[] | null,
+    byWeekday?: (string | number)[] | null,
+    byMonthDay?: (number | string)[] | null,
+    byMonth?: (number | string)[] | null,
+    bySetPos?: (number | string)[] | null,
+    wkst?: string | number | null
+  }[] | null,
+  rdates?: (string | number)[] | null,
+  exdates?: {
+    date?: string | number | null,
+    reason?: string | number | null
+  }[] | null,
+  resourceIds?: (string | number)[] | null,
+  duration?: number | string | null,
+  spots?: number | string | null,
+  respectOpeningHours?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`services.get`
+
+Get one service.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.services.get({ serviceId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string \| number` | Yes | Identifier of service |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `photoUrl` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `isActiveWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isActiveBooking` | `boolean \| number \| string \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `access` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `isCategory` | `boolean \| number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `orderValue` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `slotDuration` | `number \| string \| null` | No | — |
+| `publicSlotDuration` | `number \| string \| null` | No | — |
+| `bufferDuration` | `number \| string \| null` | No | — |
+| `bookingSyncDisabled` | `boolean \| number \| string \| null` | No | — |
+| `allowSharing` | `boolean \| number \| string \| null` | No | — |
+| `bookingSpotsPerDay` | `number \| string \| null` | No | — |
+| `minSelection` | `number \| string \| null` | No | — |
+| `maxSelection` | `number \| string \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `addLocationIds` | `(string \| number)[] \| null` | No | — |
+| `removeLocationIds` | `(string \| number)[] \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `minBookingLeadDuration` | `number \| string \| null` | No | — |
+| `maxBookingLeadDuration` | `number \| string \| null` | No | — |
+| `staffSelectionComponent` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `schedulingMode` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  rrules?: {
+    start?: string | number | null,
+    frequency?: string | number | null,
+    interval?: number | string | null,
+    count?: number | string | null,
+    until?: string | number | null,
+    byMinute?: (number | string)[] | null,
+    byHour?: (number | string)[] | null,
+    byWeekday?: (string | number)[] | null,
+    byMonthDay?: (number | string)[] | null,
+    byMonth?: (number | string)[] | null,
+    bySetPos?: (number | string)[] | null,
+    wkst?: string | number | null
+  }[] | null,
+  rdates?: (string | number)[] | null,
+  exdates?: {
+    date?: string | number | null,
+    reason?: string | number | null
+  }[] | null,
+  resourceIds?: (string | number)[] | null,
+  duration?: number | string | null,
+  spots?: number | string | null,
+  respectOpeningHours?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`services.list`
+
+List services.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 20. |
+| `startAfter` | `string` | No | endAt of the page before. |
+| `desc` | `boolean` | No | Newest or highest first. |
+| `externalId` | `string \| number` | No | External identifier, optionally provided by client |
+| `label` | `string[]` | No | — |
+| `locationId` | `(string \| number)[]` | No | Location identifiers |
+| `q` | `string` | No | Search query, prefix match on name or display name |
+| `isCategory` | `boolean` | No | — |
+| `parentId` | `string \| number` | No | Parent identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `startAt` | `string \| number \| null` | No | — |
+| `endAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | number | null,
+  displayName?: string | number | null,
+  description?: string | number | null,
+  photoUrl?: string | number | null,
+  color?: string | number | null,
+  locationIds?: (string | number)[] | null,
+  isActiveWaitlist?: boolean | number | string | null,
+  isActiveBooking?: boolean | number | string | null,
+  isActive?: boolean | number | string | null,
+  isPublic?: boolean | number | string | null,
+  externalId?: string | number | null,
+  access?: string | number | null,
+  order?: number | string | null,
+  metadata?: Record<string, JsonValue> | null,
+  i18n?: Record<string, JsonValue> | null,
+  type?: string | number | null,
+  parentId?: string | number | null,
+  isCategory?: boolean | number | string | null,
+  price?: number | string | null,
+  orderValue?: number | string | null,
+  currency?: string | number | null,
+  duration?: number | string | null,
+  slotDuration?: number | string | null,
+  publicSlotDuration?: number | string | null,
+  bufferDuration?: number | string | null,
+  bookingSyncDisabled?: boolean | number | string | null,
+  allowSharing?: boolean | number | string | null,
+  bookingSpotsPerDay?: number | string | null,
+  minSelection?: number | string | null,
+  maxSelection?: number | string | null,
+  hours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  hoursByDate?: Record<string, JsonValue> | null,
+  waitlistHours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  waitlistHoursByDate?: Record<string, JsonValue> | null,
+  bookingHours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  bookingHoursByDate?: Record<string, JsonValue> | null,
+  sessions?: {
+    id?: string | number | null,
+    rrules?: {
+      start?: string | number | null,
+      frequency?: string | number | null,
+      interval?: number | string | null,
+      count?: number | string | null,
+      until?: string | number | null,
+      byMinute?: (number | string)[] | null,
+      byHour?: (number | string)[] | null,
+      byWeekday?: (string | number)[] | null,
+      byMonthDay?: (number | string)[] | null,
+      byMonth?: (number | string)[] | null,
+      bySetPos?: (number | string)[] | null,
+      wkst?: string | number | null
+    }[] | null,
+    rdates?: (string | number)[] | null,
+    exdates?: {
+      date?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    resourceIds?: (string | number)[] | null,
+    duration?: number | string | null,
+    spots?: number | string | null,
+    respectOpeningHours?: boolean | number | string | null
+  }[] | null,
+  addLocationIds?: (string | number)[] | null,
+  removeLocationIds?: (string | number)[] | null,
+  alias?: string | number | null,
+  minBookingLeadDuration?: number | string | null,
+  maxBookingLeadDuration?: number | string | null,
+  staffSelectionComponent?: string | number | null,
+  id?: string | number | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  createdBy?: string | number | null,
+  updatedBy?: string | number | null,
+  labels?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  schedulingMode?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTree
+
+`services.listTree`
+
+List services by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.services.listTree({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | No | Identifier of location |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  displayName?: string | number | null,
+  description?: string | number | null,
+  photoUrl?: string | number | null,
+  color?: string | number | null,
+  locationIds?: (string | number)[] | null,
+  isActiveWaitlist?: boolean | number | string | null,
+  isActiveBooking?: boolean | number | string | null,
+  isActive?: boolean | number | string | null,
+  isPublic?: boolean | number | string | null,
+  externalId?: string | number | null,
+  access?: string | number | null,
+  order?: number | string | null,
+  metadata?: Record<string, JsonValue> | null,
+  i18n?: Record<string, JsonValue> | null,
+  type?: string | number | null,
+  parentId?: string | number | null,
+  isCategory?: boolean | number | string | null,
+  price?: number | string | null,
+  orderValue?: number | string | null,
+  currency?: string | number | null,
+  duration?: number | string | null,
+  slotDuration?: number | string | null,
+  publicSlotDuration?: number | string | null,
+  bufferDuration?: number | string | null,
+  bookingSyncDisabled?: boolean | number | string | null,
+  allowSharing?: boolean | number | string | null,
+  bookingSpotsPerDay?: number | string | null,
+  minSelection?: number | string | null,
+  maxSelection?: number | string | null,
+  hours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  hoursByDate?: Record<string, JsonValue> | null,
+  waitlistHours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  waitlistHoursByDate?: Record<string, JsonValue> | null,
+  bookingHours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null,
+        maxPublicSpots?: number | string | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  bookingHoursByDate?: Record<string, JsonValue> | null,
+  sessions?: {
+    id?: string | number | null,
+    rrules?: {
+      start?: string | number | null,
+      frequency?: string | number | null,
+      interval?: number | string | null,
+      count?: number | string | null,
+      until?: string | number | null,
+      byMinute?: (number | string)[] | null,
+      byHour?: (number | string)[] | null,
+      byWeekday?: (string | number)[] | null,
+      byMonthDay?: (number | string)[] | null,
+      byMonth?: (number | string)[] | null,
+      bySetPos?: (number | string)[] | null,
+      wkst?: string | number | null
+    }[] | null,
+    rdates?: (string | number)[] | null,
+    exdates?: {
+      date?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    resourceIds?: (string | number)[] | null,
+    duration?: number | string | null,
+    spots?: number | string | null,
+    respectOpeningHours?: boolean | number | string | null
+  }[] | null,
+  addLocationIds?: (string | number)[] | null,
+  removeLocationIds?: (string | number)[] | null,
+  alias?: string | number | null,
+  minBookingLeadDuration?: number | string | null,
+  maxBookingLeadDuration?: number | string | null,
+  staffSelectionComponent?: string | number | null,
+  id?: string | number | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  createdBy?: string | number | null,
+  updatedBy?: string | number | null,
+  labels?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  schedulingMode?: string | number | null,
+  children?: {
+    name?: string | number | null,
+    displayName?: string | number | null,
+    description?: string | number | null,
+    photoUrl?: string | number | null,
+    color?: string | number | null,
+    locationIds?: (string | number)[] | null,
+    isActiveWaitlist?: boolean | number | string | null,
+    isActiveBooking?: boolean | number | string | null,
+    isActive?: boolean | number | string | null,
+    isPublic?: boolean | number | string | null,
+    externalId?: string | number | null,
+    access?: string | number | null,
+    order?: number | string | null,
+    metadata?: Record<string, JsonValue> | null,
+    i18n?: Record<string, JsonValue> | null,
+    type?: string | number | null,
+    parentId?: string | number | null,
+    isCategory?: boolean | number | string | null,
+    price?: number | string | null,
+    orderValue?: number | string | null,
+    currency?: string | number | null,
+    duration?: number | string | null,
+    slotDuration?: number | string | null,
+    publicSlotDuration?: number | string | null,
+    bufferDuration?: number | string | null,
+    bookingSyncDisabled?: boolean | number | string | null,
+    allowSharing?: boolean | number | string | null,
+    bookingSpotsPerDay?: number | string | null,
+    minSelection?: number | string | null,
+    maxSelection?: number | string | null,
+    hours?: {
+      mon?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      tue?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      wed?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      thu?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      fri?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      sat?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      sun?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null
+    } | null,
+    hoursByDate?: Record<string, JsonValue> | null,
+    waitlistHours?: {
+      mon?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      tue?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      wed?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      thu?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      fri?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      sat?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      sun?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null
+    } | null,
+    waitlistHoursByDate?: Record<string, JsonValue> | null,
+    bookingHours?: {
+      mon?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      tue?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      wed?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      thu?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      fri?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      sat?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null,
+      sun?: {
+        periods?: {
+          from?: string | number | null,
+          to?: string | number | null,
+          maxPublicSpots?: number | string | null
+        }[] | null,
+        isOpen?: boolean | number | string | null
+      } | null
+    } | null,
+    bookingHoursByDate?: Record<string, JsonValue> | null,
+    sessions?: {
+      id?: string | number | null,
+      rrules?: {
+        start?: string | number | null,
+        frequency?: string | number | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        until?: string | number | null,
+        byMinute?: (number | string)[] | null,
+        byHour?: (number | string)[] | null,
+        byWeekday?: (string | number)[] | null,
+        byMonthDay?: (number | string)[] | null,
+        byMonth?: (number | string)[] | null,
+        bySetPos?: (number | string)[] | null,
+        wkst?: string | number | null
+      }[] | null,
+      rdates?: (string | number)[] | null,
+      exdates?: {
+        date?: string | number | null,
+        reason?: string | number | null
+      }[] | null,
+      resourceIds?: (string | number)[] | null,
+      duration?: number | string | null,
+      spots?: number | string | null,
+      respectOpeningHours?: boolean | number | string | null
+    }[] | null,
+    addLocationIds?: (string | number)[] | null,
+    removeLocationIds?: (string | number)[] | null,
+    alias?: string | number | null,
+    minBookingLeadDuration?: number | string | null,
+    maxBookingLeadDuration?: number | string | null,
+    staffSelectionComponent?: string | number | null,
+    id?: string | number | null,
+    created?: string | number | null,
+    updated?: string | number | null,
+    createdBy?: string | number | null,
+    updatedBy?: string | number | null,
+    labels?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    schedulingMode?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`services.update`
+
+Change a service. Guests see it at once when it is public. locationIds is the whole list: use addLocationIds to add one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.services.update({ serviceId: 'FejxZ0WWpXTjzIScVEq0', duration: 1800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string \| number` | Yes | Identifier of service |
+| `name` | `string \| null` | No | Name |
+| `displayName` | `string \| null` | No | Display name used in customer facing pages |
+| `description` | `string` | No | — |
+| `photoUrl` | `string \| null` | No | Photo URL or (only if creating/updating) image contained in Base64-encoded data URI |
+| `color` | `string \| null` | No | Color code in any valid CSS format |
+| `locationIds` | `(string \| number)[]` | No | Location identifiers |
+| `isActiveWaitlist` | `boolean` | No | Flag to indicate if available for waitlist |
+| `isActiveBooking` | `boolean` | No | Flag to indicate if available for booking |
+| `isActive` | `boolean` | No | Flag to indicate if active |
+| `isPublic` | `boolean` | No | Flag to indicate if available on public check-in (DEPRECATED, use "access" instead) |
+| `externalId` | `string \| number \| null` | No | External identifier, optionally provided by client |
+| `access` | `PUBLIC \| PUBLIC-DISPLAY \| PRIVATE \| HIDDEN` | No | Access mode for data-field |
+| `order` | `number \| null` | No | Order in the user interface, null means default order |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `i18n` | `Record<string, JsonValue> \| null` | No | Resource/Service localizations |
+| `type` | `RESOURCE \| SERVICE \| DATA-FIELD` | No | — |
+| `parentId` | `string \| number` | No | Parent identifier |
+| `isCategory` | `boolean` | No | Flag to indicate if this is a category |
+| `price` | `number \| null` | No | Service price |
+| `orderValue` | `number \| null` | No | Order value for the service |
+| `currency` | `string \| null` | No | Currency in ISO 4217 format |
+| `duration` | `number \| null` | No | Service duration in seconds |
+| `slotDuration` | `number \| null` | No | Duration in seconds |
+| `publicSlotDuration` | `number \| null` | No | Duration in seconds |
+| `bufferDuration` | `number \| null` | No | Service buffer duration in seconds |
+| `bookingSyncDisabled` | `boolean` | No | Flag to indicate if bookings with this service should not sync to waitlist |
+| `allowSharing` | `boolean` | No | — |
+| `bookingSpotsPerDay` | `number \| null` | No | Maximum booking spots per day for this field |
+| `minSelection` | `number \| null` | No | Minimum services required in public checkin for this service |
+| `maxSelection` | `number \| null` | No | Maximum services required in public checkin for this service |
+| `hours` | `object \| null` | No | Hours by day of week |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `waitlistHours` | `object \| null` | No | Hours by day of week |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `bookingHours` | `object \| null` | No | Hours by day of week |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format |
+| `sessions` | `object[] \| null` | No | — |
+| `addLocationIds` | `(string \| number)[]` | No | Unique identifiers |
+| `removeLocationIds` | `(string \| number)[]` | No | Unique identifiers |
+| `alias` | `string \| null` | No | Alias (used in SMS signup) |
+| `minBookingLeadDuration` | `number` | No | Service booking lead time in seconds |
+| `maxBookingLeadDuration` | `number` | No | Service booking lead time in seconds |
+| `staffSelectionComponent` | `BUTTON \| SELECT \| null` | No | Component type used by staff when selecting a value |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string,
+      maxPublicSpots?: number | null
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number,
+  rrules: {
+    start: string,
+    frequency: DAILY | WEEKLY | MONTHLY,
+    interval: number,
+    count?: number | null,
+    until?: string | null,
+    byMinute?: number[] | null,
+    byHour?: number[] | null,
+    byWeekday?: (mon | tue | wed | thu | fri | sat | sun)[] | null,
+    byMonthDay?: number[] | null,
+    byMonth?: number[] | null,
+    bySetPos?: number[] | null,
+    wkst?: mon | tue | wed | thu | fri | sat | sun | null
+  }[],
+  rdates: string[],
+  exdates: {
+    date: string,
+    reason: EXCEPTION | CANCELLED
+  }[],
+  resourceIds: (string | number)[] | null,
+  duration?: number,
+  spots: number,
+  respectOpeningHours?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `photoUrl` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `isActiveWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isActiveBooking` | `boolean \| number \| string \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `access` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `isCategory` | `boolean \| number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `orderValue` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `slotDuration` | `number \| string \| null` | No | — |
+| `publicSlotDuration` | `number \| string \| null` | No | — |
+| `bufferDuration` | `number \| string \| null` | No | — |
+| `bookingSyncDisabled` | `boolean \| number \| string \| null` | No | — |
+| `allowSharing` | `boolean \| number \| string \| null` | No | — |
+| `bookingSpotsPerDay` | `number \| string \| null` | No | — |
+| `minSelection` | `number \| string \| null` | No | — |
+| `maxSelection` | `number \| string \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `addLocationIds` | `(string \| number)[] \| null` | No | — |
+| `removeLocationIds` | `(string \| number)[] \| null` | No | — |
+| `alias` | `string \| number \| null` | No | — |
+| `minBookingLeadDuration` | `number \| string \| null` | No | — |
+| `maxBookingLeadDuration` | `number \| string \| null` | No | — |
+| `staffSelectionComponent` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `schedulingMode` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null,
+      maxPublicSpots?: number | string | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  rrules?: {
+    start?: string | number | null,
+    frequency?: string | number | null,
+    interval?: number | string | null,
+    count?: number | string | null,
+    until?: string | number | null,
+    byMinute?: (number | string)[] | null,
+    byHour?: (number | string)[] | null,
+    byWeekday?: (string | number)[] | null,
+    byMonthDay?: (number | string)[] | null,
+    byMonth?: (number | string)[] | null,
+    bySetPos?: (number | string)[] | null,
+    wkst?: string | number | null
+  }[] | null,
+  rdates?: (string | number)[] | null,
+  exdates?: {
+    date?: string | number | null,
+    reason?: string | number | null
+  }[] | null,
+  resourceIds?: (string | number)[] | null,
+  duration?: number | string | null,
+  spots?: number | string | null,
+  respectOpeningHours?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

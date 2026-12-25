@@ -1,0 +1,669 @@
+---
+title: "Waitwhile webhooks"
+sidebarTitle: "Webhooks"
+description: "Waitwhile incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Waitwhile plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/waitwhile/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `location`
+  - `changed` (`location.changed`)
+  - `created` (`location.created`)
+  - `deleted` (`location.deleted`)
+- `locationStatus`
+  - `changed` (`locationStatus.changed`)
+- `message`
+  - `changed` (`message.changed`)
+  - `created` (`message.created`)
+- `visit`
+  - `changed` (`visit.changed`)
+  - `created` (`visit.created`)
+  - `deleted` (`visit.deleted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Location
+
+### Changed
+
+`location.changed`
+
+The settings of a location changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `location.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        location: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`location.created`
+
+A location was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `location.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        location: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`location.deleted`
+
+A location was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `location.removed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        location: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Location Status
+
+### Changed
+
+`locationStatus.changed`
+
+How busy a location is changed. It can come often.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `location-status.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        locationStatus: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Changed
+
+`message.changed`
+
+A message changed, such as its delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        message: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`message.created`
+
+A message was sent to a guest or came in from one.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `message.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        message: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Visit
+
+### Changed
+
+`visit.changed`
+
+A visit changed. previousState says what it was before, when its state changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `visit.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        visit: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`visit.created`
+
+A guest joined a waitlist or a booking was made.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `visit.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        visit: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`visit.deleted`
+
+A visit was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `visit.removed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `visitId` | `string` | No | — |
+| `state` | `string` | No | — |
+| `previousState` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `incoming` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: visit.created | visit.updated | visit.removed | message.created | message.updated | location-status.updated | location.created | location.updated | location.removed,
+  eventId: string,
+  createdAt: string,
+  accountId?: string,
+  id?: string,
+  locationId?: string,
+  customerId?: string,
+  visitId?: string,
+  state?: string,
+  previousState?: string,
+  tags?: string[],
+  incoming?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+waitwhile({
+    webhookHooks: {
+        visit: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

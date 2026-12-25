@@ -1,0 +1,3852 @@
+---
+title: "Waitwhile API: Locations"
+sidebarTitle: "Locations"
+description: "Waitwhile API reference for Locations: 7 `waitwhile.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Waitwhile API reference](/plugins/waitwhile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Create a location, or copy one with copyLocationId. The plan can charge for each location. Guests can find a public one at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.locations.create({ name: 'Main street' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copyLocationId` | `string \| number` | No | Identifier of location |
+| `includeUsers` | `boolean` | No | Whether to copy the users of copyLocationId too. |
+| `includeResources` | `boolean \| NONE \| ASSIGN \| COPY` | No | Whether to copy the resources of copyLocationId too. |
+| `includeServices` | `boolean \| NONE \| ASSIGN \| COPY` | No | Whether to copy the services of copyLocationId too. |
+| `includeDataFields` | `boolean \| NONE \| ASSIGN \| COPY` | No | Whether to copy the data fields of copyLocationId too. |
+| `includeLabels` | `boolean` | No | Whether to copy the labels of copyLocationId too. |
+| `makeDefault` | `boolean` | No | Whether the new location becomes the standard one. |
+| `address` | `object \| null` | No | — |
+| `allowEstWaitToExceedHours` | `boolean` | No | Allow estimated wait to exceed location hours, if false estimated wait will be set to N/A when outside of hours |
+| `assignedPlugins` | `object[] \| null` | No | — |
+| `bookingAllowOverbooking` | `boolean` | No | Flag to indicate if logged-in users are allowed to overbook slots |
+| `bookingHours` | `object \| null` | No | Hours by day of week |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `bookingRejectUnknownCustomers` | `boolean` | No | Flag to indicate if only existing customers may schedule a booking |
+| `bookingSlotColor` | `DEFAULT \| RESOURCE \| SERVICE \| null` | No | — |
+| `bookingWaitlistOrder` | `FIRST \| LAST` | No | — |
+| `businessName` | `string` | No | Name of company or organization |
+| `businessType` | `ANIMAL \| APP \| AUTOMOTIVE \| BAR \| CAFE \| DENTAL \| DOCTOR \| FINANCE \| ENTERTAINMENT \| EVENT \| GOVERNMENT \| HAIRDRESSER \| HEALTH \| INDIVIDUAL \| IT \| LEGAL \| LODGING \| LOGISTICS \| OTHER \| PHARMACY \| REAL-ESTATE \| RENTAL \| RESTAURANT \| RETAIL \| SALON \| SCHOOL \| SPA \| TRAVEL` | No | Type of business or organization (DEPRECATED) |
+| `coordinates` | `object` | No | — |
+| `currency` | `string \| null` | No | Currency in ISO 4217 format |
+| `customerSearchMethod` | `TYPEAHEAD \| EXPLICIT` | No | — |
+| `customerSessionOverlapMode` | `ALLOW \| DISALLOW \| WARN` | No | — |
+| `defaultNumServers` | `number \| null` | No | Default number of servers |
+| `defaultVisitOrderValue` | `number \| null` | No | Default order value per served visit |
+| `defaultServeDuration` | `number \| null` | No | Default serve duration for serving one visit |
+| `displayName` | `string \| null` | No | Display name used in customer facing pages |
+| `email` | `string \| null` | No | Email address |
+| `emailReplyToAddress` | `string` | No | Email reply-to address, in addition to default reply-to |
+| `enableResourceAutoAway` | `boolean` | No | Automatically set all location resources as away at midnight (per location timezone) |
+| `enableResourceAwayAtLogout` | `boolean` | No | Automatically set resources as away when they log out |
+| `expiryRules` | `object \| null` | No | Rules for auto completing and expiring visits |
+| `externalCustomerIdValidation` | `string \| null` | No | Optional regular expression validation of external customer id |
+| `goals` | `object[]` | No | Goals |
+| `addGoals` | `object[]` | No | Goals |
+| `removeGoals` | `object[]` | No | Goals |
+| `hours` | `object \| null` | No | Hours by day of week |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `i18n` | `Record<string, JsonValue> \| null` | No | Location localizations |
+| `isActive` | `boolean` | No | Flag to indicate if active |
+| `isForceClosed` | `boolean` | No | Flag to indicate if waitlist is closed overriding other settings |
+| `isForceOpen` | `boolean` | No | Flag to indicate if waitlist is open overriding other settings |
+| `isGoogleWaitlist` | `boolean` | No | Flag to indicate if available on RwG |
+| `isMaxCapacityActive` | `boolean` | No | Flag to indicate if capacity management is enabled |
+| `isPublicBooking` | `boolean` | No | Flag to indicate if booking check-in is open to public |
+| `isPublicCheckIn` | `boolean` | No | Flag to indicate if waitlist check-in is open to public |
+| `isPublicIndexed` | `boolean` | No | Flag to indicate if location is indexable by search engines |
+| `isPublicSearch` | `boolean` | No | Flag to indicate if location is searchable |
+| `isPublicWaitlist` | `boolean` | No | Flag to indicate if waitlist is open to public |
+| `logoUrl` | `string \| null` | No | URL to logo image or (only if creating/updating) image contained in Base64-encoded data URI |
+| `publicLogoUrl` | `string \| null` | No | URL to public-facing location logo or (only if creating/updating) image contained in Base64-encoded data URI |
+| `labels` | `object[]` | No | Labels |
+| `addLabels` | `object[]` | No | Labels |
+| `removeLabels` | `object[]` | No | Labels |
+| `maxPartySize` | `number \| null` | No | Max party size |
+| `maxPartySizeBookings` | `number \| null` | No | Max party size for bookings |
+| `maxServing` | `number` | No | Max number of parties allowed in SERVING state |
+| `maxServingActive` | `boolean` | No | Flag to indicate if max serving is enforced |
+| `maxServingIncludeUpcoming` | `boolean` | No | Flag to indicate if upcoming bookings and sessions should prompt a warning when serving a visit |
+| `maxWaiting` | `number` | No | Max number of parties allowed in WAITING state |
+| `maxWaitingActive` | `boolean` | No | Flag to indicate if max waiting is enforced |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `openWaitlistOnlyAtMaxCapacity` | `boolean` | No | Flag to indicate if waitlist should only be opened at max capacity |
+| `phone` | `string \| null` | No | Phone number in E.164 format |
+| `publicLocales` | `(ca-AD \| ar-AE \| ps-AF \| tk-AF \| uz-AF \| en-AG \| en-AI \| sq-AL \| hy-AM \| pt-AO \| en-AQ \| ru-AQ \| gn-AR \| es-AR \| en-AS \| sm-AS \| de-AT \| en-AU \| nl-AW \| pa-AW \| sv-AX \| az-AZ \| bs-BA \| hr-BA \| sr-BA \| en-BB \| bn-BD \| de-BE \| fr-BE \| nl-BE \| fr-BF \| ff-BF \| bg-BG \| ar-BH \| fr-BI \| rn-BI \| fr-BJ \| fr-BL \| en-BM \| ms-BN \| ay-BO \| qu-BO \| es-BO \| nl-BQ \| pt-BR \| en-BS \| dz-BT \| nn-BV \| nb-BV \| no-BV \| en-BW \| tn-BW \| be-BY \| ru-BY \| en-BZ \| es-BZ \| en-CA \| fr-CA \| en-CC \| fr-CD \| kg-CD \| ln-CD \| lu-CD \| sw-CD \| fr-CF \| sg-CF \| fr-CG \| ln-CG \| de-CH \| fr-CH \| it-CH \| rm-CH \| fr-CI \| en-CK \| rar-CK \| es-CL \| en-CM \| fr-CM \| zh-CN \| es-CO \| es-CR \| es-CU \| pt-CV \| en-CW \| nl-CW \| pa-CW \| en-CX \| el-CY \| hy-CY \| tr-CY \| cs-CZ \| sk-CZ \| de-DE \| ar-DJ \| fr-DJ \| da-DK \| en-DM \| es-DO \| ar-DZ \| es-EC \| et-EE \| ar-EG \| es-EH \| aa-ER \| ar-ER \| byn-ER \| en-ER \| kun-ER \| nrb-ER \| ssy-ER \| tig-ER \| ti-ER \| ca-ES \| es-ES \| eu-ES \| am-ET \| fi-FI \| sv-FI \| en-FJ \| fj-FJ \| hif-FJ \| rtm-FJ \| en-FK \| en-FM \| fo-FO \| fr-FR \| fr-GA \| en-GB \| en-GD \| ka-GE \| fr-GF \| en-GG \| fr-GG \| en-GH \| en-GI \| kl-GL \| en-GM \| fr-GN \| ff-GN \| fr-GP \| fan-GQ \| fr-GQ \| pt-GQ \| es-GQ \| el-GR \| en-GS \| es-GT \| ch-GU \| en-GU \| es-GU \| pt-GW \| en-GY \| en-HK \| zh-HK \| en-HM \| es-HN \| hr-HR \| fr-HT \| ht-HT \| hu-HU \| id-ID \| en-IE \| ga-IE \| ar-IL \| he-IL \| en-IM \| gv-IM \| en-IN \| hi-IN \| en-IO \| ar-IQ \| ku-IQ \| fa-IR \| is-IS \| it-IT \| en-JE \| fr-JE \| en-JM \| ar-JO \| ja-JP \| en-KE \| sw-KE \| ky-KG \| ru-KG \| km-KH \| en-KI \| ar-KM \| fr-KM \| en-KN \| ko-KP \| ko-KR \| ar-KW \| en-KY \| kk-KZ \| ru-KZ \| lo-LA \| ar-LB \| fr-LB \| en-LC \| de-LI \| si-LK \| ta-LK \| en-LR \| en-LS \| st-LS \| lt-LT \| de-LU \| fr-LU \| lb-LU \| lv-LV \| ar-LY \| ar-MA \| fr-MC \| ro-MD \| bs-ME \| hr-ME \| sq-ME \| sr-ME \| en-MF \| fr-MF \| nl-MF \| fr-MG \| mg-MG \| en-MH \| mh-MH \| mk-MK \| fr-ML \| my-MM \| mn-MN \| pt-MO \| zh-MO \| ch-MP \| en-MP \| fr-MQ \| ar-MR \| en-MS \| en-MT \| mt-MT \| en-MU \| dv-MV \| en-MW \| ny-MW \| es-MX \| ms-MY \| pt-MZ \| af-NA \| en-NA \| fr-NC \| fr-NE \| en-NF \| en-NG \| es-NI \| nl-NL \| nn-NO \| nb-NO \| no-NO \| ne-NP \| en-NR \| na-NR \| en-NU \| en-NZ \| mi-NZ \| ar-OM \| es-PA \| es-PE \| fr-PF \| en-PG \| en-PH \| en-PK \| ur-PK \| pl-PL \| fr-PM \| en-PN \| en-PR \| es-PR \| ar-PS \| pt-PT \| en-PW \| gn-PY \| es-PY \| ar-QA \| fr-RE \| ro-RO \| sr-RS \| ru-RU \| en-RW \| fr-RW \| rw-RW \| ar-SA \| en-SB \| en-SC \| fr-SC \| ar-SD \| en-SD \| sv-SE \| en-SG \| ms-SG \| ta-SG \| zh-SG \| en-SH \| sl-SI \| no-SJ \| sk-SK \| en-SL \| it-SM \| fr-SN \| ar-SO \| so-SO \| nl-SR \| en-SS \| pt-ST \| es-SV \| en-SX \| nl-SX \| ar-SY \| en-SZ \| ss-SZ \| en-TC \| ar-TD \| fr-TD \| fr-TF \| fr-TG \| th-TH \| ru-TJ \| tg-TJ \| en-TK \| pt-TL \| ru-TM \| tk-TM \| ar-TN \| en-TO \| to-TO \| tr-TR \| en-TT \| en-TV \| zh-TW \| en-TZ \| sw-TZ \| uk-UA \| en-UG \| sw-UG \| en-UM \| en-US \| es-UY \| ru-UZ \| uz-UZ \| de-VA \| fr-VA \| it-VA \| la-VA \| en-VC \| es-VE \| en-VG \| en-VI \| vi-VN \| bi-VU \| en-VU \| fr-VU \| fr-WF \| en-WS \| sm-WS \| sq-XK \| sr-XK \| ar-YE \| fr-YT \| af-ZA \| en-ZA \| nr-ZA \| st-ZA \| ss-ZA \| tn-ZA \| ts-ZA \| ve-ZA \| xh-ZA \| zu-ZA \| en-ZM \| en-ZW \| nd-ZW \| sn-ZW)[]` | No | Locales available to choose from on public pages |
+| `publicRegistrationHeaderContent` | `LOCATION_LOGO \| ACCOUNT_NAME \| LOCATION_NAME \| NONE` | No | — |
+| `publicTheme` | `object \| null` | No | Custom theme values used by public pages |
+| `recaptchaIpAllowlist` | `string[] \| null` | No | IP addresses or CIDRs that are allowed to bypass recaptcha checks in public check-in |
+| `recaptchaMinScore` | `number \| null` | No | Required recaptcha score in public check-in, set to -1 to disable recaptcha check |
+| `replyTriggers` | `object[] \| null` | No | Reply triggers for incoming messages |
+| `resourceCategoryDisplay` | `LIST \| GROUPED \| SEPARATED \| CATEGORY-FIRST \| null` | No | — |
+| `resourceCategoryOpenState` | `OPEN_FIRST \| OPEN_NONE \| OPEN_ALL` | No | — |
+| `resourceItemLayout` | `LIST \| CARD` | No | — |
+| `savedReplies` | `object[] \| null` | No | Saved message reply templates |
+| `serviceCategoryDisplay` | `LIST \| GROUPED \| SEPARATED \| CATEGORY-FIRST \| null` | No | — |
+| `serviceCategoryOpenState` | `OPEN_FIRST \| OPEN_NONE \| OPEN_ALL` | No | — |
+| `serviceItemLayout` | `LIST \| CARD` | No | — |
+| `showEmailQrCode` | `boolean` | No | Show QR code in visit email messages |
+| `signUpTriggers` | `object[] \| null` | No | Sign up triggers for incoming messages |
+| `smsSignupAction` | `ADD_TO_WAITLIST \| SEND_MESSAGE` | No | — |
+| `theme` | `white \| black \| red \| blue \| green \| yellow \| brown \| purple \| pink \| custom \| null` | No | Preset theme for public pages |
+| `ticketPrefix` | `string` | No | Short string |
+| `ticketPrefixMode` | `STATIC \| SERVICE` | No | — |
+| `timezone` | `Africa/Abidjan \| Africa/Accra \| Africa/Addis_Ababa \| Africa/Algiers \| Africa/Asmara \| Africa/Asmera \| Africa/Bamako \| Africa/Bangui \| Africa/Banjul \| Africa/Bissau \| Africa/Blantyre \| Africa/Brazzaville \| Africa/Bujumbura \| Africa/Cairo \| Africa/Casablanca \| Africa/Ceuta \| Africa/Conakry \| Africa/Dakar \| Africa/Dar_es_Salaam \| Africa/Djibouti \| Africa/Douala \| Africa/El_Aaiun \| Africa/Freetown \| Africa/Gaborone \| Africa/Harare \| Africa/Johannesburg \| Africa/Juba \| Africa/Kampala \| Africa/Khartoum \| Africa/Kigali \| Africa/Kinshasa \| Africa/Lagos \| Africa/Libreville \| Africa/Lome \| Africa/Luanda \| Africa/Lubumbashi \| Africa/Lusaka \| Africa/Malabo \| Africa/Maputo \| Africa/Maseru \| Africa/Mbabane \| Africa/Mogadishu \| Africa/Monrovia \| Africa/Nairobi \| Africa/Ndjamena \| Africa/Niamey \| Africa/Nouakchott \| Africa/Ouagadougou \| Africa/Porto-Novo \| Africa/Sao_Tome \| Africa/Timbuktu \| Africa/Tripoli \| Africa/Tunis \| Africa/Windhoek \| America/Adak \| America/Anchorage \| America/Anguilla \| America/Antigua \| America/Araguaina \| America/Argentina/Buenos_Aires \| America/Argentina/Catamarca \| America/Argentina/ComodRivadavia \| America/Argentina/Cordoba \| America/Argentina/Jujuy \| America/Argentina/La_Rioja \| America/Argentina/Mendoza \| America/Argentina/Rio_Gallegos \| America/Argentina/Salta \| America/Argentina/San_Juan \| America/Argentina/San_Luis \| America/Argentina/Tucuman \| America/Argentina/Ushuaia \| America/Aruba \| America/Asuncion \| America/Atikokan \| America/Atka \| America/Bahia \| America/Bahia_Banderas \| America/Barbados \| America/Belem \| America/Belize \| America/Blanc-Sablon \| America/Boa_Vista \| America/Bogota \| America/Boise \| America/Buenos_Aires \| America/Cambridge_Bay \| America/Campo_Grande \| America/Cancun \| America/Caracas \| America/Catamarca \| America/Cayenne \| America/Cayman \| America/Chicago \| America/Chihuahua \| America/Ciudad_Juarez \| America/Coral_Harbour \| America/Cordoba \| America/Costa_Rica \| America/Coyhaique \| America/Creston \| America/Cuiaba \| America/Curacao \| America/Danmarkshavn \| America/Dawson \| America/Dawson_Creek \| America/Denver \| America/Detroit \| America/Dominica \| America/Edmonton \| America/Eirunepe \| America/El_Salvador \| America/Ensenada \| America/Fort_Nelson \| America/Fort_Wayne \| America/Fortaleza \| America/Glace_Bay \| America/Godthab \| America/Goose_Bay \| America/Grand_Turk \| America/Grenada \| America/Guadeloupe \| America/Guatemala \| America/Guayaquil \| America/Guyana \| America/Halifax \| America/Havana \| America/Hermosillo \| America/Indiana/Indianapolis \| America/Indiana/Knox \| America/Indiana/Marengo \| America/Indiana/Petersburg \| America/Indiana/Tell_City \| America/Indiana/Vevay \| America/Indiana/Vincennes \| America/Indiana/Winamac \| America/Indianapolis \| America/Inuvik \| America/Iqaluit \| America/Jamaica \| America/Jujuy \| America/Juneau \| America/Kentucky/Louisville \| America/Kentucky/Monticello \| America/Knox_IN \| America/Kralendijk \| America/La_Paz \| America/Lima \| America/Los_Angeles \| America/Louisville \| America/Lower_Princes \| America/Maceio \| America/Managua \| America/Manaus \| America/Marigot \| America/Martinique \| America/Matamoros \| America/Mazatlan \| America/Mendoza \| America/Menominee \| America/Merida \| America/Metlakatla \| America/Mexico_City \| America/Miquelon \| America/Moncton \| America/Monterrey \| America/Montevideo \| America/Montreal \| America/Montserrat \| America/Nassau \| America/New_York \| America/Nipigon \| America/Nome \| America/Noronha \| America/North_Dakota/Beulah \| America/North_Dakota/Center \| America/North_Dakota/New_Salem \| America/Nuuk \| America/Ojinaga \| America/Panama \| America/Pangnirtung \| America/Paramaribo \| America/Phoenix \| America/Port-au-Prince \| America/Port_of_Spain \| America/Porto_Acre \| America/Porto_Velho \| America/Puerto_Rico \| America/Punta_Arenas \| America/Rainy_River \| America/Rankin_Inlet \| America/Recife \| America/Regina \| America/Resolute \| America/Rio_Branco \| America/Rosario \| America/Santa_Isabel \| America/Santarem \| America/Santiago \| America/Santo_Domingo \| America/Sao_Paulo \| America/Scoresbysund \| America/Shiprock \| America/Sitka \| America/St_Barthelemy \| America/St_Johns \| America/St_Kitts \| America/St_Lucia \| America/St_Thomas \| America/St_Vincent \| America/Swift_Current \| America/Tegucigalpa \| America/Thule \| America/Thunder_Bay \| America/Tijuana \| America/Toronto \| America/Tortola \| America/Vancouver \| America/Virgin \| America/Whitehorse \| America/Winnipeg \| America/Yakutat \| America/Yellowknife \| Antarctica/Casey \| Antarctica/Davis \| Antarctica/DumontDUrville \| Antarctica/Macquarie \| Antarctica/Mawson \| Antarctica/McMurdo \| Antarctica/Palmer \| Antarctica/Rothera \| Antarctica/South_Pole \| Antarctica/Syowa \| Antarctica/Troll \| Antarctica/Vostok \| Arctic/Longyearbyen \| Asia/Aden \| Asia/Almaty \| Asia/Amman \| Asia/Anadyr \| Asia/Aqtau \| Asia/Aqtobe \| Asia/Ashgabat \| Asia/Ashkhabad \| Asia/Atyrau \| Asia/Baghdad \| Asia/Bahrain \| Asia/Baku \| Asia/Bangkok \| Asia/Barnaul \| Asia/Beirut \| Asia/Bishkek \| Asia/Brunei \| Asia/Calcutta \| Asia/Chita \| Asia/Choibalsan \| Asia/Chongqing \| Asia/Chungking \| Asia/Colombo \| Asia/Dacca \| Asia/Damascus \| Asia/Dhaka \| Asia/Dili \| Asia/Dubai \| Asia/Dushanbe \| Asia/Famagusta \| Asia/Gaza \| Asia/Harbin \| Asia/Hebron \| Asia/Ho_Chi_Minh \| Asia/Hong_Kong \| Asia/Hovd \| Asia/Irkutsk \| Asia/Istanbul \| Asia/Jakarta \| Asia/Jayapura \| Asia/Jerusalem \| Asia/Kabul \| Asia/Kamchatka \| Asia/Karachi \| Asia/Kashgar \| Asia/Kathmandu \| Asia/Katmandu \| Asia/Khandyga \| Asia/Kolkata \| Asia/Krasnoyarsk \| Asia/Kuala_Lumpur \| Asia/Kuching \| Asia/Kuwait \| Asia/Macao \| Asia/Macau \| Asia/Magadan \| Asia/Makassar \| Asia/Manila \| Asia/Muscat \| Asia/Nicosia \| Asia/Novokuznetsk \| Asia/Novosibirsk \| Asia/Omsk \| Asia/Oral \| Asia/Phnom_Penh \| Asia/Pontianak \| Asia/Pyongyang \| Asia/Qatar \| Asia/Qostanay \| Asia/Qyzylorda \| Asia/Rangoon \| Asia/Riyadh \| Asia/Saigon \| Asia/Sakhalin \| Asia/Samarkand \| Asia/Seoul \| Asia/Shanghai \| Asia/Singapore \| Asia/Srednekolymsk \| Asia/Taipei \| Asia/Tashkent \| Asia/Tbilisi \| Asia/Tehran \| Asia/Tel_Aviv \| Asia/Thimbu \| Asia/Thimphu \| Asia/Tokyo \| Asia/Tomsk \| Asia/Ujung_Pandang \| Asia/Ulaanbaatar \| Asia/Ulan_Bator \| Asia/Urumqi \| Asia/Ust-Nera \| Asia/Vientiane \| Asia/Vladivostok \| Asia/Yakutsk \| Asia/Yangon \| Asia/Yekaterinburg \| Asia/Yerevan \| Atlantic/Azores \| Atlantic/Bermuda \| Atlantic/Canary \| Atlantic/Cape_Verde \| Atlantic/Faeroe \| Atlantic/Faroe \| Atlantic/Jan_Mayen \| Atlantic/Madeira \| Atlantic/Reykjavik \| Atlantic/South_Georgia \| Atlantic/St_Helena \| Atlantic/Stanley \| Australia/ACT \| Australia/Adelaide \| Australia/Brisbane \| Australia/Broken_Hill \| Australia/Canberra \| Australia/Currie \| Australia/Darwin \| Australia/Eucla \| Australia/Hobart \| Australia/LHI \| Australia/Lindeman \| Australia/Lord_Howe \| Australia/Melbourne \| Australia/NSW \| Australia/North \| Australia/Perth \| Australia/Queensland \| Australia/South \| Australia/Sydney \| Australia/Tasmania \| Australia/Victoria \| Australia/West \| Australia/Yancowinna \| Brazil/Acre \| Brazil/DeNoronha \| Brazil/East \| Brazil/West \| CET \| CST6CDT \| Canada/Atlantic \| Canada/Central \| Canada/Eastern \| Canada/Mountain \| Canada/Newfoundland \| Canada/Pacific \| Canada/Saskatchewan \| Canada/Yukon \| Chile/Continental \| Chile/EasterIsland \| Cuba \| EET \| EST \| EST5EDT \| Egypt \| Eire \| Etc/GMT \| Etc/GMT+0 \| Etc/GMT+1 \| Etc/GMT+10 \| Etc/GMT+11 \| Etc/GMT+12 \| Etc/GMT+2 \| Etc/GMT+3 \| Etc/GMT+4 \| Etc/GMT+5 \| Etc/GMT+6 \| Etc/GMT+7 \| Etc/GMT+8 \| Etc/GMT+9 \| Etc/GMT-0 \| Etc/GMT-1 \| Etc/GMT-10 \| Etc/GMT-11 \| Etc/GMT-12 \| Etc/GMT-13 \| Etc/GMT-14 \| Etc/GMT-2 \| Etc/GMT-3 \| Etc/GMT-4 \| Etc/GMT-5 \| Etc/GMT-6 \| Etc/GMT-7 \| Etc/GMT-8 \| Etc/GMT-9 \| Etc/GMT0 \| Etc/Greenwich \| Etc/UCT \| Etc/UTC \| Etc/Universal \| Etc/Zulu \| Europe/Amsterdam \| Europe/Andorra \| Europe/Astrakhan \| Europe/Athens \| Europe/Belfast \| Europe/Belgrade \| Europe/Berlin \| Europe/Bratislava \| Europe/Brussels \| Europe/Bucharest \| Europe/Budapest \| Europe/Busingen \| Europe/Chisinau \| Europe/Copenhagen \| Europe/Dublin \| Europe/Gibraltar \| Europe/Guernsey \| Europe/Helsinki \| Europe/Isle_of_Man \| Europe/Istanbul \| Europe/Jersey \| Europe/Kaliningrad \| Europe/Kiev \| Europe/Kirov \| Europe/Kyiv \| Europe/Lisbon \| Europe/Ljubljana \| Europe/London \| Europe/Luxembourg \| Europe/Madrid \| Europe/Malta \| Europe/Mariehamn \| Europe/Minsk \| Europe/Monaco \| Europe/Moscow \| Europe/Nicosia \| Europe/Oslo \| Europe/Paris \| Europe/Podgorica \| Europe/Prague \| Europe/Riga \| Europe/Rome \| Europe/Samara \| Europe/San_Marino \| Europe/Sarajevo \| Europe/Saratov \| Europe/Simferopol \| Europe/Skopje \| Europe/Sofia \| Europe/Stockholm \| Europe/Tallinn \| Europe/Tirane \| Europe/Tiraspol \| Europe/Ulyanovsk \| Europe/Uzhgorod \| Europe/Vaduz \| Europe/Vatican \| Europe/Vienna \| Europe/Vilnius \| Europe/Volgograd \| Europe/Warsaw \| Europe/Zagreb \| Europe/Zaporozhye \| Europe/Zurich \| GB \| GB-Eire \| GMT \| GMT+0 \| GMT-0 \| GMT0 \| Greenwich \| HST \| Hongkong \| Iceland \| Indian/Antananarivo \| Indian/Chagos \| Indian/Christmas \| Indian/Cocos \| Indian/Comoro \| Indian/Kerguelen \| Indian/Mahe \| Indian/Maldives \| Indian/Mauritius \| Indian/Mayotte \| Indian/Reunion \| Iran \| Israel \| Jamaica \| Japan \| Kwajalein \| Libya \| MET \| MST \| MST7MDT \| Mexico/BajaNorte \| Mexico/BajaSur \| Mexico/General \| NZ \| NZ-CHAT \| Navajo \| PRC \| PST8PDT \| Pacific/Apia \| Pacific/Auckland \| Pacific/Bougainville \| Pacific/Chatham \| Pacific/Chuuk \| Pacific/Easter \| Pacific/Efate \| Pacific/Enderbury \| Pacific/Fakaofo \| Pacific/Fiji \| Pacific/Funafuti \| Pacific/Galapagos \| Pacific/Gambier \| Pacific/Guadalcanal \| Pacific/Guam \| Pacific/Honolulu \| Pacific/Johnston \| Pacific/Kanton \| Pacific/Kiritimati \| Pacific/Kosrae \| Pacific/Kwajalein \| Pacific/Majuro \| Pacific/Marquesas \| Pacific/Midway \| Pacific/Nauru \| Pacific/Niue \| Pacific/Norfolk \| Pacific/Noumea \| Pacific/Pago_Pago \| Pacific/Palau \| Pacific/Pitcairn \| Pacific/Pohnpei \| Pacific/Ponape \| Pacific/Port_Moresby \| Pacific/Rarotonga \| Pacific/Saipan \| Pacific/Samoa \| Pacific/Tahiti \| Pacific/Tarawa \| Pacific/Tongatapu \| Pacific/Truk \| Pacific/Wake \| Pacific/Wallis \| Pacific/Yap \| Poland \| Portugal \| ROC \| ROK \| Singapore \| Turkey \| UCT \| US/Alaska \| US/Aleutian \| US/Arizona \| US/Central \| US/East-Indiana \| US/Eastern \| US/Hawaii \| US/Indiana-Starke \| US/Michigan \| US/Mountain \| US/Pacific \| US/Samoa \| UTC \| Universal \| W-SU \| WET \| Zulu` | No | Timezone in IANA continent/city format |
+| `visitLockDisabled` | `boolean` | No | Flag to indicate if location lock is disabled when creating or updating visits |
+| `visitQrCodeAction` | `SHOW-PUBLIC \| SHOW-APP \| SERVE-APP` | No | Action URL to encode in QR code |
+| `quickVisitRules` | `object \| null` | No | Rules for what fields are required when serving a quick visit |
+| `visitRules` | `JsonValue` | No | Send it in the form the matching read shows. |
+| `visitSteps` | `object \| null` | No | — |
+| `visitTagRules` | `object \| < \| <= \| !=, value?: string \| null })[] \| null` | No | Rules for automatically add tags to visits, like prioritized |
+| `waitlistHours` | `object \| null` | No | Hours by day of week |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `waitlistRejectUnknownCustomers` | `boolean` | No | Flag to indicate if only existing customers may add themselves to waitlists |
+| `website` | `string \| null` | No | Public website |
+| `customStyleUrl` | `string \| null` | No | URL with http or https protocol, disallow private IP addresses |
+| `externalId` | `string \| number` | No | An optional property to use for storing an ID for the location that is manages by some external system |
+| `publicStyleUrl` | `string \| null` | No | Public stylesheet URL or (only if creating/updating) stylesheet contained in Base64-encoded data URI |
+| `shortName` | `string` | No | Short name for use in URLs |
+| `name` | `string` | Yes | Name |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null,
+  country?: {
+    code?: string,
+    name?: string | null
+  } | null,
+  state?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  street?: string | null,
+  street2?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedPlugins full type">
+
+```text
+{
+  id?: string | number,
+  type?: CUSTOMER-EXTERNAL-SUGGESTIONS | CUSTOMER-EXTERNAL-PROFILE | CUSTOMER-LINKING | DATA-PUSH
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  lat: number,
+  lng: number
+}
+```
+</Accordion>
+
+<Accordion title="expiryRules full type">
+
+```text
+{
+  WAITING?: {
+    state?: COMPLETE,
+    tags?: string[],
+    duration?: number,
+    suppressMessages?: boolean
+  },
+  SERVING?: {
+    state?: WAITING | COMPLETE,
+    tags?: string[],
+    duration?: number,
+    suppressMessages?: boolean
+  },
+  BOOKED?: {
+    state?: COMPLETE,
+    tags?: string[],
+    duration?: number,
+    suppressMessages?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  metric: waitDuration | serveDuration | serveRatio | dropoffRatio | date,
+  target: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="addGoals full type">
+
+```text
+{
+  metric: waitDuration | serveDuration | serveRatio | dropoffRatio | date,
+  target: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="removeGoals full type">
+
+```text
+{
+  metric: waitDuration | serveDuration | serveRatio | dropoffRatio | date,
+  target: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addLabels full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="removeLabels full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="publicTheme full type">
+
+```text
+{
+  bgColor?: string,
+  bgImageUrl?: string | null,
+  contentBgColor?: string,
+  textColor?: string,
+  btnBgColor?: string,
+  btnTextColor?: string,
+  secondaryBtnBgColor?: string,
+  secondaryBtnTextColor?: string,
+  btnBorderRadius?: string | null,
+  headingFont?: string | null,
+  textFont?: string | null,
+  layout?: CENTERED | TWO_COLUMNS_CONTENT_RIGHT | TWO_COLUMNS_CONTENT_LEFT | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTriggers full type">
+
+```text
+{
+  type?: ARRIVED | CONFIRMED | CANCELLED | DELAYED,
+  words?: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savedReplies full type">
+
+```text
+{
+  name?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signUpTriggers full type">
+
+```text
+{
+  words?: string[],
+  serviceWords?: string[],
+  resourceWords?: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quickVisitRules full type">
+
+```text
+{
+  enabled?: boolean,
+  requireCustomerId?: boolean,
+  requiredDataFieldIds?: (string | number)[],
+  requiredResourceCategoryIds?: (string | number)[],
+  requiredServiceCategoryIds?: (string | number)[],
+  requireEmail?: boolean,
+  requireName?: boolean,
+  requireNotes?: boolean,
+  requirePartySize?: boolean,
+  requirePhone?: boolean,
+  requireQuote?: boolean,
+  requireService?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="visitSteps full type">
+
+```text
+{
+  PENDING: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: PENDING
+  },
+  DRAFT: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: DRAFT
+  },
+  BOOKED: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: BOOKED
+  },
+  WAITING: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: WAITING
+  },
+  SERVING: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: SERVING
+  },
+  COMPLETE: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: COMPLETE
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="visitTagRules full type">
+
+```text
+(
+  {
+    tag?: NO-SHOW | CANCELLED | REMOVED | ALERTED | ARRIVED | DELAYED | CONFIRMED | EXPIRED | FLAGGED | IMPORTED | PRIORITIZED | CAPACITY | REJECTED | QUICK,
+    attribute?: string,
+    operator?: == |
+  > |
+>= | < | <= | !=, value?: string | null})[] | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `allowEstWaitToExceedHours` | `boolean \| number \| string \| null` | No | — |
+| `assignedPlugins` | `object[] \| null` | No | — |
+| `bookingAllowOverbooking` | `boolean \| number \| string \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `bookingSlotColor` | `string \| number \| null` | No | — |
+| `bookingWaitlistOrder` | `string \| number \| null` | No | — |
+| `businessName` | `string \| number \| null` | No | — |
+| `businessType` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `customerSearchMethod` | `string \| number \| null` | No | — |
+| `customerSessionOverlapMode` | `string \| number \| null` | No | — |
+| `defaultNumServers` | `number \| string \| null` | No | — |
+| `defaultVisitOrderValue` | `number \| string \| null` | No | — |
+| `defaultServeDuration` | `number \| string \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `emailReplyToAddress` | `string \| number \| null` | No | — |
+| `enableResourceAutoAway` | `boolean \| number \| string \| null` | No | — |
+| `enableResourceAwayAtLogout` | `boolean \| number \| string \| null` | No | — |
+| `expiryRules` | `object \| null` | No | — |
+| `externalCustomerIdValidation` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `addGoals` | `object[] \| null` | No | — |
+| `removeGoals` | `object[] \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isForceClosed` | `boolean \| number \| string \| null` | No | — |
+| `isForceOpen` | `boolean \| number \| string \| null` | No | — |
+| `isGoogleWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isMaxCapacityActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublicBooking` | `boolean \| number \| string \| null` | No | — |
+| `isPublicCheckIn` | `boolean \| number \| string \| null` | No | — |
+| `isPublicIndexed` | `boolean \| number \| string \| null` | No | — |
+| `isPublicSearch` | `boolean \| number \| string \| null` | No | — |
+| `isPublicWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `logoUrl` | `string \| number \| null` | No | — |
+| `publicLogoUrl` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `addLabels` | `object[] \| null` | No | — |
+| `removeLabels` | `object[] \| null` | No | — |
+| `maxPartySize` | `number \| string \| null` | No | — |
+| `maxPartySizeBookings` | `number \| string \| null` | No | — |
+| `maxServing` | `number \| string \| null` | No | — |
+| `maxServingActive` | `boolean \| number \| string \| null` | No | — |
+| `maxServingIncludeUpcoming` | `boolean \| number \| string \| null` | No | — |
+| `maxWaiting` | `number \| string \| null` | No | — |
+| `maxWaitingActive` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `openWaitlistOnlyAtMaxCapacity` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `publicLocales` | `(string \| number)[] \| null` | No | — |
+| `publicRegistrationHeaderContent` | `string \| number \| null` | No | — |
+| `publicTheme` | `object \| null` | No | — |
+| `recaptchaIpAllowlist` | `(string \| number)[] \| null` | No | — |
+| `recaptchaMinScore` | `number \| string \| null` | No | — |
+| `replyTriggers` | `object[] \| null` | No | — |
+| `resourceCategoryDisplay` | `string \| number \| null` | No | — |
+| `resourceCategoryOpenState` | `string \| number \| null` | No | — |
+| `resourceItemLayout` | `string \| number \| null` | No | — |
+| `savedReplies` | `object[] \| null` | No | — |
+| `serviceCategoryDisplay` | `string \| number \| null` | No | — |
+| `serviceCategoryOpenState` | `string \| number \| null` | No | — |
+| `serviceItemLayout` | `string \| number \| null` | No | — |
+| `showEmailQrCode` | `boolean \| number \| string \| null` | No | — |
+| `signUpTriggers` | `object[] \| null` | No | — |
+| `smsSignupAction` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `ticketPrefix` | `string \| number \| null` | No | — |
+| `ticketPrefixMode` | `string \| number \| null` | No | — |
+| `visitLockDisabled` | `boolean \| number \| string \| null` | No | — |
+| `visitQrCodeAction` | `string \| number \| null` | No | — |
+| `quickVisitRules` | `object \| null` | No | — |
+| `visitRules` | `JsonValue \| null` | No | — |
+| `visitSteps` | `object \| null` | No | — |
+| `visitTagRules` | `object[] \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `customStyleUrl` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `publicStyleUrl` | `string \| number \| null` | No | — |
+| `shortName` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `coordinates` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  street?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedPlugins full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiryRules full type">
+
+```text
+{
+  WAITING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  SERVING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  BOOKED?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicTheme full type">
+
+```text
+{
+  bgColor?: string | number | null,
+  bgImageUrl?: string | number | null,
+  contentBgColor?: string | number | null,
+  textColor?: string | number | null,
+  btnBgColor?: string | number | null,
+  btnTextColor?: string | number | null,
+  secondaryBtnBgColor?: string | number | null,
+  secondaryBtnTextColor?: string | number | null,
+  btnBorderRadius?: string | number | null,
+  headingFont?: string | number | null,
+  textFont?: string | number | null,
+  layout?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTriggers full type">
+
+```text
+{
+  type?: string | number | null,
+  words?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savedReplies full type">
+
+```text
+{
+  name?: string | number | null,
+  body?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signUpTriggers full type">
+
+```text
+{
+  words?: (string | number)[] | null,
+  serviceWords?: (string | number)[] | null,
+  resourceWords?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quickVisitRules full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  requireCustomerId?: boolean | number | string | null,
+  requiredDataFieldIds?: (string | number)[] | null,
+  requiredResourceCategoryIds?: (string | number)[] | null,
+  requiredServiceCategoryIds?: (string | number)[] | null,
+  requireEmail?: boolean | number | string | null,
+  requireName?: boolean | number | string | null,
+  requireNotes?: boolean | number | string | null,
+  requirePartySize?: boolean | number | string | null,
+  requirePhone?: boolean | number | string | null,
+  requireQuote?: boolean | number | string | null,
+  requireService?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitSteps full type">
+
+```text
+{
+  PENDING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  DRAFT?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  BOOKED?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  WAITING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  SERVING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  COMPLETE?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitTagRules full type">
+
+```text
+{
+  tag?: string | number | null,
+  attribute?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  lat?: number | string | null,
+  lng?: number | string | null,
+  geohash?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Delete a location with its waitlist. With the deleteOrphaned values, services, staff and fields that no other location has go too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.waitwhile.api.locations.delete({ locationId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `deleteOrphanedDataFields` | `boolean` | No | true also deletes data fields that no other location has. |
+| `deleteOrphanedResources` | `boolean` | No | true also deletes resources that no other location has. |
+| `deleteOrphanedServices` | `boolean` | No | true also deletes services that no other location has. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`locations.get`
+
+Get one location by its id or short name.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.locations.get({ shortNameOrId: 'FejxZ0WWpXTjzIScVEq0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortNameOrId` | `string \| number` | Yes | Short name or identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `allowEstWaitToExceedHours` | `boolean \| number \| string \| null` | No | — |
+| `assignedPlugins` | `object[] \| null` | No | — |
+| `bookingAllowOverbooking` | `boolean \| number \| string \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `bookingSlotColor` | `string \| number \| null` | No | — |
+| `bookingWaitlistOrder` | `string \| number \| null` | No | — |
+| `businessName` | `string \| number \| null` | No | — |
+| `businessType` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `customerSearchMethod` | `string \| number \| null` | No | — |
+| `customerSessionOverlapMode` | `string \| number \| null` | No | — |
+| `defaultNumServers` | `number \| string \| null` | No | — |
+| `defaultVisitOrderValue` | `number \| string \| null` | No | — |
+| `defaultServeDuration` | `number \| string \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `emailReplyToAddress` | `string \| number \| null` | No | — |
+| `enableResourceAutoAway` | `boolean \| number \| string \| null` | No | — |
+| `enableResourceAwayAtLogout` | `boolean \| number \| string \| null` | No | — |
+| `expiryRules` | `object \| null` | No | — |
+| `externalCustomerIdValidation` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `addGoals` | `object[] \| null` | No | — |
+| `removeGoals` | `object[] \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isForceClosed` | `boolean \| number \| string \| null` | No | — |
+| `isForceOpen` | `boolean \| number \| string \| null` | No | — |
+| `isGoogleWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isMaxCapacityActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublicBooking` | `boolean \| number \| string \| null` | No | — |
+| `isPublicCheckIn` | `boolean \| number \| string \| null` | No | — |
+| `isPublicIndexed` | `boolean \| number \| string \| null` | No | — |
+| `isPublicSearch` | `boolean \| number \| string \| null` | No | — |
+| `isPublicWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `logoUrl` | `string \| number \| null` | No | — |
+| `publicLogoUrl` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `addLabels` | `object[] \| null` | No | — |
+| `removeLabels` | `object[] \| null` | No | — |
+| `maxPartySize` | `number \| string \| null` | No | — |
+| `maxPartySizeBookings` | `number \| string \| null` | No | — |
+| `maxServing` | `number \| string \| null` | No | — |
+| `maxServingActive` | `boolean \| number \| string \| null` | No | — |
+| `maxServingIncludeUpcoming` | `boolean \| number \| string \| null` | No | — |
+| `maxWaiting` | `number \| string \| null` | No | — |
+| `maxWaitingActive` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `openWaitlistOnlyAtMaxCapacity` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `publicLocales` | `(string \| number)[] \| null` | No | — |
+| `publicRegistrationHeaderContent` | `string \| number \| null` | No | — |
+| `publicTheme` | `object \| null` | No | — |
+| `recaptchaIpAllowlist` | `(string \| number)[] \| null` | No | — |
+| `recaptchaMinScore` | `number \| string \| null` | No | — |
+| `replyTriggers` | `object[] \| null` | No | — |
+| `resourceCategoryDisplay` | `string \| number \| null` | No | — |
+| `resourceCategoryOpenState` | `string \| number \| null` | No | — |
+| `resourceItemLayout` | `string \| number \| null` | No | — |
+| `savedReplies` | `object[] \| null` | No | — |
+| `serviceCategoryDisplay` | `string \| number \| null` | No | — |
+| `serviceCategoryOpenState` | `string \| number \| null` | No | — |
+| `serviceItemLayout` | `string \| number \| null` | No | — |
+| `showEmailQrCode` | `boolean \| number \| string \| null` | No | — |
+| `signUpTriggers` | `object[] \| null` | No | — |
+| `smsSignupAction` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `ticketPrefix` | `string \| number \| null` | No | — |
+| `ticketPrefixMode` | `string \| number \| null` | No | — |
+| `visitLockDisabled` | `boolean \| number \| string \| null` | No | — |
+| `visitQrCodeAction` | `string \| number \| null` | No | — |
+| `quickVisitRules` | `object \| null` | No | — |
+| `visitRules` | `JsonValue \| null` | No | — |
+| `visitSteps` | `object \| null` | No | — |
+| `visitTagRules` | `object[] \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `customStyleUrl` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `publicStyleUrl` | `string \| number \| null` | No | — |
+| `shortName` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `coordinates` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  street?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedPlugins full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiryRules full type">
+
+```text
+{
+  WAITING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  SERVING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  BOOKED?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicTheme full type">
+
+```text
+{
+  bgColor?: string | number | null,
+  bgImageUrl?: string | number | null,
+  contentBgColor?: string | number | null,
+  textColor?: string | number | null,
+  btnBgColor?: string | number | null,
+  btnTextColor?: string | number | null,
+  secondaryBtnBgColor?: string | number | null,
+  secondaryBtnTextColor?: string | number | null,
+  btnBorderRadius?: string | number | null,
+  headingFont?: string | number | null,
+  textFont?: string | number | null,
+  layout?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTriggers full type">
+
+```text
+{
+  type?: string | number | null,
+  words?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savedReplies full type">
+
+```text
+{
+  name?: string | number | null,
+  body?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signUpTriggers full type">
+
+```text
+{
+  words?: (string | number)[] | null,
+  serviceWords?: (string | number)[] | null,
+  resourceWords?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quickVisitRules full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  requireCustomerId?: boolean | number | string | null,
+  requiredDataFieldIds?: (string | number)[] | null,
+  requiredResourceCategoryIds?: (string | number)[] | null,
+  requiredServiceCategoryIds?: (string | number)[] | null,
+  requireEmail?: boolean | number | string | null,
+  requireName?: boolean | number | string | null,
+  requireNotes?: boolean | number | string | null,
+  requirePartySize?: boolean | number | string | null,
+  requirePhone?: boolean | number | string | null,
+  requireQuote?: boolean | number | string | null,
+  requireService?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitSteps full type">
+
+```text
+{
+  PENDING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  DRAFT?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  BOOKED?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  WAITING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  SERVING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  COMPLETE?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitTagRules full type">
+
+```text
+{
+  tag?: string | number | null,
+  attribute?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  lat?: number | string | null,
+  lng?: number | string | null,
+  geohash?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locations.list`
+
+List locations with their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records per page, at most 100. Default: 20. |
+| `startAfter` | `string` | No | endAt of the page before. |
+| `desc` | `boolean` | No | Newest or highest first. |
+| `externalId` | `string \| number` | No | External identifier, optionally provided by client |
+| `countryCode` | `string` | No | Country code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `startAt` | `string \| number \| null` | No | — |
+| `endAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  address?: {
+    city?: string | number | null,
+    country?: {
+      code?: string | number | null,
+      name?: string | number | null
+    } | null,
+    state?: {
+      code?: string | number | null,
+      name?: string | number | null
+    } | null,
+    street?: string | number | null,
+    street2?: string | number | null,
+    zip?: string | number | null
+  } | null,
+  allowEstWaitToExceedHours?: boolean | number | string | null,
+  assignedPlugins?: {
+    id?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  bookingAllowOverbooking?: boolean | number | string | null,
+  bookingHours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  bookingHoursByDate?: Record<string, JsonValue> | null,
+  bookingRejectUnknownCustomers?: boolean | number | string | null,
+  bookingSlotColor?: string | number | null,
+  bookingWaitlistOrder?: string | number | null,
+  businessName?: string | number | null,
+  businessType?: string | number | null,
+  currency?: string | number | null,
+  customerSearchMethod?: string | number | null,
+  customerSessionOverlapMode?: string | number | null,
+  defaultNumServers?: number | string | null,
+  defaultVisitOrderValue?: number | string | null,
+  defaultServeDuration?: number | string | null,
+  displayName?: string | number | null,
+  email?: string | number | null,
+  emailReplyToAddress?: string | number | null,
+  enableResourceAutoAway?: boolean | number | string | null,
+  enableResourceAwayAtLogout?: boolean | number | string | null,
+  expiryRules?: {
+    WAITING?: {
+      state?: string | number | null,
+      tags?: (string | number)[] | null,
+      duration?: number | string | null,
+      suppressMessages?: boolean | number | string | null
+    } | null,
+    SERVING?: {
+      state?: string | number | null,
+      tags?: (string | number)[] | null,
+      duration?: number | string | null,
+      suppressMessages?: boolean | number | string | null
+    } | null,
+    BOOKED?: {
+      state?: string | number | null,
+      tags?: (string | number)[] | null,
+      duration?: number | string | null,
+      suppressMessages?: boolean | number | string | null
+    } | null
+  } | null,
+  externalCustomerIdValidation?: string | number | null,
+  goals?: {
+    metric?: string | number | null,
+    target?: number | string | null
+  }[] | null,
+  addGoals?: {
+    metric?: string | number | null,
+    target?: number | string | null
+  }[] | null,
+  removeGoals?: {
+    metric?: string | number | null,
+    target?: number | string | null
+  }[] | null,
+  hours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  hoursByDate?: Record<string, JsonValue> | null,
+  i18n?: Record<string, JsonValue> | null,
+  isActive?: boolean | number | string | null,
+  isForceClosed?: boolean | number | string | null,
+  isForceOpen?: boolean | number | string | null,
+  isGoogleWaitlist?: boolean | number | string | null,
+  isMaxCapacityActive?: boolean | number | string | null,
+  isPublicBooking?: boolean | number | string | null,
+  isPublicCheckIn?: boolean | number | string | null,
+  isPublicIndexed?: boolean | number | string | null,
+  isPublicSearch?: boolean | number | string | null,
+  isPublicWaitlist?: boolean | number | string | null,
+  logoUrl?: string | number | null,
+  publicLogoUrl?: string | number | null,
+  labels?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  addLabels?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  removeLabels?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  maxPartySize?: number | string | null,
+  maxPartySizeBookings?: number | string | null,
+  maxServing?: number | string | null,
+  maxServingActive?: boolean | number | string | null,
+  maxServingIncludeUpcoming?: boolean | number | string | null,
+  maxWaiting?: number | string | null,
+  maxWaitingActive?: boolean | number | string | null,
+  metadata?: Record<string, JsonValue> | null,
+  openWaitlistOnlyAtMaxCapacity?: boolean | number | string | null,
+  phone?: string | number | null,
+  publicLocales?: (string | number)[] | null,
+  publicRegistrationHeaderContent?: string | number | null,
+  publicTheme?: {
+    bgColor?: string | number | null,
+    bgImageUrl?: string | number | null,
+    contentBgColor?: string | number | null,
+    textColor?: string | number | null,
+    btnBgColor?: string | number | null,
+    btnTextColor?: string | number | null,
+    secondaryBtnBgColor?: string | number | null,
+    secondaryBtnTextColor?: string | number | null,
+    btnBorderRadius?: string | number | null,
+    headingFont?: string | number | null,
+    textFont?: string | number | null,
+    layout?: string | number | null
+  } | null,
+  recaptchaIpAllowlist?: (string | number)[] | null,
+  recaptchaMinScore?: number | string | null,
+  replyTriggers?: {
+    type?: string | number | null,
+    words?: (string | number)[] | null
+  }[] | null,
+  resourceCategoryDisplay?: string | number | null,
+  resourceCategoryOpenState?: string | number | null,
+  resourceItemLayout?: string | number | null,
+  savedReplies?: {
+    name?: string | number | null,
+    body?: string | number | null
+  }[] | null,
+  serviceCategoryDisplay?: string | number | null,
+  serviceCategoryOpenState?: string | number | null,
+  serviceItemLayout?: string | number | null,
+  showEmailQrCode?: boolean | number | string | null,
+  signUpTriggers?: {
+    words?: (string | number)[] | null,
+    serviceWords?: (string | number)[] | null,
+    resourceWords?: (string | number)[] | null
+  }[] | null,
+  smsSignupAction?: string | number | null,
+  theme?: string | number | null,
+  ticketPrefix?: string | number | null,
+  ticketPrefixMode?: string | number | null,
+  visitLockDisabled?: boolean | number | string | null,
+  visitQrCodeAction?: string | number | null,
+  quickVisitRules?: {
+    enabled?: boolean | number | string | null,
+    requireCustomerId?: boolean | number | string | null,
+    requiredDataFieldIds?: (string | number)[] | null,
+    requiredResourceCategoryIds?: (string | number)[] | null,
+    requiredServiceCategoryIds?: (string | number)[] | null,
+    requireEmail?: boolean | number | string | null,
+    requireName?: boolean | number | string | null,
+    requireNotes?: boolean | number | string | null,
+    requirePartySize?: boolean | number | string | null,
+    requirePhone?: boolean | number | string | null,
+    requireQuote?: boolean | number | string | null,
+    requireService?: boolean | number | string | null
+  } | null,
+  visitRules?: JsonValue | null,
+  visitSteps?: {
+    PENDING?: {
+      name?: string | number | null,
+      nextStepId?: string | number | null,
+      color?: string | number | null,
+      order?: number | string | null,
+      i18n?: Record<string, JsonValue> | null,
+      state?: string | number | null
+    } | null,
+    DRAFT?: {
+      name?: string | number | null,
+      nextStepId?: string | number | null,
+      color?: string | number | null,
+      order?: number | string | null,
+      i18n?: Record<string, JsonValue> | null,
+      state?: string | number | null
+    } | null,
+    BOOKED?: {
+      name?: string | number | null,
+      nextStepId?: string | number | null,
+      color?: string | number | null,
+      order?: number | string | null,
+      i18n?: Record<string, JsonValue> | null,
+      state?: string | number | null
+    } | null,
+    WAITING?: {
+      name?: string | number | null,
+      nextStepId?: string | number | null,
+      color?: string | number | null,
+      order?: number | string | null,
+      i18n?: Record<string, JsonValue> | null,
+      state?: string | number | null
+    } | null,
+    SERVING?: {
+      name?: string | number | null,
+      nextStepId?: string | number | null,
+      color?: string | number | null,
+      order?: number | string | null,
+      i18n?: Record<string, JsonValue> | null,
+      state?: string | number | null
+    } | null,
+    COMPLETE?: {
+      name?: string | number | null,
+      nextStepId?: string | number | null,
+      color?: string | number | null,
+      order?: number | string | null,
+      i18n?: Record<string, JsonValue> | null,
+      state?: string | number | null
+    } | null
+  } | null,
+  visitTagRules?: {
+    tag?: string | number | null,
+    attribute?: string | number | null,
+    operator?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  waitlistHours?: {
+    mon?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    tue?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    wed?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    thu?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    fri?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sat?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null,
+    sun?: {
+      periods?: {
+        from?: string | number | null,
+        to?: string | number | null
+      }[] | null,
+      isOpen?: boolean | number | string | null
+    } | null
+  } | null,
+  waitlistHoursByDate?: Record<string, JsonValue> | null,
+  waitlistRejectUnknownCustomers?: boolean | number | string | null,
+  website?: string | number | null,
+  customStyleUrl?: string | number | null,
+  externalId?: string | number | null,
+  name?: string | number | null,
+  publicStyleUrl?: string | number | null,
+  shortName?: string | number | null,
+  id?: string | number | null,
+  timezone?: string | number | null,
+  coordinates?: {
+    lat?: number | string | null,
+    lng?: number | string | null,
+    geohash?: string | number | null
+  } | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  createdBy?: string | number | null,
+  updatedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetData
+
+`locations.resetData`
+
+Delete the visits, customers or analytics of a location, or put its settings back. Each value that is true deletes that part for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.waitwhile.api.locations.resetData({ locationId: 'FejxZ0WWpXTjzIScVEq0', resetWaitEstimation: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `clearWaiting` | `boolean` | No | Deletes everyone who waits. |
+| `clearBooked` | `boolean` | No | Deletes all bookings. |
+| `clearServing` | `boolean` | No | Deletes everyone who is being served. |
+| `clearComplete` | `boolean` | No | Deletes all past visits. |
+| `clearCustomers` | `boolean` | No | Deletes the customers. |
+| `clearAnalytics` | `boolean` | No | Deletes the analytics. |
+| `resetSettings` | `boolean` | No | Puts the settings back to the standard ones. |
+| `resetWaitEstimation` | `boolean` | No | Starts the estimate of waiting times again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setOpen
+
+`locations.setOpen`
+
+Open or close a location whatever its hours say. Guests see it at once. With both false the hours count again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.locations.setOpen({ locationId: 'FejxZ0WWpXTjzIScVEq0', isForceOpen: false, isForceClosed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `isForceOpen` | `boolean` | Yes | Flag to indicate if waitlist is open overriding other settings |
+| `isForceClosed` | `boolean` | Yes | Flag to indicate if waitlist is closed overriding other settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `allowEstWaitToExceedHours` | `boolean \| number \| string \| null` | No | — |
+| `assignedPlugins` | `object[] \| null` | No | — |
+| `bookingAllowOverbooking` | `boolean \| number \| string \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `bookingSlotColor` | `string \| number \| null` | No | — |
+| `bookingWaitlistOrder` | `string \| number \| null` | No | — |
+| `businessName` | `string \| number \| null` | No | — |
+| `businessType` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `customerSearchMethod` | `string \| number \| null` | No | — |
+| `customerSessionOverlapMode` | `string \| number \| null` | No | — |
+| `defaultNumServers` | `number \| string \| null` | No | — |
+| `defaultVisitOrderValue` | `number \| string \| null` | No | — |
+| `defaultServeDuration` | `number \| string \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `emailReplyToAddress` | `string \| number \| null` | No | — |
+| `enableResourceAutoAway` | `boolean \| number \| string \| null` | No | — |
+| `enableResourceAwayAtLogout` | `boolean \| number \| string \| null` | No | — |
+| `expiryRules` | `object \| null` | No | — |
+| `externalCustomerIdValidation` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `addGoals` | `object[] \| null` | No | — |
+| `removeGoals` | `object[] \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isForceClosed` | `boolean \| number \| string \| null` | No | — |
+| `isForceOpen` | `boolean \| number \| string \| null` | No | — |
+| `isGoogleWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isMaxCapacityActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublicBooking` | `boolean \| number \| string \| null` | No | — |
+| `isPublicCheckIn` | `boolean \| number \| string \| null` | No | — |
+| `isPublicIndexed` | `boolean \| number \| string \| null` | No | — |
+| `isPublicSearch` | `boolean \| number \| string \| null` | No | — |
+| `isPublicWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `logoUrl` | `string \| number \| null` | No | — |
+| `publicLogoUrl` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `addLabels` | `object[] \| null` | No | — |
+| `removeLabels` | `object[] \| null` | No | — |
+| `maxPartySize` | `number \| string \| null` | No | — |
+| `maxPartySizeBookings` | `number \| string \| null` | No | — |
+| `maxServing` | `number \| string \| null` | No | — |
+| `maxServingActive` | `boolean \| number \| string \| null` | No | — |
+| `maxServingIncludeUpcoming` | `boolean \| number \| string \| null` | No | — |
+| `maxWaiting` | `number \| string \| null` | No | — |
+| `maxWaitingActive` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `openWaitlistOnlyAtMaxCapacity` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `publicLocales` | `(string \| number)[] \| null` | No | — |
+| `publicRegistrationHeaderContent` | `string \| number \| null` | No | — |
+| `publicTheme` | `object \| null` | No | — |
+| `recaptchaIpAllowlist` | `(string \| number)[] \| null` | No | — |
+| `recaptchaMinScore` | `number \| string \| null` | No | — |
+| `replyTriggers` | `object[] \| null` | No | — |
+| `resourceCategoryDisplay` | `string \| number \| null` | No | — |
+| `resourceCategoryOpenState` | `string \| number \| null` | No | — |
+| `resourceItemLayout` | `string \| number \| null` | No | — |
+| `savedReplies` | `object[] \| null` | No | — |
+| `serviceCategoryDisplay` | `string \| number \| null` | No | — |
+| `serviceCategoryOpenState` | `string \| number \| null` | No | — |
+| `serviceItemLayout` | `string \| number \| null` | No | — |
+| `showEmailQrCode` | `boolean \| number \| string \| null` | No | — |
+| `signUpTriggers` | `object[] \| null` | No | — |
+| `smsSignupAction` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `ticketPrefix` | `string \| number \| null` | No | — |
+| `ticketPrefixMode` | `string \| number \| null` | No | — |
+| `visitLockDisabled` | `boolean \| number \| string \| null` | No | — |
+| `visitQrCodeAction` | `string \| number \| null` | No | — |
+| `quickVisitRules` | `object \| null` | No | — |
+| `visitRules` | `JsonValue \| null` | No | — |
+| `visitSteps` | `object \| null` | No | — |
+| `visitTagRules` | `object[] \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `customStyleUrl` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `publicStyleUrl` | `string \| number \| null` | No | — |
+| `shortName` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `coordinates` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  street?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedPlugins full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiryRules full type">
+
+```text
+{
+  WAITING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  SERVING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  BOOKED?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicTheme full type">
+
+```text
+{
+  bgColor?: string | number | null,
+  bgImageUrl?: string | number | null,
+  contentBgColor?: string | number | null,
+  textColor?: string | number | null,
+  btnBgColor?: string | number | null,
+  btnTextColor?: string | number | null,
+  secondaryBtnBgColor?: string | number | null,
+  secondaryBtnTextColor?: string | number | null,
+  btnBorderRadius?: string | number | null,
+  headingFont?: string | number | null,
+  textFont?: string | number | null,
+  layout?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTriggers full type">
+
+```text
+{
+  type?: string | number | null,
+  words?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savedReplies full type">
+
+```text
+{
+  name?: string | number | null,
+  body?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signUpTriggers full type">
+
+```text
+{
+  words?: (string | number)[] | null,
+  serviceWords?: (string | number)[] | null,
+  resourceWords?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quickVisitRules full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  requireCustomerId?: boolean | number | string | null,
+  requiredDataFieldIds?: (string | number)[] | null,
+  requiredResourceCategoryIds?: (string | number)[] | null,
+  requiredServiceCategoryIds?: (string | number)[] | null,
+  requireEmail?: boolean | number | string | null,
+  requireName?: boolean | number | string | null,
+  requireNotes?: boolean | number | string | null,
+  requirePartySize?: boolean | number | string | null,
+  requirePhone?: boolean | number | string | null,
+  requireQuote?: boolean | number | string | null,
+  requireService?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitSteps full type">
+
+```text
+{
+  PENDING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  DRAFT?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  BOOKED?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  WAITING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  SERVING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  COMPLETE?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitTagRules full type">
+
+```text
+{
+  tag?: string | number | null,
+  attribute?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  lat?: number | string | null,
+  lng?: number | string | null,
+  geohash?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`locations.update`
+
+Change the settings of a location, such as hours, limits and texts. Guests see it at once. Opening hours and other nested settings are best sent whole: Waitwhile does not say whether parts of them are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.waitwhile.api.locations.update({ locationId: 'FejxZ0WWpXTjzIScVEq0', displayName: 'Main street' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `address` | `object \| null` | No | — |
+| `allowEstWaitToExceedHours` | `boolean` | No | Allow estimated wait to exceed location hours, if false estimated wait will be set to N/A when outside of hours |
+| `assignedPlugins` | `object[] \| null` | No | — |
+| `bookingAllowOverbooking` | `boolean` | No | Flag to indicate if logged-in users are allowed to overbook slots |
+| `bookingHours` | `object \| null` | No | Hours by day of week |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `bookingRejectUnknownCustomers` | `boolean` | No | Flag to indicate if only existing customers may schedule a booking |
+| `bookingSlotColor` | `DEFAULT \| RESOURCE \| SERVICE \| null` | No | — |
+| `bookingWaitlistOrder` | `FIRST \| LAST` | No | — |
+| `businessName` | `string` | No | Name of company or organization |
+| `businessType` | `ANIMAL \| APP \| AUTOMOTIVE \| BAR \| CAFE \| DENTAL \| DOCTOR \| FINANCE \| ENTERTAINMENT \| EVENT \| GOVERNMENT \| HAIRDRESSER \| HEALTH \| INDIVIDUAL \| IT \| LEGAL \| LODGING \| LOGISTICS \| OTHER \| PHARMACY \| REAL-ESTATE \| RENTAL \| RESTAURANT \| RETAIL \| SALON \| SCHOOL \| SPA \| TRAVEL` | No | Type of business or organization (DEPRECATED) |
+| `coordinates` | `object` | No | — |
+| `currency` | `string \| null` | No | Currency in ISO 4217 format |
+| `customerSearchMethod` | `TYPEAHEAD \| EXPLICIT` | No | — |
+| `customerSessionOverlapMode` | `ALLOW \| DISALLOW \| WARN` | No | — |
+| `defaultNumServers` | `number \| null` | No | Default number of servers |
+| `defaultVisitOrderValue` | `number \| null` | No | Default order value per served visit |
+| `defaultServeDuration` | `number \| null` | No | Default serve duration for serving one visit |
+| `displayName` | `string \| null` | No | Display name used in customer facing pages |
+| `email` | `string \| null` | No | Email address |
+| `emailReplyToAddress` | `string` | No | Email reply-to address, in addition to default reply-to |
+| `enableResourceAutoAway` | `boolean` | No | Automatically set all location resources as away at midnight (per location timezone) |
+| `enableResourceAwayAtLogout` | `boolean` | No | Automatically set resources as away when they log out |
+| `expiryRules` | `object \| null` | No | Rules for auto completing and expiring visits |
+| `externalCustomerIdValidation` | `string \| null` | No | Optional regular expression validation of external customer id |
+| `goals` | `object[]` | No | Goals |
+| `addGoals` | `object[]` | No | Goals |
+| `removeGoals` | `object[]` | No | Goals |
+| `hours` | `object \| null` | No | Hours by day of week |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `i18n` | `Record<string, JsonValue> \| null` | No | Location localizations |
+| `isActive` | `boolean` | No | Flag to indicate if active |
+| `isForceClosed` | `boolean` | No | Flag to indicate if waitlist is closed overriding other settings |
+| `isForceOpen` | `boolean` | No | Flag to indicate if waitlist is open overriding other settings |
+| `isGoogleWaitlist` | `boolean` | No | Flag to indicate if available on RwG |
+| `isMaxCapacityActive` | `boolean` | No | Flag to indicate if capacity management is enabled |
+| `isPublicBooking` | `boolean` | No | Flag to indicate if booking check-in is open to public |
+| `isPublicCheckIn` | `boolean` | No | Flag to indicate if waitlist check-in is open to public |
+| `isPublicIndexed` | `boolean` | No | Flag to indicate if location is indexable by search engines |
+| `isPublicSearch` | `boolean` | No | Flag to indicate if location is searchable |
+| `isPublicWaitlist` | `boolean` | No | Flag to indicate if waitlist is open to public |
+| `logoUrl` | `string \| null` | No | URL to logo image or (only if creating/updating) image contained in Base64-encoded data URI |
+| `publicLogoUrl` | `string \| null` | No | URL to public-facing location logo or (only if creating/updating) image contained in Base64-encoded data URI |
+| `labels` | `object[]` | No | Labels |
+| `addLabels` | `object[]` | No | Labels |
+| `removeLabels` | `object[]` | No | Labels |
+| `maxPartySize` | `number \| null` | No | Max party size |
+| `maxPartySizeBookings` | `number \| null` | No | Max party size for bookings |
+| `maxServing` | `number` | No | Max number of parties allowed in SERVING state |
+| `maxServingActive` | `boolean` | No | Flag to indicate if max serving is enforced |
+| `maxServingIncludeUpcoming` | `boolean` | No | Flag to indicate if upcoming bookings and sessions should prompt a warning when serving a visit |
+| `maxWaiting` | `number` | No | Max number of parties allowed in WAITING state |
+| `maxWaitingActive` | `boolean` | No | Flag to indicate if max waiting is enforced |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `openWaitlistOnlyAtMaxCapacity` | `boolean` | No | Flag to indicate if waitlist should only be opened at max capacity |
+| `phone` | `string \| null` | No | Phone number in E.164 format |
+| `publicLocales` | `(ca-AD \| ar-AE \| ps-AF \| tk-AF \| uz-AF \| en-AG \| en-AI \| sq-AL \| hy-AM \| pt-AO \| en-AQ \| ru-AQ \| gn-AR \| es-AR \| en-AS \| sm-AS \| de-AT \| en-AU \| nl-AW \| pa-AW \| sv-AX \| az-AZ \| bs-BA \| hr-BA \| sr-BA \| en-BB \| bn-BD \| de-BE \| fr-BE \| nl-BE \| fr-BF \| ff-BF \| bg-BG \| ar-BH \| fr-BI \| rn-BI \| fr-BJ \| fr-BL \| en-BM \| ms-BN \| ay-BO \| qu-BO \| es-BO \| nl-BQ \| pt-BR \| en-BS \| dz-BT \| nn-BV \| nb-BV \| no-BV \| en-BW \| tn-BW \| be-BY \| ru-BY \| en-BZ \| es-BZ \| en-CA \| fr-CA \| en-CC \| fr-CD \| kg-CD \| ln-CD \| lu-CD \| sw-CD \| fr-CF \| sg-CF \| fr-CG \| ln-CG \| de-CH \| fr-CH \| it-CH \| rm-CH \| fr-CI \| en-CK \| rar-CK \| es-CL \| en-CM \| fr-CM \| zh-CN \| es-CO \| es-CR \| es-CU \| pt-CV \| en-CW \| nl-CW \| pa-CW \| en-CX \| el-CY \| hy-CY \| tr-CY \| cs-CZ \| sk-CZ \| de-DE \| ar-DJ \| fr-DJ \| da-DK \| en-DM \| es-DO \| ar-DZ \| es-EC \| et-EE \| ar-EG \| es-EH \| aa-ER \| ar-ER \| byn-ER \| en-ER \| kun-ER \| nrb-ER \| ssy-ER \| tig-ER \| ti-ER \| ca-ES \| es-ES \| eu-ES \| am-ET \| fi-FI \| sv-FI \| en-FJ \| fj-FJ \| hif-FJ \| rtm-FJ \| en-FK \| en-FM \| fo-FO \| fr-FR \| fr-GA \| en-GB \| en-GD \| ka-GE \| fr-GF \| en-GG \| fr-GG \| en-GH \| en-GI \| kl-GL \| en-GM \| fr-GN \| ff-GN \| fr-GP \| fan-GQ \| fr-GQ \| pt-GQ \| es-GQ \| el-GR \| en-GS \| es-GT \| ch-GU \| en-GU \| es-GU \| pt-GW \| en-GY \| en-HK \| zh-HK \| en-HM \| es-HN \| hr-HR \| fr-HT \| ht-HT \| hu-HU \| id-ID \| en-IE \| ga-IE \| ar-IL \| he-IL \| en-IM \| gv-IM \| en-IN \| hi-IN \| en-IO \| ar-IQ \| ku-IQ \| fa-IR \| is-IS \| it-IT \| en-JE \| fr-JE \| en-JM \| ar-JO \| ja-JP \| en-KE \| sw-KE \| ky-KG \| ru-KG \| km-KH \| en-KI \| ar-KM \| fr-KM \| en-KN \| ko-KP \| ko-KR \| ar-KW \| en-KY \| kk-KZ \| ru-KZ \| lo-LA \| ar-LB \| fr-LB \| en-LC \| de-LI \| si-LK \| ta-LK \| en-LR \| en-LS \| st-LS \| lt-LT \| de-LU \| fr-LU \| lb-LU \| lv-LV \| ar-LY \| ar-MA \| fr-MC \| ro-MD \| bs-ME \| hr-ME \| sq-ME \| sr-ME \| en-MF \| fr-MF \| nl-MF \| fr-MG \| mg-MG \| en-MH \| mh-MH \| mk-MK \| fr-ML \| my-MM \| mn-MN \| pt-MO \| zh-MO \| ch-MP \| en-MP \| fr-MQ \| ar-MR \| en-MS \| en-MT \| mt-MT \| en-MU \| dv-MV \| en-MW \| ny-MW \| es-MX \| ms-MY \| pt-MZ \| af-NA \| en-NA \| fr-NC \| fr-NE \| en-NF \| en-NG \| es-NI \| nl-NL \| nn-NO \| nb-NO \| no-NO \| ne-NP \| en-NR \| na-NR \| en-NU \| en-NZ \| mi-NZ \| ar-OM \| es-PA \| es-PE \| fr-PF \| en-PG \| en-PH \| en-PK \| ur-PK \| pl-PL \| fr-PM \| en-PN \| en-PR \| es-PR \| ar-PS \| pt-PT \| en-PW \| gn-PY \| es-PY \| ar-QA \| fr-RE \| ro-RO \| sr-RS \| ru-RU \| en-RW \| fr-RW \| rw-RW \| ar-SA \| en-SB \| en-SC \| fr-SC \| ar-SD \| en-SD \| sv-SE \| en-SG \| ms-SG \| ta-SG \| zh-SG \| en-SH \| sl-SI \| no-SJ \| sk-SK \| en-SL \| it-SM \| fr-SN \| ar-SO \| so-SO \| nl-SR \| en-SS \| pt-ST \| es-SV \| en-SX \| nl-SX \| ar-SY \| en-SZ \| ss-SZ \| en-TC \| ar-TD \| fr-TD \| fr-TF \| fr-TG \| th-TH \| ru-TJ \| tg-TJ \| en-TK \| pt-TL \| ru-TM \| tk-TM \| ar-TN \| en-TO \| to-TO \| tr-TR \| en-TT \| en-TV \| zh-TW \| en-TZ \| sw-TZ \| uk-UA \| en-UG \| sw-UG \| en-UM \| en-US \| es-UY \| ru-UZ \| uz-UZ \| de-VA \| fr-VA \| it-VA \| la-VA \| en-VC \| es-VE \| en-VG \| en-VI \| vi-VN \| bi-VU \| en-VU \| fr-VU \| fr-WF \| en-WS \| sm-WS \| sq-XK \| sr-XK \| ar-YE \| fr-YT \| af-ZA \| en-ZA \| nr-ZA \| st-ZA \| ss-ZA \| tn-ZA \| ts-ZA \| ve-ZA \| xh-ZA \| zu-ZA \| en-ZM \| en-ZW \| nd-ZW \| sn-ZW)[]` | No | Locales available to choose from on public pages |
+| `publicRegistrationHeaderContent` | `LOCATION_LOGO \| ACCOUNT_NAME \| LOCATION_NAME \| NONE` | No | — |
+| `publicTheme` | `object \| null` | No | Custom theme values used by public pages |
+| `recaptchaIpAllowlist` | `string[] \| null` | No | IP addresses or CIDRs that are allowed to bypass recaptcha checks in public check-in |
+| `recaptchaMinScore` | `number \| null` | No | Required recaptcha score in public check-in, set to -1 to disable recaptcha check |
+| `replyTriggers` | `object[] \| null` | No | Reply triggers for incoming messages |
+| `resourceCategoryDisplay` | `LIST \| GROUPED \| SEPARATED \| CATEGORY-FIRST \| null` | No | — |
+| `resourceCategoryOpenState` | `OPEN_FIRST \| OPEN_NONE \| OPEN_ALL` | No | — |
+| `resourceItemLayout` | `LIST \| CARD` | No | — |
+| `savedReplies` | `object[] \| null` | No | Saved message reply templates |
+| `serviceCategoryDisplay` | `LIST \| GROUPED \| SEPARATED \| CATEGORY-FIRST \| null` | No | — |
+| `serviceCategoryOpenState` | `OPEN_FIRST \| OPEN_NONE \| OPEN_ALL` | No | — |
+| `serviceItemLayout` | `LIST \| CARD` | No | — |
+| `showEmailQrCode` | `boolean` | No | Show QR code in visit email messages |
+| `signUpTriggers` | `object[] \| null` | No | Sign up triggers for incoming messages |
+| `smsSignupAction` | `ADD_TO_WAITLIST \| SEND_MESSAGE` | No | — |
+| `theme` | `white \| black \| red \| blue \| green \| yellow \| brown \| purple \| pink \| custom \| null` | No | Preset theme for public pages |
+| `ticketPrefix` | `string` | No | Short string |
+| `ticketPrefixMode` | `STATIC \| SERVICE` | No | — |
+| `timezone` | `Africa/Abidjan \| Africa/Accra \| Africa/Addis_Ababa \| Africa/Algiers \| Africa/Asmara \| Africa/Asmera \| Africa/Bamako \| Africa/Bangui \| Africa/Banjul \| Africa/Bissau \| Africa/Blantyre \| Africa/Brazzaville \| Africa/Bujumbura \| Africa/Cairo \| Africa/Casablanca \| Africa/Ceuta \| Africa/Conakry \| Africa/Dakar \| Africa/Dar_es_Salaam \| Africa/Djibouti \| Africa/Douala \| Africa/El_Aaiun \| Africa/Freetown \| Africa/Gaborone \| Africa/Harare \| Africa/Johannesburg \| Africa/Juba \| Africa/Kampala \| Africa/Khartoum \| Africa/Kigali \| Africa/Kinshasa \| Africa/Lagos \| Africa/Libreville \| Africa/Lome \| Africa/Luanda \| Africa/Lubumbashi \| Africa/Lusaka \| Africa/Malabo \| Africa/Maputo \| Africa/Maseru \| Africa/Mbabane \| Africa/Mogadishu \| Africa/Monrovia \| Africa/Nairobi \| Africa/Ndjamena \| Africa/Niamey \| Africa/Nouakchott \| Africa/Ouagadougou \| Africa/Porto-Novo \| Africa/Sao_Tome \| Africa/Timbuktu \| Africa/Tripoli \| Africa/Tunis \| Africa/Windhoek \| America/Adak \| America/Anchorage \| America/Anguilla \| America/Antigua \| America/Araguaina \| America/Argentina/Buenos_Aires \| America/Argentina/Catamarca \| America/Argentina/ComodRivadavia \| America/Argentina/Cordoba \| America/Argentina/Jujuy \| America/Argentina/La_Rioja \| America/Argentina/Mendoza \| America/Argentina/Rio_Gallegos \| America/Argentina/Salta \| America/Argentina/San_Juan \| America/Argentina/San_Luis \| America/Argentina/Tucuman \| America/Argentina/Ushuaia \| America/Aruba \| America/Asuncion \| America/Atikokan \| America/Atka \| America/Bahia \| America/Bahia_Banderas \| America/Barbados \| America/Belem \| America/Belize \| America/Blanc-Sablon \| America/Boa_Vista \| America/Bogota \| America/Boise \| America/Buenos_Aires \| America/Cambridge_Bay \| America/Campo_Grande \| America/Cancun \| America/Caracas \| America/Catamarca \| America/Cayenne \| America/Cayman \| America/Chicago \| America/Chihuahua \| America/Ciudad_Juarez \| America/Coral_Harbour \| America/Cordoba \| America/Costa_Rica \| America/Coyhaique \| America/Creston \| America/Cuiaba \| America/Curacao \| America/Danmarkshavn \| America/Dawson \| America/Dawson_Creek \| America/Denver \| America/Detroit \| America/Dominica \| America/Edmonton \| America/Eirunepe \| America/El_Salvador \| America/Ensenada \| America/Fort_Nelson \| America/Fort_Wayne \| America/Fortaleza \| America/Glace_Bay \| America/Godthab \| America/Goose_Bay \| America/Grand_Turk \| America/Grenada \| America/Guadeloupe \| America/Guatemala \| America/Guayaquil \| America/Guyana \| America/Halifax \| America/Havana \| America/Hermosillo \| America/Indiana/Indianapolis \| America/Indiana/Knox \| America/Indiana/Marengo \| America/Indiana/Petersburg \| America/Indiana/Tell_City \| America/Indiana/Vevay \| America/Indiana/Vincennes \| America/Indiana/Winamac \| America/Indianapolis \| America/Inuvik \| America/Iqaluit \| America/Jamaica \| America/Jujuy \| America/Juneau \| America/Kentucky/Louisville \| America/Kentucky/Monticello \| America/Knox_IN \| America/Kralendijk \| America/La_Paz \| America/Lima \| America/Los_Angeles \| America/Louisville \| America/Lower_Princes \| America/Maceio \| America/Managua \| America/Manaus \| America/Marigot \| America/Martinique \| America/Matamoros \| America/Mazatlan \| America/Mendoza \| America/Menominee \| America/Merida \| America/Metlakatla \| America/Mexico_City \| America/Miquelon \| America/Moncton \| America/Monterrey \| America/Montevideo \| America/Montreal \| America/Montserrat \| America/Nassau \| America/New_York \| America/Nipigon \| America/Nome \| America/Noronha \| America/North_Dakota/Beulah \| America/North_Dakota/Center \| America/North_Dakota/New_Salem \| America/Nuuk \| America/Ojinaga \| America/Panama \| America/Pangnirtung \| America/Paramaribo \| America/Phoenix \| America/Port-au-Prince \| America/Port_of_Spain \| America/Porto_Acre \| America/Porto_Velho \| America/Puerto_Rico \| America/Punta_Arenas \| America/Rainy_River \| America/Rankin_Inlet \| America/Recife \| America/Regina \| America/Resolute \| America/Rio_Branco \| America/Rosario \| America/Santa_Isabel \| America/Santarem \| America/Santiago \| America/Santo_Domingo \| America/Sao_Paulo \| America/Scoresbysund \| America/Shiprock \| America/Sitka \| America/St_Barthelemy \| America/St_Johns \| America/St_Kitts \| America/St_Lucia \| America/St_Thomas \| America/St_Vincent \| America/Swift_Current \| America/Tegucigalpa \| America/Thule \| America/Thunder_Bay \| America/Tijuana \| America/Toronto \| America/Tortola \| America/Vancouver \| America/Virgin \| America/Whitehorse \| America/Winnipeg \| America/Yakutat \| America/Yellowknife \| Antarctica/Casey \| Antarctica/Davis \| Antarctica/DumontDUrville \| Antarctica/Macquarie \| Antarctica/Mawson \| Antarctica/McMurdo \| Antarctica/Palmer \| Antarctica/Rothera \| Antarctica/South_Pole \| Antarctica/Syowa \| Antarctica/Troll \| Antarctica/Vostok \| Arctic/Longyearbyen \| Asia/Aden \| Asia/Almaty \| Asia/Amman \| Asia/Anadyr \| Asia/Aqtau \| Asia/Aqtobe \| Asia/Ashgabat \| Asia/Ashkhabad \| Asia/Atyrau \| Asia/Baghdad \| Asia/Bahrain \| Asia/Baku \| Asia/Bangkok \| Asia/Barnaul \| Asia/Beirut \| Asia/Bishkek \| Asia/Brunei \| Asia/Calcutta \| Asia/Chita \| Asia/Choibalsan \| Asia/Chongqing \| Asia/Chungking \| Asia/Colombo \| Asia/Dacca \| Asia/Damascus \| Asia/Dhaka \| Asia/Dili \| Asia/Dubai \| Asia/Dushanbe \| Asia/Famagusta \| Asia/Gaza \| Asia/Harbin \| Asia/Hebron \| Asia/Ho_Chi_Minh \| Asia/Hong_Kong \| Asia/Hovd \| Asia/Irkutsk \| Asia/Istanbul \| Asia/Jakarta \| Asia/Jayapura \| Asia/Jerusalem \| Asia/Kabul \| Asia/Kamchatka \| Asia/Karachi \| Asia/Kashgar \| Asia/Kathmandu \| Asia/Katmandu \| Asia/Khandyga \| Asia/Kolkata \| Asia/Krasnoyarsk \| Asia/Kuala_Lumpur \| Asia/Kuching \| Asia/Kuwait \| Asia/Macao \| Asia/Macau \| Asia/Magadan \| Asia/Makassar \| Asia/Manila \| Asia/Muscat \| Asia/Nicosia \| Asia/Novokuznetsk \| Asia/Novosibirsk \| Asia/Omsk \| Asia/Oral \| Asia/Phnom_Penh \| Asia/Pontianak \| Asia/Pyongyang \| Asia/Qatar \| Asia/Qostanay \| Asia/Qyzylorda \| Asia/Rangoon \| Asia/Riyadh \| Asia/Saigon \| Asia/Sakhalin \| Asia/Samarkand \| Asia/Seoul \| Asia/Shanghai \| Asia/Singapore \| Asia/Srednekolymsk \| Asia/Taipei \| Asia/Tashkent \| Asia/Tbilisi \| Asia/Tehran \| Asia/Tel_Aviv \| Asia/Thimbu \| Asia/Thimphu \| Asia/Tokyo \| Asia/Tomsk \| Asia/Ujung_Pandang \| Asia/Ulaanbaatar \| Asia/Ulan_Bator \| Asia/Urumqi \| Asia/Ust-Nera \| Asia/Vientiane \| Asia/Vladivostok \| Asia/Yakutsk \| Asia/Yangon \| Asia/Yekaterinburg \| Asia/Yerevan \| Atlantic/Azores \| Atlantic/Bermuda \| Atlantic/Canary \| Atlantic/Cape_Verde \| Atlantic/Faeroe \| Atlantic/Faroe \| Atlantic/Jan_Mayen \| Atlantic/Madeira \| Atlantic/Reykjavik \| Atlantic/South_Georgia \| Atlantic/St_Helena \| Atlantic/Stanley \| Australia/ACT \| Australia/Adelaide \| Australia/Brisbane \| Australia/Broken_Hill \| Australia/Canberra \| Australia/Currie \| Australia/Darwin \| Australia/Eucla \| Australia/Hobart \| Australia/LHI \| Australia/Lindeman \| Australia/Lord_Howe \| Australia/Melbourne \| Australia/NSW \| Australia/North \| Australia/Perth \| Australia/Queensland \| Australia/South \| Australia/Sydney \| Australia/Tasmania \| Australia/Victoria \| Australia/West \| Australia/Yancowinna \| Brazil/Acre \| Brazil/DeNoronha \| Brazil/East \| Brazil/West \| CET \| CST6CDT \| Canada/Atlantic \| Canada/Central \| Canada/Eastern \| Canada/Mountain \| Canada/Newfoundland \| Canada/Pacific \| Canada/Saskatchewan \| Canada/Yukon \| Chile/Continental \| Chile/EasterIsland \| Cuba \| EET \| EST \| EST5EDT \| Egypt \| Eire \| Etc/GMT \| Etc/GMT+0 \| Etc/GMT+1 \| Etc/GMT+10 \| Etc/GMT+11 \| Etc/GMT+12 \| Etc/GMT+2 \| Etc/GMT+3 \| Etc/GMT+4 \| Etc/GMT+5 \| Etc/GMT+6 \| Etc/GMT+7 \| Etc/GMT+8 \| Etc/GMT+9 \| Etc/GMT-0 \| Etc/GMT-1 \| Etc/GMT-10 \| Etc/GMT-11 \| Etc/GMT-12 \| Etc/GMT-13 \| Etc/GMT-14 \| Etc/GMT-2 \| Etc/GMT-3 \| Etc/GMT-4 \| Etc/GMT-5 \| Etc/GMT-6 \| Etc/GMT-7 \| Etc/GMT-8 \| Etc/GMT-9 \| Etc/GMT0 \| Etc/Greenwich \| Etc/UCT \| Etc/UTC \| Etc/Universal \| Etc/Zulu \| Europe/Amsterdam \| Europe/Andorra \| Europe/Astrakhan \| Europe/Athens \| Europe/Belfast \| Europe/Belgrade \| Europe/Berlin \| Europe/Bratislava \| Europe/Brussels \| Europe/Bucharest \| Europe/Budapest \| Europe/Busingen \| Europe/Chisinau \| Europe/Copenhagen \| Europe/Dublin \| Europe/Gibraltar \| Europe/Guernsey \| Europe/Helsinki \| Europe/Isle_of_Man \| Europe/Istanbul \| Europe/Jersey \| Europe/Kaliningrad \| Europe/Kiev \| Europe/Kirov \| Europe/Kyiv \| Europe/Lisbon \| Europe/Ljubljana \| Europe/London \| Europe/Luxembourg \| Europe/Madrid \| Europe/Malta \| Europe/Mariehamn \| Europe/Minsk \| Europe/Monaco \| Europe/Moscow \| Europe/Nicosia \| Europe/Oslo \| Europe/Paris \| Europe/Podgorica \| Europe/Prague \| Europe/Riga \| Europe/Rome \| Europe/Samara \| Europe/San_Marino \| Europe/Sarajevo \| Europe/Saratov \| Europe/Simferopol \| Europe/Skopje \| Europe/Sofia \| Europe/Stockholm \| Europe/Tallinn \| Europe/Tirane \| Europe/Tiraspol \| Europe/Ulyanovsk \| Europe/Uzhgorod \| Europe/Vaduz \| Europe/Vatican \| Europe/Vienna \| Europe/Vilnius \| Europe/Volgograd \| Europe/Warsaw \| Europe/Zagreb \| Europe/Zaporozhye \| Europe/Zurich \| GB \| GB-Eire \| GMT \| GMT+0 \| GMT-0 \| GMT0 \| Greenwich \| HST \| Hongkong \| Iceland \| Indian/Antananarivo \| Indian/Chagos \| Indian/Christmas \| Indian/Cocos \| Indian/Comoro \| Indian/Kerguelen \| Indian/Mahe \| Indian/Maldives \| Indian/Mauritius \| Indian/Mayotte \| Indian/Reunion \| Iran \| Israel \| Jamaica \| Japan \| Kwajalein \| Libya \| MET \| MST \| MST7MDT \| Mexico/BajaNorte \| Mexico/BajaSur \| Mexico/General \| NZ \| NZ-CHAT \| Navajo \| PRC \| PST8PDT \| Pacific/Apia \| Pacific/Auckland \| Pacific/Bougainville \| Pacific/Chatham \| Pacific/Chuuk \| Pacific/Easter \| Pacific/Efate \| Pacific/Enderbury \| Pacific/Fakaofo \| Pacific/Fiji \| Pacific/Funafuti \| Pacific/Galapagos \| Pacific/Gambier \| Pacific/Guadalcanal \| Pacific/Guam \| Pacific/Honolulu \| Pacific/Johnston \| Pacific/Kanton \| Pacific/Kiritimati \| Pacific/Kosrae \| Pacific/Kwajalein \| Pacific/Majuro \| Pacific/Marquesas \| Pacific/Midway \| Pacific/Nauru \| Pacific/Niue \| Pacific/Norfolk \| Pacific/Noumea \| Pacific/Pago_Pago \| Pacific/Palau \| Pacific/Pitcairn \| Pacific/Pohnpei \| Pacific/Ponape \| Pacific/Port_Moresby \| Pacific/Rarotonga \| Pacific/Saipan \| Pacific/Samoa \| Pacific/Tahiti \| Pacific/Tarawa \| Pacific/Tongatapu \| Pacific/Truk \| Pacific/Wake \| Pacific/Wallis \| Pacific/Yap \| Poland \| Portugal \| ROC \| ROK \| Singapore \| Turkey \| UCT \| US/Alaska \| US/Aleutian \| US/Arizona \| US/Central \| US/East-Indiana \| US/Eastern \| US/Hawaii \| US/Indiana-Starke \| US/Michigan \| US/Mountain \| US/Pacific \| US/Samoa \| UTC \| Universal \| W-SU \| WET \| Zulu` | No | Timezone in IANA continent/city format |
+| `visitLockDisabled` | `boolean` | No | Flag to indicate if location lock is disabled when creating or updating visits |
+| `visitQrCodeAction` | `SHOW-PUBLIC \| SHOW-APP \| SERVE-APP` | No | Action URL to encode in QR code |
+| `quickVisitRules` | `object \| null` | No | Rules for what fields are required when serving a quick visit |
+| `visitRules` | `JsonValue` | No | Send it in the form the matching read shows. |
+| `visitSteps` | `object \| null` | No | — |
+| `visitTagRules` | `object \| < \| <= \| !=, value?: string \| null })[] \| null` | No | Rules for automatically add tags to visits, like prioritized |
+| `waitlistHours` | `object \| null` | No | Hours by day of week |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | Open hours by date in YYYYMMDD format, max 180 dates allowed |
+| `waitlistRejectUnknownCustomers` | `boolean` | No | Flag to indicate if only existing customers may add themselves to waitlists |
+| `website` | `string \| null` | No | Public website |
+| `customStyleUrl` | `string \| null` | No | URL with http or https protocol, disallow private IP addresses |
+| `externalId` | `string \| number` | No | An optional property to use for storing an ID for the location that is manages by some external system |
+| `name` | `string \| null` | No | Name |
+| `publicStyleUrl` | `string \| null` | No | Public stylesheet URL or (only if creating/updating) stylesheet contained in Base64-encoded data URI |
+| `shortName` | `string` | No | Short name for use in URLs |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null,
+  country?: {
+    code?: string,
+    name?: string | null
+  } | null,
+  state?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  street?: string | null,
+  street2?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedPlugins full type">
+
+```text
+{
+  id?: string | number,
+  type?: CUSTOMER-EXTERNAL-SUGGESTIONS | CUSTOMER-EXTERNAL-PROFILE | CUSTOMER-LINKING | DATA-PUSH
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  lat: number,
+  lng: number
+}
+```
+</Accordion>
+
+<Accordion title="expiryRules full type">
+
+```text
+{
+  WAITING?: {
+    state?: COMPLETE,
+    tags?: string[],
+    duration?: number,
+    suppressMessages?: boolean
+  },
+  SERVING?: {
+    state?: WAITING | COMPLETE,
+    tags?: string[],
+    duration?: number,
+    suppressMessages?: boolean
+  },
+  BOOKED?: {
+    state?: COMPLETE,
+    tags?: string[],
+    duration?: number,
+    suppressMessages?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  metric: waitDuration | serveDuration | serveRatio | dropoffRatio | date,
+  target: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="addGoals full type">
+
+```text
+{
+  metric: waitDuration | serveDuration | serveRatio | dropoffRatio | date,
+  target: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="removeGoals full type">
+
+```text
+{
+  metric: waitDuration | serveDuration | serveRatio | dropoffRatio | date,
+  target: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addLabels full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="removeLabels full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="publicTheme full type">
+
+```text
+{
+  bgColor?: string,
+  bgImageUrl?: string | null,
+  contentBgColor?: string,
+  textColor?: string,
+  btnBgColor?: string,
+  btnTextColor?: string,
+  secondaryBtnBgColor?: string,
+  secondaryBtnTextColor?: string,
+  btnBorderRadius?: string | null,
+  headingFont?: string | null,
+  textFont?: string | null,
+  layout?: CENTERED | TWO_COLUMNS_CONTENT_RIGHT | TWO_COLUMNS_CONTENT_LEFT | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTriggers full type">
+
+```text
+{
+  type?: ARRIVED | CONFIRMED | CANCELLED | DELAYED,
+  words?: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savedReplies full type">
+
+```text
+{
+  name?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signUpTriggers full type">
+
+```text
+{
+  words?: string[],
+  serviceWords?: string[],
+  resourceWords?: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quickVisitRules full type">
+
+```text
+{
+  enabled?: boolean,
+  requireCustomerId?: boolean,
+  requiredDataFieldIds?: (string | number)[],
+  requiredResourceCategoryIds?: (string | number)[],
+  requiredServiceCategoryIds?: (string | number)[],
+  requireEmail?: boolean,
+  requireName?: boolean,
+  requireNotes?: boolean,
+  requirePartySize?: boolean,
+  requirePhone?: boolean,
+  requireQuote?: boolean,
+  requireService?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="visitSteps full type">
+
+```text
+{
+  PENDING: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: PENDING
+  },
+  DRAFT: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: DRAFT
+  },
+  BOOKED: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: BOOKED
+  },
+  WAITING: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: WAITING
+  },
+  SERVING: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: SERVING
+  },
+  COMPLETE: {
+    name: string,
+    nextStepId?: PENDING | DRAFT | BOOKED | WAITING | SERVING | COMPLETE | string | number | null,
+    color?: string,
+    order?: number,
+    i18n?: Record<string, JsonValue> | null,
+    state: COMPLETE
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="visitTagRules full type">
+
+```text
+(
+  {
+    tag?: NO-SHOW | CANCELLED | REMOVED | ALERTED | ARRIVED | DELAYED | CONFIRMED | EXPIRED | FLAGGED | IMPORTED | PRIORITIZED | CAPACITY | REJECTED | QUICK,
+    attribute?: string,
+    operator?: == |
+  > |
+>= | < | <= | !=, value?: string | null})[] | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  tue?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  wed?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  thu?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  fri?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sat?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null,
+  sun?: {
+    periods?: {
+      from: string,
+      to: string
+    }[],
+    isOpen?: boolean
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `allowEstWaitToExceedHours` | `boolean \| number \| string \| null` | No | — |
+| `assignedPlugins` | `object[] \| null` | No | — |
+| `bookingAllowOverbooking` | `boolean \| number \| string \| null` | No | — |
+| `bookingHours` | `object \| null` | No | — |
+| `bookingHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `bookingRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `bookingSlotColor` | `string \| number \| null` | No | — |
+| `bookingWaitlistOrder` | `string \| number \| null` | No | — |
+| `businessName` | `string \| number \| null` | No | — |
+| `businessType` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `customerSearchMethod` | `string \| number \| null` | No | — |
+| `customerSessionOverlapMode` | `string \| number \| null` | No | — |
+| `defaultNumServers` | `number \| string \| null` | No | — |
+| `defaultVisitOrderValue` | `number \| string \| null` | No | — |
+| `defaultServeDuration` | `number \| string \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `emailReplyToAddress` | `string \| number \| null` | No | — |
+| `enableResourceAutoAway` | `boolean \| number \| string \| null` | No | — |
+| `enableResourceAwayAtLogout` | `boolean \| number \| string \| null` | No | — |
+| `expiryRules` | `object \| null` | No | — |
+| `externalCustomerIdValidation` | `string \| number \| null` | No | — |
+| `goals` | `object[] \| null` | No | — |
+| `addGoals` | `object[] \| null` | No | — |
+| `removeGoals` | `object[] \| null` | No | — |
+| `hours` | `object \| null` | No | — |
+| `hoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `i18n` | `Record<string, JsonValue> \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isForceClosed` | `boolean \| number \| string \| null` | No | — |
+| `isForceOpen` | `boolean \| number \| string \| null` | No | — |
+| `isGoogleWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `isMaxCapacityActive` | `boolean \| number \| string \| null` | No | — |
+| `isPublicBooking` | `boolean \| number \| string \| null` | No | — |
+| `isPublicCheckIn` | `boolean \| number \| string \| null` | No | — |
+| `isPublicIndexed` | `boolean \| number \| string \| null` | No | — |
+| `isPublicSearch` | `boolean \| number \| string \| null` | No | — |
+| `isPublicWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `logoUrl` | `string \| number \| null` | No | — |
+| `publicLogoUrl` | `string \| number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `addLabels` | `object[] \| null` | No | — |
+| `removeLabels` | `object[] \| null` | No | — |
+| `maxPartySize` | `number \| string \| null` | No | — |
+| `maxPartySizeBookings` | `number \| string \| null` | No | — |
+| `maxServing` | `number \| string \| null` | No | — |
+| `maxServingActive` | `boolean \| number \| string \| null` | No | — |
+| `maxServingIncludeUpcoming` | `boolean \| number \| string \| null` | No | — |
+| `maxWaiting` | `number \| string \| null` | No | — |
+| `maxWaitingActive` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `openWaitlistOnlyAtMaxCapacity` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `publicLocales` | `(string \| number)[] \| null` | No | — |
+| `publicRegistrationHeaderContent` | `string \| number \| null` | No | — |
+| `publicTheme` | `object \| null` | No | — |
+| `recaptchaIpAllowlist` | `(string \| number)[] \| null` | No | — |
+| `recaptchaMinScore` | `number \| string \| null` | No | — |
+| `replyTriggers` | `object[] \| null` | No | — |
+| `resourceCategoryDisplay` | `string \| number \| null` | No | — |
+| `resourceCategoryOpenState` | `string \| number \| null` | No | — |
+| `resourceItemLayout` | `string \| number \| null` | No | — |
+| `savedReplies` | `object[] \| null` | No | — |
+| `serviceCategoryDisplay` | `string \| number \| null` | No | — |
+| `serviceCategoryOpenState` | `string \| number \| null` | No | — |
+| `serviceItemLayout` | `string \| number \| null` | No | — |
+| `showEmailQrCode` | `boolean \| number \| string \| null` | No | — |
+| `signUpTriggers` | `object[] \| null` | No | — |
+| `smsSignupAction` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `ticketPrefix` | `string \| number \| null` | No | — |
+| `ticketPrefixMode` | `string \| number \| null` | No | — |
+| `visitLockDisabled` | `boolean \| number \| string \| null` | No | — |
+| `visitQrCodeAction` | `string \| number \| null` | No | — |
+| `quickVisitRules` | `object \| null` | No | — |
+| `visitRules` | `JsonValue \| null` | No | — |
+| `visitSteps` | `object \| null` | No | — |
+| `visitTagRules` | `object[] \| null` | No | — |
+| `waitlistHours` | `object \| null` | No | — |
+| `waitlistHoursByDate` | `Record<string, JsonValue> \| null` | No | — |
+| `waitlistRejectUnknownCustomers` | `boolean \| number \| string \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `customStyleUrl` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `publicStyleUrl` | `string \| number \| null` | No | — |
+| `shortName` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `coordinates` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: {
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  street?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedPlugins full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bookingHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiryRules full type">
+
+```text
+{
+  WAITING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  SERVING?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null,
+  BOOKED?: {
+    state?: string | number | null,
+    tags?: (string | number)[] | null,
+    duration?: number | string | null,
+    suppressMessages?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeGoals full type">
+
+```text
+{
+  metric?: string | number | null,
+  target?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removeLabels full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publicTheme full type">
+
+```text
+{
+  bgColor?: string | number | null,
+  bgImageUrl?: string | number | null,
+  contentBgColor?: string | number | null,
+  textColor?: string | number | null,
+  btnBgColor?: string | number | null,
+  btnTextColor?: string | number | null,
+  secondaryBtnBgColor?: string | number | null,
+  secondaryBtnTextColor?: string | number | null,
+  btnBorderRadius?: string | number | null,
+  headingFont?: string | number | null,
+  textFont?: string | number | null,
+  layout?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTriggers full type">
+
+```text
+{
+  type?: string | number | null,
+  words?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savedReplies full type">
+
+```text
+{
+  name?: string | number | null,
+  body?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signUpTriggers full type">
+
+```text
+{
+  words?: (string | number)[] | null,
+  serviceWords?: (string | number)[] | null,
+  resourceWords?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quickVisitRules full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  requireCustomerId?: boolean | number | string | null,
+  requiredDataFieldIds?: (string | number)[] | null,
+  requiredResourceCategoryIds?: (string | number)[] | null,
+  requiredServiceCategoryIds?: (string | number)[] | null,
+  requireEmail?: boolean | number | string | null,
+  requireName?: boolean | number | string | null,
+  requireNotes?: boolean | number | string | null,
+  requirePartySize?: boolean | number | string | null,
+  requirePhone?: boolean | number | string | null,
+  requireQuote?: boolean | number | string | null,
+  requireService?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitSteps full type">
+
+```text
+{
+  PENDING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  DRAFT?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  BOOKED?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  WAITING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  SERVING?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null,
+  COMPLETE?: {
+    name?: string | number | null,
+    nextStepId?: string | number | null,
+    color?: string | number | null,
+    order?: number | string | null,
+    i18n?: Record<string, JsonValue> | null,
+    state?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitTagRules full type">
+
+```text
+{
+  tag?: string | number | null,
+  attribute?: string | number | null,
+  operator?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="waitlistHours full type">
+
+```text
+{
+  mon?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  tue?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  wed?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  thu?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  fri?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sat?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null,
+  sun?: {
+    periods?: {
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    isOpen?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  lat?: number | string | null,
+  lng?: number | string | null,
+  geohash?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

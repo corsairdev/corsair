@@ -1,0 +1,106 @@
+---
+title: "Waitwhile API: Sessions"
+sidebarTitle: "Sessions"
+description: "Waitwhile API reference for Sessions: 2 `waitwhile.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Waitwhile API reference](/plugins/waitwhile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`sessions.list`
+
+List the sessions, such as classes, of a location in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.sessions.list({ locationId: 'FejxZ0WWpXTjzIScVEq0', fromDate: '2027-06-01T14:30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `fromDate` | `string` | Yes | Local day and time, such as 2027-06-01T14:30. |
+| `toDate` | `string` | No | Local day and time, such as 2027-06-01T14:30. |
+| `resourceIds` | `(string \| number)[]` | No | Resource identifiers |
+| `serviceIds` | `(string \| number)[]` | No | Service identifiers |
+| `limit` | `number` | No | Records per page, at most 100. Default: 20. |
+| `startAfter` | `string` | No | endAt of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `startAt` | `string \| number \| null` | No | — |
+| `endAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  seriesId?: string | number | null,
+  date?: string | number | null,
+  duration?: number | string | null,
+  serviceId?: string | number | null,
+  resourceIds?: (string | number)[] | null,
+  numSpots?: number | string | null,
+  numBookedSpots?: number | string | null,
+  numAvailableSpots?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailability
+
+`sessions.listAvailability`
+
+List how many places the sessions of a location have left.
+
+**Risk:** `read`
+
+```ts
+await corsair.waitwhile.api.sessions.listAvailability({ locationId: 'FejxZ0WWpXTjzIScVEq0', fromDate: '2027-06-01T14:30', toDate: '2027-06-01T14:30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| number` | Yes | Identifier of location |
+| `fromDate` | `string` | Yes | Local day and time, such as 2027-06-01T14:30. |
+| `toDate` | `string` | Yes | Local day and time, such as 2027-06-01T14:30. |
+| `resourceIds` | `(string \| number)[]` | No | Resource identifiers |
+| `serviceIds` | `(string \| number)[]` | No | Service identifiers |
+| `showMinSpots` | `number` | No | Show slots with at least this many spots available |
+| `isPublic` | `boolean` | No | Show only sessions available to public users |
+| `showBookings` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+
+
+
+---
+
