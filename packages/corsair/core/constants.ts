@@ -778,6 +778,7 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'hotmart',
+	'hyros',
 	'immich',
 	'inngest',
 	'invoiceninja',
@@ -2679,6 +2680,7 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
+	hyros: 'HYROS',
 	immich: 'Immich',
 	inngest: 'Inngest',
 	invoiceninja: 'Invoice Ninja',
@@ -4587,6 +4589,7 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'
+	| 'hyros'
 	| 'immich'
 	| 'inngest'
 	| 'invoiceninja'
