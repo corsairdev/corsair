@@ -1,0 +1,1258 @@
+---
+title: "Fourthwall API: Promotions"
+sidebarTitle: "Promotions"
+description: "Fourthwall API reference for Promotions: 4 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Create a discount for the shop or for memberships, with one code or several. Buyers can use it right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.promotions.create({
+	body: {
+		type: 'MEMBERSHIPS_MULTI',
+		codes: ['Codes'],
+		discount: { type: 'PERCENTAGE', percentage: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: MEMBERSHIPS_MULTI,
+  codes: string[],
+  discount: {
+    type: PERCENTAGE,
+    percentage: number
+  },
+  requirements?: {
+    newMembersOnly: boolean
+  },
+  subscriptionType?: {
+    type: ALL
+  } | {
+    type: ANNUAL
+  } | {
+    type: MONTHLY
+  },
+  tiers?: {
+    type: ALL
+  } | {
+    type: SELECTED,
+    ids: (number | string)[]
+  }
+} | {
+  type: MEMBERSHIPS_SINGLE,
+  code: string,
+  discount: {
+    type: PERCENTAGE,
+    percentage: number
+  },
+  requirements?: {
+    newMembersOnly: boolean
+  },
+  subscriptionType?: {
+    type: ALL
+  } | {
+    type: ANNUAL
+  } | {
+    type: MONTHLY
+  },
+  tiers?: {
+    type: ALL
+  } | {
+    type: SELECTED,
+    ids: (number | string)[]
+  }
+} | {
+  type: SHOP_MULTI,
+  codes: string[],
+  discount: {
+    type: FLAT_RATE,
+    money: {
+      value?: number,
+      currency?: string
+    },
+    freeShipping: boolean
+  } | {
+    type: FREE_SHIPPING
+  } | {
+    type: PERCENTAGE,
+    percentage: number,
+    shipping: Excluded | Included | FreeLowestOnly | Free
+  },
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number,
+      currency?: string
+    }
+  },
+  appliesToProducts?: {
+    productIds: string[],
+    oncePerOrder?: boolean
+  },
+  limits?: {
+    maximumUse?: number,
+    oneUsePerCustomer: boolean
+  }
+} | {
+  type: SHOP_SINGLE,
+  code: string,
+  discount: {
+    type: FLAT_RATE,
+    money: {
+      value?: number,
+      currency?: string
+    },
+    freeShipping: boolean
+  } | {
+    type: FREE_SHIPPING
+  } | {
+    type: PERCENTAGE,
+    percentage: number,
+    shipping: Excluded | Included | FreeLowestOnly | Free
+  },
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number,
+      currency?: string
+    }
+  },
+  appliesToProducts?: {
+    productIds: string[],
+    oncePerOrder?: boolean
+  },
+  limits?: {
+    maximumUse?: number,
+    oneUsePerCustomer: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  usageCount?: number | string | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  codes?: {
+    id?: number | string | null,
+    code?: string | null,
+    usageCount?: number | string | null,
+    status?: string | null
+  }[] | null,
+  discount?: {
+    type?: string | null,
+    percentage?: number | string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    newMembersOnly?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  subscriptionType?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  tiers?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    tiersIds?: string[] | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  codes?: {
+    id?: number | string | null,
+    code?: string | null,
+    usageCount?: number | string | null,
+    status?: string | null
+  }[] | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    percentage?: number | string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    newMembersOnly?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  subscriptionType?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  tiers?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    tiersIds?: string[] | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  usageCount?: number | string | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`promotions.get`
+
+Read one promotion.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.promotions.get({ promotionId: '00aa4abd-5778-4199-8161-0b49b2f212e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  usageCount?: number | string | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  codes?: {
+    id?: number | string | null,
+    code?: string | null,
+    usageCount?: number | string | null,
+    status?: string | null
+  }[] | null,
+  discount?: {
+    type?: string | null,
+    percentage?: number | string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    newMembersOnly?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  subscriptionType?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  tiers?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    tiersIds?: string[] | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  codes?: {
+    id?: number | string | null,
+    code?: string | null,
+    usageCount?: number | string | null,
+    status?: string | null
+  }[] | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    percentage?: number | string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    newMembersOnly?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  subscriptionType?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  tiers?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    tiersIds?: string[] | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  usageCount?: number | string | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`promotions.list`
+
+List promotions, or find some by their codes. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.promotions.list({ page: 0, size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `codes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    type?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    code?: string | null,
+    discount?: {
+      type?: string | null,
+      money?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      freeShipping?: boolean | null
+    } | {
+      type?: string | null,
+      freeProductsType?: {
+        type?: string | null,
+        products?: {
+          variantId?: number | string | null,
+          quantity?: number | string | null
+        }[] | null
+      } | {
+        type?: string | null,
+        products?: {
+          availableVariantIds?: string[] | null,
+          quantity?: number | string | null
+        }[] | null
+      } | null,
+      freeShipping?: boolean | null
+    } | {
+      type?: string | null,
+      lowestOnly?: boolean | null
+    } | {
+      type?: string | null,
+      percentage?: number | string | null,
+      shippingOption?: string | null
+    } | null,
+    status?: string | null,
+    requirements?: {
+      minimumOrderValue?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    usageCount?: number | string | null,
+    limits?: {
+      maximumUsesNumber?: number | string | null,
+      oneUsePerCustomer?: boolean | null
+    } | null,
+    appliesTo?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      excludedProducts?: string[] | null
+    } | {
+      type?: string | null,
+      products?: string[] | null,
+      oncePerOrder?: boolean | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    codes?: {
+      id?: number | string | null,
+      code?: string | null,
+      usageCount?: number | string | null,
+      status?: string | null
+    }[] | null,
+    discount?: {
+      type?: string | null,
+      percentage?: number | string | null
+    } | null,
+    status?: string | null,
+    requirements?: {
+      newMembersOnly?: boolean | null
+    } | null,
+    usageCount?: number | string | null,
+    subscriptionType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    tiers?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      tiersIds?: string[] | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    codes?: {
+      id?: number | string | null,
+      code?: string | null,
+      usageCount?: number | string | null,
+      status?: string | null
+    }[] | null,
+    discount?: {
+      type?: string | null,
+      money?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      freeShipping?: boolean | null
+    } | {
+      type?: string | null,
+      freeProductsType?: {
+        type?: string | null,
+        products?: {
+          variantId?: number | string | null,
+          quantity?: number | string | null
+        }[] | null
+      } | {
+        type?: string | null,
+        products?: {
+          availableVariantIds?: string[] | null,
+          quantity?: number | string | null
+        }[] | null
+      } | null,
+      freeShipping?: boolean | null
+    } | {
+      type?: string | null,
+      lowestOnly?: boolean | null
+    } | {
+      type?: string | null,
+      percentage?: number | string | null,
+      shippingOption?: string | null
+    } | null,
+    status?: string | null,
+    requirements?: {
+      minimumOrderValue?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    limits?: {
+      maximumUsesNumber?: number | string | null,
+      oneUsePerCustomer?: boolean | null
+    } | null,
+    usageCount?: number | string | null,
+    appliesTo?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      excludedProducts?: string[] | null
+    } | {
+      type?: string | null,
+      products?: string[] | null,
+      oncePerOrder?: boolean | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: number | string | null,
+    code?: string | null,
+    discount?: {
+      type?: string | null,
+      percentage?: number | string | null
+    } | null,
+    status?: string | null,
+    requirements?: {
+      newMembersOnly?: boolean | null
+    } | null,
+    usageCount?: number | string | null,
+    subscriptionType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    tiers?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      tiersIds?: string[] | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: number | string | null,
+    code?: string | null,
+    discount?: {
+      type?: string | null,
+      money?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      freeShipping?: boolean | null
+    } | {
+      type?: string | null,
+      freeProductsType?: {
+        type?: string | null,
+        products?: {
+          variantId?: number | string | null,
+          quantity?: number | string | null
+        }[] | null
+      } | {
+        type?: string | null,
+        products?: {
+          availableVariantIds?: string[] | null,
+          quantity?: number | string | null
+        }[] | null
+      } | null,
+      freeShipping?: boolean | null
+    } | {
+      type?: string | null,
+      lowestOnly?: boolean | null
+    } | {
+      type?: string | null,
+      percentage?: number | string | null,
+      shippingOption?: string | null
+    } | null,
+    status?: string | null,
+    requirements?: {
+      minimumOrderValue?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    usageCount?: number | string | null,
+    limits?: {
+      maximumUsesNumber?: number | string | null,
+      oneUsePerCustomer?: boolean | null
+    } | null,
+    appliesTo?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      excludedProducts?: string[] | null
+    } | {
+      type?: string | null,
+      products?: string[] | null,
+      oncePerOrder?: boolean | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`promotions.update`
+
+Change the limits, minimum order or products of a promotion, or start and end it with status. Fields left out keep their values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.promotions.update({
+	promotionId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: { status: 'ENDED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limits?: {
+    maximumUse?: number,
+    oneUsePerCustomer: boolean
+  },
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number,
+      currency?: string
+    }
+  },
+  appliesTo?: {
+    type: string
+  } | {
+    productIds: string[],
+    oncePerOrder?: boolean
+  },
+  status?: LIVE | ENDED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  usageCount?: number | string | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  codes?: {
+    id?: number | string | null,
+    code?: string | null,
+    usageCount?: number | string | null,
+    status?: string | null
+  }[] | null,
+  discount?: {
+    type?: string | null,
+    percentage?: number | string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    newMembersOnly?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  subscriptionType?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  tiers?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    tiersIds?: string[] | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  codes?: {
+    id?: number | string | null,
+    code?: string | null,
+    usageCount?: number | string | null,
+    status?: string | null
+  }[] | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    percentage?: number | string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    newMembersOnly?: boolean | null
+  } | null,
+  usageCount?: number | string | null,
+  subscriptionType?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  tiers?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    tiersIds?: string[] | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  code?: string | null,
+  discount?: {
+    type?: string | null,
+    money?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    freeProductsType?: {
+      type?: string | null,
+      products?: {
+        variantId?: number | string | null,
+        quantity?: number | string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      products?: {
+        availableVariantIds?: string[] | null,
+        quantity?: number | string | null
+      }[] | null
+    } | null,
+    freeShipping?: boolean | null
+  } | {
+    type?: string | null,
+    lowestOnly?: boolean | null
+  } | {
+    type?: string | null,
+    percentage?: number | string | null,
+    shippingOption?: string | null
+  } | null,
+  status?: string | null,
+  requirements?: {
+    minimumOrderValue?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  usageCount?: number | string | null,
+  limits?: {
+    maximumUsesNumber?: number | string | null,
+    oneUsePerCustomer?: boolean | null
+  } | null,
+  appliesTo?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludedProducts?: string[] | null
+  } | {
+    type?: string | null,
+    products?: string[] | null,
+    oncePerOrder?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

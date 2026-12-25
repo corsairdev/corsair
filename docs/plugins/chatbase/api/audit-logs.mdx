@@ -1,0 +1,77 @@
+---
+title: "Chatbase API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Chatbase API reference for Audit Logs: 1 `chatbase.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+List who changed what in the workspace, newest first. It needs the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.auditLogs.list({ entityType: 'agent', startDate: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+| `startDate` | `string \| string` | No | From this day or time on, as YYYY-MM-DD or ISO 8601 |
+| `endDate` | `string \| string` | No | Up to this day or time, as YYYY-MM-DD or ISO 8601 |
+| `entityType` | `agent \| action \| procedure \| widget \| integration \| channel \| conversation \| source \| campaign \| contact \| company \| hipaa_webhook \| audit_log_webhook \| connected_app \| usage_alert \| scheduled_report \| member \| api_key \| billing \| helpdesk \| help_page \| data_field \| test \| mission \| ticket \| lead \| data_submission` | No | Only this kind of thing |
+| `action` | `create \| update \| delete \| send \| cancel \| regenerate \| verify \| transfer \| run \| restore \| view \| retry \| export \| sign_in \| join` | No | Only this kind of change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  entityType?: string | null,
+  entityId?: string | null,
+  userId?: string | null,
+  actorEmail?: string | null,
+  actorName?: string | null,
+  changes?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
