@@ -1,0 +1,264 @@
+---
+title: "WebinarGeek API: Interactions"
+sidebarTitle: "Interactions"
+description: "WebinarGeek API reference for Interactions: 4 `webinargeek.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WebinarGeek API reference](/plugins/webinargeek/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`interactions.delete`
+
+Delete a poll or quiz from an episode, including its question and answer options. Your account must be able to organize webinars.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.webinargeek.api.interactions.delete({ episode_id: 123, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | Episode ID. |
+| `id` | `string \| number` | Yes | Interaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `webinar_id` | `string \| number \| null` | No | — |
+| `episode_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `default_duration` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| string \| number \| null` | No | — |
+| `updated_at` | `number \| string \| string \| number \| null` | No | — |
+| `question` | `string \| number \| null` | No | — |
+| `multiple_options` | `boolean \| number \| string \| null` | No | — |
+| `allow_other` | `boolean \| number \| string \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `show_overall_results` | `boolean \| number \| string \| null` | No | — |
+| `show_correct_answers` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  correct?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`interactions.get`
+
+Get one poll or quiz with its question and answer options.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.interactions.get({ episode_id: 123, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | Episode ID. |
+| `id` | `string \| number` | Yes | Interaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `webinar_id` | `string \| number \| null` | No | — |
+| `episode_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `default_duration` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| string \| number \| null` | No | — |
+| `updated_at` | `number \| string \| string \| number \| null` | No | — |
+| `question` | `string \| number \| null` | No | — |
+| `multiple_options` | `boolean \| number \| string \| null` | No | — |
+| `allow_other` | `boolean \| number \| string \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `show_overall_results` | `boolean \| number \| string \| null` | No | — |
+| `show_correct_answers` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  correct?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResults
+
+`interactions.getResults`
+
+Get the votes per answer of a poll or quiz, for one broadcast or the whole episode.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.interactions.getResults({ episode_id: 123, id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | ID of the episode. |
+| `id` | `string \| number` | Yes | ID of the interaction. |
+| `broadcast_id` | `string \| number` | No | ID of a broadcast in the episode. For a just-in-time broadcast (active_jit: true), the results cover the broadcasts that were created from it. If omitted, the results cover all broadcasts of the episode, without test broadcasts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interaction_id` | `string \| number \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `total_votes` | `number \| string \| null` | No | — |
+| `correct_votes` | `number \| string \| null` | No | — |
+| `options` | `object[]` | Yes | — |
+| `other_votes` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  webinar_id?: string | number | null,
+  episode_id?: string | number | null,
+  broadcast_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  correct?: boolean | number | string | null,
+  votes?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`interactions.list`
+
+List the polls and quizzes for an episode in your account. Other interaction types are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.interactions.list({ episode_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | Episode ID. |
+| `order` | `created_at` | No | Field used to order interactions. Interactions with the same creation time are ordered by ID in the same sort direction. |
+| `sort` | `desc \| asc` | No | Sort direction |
+| `page` | `number` | No | Page number, starting at 1. Zero and negative values return HTTP 400. |
+| `per_page` | `number` | No | Number of interactions per page (max 1000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| string \| null` | No | — |
+| `interactions` | `object[]` | Yes | — |
+| `pages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interactions full type">
+
+```text
+{
+  id?: string | number | null,
+  webinar_id?: string | number | null,
+  episode_id?: string | number | null,
+  type?: string | number | null,
+  title?: string | number | null,
+  default_duration?: number | string | null,
+  created_at?: number | string | string | number | null,
+  updated_at?: number | string | string | number | null,
+  question?: string | number | null,
+  multiple_options?: boolean | number | string | null,
+  allow_other?: boolean | number | string | null,
+  options?: {
+    id?: string | number | null,
+    label?: string | number | null,
+    correct?: boolean | number | string | null
+  }[] | null,
+  show_overall_results?: boolean | number | string | null,
+  show_correct_answers?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  next?: string | number | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

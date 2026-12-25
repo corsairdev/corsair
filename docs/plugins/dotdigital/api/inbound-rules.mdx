@@ -1,0 +1,323 @@
+---
+title: "Dotdigital API: Inbound Rules"
+sidebarTitle: "Inbound Rules"
+description: "Dotdigital API reference for Inbound Rules: 5 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboundRules.create`
+
+Create a rule that acts on incoming messages, such as an automatic reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.inboundRules.create({
+	channel: 'sms',
+	inbound: '447123123123',
+	keyword: 'HELP',
+	action: 'replyMessage',
+	actionData: {
+		messageParts: [{ type: 'text/plain', data: 'We will call you back.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `sms \| fbMessenger \| appMessaging \| email \| whatsApp \| rcs` | Yes | Type of channel |
+| `inbound` | `string` | No | Inbound message identifier - number, profile id, fb page name. Use a value of '*' for matching any |
+| `keyword` | `string` | No | Comma delimited keyword(s) that we are going to search for in the message |
+| `action` | `startChat \| replyMessage \| profileUpdate` | Yes | Type of action to take after successful match |
+| `actionData` | `object` | No | Defines options for picked action |
+
+<AccordionGroup>
+<Accordion title="actionData full type">
+
+```text
+{
+  chatTeamId?: string | number,
+  messageParts?: {
+    name?: string,
+    type: string,
+    url?: string,
+    data?: string,
+    size?: number
+  }[],
+  profileUpdate?: {
+    propertyName?: string,
+    propertyValue?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `channel` | `string \| number \| boolean \| null` | No | — |
+| `inbound` | `string \| number \| boolean \| null` | No | — |
+| `keyword` | `string \| number \| boolean \| null` | No | — |
+| `action` | `string \| number \| boolean \| null` | No | — |
+| `actionData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actionData full type">
+
+```text
+{
+  chatTeamId?: string | number | null,
+  messageParts?: {
+    name?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    url?: string | number | boolean | null,
+    data?: string | number | boolean | null,
+    size?: number | string | null
+  }[] | null,
+  profileUpdate?: {
+    propertyName?: string | number | boolean | null,
+    propertyValue?: string | number | boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`inboundRules.delete`
+
+Delete a rule for incoming messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.inboundRules.delete({ messageRulesId: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageRulesId` | `string \| number` | Yes | The message rule id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`inboundRules.get`
+
+Get a rule for incoming messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.inboundRules.get({ messageRulesId: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageRulesId` | `string \| number` | Yes | The message rule id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `channel` | `string \| number \| boolean \| null` | No | — |
+| `inbound` | `string \| number \| boolean \| null` | No | — |
+| `keyword` | `string \| number \| boolean \| null` | No | — |
+| `action` | `string \| number \| boolean \| null` | No | — |
+| `actionData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actionData full type">
+
+```text
+{
+  chatTeamId?: string | number | null,
+  messageParts?: {
+    name?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    url?: string | number | boolean | null,
+    data?: string | number | boolean | null,
+    size?: number | string | null
+  }[] | null,
+  profileUpdate?: {
+    propertyName?: string | number | boolean | null,
+    propertyValue?: string | number | boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inboundRules.list`
+
+List rules for incoming messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.inboundRules.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: string | number | boolean | null,
+  inbound?: string | number | boolean | null,
+  keyword?: string | number | boolean | null,
+  action?: string | number | boolean | null,
+  actionData?: {
+    chatTeamId?: string | number | null,
+    messageParts?: {
+      name?: string | number | boolean | null,
+      type?: string | number | boolean | null,
+      url?: string | number | boolean | null,
+      data?: string | number | boolean | null,
+      size?: number | string | null
+    }[] | null,
+    profileUpdate?: {
+      propertyName?: string | number | boolean | null,
+      propertyValue?: string | number | boolean | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inboundRules.update`
+
+Change a rule for incoming messages. Send every value you want to keep, since one you leave out can be reset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.inboundRules.update({
+	messageRulesId: '1024',
+	channel: 'sms',
+	keyword: 'HELP',
+	action: 'startChat',
+	actionData: { chatTeamId: 'Customer_Services' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageRulesId` | `string \| number` | Yes | The message rule id |
+| `channel` | `sms \| fbMessenger \| appMessaging \| email \| whatsApp \| rcs` | No | Type of channel |
+| `inbound` | `string` | No | Inbound message identifier - number, profile id, fb page name. Use a value of '*' for matching any |
+| `keyword` | `string` | No | Comma delimited keyword(s) that we are going to search for in the message |
+| `action` | `startChat \| replyMessage \| profileUpdate` | No | Type of action to take after successful match |
+| `actionData` | `object` | No | Defines options for picked action |
+
+<AccordionGroup>
+<Accordion title="actionData full type">
+
+```text
+{
+  chatTeamId?: string | number,
+  messageParts?: {
+    name?: string,
+    type: string,
+    url?: string,
+    data?: string,
+    size?: number
+  }[],
+  profileUpdate?: {
+    propertyName?: string,
+    propertyValue?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `channel` | `string \| number \| boolean \| null` | No | — |
+| `inbound` | `string \| number \| boolean \| null` | No | — |
+| `keyword` | `string \| number \| boolean \| null` | No | — |
+| `action` | `string \| number \| boolean \| null` | No | — |
+| `actionData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actionData full type">
+
+```text
+{
+  chatTeamId?: string | number | null,
+  messageParts?: {
+    name?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    url?: string | number | boolean | null,
+    data?: string | number | boolean | null,
+    size?: number | string | null
+  }[] | null,
+  profileUpdate?: {
+    propertyName?: string | number | boolean | null,
+    propertyValue?: string | number | boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

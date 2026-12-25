@@ -1,0 +1,1119 @@
+---
+title: "GetAccept API: Envelopes"
+sidebarTitle: "Envelopes"
+description: "GetAccept API reference for Envelopes: 7 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`envelopes.create`
+
+Create an envelope of draft documents from templates or uploaded files. Lock it with envelopes.seal to get the signing links.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.envelopes.create({
+	body: {
+		recipients: [{ email: 'sam@example.org' }],
+		documents: [{ name: 'Acme', requirement: 'required', template_id: 'a1b2c3' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  external_id?: number | string,
+  welcome_message?: string,
+  recipients: {
+    email: string,
+    role_name?: string,
+    fullname?: string,
+    first_name?: string,
+    last_name?: string,
+    mobile?: string,
+    title?: string,
+    company_name?: string,
+    company_number?: string,
+    signing_group_id?: number | string | null
+  }[],
+  signing_groups?: {
+    id: number | string,
+    name: string,
+    required_signatures?: number
+  }[],
+  documents: {
+    type?: string,
+    value?: number,
+    external_id?: number | string,
+    custom_fields?: {
+      id?: number | string,
+      name?: string,
+      value: string | number | boolean
+    }[],
+    custom_images?: {
+      file_id: number | string,
+      name?: string,
+      id?: number | string
+    }[],
+    attachments?: {
+      id?: number | string | null,
+      title?: string,
+      description?: string,
+      type?: external | file | upload,
+      url?: string,
+      filename?: string,
+      size?: number,
+      published?: boolean,
+      library?: boolean,
+      restrict_access?: boolean,
+      require_view?: boolean
+    }[],
+    custom_pricing_tables?: {
+      id: number | string,
+      display_name?: string | null,
+      pre_calculated?: boolean | null,
+      summary_values?: {
+        display_name?: string | null,
+        price?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        base_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax_breakdown?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        combined_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        subtotal_before_discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        extended_summaries?: {
+          column_id?: number | string | null,
+          display_name?: string | null,
+          enabled?: boolean,
+          name?: string | null,
+          unit?: currency | percentage | unknown | null,
+          value?: string | null
+        }[]
+      },
+      currency_settings?: {
+        currency?: string,
+        locale?: string
+      } | null,
+      external_id?: number | string | null,
+      locked?: boolean | null,
+      sections: {
+        id: number | string,
+        display_name?: string | null,
+        columns?: {
+          column_id?: number | string | null,
+          display_name?: string | null
+        }[] | null,
+        show_discount_in_price_column?: boolean,
+        section_summary?: {
+          display_name?: string | null,
+          price?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          discount?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          tax?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          base_subtotal?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          tax_breakdown?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          combined_subtotal?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          subtotal_before_discount?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          extended_summaries?: {
+            column_id?: number | string | null,
+            display_name?: string | null,
+            enabled?: boolean,
+            name?: string | null,
+            unit?: currency | percentage | unknown | null,
+            value?: string | null
+          }[]
+        },
+        rows: {
+          values: {
+            column_id: number | string,
+            value: string | null,
+            is_image?: boolean,
+            is_markdown?: boolean
+          }[],
+          discount_flat_fee?: boolean | null,
+          discount_calculated_from?: price | totalPrice | null,
+          tax_flat_fee?: boolean | null,
+          external_id?: number | string | null,
+          optional_product?: boolean | null,
+          variable_quantity?: boolean | null
+        }[]
+      }[]
+    }[] | null,
+    video_id?: number | string,
+    tags?: string,
+    custom_data?: {
+      properties: {
+        key: string,
+        value: string | number | boolean,
+        value_type?: string | number | boolean | setValues,
+        label?: string
+      }[]
+    },
+    company_name?: string,
+    company_number?: string,
+    name: string,
+    template_id?: number | string,
+    file_id?: number | string,
+    requirement: required | optional,
+    order_num?: number
+  }[],
+  settings?: {
+    expiration_date?: number,
+    sign_copy_emails?: string[] | null,
+    is_private?: boolean
+  },
+  auth?: {
+    verification?: {
+      sms?: boolean,
+      qna?: {
+        question: string,
+        answer: string
+      }
+    },
+    signing?: {
+      sms?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `number \| string \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `signing_groups` | `object[] \| null` | No | — |
+| `welcome_message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: number | string | null,
+  template_id?: number | string | null,
+  requirement?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  signing_group_id?: number | string | null,
+  role?: string | null,
+  personal_link?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signing_groups full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  required_signatures?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndSend
+
+`envelopes.createAndSend`
+
+Create an envelope from templates or uploaded files and email each recipient a link to sign it now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.envelopes.createAndSend({
+	body: {
+		recipients: [{ email: 'sam@example.org' }],
+		documents: [{ name: 'Acme', requirement: 'required', template_id: 'a1b2c3' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  external_id?: number | string,
+  welcome_message?: string,
+  recipients: {
+    email: string,
+    role_name?: string,
+    fullname?: string,
+    first_name?: string,
+    last_name?: string,
+    mobile?: string,
+    title?: string,
+    company_name?: string,
+    company_number?: string,
+    signing_group_id?: number | string | null
+  }[],
+  signing_groups?: {
+    id: number | string,
+    name: string,
+    required_signatures?: number
+  }[],
+  documents: {
+    type?: string,
+    value?: number,
+    external_id?: number | string,
+    custom_fields?: {
+      id?: number | string,
+      name?: string,
+      value: string | number | boolean
+    }[],
+    custom_images?: {
+      file_id: number | string,
+      name?: string,
+      id?: number | string
+    }[],
+    attachments?: {
+      id?: number | string | null,
+      title?: string,
+      description?: string,
+      type?: external | file | upload,
+      url?: string,
+      filename?: string,
+      size?: number,
+      published?: boolean,
+      library?: boolean,
+      restrict_access?: boolean,
+      require_view?: boolean
+    }[],
+    custom_pricing_tables?: {
+      id: number | string,
+      display_name?: string | null,
+      pre_calculated?: boolean | null,
+      summary_values?: {
+        display_name?: string | null,
+        price?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        base_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax_breakdown?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        combined_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        subtotal_before_discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        extended_summaries?: {
+          column_id?: number | string | null,
+          display_name?: string | null,
+          enabled?: boolean,
+          name?: string | null,
+          unit?: currency | percentage | unknown | null,
+          value?: string | null
+        }[]
+      },
+      currency_settings?: {
+        currency?: string,
+        locale?: string
+      } | null,
+      external_id?: number | string | null,
+      locked?: boolean | null,
+      sections: {
+        id: number | string,
+        display_name?: string | null,
+        columns?: {
+          column_id?: number | string | null,
+          display_name?: string | null
+        }[] | null,
+        show_discount_in_price_column?: boolean,
+        section_summary?: {
+          display_name?: string | null,
+          price?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          discount?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          tax?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          base_subtotal?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          tax_breakdown?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          combined_subtotal?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          subtotal_before_discount?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: {
+              value?: string | null,
+              flat_fee?: boolean | null,
+              enabled?: boolean | null,
+              display_name?: string | null,
+              rates?: JsonValue[]
+            }[]
+          },
+          extended_summaries?: {
+            column_id?: number | string | null,
+            display_name?: string | null,
+            enabled?: boolean,
+            name?: string | null,
+            unit?: currency | percentage | unknown | null,
+            value?: string | null
+          }[]
+        },
+        rows: {
+          values: {
+            column_id: number | string,
+            value: string | null,
+            is_image?: boolean,
+            is_markdown?: boolean
+          }[],
+          discount_flat_fee?: boolean | null,
+          discount_calculated_from?: price | totalPrice | null,
+          tax_flat_fee?: boolean | null,
+          external_id?: number | string | null,
+          optional_product?: boolean | null,
+          variable_quantity?: boolean | null
+        }[]
+      }[]
+    }[] | null,
+    video_id?: number | string,
+    tags?: string,
+    custom_data?: {
+      properties: {
+        key: string,
+        value: string | number | boolean,
+        value_type?: string | number | boolean | setValues,
+        label?: string
+      }[]
+    },
+    company_name?: string,
+    company_number?: string,
+    name: string,
+    template_id?: number | string,
+    file_id?: number | string,
+    requirement: required | optional,
+    order_num?: number
+  }[],
+  settings?: {
+    expiration_date?: number,
+    sign_copy_emails?: string[] | null,
+    is_private?: boolean
+  },
+  auth?: {
+    verification?: {
+      sms?: boolean,
+      qna?: {
+        question: string,
+        answer: string
+      }
+    },
+    signing?: {
+      sms?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `number \| string \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `signing_groups` | `object[] \| null` | No | — |
+| `welcome_message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: number | string | null,
+  template_id?: number | string | null,
+  requirement?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  signing_group_id?: number | string | null,
+  role?: string | null,
+  personal_link?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signing_groups full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  required_signatures?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`envelopes.delete`
+
+Delete an envelope. Its documents stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.envelopes.delete({ envelopeId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`envelopes.get`
+
+Read an envelope with its documents, their status and the recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.envelopes.get({ envelopeId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `document_ids` | `(number \| string)[]` | Yes | — |
+| `documents` | `object[]` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+| `signing_groups` | `object[] \| null` | No | — |
+| `welcome_message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: number | string | null,
+  template_id?: number | string | null,
+  requirement?: string | null,
+  status?: string | null,
+  sign_date?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  signing_group_id?: number | string | null,
+  role?: string | null,
+  status?: string | null,
+  sign_date?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="signing_groups full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  required_signatures?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`envelopes.list`
+
+List envelopes. An envelope holds several documents that are signed in one go.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.envelopes.list({ offset: 0, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopes` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="envelopes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  external_id?: number | string | null,
+  welcome_message?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  documents?: {
+    id?: number | string | null,
+    template_id?: number | string | null,
+    requirement?: string | null,
+    status?: string | null,
+    sign_date?: string | null
+  }[] | null,
+  recipients?: {
+    id?: number | string | null,
+    email?: string | null,
+    signing_group_id?: number | string | null,
+    role?: string | null,
+    status?: string | null,
+    sign_date?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seal
+
+`envelopes.seal`
+
+Lock all documents of an envelope and get a personal signing link for each recipient. GetAccept sends no email, so share the links yourself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.envelopes.seal({ envelopeId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `document_ids` | `(number \| string)[] \| null` | No | — |
+| `signing_groups` | `object[] \| null` | No | — |
+| `welcome_message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signing_groups full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  required_signatures?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  signing_group_id?: number | string | null,
+  role?: string | null,
+  personal_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`envelopes.update`
+
+Edit the name, your own ID or the welcome message of an envelope. Recipients see the message above the documents. Fields left out keep their values.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.envelopes.update({
+	envelopeId: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  external_id?: number | string,
+  welcome_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_id` | `number \| string \| null` | No | — |
+| `welcome_message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
