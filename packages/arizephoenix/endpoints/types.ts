@@ -5,7 +5,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -23,6 +24,17 @@ const map = z.record(z.string(), z.json());
 const gid = z
 	.string()
 	.regex(/^[A-Za-z0-9+]+={0,2}$/, 'Give the id as the list operations show it');
+/** Phoenix saves a verdict without any of these too, and it can replace a real one. */
+const verdict = z
+	.strictObject({
+		label: z.string().min(1).optional().describe('The verdict in a word'),
+		score: z.number().optional().describe('The verdict as a number'),
+		explanation: z.string().min(1).optional().describe('Why'),
+	})
+	.refine(
+		(value) => Object.values(value).some((part) => part !== undefined),
+		'Give at least one of label, score and explanation',
+	);
 /** Names of prompts, tags and evaluators. */
 const slug = z
 	.string()
@@ -44,7 +56,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'annotationConfigs.create': z
 		.strictObject({
@@ -87,11 +101,15 @@ export const arizephoenixEndpointInputSchemas = {
 			'CATEGORICAL takes no lower_bound and upper_bound',
 		),
 	'annotationConfigs.get': z.strictObject({
-		config: segment.describe('Kind of verdict, by id or name'),
+		config: segment.describe(
+			'Kind of verdict, by id or name. Use the id when there is a / in the name',
+		),
 	}),
 	'annotationConfigs.update': z
 		.strictObject({
-			config: segment.describe('Kind of verdict, by id or name'),
+			config: segment.describe(
+				'Kind of verdict, by id or name. Use the id when there is a / in the name',
+			),
 			name: z.string().min(1).optional().describe('New name'),
 			description: z.string().optional().describe('What it is for'),
 			optimization_direction: z
@@ -126,7 +144,9 @@ export const arizephoenixEndpointInputSchemas = {
 		),
 	}),
 	'annotationConfigs.listOfProject': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 		cursor: z
 			.string()
 			.min(1)
@@ -138,19 +158,31 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'annotationConfigs.addToProject': z.strictObject({
-		project: segment.describe('Project, by id or name'),
-		config: segment.describe('Kind of verdict, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
+		config: segment.describe(
+			'Kind of verdict, by id or name. Use the id when there is a / in the name',
+		),
 	}),
 	'annotationConfigs.removeFromProject': z.strictObject({
-		project: segment.describe('Project, by id or name'),
-		config: segment.describe('Kind of verdict, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
+		config: segment.describe(
+			'Kind of verdict, by id or name. Use the id when there is a / in the name',
+		),
 	}),
 	'annotations.listOfSpans': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			span_ids: z
 				.array(z.string().min(1))
 				.min(1)
@@ -184,7 +216,9 @@ export const arizephoenixEndpointInputSchemas = {
 				.min(1)
 				.max(10000)
 				.optional()
-				.describe('Records to give. Left out, up to 100'),
+				.describe(
+					'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+				),
 		})
 		.refine(
 			(value) => value.span_ids || value.identifier,
@@ -192,7 +226,9 @@ export const arizephoenixEndpointInputSchemas = {
 		),
 	'annotations.deleteOfSpans': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			name: z.string().min(1).describe('Name of the verdicts'),
 			identifier: z
 				.string()
@@ -213,12 +249,18 @@ export const arizephoenixEndpointInputSchemas = {
 				.describe('Only those saved before this time'),
 		})
 		.refine(
+			(value) => value.start_time >= '2000',
+			'Give the real start of the range',
+		)
+		.refine(
 			(value) => Date.parse(value.start_time) < Date.parse(value.end_time),
 			'start_time has to be before end_time',
 		),
 	'annotations.listOfTraces': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			trace_ids: z
 				.array(z.string().min(1))
 				.min(1)
@@ -252,7 +294,9 @@ export const arizephoenixEndpointInputSchemas = {
 				.min(1)
 				.max(10000)
 				.optional()
-				.describe('Records to give. Left out, up to 100'),
+				.describe(
+					'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+				),
 		})
 		.refine(
 			(value) => value.trace_ids || value.identifier,
@@ -260,7 +304,9 @@ export const arizephoenixEndpointInputSchemas = {
 		),
 	'annotations.deleteOfTraces': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			name: z.string().min(1).describe('Name of the verdicts'),
 			identifier: z
 				.string()
@@ -281,12 +327,18 @@ export const arizephoenixEndpointInputSchemas = {
 				.describe('Only those saved before this time'),
 		})
 		.refine(
+			(value) => value.start_time >= '2000',
+			'Give the real start of the range',
+		)
+		.refine(
 			(value) => Date.parse(value.start_time) < Date.parse(value.end_time),
 			'start_time has to be before end_time',
 		),
 	'annotations.listOfSessions': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			session_ids: z
 				.array(z.string().min(1))
 				.min(1)
@@ -320,7 +372,9 @@ export const arizephoenixEndpointInputSchemas = {
 				.min(1)
 				.max(10000)
 				.optional()
-				.describe('Records to give. Left out, up to 100'),
+				.describe(
+					'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+				),
 		})
 		.refine(
 			(value) => value.session_ids || value.identifier,
@@ -328,7 +382,9 @@ export const arizephoenixEndpointInputSchemas = {
 		),
 	'annotations.deleteOfSessions': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			name: z.string().min(1).describe('Name of the verdicts'),
 			identifier: z
 				.string()
@@ -349,6 +405,10 @@ export const arizephoenixEndpointInputSchemas = {
 				.describe('Only those saved before this time'),
 		})
 		.refine(
+			(value) => value.start_time >= '2000',
+			'Give the real start of the range',
+		)
+		.refine(
 			(value) => Date.parse(value.start_time) < Date.parse(value.end_time),
 			'start_time has to be before end_time',
 		),
@@ -364,7 +424,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'datasetLabels.create': z.strictObject({
 		name: z.string().min(1).describe('Name that no label has yet'),
@@ -424,7 +486,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'datasets.get': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -445,7 +509,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'datasets.create': z.strictObject({
 		name: z.string().min(1).describe('Name that no dataset has yet'),
@@ -498,11 +564,6 @@ export const arizephoenixEndpointInputSchemas = {
 						.record(z.string(), open)
 						.optional()
 						.describe('More facts about it'),
-					splits: z
-						.array(z.string().min(1))
-						.min(1)
-						.optional()
-						.describe('Splits it belongs to, by name. New ones are made'),
 					span_id: z
 						.string()
 						.min(1)
@@ -515,7 +576,7 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.describe(
-				'Examples to add, up to 1000. One that is in the dataset already is skipped',
+				'Examples to add, up to 1000. One that is in the dataset already is skipped and stays in its splits. Put new ones in a split with datasetSplits.update',
 			),
 	}),
 	'datasets.listExamples': z.strictObject({
@@ -534,10 +595,10 @@ export const arizephoenixEndpointInputSchemas = {
 	'datasets.deleteExamples': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
 		example_ids: z
-			.array(gid)
+			.array(z.string().min(1))
 			.min(1)
 			.max(1000)
-			.describe('Examples, from datasets.listExamples'),
+			.describe('Examples, by id or node_id from datasets.listExamples'),
 	}),
 	'datasetSplits.list': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -552,7 +613,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'datasetSplits.create': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -571,11 +634,13 @@ export const arizephoenixEndpointInputSchemas = {
 			.optional()
 			.describe('More facts about it, by your own names'),
 		example_ids: z
-			.array(gid)
+			.array(z.string().min(1))
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Examples to put in, from datasets.listExamples'),
+			.describe(
+				'Examples to put in, by id or node_id from datasets.listExamples',
+			),
 	}),
 	'datasetSplits.update': z
 		.strictObject({
@@ -596,13 +661,15 @@ export const arizephoenixEndpointInputSchemas = {
 				.optional()
 				.describe('New facts, in place of all old ones'),
 			add_example_ids: z
-				.array(gid)
+				.array(z.string().min(1))
 				.min(1)
 				.max(1000)
 				.optional()
-				.describe('Examples to put in'),
+				.describe(
+					'Examples to put in, by id or node_id from datasets.listExamples',
+				),
 			remove_example_ids: z
-				.array(gid)
+				.array(z.string().min(1))
 				.min(1)
 				.max(1000)
 				.optional()
@@ -662,7 +729,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'evaluators.createLlm': z.strictObject({
 		name: slug.describe('Name that no evaluator has yet'),
@@ -740,7 +809,9 @@ export const arizephoenixEndpointInputSchemas = {
 		evaluator_id: segment.describe('Evaluator, from evaluators.list'),
 	}),
 	'evaluators.listVersions': z.strictObject({
-		evaluator_id: segment.describe('Evaluator, from evaluators.list'),
+		evaluator_id: segment.describe(
+			'Evaluator of type code, from evaluators.list',
+		),
 		cursor: z
 			.string()
 			.min(1)
@@ -752,10 +823,14 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'projectEvaluators.list': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 		cursor: z
 			.string()
 			.min(1)
@@ -767,54 +842,73 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
-	'projectEvaluators.create': z.strictObject({
-		project: segment.describe('Project, by id or name'),
-		name: slug.describe('Name that no other evaluator of the project has'),
-		evaluator_id: gid.describe(
-			'Evaluator, from evaluators.list. Those of type builtin only work on datasets',
+	'projectEvaluators.create': z
+		.strictObject({
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
+			name: slug.describe('Name that no other evaluator of the project has'),
+			evaluator_id: gid.describe(
+				'Evaluator, from evaluators.list. Those of type builtin only work on datasets',
+			),
+			evaluation_target: z
+				.enum(['SPAN', 'TRACE', 'SESSION'])
+				.describe('What it judges: single spans, whole traces or whole chats'),
+			sampling_rate: z
+				.number()
+				.min(0)
+				.max(1)
+				.describe(
+					'Share of new traces, spans or chats to judge, from 0 to 1. Each one is a model call',
+				),
+			filter_condition: z
+				.string()
+				.optional()
+				.describe(
+					"Only those that fit, such as span_kind == 'LLM'. Empty means all",
+				),
+			enabled: z.boolean().describe('true starts judging right away'),
+			input_mapping: z
+				.strictObject({
+					path_mapping: z
+						.record(z.string(), id)
+						.optional()
+						.describe('Input of the evaluator, then where its value is'),
+					literal_mapping: z
+						.record(z.string(), open)
+						.optional()
+						.describe('Input of the evaluator, then a fixed value'),
+				})
+				.optional()
+				.describe(
+					'What the evaluator gets. input_schema in evaluators.get shows what it takes',
+				),
+			evaluation_delay_seconds: z
+				.number()
+				.int()
+				.min(0)
+				.max(86400)
+				.optional()
+				.describe(
+					'Only for TRACE and SESSION: quiet time to wait before it judges',
+				),
+			tracing_enabled: z
+				.boolean()
+				.optional()
+				.describe(
+					'Left out, Phoenix also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none',
+				),
+		})
+		.refine(
+			(value) =>
+				value.evaluation_target !== 'SPAN' ||
+				value.evaluation_delay_seconds === undefined,
+			'evaluation_delay_seconds is only for TRACE and SESSION',
 		),
-		evaluation_target: z
-			.enum(['SPAN', 'TRACE', 'SESSION'])
-			.describe('What it judges: single spans, whole traces or whole chats'),
-		sampling_rate: z
-			.number()
-			.min(0)
-			.max(1)
-			.describe(
-				'Share of new traces, spans or chats to judge, from 0 to 1. Each one is a model call',
-			),
-		filter_condition: z
-			.string()
-			.optional()
-			.describe(
-				"Only those that fit, such as span_kind == 'LLM'. Empty means all",
-			),
-		enabled: z.boolean().describe('true starts judging right away'),
-		input_mapping: z
-			.strictObject({
-				path_mapping: z
-					.record(z.string(), id)
-					.optional()
-					.describe('Input of the evaluator, then where its value is'),
-				literal_mapping: z
-					.record(z.string(), open)
-					.optional()
-					.describe('Input of the evaluator, then a fixed value'),
-			})
-			.optional()
-			.describe(
-				'What the evaluator gets. input_schema in evaluators.get shows what it takes',
-			),
-		evaluation_delay_seconds: z
-			.number()
-			.int()
-			.min(0)
-			.max(86400)
-			.optional()
-			.describe('Time to wait before it judges'),
-	}),
 	'projectEvaluators.get': z.strictObject({
 		project_evaluator_id: segment.describe(
 			'Evaluator of the project, from projectEvaluators.list',
@@ -860,7 +954,15 @@ export const arizephoenixEndpointInputSchemas = {
 				.min(0)
 				.max(86400)
 				.optional()
-				.describe('Time to wait before it judges'),
+				.describe(
+					'Only for TRACE and SESSION: quiet time to wait before it judges',
+				),
+			tracing_enabled: z
+				.boolean()
+				.optional()
+				.describe(
+					'Left out, Phoenix also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none',
+				),
 		})
 		.refine(
 			({ project_evaluator_id: _, ...rest }) =>
@@ -885,7 +987,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'datasetEvaluators.create': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -959,7 +1063,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'experiments.create': z.strictObject({
 		dataset_id: segment.describe('Dataset, from datasets.list'),
@@ -1028,7 +1134,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'experiments.getResults': z.strictObject({
 		experiment_id: segment.describe('Experiment, from experiments.list'),
@@ -1042,9 +1150,13 @@ export const arizephoenixEndpointInputSchemas = {
 	'experiments.setTag': z.strictObject({
 		experiment_id: segment.describe('Experiment, from experiments.list'),
 		name: slug.describe(
-			'Tag. When another experiment of the dataset has it, it moves here',
+			'Tag. When another experiment of the dataset has it, it moves here. baseline is the one that Phoenix compares all others with',
 		),
-		description: z.string().min(1).optional().describe('What it means'),
+		description: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('What it means. Left out, a description it had is cleared'),
 	}),
 	'experiments.removeTag': z.strictObject({
 		experiment_id: segment.describe('Experiment, from experiments.list'),
@@ -1063,12 +1175,14 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'experimentRuns.create': z.strictObject({
 		experiment_id: segment.describe('Experiment, from experiments.list'),
 		example_id: gid.describe(
-			'Example that was run, from datasets.listExamples',
+			'Example that was run, by node_id from datasets.listExamples',
 		),
 		repetition_number: z
 			.number()
@@ -1111,23 +1225,20 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'experimentRuns.evaluate': z
 		.strictObject({
 			run_id: gid.describe('Run, from experimentRuns.list'),
 			name: z.string().min(1).describe('What is judged'),
 			annotator_kind: z
-				.enum(['HUMAN', 'LLM', 'CODE', 'AGENT'])
+				.enum(['AGENT', 'HUMAN', 'LLM', 'CODE'])
 				.describe(
-					'Who judged: HUMAN a person, LLM a model, CODE a program, AGENT an AI agent',
+					'Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program',
 				),
-			result: z
-				.strictObject({
-					label: z.string().min(1).optional().describe('The verdict in a word'),
-					score: z.number().optional().describe('The verdict as a number'),
-					explanation: z.string().min(1).optional().describe('Why'),
-				})
+			result: verdict
 				.optional()
 				.describe(
 					'The verdict. Give at least one of label, score and explanation',
@@ -1156,7 +1267,9 @@ export const arizephoenixEndpointInputSchemas = {
 			'Give result or error, not both',
 		),
 	'traces.list': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 		start_time: z.iso
 			.datetime({ offset: true })
 			.optional()
@@ -1176,7 +1289,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 		cursor: z
 			.string()
 			.min(1)
@@ -1203,7 +1318,9 @@ export const arizephoenixEndpointInputSchemas = {
 	}),
 	'traces.deleteRange': z
 		.strictObject({
-			project: segment.describe('Project, by id or name'),
+			project: segment.describe(
+				'Project, by id or name. Use the id when there is a / in the name',
+			),
 			start_time: z.iso
 				.datetime({ offset: true })
 				.describe('Only those that began at this time or later'),
@@ -1211,6 +1328,10 @@ export const arizephoenixEndpointInputSchemas = {
 				.datetime({ offset: true })
 				.describe('Only those that began before this time'),
 		})
+		.refine(
+			(value) => value.start_time >= '2000',
+			'Give the real start of the range',
+		)
 		.refine(
 			(value) => Date.parse(value.start_time) < Date.parse(value.end_time),
 			'start_time has to be before end_time',
@@ -1228,23 +1349,13 @@ export const arizephoenixEndpointInputSchemas = {
 						.min(1)
 						.describe('What is judged. note is taken by the notes'),
 					annotator_kind: z
-						.enum(['HUMAN', 'LLM', 'CODE', 'AGENT'])
+						.enum(['AGENT', 'HUMAN', 'LLM', 'CODE'])
 						.describe(
-							'Who judged: HUMAN a person, LLM a model, CODE a program, AGENT an AI agent',
+							'Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program',
 						),
-					result: z
-						.strictObject({
-							label: z
-								.string()
-								.min(1)
-								.optional()
-								.describe('The verdict in a word'),
-							score: z.number().optional().describe('The verdict as a number'),
-							explanation: z.string().min(1).optional().describe('Why'),
-						})
-						.describe(
-							'The verdict. Give at least one of label, score and explanation',
-						),
+					result: verdict.describe(
+						'The verdict. Give at least one of label, score and explanation',
+					),
 					identifier: z
 						.string()
 						.min(1)
@@ -1290,7 +1401,9 @@ export const arizephoenixEndpointInputSchemas = {
 		trace_id: segment.describe('Trace, by trace_id or id from traces.list'),
 	}),
 	'spans.list': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 		cursor: z
 			.string()
 			.min(1)
@@ -1302,7 +1415,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 		sort: z
 			.enum([
 				'id',
@@ -1384,23 +1499,13 @@ export const arizephoenixEndpointInputSchemas = {
 						.min(1)
 						.describe('What is judged. note is taken by the notes'),
 					annotator_kind: z
-						.enum(['HUMAN', 'LLM', 'CODE', 'AGENT'])
+						.enum(['AGENT', 'HUMAN', 'LLM', 'CODE'])
 						.describe(
-							'Who judged: HUMAN a person, LLM a model, CODE a program, AGENT an AI agent',
+							'Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program',
 						),
-					result: z
-						.strictObject({
-							label: z
-								.string()
-								.min(1)
-								.optional()
-								.describe('The verdict in a word'),
-							score: z.number().optional().describe('The verdict as a number'),
-							explanation: z.string().min(1).optional().describe('Why'),
-						})
-						.describe(
-							'The verdict. Give at least one of label, score and explanation',
-						),
+					result: verdict.describe(
+						'The verdict. Give at least one of label, score and explanation',
+					),
 					identifier: z
 						.string()
 						.min(1)
@@ -1452,7 +1557,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'prompts.create': z
 		.strictObject({
@@ -1519,7 +1626,7 @@ export const arizephoenixEndpointInputSchemas = {
 						.int()
 						.min(1)
 						.optional()
-						.describe('Only ANTHROPIC and GOOGLE models'),
+						.describe('Only GOOGLE models'),
 					max_tokens: z
 						.number()
 						.int()
@@ -1631,7 +1738,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'prompts.createVersion': z
 		.strictObject({
@@ -1693,7 +1802,7 @@ export const arizephoenixEndpointInputSchemas = {
 						.int()
 						.min(1)
 						.optional()
-						.describe('Only ANTHROPIC and GOOGLE models'),
+						.describe('Only GOOGLE models'),
 					max_tokens: z
 						.number()
 						.int()
@@ -1815,18 +1924,36 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'prompts.setTag': z.strictObject({
 		version_id: segment.describe('Version, from prompts.listVersions'),
 		name: slug.describe(
 			'Tag, such as production. When another version of the prompt has it, it moves here',
 		),
-		description: z.string().min(1).optional().describe('What it means'),
+		description: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('What it means. Left out, a description it had is cleared'),
+		change_evaluator: z
+			.boolean()
+			.optional()
+			.describe(
+				'true also takes a tag that Phoenix made for an evaluator, with a name that ends in -evaluator- and 8 letters or digits. What this evaluator asks changes at once',
+			),
 	}),
 	'prompts.removeTag': z.strictObject({
 		version_id: segment.describe('Version, from prompts.listVersions'),
 		tag: segment.describe('Tag, by name'),
+		change_evaluator: z
+			.boolean()
+			.optional()
+			.describe(
+				'true also takes off a tag that Phoenix made for an evaluator, with a name that ends in -evaluator- and 8 letters or digits. The evaluator then follows the newest version of the prompt',
+			),
 	}),
 	'prompts.clone': z.strictObject({
 		prompt: segment.describe('Prompt, by name or id'),
@@ -1873,7 +2000,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 		include_experiment_projects: z
 			.boolean()
 			.optional()
@@ -1894,16 +2023,22 @@ export const arizephoenixEndpointInputSchemas = {
 		description: z.string().min(1).optional().describe('What is in it'),
 	}),
 	'projects.get': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 	}),
 	'projects.update': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 		description: z
 			.string()
 			.describe('New description. An empty text clears it'),
 	}),
 	'projects.delete': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 	}),
 	'modelProviders.list': z.strictObject({
 		model_type: z
@@ -1925,7 +2060,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'sessions.get': z.strictObject({
 		session_id: segment.describe(
@@ -1945,7 +2082,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.describe('Chats, either all by session_id or all by id'),
 	}),
 	'sessions.list': z.strictObject({
-		project: segment.describe('Project, by id or name'),
+		project: segment.describe(
+			'Project, by id or name. Use the id when there is a / in the name',
+		),
 		cursor: z
 			.string()
 			.min(1)
@@ -1957,7 +2096,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 		order: z.enum(['asc', 'desc']).optional().describe('Left out, asc'),
 		filter: z
 			.string()
@@ -1980,23 +2121,13 @@ export const arizephoenixEndpointInputSchemas = {
 						.min(1)
 						.describe('What is judged. note is taken by the notes'),
 					annotator_kind: z
-						.enum(['HUMAN', 'LLM', 'CODE', 'AGENT'])
+						.enum(['AGENT', 'HUMAN', 'LLM', 'CODE'])
 						.describe(
-							'Who judged: HUMAN a person, LLM a model, CODE a program, AGENT an AI agent',
+							'Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program',
 						),
-					result: z
-						.strictObject({
-							label: z
-								.string()
-								.min(1)
-								.optional()
-								.describe('The verdict in a word'),
-							score: z.number().optional().describe('The verdict as a number'),
-							explanation: z.string().min(1).optional().describe('Why'),
-						})
-						.describe(
-							'The verdict. Give at least one of label, score and explanation',
-						),
+					result: verdict.describe(
+						'The verdict. Give at least one of label, score and explanation',
+					),
 					identifier: z
 						.string()
 						.min(1)
@@ -2048,30 +2179,13 @@ export const arizephoenixEndpointInputSchemas = {
 						.min(1)
 						.describe('What is judged. note is taken by the notes'),
 					annotator_kind: z
-						.enum(['HUMAN', 'LLM', 'CODE', 'AGENT'])
+						.enum(['AGENT', 'HUMAN', 'LLM', 'CODE'])
 						.describe(
-							'Who judged: HUMAN a person, LLM a model, CODE a program, AGENT an AI agent',
+							'Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program',
 						),
-					result: z
-						.strictObject({
-							label: z
-								.string()
-								.min(1)
-								.optional()
-								.describe('The verdict in a word'),
-							score: z.number().optional().describe('The verdict as a number'),
-							explanation: z.string().min(1).optional().describe('Why'),
-						})
-						.describe(
-							'The verdict. Give at least one of label, score and explanation',
-						),
-					identifier: z
-						.string()
-						.min(1)
-						.optional()
-						.describe(
-							'Your own mark, to keep several verdicts with the same name apart',
-						),
+					result: verdict.describe(
+						'The verdict. Give at least one of label, score and explanation',
+					),
 					metadata: z
 						.record(z.string(), open)
 						.optional()
@@ -2097,7 +2211,9 @@ export const arizephoenixEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give. Left out, up to 100'),
+			.describe(
+				'Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones',
+			),
 	}),
 	'users.create': z.strictObject({
 		email: z.email().describe('Address to sign in with'),
@@ -2207,6 +2323,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				id: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'annotationConfigs.addToProject': z.looseObject({
 		data: z.looseObject({
@@ -2231,18 +2348,13 @@ export const arizephoenixEndpointOutputSchemas = {
 				user_id: text.nullish(),
 				name: text.nullish(),
 				annotator_kind: text.nullish(),
-				result: z
-					.looseObject({
-						explanation: text.nullish(),
-						label: text.nullish(),
-						score: count.nullish(),
-					})
-					.nullish(),
+				result: z.looseObject({ score: count.nullish() }).nullish(),
 				metadata: map.nullish(),
 				identifier: text.nullish(),
 				span_id: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'annotations.deleteOfSpans': z.null(),
 	'annotations.listOfTraces': z.looseObject({
@@ -2261,6 +2373,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				trace_id: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'annotations.deleteOfTraces': z.null(),
 	'annotations.listOfSessions': z.looseObject({
@@ -2285,6 +2398,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				session_id: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'annotations.deleteOfSessions': z.null(),
 	'datasetLabels.list': z.looseObject({
@@ -2346,6 +2460,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				example_count: count.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'datasets.get': z.looseObject({
 		data: z.looseObject({
@@ -2367,6 +2482,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				created_at: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'datasets.create': z.looseObject({
 		data: z.looseObject({
@@ -2420,6 +2536,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				updated_at: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'datasetSplits.create': z.looseObject({
 		data: z.looseObject({
@@ -2492,6 +2609,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				key: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'evaluators.createLlm': z.looseObject({
 		data: z.looseObject({
@@ -2607,6 +2725,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				created_at: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'projectEvaluators.list': z.looseObject({
 		data: z.array(
@@ -2631,6 +2750,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				evaluation_delay_seconds: count.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'projectEvaluators.create': z.looseObject({
 		data: z.looseObject({
@@ -2717,6 +2837,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				description: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'datasetEvaluators.create': z.looseObject({
 		data: z.looseObject({
@@ -2788,6 +2909,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				description: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'experiments.create': z.looseObject({
 		data: z.looseObject({
@@ -2859,6 +2981,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				repetition_numbers: z.array(count).nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'experiments.getResults': z.array(
 		z.looseObject({
@@ -2939,6 +3062,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				evaluation_names: z.array(text).nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'experimentRuns.evaluate': z.looseObject({
 		data: z.looseObject({ id: text.nullish() }),
@@ -2970,6 +3094,7 @@ export const arizephoenixEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'traces.deleteRange': z.null(),
 	'annotations.addToTraces': z.looseObject({
@@ -3003,6 +3128,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				events: z.array(open).nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'annotations.addToSpans': z.looseObject({
 		data: z.array(z.looseObject({ id: text.nullish() })),
@@ -3076,6 +3202,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				response_format: open.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'prompts.createVersion': z.looseObject({
 		data: z.looseObject({
@@ -3157,11 +3284,11 @@ export const arizephoenixEndpointOutputSchemas = {
 				prompt_version_id: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'prompts.setTag': z.looseObject({
 		data: z.looseObject({
 			name: text.nullish(),
-			description: text.nullish(),
 			id: text.nullish(),
 			prompt_version_id: text.nullish(),
 		}),
@@ -3193,6 +3320,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				description: text.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'projects.create': z.looseObject({
 		data: z.looseObject({ name: text.nullish(), id: text.nullish() }),
@@ -3217,7 +3345,10 @@ export const arizephoenixEndpointOutputSchemas = {
 			z.looseObject({ provider: text.nullish(), name: text.nullish() }),
 		),
 	}),
-	'modelProviders.listCustom': z.looseObject({ data: z.array(open) }),
+	'modelProviders.listCustom': z.looseObject({
+		data: z.array(open),
+		next_cursor: text.nullish(),
+	}),
 	'sessions.get': z.looseObject({
 		data: z.looseObject({
 			id: text.nullish(),
@@ -3265,6 +3396,7 @@ export const arizephoenixEndpointOutputSchemas = {
 				token_count_total: count.nullish(),
 			}),
 		),
+		next_cursor: text.nullish(),
 	}),
 	'annotations.addToSessions': z.looseObject({
 		data: z.array(z.looseObject({ id: text.nullish() })),

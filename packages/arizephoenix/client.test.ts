@@ -47,10 +47,8 @@ test.each([
 		'https://phoenix.example.org',
 	],
 	['https://example.org/phoenix/v1', 'https://example.org/phoenix'],
-	[
-		'https://app.phoenix.arize.com/s/my-space',
-		'https://app.phoenix.arize.com/s/my-space',
-	],
+	['https://example.org/support', 'https://example.org/support'],
+	['https://example.org/support/projects', 'https://example.org/support'],
 	['http://localhost:6006', 'http://localhost:6006'],
 ])('reads the server address %s', (raw, expected) => {
 	expect(server(raw)).toBe(expected);
@@ -64,6 +62,190 @@ test.each([
 	'https://',
 ])('refuses the server address %s', (raw) => {
 	expect(() => server(raw)).toThrow('Invalid server URL');
+});
+
+test.each([
+	'https://app.phoenix.arize.com/s/my-space',
+	'app.phoenix.arize.com.',
+])('sends no key to %s, which has closed', async (baseUrl) => {
+	const error = await failure(
+		send(JSON.stringify({ baseUrl, key: 'fixture' }), 'account.get', {}),
+	);
+	expect(error.message).toContain('Phoenix Cloud has closed');
+	expect(calls).toEqual([]);
+});
+
+test('takes no key as right where sign-in is off', async () => {
+	replies = [json({ data: { auth_method: 'ANONYMOUS' } })];
+	expect((await failure(send(options, 'account.get', {}))).message).toContain(
+		'PHOENIX_ENABLE_AUTH',
+	);
+});
+
+test('asks for 100 records where Phoenix would give 10, 50 or all', async () => {
+	for (const id of [
+		'annotations.listOfSpans',
+		'experimentRuns.list',
+	] as const) {
+		await send(options, id, { project: 'p', experiment_id: 'X' });
+		await send(options, id, { project: 'p', experiment_id: 'X', limit: 5 });
+	}
+	expect(
+		calls.map(({ url }) =>
+			new URL(url, 'https://a.example').searchParams.get('limit'),
+		),
+	).toEqual(['100', '5', '100', '5']);
+	await send(options, 'datasets.listExamples', { dataset_id: 'D' });
+	expect(calls[4]?.url).not.toContain('limit');
+});
+
+test('names the key of the next page in every list that has one', () => {
+	const lists = Object.entries(arizephoenixEndpointSchemas).filter(
+		([, { input }]) => 'cursor' in input.shape,
+	);
+	expect(lists.length).toBeGreaterThan(25);
+	for (const [id, { output }] of lists)
+		expect([id, 'shape' in output && 'next_cursor' in output.shape]).toEqual([
+			id,
+			true,
+		]);
+});
+
+test.each([
+	[
+		'prompts.setTag',
+		{
+			version_id: 'V',
+			name: 'correctness-judge-evaluator-1a2b3c4d',
+			description: 'x',
+		},
+	],
+	[
+		'prompts.removeTag',
+		{ version_id: 'V', tag: 'correctness-judge-evaluator-1a2b3c4d' },
+	],
+] as const)(
+	'%s leaves the tag of an evaluator alone unless it is asked to',
+	async (id, args) => {
+		expect((await failure(send(options, id, { ...args }))).message).toContain(
+			'evaluators.updateLlm',
+		);
+		expect(calls).toEqual([]);
+		await send(options, id, { ...args, change_evaluator: true });
+		expect(JSON.stringify(calls)).not.toContain('change_evaluator');
+		expect(calls).toHaveLength(1);
+	},
+);
+
+test('takes an ordinary tag', async () => {
+	await send(options, 'prompts.setTag', {
+		version_id: 'V',
+		name: 'evaluator-production',
+	});
+	expect(calls[0]?.body).toEqual({ name: 'evaluator-production' });
+});
+
+test.each([
+	['annotations.addToSpans', { span_id: 'a' }],
+	['annotations.addToTraces', { trace_id: 'a' }],
+	['annotations.addToSessions', { session_id: 'a' }],
+	['annotations.addToDocuments', { span_id: 'a', document_position: 0 }],
+] as const)('%s needs something in the verdict', (id, target) => {
+	const check = (result: object) =>
+		inputs[id].safeParse({
+			annotations: [
+				{ ...target, name: 'tone', annotator_kind: 'AGENT', result },
+			],
+		}).success;
+	expect([check({}), check({ score: 0 })]).toEqual([false, true]);
+});
+
+test('needs something in the verdict on a run', () => {
+	const check = (result: object) =>
+		inputs['experimentRuns.evaluate'].safeParse({
+			run_id: 'RXhwOjE=',
+			name: 'tone',
+			annotator_kind: 'AGENT',
+			start_time: '2026-12-24T12:00:00Z',
+			end_time: '2026-12-24T12:00:01Z',
+			result,
+		}).success;
+	expect([check({}), check({ explanation: 'Too short' })]).toEqual([
+		false,
+		true,
+	]);
+});
+
+test('offers no field that Phoenix refuses or that moves an example out of its splits', () => {
+	const document = {
+		span_id: 'a',
+		document_position: 0,
+		name: 'tone',
+		annotator_kind: 'AGENT',
+		result: { score: 1 },
+	};
+	const add = (more: object) =>
+		inputs['annotations.addToDocuments'].safeParse({
+			annotations: [{ ...document, ...more }],
+		}).success;
+	expect([add({}), add({ identifier: 'r7' })]).toEqual([true, false]);
+	const put = (more: object) =>
+		inputs['datasets.addExamples'].safeParse({
+			dataset_id: 'RGF0YXNldDox',
+			examples: [{ input: { q: 1 }, ...more }],
+		}).success;
+	expect([put({}), put({ splits: ['train'] })]).toEqual([true, false]);
+	const judge = (evaluation_target: string) =>
+		inputs['projectEvaluators.create'].safeParse({
+			project: 'p',
+			name: 'live',
+			evaluator_id: 'TExNOjE=',
+			evaluation_target,
+			sampling_rate: 0.1,
+			enabled: false,
+			evaluation_delay_seconds: 60,
+		}).success;
+	expect([judge('TRACE'), judge('SPAN')]).toEqual([true, false]);
+});
+
+test('takes the ids that a customer gave the examples', () => {
+	expect(
+		inputs['datasets.deleteExamples'].safeParse({
+			dataset_id: 'RGF0YXNldDox',
+			example_ids: ['q-001'],
+		}).success,
+	).toBe(true);
+	expect(
+		inputs['datasetSplits.update'].safeParse({
+			dataset_id: 'RGF0YXNldDox',
+			split_id: 'RGF0YToy',
+			add_example_ids: ['q-001'],
+		}).success,
+	).toBe(true);
+});
+
+test.each([
+	[
+		409,
+		'Some traces are in use by another operation; run the clear again to finish.',
+		'the same call deletes the rest',
+	],
+	[
+		409,
+		"This project holds an evaluator's traces; delete the evaluator instead",
+		'projectEvaluators.delete',
+	],
+	[
+		409,
+		'Project evaluators were modified concurrently; retry the delete operation',
+		'nothing was deleted',
+	],
+])('explains a refused delete: %i %s', async (status, detail, words) => {
+	replies = [json({ detail }, status)];
+	expect(
+		(await failure(send(options, 'projects.delete', { project: 'support' })))
+			.message,
+	).toContain(words);
 });
 
 test('tells Corsair that the key is wrong', async () => {
@@ -308,6 +490,18 @@ test('changes a kind of verdict and keeps the rest of it', async () => {
 	]);
 	expect(calls[1]?.body).toEqual({ ...rest, description: 'New' });
 });
+test('keeps the description that nobody meant to change', async () => {
+	replies = [json({ data: kind })];
+	await send(options, 'annotationConfigs.update', {
+		config: 'tone',
+		name: 'voice',
+		description: undefined,
+	});
+	expect(calls[1]?.body).toMatchObject({
+		name: 'voice',
+		description: 'How it sounds',
+	});
+});
 test.each([
 	[kind, { lower_bound: 0 }],
 	[
@@ -382,6 +576,17 @@ test('makes no prompt when the name is taken or cannot be checked', async () => 
 		status: 403,
 	});
 	expect(paths().filter((path) => path.startsWith('POST'))).toEqual([]);
+});
+
+test('says when somebody made the prompt in between', async () => {
+	replies = [missing(), json({ data: { id: 'V', version_number: 2 } }, 201)];
+	expect(
+		(await failure(send(options, 'prompts.create', draft))).message,
+	).toContain('as version 2');
+	replies = [missing(), json({ data: { id: 'V', version_number: 1 } }, 201)];
+	expect(await send(options, 'prompts.create', draft)).toMatchObject({
+		data: { version_number: 1 },
+	});
 });
 
 const outputs = [
@@ -550,8 +755,16 @@ test('asks about the welcome email, and needs a filter with a time zone', () => 
 			'2026-12-20T00:00:00',
 			'2026-02-30T00:00:00Z',
 			'2026-12-22T00:00:00Z',
+			'1970-01-01T00:00:00Z',
 		].map(check),
-	).toEqual([true, false, false, false]);
+	).toEqual([true, false, false, false, false]);
+	expect(
+		inputs['traces.deleteRange'].safeParse({
+			project: 'default',
+			start_time: '1970-01-01T00:00:00Z',
+			end_time: '2100-01-01T00:00:00Z',
+		}).success,
+	).toBe(false);
 });
 
 // From the pages of Phoenix 23.3.0, as far as these operations take the fields.

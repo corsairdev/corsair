@@ -38,7 +38,7 @@ await corsair.arizephoenix.api.traces.delete({ trace_id: 'a1b2c3d4e5f6a1b2c3d4e5
 
 `traces.deleteRange`
 
-Deletes all traces of a project that began in a time range, with their spans, annotations and chats that are empty then.
+Deletes all traces of a project that began in a time range, with their spans, annotations and chats that are empty then. It works in steps: after an error a part can be gone, and the same call deletes the rest.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -50,7 +50,7 @@ await corsair.arizephoenix.api.traces.deleteRange({ project: 'support-bot', star
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project` | `string \| number` | Yes | Project, by id or name |
+| `project` | `string \| number` | Yes | Project, by id or name. Use the id when there is a / in the name |
 | `start_time` | `string` | Yes | Only those that began at this time or later |
 | `end_time` | `string` | Yes | Only those that began before this time |
 
@@ -77,12 +77,12 @@ await corsair.arizephoenix.api.traces.list({ project: 'support-bot' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project` | `string \| number` | Yes | Project, by id or name |
+| `project` | `string \| number` | Yes | Project, by id or name. Use the id when there is a / in the name |
 | `start_time` | `string` | No | Only those that began at this time or later |
 | `end_time` | `string` | No | Only those that began before this time |
 | `sort` | `start_time \| latency_ms` | No | What to sort by. Left out, the time |
 | `order` | `asc \| desc` | No | Left out, desc |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 | `cursor` | `string` | No | next_cursor of the page before |
 | `include_spans` | `boolean` | No | true adds the spans of each trace, without their texts. Much bigger |
 | `session_identifier` | `string[]` | No | Only traces of these chats, by session_id |
@@ -95,6 +95,7 @@ await corsair.arizephoenix.api.traces.list({ project: 'support-bot' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -132,7 +133,7 @@ await corsair.arizephoenix.api.traces.list({ project: 'support-bot' });
 
 `traces.transfer`
 
-Moves traces into another project. They are no longer in the old one. Traces that belong to a chat are refused.
+Moves traces into another project. They are no longer in the old one. Traces that belong to a chat are refused. The retention of the new project counts from the time a trace began, so old ones can be deleted soon after. No operation shows it: look at Settings, Data Retention in Phoenix first.
 
 **Risk:** `destructive`
 

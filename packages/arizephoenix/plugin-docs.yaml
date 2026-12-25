@@ -6,7 +6,8 @@ category: ai
 readmeAuthLine: In Phoenix, open Settings > API Keys and make a user key. A system key works too, but not for deleting
   projects and managing people, which need the key of an administrator. The server address is the one you open Phoenix
   at, such as https://phoenix.example.org. Corsair has to reach it over HTTPS from the internet, and sign-in has
-  to be turned on there (PHOENIX_ENABLE_AUTH).
+  to be turned on there (PHOENIX_ENABLE_AUTH). Phoenix Cloud at app.phoenix.arize.com has closed, so its addresses
+  are refused.
 recommendedAuth: api_key
 connect:
   fields:
@@ -23,13 +24,15 @@ connect:
 overviewNote: 'In Phoenix, open Settings > API Keys and make a user key. A system key works too, but not for deleting
   projects and managing people, which need the key of an administrator. The server address is the one you open Phoenix
   at, such as https://phoenix.example.org. Corsair has to reach it over HTTPS from the internet, and sign-in has
-  to be turned on there (PHOENIX_ENABLE_AUTH).
+  to be turned on there (PHOENIX_ENABLE_AUTH). Phoenix Cloud at app.phoenix.arize.com has closed, so its addresses
+  are refused.
 
 
-  Made for Phoenix 23.3 and later. Traces hold what people said to your app and what it answered, so treat replies
-  as private. Phoenix gives ids such as UHJvamVjdDoy, which are only valid on your server. A tag like production
-  can decide which version of a prompt your app uses, so setting one changes what the app does. An evaluator on
-  a project makes model calls for new traces, which cost money.
+  Made for your own server with Phoenix 23.3 or later. Phoenix Cloud has closed. Traces hold what people said to
+  your app and what it answered, so treat replies as private. Phoenix gives ids such as UHJvamVjdDoy, which are
+  only valid on your server. A tag like production can decide which version of a prompt your app uses, so setting
+  one changes what the app does. Phoenix also ties each evaluator to its prompt with a tag of its own, which the
+  tag operations leave alone. An evaluator on a project makes model calls for new traces, which cost money.
 
 
   [Arize Phoenix API reference](https://arize.com/docs/phoenix/sdk-api-reference/rest-api/overview)'
@@ -175,8 +178,6 @@ apiExamples:
           answer: Yes, within 30 days
         metadata:
           source: faq
-        splits:
-        - test
         span_id: 1a2b3c4d5e6f7a8b
   datasets.listExamples:
     args:
@@ -221,7 +222,10 @@ apiExamples:
       - name: correctness
         optimization_direction: MAXIMIZE
         values:
-        - label: correct
+        - label: 'yes'
+          score: 1
+        - label: 'no'
+          score: 0
   evaluators.get:
     args:
       evaluator_id: TExNRXZhbHVhdG9yOjY=
@@ -234,7 +238,7 @@ apiExamples:
       evaluator_id: TExNRXZhbHVhdG9yOjY=
   evaluators.listVersions:
     args:
-      evaluator_id: TExNRXZhbHVhdG9yOjY=
+      evaluator_id: Q29kZUV2YWx1YXRvcjo4
   projectEvaluators.list:
     args:
       project: support-bot
@@ -243,9 +247,10 @@ apiExamples:
       project: support-bot
       name: live-correctness
       evaluator_id: TExNRXZhbHVhdG9yOjY=
-      evaluation_target: SPAN
+      evaluation_target: TRACE
       sampling_rate: 0.1
       enabled: false
+      filter_condition: error_count > 0
   projectEvaluators.get:
     args:
       project_evaluator_id: UHJvamVjdEV2YWx1YXRvcjox
@@ -334,7 +339,7 @@ apiExamples:
     args:
       run_id: RXhwZXJpbWVudFJ1bjox
       name: correctness
-      annotator_kind: HUMAN
+      annotator_kind: AGENT
       start_time: '2026-12-24T12:00:01Z'
       end_time: '2026-12-24T12:00:02Z'
       result:
@@ -353,8 +358,10 @@ apiExamples:
       annotations:
       - trace_id: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
         name: correctness
-        annotator_kind: HUMAN
-        result: {}
+        annotator_kind: AGENT
+        result:
+          label: correct
+          score: 1
         identifier: review-7
         metadata:
           reviewer: sam
@@ -378,8 +385,10 @@ apiExamples:
       annotations:
       - span_id: 1a2b3c4d5e6f7a8b
         name: correctness
-        annotator_kind: HUMAN
-        result: {}
+        annotator_kind: AGENT
+        result:
+          label: correct
+          score: 1
         identifier: review-7
         metadata:
           reviewer: sam
@@ -485,8 +494,10 @@ apiExamples:
       annotations:
       - session_id: visitor-17
         name: correctness
-        annotator_kind: HUMAN
-        result: {}
+        annotator_kind: AGENT
+        result:
+          label: correct
+          score: 1
         identifier: review-7
         metadata:
           reviewer: sam
@@ -500,9 +511,10 @@ apiExamples:
       - span_id: 1a2b3c4d5e6f7a8b
         document_position: 0
         name: correctness
-        annotator_kind: HUMAN
-        result: {}
-        identifier: review-7
+        annotator_kind: AGENT
+        result:
+          label: correct
+          score: 1
         metadata:
           reviewer: sam
   account.get:

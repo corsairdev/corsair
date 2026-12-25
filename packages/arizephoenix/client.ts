@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
-import type { Problem } from './transport';
+import type { Problem, Route } from './transport';
 import { run } from './transport';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
@@ -22,12 +22,16 @@ export function server(raw: string) {
 		(url.protocol !== 'https:' && !local)
 	)
 		throw new Error('Invalid server URL');
+	if (url.hostname.replace(/\.$/, '') === 'app.phoenix.arize.com')
+		throw new Error(
+			'Phoenix Cloud has closed. Give the address of your own server.',
+		);
 	return (
 		url.origin +
 		url.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(v1|graphql|projects|datasets|prompts|evaluators|decisions|playground|settings|profile|login|dashboards|apis|support)(\/.*)?$/,
+				/\/(v1|graphql|projects|datasets|prompts|evaluators|decisions|playground|settings|profile|login|dashboards)(\/.*)?$/,
 				'',
 			)
 	);
@@ -63,6 +67,18 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	[/is reserved/, 'the name note is only for the notes operations'],
 	[/attached to a session/, 'a trace that belongs to a chat cannot be moved'],
 	[/out of bounds/, 'the span found no document at this position'],
+	[
+		/run the clear again/i,
+		'something else uses some of the traces. A part is deleted already, and the same call deletes the rest',
+	],
+	[
+		/holds an evaluator's traces/,
+		'this project holds the traces of an evaluator. projectEvaluators.delete takes the evaluator and its traces away',
+	],
+	[
+		/concurrent|retry the delete/i,
+		'something else changed this at the same time, so nothing was deleted. Try again',
+	],
 	[
 		/filter|^invalid syntax/i,
 		'the filter could not be read. Write it as in the filter bar of Phoenix',
@@ -174,6 +190,14 @@ const verdicts = (outputs: unknown) =>
 		? outputs.map((output) => ({ ...output, type: 'CATEGORICAL' }))
 		: undefined;
 
+/** Leaves out what was not given, so that it does not clear a stored value. */
+const given = (args: Loose) =>
+	Object.fromEntries(
+		Object.entries(args).filter(([, value]) => value !== undefined),
+	);
+// Phoenix ties an evaluator to its version of a prompt with a tag of this form.
+const OWNED = /-evaluator-[0-9a-f]{8}$/;
+
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
 	const target = {
@@ -186,7 +210,29 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	// Without this, Phoenix answers before it has saved anything and an unknown id goes unnoticed.
 	const now = { sync: 'true' };
 
+	// Left out, Phoenix gives 10, 50 or all, depending on the list.
+	const { query }: Route = table[id];
+	if (query?.includes('limit') && args.limit === undefined)
+		args = { ...args, limit: 100 };
+
 	switch (id) {
+		case 'account.get': {
+			const reply = await call(id, args);
+			if (Object(Object(reply).data).auth_method === 'ANONYMOUS')
+				throw new Error(
+					'Sign-in is turned off on this Phoenix server, so anyone who can reach it can read and change everything, and no key is checked. Turn it on with PHOENIX_ENABLE_AUTH and make a key.',
+				);
+			return reply;
+		}
+		case 'prompts.setTag':
+		case 'prompts.removeTag': {
+			const { change_evaluator, ...rest } = args;
+			if (!change_evaluator && OWNED.test(String(args.tag ?? args.name)))
+				throw new Error(
+					'Phoenix made this tag for an evaluator, and moving or removing it changes what the evaluator asks. Nothing was changed. Use evaluators.updateLlm, or give change_evaluator: true.',
+				);
+			return call(id, rest);
+		}
 		case 'traces.transfer':
 			return call(id, {
 				trace_identifiers: args.trace_ids,
@@ -224,7 +270,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					`One of type ${labels ? 'CATEGORICAL takes no lower_bound and upper_bound' : 'CONTINUOUS or FREEFORM takes no values'}, so nothing was changed.`,
 				);
-			return call(id, { config, ...old, ...changes });
+			return call(id, { config, ...old, ...given(changes) });
 		}
 		case 'datasets.create': {
 			const { examples, ...rest } = args as { examples: Loose[] };
@@ -273,10 +319,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'There is a prompt with this name already, so nothing was saved. prompts.createVersion adds a version to it.',
 				);
-			return call(id, {
+			const reply = await call(id, {
 				prompt: { name, description, metadata },
 				version: version(args),
 			});
+			const { version_number } = Object(Object(reply).data);
+			if (typeof version_number === 'number' && version_number !== 1)
+				throw new Error(
+					`Somebody made a prompt with this name meanwhile, so Phoenix added yours to it as version ${version_number}. Apps that read its newest version use yours now. Look at prompts.listVersions.`,
+				);
+			return reply;
 		}
 		case 'prompts.createVersion':
 			return call(id, { prompt: args.prompt, version: version(args) });

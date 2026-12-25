@@ -13,7 +13,7 @@ Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which list
 
 `experimentRuns.create`
 
-Records what came out for one example. A run that worked cannot be replaced, one that failed can.
+Records what came out for one example. A run that worked cannot be replaced. One that failed can, and then the verdicts on it that people did not give are deleted.
 
 **Risk:** `write`
 
@@ -33,7 +33,7 @@ await corsair.arizephoenix.api.experimentRuns.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `experiment_id` | `string \| number` | Yes | Experiment, from experiments.list |
-| `example_id` | `string` | Yes | Example that was run, from datasets.listExamples |
+| `example_id` | `string` | Yes | Example that was run, by node_id from datasets.listExamples |
 | `repetition_number` | `number` | Yes | Which repetition this was, from 1 |
 | `output` | `string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>` | Yes | What came out: a text, a number, an object or a list. null when it failed |
 | `start_time` | `string` | Yes | When it began |
@@ -76,7 +76,7 @@ Saves a verdict on a run. One with the same name on the same run is replaced.
 await corsair.arizephoenix.api.experimentRuns.evaluate({
 	run_id: 'RXhwZXJpbWVudFJ1bjox',
 	name: 'correctness',
-	annotator_kind: 'HUMAN',
+	annotator_kind: 'AGENT',
 	start_time: '2026-12-24T12:00:01Z',
 	end_time: '2026-12-24T12:00:02Z',
 	result: { label: 'correct', score: 1 },
@@ -89,7 +89,7 @@ await corsair.arizephoenix.api.experimentRuns.evaluate({
 |------|------|----------|-------------|
 | `run_id` | `string` | Yes | Run, from experimentRuns.list |
 | `name` | `string` | Yes | What is judged |
-| `annotator_kind` | `HUMAN \| LLM \| CODE \| AGENT` | Yes | Who judged: HUMAN a person, LLM a model, CODE a program, AGENT an AI agent |
+| `annotator_kind` | `AGENT \| HUMAN \| LLM \| CODE` | Yes | Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program |
 | `result` | `object` | No | The verdict. Give at least one of label, score and explanation |
 | `error` | `string` | No | Why it could not be judged. Give result or error |
 | `start_time` | `string` | Yes | When judging began |
@@ -151,7 +151,7 @@ await corsair.arizephoenix.api.experimentRuns.list({ experiment_id: 'RXhwZXJpbWV
 |------|------|----------|-------------|
 | `experiment_id` | `string \| number` | Yes | Experiment, from experiments.list |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -201,7 +201,7 @@ await corsair.arizephoenix.api.experimentRuns.listMissing({ experiment_id: 'RXhw
 |------|------|----------|-------------|
 | `experiment_id` | `string \| number` | Yes | Experiment, from experiments.list |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -210,6 +210,7 @@ await corsair.arizephoenix.api.experimentRuns.listMissing({ experiment_id: 'RXhw
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -253,7 +254,7 @@ await corsair.arizephoenix.api.experimentRuns.listUnjudged({ experiment_id: 'RXh
 | `experiment_id` | `string \| number` | Yes | Experiment, from experiments.list |
 | `evaluation_name` | `string[]` | No | Names of the verdicts to look for |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -262,6 +263,7 @@ await corsair.arizephoenix.api.experimentRuns.listUnjudged({ experiment_id: 'RXh
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">

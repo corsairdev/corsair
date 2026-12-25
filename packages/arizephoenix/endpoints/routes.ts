@@ -84,7 +84,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes all verdicts with one name on spans of a project that were saved in a time range.',
+			'Deletes all verdicts with one name on spans of a project that were saved in a time range. Without the key of an administrator only your own go, and the answer is the same.',
 	},
 	'annotations.listOfTraces': {
 		method: 'GET',
@@ -109,7 +109,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes all verdicts with one name on traces of a project that were saved in a time range.',
+			'Deletes all verdicts with one name on traces of a project that were saved in a time range. Without the key of an administrator only your own go, and the answer is the same.',
 	},
 	'annotations.listOfSessions': {
 		method: 'GET',
@@ -134,7 +134,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes all verdicts with one name on chats of a project that were saved in a time range.',
+			'Deletes all verdicts with one name on chats of a project that were saved in a time range. Without the key of an administrator only your own go, and the answer is the same.',
 	},
 	'datasetLabels.list': {
 		method: 'GET',
@@ -206,7 +206,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a dataset for good, with its versions and experiments.',
+			'Deletes a dataset for good, with its versions and experiments, the projects of these experiments with every trace in them, and the evaluators of the dataset with their traces. Only a project that an experiment of another dataset uses stays.',
 	},
 	'datasets.listVersions': {
 		method: 'GET',
@@ -229,7 +229,8 @@ export const routes = {
 		path: '/v1/datasets/upload',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds examples to a dataset, as a new version.',
+		description:
+			'Adds examples to a dataset, as a new version. Those that are in it already stay as they are.',
 	},
 	'datasets.listExamples': {
 		method: 'GET',
@@ -371,7 +372,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Lets an evaluator judge new traces of a project from now on. Every verdict of a model costs money at your provider.',
+			'Lets an evaluator judge new traces of a project from now on. Every verdict of a model costs money at your provider. Phoenix saves the judgements, with the texts it judged, as traces in a project of their own.',
 	},
 	'projectEvaluators.get': {
 		method: 'GET',
@@ -533,7 +534,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Records what came out for one example. A run that worked cannot be replaced, one that failed can.',
+			'Records what came out for one example. A run that worked cannot be replaced. One that failed can, and then the verdicts on it that people did not give are deleted.',
 	},
 	'experimentRuns.listUnjudged': {
 		method: 'GET',
@@ -577,7 +578,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes all traces of a project that began in a time range, with their spans, annotations and chats that are empty then.',
+			'Deletes all traces of a project that began in a time range, with their spans, annotations and chats that are empty then. It works in steps: after an error a part can be gone, and the same call deletes the rest.',
 	},
 	'annotations.addToTraces': {
 		method: 'POST',
@@ -601,7 +602,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Moves traces into another project. They are no longer in the old one. Traces that belong to a chat are refused.',
+			'Moves traces into another project. They are no longer in the old one. Traces that belong to a chat are refused. The retention of the new project counts from the time a trace began, so old ones can be deleted soon after. No operation shows it: look at Settings, Data Retention in Phoenix first.',
 	},
 	'traces.delete': {
 		method: 'DELETE',
@@ -661,7 +662,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes one span for good. The spans under it stay in the trace without a parent.',
+			'Deletes one span for good. The spans under it stay in the trace without a parent. The last span takes the trace with it.',
 	},
 	'prompts.list': {
 		method: 'GET',
@@ -692,7 +693,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a version to a prompt. Apps that read the newest version use it at once, those that read a tag do not.',
+			'Adds a version to a prompt. Apps that read the newest version use it at once, and so do evaluators whose selector in evaluators.get is latest. Those that read a tag do not.',
 	},
 	'prompts.getVersion': {
 		method: 'GET',
@@ -726,15 +727,16 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Puts a tag on a version, and takes it off the version that had it. Apps that read this tag use the new version at once.',
+			'Puts a tag on a version, and takes it off the version that had it. Apps that read this tag use the new version at once. A tag that Phoenix made for an evaluator is refused: evaluators.updateLlm changes what an evaluator asks and checks the prompt first.',
 	},
 	'prompts.removeTag': {
 		method: 'DELETE',
 		path: '/v1/prompt_versions/{version_id}/tags/{tag}',
+		query: ['change_evaluator'],
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes a tag off a prompt. Apps that read this tag find nothing then.',
+			'Takes a tag off a prompt. Apps that read this tag find nothing then. A tag that Phoenix made for an evaluator is refused, because without it the evaluator follows the newest version of the prompt.',
 	},
 	'prompts.clone': {
 		method: 'POST',
@@ -796,7 +798,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a project for good, with all its traces, chats and annotations. Needs the key of an administrator.',
+			'Deletes a project for good, with all its traces, chats, annotations and evaluators. Needs the key of an administrator. One that holds the traces of an evaluator is refused: projectEvaluators.delete takes that away.',
 	},
 	'modelProviders.list': {
 		method: 'GET',
@@ -867,7 +869,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Saves verdicts on documents a span found. One on the same document with the same name and identifier is replaced.',
+			'Saves verdicts on documents a span found. One on the same document with the same name is replaced.',
 	},
 	'account.get': {
 		method: 'GET',

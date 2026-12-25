@@ -13,7 +13,7 @@ Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which list
 
 `datasets.addExamples`
 
-Adds examples to a dataset, as a new version.
+Adds examples to a dataset, as a new version. Those that are in it already stay as they are.
 
 **Risk:** `write`
 
@@ -24,7 +24,6 @@ await corsair.arizephoenix.api.datasets.addExamples({
 		input: { question: 'Can I send it back?' },
 		output: { answer: 'Yes, within 30 days' },
 		metadata: { source: 'faq' },
-		splits: ['test'],
 		span_id: '1a2b3c4d5e6f7a8b',
 	}],
 });
@@ -35,7 +34,7 @@ await corsair.arizephoenix.api.datasets.addExamples({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `dataset_id` | `string` | Yes | Dataset, from datasets.list |
-| `examples` | `object[]` | Yes | Examples to add, up to 1000. One that is in the dataset already is skipped |
+| `examples` | `object[]` | Yes | Examples to add, up to 1000. One that is in the dataset already is skipped and stays in its splits. Put new ones in a split with datasetSplits.update |
 
 <AccordionGroup>
 <Accordion title="examples full type">
@@ -45,7 +44,6 @@ await corsair.arizephoenix.api.datasets.addExamples({
   input: Record<string, JsonValue>,
   output?: Record<string, JsonValue>,
   metadata?: Record<string, JsonValue>,
-  splits?: string[],
   span_id?: string
 }[]
 ```
@@ -154,7 +152,7 @@ await corsair.arizephoenix.api.datasets.create({
 
 `datasets.delete`
 
-Deletes a dataset for good, with its versions and experiments.
+Deletes a dataset for good, with its versions and experiments, the projects of these experiments with every trace in them, and the evaluators of the dataset with their traces. Only a project that an experiment of another dataset uses stays.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -195,7 +193,7 @@ await corsair.arizephoenix.api.datasets.deleteExamples({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
-| `example_ids` | `string[]` | Yes | Examples, from datasets.listExamples |
+| `example_ids` | `string[]` | Yes | Examples, by id or node_id from datasets.listExamples |
 
 
 
@@ -386,7 +384,7 @@ await corsair.arizephoenix.api.datasets.list({});
 |------|------|----------|-------------|
 | `cursor` | `string` | No | next_cursor of the page before |
 | `name` | `string` | No | Only the dataset with this name |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -395,6 +393,7 @@ await corsair.arizephoenix.api.datasets.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -489,7 +488,7 @@ await corsair.arizephoenix.api.datasets.listVersions({ dataset_id: 'RGF0YXNldDox
 |------|------|----------|-------------|
 | `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -498,6 +497,7 @@ await corsair.arizephoenix.api.datasets.listVersions({ dataset_id: 'RGF0YXNldDox
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">

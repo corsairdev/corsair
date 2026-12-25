@@ -185,7 +185,7 @@ await corsair.arizephoenix.api.prompts.create({
 
 `prompts.createVersion`
 
-Adds a version to a prompt. Apps that read the newest version use it at once, those that read a tag do not.
+Adds a version to a prompt. Apps that read the newest version use it at once, and so do evaluators whose selector in evaluators.get is latest. Those that read a tag do not.
 
 **Risk:** `destructive`
 
@@ -509,7 +509,7 @@ await corsair.arizephoenix.api.prompts.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -557,7 +557,7 @@ await corsair.arizephoenix.api.prompts.listTags({ version_id: 'UHJvbXB0VmVyc2lvb
 |------|------|----------|-------------|
 | `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -566,6 +566,7 @@ await corsair.arizephoenix.api.prompts.listTags({ version_id: 'UHJvbXB0VmVyc2lvb
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -602,7 +603,7 @@ await corsair.arizephoenix.api.prompts.listVersions({ prompt: 'support-reply' })
 |------|------|----------|-------------|
 | `prompt` | `string \| number` | Yes | Prompt, by name or id |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -611,6 +612,7 @@ await corsair.arizephoenix.api.prompts.listVersions({ prompt: 'support-reply' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -645,7 +647,7 @@ await corsair.arizephoenix.api.prompts.listVersions({ prompt: 'support-reply' })
 
 `prompts.removeTag`
 
-Takes a tag off a prompt. Apps that read this tag find nothing then.
+Takes a tag off a prompt. Apps that read this tag find nothing then. A tag that Phoenix made for an evaluator is refused, because without it the evaluator follows the newest version of the prompt.
 
 **Risk:** `destructive`
 
@@ -659,6 +661,7 @@ await corsair.arizephoenix.api.prompts.removeTag({ version_id: 'UHJvbXB0VmVyc2lv
 |------|------|----------|-------------|
 | `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
 | `tag` | `string \| number` | Yes | Tag, by name |
+| `change_evaluator` | `boolean` | No | true also takes off a tag that Phoenix made for an evaluator, with a name that ends in -evaluator- and 8 letters or digits. The evaluator then follows the newest version of the prompt |
 
 
 
@@ -671,7 +674,7 @@ await corsair.arizephoenix.api.prompts.removeTag({ version_id: 'UHJvbXB0VmVyc2lv
 
 `prompts.setTag`
 
-Puts a tag on a version, and takes it off the version that had it. Apps that read this tag use the new version at once.
+Puts a tag on a version, and takes it off the version that had it. Apps that read this tag use the new version at once. A tag that Phoenix made for an evaluator is refused: evaluators.updateLlm changes what an evaluator asks and checks the prompt first.
 
 **Risk:** `destructive`
 
@@ -685,7 +688,8 @@ await corsair.arizephoenix.api.prompts.setTag({ version_id: 'UHJvbXB0VmVyc2lvbjo
 |------|------|----------|-------------|
 | `version_id` | `string \| number` | Yes | Version, from prompts.listVersions |
 | `name` | `string` | Yes | Tag, such as production. When another version of the prompt has it, it moves here |
-| `description` | `string` | No | What it means |
+| `description` | `string` | No | What it means. Left out, a description it had is cleared |
+| `change_evaluator` | `boolean` | No | true also takes a tag that Phoenix made for an evaluator, with a name that ends in -evaluator- and 8 letters or digits. What this evaluator asks changes at once |
 
 
 
@@ -701,7 +705,6 @@ await corsair.arizephoenix.api.prompts.setTag({ version_id: 'UHJvbXB0VmVyc2lvbjo
 ```text
 {
   name?: string | number | null,
-  description?: string | number | null,
   id?: string | number | null,
   prompt_version_id?: string | number | null
 }

@@ -13,7 +13,7 @@ Part of the [Arize Phoenix API reference](/plugins/arizephoenix/api), which list
 
 `projectEvaluators.create`
 
-Lets an evaluator judge new traces of a project from now on. Every verdict of a model costs money at your provider.
+Lets an evaluator judge new traces of a project from now on. Every verdict of a model costs money at your provider. Phoenix saves the judgements, with the texts it judged, as traces in a project of their own.
 
 **Risk:** `destructive`
 
@@ -22,9 +22,10 @@ await corsair.arizephoenix.api.projectEvaluators.create({
 	project: 'support-bot',
 	name: 'live-correctness',
 	evaluator_id: 'TExNRXZhbHVhdG9yOjY=',
-	evaluation_target: 'SPAN',
+	evaluation_target: 'TRACE',
 	sampling_rate: 0.1,
 	enabled: false,
+	filter_condition: 'error_count > 0',
 });
 ```
 
@@ -32,7 +33,7 @@ await corsair.arizephoenix.api.projectEvaluators.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project` | `string \| number` | Yes | Project, by id or name |
+| `project` | `string \| number` | Yes | Project, by id or name. Use the id when there is a / in the name |
 | `name` | `string` | Yes | Name that no other evaluator of the project has |
 | `evaluator_id` | `string` | Yes | Evaluator, from evaluators.list. Those of type builtin only work on datasets |
 | `evaluation_target` | `SPAN \| TRACE \| SESSION` | Yes | What it judges: single spans, whole traces or whole chats |
@@ -40,7 +41,8 @@ await corsair.arizephoenix.api.projectEvaluators.create({
 | `filter_condition` | `string` | No | Only those that fit, such as span_kind == 'LLM'. Empty means all |
 | `enabled` | `boolean` | Yes | true starts judging right away |
 | `input_mapping` | `object` | No | What the evaluator gets. input_schema in evaluators.get shows what it takes |
-| `evaluation_delay_seconds` | `number` | No | Time to wait before it judges |
+| `evaluation_delay_seconds` | `number` | No | Only for TRACE and SESSION: quiet time to wait before it judges |
+| `tracing_enabled` | `boolean` | No | Left out, Phoenix also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none |
 
 <AccordionGroup>
 <Accordion title="input_mapping full type">
@@ -189,9 +191,9 @@ await corsair.arizephoenix.api.projectEvaluators.list({ project: 'support-bot' }
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project` | `string \| number` | Yes | Project, by id or name |
+| `project` | `string \| number` | Yes | Project, by id or name. Use the id when there is a / in the name |
 | `cursor` | `string` | No | next_cursor of the page before |
-| `limit` | `number` | No | Records to give. Left out, up to 100 |
+| `limit` | `number` | No | Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones |
 
 
 
@@ -200,6 +202,7 @@ await corsair.arizephoenix.api.projectEvaluators.list({ project: 'support-bot' }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -253,7 +256,8 @@ await corsair.arizephoenix.api.projectEvaluators.update({ project_evaluator_id: 
 | `filter_condition` | `string` | No | Only those that fit, such as span_kind == 'LLM'. Empty means all |
 | `enabled` | `boolean` | No | true turns it on, false off |
 | `input_mapping` | `object` | No | New mapping, in place of the old one |
-| `evaluation_delay_seconds` | `number` | No | Time to wait before it judges |
+| `evaluation_delay_seconds` | `number` | No | Only for TRACE and SESSION: quiet time to wait before it judges |
+| `tracing_enabled` | `boolean` | No | Left out, Phoenix also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none |
 
 <AccordionGroup>
 <Accordion title="input_mapping full type">
