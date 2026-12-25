@@ -1,0 +1,2857 @@
+[
+  {
+    "id": "subscribers.import",
+    "args": {
+      "subscribers": [
+        {
+          "email": "ann@example.org",
+          "first_name": "Ann",
+          "tags": "customer,vip",
+          "plan": "growth"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/v1/batch/subscribers",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "subscribers": [
+        {
+          "email": "ann@example.org",
+          "first_name": "Ann",
+          "tags": "customer,vip",
+          "plan": "growth"
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25, "failed": 0 },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "emails.send",
+    "args": {
+      "emails": [
+        {
+          "to": "ann@example.org",
+          "from": "shop@example.com",
+          "subject": "Your receipt",
+          "html_body": "<p>Hello {{ order_id }}</p>",
+          "transactional": true,
+          "personalizations": { "order_id": "A-1042" }
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/v1/batch/emails",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "emails": [
+        {
+          "to": "ann@example.org",
+          "from": "shop@example.com",
+          "subject": "Your receipt",
+          "html_body": "<p>Hello {{ order_id }}</p>",
+          "transactional": true,
+          "personalizations": { "order_id": "A-1042" }
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25, "failed": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "events.track",
+    "args": {
+      "events": [
+        {
+          "type": "crm.deal_won",
+          "email": "customer@example.com",
+          "fields": { "plan": "growth", "customer": true },
+          "details": {
+            "deal_id": "deal_123",
+            "value": { "currency": "USD", "amount": 3000 }
+          }
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/v1/batch/events",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "events": [
+        {
+          "type": "crm.deal_won",
+          "email": "customer@example.com",
+          "fields": { "plan": "growth", "customer": true },
+          "details": {
+            "deal_id": "deal_123",
+            "value": { "currency": "USD", "amount": 3000 }
+          }
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": "OK",
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "broadcasts.createDrafts",
+    "args": {
+      "broadcasts": [
+        {
+          "name": "June news",
+          "subject": "What is new",
+          "content": "<p>Hi {{ visitor.first_name }}</p>",
+          "type": "plain",
+          "author_id": 12,
+          "segment_id": "segment_1"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/v1/batch/broadcasts",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "broadcasts": [
+        {
+          "name": "June news",
+          "subject": "What is new",
+          "content": "<p>Hi {{ visitor.first_name }}</p>",
+          "type": "plain",
+          "author_id": 12,
+          "segment_id": "segment_1"
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "results": 25,
+      "broadcasts": [
+        {
+          "id": 25,
+          "template_id": 25,
+          "name": "Example",
+          "dashboard_url": "https://example.org/page"
+        }
+      ],
+      "failed": 25,
+      "failures": [{ "index": 25, "name": "Example", "error": "example" }]
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "broadcasts.schedule",
+    "args": {
+      "broadcasts": [
+        {
+          "name": "June news",
+          "subject": "What is new",
+          "content": "<p>Hi {{ visitor.first_name }}</p>",
+          "type": "plain",
+          "author_id": 12,
+          "segment_id": "segment_1",
+          "send_at": "2027-06-01T09:00:00Z"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/v1/batch/broadcasts",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "broadcasts": [
+        {
+          "name": "June news",
+          "subject": "What is new",
+          "content": "<p>Hi {{ visitor.first_name }}</p>",
+          "type": "plain",
+          "author_id": 12,
+          "segment_id": "segment_1",
+          "send_at": "2027-06-01T09:00:00Z",
+          "approved": true
+        }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "results": 25,
+      "broadcasts": [
+        {
+          "id": 25,
+          "template_id": 25,
+          "name": "Example",
+          "dashboard_url": "https://example.org/page"
+        }
+      ],
+      "failed": 25,
+      "failures": [{ "index": 25, "name": "Example", "error": "example" }]
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "broadcasts.list",
+    "args": { "page": 25, "status": "sent" },
+    "method": "GET",
+    "path": "/api/v1/fetch/broadcasts",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["page", "25"],
+      ["status", "sent"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "fields.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/fetch/fields",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "fields.create",
+    "args": { "key": "plan" },
+    "method": "POST",
+    "path": "/api/v1/fetch/fields",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "field": { "key": "plan" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "key": "example",
+          "whitelisted": true,
+          "created_at": "2026-12-01T10:00:00Z"
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.search",
+    "args": {
+      "page": 25,
+      "tags": ["example"],
+      "segment_id": "abc123",
+      "created_after": "2026-12-01T10:00:00Z",
+      "created_before": "2026-12-01T10:00:00Z",
+      "updated_after": "2026-12-01T10:00:00Z",
+      "updated_before": "2026-12-01T10:00:00Z",
+      "last_event_after": "2026-12-01T10:00:00Z",
+      "last_event_before": "2026-12-01T10:00:00Z",
+      "unsubscribed_after": "2026-12-01T10:00:00Z",
+      "unsubscribed_before": "2026-12-01T10:00:00Z"
+    },
+    "method": "GET",
+    "path": "/api/v1/fetch/search",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["page", "25"],
+      ["tags", "example"],
+      ["segment_id", "abc123"],
+      ["created_at[gt]", "2026-12-01T10:00:00Z"],
+      ["created_at[lt]", "2026-12-01T10:00:00Z"],
+      ["updated_at[gt]", "2026-12-01T10:00:00Z"],
+      ["updated_at[lt]", "2026-12-01T10:00:00Z"],
+      ["last_event_at[gt]", "2026-12-01T10:00:00Z"],
+      ["last_event_at[lt]", "2026-12-01T10:00:00Z"],
+      ["unsubscribed_at[gt]", "2026-12-01T10:00:00Z"],
+      ["unsubscribed_at[lt]", "2026-12-01T10:00:00Z"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "page": 25,
+      "query": {},
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }],
+      "meta": { "page": 25, "query": {} }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.find",
+    "args": { "email": "ann@example.org", "uuid": "example" },
+    "method": "GET",
+    "path": "/api/v1/fetch/subscribers",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["email", "ann@example.org"],
+      ["uuid", "example"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": { "id": "abc123", "type": "example", "attributes": {} }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.create",
+    "args": { "email": "ann@example.org" },
+    "method": "POST",
+    "path": "/api/v1/fetch/subscribers",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "subscriber": { "email": "ann@example.org" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "uuid": "example",
+          "email": "sam@example.org",
+          "fields": {},
+          "cached_tag_ids": ["abc123"],
+          "tags": ["example"],
+          "unsubscribed_at": "2026-12-01T10:00:00Z",
+          "unsubscribed_reason": "example",
+          "attribution": {},
+          "navigation_url": "https://example.org/page"
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "tags.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/fetch/tags",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "tags.create",
+    "args": { "name": "vip" },
+    "method": "POST",
+    "path": "/api/v1/fetch/tags",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "tag": { "name": "vip" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "created_at": "2026-12-01T10:00:00Z",
+          "discarded_at": "2026-12-01T10:00:00Z",
+          "site_id": 25
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "tags.toggleDiscard",
+    "args": { "id": "abc123", "name": "vip" },
+    "method": "DELETE",
+    "path": "/api/v1/fetch/tags/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "tag": { "name": "vip" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "message": "example" },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.addTag",
+    "args": { "email": "ann@example.org", "uuid": "example", "tag": "vip" },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "add_tag",
+        "email": "ann@example.org",
+        "uuid": "example",
+        "query": "vip"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.addTagWithEvent",
+    "args": { "email": "ann@example.org", "uuid": "example", "tag": "vip" },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "add_tag_via_event",
+        "email": "ann@example.org",
+        "uuid": "example",
+        "query": "vip"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.removeTag",
+    "args": { "email": "ann@example.org", "uuid": "example", "tag": "vip" },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "remove_tag",
+        "email": "ann@example.org",
+        "uuid": "example",
+        "query": "vip"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.setField",
+    "args": {
+      "email": "ann@example.org",
+      "uuid": "example",
+      "key": "plan",
+      "value": "growth"
+    },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "add_field",
+        "email": "ann@example.org",
+        "uuid": "example",
+        "query": { "key": "plan", "value": "growth" }
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.removeField",
+    "args": { "email": "ann@example.org", "uuid": "example", "key": "plan" },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "remove_field",
+        "email": "ann@example.org",
+        "uuid": "example",
+        "query": "plan"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.subscribe",
+    "args": { "email": "ann@example.org", "uuid": "example" },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "subscribe",
+        "email": "ann@example.org",
+        "uuid": "example"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.unsubscribe",
+    "args": { "email": "ann@example.org", "uuid": "example" },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "unsubscribe",
+        "email": "ann@example.org",
+        "uuid": "example"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.changeEmail",
+    "args": {
+      "email": "ann@example.org",
+      "uuid": "example",
+      "new_email": "ann.lee@example.org"
+    },
+    "method": "POST",
+    "path": "/api/v1/fetch/commands",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "command": {
+        "command": "change_email",
+        "email": "ann@example.org",
+        "uuid": "example",
+        "query": "ann.lee@example.org"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "segments.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/fetch/segments",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "segments.get",
+    "args": { "id": "abc123" },
+    "method": "GET",
+    "path": "/api/v1/fetch/segments/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "description": "example",
+          "visitor_event_query": {},
+          "created_at": "2026-12-01T10:00:00Z",
+          "updated_at": "2026-12-01T10:00:00Z"
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "segments.updateDetails",
+    "args": {
+      "id": "abc123",
+      "name": "Paying customers",
+      "description": "example"
+    },
+    "method": "PATCH",
+    "path": "/api/v1/fetch/segments/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "segment": { "name": "Paying customers", "description": "example" }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "description": "example",
+          "visitor_event_query": {},
+          "created_at": "2026-12-01T10:00:00Z",
+          "updated_at": "2026-12-01T10:00:00Z"
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "segments.replaceRules",
+    "args": {
+      "id": "abc123",
+      "visitor_event_query": {
+        "condition": "AND",
+        "rules": [
+          {
+            "condition": "AND",
+            "data": { "groupType": "visitor" },
+            "rules": [
+              {
+                "id": "subscription_status",
+                "field": "subscription_status",
+                "operator": "equal",
+                "value": "is_subscribed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "method": "PATCH",
+    "path": "/api/v1/fetch/segments/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "segment": {
+        "visitor_event_query": {
+          "condition": "AND",
+          "rules": [
+            {
+              "condition": "AND",
+              "data": { "groupType": "visitor" },
+              "rules": [
+                {
+                  "id": "subscription_status",
+                  "field": "subscription_status",
+                  "operator": "equal",
+                  "value": "is_subscribed"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "description": "example",
+          "visitor_event_query": {},
+          "created_at": "2026-12-01T10:00:00Z",
+          "updated_at": "2026-12-01T10:00:00Z"
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "segments.match",
+    "args": { "id": "abc123", "email": "ann@example.org" },
+    "method": "POST",
+    "path": "/api/v1/fetch/segments/abc123/match",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "email": "ann@example.org" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "segment_id": "abc123",
+        "email": "sam@example.org",
+        "match": true
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "sequences.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/fetch/sequences",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "sequences.addEmail",
+    "args": {
+      "id": 25,
+      "subject": "Welcome",
+      "html": "<p>Hello</p>",
+      "inbox_snippet": "example",
+      "delay_interval": "minutes",
+      "delay_interval_count": 25,
+      "editor_choice": "plain"
+    },
+    "method": "POST",
+    "path": "/api/v1/fetch/sequences/25/emails/templates",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "email_template": {
+        "subject": "Welcome",
+        "html": "<p>Hello</p>",
+        "inbox_snippet": "example",
+        "delay_interval": "minutes",
+        "delay_interval_count": 25,
+        "editor_choice": "plain"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "inbox_snippet": "example",
+          "author_id": 25,
+          "name": "Example",
+          "subject": "example",
+          "html": "example",
+          "created_at": "2026-12-01T10:00:00Z",
+          "stats": {}
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "workflows.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/fetch/workflows",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "templates.get",
+    "args": { "id": 25 },
+    "method": "GET",
+    "path": "/api/v1/fetch/emails/templates/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "inbox_snippet": "example",
+          "author_id": 25,
+          "name": "Example",
+          "subject": "example",
+          "html": "example",
+          "created_at": "2026-12-01T10:00:00Z",
+          "stats": {}
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "templates.update",
+    "args": {
+      "id": 25,
+      "inbox_snippet": "example",
+      "subject": "Welcome to Acme",
+      "html": "example",
+      "type": "plain"
+    },
+    "method": "PATCH",
+    "path": "/api/v1/fetch/emails/templates/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "email_template": {
+        "inbox_snippet": "example",
+        "subject": "Welcome to Acme",
+        "html": "example",
+        "type": "plain"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "inbox_snippet": "example",
+          "author_id": 25,
+          "name": "Example",
+          "subject": "example",
+          "html": "example",
+          "created_at": "2026-12-01T10:00:00Z",
+          "stats": {}
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.requestDeletion",
+    "args": { "email": "ann@example.org" },
+    "method": "POST",
+    "path": "/api/v1/data_deletion_requests",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "data_deletion_request": { "email": "ann@example.org" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 202,
+    "response": { "status": "queued_for_anonymization" },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "stats.getSite",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/stats/site",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "user_count": 25,
+      "subscriber_count": 25,
+      "unsubscriber_count": 25
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "stats.getSegment",
+    "args": { "segment_id": "abc123" },
+    "method": "GET",
+    "path": "/api/v1/stats/segment",
+    "query": [["site_uuid", "fixture-site"], ["segment_id", "abc123"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "user_count": 25,
+      "subscriber_count": 25,
+      "unsubscriber_count": 25
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "stats.getAds",
+    "args": {
+      "dimension": "source",
+      "value": "example",
+      "start_date": "2027-06-01",
+      "end_date": "2027-06-30",
+      "revenue_mode": "all_revenue"
+    },
+    "method": "GET",
+    "path": "/api/v1/stats/ads",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["dimension", "source"],
+      ["value", "example"],
+      ["start_date", "2027-06-01"],
+      ["end_date", "2027-06-30"],
+      ["revenue_mode", "all_revenue"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "dimensionLabel": "example",
+      "attribution": {},
+      "revenueMode": {},
+      "chartData": [{}],
+      "revenueTruncated": true,
+      "dimension": "example",
+      "totals": {
+        "revenueCurrency": "example",
+        "revenueByCurrency": {},
+        "customerRate": 25,
+        "revenueVisitorCount": 25,
+        "signups": 25,
+        "customers": 25,
+        "revenueCents": 25
+      },
+      "breakdown": [
+        {
+          "revenueCurrency": "example",
+          "revenueByCurrency": {},
+          "customerRate": 25,
+          "key": "example",
+          "label": "example",
+          "signups": 25,
+          "customers": 25,
+          "revenueCents": 25
+        }
+      ]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "checks.searchBlacklists",
+    "args": { "domain": "example.com" },
+    "method": "GET",
+    "path": "/api/v1/experimental/blacklist",
+    "query": [["domain", "example.com"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "query": "example", "description": "example", "results": {} },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "checks.validateEmail",
+    "args": { "email": "ann@example.org", "name": "Example" },
+    "method": "POST",
+    "path": "/api/v1/experimental/validation",
+    "query": [],
+    "body": { "email": "ann@example.org", "name": "Example" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "valid": true },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "checks.moderateContent",
+    "args": { "content": "Hello there" },
+    "method": "POST",
+    "path": "/api/v1/experimental/content_moderation",
+    "query": [],
+    "body": { "content": "Hello there" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "valid": true,
+      "reasons": ["example"],
+      "safe_original_content": "example"
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "checks.guessGender",
+    "args": { "name": "Ann" },
+    "method": "POST",
+    "path": "/api/v1/experimental/gender",
+    "query": [],
+    "body": { "name": "Ann" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "gender": "example", "confidence": 25 },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "checks.validateEmailStrictly",
+    "args": {
+      "email": "ann@example.org",
+      "block_free_providers": true,
+      "wiggleroom": true
+    },
+    "method": "POST",
+    "path": "/api/v1/experimental/jesses_ruleset",
+    "query": [],
+    "body": {
+      "email": "ann@example.org",
+      "block_free_providers": true,
+      "wiggleroom": true
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "valid": true, "reasons": ["example"] },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "delivery.getReport",
+    "args": { "start_date": "2027-06-01", "end_date": "2027-06-30" },
+    "method": "GET",
+    "path": "/api/v1/delivery/report",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["start_date", "2027-06-01"],
+      ["end_date", "2027-06-30"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "data": {}, "meta": {} },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "delivery.listEvents",
+    "args": {
+      "email": "sam@example.org",
+      "start_date": "2027-06-01",
+      "end_date": "2027-06-30",
+      "limit": 100
+    },
+    "method": "GET",
+    "path": "/api/v1/delivery/events",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["email", "sam@example.org"],
+      ["start_date", "2027-06-01"],
+      ["end_date", "2027-06-30"],
+      ["limit", "100"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "events": [
+        {
+          "occurred_at": "example",
+          "event_type": "example",
+          "email": "sam@example.org",
+          "message_id": "abc123",
+          "subject": "example",
+          "message": "example",
+          "bounce_reason": "example",
+          "provider": "example",
+          "host_name": "example",
+          "id": 25
+        }
+      ],
+      "meta": { "limit": 25, "count": 25 }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.listConversations",
+    "args": {
+      "status": "open",
+      "assignee_type": "me",
+      "inbox_id": 25,
+      "q": "example",
+      "page": 25
+    },
+    "method": "GET",
+    "path": "/api/v1/chat/conversations",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["status", "open"],
+      ["assignee_type", "me"],
+      ["inbox_id", "25"],
+      ["q", "example"],
+      ["page", "25"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "conversations": [
+        {
+          "id": 25,
+          "contact": {},
+          "inbox": {},
+          "assignee": {},
+          "status": "example",
+          "last_message": "example",
+          "url": "https://example.org/page"
+        }
+      ],
+      "meta": { "count": 25, "total_count": 25, "page": 25, "per_page": 25 }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.listConversationsByEmail",
+    "args": { "contact_email": "sam@example.org" },
+    "method": "GET",
+    "path": "/api/v1/chat/conversations/by_email",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["contact_email", "sam@example.org"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "contact": {
+        "id": 25,
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100"
+      },
+      "conversations": [
+        {
+          "id": 25,
+          "contact": {},
+          "inbox": {},
+          "assignee": {},
+          "status": "example",
+          "last_message": "example",
+          "url": "https://example.org/page"
+        }
+      ]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.getConversation",
+    "args": { "id": "abc123" },
+    "method": "GET",
+    "path": "/api/v1/chat/conversations/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 25,
+      "contact": {
+        "id": 25,
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100"
+      },
+      "inbox": { "id": 25, "name": "Example", "inbox_type": "example" },
+      "assignee": { "id": 25, "name": "Example", "email": "sam@example.org" },
+      "status": "example",
+      "last_message": "example",
+      "url": "https://example.org/page",
+      "messages": [
+        {
+          "id": 25,
+          "content": "example",
+          "message_type": "example",
+          "private": true,
+          "created_at": "2026-12-01T10:00:00Z",
+          "sender": {}
+        }
+      ]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.listInboxes",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/chat/inboxes",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "inboxes": [
+        {
+          "id": 25,
+          "name": "Example",
+          "channel_type": "example",
+          "email": "sam@example.org",
+          "greeting_enabled": true,
+          "greeting_message": "example",
+          "timezone": "Europe/Amsterdam"
+        }
+      ]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.startConversation",
+    "args": {
+      "inbox_id": 3,
+      "contact_email": "ann@example.org",
+      "message_content": "Hello Ann",
+      "contact_name": "example",
+      "mail_subject": "example"
+    },
+    "method": "POST",
+    "path": "/api/v1/chat/messages",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "inbox_id": 3,
+      "contact_email": "ann@example.org",
+      "message_content": "Hello Ann",
+      "contact_name": "example",
+      "mail_subject": "example"
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "message": {
+        "id": 25,
+        "content": "example",
+        "message_type": "example",
+        "private": true,
+        "created_at": "2026-12-01T10:00:00Z",
+        "sender": {}
+      },
+      "conversation": { "id": 25, "status": "example" },
+      "contact": {
+        "id": 25,
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100"
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.sendReply",
+    "args": { "id": "abc123", "message_content": "It is on its way." },
+    "method": "POST",
+    "path": "/api/v1/chat/conversations/abc123/messages",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "message_content": "It is on its way." },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "message": {
+        "id": 25,
+        "content": "example",
+        "message_type": "example",
+        "private": true,
+        "created_at": "2026-12-01T10:00:00Z",
+        "sender": {}
+      },
+      "conversation": { "id": 25, "status": "example" },
+      "contact": {
+        "id": 25,
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100"
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.addNote",
+    "args": { "id": "abc123", "content": "Asked for a refund." },
+    "method": "POST",
+    "path": "/api/v1/chat/conversations/abc123/notes",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "content": "Asked for a refund." },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "message": {
+        "id": 25,
+        "content": "example",
+        "message_type": "example",
+        "private": true,
+        "created_at": "2026-12-01T10:00:00Z",
+        "sender": {}
+      },
+      "conversation": { "id": 25, "status": "example" },
+      "contact": {
+        "id": 25,
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100"
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.setStatus",
+    "args": { "id": "abc123", "status": "resolved" },
+    "method": "POST",
+    "path": "/api/v1/chat/conversations/abc123/status",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "status": "resolved" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "conversation": { "id": 25, "status": "example" }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "account.getUser",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/user",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 25,
+      "email": "sam@example.org",
+      "first_name": "example",
+      "last_name": "example",
+      "profile_photo_url": "https://example.org/page"
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "teams.listMembers",
+    "args": { "team_id": 25 },
+    "method": "GET",
+    "path": "/api/v1/teams/25/memberships",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [
+      {
+        "user": {
+          "id": 25,
+          "email": "sam@example.org",
+          "first_name": "example",
+          "last_name": "example",
+          "profile_photo_url": "https://example.org/page"
+        }
+      }
+    ],
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "teams.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/teams",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "teams.create",
+    "args": { "name": "Acme" },
+    "method": "POST",
+    "path": "/api/v1/teams",
+    "query": [],
+    "body": { "team": { "name": "Acme" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": { "name": "Example" }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "teams.get",
+    "args": { "id": 25 },
+    "method": "GET",
+    "path": "/api/v1/teams/25",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": { "name": "Example" }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "teams.update",
+    "args": { "id": 25, "name": "Acme Europe" },
+    "method": "PATCH",
+    "path": "/api/v1/teams/25",
+    "query": [],
+    "body": { "team": { "name": "Acme Europe" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": { "name": "Example" }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "teams.delete",
+    "args": { "id": 25 },
+    "method": "DELETE",
+    "path": "/api/v1/teams/25",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 204,
+    "response": null,
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "sites.list",
+    "args": { "team_id": 25 },
+    "method": "GET",
+    "path": "/api/v1/teams/25/sites",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "sites.create",
+    "args": { "team_id": 25, "name": "Acme shop" },
+    "method": "POST",
+    "path": "/api/v1/teams/25/sites",
+    "query": [],
+    "body": { "site": { "name": "Acme shop" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "team_id": 25,
+          "url": "https://example.org/page",
+          "uuid": "example",
+          "chat_website_token": "example"
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true,
+    "expected": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "team_id": 25,
+          "url": "https://example.org/page",
+          "uuid": "example"
+        }
+      }
+    }
+  },
+  {
+    "id": "sites.get",
+    "args": { "id": 25 },
+    "method": "GET",
+    "path": "/api/v1/sites/25",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "team_id": 25,
+          "url": "https://example.org/page",
+          "uuid": "example",
+          "chat_website_token": "example"
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true,
+    "expected": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "team_id": 25,
+          "url": "https://example.org/page",
+          "uuid": "example"
+        }
+      }
+    }
+  },
+  {
+    "id": "sites.update",
+    "args": { "id": 25, "name": "Acme store" },
+    "method": "PATCH",
+    "path": "/api/v1/sites/25",
+    "query": [],
+    "body": { "site": { "name": "Acme store" } },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "team_id": 25,
+          "url": "https://example.org/page",
+          "uuid": "example",
+          "chat_website_token": "example"
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true,
+    "expected": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "team_id": 25,
+          "url": "https://example.org/page",
+          "uuid": "example"
+        }
+      }
+    }
+  },
+  {
+    "id": "layouts.save",
+    "args": {
+      "layouts": [
+        { "name": "Newsletter", "html": "<html>{{ content }}</html>" }
+      ]
+    },
+    "method": "POST",
+    "path": "/api/v1/batch/layouts",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "layouts": [
+        { "name": "Newsletter", "html": "<html>{{ content }}</html>" }
+      ]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "results": 25, "failed": 25 },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "authors.list",
+    "args": { "page": 25 },
+    "method": "GET",
+    "path": "/api/v1/fetch/authors",
+    "query": [["site_uuid", "fixture-site"], ["page", "25"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.getActivity",
+    "args": { "email": "ann@example.org", "uuid": "example", "limit": 25 },
+    "method": "GET",
+    "path": "/api/v1/fetch/subscribers/activity",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["email", "ann@example.org"],
+      ["uuid", "example"],
+      ["limit", "25"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "email": "sam@example.org",
+          "uuid": "example",
+          "summary": {},
+          "recent_events": [{}]
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "subscribers.export",
+    "args": {
+      "cursor": "example",
+      "limit": 500,
+      "tags": ["example"],
+      "segment_id": "abc123",
+      "created_after": "2026-12-01T10:00:00Z",
+      "created_before": "2026-12-01T10:00:00Z",
+      "updated_after": "2026-12-01T10:00:00Z",
+      "updated_before": "2026-12-01T10:00:00Z",
+      "last_event_after": "2026-12-01T10:00:00Z",
+      "last_event_before": "2026-12-01T10:00:00Z",
+      "unsubscribed_after": "2026-12-01T10:00:00Z",
+      "unsubscribed_before": "2026-12-01T10:00:00Z"
+    },
+    "method": "GET",
+    "path": "/api/v1/fetch/exports",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["cursor", "example"],
+      ["limit", "500"],
+      ["tags", "example"],
+      ["segment_id", "abc123"],
+      ["created_at[gt]", "2026-12-01T10:00:00Z"],
+      ["created_at[lt]", "2026-12-01T10:00:00Z"],
+      ["updated_at[gt]", "2026-12-01T10:00:00Z"],
+      ["updated_at[lt]", "2026-12-01T10:00:00Z"],
+      ["last_event_at[gt]", "2026-12-01T10:00:00Z"],
+      ["last_event_at[lt]", "2026-12-01T10:00:00Z"],
+      ["unsubscribed_at[gt]", "2026-12-01T10:00:00Z"],
+      ["unsubscribed_at[lt]", "2026-12-01T10:00:00Z"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }],
+      "meta": { "next_cursor": "example", "limit": 25 }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "events.export",
+    "args": {
+      "cursor": "example",
+      "limit": 500,
+      "type": "$purchase",
+      "created_after": "2026-12-01T10:00:00Z",
+      "created_from": "2026-12-01T10:00:00Z",
+      "created_before": "2026-12-01T10:00:00Z",
+      "created_until": "2026-12-01T10:00:00Z"
+    },
+    "method": "GET",
+    "path": "/api/v1/fetch/exports/events",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["cursor", "example"],
+      ["limit", "500"],
+      ["type", "$purchase"],
+      ["created_at[gt]", "2026-12-01T10:00:00Z"],
+      ["created_at[gte]", "2026-12-01T10:00:00Z"],
+      ["created_at[lt]", "2026-12-01T10:00:00Z"],
+      ["created_at[lte]", "2026-12-01T10:00:00Z"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }],
+      "meta": { "next_cursor": "example", "limit": 25, "truncated": true }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "broadcasts.get",
+    "args": { "id": "abc123" },
+    "method": "GET",
+    "path": "/api/v1/fetch/broadcasts/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "status": "example",
+          "created_at": "example",
+          "subject": "example",
+          "preview_text": "example",
+          "html": "example",
+          "template_id": 25,
+          "author": {},
+          "audience": {},
+          "send_at": "example",
+          "approved_at": "example",
+          "batch_size_per_hour": 25,
+          "sent_final_batch_at": "example",
+          "share_url": "https://example.org/page",
+          "stats": {}
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "broadcasts.updateContent",
+    "args": {
+      "id": "abc123",
+      "name": "Example",
+      "subject": "What is new in June",
+      "inbox_snippet": "example",
+      "content": "example",
+      "type": "plain"
+    },
+    "method": "PATCH",
+    "path": "/api/v1/fetch/broadcasts/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "broadcast": {
+        "name": "Example",
+        "subject": "What is new in June",
+        "inbox_snippet": "example",
+        "content": "example",
+        "type": "plain"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "status": "example",
+          "created_at": "example",
+          "subject": "example",
+          "preview_text": "example",
+          "html": "example",
+          "template_id": 25,
+          "author": {},
+          "audience": {},
+          "send_at": "example",
+          "approved_at": "example",
+          "batch_size_per_hour": 25,
+          "sent_final_batch_at": "example",
+          "share_url": "https://example.org/page",
+          "stats": {}
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "broadcasts.update",
+    "args": {
+      "id": "abc123",
+      "author_id": 25,
+      "segment_id": 25,
+      "inclusive_tags": "example",
+      "exclusive_tags": "example",
+      "send_at": "2027-06-01T09:00:00Z",
+      "batch_size_per_hour": 25,
+      "approved": true
+    },
+    "method": "PATCH",
+    "path": "/api/v1/fetch/broadcasts/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "broadcast": {
+        "author_id": 25,
+        "segment_id": 25,
+        "inclusive_tags": "example",
+        "exclusive_tags": "example",
+        "send_at": "2027-06-01T09:00:00Z",
+        "batch_size_per_hour": 25,
+        "approved": true
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "status": "example",
+          "created_at": "example",
+          "subject": "example",
+          "preview_text": "example",
+          "html": "example",
+          "template_id": 25,
+          "author": {},
+          "audience": {},
+          "send_at": "example",
+          "approved_at": "example",
+          "batch_size_per_hour": 25,
+          "sent_final_batch_at": "example",
+          "share_url": "https://example.org/page",
+          "stats": {}
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "workflows.get",
+    "args": { "id": "abc123" },
+    "method": "GET",
+    "path": "/api/v1/fetch/workflows/abc123",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "name": "Example",
+          "status": "example",
+          "created_at": "example",
+          "updated_at": "example",
+          "email_templates": [{}],
+          "triggers": [{}],
+          "nodes": [{}]
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "workflows.getStats",
+    "args": { "id": "workflow_1", "days": 30 },
+    "method": "GET",
+    "path": "/api/v1/fetch/workflows/workflow_1/stats",
+    "query": [["site_uuid", "fixture-site"], ["days", "30"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "workflow_id": "abc123",
+      "window": { "start": "example", "end": "example" },
+      "totals": { "node_entries": 25 },
+      "nodes": {}
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "emails.render",
+    "args": { "template_id": 123, "email": "ann@example.org" },
+    "method": "POST",
+    "path": "/api/v1/fetch/emails/render",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "template_id": 123, "email": "ann@example.org" },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "rendered": {},
+          "warnings": [null],
+          "valid": true,
+          "errors": [{}],
+          "rendered_as": "example"
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "emails.sendTest",
+    "args": { "template_id": 123, "to": ["ann@example.com"] },
+    "method": "POST",
+    "path": "/api/v1/fetch/emails/test",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": { "template_id": 123, "to": ["ann@example.com"] },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "rendered": {},
+          "warnings": [null],
+          "status": "example",
+          "deliveries": [{}]
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "images.upload",
+    "args": {
+      "file": {
+        "base64": "SGVsbG8=",
+        "filename": "note.txt",
+        "contentType": "text/plain"
+      }
+    },
+    "method": "POST",
+    "path": "/api/v1/fetch/uploads/images",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "file": {
+        "base64": "SGVsbG8=",
+        "filename": "note.txt",
+        "contentType": "text/plain"
+      }
+    },
+    "encode": "multipart",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "url": "https://example.org/page",
+          "filename": "example",
+          "size": 25
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "chat.getOverview",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/chat/overview",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "total_open": 25,
+      "total_unanswered": 25,
+      "unassigned": { "open_count": 25, "unanswered_count": 25 },
+      "breakdown_by_agent": [
+        {
+          "agent_id": 25,
+          "agent_name": "example",
+          "agent_email": "sam@example.org",
+          "open_count": 25,
+          "unanswered_count": 25
+        }
+      ]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "agents.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/chat/agents",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [
+      {
+        "id": 25,
+        "name": "Example",
+        "description": "example",
+        "status": "active",
+        "inbox_ids": [25],
+        "ai_config": {
+          "model": "example",
+          "temperature": 25,
+          "max_tokens": 25,
+          "external_data": {}
+        },
+        "agent_settings": {
+          "personality": "example",
+          "tone": "example",
+          "language": "en",
+          "custom_instructions": "example",
+          "greeting_message": "example",
+          "escalation_message": "example",
+          "signature": "example",
+          "auto_resolution": {}
+        },
+        "escalation_rules": {
+          "max_conversation_length": 25,
+          "confidence_threshold": 25,
+          "business_hours_only": true,
+          "escalate_after_minutes": 25,
+          "fallback_team_id": 25,
+          "fallback_agent_id": 25,
+          "keywords": ["example"]
+        }
+      }
+    ],
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "agents.get",
+    "args": { "id": 25 },
+    "method": "GET",
+    "path": "/api/v1/chat/agents/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 25,
+      "name": "Example",
+      "description": "example",
+      "status": "active",
+      "inbox_ids": [25],
+      "ai_config": {
+        "model": "example",
+        "temperature": 25,
+        "max_tokens": 25,
+        "external_data": { "docsbot": {} }
+      },
+      "agent_settings": {
+        "personality": "example",
+        "tone": "example",
+        "language": "en",
+        "custom_instructions": "example",
+        "greeting_message": "example",
+        "escalation_message": "example",
+        "signature": "example",
+        "auto_resolution": {
+          "enabled": true,
+          "mode": "example",
+          "timeout_minutes": 25,
+          "require_confirmation": true,
+          "ai_analysis_enabled": true,
+          "ai_closing_messages_enabled": true
+        }
+      },
+      "escalation_rules": {
+        "max_conversation_length": 25,
+        "confidence_threshold": 25,
+        "business_hours_only": true,
+        "escalate_after_minutes": 25,
+        "fallback_team_id": 25,
+        "fallback_agent_id": 25,
+        "keywords": ["example"]
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "agents.update",
+    "args": {
+      "id": 25,
+      "name": "Example",
+      "description": "example",
+      "status": "active",
+      "inbox_ids": [25],
+      "ai_config": {
+        "model": "example",
+        "temperature": 25,
+        "max_tokens": 25,
+        "external_data": {}
+      },
+      "agent_settings": {
+        "personality": "example",
+        "tone": "example",
+        "language": "en",
+        "custom_instructions": "example",
+        "greeting_message": "example",
+        "escalation_message": "example",
+        "signature": "example",
+        "auto_resolution": {}
+      },
+      "escalation_rules": {
+        "max_conversation_length": 25,
+        "confidence_threshold": 25,
+        "business_hours_only": true,
+        "escalate_after_minutes": 25,
+        "fallback_team_id": 25,
+        "fallback_agent_id": 25,
+        "keywords": ["example"]
+      },
+      "instructions": "Answer in two sentences."
+    },
+    "method": "PATCH",
+    "path": "/api/v1/chat/agents/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "name": "Example",
+      "description": "example",
+      "status": "active",
+      "inbox_ids": [25],
+      "ai_config": {
+        "model": "example",
+        "temperature": 25,
+        "max_tokens": 25,
+        "external_data": {}
+      },
+      "agent_settings": {
+        "personality": "example",
+        "tone": "example",
+        "language": "en",
+        "custom_instructions": "example",
+        "greeting_message": "example",
+        "escalation_message": "example",
+        "signature": "example",
+        "auto_resolution": {}
+      },
+      "escalation_rules": {
+        "max_conversation_length": 25,
+        "confidence_threshold": 25,
+        "business_hours_only": true,
+        "escalate_after_minutes": 25,
+        "fallback_team_id": 25,
+        "fallback_agent_id": 25,
+        "keywords": ["example"]
+      },
+      "instructions": "Answer in two sentences."
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 25,
+      "name": "Example",
+      "description": "example",
+      "status": "active",
+      "inbox_ids": [25],
+      "ai_config": {
+        "model": "example",
+        "temperature": 25,
+        "max_tokens": 25,
+        "external_data": { "docsbot": {} }
+      },
+      "agent_settings": {
+        "personality": "example",
+        "tone": "example",
+        "language": "en",
+        "custom_instructions": "example",
+        "greeting_message": "example",
+        "escalation_message": "example",
+        "signature": "example",
+        "auto_resolution": {
+          "enabled": true,
+          "mode": "example",
+          "timeout_minutes": 25,
+          "require_confirmation": true,
+          "ai_analysis_enabled": true,
+          "ai_closing_messages_enabled": true
+        }
+      },
+      "escalation_rules": {
+        "max_conversation_length": 25,
+        "confidence_threshold": 25,
+        "business_hours_only": true,
+        "escalate_after_minutes": 25,
+        "fallback_team_id": 25,
+        "fallback_agent_id": 25,
+        "keywords": ["example"]
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "agents.simulateReply",
+    "args": {
+      "id": 25,
+      "test_message": "Where is my order?",
+      "history": [{ "role": "customer", "content": "example" }],
+      "state": {},
+      "contact": {
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100",
+        "company_name": "example"
+      }
+    },
+    "method": "POST",
+    "path": "/api/v1/chat/agents/25/test",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "test_message": "Where is my order?",
+      "history": [{ "role": "customer", "content": "example" }],
+      "state": {},
+      "contact": {
+        "name": "Example",
+        "email": "sam@example.org",
+        "phone_number": "+14155550100",
+        "company_name": "example"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "success": true,
+      "response": "example",
+      "trace": [{}],
+      "summary": {},
+      "state": {}
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "agents.listTools",
+    "args": { "id": 25 },
+    "method": "GET",
+    "path": "/api/v1/chat/agents/25/tools",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "tools": [
+        {
+          "enabled": true,
+          "instructions": "example",
+          "procedure_only": true,
+          "config": {
+            "webhook_url": "https://hooks.example.com/private/token"
+          },
+          "kind": "add_label",
+          "label": "example",
+          "available": true,
+          "unavailable_reason": "example",
+          "group": "example",
+          "procedures": [{}],
+          "signing_secret_hint": "example",
+          "signing_secret_created_at": "example"
+        }
+      ]
+    },
+    "risk": "read",
+    "unconfirmed": true,
+    "expected": {
+      "tools": [
+        {
+          "enabled": true,
+          "instructions": "example",
+          "procedure_only": true,
+          "config": { "webhook_url": "https://hooks.example.com/***" },
+          "kind": "add_label",
+          "label": "example",
+          "available": true,
+          "unavailable_reason": "example",
+          "group": "example",
+          "procedures": [{}],
+          "signing_secret_hint": "example",
+          "signing_secret_created_at": "example"
+        }
+      ]
+    }
+  },
+  {
+    "id": "agents.updateTool",
+    "args": {
+      "id": 25,
+      "kind": "add_label",
+      "enabled": true,
+      "instructions": "example",
+      "procedure_only": true,
+      "config": { "allowed_labels": ["refund"] }
+    },
+    "method": "PATCH",
+    "path": "/api/v1/chat/agents/25/tools/add_label",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "enabled": true,
+      "instructions": "example",
+      "procedure_only": true,
+      "config": { "allowed_labels": ["refund"] }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "enabled": true,
+      "instructions": "example",
+      "procedure_only": true,
+      "config": {
+        "assignee_type": "example",
+        "channel": "example",
+        "webhook_url": "https://hooks.example.com/private/token",
+        "url": "https://example.org/page",
+        "label": "example",
+        "description": "example",
+        "button_text": "example",
+        "card_title": "example",
+        "card_description": "example",
+        "card_enabled": true,
+        "assignee_id": 25,
+        "due_in_hours": 25,
+        "team_id": 25,
+        "user_ids": [25],
+        "allowed_labels": ["example"],
+        "tags": ["example"],
+        "events": ["example"],
+        "priorities": ["example"],
+        "fields": ["example"],
+        "links": [{}]
+      },
+      "kind": "add_label",
+      "label": "example",
+      "available": true,
+      "unavailable_reason": "example",
+      "group": "example",
+      "procedures": [{}],
+      "signing_secret_hint": "example",
+      "signing_secret_created_at": "example"
+    },
+    "risk": "destructive",
+    "unconfirmed": true,
+    "expected": {
+      "enabled": true,
+      "instructions": "example",
+      "procedure_only": true,
+      "config": {
+        "assignee_type": "example",
+        "channel": "example",
+        "webhook_url": "https://hooks.example.com/***",
+        "url": "https://example.org/page",
+        "label": "example",
+        "description": "example",
+        "button_text": "example",
+        "card_title": "example",
+        "card_description": "example",
+        "card_enabled": true,
+        "assignee_id": 25,
+        "due_in_hours": 25,
+        "team_id": 25,
+        "user_ids": [25],
+        "allowed_labels": ["example"],
+        "tags": ["example"],
+        "events": ["example"],
+        "priorities": ["example"],
+        "fields": ["example"],
+        "links": [{}]
+      },
+      "kind": "add_label",
+      "label": "example",
+      "available": true,
+      "unavailable_reason": "example",
+      "group": "example",
+      "procedures": [{}],
+      "signing_secret_hint": "example",
+      "signing_secret_created_at": "example"
+    }
+  },
+  {
+    "id": "agents.listToolCalls",
+    "args": { "id": 25, "page": 25, "kind": "add_label" },
+    "method": "GET",
+    "path": "/api/v1/chat/agents/25/tool_calls",
+    "query": [
+      ["site_uuid", "fixture-site"],
+      ["page", "25"],
+      ["kind", "add_label"]
+    ],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "tool_calls": [
+        {
+          "id": 25,
+          "kind": "add_label",
+          "status": "example",
+          "conversation_id": 25
+        }
+      ],
+      "meta": {}
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.list",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/chat/procedures",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "procedures": [
+        {
+          "id": 25,
+          "name": "Example",
+          "trigger": "example",
+          "enabled": true,
+          "steps": [{}],
+          "agent_ids": [25],
+          "agents": [{}],
+          "tools": ["example"],
+          "stats": {}
+        }
+      ],
+      "meta": {}
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.create",
+    "args": {
+      "name": "Refund",
+      "trigger": "The customer wants a refund",
+      "steps": [{ "type": "instruction", "text": "Ask for the order number." }],
+      "agent_ids": [25]
+    },
+    "method": "POST",
+    "path": "/api/v1/chat/procedures",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "name": "Refund",
+      "trigger": "The customer wants a refund",
+      "steps": [{ "type": "instruction", "text": "Ask for the order number." }],
+      "agent_ids": [25],
+      "enabled": false
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "id": 25,
+      "name": "Example",
+      "trigger": "example",
+      "enabled": true,
+      "steps": [{ "type": "example", "text": "example", "branches": [{}] }],
+      "agent_ids": [25],
+      "agents": [{}],
+      "tools": ["example"],
+      "stats": {}
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.listTemplates",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/chat/procedures/templates",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "templates": [{ "name": "Example", "trigger": "example", "steps": [{}] }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.get",
+    "args": { "id": 25 },
+    "method": "GET",
+    "path": "/api/v1/chat/procedures/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 25,
+      "name": "Example",
+      "trigger": "example",
+      "enabled": true,
+      "steps": [{ "type": "example", "text": "example", "branches": [{}] }],
+      "agent_ids": [25],
+      "agents": [{}],
+      "tools": ["example"],
+      "stats": {}
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.update",
+    "args": {
+      "id": 25,
+      "name": "Example",
+      "trigger": "example",
+      "enabled": true,
+      "steps": [{ "type": "example", "text": "example", "branches": [{}] }],
+      "agent_ids": [25]
+    },
+    "method": "PATCH",
+    "path": "/api/v1/chat/procedures/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "name": "Example",
+      "trigger": "example",
+      "enabled": true,
+      "steps": [{ "type": "example", "text": "example", "branches": [{}] }],
+      "agent_ids": [25]
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": 25,
+      "name": "Example",
+      "trigger": "example",
+      "enabled": true,
+      "steps": [{ "type": "example", "text": "example", "branches": [{}] }],
+      "agent_ids": [25],
+      "agents": [{}],
+      "tools": ["example"],
+      "stats": {}
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.delete",
+    "args": { "id": 25 },
+    "method": "DELETE",
+    "path": "/api/v1/chat/procedures/25",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "success": true },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "procedures.listRuns",
+    "args": { "id": 25, "page": 25 },
+    "method": "GET",
+    "path": "/api/v1/chat/procedures/25/runs",
+    "query": [["site_uuid", "fixture-site"], ["page", "25"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "runs": [{ "id": 25, "status": "example" }],
+      "meta": { "page": 25, "has_more": true }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "push.send",
+    "args": {
+      "email": "ann@example.org",
+      "title": "Your order shipped",
+      "body": "It arrives tomorrow.",
+      "idempotency_key": "order-1042-shipped"
+    },
+    "method": "POST",
+    "path": "/api/v1/push/send",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "email": "ann@example.org",
+      "title": "Your order shipped",
+      "body": "It arrives tomorrow.",
+      "idempotency_key": "order-1042-shipped"
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 202,
+    "response": {
+      "send": {
+        "status": "queued",
+        "source_key": "example",
+        "delivery_ids": [25],
+        "reason": "example"
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true
+  },
+  {
+    "id": "workflows.listProposals",
+    "args": { "id": "abc123" },
+    "method": "GET",
+    "path": "/api/v1/fetch/workflows/abc123/proposals",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": [{ "id": "abc123", "type": "example", "attributes": {} }]
+    },
+    "risk": "read",
+    "unconfirmed": true
+  },
+  {
+    "id": "workflows.propose",
+    "args": {
+      "id": "abc123",
+      "summary": "Wait two days before the reminder",
+      "patch": {
+        "update_nodes": [
+          {
+            "id": "node-delay-1",
+            "config": { "delay_interval_count": "2", "delay_interval": "days" }
+          }
+        ]
+      },
+      "base_revision": "0123456789abcdef"
+    },
+    "method": "POST",
+    "path": "/api/v1/fetch/workflows/abc123/proposals",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": {
+      "proposal": {
+        "summary": "Wait two days before the reminder",
+        "patch": {
+          "update_nodes": [
+            {
+              "id": "node-delay-1",
+              "config": {
+                "delay_interval_count": "2",
+                "delay_interval": "days"
+              }
+            }
+          ]
+        },
+        "base_revision": "0123456789abcdef"
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 201,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "workflow_id": "abc123",
+          "summary": "example",
+          "status": "example",
+          "source": "example",
+          "created_by": {},
+          "base_revision": "example",
+          "created_at": "example",
+          "expires_at": "example",
+          "review_url": "https://example.org/page",
+          "patch": {},
+          "warnings": [null]
+        }
+      }
+    },
+    "risk": "write",
+    "unconfirmed": true
+  },
+  {
+    "id": "workflows.getProposal",
+    "args": { "id": "abc123", "proposal_id": "prop_1" },
+    "method": "GET",
+    "path": "/api/v1/fetch/workflows/abc123/proposals/prop_1",
+    "query": [["site_uuid", "fixture-site"]],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "abc123",
+        "type": "example",
+        "attributes": {
+          "workflow_id": "abc123",
+          "summary": "example",
+          "status": "example",
+          "source": "example",
+          "created_by": {},
+          "base_revision": "example",
+          "created_at": "example",
+          "expires_at": "example",
+          "review_url": "https://example.org/page",
+          "patch": {},
+          "warnings": [null]
+        }
+      }
+    },
+    "risk": "read",
+    "unconfirmed": true
+  }
+]

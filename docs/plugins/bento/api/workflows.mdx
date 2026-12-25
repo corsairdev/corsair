@@ -1,0 +1,396 @@
+---
+title: "Bento API: Workflows"
+sidebarTitle: "Workflows"
+description: "Bento API reference for Workflows: 6 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workflows.get`
+
+Get a workflow with its triggers and steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.workflows.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    email_templates?: Record<string, JsonValue>[] | null,
+    triggers?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      transitions?: JsonValue[] | null,
+      config?: Record<string, JsonValue> | null,
+      email_template?: {
+        id?: string | number | null,
+        subject?: string | number | null
+      } | null,
+      sequence?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null,
+    nodes?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      transitions?: JsonValue[] | null,
+      config?: Record<string, JsonValue> | null,
+      email_template?: {
+        id?: string | number | null,
+        subject?: string | number | null
+      } | null,
+      sequence?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProposal
+
+`workflows.getProposal`
+
+Get one proposal, to see whether a person accepted it. It is gone after 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.workflows.getProposal({ id: 'abc123', proposal_id: 'prop_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the workflow, from workflows.list. |
+| `proposal_id` | `string \| number` | Yes | ID of the proposal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    workflow_id?: string | number | null,
+    summary?: string | number | null,
+    status?: string | number | null,
+    source?: string | number | null,
+    created_by?: {
+      type?: string | number | null,
+      id?: string | number | null,
+      label?: string | number | null
+    } | null,
+    base_revision?: string | number | null,
+    created_at?: string | number | null,
+    expires_at?: string | number | null,
+    review_url?: string | number | null,
+    patch?: Record<string, JsonValue> | null,
+    warnings?: JsonValue[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`workflows.getStats`
+
+Get how many people entered each step of a workflow, and the results of its emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.workflows.getStats({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `days` | `number` | No | Values above 366 are capped at 366. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| number \| null` | No | — |
+| `window` | `object \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `nodes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="window full type">
+
+```text
+{
+  start?: string | number | null,
+  end?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  node_entries?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  type?: string | number | null,
+  entered?: number | string | null,
+  email?: Record<string, JsonValue> | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.workflows.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    created_at?: string | number | null,
+    status?: string | number | null,
+    email_templates?: {
+      id?: string | number | null,
+      subject?: string | number | null,
+      stats?: Record<string, JsonValue> | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProposals
+
+`workflows.listProposals`
+
+List the proposals for a workflow that wait for review or are out of date.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.workflows.listProposals({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the workflow, from workflows.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    workflow_id?: string | number | null,
+    summary?: string | number | null,
+    status?: string | number | null,
+    source?: string | number | null,
+    created_by?: {
+      type?: string | number | null,
+      id?: string | number | null,
+      label?: string | number | null
+    } | null,
+    base_revision?: string | number | null,
+    created_at?: string | number | null,
+    expires_at?: string | number | null,
+    review_url?: string | number | null,
+    patch?: Record<string, JsonValue> | null,
+    warnings?: JsonValue[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## propose
+
+`workflows.propose`
+
+Propose a change to a workflow. Nothing changes until a person accepts it at review_url in Bento.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.workflows.propose({
+	id: 'abc123',
+	summary: 'Wait two days before the reminder',
+	patch: {
+		update_nodes: [{
+			id: 'node-delay-1',
+			config: { delay_interval_count: '2', delay_interval: 'days' },
+		}],
+	},
+	base_revision: '0123456789abcdef',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the workflow, from workflows.list. |
+| `summary` | `string` | Yes | What the change does, for the person who reviews it. |
+| `patch` | `Record<string, JsonValue>` | Yes | The change: any of add_nodes, update_nodes, remove_nodes, add_links, remove_links and update_links, each a list. IDs come from workflows.get. The format is at https://bentonow.com/docs/workflows_api. |
+| `base_revision` | `string` | No | diagram_revision from workflows.get. Bento refuses the proposal when the workflow has been saved since. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    workflow_id?: string | number | null,
+    summary?: string | number | null,
+    status?: string | number | null,
+    source?: string | number | null,
+    created_by?: {
+      type?: string | number | null,
+      id?: string | number | null,
+      label?: string | number | null
+    } | null,
+    base_revision?: string | number | null,
+    created_at?: string | number | null,
+    expires_at?: string | number | null,
+    review_url?: string | number | null,
+    patch?: Record<string, JsonValue> | null,
+    warnings?: JsonValue[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

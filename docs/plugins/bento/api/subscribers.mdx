@@ -1,0 +1,685 @@
+---
+title: "Bento API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "Bento API reference for Subscribers: 15 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`subscribers.addTag`
+
+Add a tag to a person. A new name is created. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.subscribers.addTag({ tag: 'vip', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+| `tag` | `string` | Yes | Name of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## addTagWithEvent
+
+`subscribers.addTagWithEvent`
+
+Add a tag to a person as an event. Workflows of the site may email the person. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.subscribers.addTagWithEvent({ tag: 'vip', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+| `tag` | `string` | Yes | Name of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## changeEmail
+
+`subscribers.changeEmail`
+
+Change the email address of a person. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.subscribers.changeEmail({ new_email: 'ann.lee@example.org', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+| `new_email` | `string` | Yes | New email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`subscribers.create`
+
+Add one person. Workflows of the site may email the person. subscribers.import adds people without that.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.subscribers.create({ email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    uuid?: string | number | null,
+    email?: string | number | null,
+    fields?: Record<string, JsonValue> | null,
+    cached_tag_ids?: (string | number)[] | null,
+    tags?: (string | number)[] | null,
+    unsubscribed_at?: string | number | null,
+    unsubscribed_reason?: string | number | null,
+    attribution?: {
+      first_referral?: string | number | null,
+      first_page?: string | number | null,
+      campaign_data?: Record<string, JsonValue> | null
+    } | null,
+    navigation_url?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`subscribers.export`
+
+List every person who matches, page by page. Pass meta.next_cursor back as cursor with the same filters, until it is empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.subscribers.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.next_cursor of the page before. |
+| `limit` | `number` | No | Rows per page. |
+| `tags` | `string[]` | No | Tag names. |
+| `segment_id` | `string \| number` | No | — |
+| `created_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `created_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `updated_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `updated_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `last_event_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `last_event_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `unsubscribed_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `unsubscribed_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    uuid?: string | number | null,
+    email?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    last_event_at?: string | number | null,
+    fields?: Record<string, JsonValue> | null,
+    cached_tag_ids?: (string | number)[] | null,
+    unsubscribed_at?: string | number | null,
+    navigation_url?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | number | null,
+  limit?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`subscribers.find`
+
+Get one person by email or UUID. The reply is empty when nobody matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.subscribers.find({ email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Subscriber email address. |
+| `uuid` | `string` | No | Subscriber UUID. |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    attributes?: {
+      uuid?: string | number | null,
+      email?: string | number | null,
+      fields?: Record<string, JsonValue> | null,
+      cached_tag_ids?: (string | number)[] | null,
+      tags?: (string | number)[] | null,
+      unsubscribed_at?: string | number | null,
+      unsubscribed_reason?: string | number | null,
+      attribution?: {
+        first_referral?: string | number | null,
+        first_page?: string | number | null,
+        campaign_data?: Record<string, JsonValue> | null
+      } | null,
+      navigation_url?: string | number | null
+    } | null
+  } | null
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActivity
+
+`subscribers.getActivity`
+
+Get a summary of what a person did, with their latest events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.subscribers.getActivity({ email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `uuid` | `string` | No | — |
+| `limit` | `number` | No | Rows per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    email?: string | number | null,
+    uuid?: string | number | null,
+    summary?: {
+      event_count?: number | string | null,
+      last_event_at?: string | number | null,
+      last_email_opened_at?: string | number | null,
+      last_email_clicked_at?: string | number | null,
+      last_visit_at?: string | number | null,
+      last_engagement?: {
+        type?: string | number | null,
+        at?: string | number | null
+      } | null
+    } | null,
+    recent_events?: {
+      uuid?: string | number | null,
+      type?: string | number | null,
+      happened_at?: string | number | null,
+      data?: Record<string, JsonValue> | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`subscribers.import`
+
+Add or change up to 1000 people, with their fields and tags. It starts no workflows. The reply counts what was queued, and changes can take 5 minutes to show.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.subscribers.import({
+	subscribers: [{
+		email: 'ann@example.org',
+		first_name: 'Ann',
+		tags: 'customer,vip',
+		plan: 'growth',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  tags?: string,
+  remove_tags?: string,
+  utm_source?: string,
+  utm_medium?: string,
+  utm_campaign?: string,
+  utm_content?: string,
+  utm_term?: string,
+  created_at?: string,
+  lifetime_value_currency?: string,
+  lifetime_value_amount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+| `failed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## removeField
+
+`subscribers.removeField`
+
+Remove a custom field with its value from a person. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.subscribers.removeField({ key: 'plan', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+| `key` | `string` | Yes | Key of the field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## removeTag
+
+`subscribers.removeTag`
+
+Take a tag off a person. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.subscribers.removeTag({ tag: 'vip', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+| `tag` | `string` | Yes | Name of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## requestDeletion
+
+`subscribers.requestDeletion`
+
+Ask Bento to anonymize a person on this site. Their data cannot be brought back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.subscribers.requestDeletion({ email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+
+
+
+---
+
+## search
+
+`subscribers.search`
+
+Search people by tag, segment or date, 100 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.subscribers.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `tags` | `string[]` | No | Tag names. |
+| `segment_id` | `string \| number` | No | Limit results to subscribers in this segment. |
+| `created_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `created_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `updated_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `updated_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `last_event_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `last_event_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+| `unsubscribed_after` | `string` | No | After this moment, such as 2027-06-01T00:00:00Z. |
+| `unsubscribed_before` | `string` | No | Before this moment, such as 2027-06-01T00:00:00Z. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| string \| number \| null` | No | — |
+| `query` | `Record<string, JsonValue> \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    uuid?: string | number | null,
+    email?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    last_event_at?: string | number | null,
+    fields?: Record<string, JsonValue> | null,
+    cached_tag_ids?: (string | number)[] | null,
+    unsubscribed_at?: string | number | null,
+    navigation_url?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | string | number | null,
+  query?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`subscribers.setField`
+
+Set a custom field of a person. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.subscribers.setField({ key: 'plan', value: 'growth', email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+| `key` | `string` | Yes | Key of the field, from fields.list. |
+| `value` | `string \| number \| boolean` | Yes | New value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## subscribe
+
+`subscribers.subscribe`
+
+Subscribe a person again. Use it only when they asked for it: they get marketing emails from then on. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.subscribers.subscribe({ email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+
+## unsubscribe
+
+`subscribers.unsubscribe`
+
+Unsubscribe a person. They get no more marketing emails. It is queued: results counts what was accepted, not what was done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.subscribers.unsubscribe({ email: 'ann@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address of the person. Give this or uuid. |
+| `uuid` | `string` | No | UUID of the person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+
+
+
+---
+

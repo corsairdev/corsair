@@ -1,0 +1,474 @@
+---
+title: "Bento API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "Bento API reference for Broadcasts: 6 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDrafts
+
+`broadcasts.createDrafts`
+
+Create up to 15 broadcasts as drafts. They go out only after someone approves them. The reply names those that were refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.broadcasts.createDrafts({
+	broadcasts: [{
+		name: 'June news',
+		subject: 'What is new',
+		content: '<p>Hi {{ visitor.first_name }}</p>',
+		type: 'plain',
+		author_id: 12,
+		segment_id: 'segment_1',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcasts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="broadcasts full type">
+
+```text
+{
+  name: string,
+  subject: string,
+  content?: string,
+  type: plain | raw | layout,
+  layout_id?: number | string,
+  author_id?: number,
+  from?: {
+    email: string,
+    name?: string
+  },
+  inclusive_tags?: string[] | string,
+  exclusive_tags?: string[] | string,
+  segment_id?: number | string,
+  batch_size_per_hour?: number,
+  inbox_snippet?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+| `broadcasts` | `object[] \| null` | No | — |
+| `failed` | `number \| string \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcasts full type">
+
+```text
+{
+  id?: string | number | null,
+  template_id?: string | number | null,
+  name?: string | number | null,
+  dashboard_url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  index?: number | string | null,
+  name?: string | number | null,
+  error?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Get one broadcast with its text, audience and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.broadcasts.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    subject?: string | number | null,
+    preview_text?: string | number | null,
+    html?: string | number | null,
+    template_id?: string | number | null,
+    author?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    audience?: {
+      segment_ids?: (string | number)[] | null,
+      inclusive_tags?: (string | number)[] | null,
+      exclusive_tags?: (string | number)[] | null
+    } | null,
+    send_at?: string | number | null,
+    approved_at?: string | number | null,
+    batch_size_per_hour?: number | string | null,
+    sent_final_batch_at?: string | number | null,
+    share_url?: string | number | null,
+    stats?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`broadcasts.list`
+
+List broadcasts with a status, 10 at a time. Sent ones when status is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.broadcasts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `status` | `sent \| draft \| sending \| scheduled \| paused \| canceled` | No | sent (default), draft, sending, scheduled, paused, or canceled. cancelled and drafted are accepted aliases. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    share_url?: string | number | null,
+    template?: {
+      template_id?: string | number | null,
+      subject?: string | number | null,
+      to?: string | number | null,
+      html?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    sent_final_batch_at?: string | number | null,
+    send_at?: string | number | null,
+    stats?: {
+      recipients?: number | string | null,
+      total_opens?: number | string | null,
+      total_clicks?: number | string | null,
+      click_breakdown?: Record<string, JsonValue> | null,
+      unsubscribes?: number | string | null,
+      spam?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`broadcasts.schedule`
+
+Create up to 15 broadcasts that are approved and go out at send_at. Without a segment or tags they go to every subscriber. The reply names those that were refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.broadcasts.schedule({
+	broadcasts: [{
+		name: 'June news',
+		subject: 'What is new',
+		content: '<p>Hi {{ visitor.first_name }}</p>',
+		type: 'plain',
+		author_id: 12,
+		segment_id: 'segment_1',
+		send_at: '2027-06-01T09:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcasts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="broadcasts full type">
+
+```text
+{
+  name: string,
+  subject: string,
+  content?: string,
+  type: plain | raw | layout,
+  layout_id?: number | string,
+  author_id?: number,
+  from?: {
+    email: string,
+    name?: string
+  },
+  inclusive_tags?: string[] | string,
+  exclusive_tags?: string[] | string,
+  segment_id?: number | string,
+  batch_size_per_hour?: number,
+  inbox_snippet?: string,
+  send_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+| `broadcasts` | `object[] \| null` | No | — |
+| `failed` | `number \| string \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broadcasts full type">
+
+```text
+{
+  id?: string | number | null,
+  template_id?: string | number | null,
+  name?: string | number | null,
+  dashboard_url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  index?: number | string | null,
+  name?: string | number | null,
+  error?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`broadcasts.update`
+
+Change the audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Tags you send take the place of those there. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.broadcasts.update({ id: 'abc123', send_at: '2027-06-01T09:00:00Z', approved: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `author_id` | `string \| number` | No | ID of the sender, from authors.list. |
+| `segment_id` | `string \| number \| null` | No | Only people in this segment. null takes it away. |
+| `inclusive_tags` | `string \| string[]` | No | Only people who have all of these tags. They take the place of those there, and an empty list clears them. Exact names: a name that does not exist becomes a new empty tag. |
+| `exclusive_tags` | `string \| string[]` | No | Not people who have any of these tags. They take the place of those there, and an empty list clears them. |
+| `send_at` | `string \| null` | No | When it goes out. |
+| `batch_size_per_hour` | `number` | No | Emails an hour. |
+| `approved` | `boolean` | No | true lets it go out at send_at. false takes the approval back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    subject?: string | number | null,
+    preview_text?: string | number | null,
+    html?: string | number | null,
+    template_id?: string | number | null,
+    author?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    audience?: {
+      segment_ids?: (string | number)[] | null,
+      inclusive_tags?: (string | number)[] | null,
+      exclusive_tags?: (string | number)[] | null
+    } | null,
+    send_at?: string | number | null,
+    approved_at?: string | number | null,
+    batch_size_per_hour?: number | string | null,
+    sent_final_batch_at?: string | number | null,
+    share_url?: string | number | null,
+    stats?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`broadcasts.updateContent`
+
+Change the name, subject or text of a broadcast that has not started. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.bento.api.broadcasts.updateContent({ id: 'abc123', subject: 'What is new in June' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `inbox_snippet` | `string` | No | — |
+| `content` | `string` | No | — |
+| `type` | `plain \| raw` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    subject?: string | number | null,
+    preview_text?: string | number | null,
+    html?: string | number | null,
+    template_id?: string | number | null,
+    author?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    audience?: {
+      segment_ids?: (string | number)[] | null,
+      inclusive_tags?: (string | number)[] | null,
+      exclusive_tags?: (string | number)[] | null
+    } | null,
+    send_at?: string | number | null,
+    approved_at?: string | number | null,
+    batch_size_per_hour?: number | string | null,
+    sent_final_batch_at?: string | number | null,
+    share_url?: string | number | null,
+    stats?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
