@@ -1,0 +1,288 @@
+---
+title: "Swoogo API: Webhook Groups"
+sidebarTitle: "Webhook Groups"
+description: "Swoogo API reference for Webhook Groups: 5 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookGroups.create`
+
+Create a webhook group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.webhookGroups.create({ name: 'Sample Webhook Group' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the webhook group. This value must be unique. |
+| `headers` | `object[]` | No | A list of key-value pairs representing headers for the webhook group. |
+| `notification_emails` | `string[]` | No | Notification email list for failure alerts. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `notification_emails` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookGroups.delete`
+
+Delete a webhook group for good with all its webhooks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.webhookGroups.delete({ webhook_group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_group_id` | `string \| number` | Yes | The ID of the Webhook Group you want to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookGroups.get`
+
+Get one webhook group. The values of its headers are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.webhookGroups.get({ webhook_group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_group_id` | `string \| number` | Yes | The ID of the Webhook Group you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `notification_emails` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookGroups.list`
+
+List webhook groups. The values of their headers are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.webhookGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  headers?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  notification_emails?: (string | number)[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookGroups.update`
+
+Change a webhook group. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.webhookGroups.update({
+	webhook_group_id: 25,
+	name: 'Sample Webhook Group',
+	headers: [{ key: 'Authentication', value: 'Bearer Token' }, { key: 'Content-Type', value: 'application/json' }],
+	notification_emails: ['test@email.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_group_id` | `string \| number` | Yes | The ID of the Webhook Group you want to update |
+| `name` | `string` | Yes | The name of the webhook group. This value must be unique. |
+| `headers` | `object[]` | No | A list of key-value pairs representing headers for the webhook group. |
+| `notification_emails` | `string[]` | No | Notification email list for failure alerts. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `notification_emails` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

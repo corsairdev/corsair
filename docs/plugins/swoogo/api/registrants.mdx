@@ -1,0 +1,924 @@
+---
+title: "Swoogo API: Registrants"
+sidebarTitle: "Registrants"
+description: "Swoogo API reference for Registrants: 17 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSession
+
+`registrants.addSession`
+
+Add a session to a registrant. It fails when the session is full or overlaps, unless override_capacity_errors is true. send_email decides whether they get a confirmation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.addSession({ registrant_id: 25, session_id: 25, send_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+| `override_capacity_errors` | `boolean` | No | true goes on when something is full. Otherwise the call fails. |
+| `send_email` | `boolean` | Yes | Whether Swoogo emails the registrant a confirmation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## addToGroup
+
+`registrants.addToGroup`
+
+Put a registrant in a group. group_id is the id of the first registrant of the group. What they paid and owe moves to that person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.addToGroup({ registrant_id: 25, group_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant to be added to the group |
+| `group_id` | `string \| number` | Yes | The ID of the group to add the registrant to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `reg_type_id` | `object \| null` | No | — |
+| `package_id` | `string \| number \| null` | No | — |
+| `discount_code` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `sq_406` | `object[] \| null` | No | — |
+| `bio` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `contact_id` | `string \| number \| null` | No | — |
+| `session_ids` | `(string \| number)[] \| null` | No | — |
+| `waitlisted_session_ids` | `(string \| number)[] \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `ip_address` | `string \| number \| null` | No | — |
+| `individual_net` | `string \| number \| null` | No | — |
+| `individual_tax` | `string \| number \| null` | No | — |
+| `individual_tax_2` | `string \| number \| null` | No | — |
+| `individual_gross` | `string \| number \| null` | No | — |
+| `group_net` | `number \| string \| null` | No | — |
+| `group_tax` | `number \| string \| null` | No | — |
+| `group_tax_2` | `number \| string \| null` | No | — |
+| `group_gross` | `number \| string \| null` | No | — |
+| `group_paid` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `registered_at` | `string \| number \| null` | No | — |
+| `cancelled_at` | `string \| number \| null` | No | — |
+| `checked_in_at` | `string \| number \| null` | No | — |
+| `ext_token` | `string \| number \| null` | No | — |
+| `secure_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `registration_status` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `payment_method` | `string \| number \| null` | No | — |
+| `po_number` | `string \| number \| null` | No | — |
+| `payment_status` | `object \| null` | No | — |
+| `group_balance_due` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reg_type_id full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sq_406 full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_status full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addToWaitlist
+
+`registrants.addToWaitlist`
+
+Put a registrant on the waitlist of a full session.
+
+**Risk:** `write`
+
+```ts
+await corsair.swoogo.api.registrants.addToWaitlist({ registrant_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## approve
+
+`registrants.approve`
+
+Approve someone who applied to attend. Swoogo emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.approve({ registrant_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant to approve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `registration_status` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## checkIn
+
+`registrants.checkIn`
+
+Mark a registrant as attended, confirmed or no show. Only someone who is confirmed or attended can be checked in. The automations of the event may email them.
+
+**Risk:** `write`
+
+```ts
+await corsair.swoogo.api.registrants.checkIn({ id: 1, status: 'attended' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the registrant. |
+| `status` | `attended \| confirmed \| no_show` | Yes | The attendance status to set. Use attended for check-in, confirmed to revert, or no_show to mark as absent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## checkSession
+
+`registrants.checkSession`
+
+Check whether a registrant can get a session, by capacity and conflicts. Nothing is added.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.registrants.checkSession({ registrant_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`registrants.create`
+
+Register someone for an event. The status is confirmed unless you give another. send_email decides whether they get the confirmation. The automations of the event may email them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.create({
+	email: 'sam@example.org',
+	event_id: 1,
+	send_email: false,
+	first_name: 'Sam',
+	last_name: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `override_capacity_errors` | `boolean` | No | true goes on when something is full. Otherwise the call fails. |
+| `discount_code` | `string` | No | — |
+| `email` | `string` | Yes | — |
+| `event_id` | `string \| number` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `payment_method` | `string` | No | — |
+| `po_number` | `string` | No | Purchase order number. |
+| `registration_status` | `string` | No | confirmed when you leave it out. |
+| `send_email` | `boolean` | Yes | Whether Swoogo emails the registrant the confirmation. |
+| `prefix` | `string` | No | Title, such as Dr. |
+| `middle_name` | `string` | No | — |
+| `suffix` | `string` | No | — |
+| `company` | `string` | No | — |
+| `job_title` | `string` | No | — |
+| `work_phone` | `string` | No | With the country code, such as +14155550100. |
+| `mobile_phone` | `string` | No | With the country code, such as +14155550100. |
+| `bio` | `string` | No | Biography. |
+| `package_id` | `string \| number` | No | From packages.list. |
+| `reg_type_id` | `string \| number` | No | From registrationTypes.list. |
+| `session_ids` | `(string \| number)[]` | No | The whole list of sessions. |
+| `custom_fields` | `Record<string, JsonValue>` | No | Custom fields by their key, such as c_12345. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createPrefilledLink
+
+`registrants.createPrefilledLink`
+
+Make a link to the registration form with details filled in. Nobody is registered or emailed.
+
+**Risk:** `write`
+
+```ts
+await corsair.swoogo.api.registrants.createPrefilledLink({
+	event_id: 1,
+	fields: { email: 'sam@example.org', first_name: 'Sam' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event. |
+| `fields` | `object` | Yes | Details to fill in. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  package_id?: string | number,
+  reg_type_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `token` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deny
+
+`registrants.deny`
+
+Turn down someone who applied to attend. Swoogo emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.deny({ registrant_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant to deny |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `registration_status` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`registrants.get`
+
+Get one registrant.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.registrants.get({ registrant_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them, such as homeAddress,workAddress,billingAddress. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bio` | `string \| number \| null` | No | — |
+| `birth_date` | `string \| number \| null` | No | — |
+| `cc_email` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `gender` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `twitter_handle` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `work_phone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gender full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`registrants.list`
+
+List the registrants of an event with their status, sessions and what they paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.registrants.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve registrants for |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them, such as homeAddress,workAddress,billingAddress. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromGroup
+
+`registrants.removeFromGroup`
+
+Take a registrant out of a group. What they paid and owe moves back to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.removeFromGroup({ registrant_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant to remove from their current group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `reg_type_id` | `object \| null` | No | — |
+| `package_id` | `string \| number \| null` | No | — |
+| `discount_code` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `sq_406` | `object[] \| null` | No | — |
+| `bio` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `contact_id` | `string \| number \| null` | No | — |
+| `session_ids` | `(string \| number)[] \| null` | No | — |
+| `waitlisted_session_ids` | `(string \| number)[] \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `ip_address` | `string \| number \| null` | No | — |
+| `individual_net` | `string \| number \| null` | No | — |
+| `individual_tax` | `string \| number \| null` | No | — |
+| `individual_tax_2` | `string \| number \| null` | No | — |
+| `individual_gross` | `string \| number \| null` | No | — |
+| `group_net` | `number \| string \| null` | No | — |
+| `group_tax` | `number \| string \| null` | No | — |
+| `group_tax_2` | `number \| string \| null` | No | — |
+| `group_gross` | `number \| string \| null` | No | — |
+| `group_paid` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `registered_at` | `string \| number \| null` | No | — |
+| `cancelled_at` | `string \| number \| null` | No | — |
+| `checked_in_at` | `string \| number \| null` | No | — |
+| `ext_token` | `string \| number \| null` | No | — |
+| `secure_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `registration_status` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `payment_method` | `string \| number \| null` | No | — |
+| `po_number` | `string \| number \| null` | No | — |
+| `payment_status` | `object \| null` | No | — |
+| `group_balance_due` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reg_type_id full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sq_406 full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_status full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromWaitlist
+
+`registrants.removeFromWaitlist`
+
+Take a registrant off the waitlist of a session. They lose their place.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.removeFromWaitlist({ registrant_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeSession
+
+`registrants.removeSession`
+
+Take a session away from a registrant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.removeSession({ registrant_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendEmail
+
+`registrants.sendEmail`
+
+Send a registrant one of the emails of the event: confirmation, reminder to finish, change or cancellation. It does not change their registration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.registrants.sendEmail({ registrant_id: 25, email_type: 'registration_created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant to send the email to. |
+| `email_type` | `string \| number` | Yes | The type of email to trigger. Must be one of: registration_created (confirmation), registration_abandoned (reminder to complete), registration_modified (update notice), registration_cancelled (cancellation notice). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRegistration
+
+`registrants.setRegistration`
+
+Change the email address, status, package, registration type or sessions of a registrant. session_ids replaces the whole list. What they owe can change. The automations of the event may email them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrants.setRegistration({ registrant_id: 25, package_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to update |
+| `override_capacity_errors` | `boolean` | No | true goes on when something is full. Otherwise the call fails. |
+| `email` | `string` | No | — |
+| `registration_status` | `string` | No | Such as confirmed, pending or cancelled. |
+| `package_id` | `string \| number` | No | From packages.list. |
+| `reg_type_id` | `string \| number` | No | From registrationTypes.list. |
+| `session_ids` | `(string \| number)[]` | No | The whole list of sessions. |
+| `discount_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bio` | `string \| number \| null` | No | — |
+| `birth_date` | `string \| number \| null` | No | — |
+| `cancelled_at` | `JsonValue \| null` | No | — |
+| `cc_email` | `string \| number \| null` | No | — |
+| `checked_in_at` | `JsonValue \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `ext_token` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `gender` | `object \| null` | No | — |
+| `group_balance_due` | `number \| string \| null` | No | — |
+| `group_gross` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group_net` | `string \| number \| null` | No | — |
+| `group_paid` | `string \| number \| null` | No | — |
+| `group_tax` | `string \| number \| null` | No | — |
+| `h_check_out` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `individual_gross` | `string \| number \| null` | No | — |
+| `individual_net` | `string \| number \| null` | No | — |
+| `individual_tax` | `string \| number \| null` | No | — |
+| `ip_address` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `notes` | `JsonValue \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `reference` | `JsonValue \| null` | No | — |
+| `registration_status` | `string \| number \| null` | No | — |
+| `session_ids` | `(string \| number)[] \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `twitter_handle` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `work_phone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gender full type">
+
+```text
+{
+  id?: JsonValue | null,
+  value?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`registrants.update`
+
+Change the name, contact details or custom fields of a registrant. Only the fields you send change. For the email address, status, package, type and sessions use registrants.setRegistration. The automations of the event may email them.
+
+**Risk:** `write`
+
+```ts
+await corsair.swoogo.api.registrants.update({ registrant_id: 25, job_title: 'Editor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to update |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `prefix` | `string` | No | Title, such as Dr. |
+| `middle_name` | `string` | No | — |
+| `suffix` | `string` | No | — |
+| `company` | `string` | No | — |
+| `job_title` | `string` | No | — |
+| `work_phone` | `string` | No | With the country code, such as +14155550100. |
+| `mobile_phone` | `string` | No | With the country code, such as +14155550100. |
+| `bio` | `string` | No | Biography. |
+| `custom_fields` | `Record<string, JsonValue>` | No | Custom fields by their key, such as c_12345. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bio` | `string \| number \| null` | No | — |
+| `birth_date` | `string \| number \| null` | No | — |
+| `cancelled_at` | `JsonValue \| null` | No | — |
+| `cc_email` | `string \| number \| null` | No | — |
+| `checked_in_at` | `JsonValue \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `ext_token` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `gender` | `object \| null` | No | — |
+| `group_balance_due` | `number \| string \| null` | No | — |
+| `group_gross` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group_net` | `string \| number \| null` | No | — |
+| `group_paid` | `string \| number \| null` | No | — |
+| `group_tax` | `string \| number \| null` | No | — |
+| `h_check_out` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `individual_gross` | `string \| number \| null` | No | — |
+| `individual_net` | `string \| number \| null` | No | — |
+| `individual_tax` | `string \| number \| null` | No | — |
+| `ip_address` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `notes` | `JsonValue \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `reference` | `JsonValue \| null` | No | — |
+| `registration_status` | `string \| number \| null` | No | — |
+| `session_ids` | `(string \| number)[] \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `twitter_handle` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `work_phone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gender full type">
+
+```text
+{
+  id?: JsonValue | null,
+  value?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

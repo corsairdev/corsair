@@ -1,0 +1,710 @@
+displayName: Swoogo
+domain: swoogo.events
+description: 'Run events on Swoogo: events, registrants, registration types, packages, sessions, speakers, sponsors,
+  discounts, check-ins, invitation lists, calls for speakers, surveys, contacts and transactions.'
+category: calendar
+readmeAuthLine: In Swoogo, open My Profile > API Credentials and copy the consumer key and the consumer secret.
+  The API can do what your user can do.
+recommendedAuth: api_key
+connect:
+  fields:
+    consumer_key:
+      required: true
+      label: Consumer key
+      placeholder: abc123
+    consumer_secret:
+      required: true
+      label: Consumer secret
+  instead_of_key:
+  - consumer_key
+  - consumer_secret
+  check:
+    op: events.list
+    args:
+      per_page: 1
+overviewNote: 'In Swoogo, open My Profile > API Credentials and copy the consumer key and the consumer secret. The
+  API can do what your user can do.
+
+
+  Start with events.list, because most lists need an event_id. Registrants, sessions and speakers belong to one
+  event, and contacts to the whole account.
+
+
+  Lists return page 1 with 20 records: give page and per_page, and _meta.pageCount says how many pages there are.
+  Filter with search, such as registration_status=confirmed or created_at>=2027-01-01, with & between conditions.
+  A list costs 10 of the 2,000 credits Swoogo gives for 10 minutes, and any other call 1.
+
+
+  Reads ask for all standard fields. Give fields to choose, and add custom fields by their key, such as c_12345.
+  Changes take them in custom_fields.
+
+
+  Dates are 2027-06-01, times 16:04:40, in the time zone of the event. Use US/Eastern and not America/New_York.
+
+
+  The automations of an event may email people after a change to a registrant.
+
+
+  Swoogo does not sign its webhooks, so this plugin has no events.
+
+
+  [Swoogo API reference](https://developer.swoogo.com/api-reference/introduction)'
+examples:
+  read:
+    path: registrants.list
+    title: List the confirmed registrants of an event
+    args:
+      event_id: 1234
+      search: registration_status=confirmed
+      per_page: 50
+  write:
+    path: speakers.addSessions
+    title: Give a speaker two sessions
+    args:
+      speaker_id: 101
+      session_ids:
+      - 201
+      - 202
+apiExamples:
+  registrants.approve:
+    args:
+      registrant_id: 25
+  registrants.deny:
+    args:
+      registrant_id: 25
+  speakerApplicants.create:
+    args:
+      email: sam@example.org
+      event_id: 1
+  speakerApplicants.delete:
+    args:
+      contact_id: 25
+  speakerApplicants.list:
+    args:
+      event_id: 1
+  speakerApplicants.get:
+    args:
+      contact_id: 25
+  speakerApplicants.update:
+    args:
+      contact_id: 25
+      reviewer: true
+  submissionReviews.create:
+    args:
+      event_id: 1
+      reviewer_id: 3
+      submission_id: 2
+  submissionReviews.delete:
+    args:
+      review_id: 25
+  submissionReviews.list:
+    args:
+      event_id: 1
+  submissionReviews.get:
+    args:
+      review_id: 25
+  submissionReviews.update:
+    args:
+      review_id: 25
+      notes: An updated note!
+      rating: 5.0
+  submissions.create:
+    args:
+      event_id: 1
+      name: The Mighty Yangtze River
+  submissions.delete:
+    args:
+      submission_id: 25
+  submissions.list:
+    args:
+      event_id: 1
+  submissions.get:
+    args:
+      submission_id: 25
+  submissions.update:
+    args:
+      submission_id: 25
+      date: '2022-06-09'
+      name: The Mighty Yangtze River (Update)
+  contactFields.list:
+    args: {}
+  contactFields.get:
+    args:
+      field_id: c_12345
+  contacts.create:
+    args:
+      email: atomkiewicz@hotmail.com
+  contacts.forget:
+    args:
+      contact_id: 25
+      deleteCreditCardName: true
+      registrantIds:
+      - 1
+      - 2
+  contacts.list:
+    args: {}
+  contacts.get:
+    args:
+      contact_id: 25
+  contacts.update:
+    args:
+      contact_id: 25
+      first_name: Ada
+  dataListItems.create:
+    args:
+      data_list_id: 3
+      name: new_value
+  dataListItems.delete:
+    args:
+      data_list_item_id: 25
+  dataListItems.list:
+    args: {}
+  dataListItems.get:
+    args:
+      data_list_item_id: 25
+  dataListItems.update:
+    args:
+      data_list_item_id: 25
+      name: updated value
+  dataLists.create:
+    args:
+      name: new data list
+  dataLists.delete:
+    args:
+      data_list_id: 25
+  dataLists.list:
+    args: {}
+  dataLists.get:
+    args:
+      data_list_id: 25
+  dataLists.update:
+    args:
+      data_list_id: 25
+      name: updated name
+      notes: my updated notes
+  discounts.clone:
+    args:
+      discount_id: 25
+      code: SPRINGSALE2024
+  discounts.create:
+    args:
+      event_id: 261977
+      code: SPRINGSALE2024
+      type: percentage
+  discounts.delete:
+    args:
+      discount_id: 25
+  discounts.list:
+    args:
+      event_id: 1
+  discounts.get:
+    args:
+      discount_id: 25
+  discounts.update:
+    args:
+      discount_id: 25
+      capacity: 25
+      notes: Increased capacity for marketing campaign
+  badges.list:
+    args: {}
+  badges.get:
+    args:
+      badge_id: 25
+  eventFields.create:
+    args:
+      name: Example
+      type: example
+  eventFields.get:
+    args:
+      field_id: c_12345
+  eventFields.update:
+    args:
+      field_id: c_12345
+      name: New name
+  eventFields.delete:
+    args:
+      field_id: c_12345
+  eventFields.list:
+    args: {}
+  folders.list:
+    args: {}
+  folders.get:
+    args:
+      folder_id: 25
+  questions.list:
+    args:
+      event_id: 1
+  questions.get:
+    args:
+      question_id: 25
+  websites.list:
+    args:
+      event_id: 1
+  websites.get:
+    args:
+      website_id: 25
+  events.clone:
+    args:
+      event_id: 1
+  events.create:
+    args:
+      end_date: '2020-04-02'
+      end_time: '22:15:04'
+      name: New Event
+      start_date: '2020-04-01'
+      start_time: '23:12:10'
+      timezone: US/Eastern
+  events.list:
+    args: {}
+  events.get:
+    args:
+      event_id: 1
+  events.update:
+    args:
+      event_id: 1
+      name: My Original Event Updated
+  events.setDates:
+    args:
+      event_id: 1
+      start_date: '2027-08-28'
+  images.getUrl:
+    args:
+      image_type: registrant
+      image_id: 123
+      field_id: c_12345
+  images.upload:
+    args:
+      image_type: registrant
+      image_id: 123
+      field_id: c_12345
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  images.delete:
+    args:
+      image_type: registrant
+      image_id: 123
+      field_id: c_12345
+  invitationLists.addContact:
+    args:
+      invitation_list_id: 25
+      contact_id: 25
+  invitationLists.removeContact:
+    args:
+      invitation_list_id: 25
+      contact_id: 25
+  invitationLists.create:
+    args:
+      event_id: 4261
+      name: test list cfs
+  invitationLists.list:
+    args: {}
+  invitationLists.listContacts:
+    args:
+      invitation_list_id: 25
+  invitationLists.get:
+    args:
+      invitation_list_id: 25
+  invitationLists.update:
+    args:
+      invitation_list_id: 25
+      name: test list update
+  packages.getFee:
+    args:
+      package_id: 2
+  packages.setFee:
+    args:
+      package_id: 2
+      price: '25.00'
+      conditional_prices:
+        '76': '20.00'
+  packages.removeFee:
+    args:
+      package_id: 2
+  packages.create:
+    args:
+      event_id: 1
+      name: Sample Package
+  packages.delete:
+    args:
+      package_id: 25
+  packages.list:
+    args:
+      event_id: 1
+  packages.get:
+    args:
+      package_id: 25
+  packages.update:
+    args:
+      package_id: 25
+      name: Updated Package Name
+  pages.list:
+    args:
+      event_id: 1
+  pages.get:
+    args:
+      page_id: 25
+  registrants.addToGroup:
+    args:
+      registrant_id: 25
+      group_id: 25
+  registrants.removeFromGroup:
+    args:
+      registrant_id: 25
+  lineItems.listChanges:
+    args:
+      event_id: 1
+  lineItems.list:
+    args:
+      event_id: 1
+  registrants.addToWaitlist:
+    args:
+      registrant_id: 25
+      session_id: 25
+  registrants.removeFromWaitlist:
+    args:
+      registrant_id: 25
+      session_id: 25
+  registrants.checkSession:
+    args:
+      registrant_id: 25
+      session_id: 25
+  registrants.addSession:
+    args:
+      registrant_id: 25
+      session_id: 25
+      send_email: true
+  registrants.removeSession:
+    args:
+      registrant_id: 25
+      session_id: 25
+  registrationTypes.create:
+    args:
+      event_id: 1
+      name: Sample Reg Type
+  registrationTypes.delete:
+    args:
+      registrant_type_id: 25
+  registrationTypes.list:
+    args:
+      event_id: 1
+  registrationTypes.get:
+    args:
+      registrant_type_id: 25
+  registrationTypes.update:
+    args:
+      registrant_type_id: 25
+      name: Updated Reg Type Name
+  registrants.checkIn:
+    args:
+      id: 1
+      status: attended
+  registrants.createPrefilledLink:
+    args:
+      event_id: 1
+      fields:
+        email: sam@example.org
+        first_name: Sam
+  registrants.create:
+    args:
+      email: sam@example.org
+      event_id: 1
+      send_email: false
+      first_name: Sam
+      last_name: Example
+  registrants.sendEmail:
+    args:
+      registrant_id: 25
+      email_type: registration_created
+  registrants.list:
+    args:
+      event_id: 1
+  registrants.get:
+    args:
+      registrant_id: 25
+  registrants.update:
+    args:
+      registrant_id: 25
+      job_title: Editor
+  registrants.setRegistration:
+    args:
+      registrant_id: 25
+      package_id: 2
+  audits.listRegistrantSessions:
+    args:
+      id: 101
+      event_id: 1
+      start_time: '2027-01-01 00:00:00'
+      end_time: '2027-02-01 00:00:00'
+  audits.listSessions:
+    args:
+      event_id: 1
+      start_time: '2027-01-01 00:00:00'
+      end_time: '2027-02-01 00:00:00'
+  audits.listRegistrations:
+    args:
+      event_id: 1
+      start_time: '2027-01-01 00:00:00'
+      end_time: '2027-02-01 00:00:00'
+  attendance.create:
+    args:
+      session_id: 123
+      registrant_id: 123
+  attendance.list:
+    args:
+      event_id: 1
+  attendance.get:
+    args:
+      session_attendance_id: 25
+  attendance.update:
+    args:
+      session_attendance_id: 25
+      waiting_room_date: '2022-06-26 14:30:00'
+      check_in_date: '2022-06-26 15:30:00'
+      check_out_date: '2022-06-26 16:30:00'
+  sessions.getFee:
+    args:
+      session_id: 73
+  sessions.setFee:
+    args:
+      session_id: 73
+      price: '25.00'
+      conditional_prices:
+        '76': '20.00'
+  sessions.removeFee:
+    args:
+      session_id: 73
+  sessionFields.create:
+    args:
+      name: new session field
+      type: dropDownList
+  sessionFields.get:
+    args:
+      field_id: c_12345
+  sessionFields.update:
+    args:
+      field_id: c_12345
+      choices:
+      - delete: true
+        id: 149
+      - name: new choice
+      - id: '152'
+        name: updated choice
+      name: updated name
+  sessionFields.delete:
+    args:
+      field_id: c_12345
+  sessionFields.list:
+    args: {}
+  sessionLocations.create:
+    args:
+      event_id: 1464
+      name: Main Hall
+  sessionLocations.delete:
+    args:
+      location_id: 25
+  sessionLocations.list:
+    args:
+      event_id: 1
+  sessionLocations.get:
+    args:
+      location_id: 25
+  sessionLocations.update:
+    args:
+      location_id: 25
+      name: New name
+  scans.create:
+    args:
+      registrant_id: 25
+      session_id: 25
+  scans.delete:
+    args:
+      registrant_id: 25
+      session_id: 25
+  scans.list:
+    args:
+      event_id: 1
+  sessions.create:
+    args:
+      event_id: 1
+      name: Sample Session
+      date: '2016-01-22'
+  sessions.delete:
+    args:
+      session_id: 25
+  sessions.list:
+    args:
+      event_id: 1
+  sessions.get:
+    args:
+      session_id: 25
+  sessions.update:
+    args:
+      session_id: 25
+      name: Updated Name
+  sessions.setSchedule:
+    args:
+      session_id: 25
+      date: '2027-03-02'
+      start_time: '10:00:00'
+      end_time: '12:00:00'
+  speakers.addSessions:
+    args:
+      speaker_id: 25
+      session_ids:
+      - 201
+      - 202
+  speakers.removeSession:
+    args:
+      speaker_id: 25
+      session_id: 25
+  speakers.create:
+    args:
+      contact_id: 4
+      event_id: 55
+  speakers.delete:
+    args:
+      speaker_id: 25
+  speakers.list:
+    args:
+      event_id: 1
+  speakers.get:
+    args:
+      speaker_id: 25
+  sponsorVisits.list:
+    args:
+      event_id: 1
+  sponsorVisits.get:
+    args:
+      sponsor_attendance_id: 25
+  sponsorFields.create:
+    args:
+      name: Example
+      type: example
+  sponsorFields.get:
+    args:
+      field_id: c_12345
+  sponsorFields.update:
+    args:
+      field_id: c_12345
+      choices:
+      - name: new choices of level
+      - delete: true
+        id: 136
+      - id: 48
+        name: update choice name
+      name: new level of sponsorship 1
+  sponsorFields.delete:
+    args:
+      field_id: c_12345
+  sponsorFields.list:
+    args: {}
+  sponsors.create:
+    args:
+      event_id: 1
+      name: Example
+  sponsors.delete:
+    args:
+      sponsor_id: 25
+  sponsors.list:
+    args:
+      event_id: 1
+  sponsors.get:
+    args:
+      sponsor_id: 25
+  sponsors.update:
+    args:
+      sponsor_id: 25
+      name: New name
+  surveys.listQuestions:
+    args:
+      survey_id: 25
+  surveys.listResponses:
+    args: {}
+  surveys.list:
+    args: {}
+  surveys.get:
+    args:
+      survey_id: 25
+  surveys.getResults:
+    args:
+      survey_id: 25
+  surveys.compareSessions:
+    args:
+      survey_id: 25
+  tracks.create:
+    args:
+      event_id: 1
+      name: Example
+  tracks.delete:
+    args:
+      track_id: 25
+  tracks.list:
+    args:
+      event_id: 1
+  tracks.get:
+    args:
+      track_id: 25
+  tracks.update:
+    args:
+      track_id: 25
+      name: New name
+  transactions.create:
+    args:
+      event_id: 1
+      registrant_id: 1
+      type: wire_transfer_payment
+      amount: 166
+  transactions.delete:
+    args:
+      transaction_id: 25
+  transactions.list:
+    args:
+      event_id: 1
+  transactions.get:
+    args:
+      transaction_id: 25
+  webhookGroups.create:
+    args:
+      name: Sample Webhook Group
+  webhookGroups.delete:
+    args:
+      webhook_group_id: 25
+  webhookGroups.list:
+    args: {}
+  webhookGroups.get:
+    args:
+      webhook_group_id: 25
+  webhookGroups.update:
+    args:
+      webhook_group_id: 25
+      name: Sample Webhook Group
+      headers:
+      - key: Authentication
+        value: Bearer Token
+      - key: Content-Type
+        value: application/json
+      notification_emails:
+      - test@email.com
+  webhooks.create:
+    args:
+      name: Example
+      url: https://example.org/hook
+      trigger_object: event
+      enabled: true
+  webhooks.delete:
+    args:
+      webhook_id: 25
+  webhooks.list:
+    args: {}
+  webhooks.get:
+    args:
+      webhook_id: 25
+  webhooks.update:
+    args:
+      webhook_id: 25
+      name: Sample Webhook
+      url: https://www.example.com/updated_webhook
+      trigger_object: registrant
+      trigger_on_update: true

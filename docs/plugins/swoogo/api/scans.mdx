@@ -1,0 +1,157 @@
+---
+title: "Swoogo API: Scans"
+sidebarTitle: "Scans"
+description: "Swoogo API reference for Scans: 3 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scans.create`
+
+Record a scan of a registrant at a session, as if their badge was scanned.
+
+**Risk:** `write`
+
+```ts
+await corsair.swoogo.api.scans.create({ registrant_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+| `event_id` | `string \| number` | No | — |
+| `prevent_check_in` | `boolean` | No | Optional boolean parameter to prevent the registrant's overall registration status from changing to "attended" during session check-in. When true, the registrant will be checked into the session but their overall registration status will remain unchanged. When false or omitted, the registrant's status will be updated to "attended" as usual. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `registrant_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `created_by` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `scan_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`scans.delete`
+
+Delete the scan of a registrant at a session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.scans.delete({ registrant_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number` | Yes | The ID of the registrant you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`scans.list`
+
+List the check-in scans at the sessions of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.scans.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve scans for |
+| `session_id` | `string \| number` | No | Optionally see only the scans for one session |
+| `registrant_id` | `string \| number` | No | The ID of the registrant the scan is associated with |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

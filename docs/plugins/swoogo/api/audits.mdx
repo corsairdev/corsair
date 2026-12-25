@@ -1,0 +1,267 @@
+---
+title: "Swoogo API: Audits"
+sidebarTitle: "Audits"
+description: "Swoogo API reference for Audits: 3 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listRegistrantSessions
+
+`audits.listRegistrantSessions`
+
+List how the sessions of one registrant changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.audits.listRegistrantSessions({
+	id: 101,
+	event_id: 1,
+	start_time: '2027-01-01 00:00:00',
+	end_time: '2027-02-01 00:00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The registrant ID to retrieve session audit records for |
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve audit records for |
+| `start_time` | `string` | Yes | Returns records updated at or after this timestamp. |
+| `end_time` | `string` | No | Returns records updated before this timestamp. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 1000. Default: 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  registrant_id?: string | number | null,
+  group_id?: string | number | null,
+  full_name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  session_ids?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegistrations
+
+`audits.listRegistrations`
+
+List how registrations of an event changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.audits.listRegistrations({ event_id: 1, start_time: '2027-01-01 00:00:00', end_time: '2027-02-01 00:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve audit records for |
+| `start_time` | `string` | Yes | Returns records updated at or after this timestamp. Must be provided to prevent unbounded queries. |
+| `end_time` | `string` | No | Returns records updated before this timestamp. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `status_mode` | `current \| combined` | No | Controls what registration status data is returned. 'current' returns the present-day status snapshot; 'combined' merges audit and current status. Defaults to audit mode when omitted. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 1000. Default: 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  registrant_id?: string | number | null,
+  group_id?: string | number | null,
+  full_name?: string | number | null,
+  email?: string | number | null,
+  registration_status?: string | number | null,
+  session_ids?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`audits.listSessions`
+
+List how the sessions of registrants of an event changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.audits.listSessions({ event_id: 1, start_time: '2027-01-01 00:00:00', end_time: '2027-02-01 00:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve audit records for |
+| `start_time` | `string` | Yes | Returns records updated at or after this timestamp. |
+| `end_time` | `string` | No | Returns records updated before this timestamp. |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 1000. Default: 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  registrant_id?: string | number | null,
+  group_id?: string | number | null,
+  full_name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  session_ids?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

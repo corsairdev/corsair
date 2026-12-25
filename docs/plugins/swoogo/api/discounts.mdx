@@ -1,0 +1,371 @@
+---
+title: "Swoogo API: Discounts"
+sidebarTitle: "Discounts"
+description: "Swoogo API reference for Discounts: 6 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`discounts.clone`
+
+Copy a discount code under a new code. People can use it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.discounts.clone({ discount_id: 25, code: 'SPRINGSALE2024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The ID of the discount code you want to clone |
+| `code` | `string` | Yes | The new code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `min_group_size` | `number \| string \| null` | No | — |
+| `registrants_per_use` | `number \| string \| null` | No | — |
+| `sold_out_message` | `string \| number \| null` | No | — |
+| `percentage_discount` | `number \| string \| null` | No | — |
+| `absolute_discount` | `number \| string \| null` | No | — |
+| `applicable_line_items` | `(string \| number)[] \| null` | No | — |
+| `apply_to_all` | `number \| string \| null` | No | — |
+| `custom_fees` | `Record<string, Record<string, string \| number>> \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`discounts.create`
+
+Create a discount code for an event. People can use it at once. With parent_id it is another code for an existing discount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.discounts.create({ event_id: 261977, code: 'SPRINGSALE2024', type: 'percentage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | ID of the event to which this discount is associated. |
+| `parent_id` | `string \| number` | No | Creates this code as an alternate (child) of the given primary code. The parent must be an existing, non-deleted, top-level code in the same event; otherwise the request is rejected with 422. |
+| `code` | `string` | Yes | Unique code for the discount within the event. May not contain &lt;, &gt;, \\, or ". |
+| `type` | `percentage \| absolute \| specific` | Yes | The type of discount being applied. - percentage, percentage_discount is required. - absolute, absolute_discount is required. - specific, line-item-specific fees are supplied via custom_fees_update. |
+| `percentage_discount` | `number` | No | Percentage value of the discount. Required when type is percentage. |
+| `absolute_discount` | `number` | No | Absolute monetary value of the discount. Required when type is absolute. |
+| `apply_to_all` | `boolean` | No | If true, the discount applies to every line item; if false, only to those listed in applicable_line_items. |
+| `capacity` | `number` | No | Maximum number of times this discount can be used. Omit (or 0) for unlimited. |
+| `min_group_size` | `number` | No | Minimum group size required to use this discount. |
+| `registrants_per_use` | `number` | No | Maximum number of times the code can be used per group of N registrants. e.g. set to 2 to allow 1 use in a group of 2, 2 uses in a group of 4, etc. |
+| `all_registrants_in_group` | `boolean` | No | Whether all registrants in a group must use the same discount. |
+| `applicable_line_items` | `string[]` | No | Line items the discount applies to when apply_to_all is false. Standard values are reg_type, package, and session. Custom-question line items use the form c_ (e.g. c_438). |
+| `custom_fees_update` | `Record<string, Record<string, string>>` | No | For specific discounts: maps each line-item type to a map of line-item IDs and the replacement fee (as a string). On save, these entries are merged into the persisted custom_fees object. Returned only via the custom_fees field on read responses. |
+| `autopopulate_attributes` | `object[]` | No | Answers to populate when the discount is applied. Each attribute must be an eligible choice question placed on the event's form. Use c_ for custom questions. |
+| `notes` | `string` | No | Free-form notes or comments about the discount. |
+| `sold_out_message` | `string` | No | Custom message shown when the discount is sold out. Defaults to a generic message when not set. |
+
+<AccordionGroup>
+<Accordion title="autopopulate_attributes full type">
+
+```text
+{
+  attribute?: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `min_group_size` | `number \| string \| null` | No | — |
+| `registrants_per_use` | `number \| string \| null` | No | — |
+| `sold_out_message` | `string \| number \| null` | No | — |
+| `percentage_discount` | `number \| string \| null` | No | — |
+| `absolute_discount` | `number \| string \| null` | No | — |
+| `applicable_line_items` | `(string \| number)[] \| null` | No | — |
+| `apply_to_all` | `number \| string \| null` | No | — |
+| `custom_fees` | `Record<string, Record<string, string \| number>> \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount code for good, with its alternate codes. Registrants who used it keep their price.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.discounts.delete({ discount_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The ID of the discount code you want to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get one discount code.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.discounts.get({ discount_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The ID of the discount you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Comma separated list of expandable objects to include. Valid values: alternates, autopopulate, registrantCount, reservedCount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `min_group_size` | `number \| string \| null` | No | — |
+| `registrants_per_use` | `number \| string \| null` | No | — |
+| `sold_out_message` | `string \| number \| null` | No | — |
+| `percentage_discount` | `number \| string \| null` | No | — |
+| `absolute_discount` | `number \| string \| null` | No | — |
+| `applicable_line_items` | `(string \| number)[] \| null` | No | — |
+| `apply_to_all` | `number \| string \| null` | No | — |
+| `custom_fees` | `Record<string, Record<string, string \| number>> \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List the discount codes of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.discounts.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve discount codes for |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Comma separated list of expandable objects to include. Valid values: alternates, autopopulate, registrantCount, reservedCount. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  parent_id?: string | number | null,
+  event_id?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  capacity?: number | string | null,
+  min_group_size?: number | string | null,
+  registrants_per_use?: number | string | null,
+  sold_out_message?: string | number | null,
+  percentage_discount?: number | string | null,
+  absolute_discount?: number | string | null,
+  applicable_line_items?: (string | number)[] | null,
+  apply_to_all?: number | string | null,
+  custom_fees?: Record<string, Record<string, string | number>> | null,
+  notes?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Change a discount code. Only the fields you send change. People can use the new terms at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.discounts.update({ discount_id: 25, capacity: 25, notes: 'Increased capacity for marketing campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string \| number` | Yes | The ID of the Discount Code you want to update |
+| `code` | `string` | No | Unique code for the discount within the event. May not contain &lt;, &gt;, \\, or ". |
+| `type` | `percentage \| absolute \| specific` | No | The type of discount being applied. |
+| `percentage_discount` | `number` | No | — |
+| `absolute_discount` | `number` | No | — |
+| `apply_to_all` | `boolean` | No | — |
+| `capacity` | `number` | No | — |
+| `min_group_size` | `number` | No | — |
+| `registrants_per_use` | `number` | No | — |
+| `all_registrants_in_group` | `boolean` | No | — |
+| `applicable_line_items` | `string[]` | No | — |
+| `custom_fees_update` | `Record<string, Record<string, string>>` | No | New entries to merge into the stored custom_fees. See discountCreateRequest for shape. |
+| `autopopulate_attributes` | `object[]` | No | Answers to populate when the discount is applied. See discountCreateRequest for eligible questions and values. |
+| `notes` | `string` | No | — |
+| `sold_out_message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="autopopulate_attributes full type">
+
+```text
+{
+  attribute?: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `min_group_size` | `number \| string \| null` | No | — |
+| `registrants_per_use` | `number \| string \| null` | No | — |
+| `sold_out_message` | `string \| number \| null` | No | — |
+| `percentage_discount` | `number \| string \| null` | No | — |
+| `absolute_discount` | `number \| string \| null` | No | — |
+| `applicable_line_items` | `(string \| number)[] \| null` | No | — |
+| `apply_to_all` | `number \| string \| null` | No | — |
+| `custom_fees` | `Record<string, Record<string, string \| number>> \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

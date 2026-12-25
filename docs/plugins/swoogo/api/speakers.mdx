@@ -1,0 +1,440 @@
+---
+title: "Swoogo API: Speakers"
+sidebarTitle: "Speakers"
+description: "Swoogo API reference for Speakers: 6 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSessions
+
+`speakers.addSessions`
+
+Give a speaker one or more sessions. They can show on the event website at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.speakers.addSessions({
+	speaker_id: 25,
+	session_ids: [201, 202],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_id` | `string \| number` | Yes | The ID of the speaker you want to associate sessions with |
+| `session_ids` | `(string \| number)[]` | Yes | array of integers - required - The list of session IDs to associate with the speaker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `contact_id` | `string \| number \| null` | No | — |
+| `cfs_speaker` | `boolean \| number \| string \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `bio` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `work_phone` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `twitter_handle` | `string \| number \| null` | No | — |
+| `gender` | `object \| null` | No | — |
+| `birth_date` | `string \| number \| null` | No | — |
+| `cc_email` | `string \| number \| null` | No | — |
+| `vat_number` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `direct_link` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `event_sort` | `number \| string \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gender full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  event_id?: string | number | null,
+  name?: string | number | null,
+  admin_short_name?: string | number | null,
+  badge_name?: string | number | null,
+  description?: string | number | null,
+  date?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  times_with_timezone?: string | number | null,
+  use_event_timezone?: boolean | number | string | null,
+  timezone?: string | number | null,
+  capacity?: number | string | null,
+  notes?: string | number | null,
+  location?: string | number | null,
+  location_id?: string | number | null,
+  track?: string | number | null,
+  track_id?: string | number | null,
+  session_included?: boolean | number | string | null,
+  locked_when_saved?: boolean | number | string | null,
+  selected_by_default?: boolean | number | string | null,
+  prevent_session_conflicts?: boolean | number | string | null,
+  session_status?: string | number | null,
+  type_id?: string | number | null,
+  webinar_url?: string | number | null,
+  direct_link?: string | number | null,
+  virtual_link?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`speakers.create`
+
+Make a contact a speaker of an event. Name and biography come from the contact: change them with contacts.update. Speakers can show on the event website.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.speakers.create({ contact_id: 4, event_id: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`speakers.delete`
+
+Remove a speaker from an event with their sessions. The contact stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.speakers.delete({ speaker_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_id` | `string \| number` | Yes | The ID of the speaker you want to use |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`speakers.get`
+
+Get one speaker.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.speakers.get({ speaker_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_id` | `string \| number` | Yes | The ID of the speaker you want to use |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them, such as sessions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bio` | `JsonValue \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `job_title` | `JsonValue \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`speakers.list`
+
+List the speakers of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.speakers.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve speakers for |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSession
+
+`speakers.removeSession`
+
+Take a session away from a speaker.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.speakers.removeSession({ speaker_id: 25, session_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_id` | `string \| number` | Yes | The ID of the speaker you want to use |
+| `session_id` | `string \| number` | Yes | The ID of the session you want to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bio` | `string \| number \| null` | No | — |
+| `birth_date` | `string \| number \| null` | No | — |
+| `c_127` | `object \| null` | No | — |
+| `c_142` | `string \| number \| null` | No | — |
+| `c_148` | `object[] \| null` | No | — |
+| `c_158` | `string \| number \| null` | No | — |
+| `c_197` | `string \| number \| null` | No | — |
+| `c_209` | `JsonValue[] \| null` | No | — |
+| `c_693` | `string \| number \| null` | No | — |
+| `c_694` | `string \| number \| null` | No | — |
+| `c_696` | `string \| number \| null` | No | — |
+| `c_699` | `string \| number \| null` | No | — |
+| `cc_email` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `direct_link` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `gender` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `mobile_phone` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `twitter_handle` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `work_phone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="c_127 full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="c_148 full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gender full type">
+
+```text
+{
+  id?: JsonValue | null,
+  value?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  badge_name?: string | number | null,
+  c_22?: string | number | null,
+  c_38?: string | number | null,
+  c_39?: string | number | null,
+  c_40?: string | number | null,
+  c_44?: {
+    id?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  c_49?: string | number | null,
+  c_53?: string | number | null,
+  c_54?: string | number | null,
+  c_55?: string | number | null,
+  c_56?: string | number | null,
+  c_57?: {
+    id?: string | number | null,
+    value?: JsonValue | null
+  } | null,
+  capacity?: number | string | null,
+  created_at?: string | number | null,
+  date?: string | number | null,
+  description?: string | number | null,
+  direct_link?: string | number | null,
+  end_time?: string | number | null,
+  event_id?: string | number | null,
+  id?: string | number | null,
+  location?: string | number | null,
+  name?: string | number | null,
+  notes?: JsonValue | null,
+  session_included?: boolean | number | string | null,
+  start_time?: string | number | null,
+  timezone?: string | number | null,
+  track?: string | number | null,
+  type_id?: {
+    id?: string | number | null,
+    value?: string | number | null
+  } | null,
+  updated_at?: string | number | null,
+  use_event_timezone?: boolean | number | string | null,
+  webinar_url?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

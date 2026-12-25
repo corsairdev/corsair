@@ -1,0 +1,272 @@
+import { createCorsair } from 'corsair/core';
+import { swoogo } from './index';
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+	jest.useRealTimers();
+});
+let count = 0;
+/** Another key each time, because the plugin keeps the token of a key. */
+const connect = (consumerKey = `key-${++count}`) =>
+	createCorsair({
+		plugins: [
+			swoogo({
+				consumerKey,
+				consumerSecret: 'fixture-secret',
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).swoogo.api;
+const token = (value = 'granted') =>
+	mock.mockResolvedValueOnce(Response.json({ access_token: value }));
+const answer = (body: object, init: ResponseInit = {}) =>
+	mock.mockResolvedValueOnce(Response.json(body, init));
+const last = () => {
+	const [address, init] = mock.mock.calls.at(-1)!;
+	return {
+		url: new URL(String(address)),
+		body: String(init?.body),
+		headers: new Headers(init?.headers),
+	};
+};
+const failure = (call: Promise<object | null>) =>
+	call.then(
+		() => new Error('no failure'),
+		(error: Error & { status?: number }) => error,
+	);
+
+it('encodes both parts of the credentials, and signs in once for calls that arrive together', async () => {
+	const api = connect('a+key:1');
+	mock.mockImplementation(async (address) =>
+		String(address).endsWith('/token')
+			? Response.json({ access_token: 'granted' })
+			: Response.json({ items: [] }),
+	);
+	await Promise.all([1, 2, 3].map(() => api.events.list({})));
+	const signIns = mock.mock.calls.filter(([address]) =>
+		String(address).endsWith('/token'),
+	);
+	expect(signIns).toHaveLength(1);
+	expect(new Headers(signIns[0]![1]?.headers).get('Authorization')).toBe(
+		`Basic ${Buffer.from('a%2Bkey%3A1:fixture-secret').toString('base64')}`,
+	);
+});
+
+it('renews a token that Swoogo refuses, also for a change, and only once', async () => {
+	const api = connect();
+	token('old');
+	answer({ name: 'Unauthorized', status: 401 }, { status: 401 });
+	token('new');
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await api.tracks.delete({ track_id: 1 })).toBeNull();
+	expect(last().headers.get('Authorization')).toBe('Bearer new');
+	answer({}, { status: 401 });
+	token();
+	answer({}, { status: 401 });
+	await expect(api.events.get({ event_id: 1 })).rejects.toMatchObject({
+		status: 401,
+	});
+	expect(mock).toHaveBeenCalledTimes(7);
+});
+
+it('says that the credentials were refused, without repeating them', async () => {
+	answer({ message: 'fixture-secret' }, { status: 401 });
+	const error = await failure(connect().events.list({}));
+	expect(error).toMatchObject({ status: 401 });
+	expect(error.message).toContain(
+		'consumer key and consumer secret were not accepted',
+	);
+	expect(error.message).not.toContain('fixture-secret');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('asks for all standard fields unless the caller names some', async () => {
+	const api = connect();
+	token();
+	answer({ items: [] });
+	await api.registrants.list({ event_id: 1 });
+	const fields = last().url.searchParams.get('fields')!.split(',');
+	expect(fields).toEqual(
+		expect.arrayContaining([
+			'email',
+			'registration_status',
+			'group_balance_due',
+		]),
+	);
+	expect(fields).not.toContain('secure_id');
+	answer({ items: [] });
+	await api.registrants.list({
+		event_id: 1,
+		fields: 'id,c_12345',
+		per_page: 5,
+	});
+	expect(Object.fromEntries(last().url.searchParams)).toEqual({
+		event_id: '1',
+		fields: 'id,c_12345',
+		'per-page': '5',
+	});
+});
+
+it('sends custom fields next to the others, lists by place and yes as 1', async () => {
+	const api = connect();
+	token();
+	answer({ id: 1 });
+	await api.registrants.create({
+		event_id: 1,
+		email: 'sam@example.org',
+		send_email: false,
+		session_ids: [201, 202],
+		custom_fields: { c_12345: 'Vegan' },
+	});
+	expect([...new URLSearchParams(last().body)].sort()).toEqual([
+		['c_12345', 'Vegan'],
+		['email', 'sam@example.org'],
+		['event_id', '1'],
+		['send_email', '0'],
+		['session_ids[]', '201'],
+		['session_ids[]', '202'],
+	]);
+	answer({ id: 1 });
+	await api.webhookGroups.create({
+		name: 'a',
+		headers: [
+			{ key: 'A', value: '1' },
+			{ key: 'B', value: '2' },
+		],
+	});
+	expect([...new URLSearchParams(last().body)]).toEqual([
+		['name', 'a'],
+		['headers[0][key]', 'A'],
+		['headers[0][value]', '1'],
+		['headers[1][key]', 'B'],
+		['headers[1][value]', '2'],
+	]);
+});
+
+it('checks a session without adding it', async () => {
+	const api = connect();
+	token();
+	answer({ success: true });
+	await api.registrants.checkSession({ registrant_id: 1, session_id: 2 });
+	expect(last().url.search).toBe('?validate_only=true');
+	answer({ success: true });
+	await api.registrants.addSession({
+		registrant_id: 1,
+		session_id: 2,
+		send_email: false,
+	});
+	expect(last().url.search).toBe('?send_email=false');
+});
+
+it('hides codes that open a registration, and what webhooks send along', async () => {
+	const api = connect();
+	token();
+	answer({
+		id: 1,
+		ext_token: 'private',
+		secure_id: 'private',
+		bio: 'ext_token: kept',
+	});
+	expect(await api.registrants.get({ registrant_id: 1 })).toEqual({
+		id: 1,
+		bio: 'ext_token: kept',
+	});
+	const hook = {
+		id: 1,
+		name: 'a',
+		url: 'https://example.org/hook?key=private',
+		headers: [{ key: 'X-Key', value: 'private' }],
+	};
+	answer(hook);
+	expect(await api.webhooks.get({ webhook_id: 1 })).toEqual({
+		...hook,
+		url: 'https://example.org/[set]',
+		headers: [{ key: 'X-Key', value: '[set]' }],
+	});
+	for (const change of [
+		{ url: 'https://example.org/[set]' },
+		{ headers: [{ key: 'X-Key', value: '[set]' }] },
+	])
+		await expect(
+			api.webhooks.update({
+				webhook_id: 1,
+				name: 'a',
+				url: 'https://example.org/a',
+				trigger_object: 'registrant',
+				...change,
+			}),
+		).rejects.toThrow('stands for a value');
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+
+it('names the refused fields and waits as told', async () => {
+	const api = connect();
+	token();
+	answer([{ field: 'email', message: 'ann@example.com is taken' }], {
+		status: 422,
+	});
+	const error = await failure(
+		api.contacts.create({ email: 'ann@example.com' }),
+	);
+	expect(error.message).toContain('Check email.');
+	expect(error.message).not.toContain('ann@');
+	answer({}, { status: 429, headers: { 'X-Rate-Limit-Reset': '120' } });
+	expect(await failure(api.events.list({}))).toMatchObject({
+		status: 429,
+		retryAfter: 120_000,
+	});
+});
+
+// The calls are wrong on purpose, so the typed inputs are left aside.
+type Loose = Record<string, Record<string, (args: object) => Promise<object>>>;
+it.each([
+	['registrants.create', { event_id: 1, email: 'a@example.org' }],
+	['registrants.addSession', { registrant_id: 1, session_id: 2 }],
+	[
+		'registrants.checkSession',
+		{ registrant_id: 1, session_id: 2, send_email: true },
+	],
+	[
+		'registrants.update',
+		{ registrant_id: 1, registration_status: 'cancelled' },
+	],
+	['registrants.update', { registrant_id: 1, email: 'a@example.org' }],
+	[
+		'registrants.update',
+		{ registrant_id: 1, custom_fields: { registration_status: 'cancelled' } },
+	],
+	['registrants.update', { registrant_id: 1 }],
+	['events.update', { event_id: 1, start_date: '2027-06-01' }],
+	['events.setDates', { event_id: 1, start_date: '2027-02-30' }],
+	['sessions.update', { session_id: 1, capacity: 5 }],
+	['sessions.setSchedule', { session_id: 1, start_time: '25:00:00' }],
+	[
+		'transactions.create',
+		{ event_id: 1, registrant_id: 1, type: 'check_payment' },
+	],
+	[
+		'attendance.create',
+		{ session_id: 1, registrant_id: 1, check_in_date: '2027-06-01T10:00:00Z' },
+	],
+	[
+		'webhooks.create',
+		{
+			name: 'a',
+			url: 'http://example.org',
+			trigger_object: 'event',
+			enabled: true,
+		},
+	],
+	['discounts.clone', { discount_id: 1 }],
+	['contacts.forget', { contact_id: 1 }],
+	['events.list', { per_page: 5000 }],
+])('%s refuses %j', async (id, args) => {
+	const [group, verb] = id.split('.');
+	const api = connect() as unknown as Loose;
+	await expect(api[group!]![verb!]!(args)).rejects.toThrow('Invalid Swoogo');
+	expect(mock).not.toHaveBeenCalled();
+});

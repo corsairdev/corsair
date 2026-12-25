@@ -1,0 +1,255 @@
+---
+title: "Swoogo API: Transactions"
+sidebarTitle: "Transactions"
+description: "Swoogo API reference for Transactions: 4 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Record a payment or refund that happened outside Swoogo, such as a bank transfer or check. No money moves, but what the registrant owes changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.transactions.create({
+	event_id: 1,
+	registrant_id: 1,
+	type: 'wire_transfer_payment',
+	amount: 166,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | ID of the event to which this transaction is associated. |
+| `registrant_id` | `string \| number` | Yes | ID of the registrant this transaction belongs to |
+| `type` | `string` | Yes | A payment or refund outside Swoogo, such as wire_transfer_payment, check_payment or cash_refund. |
+| `datetime` | `string` | No | Transaction date and time (format Y-m-d H:i:s) |
+| `status` | `string` | No | Status of the transaction. Available values: • confirmed: Processed, • failed: Failed, • pending: Pending, • duplicate: Duplicate |
+| `amount` | `number` | Yes | In the currency of the event, such as 166.00. |
+| `notes` | `string` | No | Additional notes for the transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `datetime` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`transactions.delete`
+
+Delete a transaction for good. What the registrant owes changes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.transactions.delete({ transaction_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number` | Yes | The ID of the transaction you want to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`transactions.get`
+
+Get one transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.transactions.get({ transaction_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number` | Yes | The ID of the track you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Comma separated list of related objects to include inline. Supported values: paymentGateway, registrant, moneybird_invoices (Moneybird invoices and credit notes covering the transaction; empty array when none) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `string \| number \| null` | No | — |
+| `card_number_last_4` | `number \| string \| null` | No | — |
+| `card_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `number \| string \| null` | No | — |
+| `datetime` | `string \| number \| null` | No | — |
+| `gateway_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name_on_card` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `registrant_id` | `string \| number \| null` | No | — |
+| `paymentGateway` | `object \| null` | No | — |
+| `moneybird_invoices` | `object[] \| null` | No | — |
+| `registrant` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paymentGateway full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="moneybird_invoices full type">
+
+```text
+{
+  id?: string | number | null,
+  invoice_number?: string | number | null,
+  status?: string | number | null,
+  type?: string | number | null,
+  credited_invoice_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="registrant full type">
+
+```text
+{
+  group_id?: string | number | null,
+  id?: string | number | null,
+  po_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List the payments and refunds of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.transactions.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve transactions for |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Comma separated list of related objects to include inline. Supported values: paymentGateway, registrant, moneybird_invoices (Moneybird invoices and credit notes covering the transaction; empty array when none) |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  moneybird_invoices?: {
+    id?: string | number | null,
+    invoice_number?: string | number | null,
+    status?: string | number | null,
+    type?: string | number | null,
+    credited_invoice_id?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

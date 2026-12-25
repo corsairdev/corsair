@@ -1,0 +1,459 @@
+---
+title: "Swoogo API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Swoogo API reference for Webhooks: 5 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send changes to an address. The calls hold the details of registrants, and Swoogo does not sign them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.webhooks.create({
+	name: 'Example',
+	url: 'https://example.org/hook',
+	trigger_object: 'event',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the webhook. |
+| `url` | `string` | Yes | An https address. |
+| `trigger_object` | `event \| contact \| registrant \| speaker \| sponsor \| session \| session_attendance \| registrant_line_item` | Yes | The object that will cause the webhook to trigger. |
+| `group_id` | `string \| number` | No | Identifier for the webhook group. |
+| `headers` | `object[]` | No | Headers Swoogo sends along, such as a key your address checks. |
+| `trigger_on_insert` | `boolean` | No | Trigger the webhook when the object is inserted. |
+| `trigger_on_update` | `boolean` | No | Trigger the webhook when the object is updated. |
+| `trigger_on_delete` | `boolean` | No | Trigger the webhook when the object is deleted. |
+| `public_user` | `boolean` | No | Run the webhook for public users. |
+| `admin_user` | `boolean` | No | Run the webhook for admin users. |
+| `api_call` | `boolean` | No | Trigger the webhook during an API call. |
+| `all_fields` | `boolean` | No | Run the webhook for changes to all fields. |
+| `any_event` | `boolean` | No | Run the webhook for any event. |
+| `use_default_fields` | `boolean` | No | Use default fields for the webhook. |
+| `enabled` | `boolean` | Yes | Whether it is on. |
+| `event_ids` | `(string \| number)[]` | No | List of event IDs to trigger the webhook. |
+| `fields` | `JsonValue[]` | No | Array of fields to trigger the webhook when changed. |
+| `content_type` | `json \| post` | No | The content type for webhook payloads. |
+| `notes` | `string` | No | Additional notes for the webhook. |
+| `post_field_data` | `(id \| value)[]` | No | Fields to include in the webhook POST data. |
+| `custom_fields` | `object[]` | No | Custom fields for the webhook (type unspecified). |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string,
+  type?: event | contact | registrant | speaker | sponsor | session | session_attendance | registrant_line_item,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `trigger_object` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `trigger_on_insert` | `boolean \| number \| string \| null` | No | — |
+| `trigger_on_update` | `boolean \| number \| string \| null` | No | — |
+| `trigger_on_delete` | `boolean \| number \| string \| null` | No | — |
+| `public_user` | `boolean \| number \| string \| null` | No | — |
+| `admin_user` | `boolean \| number \| string \| null` | No | — |
+| `api_call` | `boolean \| number \| string \| null` | No | — |
+| `all_fields` | `boolean \| number \| string \| null` | No | — |
+| `any_event` | `boolean \| number \| string \| null` | No | — |
+| `use_default_fields` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `event_ids` | `(string \| number)[] \| null` | No | — |
+| `fields` | `JsonValue[] \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `post_field_data` | `(string \| number)[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook for good. Its address gets no more calls.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.webhooks.delete({ webhook_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | The ID of the webhook you want to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the server is shown, and header values are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.webhooks.get({ webhook_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | The ID of the webhook you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `trigger_object` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `trigger_on_insert` | `boolean \| number \| string \| null` | No | — |
+| `trigger_on_update` | `boolean \| number \| string \| null` | No | — |
+| `trigger_on_delete` | `boolean \| number \| string \| null` | No | — |
+| `public_user` | `boolean \| number \| string \| null` | No | — |
+| `admin_user` | `boolean \| number \| string \| null` | No | — |
+| `api_call` | `boolean \| number \| string \| null` | No | — |
+| `all_fields` | `boolean \| number \| string \| null` | No | — |
+| `any_event` | `boolean \| number \| string \| null` | No | — |
+| `use_default_fields` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `event_ids` | `(string \| number)[] \| null` | No | — |
+| `fields` | `JsonValue[] \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `post_field_data` | `(string \| number)[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of their addresses only the server is shown, and header values are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  url?: string | number | null,
+  trigger_object?: string | number | null,
+  group_id?: string | number | null,
+  headers?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  trigger_on_insert?: boolean | number | string | null,
+  trigger_on_update?: boolean | number | string | null,
+  trigger_on_delete?: boolean | number | string | null,
+  public_user?: boolean | number | string | null,
+  admin_user?: boolean | number | string | null,
+  api_call?: boolean | number | string | null,
+  all_fields?: boolean | number | string | null,
+  any_event?: boolean | number | string | null,
+  use_default_fields?: boolean | number | string | null,
+  enabled?: boolean | number | string | null,
+  event_ids?: (string | number)[] | null,
+  fields?: JsonValue[] | null,
+  content_type?: string | number | null,
+  notes?: string | number | null,
+  post_field_data?: (string | number)[] | null,
+  custom_fields?: {
+    key?: string | number | null,
+    type?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.webhooks.update({
+	webhook_id: 25,
+	name: 'Sample Webhook',
+	url: 'https://www.example.com/updated_webhook',
+	trigger_object: 'registrant',
+	trigger_on_update: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | The ID of the webhook you want to update |
+| `name` | `string` | Yes | The name of the webhook. |
+| `url` | `string` | Yes | An https address. |
+| `trigger_object` | `event \| contact \| registrant \| speaker \| sponsor \| session \| session_attendance \| registrant_line_item` | Yes | The object that will cause the webhook to trigger. |
+| `group_id` | `string \| number` | No | Identifier for the webhook group. |
+| `headers` | `object[]` | No | Headers Swoogo sends along, such as a key your address checks. |
+| `trigger_on_insert` | `boolean` | No | Trigger the webhook when the object is inserted. |
+| `trigger_on_update` | `boolean` | No | Trigger the webhook when the object is updated. |
+| `trigger_on_delete` | `boolean` | No | Trigger the webhook when the object is deleted. |
+| `public_user` | `boolean` | No | Run the webhook for public users. |
+| `admin_user` | `boolean` | No | Run the webhook for admin users. |
+| `api_call` | `boolean` | No | Trigger the webhook during an API call. |
+| `all_fields` | `boolean` | No | Run the webhook for changes to all fields. |
+| `any_event` | `boolean` | No | Run the webhook for any event. |
+| `use_default_fields` | `boolean` | No | Use default fields for the webhook. |
+| `enabled` | `boolean` | No | Whether it is on. |
+| `event_ids` | `(string \| number)[]` | No | List of event IDs to trigger the webhook. |
+| `fields` | `JsonValue[]` | No | Array of fields to trigger the webhook when changed. |
+| `content_type` | `json \| post` | No | The content type for webhook payloads. |
+| `notes` | `string` | No | Additional notes for the webhook. |
+| `post_field_data` | `(id \| value)[]` | No | Fields to include in the webhook POST data. |
+| `custom_fields` | `object[]` | No | Custom fields for the webhook (type unspecified). |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string,
+  type?: event | contact | registrant | speaker | sponsor | session | session_attendance | registrant_line_item,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `trigger_object` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `trigger_on_insert` | `boolean \| number \| string \| null` | No | — |
+| `trigger_on_update` | `boolean \| number \| string \| null` | No | — |
+| `trigger_on_delete` | `boolean \| number \| string \| null` | No | — |
+| `public_user` | `boolean \| number \| string \| null` | No | — |
+| `admin_user` | `boolean \| number \| string \| null` | No | — |
+| `api_call` | `boolean \| number \| string \| null` | No | — |
+| `all_fields` | `boolean \| number \| string \| null` | No | — |
+| `any_event` | `boolean \| number \| string \| null` | No | — |
+| `use_default_fields` | `boolean \| number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `event_ids` | `(string \| number)[] \| null` | No | — |
+| `fields` | `JsonValue[] \| null` | No | — |
+| `content_type` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `post_field_data` | `(string \| number)[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  key?: string | number | null,
+  type?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

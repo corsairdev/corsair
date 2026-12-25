@@ -1,0 +1,242 @@
+---
+title: "Swoogo API: Registration Types"
+sidebarTitle: "Registration Types"
+description: "Swoogo API reference for Registration Types: 5 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`registrationTypes.create`
+
+Create a registration type for an event. People who register see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrationTypes.create({ event_id: 1, name: 'Sample Reg Type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacity` | `number` | No | — |
+| `event_id` | `string \| number` | Yes | — |
+| `exclude_from_event_capacity` | `boolean` | No | Set to 1 to ignore this registration type when calculating event capacity (for example staff), or 0 to count it. New registration types count towards capacity unless this is set. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_short_name` | `JsonValue \| null` | No | — |
+| `capacity` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `exclude_from_event_capacity` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_group_size` | `JsonValue \| null` | No | — |
+| `min_group_size` | `JsonValue \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `public_short_name` | `JsonValue \| null` | No | — |
+| `sold_out_message` | `JsonValue \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`registrationTypes.delete`
+
+Delete a registration type for good. Registrants who have it keep it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.swoogo.api.registrationTypes.delete({ registrant_type_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_type_id` | `string \| number` | Yes | The ID of the registrant type you want to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`registrationTypes.get`
+
+Get one registration type.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.registrationTypes.get({ registrant_type_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_type_id` | `string \| number` | Yes | The ID of the registrant type you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `expand` | `string` | No | Related records to include, with commas between them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_short_name` | `string \| number \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `exclude_from_event_capacity` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_group_size` | `JsonValue \| null` | No | — |
+| `min_group_size` | `JsonValue \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `public_short_name` | `string \| number \| null` | No | — |
+| `sold_out_message` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`registrationTypes.list`
+
+List the registration types of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.registrationTypes.list({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to retrieve reg types for |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. |
+| `search` | `string` | No | Conditions such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;= and contains, beginswith, endswith, in. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  currentPage?: number | string | null,
+  pageCount?: number | string | null,
+  perPage?: number | string | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`registrationTypes.update`
+
+Change the name or capacity of a registration type. Only the fields you send change. People who register see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.registrationTypes.update({ registrant_type_id: 25, name: 'Updated Reg Type Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registrant_type_id` | `string \| number` | Yes | The ID of the registrant type you want to update |
+| `admin_short_name` | `string` | No | — |
+| `capacity` | `number` | No | — |
+| `exclude_from_event_capacity` | `boolean` | No | Set to 1 to ignore this registration type when calculating event capacity (for example staff), or 0 to count it. New registration types count towards capacity unless this is set. |
+| `name` | `string` | No | — |
+| `public_short_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_short_name` | `string \| number \| null` | No | — |
+| `capacity` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `exclude_from_event_capacity` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `max_group_size` | `JsonValue \| null` | No | — |
+| `min_group_size` | `JsonValue \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `public_short_name` | `string \| number \| null` | No | — |
+| `sold_out_message` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
