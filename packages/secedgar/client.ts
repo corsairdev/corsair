@@ -17,9 +17,8 @@ const maxBytes = 32 * 1024 * 1024;
 /** How long the SEC blocks an address that sent too many calls. */
 const blocked = 600_000;
 
-/** Domains that belong to nobody, such as the one in our own example. */
-const placeholder =
-	/[@.]example(?:\.[a-z.]+)?$|\.(?:test|invalid|localhost|local)$/i;
+/** The domains that are kept for examples, such as the one in our own. */
+const placeholder = /[@.]example\.(?:com|net|org)$|\.example$/i;
 
 /** A name and an email address in plain characters, so nothing else can get into the header. */
 export const isContact = (text: string) =>

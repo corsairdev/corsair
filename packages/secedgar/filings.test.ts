@@ -27,6 +27,7 @@ describe('the contact', () => {
 		'Corsair\r\nX-Other: 1 fixture@corsair.dev',
 		'Example Research admin@example.com',
 		'Research admin@mail.example.org',
+		'Research admin@shop.example',
 		'Société Générale fixture@corsair.dev',
 	])('makes no call with %j and says what to add', async (contact) => {
 		const sent = answer({});
@@ -36,6 +37,17 @@ describe('the contact', () => {
 		expect(String(error)).toContain('The SEC asks every caller');
 		if (contact?.includes('\n')) expect(String(error)).not.toContain('X-Other');
 		expect(sent).not.toHaveBeenCalled();
+	});
+	it.each([
+		'Corsair Tests fixture@example.corsair.dev',
+		'Example Research fixture@corsair-example.com',
+	])('can have the word example in it, as in %s', async (contact) => {
+		answer({ cik: '1', name: 'A' });
+		await expect(
+			sdk(contact).companies.get({ cik: '1' }),
+		).resolves.toMatchObject({
+			name: 'A',
+		});
 	});
 	it('goes into the User-Agent and nowhere else', async () => {
 		const sent = answer({ cik: '1', name: 'A' });
@@ -108,6 +120,25 @@ describe('filings.list', () => {
 		answer({ cik: '1', filings: { recent: table, files: [] } });
 		const list = await api.filings.list({ cik: '1', limit: 1 });
 		expect([list.total, list.filings.length]).toEqual([3, 1]);
+	});
+	it('reads page after page of the filings that match', async () => {
+		answer({ cik: '1', filings: { recent: table, files: [] } });
+		const read = async (offset?: number) => {
+			const { total, filings, note } = await api.filings.list({
+				cik: '1',
+				forms: ['10-K'],
+				limit: 1,
+				offset,
+			});
+			return { total, note, days: filings.map((f) => f.filingDate) };
+		};
+		expect(await read()).toEqual({ total: 2, days: ['2024-02-01'] });
+		expect(await read(1)).toEqual({ total: 2, days: ['2023-02-01'] });
+		expect(await read(2)).toEqual({
+			total: 2,
+			days: [],
+			note: expect.stringContaining('after the last filing'),
+		});
 	});
 	it('reads an older file, only of the same company', async () => {
 		const sent = answer(table);

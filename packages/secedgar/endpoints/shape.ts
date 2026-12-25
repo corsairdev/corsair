@@ -49,6 +49,7 @@ type ListInput = {
 	filed_from?: string;
 	filed_to?: string;
 	limit: number;
+	offset: number;
 	older_file?: string;
 };
 /** One file holds only a part of the filings, which a short or empty list doesn't show. */
@@ -60,6 +61,10 @@ function listNote(a: ListInput, found: number, days: string[]) {
 	if (a.filed_from && oldest && a.filed_from < oldest)
 		return {
 			note: `This file goes back to ${oldest}, and filed_from is earlier. ${where}`,
+		};
+	if (found && a.offset >= found)
+		return {
+			note: 'This offset is after the last filing. total says how many match.',
 		};
 	return found
 		? {}
@@ -92,7 +97,7 @@ export function listFilings(a: ListInput): Request {
 		return {
 			...listNote(a, filings.length, columns.filingDate),
 			total: filings.length,
-			filings: filings.slice(0, a.limit),
+			filings: filings.slice(a.offset, a.offset + a.limit),
 		};
 	};
 	return a.older_file

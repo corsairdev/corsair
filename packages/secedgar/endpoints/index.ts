@@ -84,7 +84,7 @@ const operations = {
 		({ cik }) => ({ path: `/submissions/CIK${cik}.json`, shape: profile }),
 	),
 	'filings.list': operation(
-		'List the filings of one company, newest first, with links to their main documents. Covers at least a year or the last 1,000 filings. Older ones are in the files named in older_files, and total counts only the file that was read. size is in bytes.',
+		'List the filings of one company, newest first, with links to their main documents. Covers at least a year or the last 1,000 filings. Older ones are in the files named in older_files, and total counts all filings that match in the file that was read, also those on later pages. size is in bytes.',
 		z
 			.strictObject({
 				cik: cik.describe(
@@ -119,7 +119,15 @@ const operations = {
 					.max(1000)
 					.default(50)
 					.describe(
-						'How many filings to return, up to 1000. 50 without it. total says how many matched in this file.',
+						'How many filings to return, up to 1000. 50 without it. total says how many match in this file.',
+					),
+				offset: z
+					.number()
+					.int()
+					.min(0)
+					.default(0)
+					.describe(
+						'How many matching filings to skip, for the next page: add limit to it until you have total. Keep the other inputs the same.',
 					),
 				older_file: z
 					.string()
@@ -287,7 +295,7 @@ const operations = {
 		noConcept,
 	),
 	'facts.getConcept': operation(
-		'Read every value a company has reported for one figure, such as net income by quarter and year. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. For one value per period use the rows with frame, and check start, because a quarterly report also gives the year so far. Values are in full, not in thousands, in the unit that is the name of the list, such as USD, shares or USD/shares.',
+		'Read every value a company has reported for one figure, such as net income by quarter and year. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. The same period can come back in several reports: among rows with the same start and end, take the one filed last. Check start, because a quarterly report also gives the year so far. frame is missing on some periods, so do not filter by it. Values are in full, not in thousands, in the unit that is the name of the list, such as USD, shares or USD/shares.',
 		z.strictObject({
 			cik: cik.describe(
 				'Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others.',
@@ -311,7 +319,7 @@ const operations = {
 		}),
 	),
 	'facts.getAll': operation(
-		'Read all figures a company has ever reported. This is several megabytes for a large company, so prefer facts.getConcept. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. For one value per period use the rows with frame, and check start, because a quarterly report also gives the year so far. Values are in full, in the unit that is the name of the list.',
+		'Read all figures a company has ever reported. This is several megabytes for a large company, so prefer facts.getConcept. Take the period from start and end, not from fy and fp: those are of the report the value was printed in, which also repeats earlier years. A balance has only an end. The same period can come back in several reports: among rows with the same start and end, take the one filed last. Check start, because a quarterly report also gives the year so far. frame is missing on some periods, so do not filter by it. Values are in full, in the unit that is the name of the list.',
 		z.strictObject({
 			cik: cik.describe(
 				'Central Index Key of the company or person, such as 320193 for Apple. companies.find gives it for listed companies, filings.search for others.',
