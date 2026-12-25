@@ -760,6 +760,7 @@ export const BaseProviders = [
 	'ontraport',
 	'ovhcloud',
 	'plugandpay',
+	'rezdy',
 	'samcart',
 	'sierrainteractive',
 	'signoz',
@@ -2574,6 +2575,7 @@ export const ProviderDisplayNames = {
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
 	plugandpay: 'Plug&Pay',
+	rezdy: 'Rezdy',
 	samcart: 'SamCart',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
@@ -4395,6 +4397,7 @@ export type AllProviders =
 	| 'ontraport'
 	| 'ovhcloud'
 	| 'plugandpay'
+	| 'rezdy'
 	| 'samcart'
 	| 'sierrainteractive'
 	| 'signoz'

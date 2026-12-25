@@ -1,0 +1,464 @@
+---
+title: "Rezdy API: Pickups"
+sidebarTitle: "Pickups"
+description: "Rezdy API reference for Pickups: 5 `rezdy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rezdy API reference](/plugins/rezdy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pickups.create`
+
+Create a pickup list, which products can then use.
+
+**Risk:** `write`
+
+```ts
+await corsair.rezdy.api.pickups.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the pickup location list |
+| `additionalNotes` | `string` | No | Global additional instructions for this pick up list |
+| `otherLocationInstructions` | `string` | No | Instructions for other locations that are not available in the pickupLocations list. E.g. For customer pick up location requests, a sample instruction for this field would be: 'We will contact you to confirm your pickup location' |
+| `pickupLocations` | `object[]` | No | List of all associated pickup locations for this list |
+
+<AccordionGroup>
+<Accordion title="pickupLocations full type">
+
+```text
+{
+  locationName?: string,
+  address?: string,
+  latitude?: number,
+  longitude?: number,
+  minutesPrior?: number,
+  additionalInstructions?: string,
+  pickupTime?: string,
+  pickupInstructions?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `pickupList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pickupList full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  additionalNotes?: string | number | null,
+  otherLocationInstructions?: string | number | null,
+  pickupLocations?: {
+    locationName?: string | number | null,
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    minutesPrior?: number | string | null,
+    additionalInstructions?: string | number | null,
+    pickupTime?: string | number | null,
+    pickupInstructions?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pickups.delete`
+
+Delete a pickup list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rezdy.api.pickups.delete({ pickupListId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickupListId` | `string \| number` | Yes | Pickup ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pickups.get`
+
+Get one pickup list with its places.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.pickups.get({ pickupListId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickupListId` | `string \| number` | Yes | Pickup list ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `pickupList` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pickupList full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  additionalNotes?: string | number | null,
+  otherLocationInstructions?: string | number | null,
+  pickupLocations?: {
+    locationName?: string | number | null,
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    minutesPrior?: number | string | null,
+    additionalInstructions?: string | number | null,
+    pickupTime?: string | number | null,
+    pickupInstructions?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pickups.list`
+
+List pickup lists, or search by the name of a list or place.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.pickups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchString` | `string` | No | Search string of pickup list name or location name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `pickupListList` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pickupListList full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  additionalNotes?: string | number | null,
+  otherLocationInstructions?: string | number | null,
+  pickupLocations?: {
+    locationName?: string | number | null,
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    minutesPrior?: number | string | null,
+    additionalInstructions?: string | number | null,
+    pickupTime?: string | number | null,
+    pickupInstructions?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pickups.update`
+
+Replace a pickup list. Places you leave out are removed, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.pickups.update({
+	pickupListId: 12,
+	name: 'Example',
+	pickupLocations: [{
+		locationName: 'example',
+		address: 'example',
+		latitude: 25,
+		longitude: 25,
+		minutesPrior: 25,
+		additionalInstructions: 'example',
+		pickupTime: 'example',
+		pickupInstructions: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickupListId` | `string \| number` | Yes | Pickup list ID |
+| `name` | `string` | Yes | Name of the pickup location list |
+| `additionalNotes` | `string` | No | Global additional instructions for this pick up list |
+| `otherLocationInstructions` | `string` | No | Instructions for other locations that are not available in the pickupLocations list. E.g. For customer pick up location requests, a sample instruction for this field would be: 'We will contact you to confirm your pickup location' |
+| `pickupLocations` | `object[]` | Yes | List of all associated pickup locations for this list |
+
+<AccordionGroup>
+<Accordion title="pickupLocations full type">
+
+```text
+{
+  locationName?: string,
+  address?: string,
+  latitude?: number,
+  longitude?: number,
+  minutesPrior?: number,
+  additionalInstructions?: string,
+  pickupTime?: string,
+  pickupInstructions?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `pickupList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pickupList full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  additionalNotes?: string | number | null,
+  otherLocationInstructions?: string | number | null,
+  pickupLocations?: {
+    locationName?: string | number | null,
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    minutesPrior?: number | string | null,
+    additionalInstructions?: string | number | null,
+    pickupTime?: string | number | null,
+    pickupInstructions?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

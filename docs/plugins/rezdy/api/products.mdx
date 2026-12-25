@@ -1,0 +1,1450 @@
+---
+title: "Rezdy API: Products"
+sidebarTitle: "Products"
+description: "Rezdy API reference for Products: 9 `rezdy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rezdy API reference](/plugins/rezdy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addImage
+
+`products.addImage`
+
+Add an image to a product, from content or an https address.
+
+**Risk:** `write`
+
+```ts
+await corsair.rezdy.api.products.addImage({
+	productCode: 'P12345',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string \| number` | Yes | Product code |
+| `file` | `string \| object` | Yes | The image |
+| `filename` | `string` | No | Another name for the image |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `img` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="img full type">
+
+```text
+{
+  id?: string | number | null,
+  itemUrl?: string | number | null,
+  thumbnailUrl?: string | number | null,
+  mediumSizeUrl?: string | number | null,
+  largeSizeUrl?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`products.create`
+
+Create a product with its prices. Rezdy does not say that a new product starts hidden, so it may be bookable at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.products.create({
+	name: 'Example',
+	shortDescription: 'example',
+	description: 'example',
+	bookingFields: [{
+		label: 'example',
+		requiredPerParticipant: true,
+		requiredPerBooking: true,
+		visiblePerParticipant: true,
+		visiblePerBooking: true,
+		fieldType: 'String',
+		listOptions: 'example',
+	}],
+	productType: 'ACTIVITY',
+	priceOptions: [{
+		price: 25,
+		label: 'example',
+		seatsUsed: 25,
+		minQuantity: 25,
+		maxQuantity: 25,
+		priceGroupType: 'EACH',
+		productCode: 'P12345',
+	}],
+	unitLabel: 'example',
+	unitLabelPlural: 'example',
+	bookingMode: 'NO_DATE',
+	confirmMode: 'MANUAL',
+	durationMinutes: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Product name |
+| `shortDescription` | `string` | Yes | Product description is between 15 and 240 characters. |
+| `description` | `string` | Yes | Long product description, is between 100 and 15000 characters. |
+| `advertisedPrice` | `number` | No | General price indication for this product. It represents a display price only, therefore it does not affect a real booking price, which is calculated based on the price options. |
+| `terms` | `string` | No | Specific terms and conditions for this product. |
+| `bookingFields` | `object[]` | Yes | List of booking fields required for this product. |
+| `productType` | `ACTIVITY \| DAYTOUR \| MULTIDAYTOUR \| PRIVATE_TOUR \| TICKET \| RENTAL \| CHARTER \| EVENT \| GIFT_CARD \| TRANSFER \| LESSON \| MERCHANDISE \| CUSTOM` | Yes | Type of this product. |
+| `internalCode` | `string` | No | Supplier-defined product code, used internally by the supplier. |
+| `priceOptions` | `object[]` | Yes | List of price options belonging to this product. |
+| `unitLabel` | `string` | Yes | What a quantity for this product is. It can be people (I.e. participant, passenger, diver) or objects (Kayak, Helicopter, etc.) |
+| `unitLabelPlural` | `string` | Yes | Plural version of unitLabel. |
+| `quantityRequired` | `boolean` | No | Does this product require a quantity to be booked? True for most products. Can be false if the supplier can only provide one quantity at any single time (I.e. private charters) or a price of a booking is fixed regardless of quantity |
+| `quantityRequiredMin` | `number` | No | Represent the min booking quantity for the product. It can be setup for a supplier product. For a successful booking of the product, the total number of participants (regardless of pricing options), per booking item in the booking request, have to be greater or equal than this value. |
+| `quantityRequiredMax` | `number` | No | Represent the max booking quantity for the product. It can be setup for a supplier product. For a successful booking of the product, the total number of participants (regardless of pricing options), per booking item in the booking request, have to be lesser or equal than this value. |
+| `bookingMode` | `NO_DATE \| DATE_ENQUIRY \| INVENTORY` | Yes | Booking mode. Determines if this product needs availability or can be booked for any date. |
+| `charter` | `boolean` | No | A charter product means each session can only have a single booking, whatever the number of seats booked. |
+| `xeroAccount` | `string` | No | Supplier Xero account for this product. |
+| `confirmMode` | `MANUAL \| AUTOCONFIRM \| MANUAL_THEN_AUTO \| AUTO_THEN_MANUAL` | Yes | Confirmation mode. Determines if bookings are automatically confirmed or it they are pending. |
+| `confirmModeMinParticipants` | `number` | No | If confirmMode is MANUAL_THEN_AUTO or AUTO_THEN_MANUAL, determines the minimum number of participants per booking to trigger the change. |
+| `minimumNoticeMinutes` | `number` | No | Minimum book ahead interval for he product in minutes. |
+| `durationMinutes` | `number` | Yes | Duration of the product in minutes. |
+| `pickupId` | `string \| number` | No | If pickups are configured for this product, the field will contain the id of the pickup location list created by the supplier. |
+| `locationAddress` | `object` | No | Address of a company, customer or product location. |
+| `additionalInformation` | `string` | No | Additional information for the product, that should be sent after a booking is completed (i.e. by email) to the customer. Useful for integration, when manual control of the entire customer booking experience is wanted, and the automatic confirmation e-mail from Rezdy had been suppressed. |
+| `languages` | `string[]` | No | List of product languages. The format of the language is ISO 639 two-letter code with BCP 47 language variants, separated by underscore e.g. en_au. |
+| `extras` | `object[]` | No | List of extras IDs. |
+| `barcodeOutputType` | `PARTICIPANT \| ORDER` | No | Specifies how to output the barcodes when this product is booked. Valid types are: PARTICIPANT: Barcodes will be generated by rezdy for each participant when an booking is created for this product ORDER: Barcodes will be generated by rezdy per booking |
+
+<AccordionGroup>
+<Accordion title="bookingFields full type">
+
+```text
+{
+  label?: string,
+  requiredPerParticipant?: boolean,
+  requiredPerBooking?: boolean,
+  visiblePerParticipant?: boolean,
+  visiblePerBooking?: boolean,
+  fieldType?: String | List | Boolean | Hidden,
+  listOptions?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="priceOptions full type">
+
+```text
+{
+  price?: number,
+  label?: string,
+  seatsUsed?: number,
+  minQuantity?: number,
+  maxQuantity?: number,
+  priceGroupType?: EACH | TOTAL,
+  productCode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="locationAddress full type">
+
+```text
+{
+  addressLine?: string,
+  addressLine2?: string,
+  postCode?: string,
+  city?: string,
+  state?: string,
+  countryCode?: string,
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+
+<Accordion title="extras full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  price?: number,
+  extraPriceType?: ANY | FIXED | QUANTITY,
+  quantity?: number,
+  image?: {
+    id?: string | number,
+    itemUrl?: string,
+    thumbnailUrl?: string,
+    mediumSizeUrl?: string,
+    largeSizeUrl?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  productType?: string | number | null,
+  name?: string | number | null,
+  shortDescription?: string | number | null,
+  description?: string | number | null,
+  productCode?: string | number | null,
+  internalCode?: string | number | null,
+  supplierId?: string | number | null,
+  supplierAlias?: string | number | null,
+  supplierName?: string | number | null,
+  timezone?: string | number | null,
+  advertisedPrice?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  unitLabel?: string | number | null,
+  unitLabelPlural?: string | number | null,
+  quantityRequired?: boolean | number | string | null,
+  quantityRequiredMin?: number | string | null,
+  quantityRequiredMax?: number | string | null,
+  images?: {
+    id?: string | number | null,
+    itemUrl?: string | number | null,
+    thumbnailUrl?: string | number | null,
+    mediumSizeUrl?: string | number | null,
+    largeSizeUrl?: string | number | null
+  }[] | null,
+  videos?: {
+    id?: string | number | null,
+    platform?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  bookingMode?: string | number | null,
+  charter?: boolean | number | string | null,
+  terms?: string | number | null,
+  generalTerms?: string | number | null,
+  extras?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    extraPriceType?: string | number | null,
+    quantity?: number | string | null,
+    image?: {
+      id?: string | number | null,
+      itemUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      mediumSizeUrl?: string | number | null,
+      largeSizeUrl?: string | number | null
+    } | null
+  }[] | null,
+  bookingFields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  xeroAccount?: string | number | null,
+  confirmMode?: string | number | null,
+  confirmModeMinParticipants?: number | string | null,
+  agentPaymentType?: string | number | null,
+  maxCommissionPercent?: number | string | null,
+  maxCommissionNetRate?: number | string | null,
+  commissionIncludesExtras?: boolean | number | string | null,
+  cancellationPolicyDays?: number | string | null,
+  dateCreated?: string | number | null,
+  minimumNoticeMinutes?: number | string | null,
+  durationMinutes?: number | string | null,
+  dateUpdated?: string | number | null,
+  pickupId?: string | number | null,
+  locationAddress?: {
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  additionalInformation?: string | number | null,
+  languages?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  taxes?: {
+    supplierId?: string | number | null,
+    label?: string | number | null,
+    taxFeeType?: string | number | null,
+    taxType?: string | number | null,
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    priceInclusive?: boolean | number | string | null,
+    compound?: boolean | number | string | null
+  }[] | null,
+  productSeoTags?: {
+    id?: string | number | null,
+    metaType?: string | number | null,
+    attrKey?: string | number | null,
+    attrValue?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  waitListingEnabled?: boolean | number | string | null,
+  qrCodeType?: string | number | null,
+  barcodeOutputType?: string | number | null,
+  bookingUrl?: string | number | null,
+  apiBookingSupported?: boolean | number | string | null,
+  multiProductBookingSupported?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rezdy.api.products.delete({ productCode: 'P12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string \| number` | Yes | Product code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteImage
+
+`products.deleteImage`
+
+Delete an image of a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rezdy.api.products.deleteImage({ productCode: 'P12345', mediaId: 600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string \| number` | Yes | Product code |
+| `mediaId` | `string \| number` | Yes | Image id, from the images of products.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get one product with its price options, extras, booking fields and taxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.products.get({ productCode: 'P12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string \| number` | Yes | Product code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  productType?: string | number | null,
+  name?: string | number | null,
+  shortDescription?: string | number | null,
+  description?: string | number | null,
+  productCode?: string | number | null,
+  internalCode?: string | number | null,
+  supplierId?: string | number | null,
+  supplierAlias?: string | number | null,
+  supplierName?: string | number | null,
+  timezone?: string | number | null,
+  advertisedPrice?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  unitLabel?: string | number | null,
+  unitLabelPlural?: string | number | null,
+  quantityRequired?: boolean | number | string | null,
+  quantityRequiredMin?: number | string | null,
+  quantityRequiredMax?: number | string | null,
+  images?: {
+    id?: string | number | null,
+    itemUrl?: string | number | null,
+    thumbnailUrl?: string | number | null,
+    mediumSizeUrl?: string | number | null,
+    largeSizeUrl?: string | number | null
+  }[] | null,
+  videos?: {
+    id?: string | number | null,
+    platform?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  bookingMode?: string | number | null,
+  charter?: boolean | number | string | null,
+  terms?: string | number | null,
+  generalTerms?: string | number | null,
+  extras?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    extraPriceType?: string | number | null,
+    quantity?: number | string | null,
+    image?: {
+      id?: string | number | null,
+      itemUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      mediumSizeUrl?: string | number | null,
+      largeSizeUrl?: string | number | null
+    } | null
+  }[] | null,
+  bookingFields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  xeroAccount?: string | number | null,
+  confirmMode?: string | number | null,
+  confirmModeMinParticipants?: number | string | null,
+  agentPaymentType?: string | number | null,
+  maxCommissionPercent?: number | string | null,
+  maxCommissionNetRate?: number | string | null,
+  commissionIncludesExtras?: boolean | number | string | null,
+  cancellationPolicyDays?: number | string | null,
+  dateCreated?: string | number | null,
+  minimumNoticeMinutes?: number | string | null,
+  durationMinutes?: number | string | null,
+  dateUpdated?: string | number | null,
+  pickupId?: string | number | null,
+  locationAddress?: {
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  additionalInformation?: string | number | null,
+  languages?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  taxes?: {
+    supplierId?: string | number | null,
+    label?: string | number | null,
+    taxFeeType?: string | number | null,
+    taxType?: string | number | null,
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    priceInclusive?: boolean | number | string | null,
+    compound?: boolean | number | string | null
+  }[] | null,
+  productSeoTags?: {
+    id?: string | number | null,
+    metaType?: string | number | null,
+    attrKey?: string | number | null,
+    attrValue?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  waitListingEnabled?: boolean | number | string | null,
+  qrCodeType?: string | number | null,
+  barcodeOutputType?: string | number | null,
+  bookingUrl?: string | number | null,
+  apiBookingSupported?: boolean | number | string | null,
+  multiProductBookingSupported?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List your own products, or search by name or code.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | search String to search for. It will be searched in product name, product code and internal code. |
+| `limit` | `number` | No | limit how many results are returned per request. Maximum is 100, which is also the default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  productType?: string | number | null,
+  name?: string | number | null,
+  shortDescription?: string | number | null,
+  description?: string | number | null,
+  productCode?: string | number | null,
+  internalCode?: string | number | null,
+  supplierId?: string | number | null,
+  supplierAlias?: string | number | null,
+  supplierName?: string | number | null,
+  timezone?: string | number | null,
+  advertisedPrice?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  unitLabel?: string | number | null,
+  unitLabelPlural?: string | number | null,
+  quantityRequired?: boolean | number | string | null,
+  quantityRequiredMin?: number | string | null,
+  quantityRequiredMax?: number | string | null,
+  images?: {
+    id?: string | number | null,
+    itemUrl?: string | number | null,
+    thumbnailUrl?: string | number | null,
+    mediumSizeUrl?: string | number | null,
+    largeSizeUrl?: string | number | null
+  }[] | null,
+  videos?: {
+    id?: string | number | null,
+    platform?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  bookingMode?: string | number | null,
+  charter?: boolean | number | string | null,
+  terms?: string | number | null,
+  generalTerms?: string | number | null,
+  extras?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    extraPriceType?: string | number | null,
+    quantity?: number | string | null,
+    image?: {
+      id?: string | number | null,
+      itemUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      mediumSizeUrl?: string | number | null,
+      largeSizeUrl?: string | number | null
+    } | null
+  }[] | null,
+  bookingFields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  xeroAccount?: string | number | null,
+  confirmMode?: string | number | null,
+  confirmModeMinParticipants?: number | string | null,
+  agentPaymentType?: string | number | null,
+  maxCommissionPercent?: number | string | null,
+  maxCommissionNetRate?: number | string | null,
+  commissionIncludesExtras?: boolean | number | string | null,
+  cancellationPolicyDays?: number | string | null,
+  dateCreated?: string | number | null,
+  minimumNoticeMinutes?: number | string | null,
+  durationMinutes?: number | string | null,
+  dateUpdated?: string | number | null,
+  pickupId?: string | number | null,
+  locationAddress?: {
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  additionalInformation?: string | number | null,
+  languages?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  taxes?: {
+    supplierId?: string | number | null,
+    label?: string | number | null,
+    taxFeeType?: string | number | null,
+    taxType?: string | number | null,
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    priceInclusive?: boolean | number | string | null,
+    compound?: boolean | number | string | null
+  }[] | null,
+  productSeoTags?: {
+    id?: string | number | null,
+    metaType?: string | number | null,
+    attrKey?: string | number | null,
+    attrValue?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  waitListingEnabled?: boolean | number | string | null,
+  qrCodeType?: string | number | null,
+  barcodeOutputType?: string | number | null,
+  bookingUrl?: string | number | null,
+  apiBookingSupported?: boolean | number | string | null,
+  multiProductBookingSupported?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarketplace
+
+`products.listMarketplace`
+
+List products of other suppliers that an agent can book.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.products.listMarketplace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceRates` | `boolean` | No | set to true to only return products with a marketplace rate. |
+| `negotiatedRates` | `boolean` | No | set to true to only return products with a negotiated rate. If both marketplaceRates and negotiatedRates are true, all products with a rate will be returned |
+| `category` | `number[]` | No | category ids of categories you'd like to get products from. Multiple values allowed &category=1&category=2 |
+| `language` | `string[]` | No | if set filters only products suitable for the specified languages. Multiple values are allowed &language=en_au&language=sk. Format of the language is ISO 639 two-letter code with BCP 47 language variants, separated by underscore e.g. en_au. use only 2 letters code in order to search all language variants, e.g. en, will retrieve all variants en_au, en_us, ... |
+| `latitude` | `number` | No | Latitude to sort results from. When sending a center point lat/lng, we will return products up to 500km away, ordered by distance from that point. |
+| `longitude` | `number` | No | Longitude to sort results from. |
+| `minQuantity` | `number` | No | Minimum availability for the returned products, this will only return INVENTORY bookingMode products, which have any available session with the specified minimum quantity. |
+| `startDate` | `string` | No | Optional date in ISO 8601 format, If a date is sent, this will only return INVENTORY bookingMode products, which have any session available at or after the specified startDate. |
+| `startDateLocal` | `string` | No | startDate time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, for example 2014-03-01 00:00:00. Please note if startDate is provided, this local time value will be ignored |
+| `automatedPayment` | `boolean` | No | If true, this will only return products with an automated commission payment; if false, return products of non automated commission payment |
+| `updatedSince` | `string` | No | date in ISO 8601 format, If a date is sent, this will only return products that were updated since the specified date. Note that when a product is created, it will be created in a number of steps, so the dateUpdated field is ALWAYS set. Therefore using the updatedSince will include all products that have been updated and/or created since the specified date/time. |
+| `updatedSinceLocal` | `string` | No | updatedSince time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, for example 2014-03-01 00:00:00. Please note if updatedSince is provided, this local time value will be ignored |
+| `search` | `string` | No | String to search for. It will be searched in product name, product code and supplier company name. |
+| `supplierId` | `string \| number` | No | supplier id to limit results to a single supplier's products. |
+| `supplierAlias` | `string` | No | supplier alias to limit results to a single supplier's products. The Alias is part of the supplier's booking form URL, for example alias is "demo" in https://demo.rezdy.com. Alias is unique across Rezdy companies, but it is updatable, thus it can change over time. |
+| `limit` | `number` | No | How many results are returned per request. Maximum is 100, which also a default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+| `tag` | `string[]` | No | Tags belonging to a product. Each specified tag should be in the form TAGTYPE:TAGVALUE. Valid TAGTYPES are TYPE CATEGORY INTEREST INTENSITY SKILL_LEVEL AGE ACCESSIBILITY SUITABILITY |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  productType?: string | number | null,
+  name?: string | number | null,
+  shortDescription?: string | number | null,
+  description?: string | number | null,
+  productCode?: string | number | null,
+  internalCode?: string | number | null,
+  supplierId?: string | number | null,
+  supplierAlias?: string | number | null,
+  supplierName?: string | number | null,
+  timezone?: string | number | null,
+  advertisedPrice?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  unitLabel?: string | number | null,
+  unitLabelPlural?: string | number | null,
+  quantityRequired?: boolean | number | string | null,
+  quantityRequiredMin?: number | string | null,
+  quantityRequiredMax?: number | string | null,
+  images?: {
+    id?: string | number | null,
+    itemUrl?: string | number | null,
+    thumbnailUrl?: string | number | null,
+    mediumSizeUrl?: string | number | null,
+    largeSizeUrl?: string | number | null
+  }[] | null,
+  videos?: {
+    id?: string | number | null,
+    platform?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  bookingMode?: string | number | null,
+  charter?: boolean | number | string | null,
+  terms?: string | number | null,
+  generalTerms?: string | number | null,
+  extras?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    extraPriceType?: string | number | null,
+    quantity?: number | string | null,
+    image?: {
+      id?: string | number | null,
+      itemUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      mediumSizeUrl?: string | number | null,
+      largeSizeUrl?: string | number | null
+    } | null
+  }[] | null,
+  bookingFields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  xeroAccount?: string | number | null,
+  confirmMode?: string | number | null,
+  confirmModeMinParticipants?: number | string | null,
+  agentPaymentType?: string | number | null,
+  maxCommissionPercent?: number | string | null,
+  maxCommissionNetRate?: number | string | null,
+  commissionIncludesExtras?: boolean | number | string | null,
+  cancellationPolicyDays?: number | string | null,
+  dateCreated?: string | number | null,
+  minimumNoticeMinutes?: number | string | null,
+  durationMinutes?: number | string | null,
+  dateUpdated?: string | number | null,
+  pickupId?: string | number | null,
+  locationAddress?: {
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  additionalInformation?: string | number | null,
+  languages?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  taxes?: {
+    supplierId?: string | number | null,
+    label?: string | number | null,
+    taxFeeType?: string | number | null,
+    taxType?: string | number | null,
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    priceInclusive?: boolean | number | string | null,
+    compound?: boolean | number | string | null
+  }[] | null,
+  productSeoTags?: {
+    id?: string | number | null,
+    metaType?: string | number | null,
+    attrKey?: string | number | null,
+    attrValue?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  waitListingEnabled?: boolean | number | string | null,
+  qrCodeType?: string | number | null,
+  barcodeOutputType?: string | number | null,
+  bookingUrl?: string | number | null,
+  apiBookingSupported?: boolean | number | string | null,
+  multiProductBookingSupported?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPickups
+
+`products.listPickups`
+
+List the pickup places of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.products.listPickups({ productCode: 'P12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string \| number` | Yes | Product code |
+| `limit` | `number` | No | limit how many results are returned per request. Maximum is 100, which is also the default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `pickupLocations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pickupLocations full type">
+
+```text
+{
+  locationName?: string | number | null,
+  address?: string | number | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  minutesPrior?: number | string | null,
+  additionalInstructions?: string | number | null,
+  pickupTime?: string | number | null,
+  pickupInstructions?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change a product. Price options you leave out of the list are removed. sessionUpdateMode decides what happens to sessions: PRODUCT_ONLY keeps their prices and seats, PRODUCT_AND_SESSIONS replaces their prices and resets the seats of future sessions without bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rezdy.api.products.update({
+	productCode: 'P12345',
+	sessionUpdateMode: 'PRODUCT_ONLY',
+	shortDescription: 'example',
+	description: 'example',
+	confirmMode: 'MANUAL',
+	bookingFields: [{
+		label: 'example',
+		requiredPerParticipant: true,
+		requiredPerBooking: true,
+		visiblePerParticipant: true,
+		visiblePerBooking: true,
+		fieldType: 'String',
+		listOptions: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productCode` | `string \| number` | Yes | Product code |
+| `sessionUpdateMode` | `PRODUCT_ONLY \| PRODUCT_AND_SESSIONS` | Yes | Controls how the update is applied to the product's existing sessions (availability). |
+| `name` | `string` | No | Product name |
+| `shortDescription` | `string` | Yes | Product description is between 15 and 240 characters. |
+| `description` | `string` | Yes | Long product description, is between 100 and 15000 characters. |
+| `advertisedPrice` | `number` | No | General price indication for this product. It represents a display price only, therefore it does not affect a real booking price, which is calculated based on the price options. |
+| `terms` | `string` | No | Specific terms and conditions for this product. |
+| `confirmMode` | `MANUAL \| AUTOCONFIRM \| MANUAL_THEN_AUTO \| AUTO_THEN_MANUAL` | Yes | Confirmation mode. Determines if bookings are automatically confirmed or it they are pending. |
+| `confirmModeMinParticipants` | `number` | No | If confirmMode is MANUAL_THEN_AUTO or AUTO_THEN_MANUAL, determines the minimum number of participants per booking to trigger the change. |
+| `minimumNoticeMinutes` | `number` | No | Minimum book ahead interval for he product in minutes. |
+| `durationMinutes` | `number` | No | Duration of the product in minutes. |
+| `pickupId` | `string \| number` | No | Pickup ID for this product. |
+| `bookingFields` | `object[]` | Yes | List of booking fields required for this product. |
+| `priceOptions` | `object[]` | No | List of price options for this product. |
+| `internalCode` | `string` | No | Supplier-defined product code, used internally by the supplier. |
+| `barcodeOutputType` | `PARTICIPANT \| ORDER` | No | Specifies how to output the barcodes when this product is booked. Valid types are: PARTICIPANT: Barcodes will be generated by rezdy for each participant when an booking is created for this product ORDER: Barcodes will be generated by rezdy per booking |
+
+<AccordionGroup>
+<Accordion title="bookingFields full type">
+
+```text
+{
+  label?: string,
+  requiredPerParticipant?: boolean,
+  requiredPerBooking?: boolean,
+  visiblePerParticipant?: boolean,
+  visiblePerBooking?: boolean,
+  fieldType?: String | List | Boolean | Hidden,
+  listOptions?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="priceOptions full type">
+
+```text
+{
+  price?: number,
+  label?: string,
+  seatsUsed?: number,
+  minQuantity?: number,
+  maxQuantity?: number,
+  priceGroupType?: EACH | TOTAL,
+  productCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  productType?: string | number | null,
+  name?: string | number | null,
+  shortDescription?: string | number | null,
+  description?: string | number | null,
+  productCode?: string | number | null,
+  internalCode?: string | number | null,
+  supplierId?: string | number | null,
+  supplierAlias?: string | number | null,
+  supplierName?: string | number | null,
+  timezone?: string | number | null,
+  advertisedPrice?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  unitLabel?: string | number | null,
+  unitLabelPlural?: string | number | null,
+  quantityRequired?: boolean | number | string | null,
+  quantityRequiredMin?: number | string | null,
+  quantityRequiredMax?: number | string | null,
+  images?: {
+    id?: string | number | null,
+    itemUrl?: string | number | null,
+    thumbnailUrl?: string | number | null,
+    mediumSizeUrl?: string | number | null,
+    largeSizeUrl?: string | number | null
+  }[] | null,
+  videos?: {
+    id?: string | number | null,
+    platform?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  bookingMode?: string | number | null,
+  charter?: boolean | number | string | null,
+  terms?: string | number | null,
+  generalTerms?: string | number | null,
+  extras?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    extraPriceType?: string | number | null,
+    quantity?: number | string | null,
+    image?: {
+      id?: string | number | null,
+      itemUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      mediumSizeUrl?: string | number | null,
+      largeSizeUrl?: string | number | null
+    } | null
+  }[] | null,
+  bookingFields?: {
+    label?: string | number | null,
+    value?: string | number | null,
+    requiredPerParticipant?: boolean | number | string | null,
+    requiredPerBooking?: boolean | number | string | null,
+    visiblePerParticipant?: boolean | number | string | null,
+    visiblePerBooking?: boolean | number | string | null,
+    listOptions?: string | number | null,
+    fieldType?: string | number | null
+  }[] | null,
+  xeroAccount?: string | number | null,
+  confirmMode?: string | number | null,
+  confirmModeMinParticipants?: number | string | null,
+  agentPaymentType?: string | number | null,
+  maxCommissionPercent?: number | string | null,
+  maxCommissionNetRate?: number | string | null,
+  commissionIncludesExtras?: boolean | number | string | null,
+  cancellationPolicyDays?: number | string | null,
+  dateCreated?: string | number | null,
+  minimumNoticeMinutes?: number | string | null,
+  durationMinutes?: number | string | null,
+  dateUpdated?: string | number | null,
+  pickupId?: string | number | null,
+  locationAddress?: {
+    addressLine?: string | number | null,
+    addressLine2?: string | number | null,
+    postCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    countryCode?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  additionalInformation?: string | number | null,
+  languages?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  taxes?: {
+    supplierId?: string | number | null,
+    label?: string | number | null,
+    taxFeeType?: string | number | null,
+    taxType?: string | number | null,
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    priceInclusive?: boolean | number | string | null,
+    compound?: boolean | number | string | null
+  }[] | null,
+  productSeoTags?: {
+    id?: string | number | null,
+    metaType?: string | number | null,
+    attrKey?: string | number | null,
+    attrValue?: string | number | null,
+    productCode?: string | number | null
+  }[] | null,
+  waitListingEnabled?: boolean | number | string | null,
+  qrCodeType?: string | number | null,
+  barcodeOutputType?: string | number | null,
+  bookingUrl?: string | number | null,
+  apiBookingSupported?: boolean | number | string | null,
+  multiProductBookingSupported?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

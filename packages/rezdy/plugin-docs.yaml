@@ -1,0 +1,370 @@
+displayName: Rezdy
+domain: rezdy.com
+description: 'Run tour and activity bookings with Rezdy: check availability, quote, make and cancel bookings, and
+  manage products, sessions, customers, extras, pickups, rates and check-ins.'
+category: travel
+readmeAuthLine: In Rezdy, open Integrations > Rezdy API and choose Request API Key. If you do not see that menu,
+  ask support@rezdy.com for it.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: categories.list
+    args:
+      limit: 1
+overviewNote: 'In Rezdy, open Integrations > Rezdy API and choose Request API Key. If you do not see that menu,
+  ask support@rezdy.com for it.
+
+
+  Products have codes such as P12345. To book, find the product with products.list, take a session from availability.list,
+  check the price with bookings.quote, then call bookings.create. An agent finds products of other suppliers with
+  products.listMarketplace.
+
+
+  Times come in pairs. startTimeLocal is in the time zone of the supplier, written 2027-01-15 09:00:00, and is the
+  easier one. startTime is a point in time such as 2027-01-14T22:00:00Z, and wins when both are given. Lists take
+  limit (up to 100) and offset: ask for the next offset until a page has fewer than limit. Rezdy allows 100 calls
+  a minute for each key.
+
+
+  Some updates replace everything. bookings.update and pickups.update delete what you leave out, and products.update
+  removes price options and booking fields you leave out, so read the record first and send all of it back.
+
+
+  Rezdy does not document a signature for its webhooks, so this plugin has no events.
+
+
+  [Rezdy API reference](https://developers.rezdy.com/rezdyapi/index-supplier.html)'
+examples:
+  read:
+    path: availability.list
+    title: Find sessions of a product
+    args:
+      productCode:
+      - P12345
+      startTimeLocal: '2027-01-15 00:00:00'
+      endTimeLocal: '2027-01-16 00:00:00'
+  write:
+    path: bookings.create
+    title: Book a session
+    args:
+      customer:
+        firstName: Rick
+        lastName: Sanchez
+        phone: '+61484123456'
+      items:
+      - productCode: P12345
+        startTimeLocal: '2027-01-15 09:00:00'
+        quantities:
+        - optionLabel: Adult
+          value: 2
+      sendNotifications: false
+apiExamples:
+  availability.list:
+    args:
+      productCode:
+      - P12345
+      - P67890
+      startTimeLocal: '2027-01-15 09:00:00'
+      endTimeLocal: '2027-01-16 09:00:00'
+  availability.create:
+    args:
+      productCode: PWQF1Y
+      seats: 10
+      startTimeLocal: '2027-01-15 09:00:00'
+  availability.updateRange:
+    args:
+      productCode: P12345
+      startTimeLocal: '2027-01-15 09:00:00'
+      endTimeLocal: '2027-01-16 09:00:00'
+      seatsAvailable: 12
+  availability.update:
+    args:
+      startTimeLocal: '2027-01-15 09:00:00'
+      productCode: P12345
+      seatsAvailable: 12
+  availability.delete:
+    args:
+      startTimeLocal: '2027-01-15 09:00:00'
+      productCode: P12345
+  bookings.list:
+    args: {}
+  bookings.create:
+    args:
+      items:
+      - productCode: PWQF1Y
+        startTimeLocal: '2025-10-01 09:00:00'
+        quantities:
+        - optionLabel: Adult
+          value: 2
+        extras:
+        - name: Underwater camera rental
+          quantity: 1
+        participants:
+        - fields:
+          - label: First Name
+            value: Rick
+          - label: Last Name
+            value: Sanchez
+          - label: Certification level
+            value: Open Water
+          - label: Certification number
+            value: '123456798'
+          - label: Certification agency
+            value: PADI
+          - label: Barcode
+            value: '123'
+        - fields:
+          - label: First Name
+            value: Morty
+          - label: Last Name
+            value: Smith
+          - label: Certification level
+            value: Rescue Diver
+          - label: Certification number
+            value: '111222333'
+          - label: Certification agency
+            value: SDI
+          - label: Barcode
+            value: '456'
+        pickupLocation:
+          locationName: Divers hotel
+      sendNotifications: true
+  bookings.quote:
+    args:
+      items:
+      - productCode: PWQF1Y
+        startTimeLocal: '2025-10-01 09:00:00'
+        quantities:
+        - optionLabel: Adult
+          value: 1
+  bookings.get:
+    args:
+      orderNumber: RSQ6K2F
+  bookings.update:
+    args:
+      orderNumber: RSQ6K2F
+      body:
+        customer:
+          id: 2
+          firstName: Rick
+          lastName: Sanchez
+          phone: '+61484123456'
+        items:
+        - productCode: P12345
+          startTimeLocal: '2027-01-15 09:00:00'
+          quantities:
+          - optionLabel: Adult
+            value: 1
+          participants:
+          - fields:
+            - label: First Name
+              value: Rick
+        resellerComments: Voucher 8812
+  bookings.cancel:
+    args:
+      orderNumber: RSQ6K2F
+      sendNotifications: true
+  categories.list:
+    args: {}
+  categories.get:
+    args:
+      categoryId: 31
+  categories.listProducts:
+    args:
+      categoryId: 31
+  categories.addProduct:
+    args:
+      categoryId: 31
+      productCode: P12345
+  categories.removeProduct:
+    args:
+      categoryId: 31
+      productCode: P12345
+  companies.getByAlias:
+    args:
+      companyAlias: demo
+  companies.getByName:
+    args:
+      companyName: Demo Tours
+  customers.list:
+    args: {}
+  customers.create:
+    args: {}
+  customers.get:
+    args:
+      customerId: 902
+  customers.delete:
+    args:
+      customerId: 902
+  extras.list:
+    args: {}
+  extras.create:
+    args:
+      name: Example
+  extras.get:
+    args:
+      extraId: 77
+  extras.update:
+    args:
+      extraId: 77
+  extras.delete:
+    args:
+      extraId: 77
+  checkins.getItem:
+    args:
+      orderNumber: RSQ6K2F
+      productCode: P12345
+      startTimeLocal: '2027-01-15 09:00:00'
+  checkins.setItem:
+    args:
+      orderNumber: RSQ6K2F
+      productCode: P12345
+      checkin: true
+      startTimeLocal: '2027-01-15 09:00:00'
+  checkins.clearItem:
+    args:
+      orderNumber: RSQ6K2F
+      productCode: P12345
+      startTimeLocal: '2027-01-15 09:00:00'
+  checkins.getSession:
+    args:
+      productCode: P12345
+      startTimeLocal: '2027-01-15 09:00:00'
+  checkins.setSession:
+    args:
+      productCode: P12345
+      checkin: true
+      startTimeLocal: '2027-01-15 09:00:00'
+  checkins.clearSession:
+    args:
+      productCode: P12345
+      startTimeLocal: '2027-01-15 09:00:00'
+  pickups.list:
+    args: {}
+  pickups.create:
+    args:
+      name: Example
+  pickups.get:
+    args:
+      pickupListId: 12
+  pickups.update:
+    args:
+      pickupListId: 12
+      name: Example
+      pickupLocations:
+      - locationName: example
+        address: example
+        latitude: 25
+        longitude: 25
+        minutesPrior: 25
+        additionalInstructions: example
+        pickupTime: example
+        pickupInstructions: example
+  pickups.delete:
+    args:
+      pickupListId: 12
+  products.list:
+    args: {}
+  products.create:
+    args:
+      name: Example
+      shortDescription: example
+      description: example
+      bookingFields:
+      - label: example
+        requiredPerParticipant: true
+        requiredPerBooking: true
+        visiblePerParticipant: true
+        visiblePerBooking: true
+        fieldType: String
+        listOptions: example
+      productType: ACTIVITY
+      priceOptions:
+      - price: 25
+        label: example
+        seatsUsed: 25
+        minQuantity: 25
+        maxQuantity: 25
+        priceGroupType: EACH
+        productCode: P12345
+      unitLabel: example
+      unitLabelPlural: example
+      bookingMode: NO_DATE
+      confirmMode: MANUAL
+      durationMinutes: 25
+  products.listMarketplace:
+    args: {}
+  products.get:
+    args:
+      productCode: P12345
+  products.update:
+    args:
+      productCode: P12345
+      sessionUpdateMode: PRODUCT_ONLY
+      shortDescription: example
+      description: example
+      confirmMode: MANUAL
+      bookingFields:
+      - label: example
+        requiredPerParticipant: true
+        requiredPerBooking: true
+        visiblePerParticipant: true
+        visiblePerBooking: true
+        fieldType: String
+        listOptions: example
+  products.delete:
+    args:
+      productCode: P12345
+  products.addImage:
+    args:
+      productCode: P12345
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  products.deleteImage:
+    args:
+      productCode: P12345
+      mediaId: 600
+  products.listPickups:
+    args:
+      productCode: P12345
+  rates.list:
+    args: {}
+  rates.get:
+    args:
+      rateId: 5
+  rates.setProduct:
+    args:
+      rateId: 5
+      productCode: P12345
+  rates.removeProduct:
+    args:
+      rateId: 5
+      productCode: P12345
+  resources.list:
+    args: {}
+  resources.listForSession:
+    args:
+      startTimeLocal: '2027-01-15 09:00:00'
+      productCode: P12345
+  resources.assign:
+    args:
+      resourceId: 8
+      sessionId: 4410
+  resources.unassign:
+    args:
+      resourceId: 8
+      sessionId: 4410
+  resources.listSessions:
+    args:
+      resourceId: 8
+  vouchers.list:
+    args: {}
+  vouchers.get:
+    args:
+      voucherCode: GIFT-2027
