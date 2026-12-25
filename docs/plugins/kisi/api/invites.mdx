@@ -13,20 +13,17 @@ Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation
 
 `invites.create`
 
-Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. This decides who can get in.
+Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. A guest gets a link that opens doors unless access_key.link_enabled is false. A role in a place opens every door there and has no end. In a group, valid_until null means that the access never expires. This decides who can get in.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.kisi.api.invites.create({
-	invites_to_type: 'Place',
-	invites_to_id: 25,
-	invitee: {
-		resource_type: 'User',
-		email: 'sam@example.org',
-		name: 'Example',
-		phone_number: '+14155550100',
-	},
+	notify: true,
+	invites_to_type: 'Group',
+	invites_to_id: 1234,
+	invitee: { resource_type: 'User', email: 'sam@example.org', name: 'Sam Lee' },
+	role_assignment: { role_id: 'group_basic', valid_until: '2027-01-05T17:00:00Z' },
 });
 ```
 
@@ -34,12 +31,12 @@ await corsair.kisi.api.invites.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `notify` | `boolean` | No | Whether to notify the invitee |
+| `notify` | `boolean` | Yes | Whether Kisi emails or texts the person. |
 | `invites_to_type` | `Place \| Group \| Team` | Yes | — |
-| `invites_to_id` | `string \| number` | Yes | The ID of the place |
+| `invites_to_id` | `string \| number` | Yes | The id of the place, group or team, as invites_to_type says. |
 | `invitee` | `object` | Yes | The resource invited |
-| `access_key` | `object` | No | Access key for the invitee. Only to be used when invitee is a guest. |
-| `role_assignment` | `object` | No | — |
+| `access_key` | `object` | No | For a guest only. Kisi makes a link that opens doors unless link_enabled is false. |
+| `role_assignment` | `object` | No | The role they get. Required for a Place or Group, and not for a Team. Dates are for a Group only: valid_until is required there, null when the access never expires. |
 
 <AccordionGroup>
 <Accordion title="invitee full type">
@@ -47,7 +44,7 @@ await corsair.kisi.api.invites.create({
 ```text
 {
   resource_type: User | Guest,
-  email: string,
+  email: string | null,
   name: string,
   phone_number?: string | null
 }

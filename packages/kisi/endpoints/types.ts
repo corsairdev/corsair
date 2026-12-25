@@ -15,16 +15,150 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open: metadata and the parts of a record that depend on its type.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // The API reference leaves these open: metadata and the parts of a record that depend on its type.
 const map = z.record(z.string(), z.json());
 
-/** An exact moment, such as 2027-06-01T12:00:00Z. */
-const instant = z.iso.datetime({ offset: true, local: true });
+/** An exact moment with its time zone, such as 2027-06-01T12:00:00Z. */
+const instant = z.iso.datetime({ offset: true });
 const day = z.iso.date();
 /** A time of day, such as 09:30. */
 const clock = z
 	.string()
 	.regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Give a time as hh:mm');
+
+/** The fields each type of schedule has. Kisi goes by the fields and not by the type, so weekdays with dates would become one event of months. */
+const SCHEDULE_FIELDS = {
+	holiday_calendar: ['region', 'observed', 'ignored_holidays'],
+	recurring_event: [
+		'monday',
+		'tuesday',
+		'wednesday',
+		'thursday',
+		'friday',
+		'saturday',
+		'sunday',
+		'starts_at_time',
+		'ends_at_time',
+	],
+	single_all_day_event: ['starts_at_date', 'ends_at_date'],
+	single_event: ['starts_at', 'ends_at'],
+} as const;
+const DAYS = SCHEDULE_FIELDS.recurring_event.slice(0, 7);
+/** What is wrong with the times of a schedule. A new one needs all its fields, a change only complete pairs. */
+// The schema has checked each value; here the fields are looked up by name.
+function scheduleFault(value: Record<string, unknown>, isNew: boolean) {
+	const given = (name: string) => value[name] !== undefined;
+	const type = value.type as keyof typeof SCHEDULE_FIELDS | undefined;
+	const all = Object.values(SCHEDULE_FIELDS).flat();
+	const own: readonly string[] = type ? SCHEDULE_FIELDS[type] : [];
+	const other = all.find((name) => given(name) && !own.includes(name));
+	if (other)
+		return type
+			? `${other} does not belong to a ${type}`
+			: `Give the type of the schedule with ${other}`;
+	for (const [from, to] of [
+		['starts_at', 'ends_at'],
+		['starts_at_date', 'ends_at_date'],
+		['starts_at_time', 'ends_at_time'],
+	] as const) {
+		const needed = isNew && own.includes(from) && from !== 'starts_at_time';
+		if (given(from) !== given(to) || (needed && !given(from)))
+			return `Give both ${from} and ${to}`;
+		if (!given(from)) continue;
+		const [start, end] = [String(value[from]), String(value[to])];
+		const order =
+			from === 'starts_at'
+				? Date.parse(end) - Date.parse(start)
+				: end.localeCompare(start);
+		if (order < 0 || (order === 0 && from !== 'starts_at_date'))
+			return `${from} has to be before ${to}`;
+	}
+	if (isNew && type === 'recurring_event' && !DAYS.some((day) => value[day]))
+		return 'Give at least one weekday';
+	if (
+		isNew &&
+		type === 'holiday_calendar' &&
+		!(given('region') && given('observed'))
+	)
+		return 'Give region and observed';
+	return undefined;
+}
+
+/** Dates of access that goes to a group, a place or more. Kisi documents them for groups only. */
+function accessFault(
+	target: string,
+	from: string | null | undefined,
+	until: string | null | undefined,
+) {
+	if (target !== 'Group')
+		return from === undefined && until === undefined
+			? undefined
+			: 'Only access through a group can have dates: use a Group';
+	if (until === undefined)
+		return 'Give valid_until: the moment the access ends, or null when it never expires';
+	return from && until && Date.parse(from) >= Date.parse(until)
+		? 'valid_from has to be before valid_until'
+		: undefined;
+}
+
+/** What is wrong with an invitation. */
+function inviteFault(value: {
+	invites_to_type: string;
+	invitee: {
+		resource_type?: string;
+		email?: string | null;
+		phone_number?: string | null;
+	};
+	role_assignment?: { valid_from?: string | null; valid_until?: string | null };
+}) {
+	const { invitee, role_assignment: role } = value;
+	if (
+		invitee.resource_type === 'Guest'
+			? !invitee.email && !invitee.phone_number
+			: !invitee.email
+	)
+		return 'Give the email of a user, or the email or phone_number of a guest';
+	if (value.invites_to_type === 'Team')
+		return role && 'A team has its own roles: leave role_assignment out';
+	return role
+		? accessFault(value.invites_to_type, role.valid_from, role.valid_until)
+		: 'Give role_assignment for a Place or Group';
+}
+
+/** What each type of card needs, from the API reference. */
+const CARD_FIELDS: Record<string, readonly string[]> = {
+	mifare_desfire: ['token'],
+	third_party_hf: ['uid'],
+	third_party_hf_mifare_classic: ['data_block_value'],
+	third_party_lf_hid_corporate1000_35: ['facility_code', 'card_number'],
+	third_party_lf_hid_h10301: ['facility_code', 'card_number'],
+	third_party_lf_hid_h10302: ['card_number'],
+	third_party_lf_hid_h10304: ['facility_code', 'card_number'],
+	third_party_lf_hid_h2004064: ['facility_code', 'card_number'],
+	third_party_lf_em_410x_26: ['facility_code', 'card_number'],
+	third_party_lf_em_410x_32_34: ['card_id'],
+	third_party_lf_keyscan_c15001: ['facility_code', 'card_number', 'oem'],
+	third_party_lf_hid_d10202: ['facility_code', 'card_number'],
+	third_party_lf: ['uid', 'length'],
+	third_party_qr_code: ['uid'],
+	third_party_barcode: ['uid'],
+	third_party_qr_code_rotating_timestamp: ['uid'],
+	third_party_barcode_rotating_timestamp: ['uid'],
+	third_party_qr_code_club_os: ['uid'],
+};
+// The schema has checked each value; here the fields are looked up by name.
+function cardFault(value: Record<string, unknown>) {
+	const missing = CARD_FIELDS[String(value.type)]?.find(
+		(name) => value[name] === undefined,
+	);
+	return missing && `A card of this type needs ${missing}`;
+}
 
 const cameraReply = z.looseObject({
 	id: text.nullish(),
@@ -180,7 +314,6 @@ const thirdPartyLfHidCorporate100035BitFormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 });
 const thirdPartyLfHidH10301FormattedCardReply = z.looseObject({
@@ -202,7 +335,6 @@ const thirdPartyLfHidH10301FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
@@ -247,7 +379,6 @@ const thirdPartyLfHidH10304FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
@@ -270,7 +401,6 @@ const thirdPartyLfHidH2004064FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 });
 const thirdPartyLfEm410x26FormattedCardReply = z.looseObject({
@@ -292,7 +422,6 @@ const thirdPartyLfEm410x26FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
@@ -337,7 +466,6 @@ const thirdPartyLfKeyscanC15001FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 	oem: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
@@ -361,7 +489,6 @@ const thirdPartyLfHidD10202FormattedCardReply = z.looseObject({
 	frequency: text.nullish(),
 	third_party: flag.nullish(),
 	format_name: text.nullish(),
-	facility_code: count.nullish(),
 	card_number: count.nullish(),
 	send_two_factor_pin_notification: flag.nullish(),
 });
@@ -690,7 +817,6 @@ const legacyControllerConnectionReply = z.looseObject({
 	virtual_card_card_number: count.nullish(),
 	virtual_card_card_id: text.nullish(),
 	virtual_card_oem: count.nullish(),
-	virtual_card_facility_code: count.nullish(),
 	virtual_card_length: count.nullish(),
 	lock_id: text.nullish(),
 	lock: lockReply.nullish(),
@@ -703,7 +829,6 @@ const legacyKeypadReaderConnectionReply = z.looseObject({
 	controller_wiegand_id: text.nullish(),
 	controller_wiegand: controllerWiegandReply.nullish(),
 	type: text.nullish(),
-	facility_code: count.nullish(),
 	keypad_type: text.nullish(),
 	two_factor_enabled: flag.nullish(),
 	lock_id: text.nullish(),
@@ -1704,8 +1829,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -1727,8 +1854,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -1890,8 +2019,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -1958,8 +2089,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2057,10 +2190,10 @@ export const kisiEndpointInputSchemas = {
 					'How long after it was issued a code is accepted, as an ISO8601 duration. Defaults to PT5M.',
 				),
 		})
-		.refine(
-			({ type, token }) => type !== 'mifare_desfire' || token !== undefined,
-			'Give the token of the card',
-		),
+		.superRefine((value, ctx) => {
+			const message = cardFault(value);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
 	'cards.get': z.strictObject({ id: segment.describe('The ID of the object') }),
 	'cards.delete': z.strictObject({
 		id: segment.describe('The ID of the object'),
@@ -2302,8 +2435,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2532,8 +2667,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2587,8 +2724,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2682,7 +2821,11 @@ export const kisiEndpointInputSchemas = {
 	}),
 	'events.getPage': z.strictObject({
 		id: segment.describe('The ID of the object'),
-		limit: z.number().int().optional(),
+		limit: z
+			.number()
+			.int()
+			.optional()
+			.describe('The number of rows. Kisi gives 50 when you give none.'),
 		cursor: z.string().optional(),
 	}),
 	'events.listTypes': z.strictObject({}),
@@ -2697,8 +2840,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2742,8 +2887,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2791,8 +2938,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2800,35 +2949,49 @@ export const kisiEndpointInputSchemas = {
 			.optional()
 			.describe('The number of objects to offset'),
 	}),
-	'groupLinks.create': z.strictObject({
-		email: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('The email to the person who should have access.'),
-		group_id: id.describe('The group ID of the group link'),
-		name: z.string().describe('The name of the group link'),
-		phone: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'The phone number of the person who should have access. Only US, Canadian and Puerto Rican numbers in the format +11234567890 (E.164) are accepted.',
-			),
-		quick_response_code_type: z
-			.enum(['online', 'offline'])
-			.nullable()
-			.optional()
-			.describe(
-				'Will generate a QR code (optionally offline capable) that can be scanned with compatible Kisi readers. Will be sent as part of the access link email, if an email address is provided. Will never be sent as part of SMS.',
-			),
-		link_enabled: z
-			.boolean()
-			.optional()
-			.describe('Will generate a link that can be used for access.'),
-		valid_from: instant.nullable().optional(),
-		valid_until: instant.nullable().optional(),
-	}),
+	'groupLinks.create': z
+		.strictObject({
+			email: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('The email to the person who should have access.'),
+			group_id: id.describe('The group ID of the group link'),
+			name: z.string().describe('The name of the group link'),
+			phone: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'The phone number of the person who should have access. Only US, Canadian and Puerto Rican numbers in the format +11234567890 (E.164) are accepted.',
+				),
+			quick_response_code_type: z
+				.enum(['online', 'offline'])
+				.nullable()
+				.optional()
+				.describe(
+					'Will generate a QR code (optionally offline capable) that can be scanned with compatible Kisi readers. Will be sent as part of the access link email, if an email address is provided. Will never be sent as part of SMS.',
+				),
+			link_enabled: z
+				.boolean()
+				.optional()
+				.describe('Will generate a link that can be used for access.'),
+			valid_from: instant
+				.nullable()
+				.optional()
+				.describe(
+					'When the link starts to work, with a time zone. Without it the link works at once.',
+				),
+			valid_until: instant
+				.nullable()
+				.describe(
+					'When the link stops working, with a time zone. Give null for no end: the access then never expires.',
+				),
+		})
+		.superRefine((value, ctx) => {
+			const message = accessFault('Group', value.valid_from, value.valid_until);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
 	'groupLinks.delete': z.strictObject({
 		id: segment.describe('The ID of the object'),
 	}),
@@ -2844,8 +3007,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -2873,8 +3038,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -3000,8 +3167,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -3031,8 +3200,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -3060,8 +3231,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -3109,8 +3282,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -3750,55 +3925,72 @@ export const kisiEndpointInputSchemas = {
 	'integrations.delete': z.strictObject({
 		id: segment.describe('The ID of the object'),
 	}),
-	'invites.create': z.strictObject({
-		notify: z.boolean().optional().describe('Whether to notify the invitee'),
-		invites_to_type: z.enum(['Place', 'Group', 'Team']),
-		invites_to_id: id.describe('The ID of the place'),
-		invitee: z
-			.strictObject({
-				resource_type: z
-					.enum(['User', 'Guest'])
-					.describe('The resource type of the user'),
-				email: z.string().describe('The email of the user.'),
-				name: z.string().describe('The name of the user'),
-				phone_number: z
-					.string()
-					.nullable()
-					.optional()
-					.describe(
-						'The phone number of the guest. Only US, Canadian and Puerto Rican numbers in the format +11234567890 (E.164) are accepted.',
-					),
-			})
-			.describe('The resource invited'),
-		access_key: z
-			.strictObject({
-				link_enabled: z
-					.boolean()
-					.optional()
-					.describe('Will generate a link that can be used for access.'),
-				qr_code_enabled: z
-					.boolean()
-					.optional()
-					.describe('Will generate a QR code that can be used for access.'),
-			})
-			.optional()
-			.describe(
-				'Access key for the invitee. Only to be used when invitee is a guest.',
+	'invites.create': z
+		.strictObject({
+			notify: z.boolean().describe('Whether Kisi emails or texts the person.'),
+			invites_to_type: z.enum(['Place', 'Group', 'Team']),
+			invites_to_id: id.describe(
+				'The id of the place, group or team, as invites_to_type says.',
 			),
-		role_assignment: z
-			.strictObject({
-				role_id: id.optional().describe('The role ID of the role assignment.'),
-				valid_from: instant
-					.nullable()
-					.optional()
-					.describe('When the role assignment starts to be valid.'),
-				valid_until: instant
-					.nullable()
-					.optional()
-					.describe('When the role assignment stops to be valid.'),
-			})
-			.optional(),
-	}),
+			invitee: z
+				.strictObject({
+					resource_type: z
+						.enum(['User', 'Guest'])
+						.describe('The resource type of the user'),
+					email: z
+						.string()
+						.nullable()
+						.describe(
+							'The email of the person. A guest can have null here when phone_number is given.',
+						),
+					name: z.string().describe('The name of the user'),
+					phone_number: z
+						.string()
+						.nullable()
+						.optional()
+						.describe(
+							'The phone number of the guest. Only US, Canadian and Puerto Rican numbers in the format +11234567890 (E.164) are accepted.',
+						),
+				})
+				.describe('The resource invited'),
+			access_key: z
+				.strictObject({
+					link_enabled: z
+						.boolean()
+						.optional()
+						.describe('Will generate a link that can be used for access.'),
+					qr_code_enabled: z
+						.boolean()
+						.optional()
+						.describe('Will generate a QR code that can be used for access.'),
+				})
+				.optional()
+				.describe(
+					'For a guest only. Kisi makes a link that opens doors unless link_enabled is false.',
+				),
+			role_assignment: z
+				.strictObject({
+					role_id: id
+						.optional()
+						.describe('The role ID of the role assignment.'),
+					valid_from: instant
+						.nullable()
+						.optional()
+						.describe('When the role assignment starts to be valid.'),
+					valid_until: instant
+						.nullable()
+						.optional()
+						.describe('When the role assignment stops to be valid.'),
+				})
+				.optional()
+				.describe(
+					'The role they get. Required for a Place or Group, and not for a Team. Dates are for a Group only: valid_until is required there, null when the access never expires.',
+				),
+		})
+		.superRefine((value, ctx) => {
+			const message = inviteFault(value);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
 	'locks.list': z.strictObject({
 		ids: z.string().optional().describe('Filter by object IDs'),
 		query: z
@@ -3811,8 +4003,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -3973,35 +4167,6 @@ export const kisiEndpointInputSchemas = {
 	}),
 	'locks.unlock': z.strictObject({
 		id: segment.describe('The ID of the object'),
-		context: z
-			.strictObject({
-				location: z
-					.strictObject({ longitude: z.number(), latitude: z.number() })
-					.optional()
-					.describe(
-						"The user's current location (based on the WGS 84 coordinate system) for geo-fence restricted locks.",
-					),
-				services: z
-					.array(
-						z.strictObject({
-							type: z.enum(['BLE', 'GPS', 'NFC']),
-							available: z.boolean().optional(),
-							enabled: z.boolean().optional(),
-							authorized: z.boolean().optional(),
-						}),
-					)
-					.optional()
-					.describe("The state of services on the user's device."),
-			})
-			.optional(),
-		lock: z
-			.strictObject({
-				proximity_proof: z
-					.string()
-					.nullable()
-					.describe('Proximity proof to verify proximity to lock.'),
-			})
-			.optional(),
 	}),
 	'locks.lockDown': z.strictObject({
 		id: segment.describe('The ID of the object'),
@@ -4020,8 +4185,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4064,8 +4231,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(100)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(100)
+			.describe(
+				'The number of rows, at most 100. The plugin asks for 100 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4150,8 +4319,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4273,8 +4444,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4310,8 +4483,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4420,8 +4595,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4471,8 +4648,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4501,45 +4680,44 @@ export const kisiEndpointInputSchemas = {
 				'Sort the results. Prepend - to sort in reverse order. user.name - sort by user name, alphabetically',
 			),
 	}),
-	'roleAssignments.create': z.strictObject({
-		applies_to_type: z.enum(['Organization', 'Place', 'Group']),
-		applies_to_id: id.describe('The applies_to ID of the role assignment'),
-		assignee_type: z
-			.enum(['User', 'Team', 'Guest'])
-			.describe('The assignee type of the role assignment'),
-		assignee_id: id.describe('The assignee ID of the role assignment'),
-		role_id: id.describe('The role ID of the role assignment.'),
-		notify: z
-			.boolean()
-			.optional()
-			.describe(
-				'Whether an email should be sent to the user when this role assignment is created or updated.',
-			),
-		valid_from: instant
-			.nullable()
-			.optional()
-			.describe('When the role assignment starts to be valid.'),
-		valid_until: instant
-			.nullable()
-			.optional()
-			.describe('When the role assignment stops to be valid.'),
-	}),
+	'roleAssignments.create': z
+		.strictObject({
+			applies_to_type: z.enum(['Organization', 'Place', 'Group']),
+			applies_to_id: id.describe('The applies_to ID of the role assignment'),
+			assignee_type: z
+				.enum(['User', 'Team', 'Guest'])
+				.describe('The assignee type of the role assignment'),
+			assignee_id: id.describe('The assignee ID of the role assignment'),
+			role_id: id.describe('The role ID of the role assignment.'),
+			notify: z
+				.boolean()
+				.describe('Whether Kisi emails the person about this role.'),
+			valid_from: instant
+				.nullable()
+				.optional()
+				.describe('When the access starts. Only for a Group.'),
+			valid_until: instant
+				.nullable()
+				.optional()
+				.describe(
+					'When the access ends, with a time zone. Only for a Group, and required there. Give null for no end: the access then never expires.',
+				),
+		})
+		.superRefine((value, ctx) => {
+			const message = accessFault(
+				value.applies_to_type,
+				value.valid_from,
+				value.valid_until,
+			);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
 	'roleAssignments.get': z.strictObject({
 		id: segment.describe('The ID of the object'),
 	}),
-	'roleAssignments.update': z
-		.strictObject({
-			id: segment.describe('The ID of the object'),
-			role_id: id.optional().describe('The role ID of the role assignment.'),
-			notify: z
-				.union([z.string(), instant])
-				.optional()
-				.describe('The role ID of the role assignment.'),
-		})
-		.refine(
-			(value) => Object.keys(value).length > 1,
-			'Give at least one value to change',
-		),
+	'roleAssignments.update': z.strictObject({
+		id: segment.describe('The ID of the object'),
+		role_id: id.describe('The role ID of the role assignment.'),
+	}),
 	'roleAssignments.delete': z.strictObject({
 		id: segment.describe('The ID of the object'),
 	}),
@@ -4551,8 +4729,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -4575,354 +4755,29 @@ export const kisiEndpointInputSchemas = {
 				'Filter by the scheduleable id of the schedule. Either both or none of scheduleable_id and scheduleable_type are required.',
 			),
 	}),
-	'schedules.create': z.strictObject({
-		name: z.string().nullable().optional().describe('The name of the schedule'),
-		enabled: z.boolean().describe('Whether the schedule is enabled'),
-		override: z
-			.boolean()
-			.optional()
-			.describe('Whether to override other events of the same consequence'),
-		consequence: z
-			.enum(['allow', 'first_to_arrive', 'permit', 'unlock'])
-			.describe(
-				'Defines what happens to the scheduleable when the schedule is occuring. The unlock value only applies to schedules with scheduleable_type set to Lock. The permit value only applies to schedules with scheduleable_type set to ElevatorStop.',
-			),
-		scheduleable_type: z
-			.enum(['Group', 'Lock', 'ElevatorStop'])
-			.describe('The type of the schedulable'),
-		scheduleable_id: id.describe('The ID of the schedulable'),
-		type: z
-			.enum([
-				'holiday_calendar',
-				'recurring_event',
-				'single_all_day_event',
-				'single_event',
-			])
-			.optional()
-			.describe('The type of the schedule'),
-		region: z
-			.enum([
-				'ar',
-				'at',
-				'au',
-				'au_act',
-				'au_nsw',
-				'au_nt',
-				'au_qld',
-				'au_sa',
-				'au_tas',
-				'au_vic',
-				'au_wa',
-				'bg',
-				'br',
-				'by',
-				'ca',
-				'ca_ab',
-				'ca_bc',
-				'ca_mb',
-				'ca_nb',
-				'ca_nl',
-				'ca_ns',
-				'ca_nt',
-				'ca_nu',
-				'ca_on',
-				'ca_pe',
-				'ca_qc',
-				'ca_sk',
-				'ca_yt',
-				'ch',
-				'ch_ag',
-				'ch_ai',
-				'ch_ar',
-				'ch_be',
-				'ch_bl',
-				'ch_bs',
-				'ch_fr',
-				'ch_ge',
-				'ch_gl',
-				'ch_gr',
-				'ch_ju',
-				'ch_lu',
-				'ch_ne',
-				'ch_nw',
-				'ch_ow',
-				'ch_sg',
-				'ch_sh',
-				'ch_so',
-				'ch_sz',
-				'ch_tg',
-				'ch_ti',
-				'ch_ur',
-				'ch_vd',
-				'ch_vs',
-				'ch_zg',
-				'ch_zh',
-				'cl',
-				'cn',
-				'co',
-				'cr',
-				'cy',
-				'cz',
-				'de',
-				'de_bb',
-				'de_be',
-				'de_bw',
-				'de_by',
-				'de_hb',
-				'de_he',
-				'de_hh',
-				'de_mv',
-				'de_ni',
-				'de_nw',
-				'de_rp',
-				'de_sh',
-				'de_sl',
-				'de_sn',
-				'de_st',
-				'de_th',
-				'dk',
-				'ee',
-				'es',
-				'es_an',
-				'es_ar',
-				'es_ce',
-				'es_cl',
-				'es_cm',
-				'es_cn',
-				'es_ct',
-				'es_ex',
-				'es_ga',
-				'es_ib',
-				'es_lo',
-				'es_m',
-				'es_mu',
-				'es_na',
-				'es_o',
-				'es_pv',
-				'es_v',
-				'es_vc',
-				'fi',
-				'fr',
-				'gb',
-				'gb_con',
-				'gb_eng',
-				'gb_nir',
-				'gb_sct',
-				'gb_wls',
-				'ge',
-				'gr',
-				'hk',
-				'hr',
-				'hu',
-				'id',
-				'ie',
-				'il',
-				'in',
-				'in_ap',
-				'in_ar',
-				'in_as',
-				'in_br',
-				'in_cg',
-				'in_ga',
-				'in_gj',
-				'in_hp',
-				'in_hr',
-				'in_jh',
-				'in_jk',
-				'in_ka',
-				'in_kl',
-				'in_mh',
-				'in_mp',
-				'in_mz',
-				'in_nl',
-				'in_od',
-				'in_pb',
-				'in_py',
-				'in_sk',
-				'in_tr',
-				'in_ts',
-				'in_wb',
-				'is',
-				'it',
-				'it_bl',
-				'it_fi',
-				'it_ge',
-				'it_pd',
-				'it_rm',
-				'it_ro',
-				'it_to',
-				'it_tv',
-				'it_ve',
-				'it_vi',
-				'it_vr',
-				'jp',
-				'ke',
-				'kr',
-				'kz',
-				'li',
-				'lt',
-				'lu',
-				'lv',
-				'ma',
-				'mc',
-				'mx',
-				'mx_pue',
-				'my',
-				'ng',
-				'nl',
-				'no',
-				'nz',
-				'pe',
-				'ph',
-				'pl',
-				'pt',
-				'ro',
-				'ru',
-				'se',
-				'sg',
-				'si',
-				'sk',
-				'th',
-				'tn',
-				'tr',
-				'ua',
-				'us',
-				'us_ak',
-				'us_al',
-				'us_ar',
-				'us_az',
-				'us_ca',
-				'us_co',
-				'us_ct',
-				'us_dc',
-				'us_de',
-				'us_fl',
-				'us_ga',
-				'us_gu',
-				'us_hi',
-				'us_ia',
-				'us_id',
-				'us_il',
-				'us_in',
-				'us_ks',
-				'us_ky',
-				'us_la',
-				'us_ma',
-				'us_md',
-				'us_me',
-				'us_mi',
-				'us_mn',
-				'us_mo',
-				'us_ms',
-				'us_mt',
-				'us_nc',
-				'us_nd',
-				'us_ne',
-				'us_nh',
-				'us_nj',
-				'us_nm',
-				'us_nv',
-				'us_ny',
-				'us_oh',
-				'us_ok',
-				'us_or',
-				'us_pa',
-				'us_pr',
-				'us_ri',
-				'us_sc',
-				'us_sd',
-				'us_tn',
-				'us_tx',
-				'us_ut',
-				'us_va',
-				'us_vi',
-				'us_vt',
-				'us_wa',
-				'us_wi',
-				'us_wv',
-				'us_wy',
-				've',
-				'vn',
-				'za',
-			])
-			.optional()
-			.describe(
-				"Which region's holiday rules to follow for event generation. For details on regions, see the holiday calendar endpoint for regions.",
-			),
-		observed: z
-			.boolean()
-			.optional()
-			.describe('Whether the events should consider observances'),
-		ignored_holidays: z
-			.array(z.string())
-			.optional()
-			.describe('The names of ignored holidays'),
-		monday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		tuesday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		wednesday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		thursday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		friday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		saturday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		sunday: z
-			.boolean()
-			.optional()
-			.describe('Whether the schedule occurs on this day'),
-		starts_at_date: day.optional().describe('When the schedule starts at'),
-		ends_at_date: day.optional().describe('When the schedule ends at'),
-		starts_at: instant
-			.optional()
-			.describe('When the schedule starts at. Seconds are ignored.'),
-		ends_at: instant
-			.optional()
-			.describe('When the schedule ends at. Seconds are ignored.'),
-		starts_at_time: clock
-			.optional()
-			.describe(
-				'When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day.',
-			),
-		ends_at_time: clock
-			.optional()
-			.describe(
-				'When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day.',
-			),
-	}),
-	'schedules.get': z.strictObject({
-		id: segment.describe('The ID of the object'),
-	}),
-	'schedules.update': z
+	'schedules.create': z
 		.strictObject({
-			id: segment.describe('The ID of the object'),
 			name: z
 				.string()
 				.nullable()
 				.optional()
 				.describe('The name of the schedule'),
-			enabled: z
-				.boolean()
-				.optional()
-				.describe('Whether the schedule is enabled'),
+			enabled: z.boolean().describe('Whether the schedule is enabled'),
 			override: z
 				.boolean()
 				.optional()
-				.describe('Whether to override other events of the same consequence'),
+				.describe(
+					'true makes an exception to the other schedules with the same consequence: in that time unlock keeps the door locked and allow lets nobody in. Leave it out for a normal schedule.',
+				),
+			consequence: z
+				.enum(['allow', 'first_to_arrive', 'permit', 'unlock'])
+				.describe(
+					'Defines what happens to the scheduleable when the schedule is occuring. The unlock value only applies to schedules with scheduleable_type set to Lock. The permit value only applies to schedules with scheduleable_type set to ElevatorStop.',
+				),
+			scheduleable_type: z
+				.enum(['Group', 'Lock', 'ElevatorStop'])
+				.describe('The type of the schedulable'),
+			scheduleable_id: id.describe('The ID of the schedulable'),
 			type: z
 				.enum([
 					'holiday_calendar',
@@ -4930,8 +4785,9 @@ export const kisiEndpointInputSchemas = {
 					'single_all_day_event',
 					'single_event',
 				])
-				.optional()
-				.describe('The type of the schedule'),
+				.describe(
+					'Decides which fields the schedule has. recurring_event: weekdays, with starts_at_time and ends_at_time or the whole day. single_all_day_event: starts_at_date and ends_at_date. single_event: starts_at and ends_at. holiday_calendar: region and observed.',
+				),
 			region: z
 				.enum([
 					'ar',
@@ -5217,25 +5073,397 @@ export const kisiEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Whether the schedule occurs on this day'),
-			starts_at_date: day.optional().describe('When the schedule starts at'),
-			ends_at_date: day.optional().describe('When the schedule ends at'),
+			starts_at_date: day
+				.optional()
+				.describe(
+					'When the schedule starts at A whole day in the time zone of the place.',
+				),
+			ends_at_date: day
+				.optional()
+				.describe(
+					'When the schedule ends at A whole day in the time zone of the place.',
+				),
 			starts_at: instant
 				.optional()
-				.describe('When the schedule starts at. Seconds are ignored.'),
+				.describe(
+					'When the schedule starts, with a time zone. Seconds are ignored.',
+				),
 			ends_at: instant
 				.optional()
-				.describe('When the schedule ends at. Seconds are ignored.'),
+				.describe(
+					'When the schedule ends, with a time zone. Seconds are ignored.',
+				),
 			starts_at_time: clock
 				.optional()
-				.describe('When a recurring schedule starts on its days, as hh:mm.'),
+				.describe(
+					'When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day. In the time zone of the place, and for an access group in its own time zone.',
+				),
 			ends_at_time: clock
 				.optional()
-				.describe('When a recurring schedule ends on its days, as hh:mm.'),
+				.describe(
+					'When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day. In the time zone of the place, and for an access group in its own time zone.',
+				),
+		})
+		.superRefine((value, ctx) => {
+			const message = scheduleFault(value, true);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
+	'schedules.get': z.strictObject({
+		id: segment.describe('The ID of the object'),
+	}),
+	'schedules.update': z
+		.strictObject({
+			id: segment.describe('The ID of the object'),
+			name: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('The name of the schedule'),
+			enabled: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule is enabled'),
+			override: z
+				.boolean()
+				.optional()
+				.describe(
+					'true makes an exception to the other schedules with the same consequence: in that time unlock keeps the door locked and allow lets nobody in. Leave it out for a normal schedule.',
+				),
+			type: z
+				.enum([
+					'holiday_calendar',
+					'recurring_event',
+					'single_all_day_event',
+					'single_event',
+				])
+				.optional()
+				.describe(
+					'Decides which fields the schedule has. recurring_event: weekdays, with starts_at_time and ends_at_time or the whole day. single_all_day_event: starts_at_date and ends_at_date. single_event: starts_at and ends_at. holiday_calendar: region and observed.',
+				),
+			region: z
+				.enum([
+					'ar',
+					'at',
+					'au',
+					'au_act',
+					'au_nsw',
+					'au_nt',
+					'au_qld',
+					'au_sa',
+					'au_tas',
+					'au_vic',
+					'au_wa',
+					'bg',
+					'br',
+					'by',
+					'ca',
+					'ca_ab',
+					'ca_bc',
+					'ca_mb',
+					'ca_nb',
+					'ca_nl',
+					'ca_ns',
+					'ca_nt',
+					'ca_nu',
+					'ca_on',
+					'ca_pe',
+					'ca_qc',
+					'ca_sk',
+					'ca_yt',
+					'ch',
+					'ch_ag',
+					'ch_ai',
+					'ch_ar',
+					'ch_be',
+					'ch_bl',
+					'ch_bs',
+					'ch_fr',
+					'ch_ge',
+					'ch_gl',
+					'ch_gr',
+					'ch_ju',
+					'ch_lu',
+					'ch_ne',
+					'ch_nw',
+					'ch_ow',
+					'ch_sg',
+					'ch_sh',
+					'ch_so',
+					'ch_sz',
+					'ch_tg',
+					'ch_ti',
+					'ch_ur',
+					'ch_vd',
+					'ch_vs',
+					'ch_zg',
+					'ch_zh',
+					'cl',
+					'cn',
+					'co',
+					'cr',
+					'cy',
+					'cz',
+					'de',
+					'de_bb',
+					'de_be',
+					'de_bw',
+					'de_by',
+					'de_hb',
+					'de_he',
+					'de_hh',
+					'de_mv',
+					'de_ni',
+					'de_nw',
+					'de_rp',
+					'de_sh',
+					'de_sl',
+					'de_sn',
+					'de_st',
+					'de_th',
+					'dk',
+					'ee',
+					'es',
+					'es_an',
+					'es_ar',
+					'es_ce',
+					'es_cl',
+					'es_cm',
+					'es_cn',
+					'es_ct',
+					'es_ex',
+					'es_ga',
+					'es_ib',
+					'es_lo',
+					'es_m',
+					'es_mu',
+					'es_na',
+					'es_o',
+					'es_pv',
+					'es_v',
+					'es_vc',
+					'fi',
+					'fr',
+					'gb',
+					'gb_con',
+					'gb_eng',
+					'gb_nir',
+					'gb_sct',
+					'gb_wls',
+					'ge',
+					'gr',
+					'hk',
+					'hr',
+					'hu',
+					'id',
+					'ie',
+					'il',
+					'in',
+					'in_ap',
+					'in_ar',
+					'in_as',
+					'in_br',
+					'in_cg',
+					'in_ga',
+					'in_gj',
+					'in_hp',
+					'in_hr',
+					'in_jh',
+					'in_jk',
+					'in_ka',
+					'in_kl',
+					'in_mh',
+					'in_mp',
+					'in_mz',
+					'in_nl',
+					'in_od',
+					'in_pb',
+					'in_py',
+					'in_sk',
+					'in_tr',
+					'in_ts',
+					'in_wb',
+					'is',
+					'it',
+					'it_bl',
+					'it_fi',
+					'it_ge',
+					'it_pd',
+					'it_rm',
+					'it_ro',
+					'it_to',
+					'it_tv',
+					'it_ve',
+					'it_vi',
+					'it_vr',
+					'jp',
+					'ke',
+					'kr',
+					'kz',
+					'li',
+					'lt',
+					'lu',
+					'lv',
+					'ma',
+					'mc',
+					'mx',
+					'mx_pue',
+					'my',
+					'ng',
+					'nl',
+					'no',
+					'nz',
+					'pe',
+					'ph',
+					'pl',
+					'pt',
+					'ro',
+					'ru',
+					'se',
+					'sg',
+					'si',
+					'sk',
+					'th',
+					'tn',
+					'tr',
+					'ua',
+					'us',
+					'us_ak',
+					'us_al',
+					'us_ar',
+					'us_az',
+					'us_ca',
+					'us_co',
+					'us_ct',
+					'us_dc',
+					'us_de',
+					'us_fl',
+					'us_ga',
+					'us_gu',
+					'us_hi',
+					'us_ia',
+					'us_id',
+					'us_il',
+					'us_in',
+					'us_ks',
+					'us_ky',
+					'us_la',
+					'us_ma',
+					'us_md',
+					'us_me',
+					'us_mi',
+					'us_mn',
+					'us_mo',
+					'us_ms',
+					'us_mt',
+					'us_nc',
+					'us_nd',
+					'us_ne',
+					'us_nh',
+					'us_nj',
+					'us_nm',
+					'us_nv',
+					'us_ny',
+					'us_oh',
+					'us_ok',
+					'us_or',
+					'us_pa',
+					'us_pr',
+					'us_ri',
+					'us_sc',
+					'us_sd',
+					'us_tn',
+					'us_tx',
+					'us_ut',
+					'us_va',
+					'us_vi',
+					'us_vt',
+					'us_wa',
+					'us_wi',
+					'us_wv',
+					'us_wy',
+					've',
+					'vn',
+					'za',
+				])
+				.optional()
+				.describe(
+					"Which region's holiday rules to follow for event generation. For details on regions, see the holiday calendar endpoint for regions.",
+				),
+			observed: z
+				.boolean()
+				.optional()
+				.describe('Whether the events should consider observances'),
+			ignored_holidays: z
+				.array(z.string())
+				.optional()
+				.describe('The names of ignored holidays'),
+			monday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			tuesday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			wednesday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			thursday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			friday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			saturday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			sunday: z
+				.boolean()
+				.optional()
+				.describe('Whether the schedule occurs on this day'),
+			starts_at_date: day
+				.optional()
+				.describe(
+					'When the schedule starts at A whole day in the time zone of the place.',
+				),
+			ends_at_date: day
+				.optional()
+				.describe(
+					'When the schedule ends at A whole day in the time zone of the place.',
+				),
+			starts_at: instant
+				.optional()
+				.describe(
+					'When the schedule starts, with a time zone. Seconds are ignored.',
+				),
+			ends_at: instant
+				.optional()
+				.describe(
+					'When the schedule ends, with a time zone. Seconds are ignored.',
+				),
+			starts_at_time: clock
+				.optional()
+				.describe(
+					'When a recurring schedule starts on its days, as hh:mm. In the time zone of the place, and for an access group in its own time zone.',
+				),
+			ends_at_time: clock
+				.optional()
+				.describe(
+					'When a recurring schedule ends on its days, as hh:mm. In the time zone of the place, and for an access group in its own time zone.',
+				),
 		})
 		.refine(
 			(value) => Object.keys(value).length > 1,
 			'Give at least one value to change',
-		),
+		)
+		.superRefine((value, ctx) => {
+			const message = scheduleFault(value, false);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
 	'schedules.delete': z.strictObject({
 		id: segment.describe('The ID of the object'),
 	}),
@@ -5245,8 +5473,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -5347,8 +5577,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -5379,8 +5611,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -5425,8 +5659,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -5500,8 +5736,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(100)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(100)
+			.describe(
+				'The number of rows, at most 100. The plugin asks for 100 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -5603,8 +5841,10 @@ export const kisiEndpointInputSchemas = {
 			.number()
 			.int()
 			.max(250)
-			.optional()
-			.describe('The number of objects to return'),
+			.default(250)
+			.describe(
+				'The number of rows, at most 250. The plugin asks for 250 when you give none.',
+			),
 		offset: z
 			.number()
 			.int()
@@ -5776,7 +6016,6 @@ export const kisiEndpointOutputSchemas = {
 		form_factor: text.nullish(),
 		third_party: flag.nullish(),
 		format_name: text.nullish(),
-		facility_code: count.nullish(),
 		card_number: count.nullish(),
 		send_two_factor_pin_notification: flag.nullish(),
 		card_id: text.nullish(),
@@ -5804,7 +6043,6 @@ export const kisiEndpointOutputSchemas = {
 		form_factor: text.nullish(),
 		third_party: flag.nullish(),
 		format_name: text.nullish(),
-		facility_code: count.nullish(),
 		card_number: count.nullish(),
 		send_two_factor_pin_notification: flag.nullish(),
 		card_id: text.nullish(),
@@ -5963,9 +6201,7 @@ export const kisiEndpointOutputSchemas = {
 		virtual_card_card_number: count.nullish(),
 		virtual_card_card_id: text.nullish(),
 		virtual_card_oem: count.nullish(),
-		virtual_card_facility_code: count.nullish(),
 		virtual_card_length: count.nullish(),
-		facility_code: count.nullish(),
 		keypad_type: text.nullish(),
 		two_factor_enabled: flag.nullish(),
 	}),
@@ -5985,9 +6221,7 @@ export const kisiEndpointOutputSchemas = {
 		virtual_card_card_number: count.nullish(),
 		virtual_card_card_id: text.nullish(),
 		virtual_card_oem: count.nullish(),
-		virtual_card_facility_code: count.nullish(),
 		virtual_card_length: count.nullish(),
-		facility_code: count.nullish(),
 		keypad_type: text.nullish(),
 		two_factor_enabled: flag.nullish(),
 	}),

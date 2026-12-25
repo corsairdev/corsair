@@ -32,8 +32,8 @@ pnpm add @corsair-dev/kisi
 | `cards.create` | `kisi.api.cards.create` | `destructive` | Add a card. type decides which fields it needs: token for a Kisi card, uid for third_party_hf, data_block_value for Mifare Classic, card_number and mostly facility_code for the others. |
 | `cards.deactivate` | `kisi.api.cards.deactivate` | `destructive` | Deactivate a card. It stops opening doors. |
 | `cards.delete` | `kisi.api.cards.delete` | `destructive` | Delete a card. It stops opening doors. |
-| `cards.get` | `kisi.api.cards.get` | `read` | Get one card. PIN codes and the codes stored on cards are left out. |
-| `cards.list` | `kisi.api.cards.list` | `read` | List cards. PIN codes and the codes stored on cards are left out. |
+| `cards.get` | `kisi.api.cards.get` | `read` | Get one card. PIN codes and the codes stored on cards, facility codes included, are left out. |
+| `cards.list` | `kisi.api.cards.list` | `read` | List cards. PIN codes and the codes stored on cards, facility codes included, are left out. |
 | `cards.unassign` | `kisi.api.cards.unassign` | `destructive` | Take a card away from its owner. It stops opening doors. |
 | `controllers.assign` | `kisi.api.controllers.assign` | `destructive` | Add a controller to a place by the token printed on it. |
 | `controllers.get` | `kisi.api.controllers.get` | `read` | Get one controller. |
@@ -54,7 +54,7 @@ pnpm add @corsair-dev/kisi
 | `elevatorStops.delete` | `kisi.api.elevatorStops.delete` | `destructive` | Delete an elevator stop. Nobody can reach it through Kisi any more. |
 | `elevatorStops.get` | `kisi.api.elevatorStops.get` | `read` | Get one elevator stop. |
 | `elevatorStops.list` | `kisi.api.elevatorStops.list` | `read` | List the elevator stops of a place. |
-| `elevatorStops.lockDown` | `kisi.api.elevatorStops.lockDown` | `destructive` | Lock down an elevator stop. The elevator stops going there until the lockdown is cancelled. |
+| `elevatorStops.lockDown` | `kisi.api.elevatorStops.lockDown` | `destructive` | Lock down an elevator stop. Kisi blocks it for everyone until the lockdown is cancelled. |
 | `elevatorStops.update` | `kisi.api.elevatorStops.update` | `destructive` | Change an elevator stop: its floor, elevator or time limits. This decides who can get in. |
 | `events.getPage` | `kisi.api.events.getPage` | `read` | Read a page of an event set. New sets can still be filling: read again when its state says so. |
 | `events.listTypes` | `kisi.api.events.listTypes` | `read` | List the types of events. |
@@ -63,8 +63,8 @@ pnpm add @corsair-dev/kisi
 | `floors.get` | `kisi.api.floors.get` | `read` | Get one floor. |
 | `floors.list` | `kisi.api.floors.list` | `read` | List the floors of a place. |
 | `floors.update` | `kisi.api.floors.update` | `write` | Change a floor. Only what you send changes. |
-| `groupLinks.create` | `kisi.api.groupLinks.create` | `destructive` | Create an access link for a person without an account. Kisi sends it to the email or phone number you give. The secret in the link is returned only here. This decides who can get in. |
-| `groupLinks.delete` | `kisi.api.groupLinks.delete` | `destructive` | Delete an access link. It stops opening doors at once. |
+| `groupLinks.create` | `kisi.api.groupLinks.create` | `destructive` | Create an access link for a person without an account. Kisi sends it to the email or phone number you give. With valid_until null it is valid at once and never expires. The secret in the link is returned only here. This decides who can get in. |
+| `groupLinks.delete` | `kisi.api.groupLinks.delete` | `destructive` | Delete an access link. It stops opening doors. |
 | `groupLinks.list` | `kisi.api.groupLinks.list` | `read` | List access links, without the secret in them. |
 | `groups.addElevatorStop` | `kisi.api.groups.addElevatorStop` | `destructive` | Give everyone in an access group an elevator stop. This decides who can get in. |
 | `groups.addLock` | `kisi.api.groups.addLock` | `destructive` | Give everyone in an access group a door. This decides who can get in. |
@@ -99,16 +99,16 @@ pnpm add @corsair-dev/kisi
 | `inputConnections.update` | `kisi.api.inputConnections.update` | `destructive` | Change an input connection. It changes how a real door or alarm reacts. |
 | `integrations.create` | `kisi.api.integrations.create` | `destructive` | Connect another system, by type: import people from it, or send events to an address with event_webhook. The type decides which fields it needs. |
 | `integrations.delete` | `kisi.api.integrations.delete` | `destructive` | Delete an integration. It stops at once. |
-| `integrations.get` | `kisi.api.integrations.get` | `read` | Get one integration. The query of its address is hidden, and keys are left out. |
+| `integrations.get` | `kisi.api.integrations.get` | `read` | Get one integration. Only the host of its address is shown, and keys are left out. |
 | `integrations.list` | `kisi.api.integrations.list` | `read` | List integrations. |
 | `integrations.update` | `kisi.api.integrations.update` | `destructive` | Change an integration. Only what you send changes. |
-| `invites.create` | `kisi.api.invites.create` | `destructive` | Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. This decides who can get in. |
-| `locks.cancelLockdown` | `kisi.api.locks.cancelLockdown` | `destructive` | End the lockdown of a door. People can open it again. |
-| `locks.create` | `kisi.api.locks.create` | `write` | Add a door to a place. Nobody can open it until a group gets it. |
+| `invites.create` | `kisi.api.invites.create` | `destructive` | Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. A guest gets a link that opens doors unless access_key.link_enabled is false. A role in a place opens every door there and has no end. In a group, valid_until null means that the access never expires. This decides who can get in. |
+| `locks.cancelLockdown` | `kisi.api.locks.cancelLockdown` | `destructive` | End the lockdown of a door. People can open it again, and it can stand open at once if an unlock schedule runs at this moment. |
+| `locks.create` | `kisi.api.locks.create` | `write` | Add a door to a place. People with a role in the whole place or organization can open it at once, others when a group gets it. |
 | `locks.delete` | `kisi.api.locks.delete` | `destructive` | Delete a door. Nobody can open it through Kisi any more. |
 | `locks.get` | `kisi.api.locks.get` | `read` | Get one door with its state. |
 | `locks.list` | `kisi.api.locks.list` | `read` | List doors, with their state. |
-| `locks.lockDown` | `kisi.api.locks.lockDown` | `destructive` | Lock down a door. It stops opening for people until the lockdown is cancelled. |
+| `locks.lockDown` | `kisi.api.locks.lockDown` | `destructive` | Lock down a door. Kisi says that nobody can enter or exit until the lockdown is cancelled, so people inside may not get out. |
 | `locks.markFirstArrived` | `kisi.api.locks.markFirstArrived` | `destructive` | Act as if the first person arrived. A scheduled unlock that waits for them starts, which opens the door. |
 | `locks.markLastLeft` | `kisi.api.locks.markLastLeft` | `destructive` | Act as if the last person left. It ends a scheduled unlock, so the door locks. |
 | `locks.setRestrictions` | `kisi.api.locks.setRestrictions` | `destructive` | Change where and how a door can be opened from the app: near the door, near a reader or at certain times. This decides who can get in. |
@@ -124,13 +124,13 @@ pnpm add @corsair-dev/kisi
 | `organization.getSettings` | `kisi.api.organization.getSettings` | `read` | Get the settings of the organization. |
 | `organization.getSubscription` | `kisi.api.organization.getSubscription` | `read` | Get the plan of the organization with its limits and use. |
 | `organization.update` | `kisi.api.organization.update` | `destructive` | Change the settings of the organization, single sign-on and user provisioning included. A wrong value can lock people out of Kisi. |
-| `places.cancelLockdown` | `kisi.api.places.cancelLockdown` | `destructive` | End the lockdown of a place. People can open its doors again. |
+| `places.cancelLockdown` | `kisi.api.places.cancelLockdown` | `destructive` | End the lockdown of a place. People can open its doors again, and a door with an unlock schedule at this moment can stand open at once. |
 | `places.create` | `kisi.api.places.create` | `write` | Create a place. |
 | `places.delete` | `kisi.api.places.delete` | `destructive` | Delete a place with its doors and groups. People lose their access there. |
 | `places.get` | `kisi.api.places.get` | `read` | Get one place. |
 | `places.list` | `kisi.api.places.list` | `read` | List places, the sites and buildings. |
 | `places.listPresences` | `kisi.api.places.listPresences` | `read` | List who was in a place on a day, with their first and last unlock. |
-| `places.lockDown` | `kisi.api.places.lockDown` | `destructive` | Lock down a whole place. Its doors stop opening for people until the lockdown is cancelled. |
+| `places.lockDown` | `kisi.api.places.lockDown` | `destructive` | Lock down a whole place. Kisi says that nobody can enter or exit any door until the lockdown is cancelled, so people inside may not get out. |
 | `places.setTimeZone` | `kisi.api.places.setTimeZone` | `destructive` | Change the time zone of a place. Schedules of its doors can start and end at other hours. |
 | `places.update` | `kisi.api.places.update` | `write` | Change a place. Only what you send changes. |
 | `readers.assign` | `kisi.api.readers.assign` | `destructive` | Add a reader to a place by the token printed on it. |
@@ -150,11 +150,11 @@ pnpm add @corsair-dev/kisi
 | `reports.get` | `kisi.api.reports.get` | `read` | Get one report. |
 | `reports.getDownloadUrl` | `kisi.api.reports.getDownloadUrl` | `read` | Get a link that downloads a finished report. Anyone who has the link can open it. |
 | `reports.list` | `kisi.api.reports.list` | `read` | List reports. |
-| `roleAssignments.create` | `kisi.api.roleAssignments.create` | `destructive` | Give a person, team or guest a role in the organization, a place or an access group. In a group it lets them open its doors. This decides who can get in. |
+| `roleAssignments.create` | `kisi.api.roleAssignments.create` | `destructive` | Give a person, team or guest a role in the organization, a place or an access group. A role in the organization or a place reaches all its doors and has no end: use a group for access that ends. In a group, valid_until null means that it never expires. Kisi can email the person: notify says so. This decides who can get in. |
 | `roleAssignments.delete` | `kisi.api.roleAssignments.delete` | `destructive` | Take a role away. The access that came with it ends. |
 | `roleAssignments.get` | `kisi.api.roleAssignments.get` | `read` | Get one role assignment. |
 | `roleAssignments.list` | `kisi.api.roleAssignments.list` | `read` | List who has which role in the organization, a place or an access group. |
-| `roleAssignments.update` | `kisi.api.roleAssignments.update` | `destructive` | Change the role in an assignment. This decides who can get in. |
+| `roleAssignments.update` | `kisi.api.roleAssignments.update` | `destructive` | Change the role in an assignment. Its dates cannot be changed: to change when it ends, delete it and create a new one. This decides who can get in. |
 | `roles.get` | `kisi.api.roles.get` | `read` | Get one role. |
 | `roles.list` | `kisi.api.roles.list` | `read` | List roles with their permissions. |
 | `scheduledReports.create` | `kisi.api.scheduledReports.create` | `destructive` | Email a report to people again and again. Kisi has no list of reporters: take reporter_id from a report of the same kind. |
@@ -162,14 +162,14 @@ pnpm add @corsair-dev/kisi
 | `scheduledReports.get` | `kisi.api.scheduledReports.get` | `read` | Get one scheduled report. |
 | `scheduledReports.list` | `kisi.api.scheduledReports.list` | `read` | List scheduled reports. |
 | `scheduledReports.update` | `kisi.api.scheduledReports.update` | `destructive` | Change a scheduled report: when it is sent and to whom. |
-| `schedules.create` | `kisi.api.schedules.create` | `destructive` | Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, allow limits when people get in, first_to_arrive waits for the first person. The type decides which date fields it needs. |
+| `schedules.create` | `kisi.api.schedules.create` | `destructive` | Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, first_to_arrive waits for the first person, and allow limits when people get in: it needs time_restriction_enabled too, set with groups.setRestrictions or locks.setRestrictions. override true makes an exception instead: in that time unlock keeps the door locked and allow lets nobody in. type decides the fields: weekdays with times for recurring_event, dates for single_all_day_event, moments for single_event, a region for holiday_calendar. A recurring schedule has no end date: it runs until it is disabled or deleted. |
 | `schedules.delete` | `kisi.api.schedules.delete` | `destructive` | Delete a schedule. Doors and access follow the remaining rules at once. |
 | `schedules.get` | `kisi.api.schedules.get` | `read` | Get one schedule. |
 | `schedules.getSummary` | `kisi.api.schedules.getSummary` | `read` | Get when a door, access group or elevator stop is under a schedule around a moment. |
 | `schedules.list` | `kisi.api.schedules.list` | `read` | List schedules of doors, access groups and elevator stops. |
 | `schedules.listHolidayRegions` | `kisi.api.schedules.listHolidayRegions` | `read` | List the regions of holiday calendars. |
 | `schedules.listHolidays` | `kisi.api.schedules.listHolidays` | `read` | List the holidays of a region in a year. |
-| `schedules.update` | `kisi.api.schedules.update` | `destructive` | Change a schedule. It can open or close doors at once. |
+| `schedules.update` | `kisi.api.schedules.update` | `destructive` | Change a schedule. It can open or close doors at once. To change its times give its type too, the one schedules.get shows. override true makes an exception: in that time unlock keeps the door locked and allow lets nobody in. |
 | `teamMembers.create` | `kisi.api.teamMembers.create` | `destructive` | Add a person or guest to a team. They get the access of the team. |
 | `teamMembers.delete` | `kisi.api.teamMembers.delete` | `destructive` | Take someone out of a team. They lose the access they had through it. |
 | `teamMembers.get` | `kisi.api.teamMembers.get` | `read` | Get one team membership. |
@@ -185,7 +185,7 @@ pnpm add @corsair-dev/kisi
 | `terminals.list` | `kisi.api.terminals.list` | `read` | List terminals, such as gates or machines of other makers. |
 | `terminals.trigger` | `kisi.api.terminals.trigger` | `destructive` | Trigger a terminal, for example to open a gate. It acts on a real device. |
 | `terminals.update` | `kisi.api.terminals.update` | `write` | Change a terminal. Send every value, because Kisi does not say what happens to those left out. |
-| `users.create` | `kisi.api.users.create` | `destructive` | Add a person to the organization. Kisi can email them. |
+| `users.create` | `kisi.api.users.create` | `destructive` | Add a person to the organization. Kisi emails them unless send_emails is false. |
 | `users.delete` | `kisi.api.users.delete` | `destructive` | Delete a person. They lose all access. |
 | `users.get` | `kisi.api.users.get` | `read` | Get one person. |
 | `users.list` | `kisi.api.users.list` | `read` | List people. |

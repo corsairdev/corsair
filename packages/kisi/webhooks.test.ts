@@ -221,6 +221,17 @@ describe('setup', () => {
 		await contract.unsubscribe!(ctx, { vendorId: `6 ${target}` } as never);
 		expect(rows.map(({ id }) => id)).toEqual([5]);
 	});
+	test('takes a webhook that was deleted in the meantime as gone', async () => {
+		rows = [ours(5)];
+		mock.mockReset();
+		for (const answer of [
+			Response.json(rows),
+			new Response('{}', { status: 404 }),
+		])
+			mock.mockResolvedValueOnce(answer);
+		await contract.unsubscribe!(ctx, { vendorId: `5 ${target}` } as never);
+		expect(mock).toHaveBeenCalledTimes(2);
+	});
 	test('says that an administrator is needed', async () => {
 		mock.mockReset().mockResolvedValueOnce(new Response('{}', { status: 403 }));
 		await expect(subscribe()).rejects.toMatchObject({ code: 'needs_admin' });

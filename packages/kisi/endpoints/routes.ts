@@ -153,7 +153,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List cards. PIN codes and the codes stored on cards are left out.',
+			'List cards. PIN codes and the codes stored on cards, facility codes included, are left out.',
 	},
 	'cards.create': {
 		method: 'POST',
@@ -169,7 +169,7 @@ export const routes = {
 		path: '/cards/{id}',
 		riskLevel: 'read',
 		description:
-			'Get one card. PIN codes and the codes stored on cards are left out.',
+			'Get one card. PIN codes and the codes stored on cards, facility codes included, are left out.',
 	},
 	'cards.delete': {
 		method: 'DELETE',
@@ -489,7 +489,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Lock down an elevator stop. The elevator stops going there until the lockdown is cancelled.',
+			'Lock down an elevator stop. Kisi blocks it for everyone until the lockdown is cancelled.',
 	},
 	'elevatorStops.cancelLockdown': {
 		method: 'POST',
@@ -596,7 +596,7 @@ export const routes = {
 		wrap: 'group_link',
 		riskLevel: 'destructive',
 		description:
-			'Create an access link for a person without an account. Kisi sends it to the email or phone number you give. The secret in the link is returned only here. This decides who can get in.',
+			'Create an access link for a person without an account. Kisi sends it to the email or phone number you give. With valid_until null it is valid at once and never expires. The secret in the link is returned only here. This decides who can get in.',
 	},
 	'groupLinks.delete': {
 		method: 'DELETE',
@@ -604,7 +604,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an access link. It stops opening doors at once.',
+		description: 'Delete an access link. It stops opening doors.',
 	},
 	'groups.listLocks': {
 		method: 'GET',
@@ -829,7 +829,7 @@ export const routes = {
 		path: '/integrations/{id}',
 		riskLevel: 'read',
 		description:
-			'Get one integration. The query of its address is hidden, and keys are left out.',
+			'Get one integration. Only the host of its address is shown, and keys are left out.',
 	},
 	'integrations.update': {
 		method: 'PATCH',
@@ -855,7 +855,7 @@ export const routes = {
 		wrap: 'invite',
 		riskLevel: 'destructive',
 		description:
-			'Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. This decides who can get in.',
+			'Invite a person or guest to a place, group or team, with a role. Kisi emails or texts them unless notify is false. A guest gets a link that opens doors unless access_key.link_enabled is false. A role in a place opens every door there and has no end. In a group, valid_until null means that the access never expires. This decides who can get in.',
 	},
 	'locks.list': {
 		method: 'GET',
@@ -884,7 +884,7 @@ export const routes = {
 		wrap: 'lock',
 		riskLevel: 'write',
 		description:
-			'Add a door to a place. Nobody can open it until a group gets it.',
+			'Add a door to a place. People with a role in the whole place or organization can open it at once, others when a group gets it.',
 	},
 	'locks.get': {
 		method: 'GET',
@@ -952,14 +952,15 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Lock down a door. It stops opening for people until the lockdown is cancelled.',
+			'Lock down a door. Kisi says that nobody can enter or exit until the lockdown is cancelled, so people inside may not get out.',
 	},
 	'locks.cancelLockdown': {
 		method: 'POST',
 		path: '/locks/{id}/cancel_lockdown',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'End the lockdown of a door. People can open it again.',
+		description:
+			'End the lockdown of a door. People can open it again, and it can stand open at once if an unlock schedule runs at this moment.',
 	},
 	'logins.list': {
 		method: 'GET',
@@ -1093,7 +1094,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Lock down a whole place. Its doors stop opening for people until the lockdown is cancelled.',
+			'Lock down a whole place. Kisi says that nobody can enter or exit any door until the lockdown is cancelled, so people inside may not get out.',
 	},
 	'places.cancelLockdown': {
 		method: 'POST',
@@ -1101,7 +1102,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'End the lockdown of a place. People can open its doors again.',
+			'End the lockdown of a place. People can open its doors again, and a door with an unlock schedule at this moment can stand open at once.',
 	},
 	'places.listPresences': {
 		method: 'GET',
@@ -1237,7 +1238,7 @@ export const routes = {
 		wrap: 'role_assignment',
 		riskLevel: 'destructive',
 		description:
-			'Give a person, team or guest a role in the organization, a place or an access group. In a group it lets them open its doors. This decides who can get in.',
+			'Give a person, team or guest a role in the organization, a place or an access group. A role in the organization or a place reaches all its doors and has no end: use a group for access that ends. In a group, valid_until null means that it never expires. Kisi can email the person: notify says so. This decides who can get in.',
 	},
 	'roleAssignments.get': {
 		method: 'GET',
@@ -1253,7 +1254,7 @@ export const routes = {
 		wrap: 'role_assignment',
 		riskLevel: 'destructive',
 		description:
-			'Change the role in an assignment. This decides who can get in.',
+			'Change the role in an assignment. Its dates cannot be changed: to change when it ends, delete it and create a new one. This decides who can get in.',
 	},
 	'roleAssignments.delete': {
 		method: 'DELETE',
@@ -1296,7 +1297,7 @@ export const routes = {
 		wrap: 'schedule',
 		riskLevel: 'destructive',
 		description:
-			'Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, allow limits when people get in, first_to_arrive waits for the first person. The type decides which date fields it needs.',
+			'Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, first_to_arrive waits for the first person, and allow limits when people get in: it needs time_restriction_enabled too, set with groups.setRestrictions or locks.setRestrictions. override true makes an exception instead: in that time unlock keeps the door locked and allow lets nobody in. type decides the fields: weekdays with times for recurring_event, dates for single_all_day_event, moments for single_event, a region for holiday_calendar. A recurring schedule has no end date: it runs until it is disabled or deleted.',
 	},
 	'schedules.get': {
 		method: 'GET',
@@ -1311,7 +1312,8 @@ export const routes = {
 		empty: true,
 		wrap: 'schedule',
 		riskLevel: 'destructive',
-		description: 'Change a schedule. It can open or close doors at once.',
+		description:
+			'Change a schedule. It can open or close doors at once. To change its times give its type too, the one schedules.get shows. override true makes an exception: in that time unlock keeps the door locked and allow lets nobody in.',
 	},
 	'schedules.delete': {
 		method: 'DELETE',
@@ -1508,7 +1510,8 @@ export const routes = {
 		body: 'json',
 		wrap: 'user',
 		riskLevel: 'destructive',
-		description: 'Add a person to the organization. Kisi can email them.',
+		description:
+			'Add a person to the organization. Kisi emails them unless send_emails is false.',
 	},
 	'users.get': {
 		method: 'GET',

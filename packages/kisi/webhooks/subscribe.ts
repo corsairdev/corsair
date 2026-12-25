@@ -35,6 +35,12 @@ async function call(
 	}
 }
 
+// Whatever the request was refused with.
+function gone(error: unknown) {
+	if (error instanceof ApiError && error.status === 404) return undefined;
+	throw error;
+}
+
 /** Our webhooks at an address. The list has no addresses, so each one with our name is read. */
 async function at(ctx: Context, target: string) {
 	const mine: number[] = [];
@@ -44,19 +50,16 @@ async function at(ctx: Context, target: string) {
 			.parse(await call(ctx, 'integrations.list', { limit: PAGE, offset }));
 		for (const { id, type, name } of page) {
 			if (type !== 'event_webhook' || name !== NAME) continue;
-			const { url } = row.parse(await call(ctx, 'integrations.get', { id }));
-			if (url === target) mine.push(id);
+			// One that was deleted since the list was read is gone.
+			const one = await call(ctx, 'integrations.get', { id }).catch(gone);
+			if (one && row.parse(one).url === target) mine.push(id);
 		}
 		if (page.length < PAGE) return mine;
 	}
 }
 
 async function remove(ctx: Context, id: number) {
-	try {
-		await call(ctx, 'integrations.delete', { id });
-	} catch (error) {
-		if (!(error instanceof ApiError && error.status === 404)) throw error;
-	}
+	await call(ctx, 'integrations.delete', { id }).catch(gone);
 }
 
 /** The saved id holds the address too: after a new key the organization can be another one, where the number belongs to something else. */

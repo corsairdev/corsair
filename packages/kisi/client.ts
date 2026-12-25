@@ -14,11 +14,16 @@ const CODES: Record<string, string> = {
 	fcd8ef: 'the API key does not allow this',
 	fcd8ff: 'access is switched off for this account',
 	cabbeb: 'a card with the same code exists already',
-	bbb99f: 'the location is not valid, so give latitude and longitude',
+	bbb99f:
+		'the door wants proof that you are near it, which an API key cannot give',
 	bbb93f: 'the door has no valid location',
-	a3995f: 'the given location is too far from the door',
+	a3995f:
+		'the door wants proof that you are near it, which an API key cannot give',
 	bb4faa:
-		'the door wants proof that you are near it, which this API key cannot give',
+		'the door wants proof that you are near it, which an API key cannot give',
+	fad001: 'the door is locked down',
+	fad002: 'the place is locked down',
+	ff420a: 'the door has no controller',
 	bbc93f: 'the organization does not allow unlocking over the API or the app',
 	'34ffaa': 'access is not allowed at this moment',
 	f35ade: 'the access is no longer valid',
@@ -39,9 +44,20 @@ function problem(_status: number, body: unknown): Problem {
 
 /** Fields that open doors or sign in. A card code can be copied to a blank card, and a PIN is the second factor. */
 const SECRETS: [RegExp, readonly string[]][] = [
-	[/^cards\./, ['two_factor_pin', 'uid', 'data_block_value', 'token']],
+	[
+		/^cards\./,
+		['two_factor_pin', 'uid', 'data_block_value', 'token', 'facility_code'],
+	],
 	[/^cardAssignments\./, ['two_factor_pin']],
-	[/^wiegandConnections\./, ['master_pin_code', 'virtual_card_uid']],
+	[
+		/^wiegandConnections\./,
+		[
+			'master_pin_code',
+			'virtual_card_uid',
+			'facility_code',
+			'virtual_card_facility_code',
+		],
+	],
 	[/^integrations\./, ['api_key', 'signature_key']],
 ];
 

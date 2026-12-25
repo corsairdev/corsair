@@ -13,7 +13,7 @@ Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation
 
 `locks.cancelLockdown`
 
-End the lockdown of a door. People can open it again.
+End the lockdown of a door. People can open it again, and it can stand open at once if an unlock schedule runs at this moment.
 
 **Risk:** `destructive`
 
@@ -38,7 +38,7 @@ await corsair.kisi.api.locks.cancelLockdown({ id: 5678 });
 
 `locks.create`
 
-Add a door to a place. Nobody can open it until a group gets it.
+Add a door to a place. People with a role in the whole place or organization can open it at once, others when a group gets it.
 
 **Risk:** `write`
 
@@ -235,7 +235,7 @@ await corsair.kisi.api.locks.list({});
 | `query` | `string` | No | Filter by a freetext string. Properties searched: name |
 | `floor_id` | `string \| number` | No | Filter by floor ID |
 | `place_id` | `string \| number` | No | Filter by place ID |
-| `limit` | `number` | No | The number of objects to return |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
 | `offset` | `number` | No | The number of objects to offset |
 | `configured` | `boolean` | No | Filter by whether the lock has been configured. |
 | `online` | `boolean` | No | Filter by whether the lock is online. |
@@ -320,7 +320,7 @@ await corsair.kisi.api.locks.list({});
 
 `locks.lockDown`
 
-Lock down a door. It stops opening for people until the lockdown is cancelled.
+Lock down a door. Kisi says that nobody can enter or exit until the lockdown is cancelled, so people inside may not get out.
 
 **Risk:** `destructive`
 
@@ -438,37 +438,6 @@ await corsair.kisi.api.locks.unlock({ id: 5678 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | The ID of the object |
-| `context` | `object` | No | — |
-| `lock` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="context full type">
-
-```text
-{
-  location?: {
-    longitude: number,
-    latitude: number
-  },
-  services?: {
-    type: BLE | GPS | NFC,
-    available?: boolean,
-    enabled?: boolean,
-    authorized?: boolean
-  }[]
-}
-```
-</Accordion>
-
-<Accordion title="lock full type">
-
-```text
-{
-  proximity_proof: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 

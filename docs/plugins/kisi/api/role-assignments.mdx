@@ -13,17 +13,20 @@ Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation
 
 `roleAssignments.create`
 
-Give a person, team or guest a role in the organization, a place or an access group. In a group it lets them open its doors. This decides who can get in.
+Give a person, team or guest a role in the organization, a place or an access group. A role in the organization or a place reaches all its doors and has no end: use a group for access that ends. In a group, valid_until null means that it never expires. Kisi can email the person: notify says so. This decides who can get in.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.kisi.api.roleAssignments.create({
-	applies_to_type: 'Organization',
-	applies_to_id: 25,
+	applies_to_type: 'Group',
+	applies_to_id: 1234,
 	assignee_type: 'User',
-	assignee_id: 25,
-	role_id: 'abc123',
+	assignee_id: 5678,
+	role_id: 'group_basic',
+	notify: true,
+	valid_from: '2027-01-04T09:00:00Z',
+	valid_until: '2027-01-05T17:00:00Z',
 });
 ```
 
@@ -36,9 +39,9 @@ await corsair.kisi.api.roleAssignments.create({
 | `assignee_type` | `User \| Team \| Guest` | Yes | The assignee type of the role assignment |
 | `assignee_id` | `string \| number` | Yes | The assignee ID of the role assignment |
 | `role_id` | `string \| number` | Yes | The role ID of the role assignment. |
-| `notify` | `boolean` | No | Whether an email should be sent to the user when this role assignment is created or updated. |
-| `valid_from` | `string \| null` | No | When the role assignment starts to be valid. |
-| `valid_until` | `string \| null` | No | When the role assignment stops to be valid. |
+| `notify` | `boolean` | Yes | Whether Kisi emails the person about this role. |
+| `valid_from` | `string \| null` | No | When the access starts. Only for a Group. |
+| `valid_until` | `string \| null` | No | When the access ends, with a time zone. Only for a Group, and required there. Give null for no end: the access then never expires. |
 
 
 
@@ -413,7 +416,7 @@ await corsair.kisi.api.roleAssignments.list({});
 |------|------|----------|-------------|
 | `ids` | `string` | No | Filter by object IDs |
 | `query` | `string` | No | Filter by a freetext string. Properties searched: user.email, user.name |
-| `limit` | `number` | No | The number of objects to return |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
 | `offset` | `number` | No | The number of objects to offset |
 | `role_id` | `string \| number` | No | Filter by role ID |
 | `assignee_type` | `User \| Team \| Guest` | No | Filter by assignee type |
@@ -666,7 +669,7 @@ await corsair.kisi.api.roleAssignments.list({});
 
 `roleAssignments.update`
 
-Change the role in an assignment. This decides who can get in.
+Change the role in an assignment. Its dates cannot be changed: to change when it ends, delete it and create a new one. This decides who can get in.
 
 **Risk:** `destructive`
 
@@ -679,8 +682,7 @@ await corsair.kisi.api.roleAssignments.update({ id: 5678, role_id: 'group_basic'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | The ID of the object |
-| `role_id` | `string \| number` | No | The role ID of the role assignment. |
-| `notify` | `string \| string` | No | The role ID of the role assignment. |
+| `role_id` | `string \| number` | Yes | The role ID of the role assignment. |
 
 
 

@@ -13,16 +13,27 @@ Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation
 
 `schedules.create`
 
-Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, allow limits when people get in, first_to_arrive waits for the first person. The type decides which date fields it needs.
+Create a schedule for a door, access group or elevator stop. consequence unlock keeps a door open to anyone in that time, first_to_arrive waits for the first person, and allow limits when people get in: it needs time_restriction_enabled too, set with groups.setRestrictions or locks.setRestrictions. override true makes an exception instead: in that time unlock keeps the door locked and allow lets nobody in. type decides the fields: weekdays with times for recurring_event, dates for single_all_day_event, moments for single_event, a region for holiday_calendar. A recurring schedule has no end date: it runs until it is disabled or deleted.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.kisi.api.schedules.create({
 	enabled: true,
-	consequence: 'allow',
-	scheduleable_type: 'Group',
-	scheduleable_id: 25,
+	consequence: 'unlock',
+	scheduleable_type: 'Lock',
+	scheduleable_id: 5678,
+	type: 'recurring_event',
+	name: 'Office hours',
+	monday: true,
+	tuesday: true,
+	wednesday: true,
+	thursday: true,
+	friday: true,
+	saturday: false,
+	sunday: false,
+	starts_at_time: '09:00',
+	ends_at_time: '17:00',
 });
 ```
 
@@ -32,11 +43,11 @@ await corsair.kisi.api.schedules.create({
 |------|------|----------|-------------|
 | `name` | `string \| null` | No | The name of the schedule |
 | `enabled` | `boolean` | Yes | Whether the schedule is enabled |
-| `override` | `boolean` | No | Whether to override other events of the same consequence |
+| `override` | `boolean` | No | true makes an exception to the other schedules with the same consequence: in that time unlock keeps the door locked and allow lets nobody in. Leave it out for a normal schedule. |
 | `consequence` | `allow \| first_to_arrive \| permit \| unlock` | Yes | Defines what happens to the scheduleable when the schedule is occuring. The unlock value only applies to schedules with scheduleable_type set to Lock. The permit value only applies to schedules with scheduleable_type set to ElevatorStop. |
 | `scheduleable_type` | `Group \| Lock \| ElevatorStop` | Yes | The type of the schedulable |
 | `scheduleable_id` | `string \| number` | Yes | The ID of the schedulable |
-| `type` | `holiday_calendar \| recurring_event \| single_all_day_event \| single_event` | No | The type of the schedule |
+| `type` | `holiday_calendar \| recurring_event \| single_all_day_event \| single_event` | Yes | Decides which fields the schedule has. recurring_event: weekdays, with starts_at_time and ends_at_time or the whole day. single_all_day_event: starts_at_date and ends_at_date. single_event: starts_at and ends_at. holiday_calendar: region and observed. |
 | `region` | `ar \| at \| au \| au_act \| au_nsw \| au_nt \| au_qld \| au_sa \| au_tas \| au_vic \| au_wa \| bg \| br \| by \| ca \| ca_ab \| ca_bc \| ca_mb \| ca_nb \| ca_nl \| ca_ns \| ca_nt \| ca_nu \| ca_on \| ca_pe \| ca_qc \| ca_sk \| ca_yt \| ch \| ch_ag \| ch_ai \| ch_ar \| ch_be \| ch_bl \| ch_bs \| ch_fr \| ch_ge \| ch_gl \| ch_gr \| ch_ju \| ch_lu \| ch_ne \| ch_nw \| ch_ow \| ch_sg \| ch_sh \| ch_so \| ch_sz \| ch_tg \| ch_ti \| ch_ur \| ch_vd \| ch_vs \| ch_zg \| ch_zh \| cl \| cn \| co \| cr \| cy \| cz \| de \| de_bb \| de_be \| de_bw \| de_by \| de_hb \| de_he \| de_hh \| de_mv \| de_ni \| de_nw \| de_rp \| de_sh \| de_sl \| de_sn \| de_st \| de_th \| dk \| ee \| es \| es_an \| es_ar \| es_ce \| es_cl \| es_cm \| es_cn \| es_ct \| es_ex \| es_ga \| es_ib \| es_lo \| es_m \| es_mu \| es_na \| es_o \| es_pv \| es_v \| es_vc \| fi \| fr \| gb \| gb_con \| gb_eng \| gb_nir \| gb_sct \| gb_wls \| ge \| gr \| hk \| hr \| hu \| id \| ie \| il \| in \| in_ap \| in_ar \| in_as \| in_br \| in_cg \| in_ga \| in_gj \| in_hp \| in_hr \| in_jh \| in_jk \| in_ka \| in_kl \| in_mh \| in_mp \| in_mz \| in_nl \| in_od \| in_pb \| in_py \| in_sk \| in_tr \| in_ts \| in_wb \| is \| it \| it_bl \| it_fi \| it_ge \| it_pd \| it_rm \| it_ro \| it_to \| it_tv \| it_ve \| it_vi \| it_vr \| jp \| ke \| kr \| kz \| li \| lt \| lu \| lv \| ma \| mc \| mx \| mx_pue \| my \| ng \| nl \| no \| nz \| pe \| ph \| pl \| pt \| ro \| ru \| se \| sg \| si \| sk \| th \| tn \| tr \| ua \| us \| us_ak \| us_al \| us_ar \| us_az \| us_ca \| us_co \| us_ct \| us_dc \| us_de \| us_fl \| us_ga \| us_gu \| us_hi \| us_ia \| us_id \| us_il \| us_in \| us_ks \| us_ky \| us_la \| us_ma \| us_md \| us_me \| us_mi \| us_mn \| us_mo \| us_ms \| us_mt \| us_nc \| us_nd \| us_ne \| us_nh \| us_nj \| us_nm \| us_nv \| us_ny \| us_oh \| us_ok \| us_or \| us_pa \| us_pr \| us_ri \| us_sc \| us_sd \| us_tn \| us_tx \| us_ut \| us_va \| us_vi \| us_vt \| us_wa \| us_wi \| us_wv \| us_wy \| ve \| vn \| za` | No | Which region's holiday rules to follow for event generation. For details on regions, see the holiday calendar endpoint for regions. |
 | `observed` | `boolean` | No | Whether the events should consider observances |
 | `ignored_holidays` | `string[]` | No | The names of ignored holidays |
@@ -47,12 +58,12 @@ await corsair.kisi.api.schedules.create({
 | `friday` | `boolean` | No | Whether the schedule occurs on this day |
 | `saturday` | `boolean` | No | Whether the schedule occurs on this day |
 | `sunday` | `boolean` | No | Whether the schedule occurs on this day |
-| `starts_at_date` | `string` | No | When the schedule starts at |
-| `ends_at_date` | `string` | No | When the schedule ends at |
-| `starts_at` | `string` | No | When the schedule starts at. Seconds are ignored. |
-| `ends_at` | `string` | No | When the schedule ends at. Seconds are ignored. |
-| `starts_at_time` | `string` | No | When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day. |
-| `ends_at_time` | `string` | No | When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day. |
+| `starts_at_date` | `string` | No | When the schedule starts at A whole day in the time zone of the place. |
+| `ends_at_date` | `string` | No | When the schedule ends at A whole day in the time zone of the place. |
+| `starts_at` | `string` | No | When the schedule starts, with a time zone. Seconds are ignored. |
+| `ends_at` | `string` | No | When the schedule ends, with a time zone. Seconds are ignored. |
+| `starts_at_time` | `string` | No | When a recurring schedule starts on its days, as hh:mm. Leave both out for the whole day. In the time zone of the place, and for an access group in its own time zone. |
+| `ends_at_time` | `string` | No | When a recurring schedule ends on its days, as hh:mm. Leave both out for the whole day. In the time zone of the place, and for an access group in its own time zone. |
 
 
 
@@ -358,7 +369,7 @@ await corsair.kisi.api.schedules.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `string` | No | Filter by object IDs |
-| `limit` | `number` | No | The number of objects to return |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
 | `offset` | `number` | No | The number of objects to offset |
 | `consequence` | `allow \| first_to_arrive \| permit \| unlock` | No | Filter by consequence |
 | `scheduleable_type` | `Group \| Lock \| ElevatorStop` | No | Filter by the scheduleable type of the schedule. Either both or none of scheduleable_id and scheduleable_type are required. |
@@ -531,7 +542,7 @@ List the holidays of a region in a year.
 **Risk:** `read`
 
 ```ts
-await corsair.kisi.api.schedules.listHolidays({ region: 'example', year: 'example', observed: true });
+await corsair.kisi.api.schedules.listHolidays({ region: 'us', year: '2027', observed: true });
 ```
 
 **Input**
@@ -565,12 +576,17 @@ await corsair.kisi.api.schedules.listHolidays({ region: 'example', year: 'exampl
 
 `schedules.update`
 
-Change a schedule. It can open or close doors at once.
+Change a schedule. It can open or close doors at once. To change its times give its type too, the one schedules.get shows. override true makes an exception: in that time unlock keeps the door locked and allow lets nobody in.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.kisi.api.schedules.update({ id: 5678, name: 'Main entrance' });
+await corsair.kisi.api.schedules.update({
+	id: 5678,
+	type: 'recurring_event',
+	starts_at_time: '09:30',
+	ends_at_time: '16:30',
+});
 ```
 
 **Input**
@@ -580,8 +596,8 @@ await corsair.kisi.api.schedules.update({ id: 5678, name: 'Main entrance' });
 | `id` | `string \| number` | Yes | The ID of the object |
 | `name` | `string \| null` | No | The name of the schedule |
 | `enabled` | `boolean` | No | Whether the schedule is enabled |
-| `override` | `boolean` | No | Whether to override other events of the same consequence |
-| `type` | `holiday_calendar \| recurring_event \| single_all_day_event \| single_event` | No | The type of the schedule |
+| `override` | `boolean` | No | true makes an exception to the other schedules with the same consequence: in that time unlock keeps the door locked and allow lets nobody in. Leave it out for a normal schedule. |
+| `type` | `holiday_calendar \| recurring_event \| single_all_day_event \| single_event` | No | Decides which fields the schedule has. recurring_event: weekdays, with starts_at_time and ends_at_time or the whole day. single_all_day_event: starts_at_date and ends_at_date. single_event: starts_at and ends_at. holiday_calendar: region and observed. |
 | `region` | `ar \| at \| au \| au_act \| au_nsw \| au_nt \| au_qld \| au_sa \| au_tas \| au_vic \| au_wa \| bg \| br \| by \| ca \| ca_ab \| ca_bc \| ca_mb \| ca_nb \| ca_nl \| ca_ns \| ca_nt \| ca_nu \| ca_on \| ca_pe \| ca_qc \| ca_sk \| ca_yt \| ch \| ch_ag \| ch_ai \| ch_ar \| ch_be \| ch_bl \| ch_bs \| ch_fr \| ch_ge \| ch_gl \| ch_gr \| ch_ju \| ch_lu \| ch_ne \| ch_nw \| ch_ow \| ch_sg \| ch_sh \| ch_so \| ch_sz \| ch_tg \| ch_ti \| ch_ur \| ch_vd \| ch_vs \| ch_zg \| ch_zh \| cl \| cn \| co \| cr \| cy \| cz \| de \| de_bb \| de_be \| de_bw \| de_by \| de_hb \| de_he \| de_hh \| de_mv \| de_ni \| de_nw \| de_rp \| de_sh \| de_sl \| de_sn \| de_st \| de_th \| dk \| ee \| es \| es_an \| es_ar \| es_ce \| es_cl \| es_cm \| es_cn \| es_ct \| es_ex \| es_ga \| es_ib \| es_lo \| es_m \| es_mu \| es_na \| es_o \| es_pv \| es_v \| es_vc \| fi \| fr \| gb \| gb_con \| gb_eng \| gb_nir \| gb_sct \| gb_wls \| ge \| gr \| hk \| hr \| hu \| id \| ie \| il \| in \| in_ap \| in_ar \| in_as \| in_br \| in_cg \| in_ga \| in_gj \| in_hp \| in_hr \| in_jh \| in_jk \| in_ka \| in_kl \| in_mh \| in_mp \| in_mz \| in_nl \| in_od \| in_pb \| in_py \| in_sk \| in_tr \| in_ts \| in_wb \| is \| it \| it_bl \| it_fi \| it_ge \| it_pd \| it_rm \| it_ro \| it_to \| it_tv \| it_ve \| it_vi \| it_vr \| jp \| ke \| kr \| kz \| li \| lt \| lu \| lv \| ma \| mc \| mx \| mx_pue \| my \| ng \| nl \| no \| nz \| pe \| ph \| pl \| pt \| ro \| ru \| se \| sg \| si \| sk \| th \| tn \| tr \| ua \| us \| us_ak \| us_al \| us_ar \| us_az \| us_ca \| us_co \| us_ct \| us_dc \| us_de \| us_fl \| us_ga \| us_gu \| us_hi \| us_ia \| us_id \| us_il \| us_in \| us_ks \| us_ky \| us_la \| us_ma \| us_md \| us_me \| us_mi \| us_mn \| us_mo \| us_ms \| us_mt \| us_nc \| us_nd \| us_ne \| us_nh \| us_nj \| us_nm \| us_nv \| us_ny \| us_oh \| us_ok \| us_or \| us_pa \| us_pr \| us_ri \| us_sc \| us_sd \| us_tn \| us_tx \| us_ut \| us_va \| us_vi \| us_vt \| us_wa \| us_wi \| us_wv \| us_wy \| ve \| vn \| za` | No | Which region's holiday rules to follow for event generation. For details on regions, see the holiday calendar endpoint for regions. |
 | `observed` | `boolean` | No | Whether the events should consider observances |
 | `ignored_holidays` | `string[]` | No | The names of ignored holidays |
@@ -592,12 +608,12 @@ await corsair.kisi.api.schedules.update({ id: 5678, name: 'Main entrance' });
 | `friday` | `boolean` | No | Whether the schedule occurs on this day |
 | `saturday` | `boolean` | No | Whether the schedule occurs on this day |
 | `sunday` | `boolean` | No | Whether the schedule occurs on this day |
-| `starts_at_date` | `string` | No | When the schedule starts at |
-| `ends_at_date` | `string` | No | When the schedule ends at |
-| `starts_at` | `string` | No | When the schedule starts at. Seconds are ignored. |
-| `ends_at` | `string` | No | When the schedule ends at. Seconds are ignored. |
-| `starts_at_time` | `string` | No | When a recurring schedule starts on its days, as hh:mm. |
-| `ends_at_time` | `string` | No | When a recurring schedule ends on its days, as hh:mm. |
+| `starts_at_date` | `string` | No | When the schedule starts at A whole day in the time zone of the place. |
+| `ends_at_date` | `string` | No | When the schedule ends at A whole day in the time zone of the place. |
+| `starts_at` | `string` | No | When the schedule starts, with a time zone. Seconds are ignored. |
+| `ends_at` | `string` | No | When the schedule ends, with a time zone. Seconds are ignored. |
+| `starts_at_time` | `string` | No | When a recurring schedule starts on its days, as hh:mm. In the time zone of the place, and for an access group in its own time zone. |
+| `ends_at_time` | `string` | No | When a recurring schedule ends on its days, as hh:mm. In the time zone of the place, and for an access group in its own time zone. |
 
 
 

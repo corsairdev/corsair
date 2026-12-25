@@ -24,17 +24,21 @@ overviewNote: 'In Kisi, open My Account > API and choose Add API Key. Use the ac
 
 
   Start with places.list and locks.list for the ids of doors. Someone gets in through a group: groups.addLock says
-  which doors a group opens, and roleAssignments.create or invites.create puts a person in it. An access link from
-  groupLinks.create lets a visitor in without an account.
+  which doors a group opens, and roleAssignments.create or invites.create puts a person in it. A role in a place
+  or the whole organization opens every door there and has no end date. An access link from groupLinks.create lets
+  a visitor in without an account.
 
 
-  Lists return 50 rows unless you set limit, at most 250. Raise offset until a page comes back shorter. To read
-  what happened, create an event set with events.search and page through it with events.getPage. Kisi allows five
-  calls a second for each user.
+  The plugin asks for 250 rows a page, the most Kisi gives, and for 100 of users and members. Raise offset by that
+  number until a page comes back shorter. Read every page before you say that someone has no access. Kisi readers
+  and controllers can decide from a cache, and the reader''s cache syncs once a day, so access you took away can
+  still work for a while. To read what happened, create an event set with events.search and page through it with
+  events.getPage. Kisi allows five calls a second for each user.
 
 
-  PIN codes and the codes stored on cards are left out of replies. Events are signed. Corsair creates one webhook
-  integration for the organization with 31 event types.
+  PIN codes and the codes stored on cards, the facility code included, are left out of replies. The card number
+  stays, so cards can be told apart. Events are signed. Corsair creates one webhook integration for the organization
+  with 31 event types.
 
 
   [Kisi API reference](https://api.kisi.io/docs)'
@@ -281,8 +285,11 @@ apiExamples:
     args: {}
   groupLinks.create:
     args:
-      group_id: 25
-      name: Example
+      group_id: 1234
+      name: Plumber
+      valid_until: '2027-01-04T17:00:00Z'
+      email: sam@example.org
+      valid_from: '2027-01-04T09:00:00Z'
   groupLinks.delete:
     args:
       id: 5678
@@ -357,8 +364,8 @@ apiExamples:
       id: 5678
   schedules.listHolidays:
     args:
-      region: example
-      year: example
+      region: us
+      year: '2027'
       observed: true
   schedules.listHolidayRegions:
     args: {}
@@ -380,13 +387,16 @@ apiExamples:
       id: 5678
   invites.create:
     args:
-      invites_to_type: Place
-      invites_to_id: 25
+      notify: true
+      invites_to_type: Group
+      invites_to_id: 1234
       invitee:
         resource_type: User
         email: sam@example.org
-        name: Example
-        phone_number: '+14155550100'
+        name: Sam Lee
+      role_assignment:
+        role_id: group_basic
+        valid_until: '2027-01-05T17:00:00Z'
   locks.list:
     args: {}
   locks.create:
@@ -516,11 +526,14 @@ apiExamples:
     args: {}
   roleAssignments.create:
     args:
-      applies_to_type: Organization
-      applies_to_id: 25
+      applies_to_type: Group
+      applies_to_id: 1234
       assignee_type: User
-      assignee_id: 25
-      role_id: abc123
+      assignee_id: 5678
+      role_id: group_basic
+      notify: true
+      valid_from: '2027-01-04T09:00:00Z'
+      valid_until: '2027-01-05T17:00:00Z'
   roleAssignments.get:
     args:
       id: 5678
@@ -541,16 +554,29 @@ apiExamples:
   schedules.create:
     args:
       enabled: true
-      consequence: allow
-      scheduleable_type: Group
-      scheduleable_id: 25
+      consequence: unlock
+      scheduleable_type: Lock
+      scheduleable_id: 5678
+      type: recurring_event
+      name: Office hours
+      monday: true
+      tuesday: true
+      wednesday: true
+      thursday: true
+      friday: true
+      saturday: false
+      sunday: false
+      starts_at_time: 09:00
+      ends_at_time: '17:00'
   schedules.get:
     args:
       id: 5678
   schedules.update:
     args:
       id: 5678
-      name: Main entrance
+      type: recurring_event
+      starts_at_time: 09:30
+      ends_at_time: '16:30'
   schedules.delete:
     args:
       id: 5678
