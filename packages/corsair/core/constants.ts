@@ -466,6 +466,7 @@ export const BaseProviders = [
 	'digits',
 	'discord',
 	'discourse',
+	'dittofeed',
 	'dixa',
 	'dnsfilter',
 	'dnsimple',
@@ -2406,6 +2407,7 @@ export const ProviderDisplayNames = {
 	digits: 'Digits',
 	discord: 'Discord',
 	discourse: 'Discourse',
+	dittofeed: 'Dittofeed',
 	dixa: 'Dixa',
 	dnsfilter: 'DNSFilter',
 	dnsimple: 'DNSimple',
@@ -4353,6 +4355,7 @@ export type AllProviders =
 	| 'digits'
 	| 'discord'
 	| 'discourse'
+	| 'dittofeed'
 	| 'dixa'
 	| 'dnsfilter'
 	| 'dnsimple'
