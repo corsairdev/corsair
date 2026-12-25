@@ -45,7 +45,7 @@ export const routes = {
 		path: '/api/v2/companies',
 		query: [],
 		description:
-			'Add a customer or prospect with its contacts. Search first, because Axonaut documents no check for duplicates. Set bank details with companies.updateBilling and who gets invoices with contacts.setBillingContact.',
+			'Add a customer or prospect with its contacts. With isB2C true, send one contact in employees: Axonaut then replaces the name of the company with the name of that contact. Search first, because Axonaut documents no check for duplicates. Set bank details with companies.updateBilling and who gets invoices with contacts.setBillingContact.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -54,7 +54,7 @@ export const routes = {
 		path: '/api/v2/companies/{companyId}',
 		query: [],
 		description:
-			'Change the name, address, notes, custom fields or manager of a company. Categories are added to the ones it has. For bank and tax details, use companies.updateBilling.',
+			'Change the notes, language, custom fields or manager of a company. Categories are added to the ones it has. For its name, address, bank and tax details, use companies.updateBilling.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -63,7 +63,7 @@ export const routes = {
 		path: '/api/v2/companies/{companyId}',
 		query: [],
 		description:
-			'Change the bank account, SIRET, VAT number, accounting code or currency of a company. Direct debits and new invoices use them.',
+			'Change the name, address, bank account, SIRET, VAT number, accounting code or currency of a company. Direct debits and new invoices use them.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -196,8 +196,18 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v2/employees/{employeeId}',
 		query: [],
-		description: 'Change the name, email, phone or custom fields of a contact.',
+		description:
+			'Change the name, phone or custom fields of a contact. For the email address, use contacts.setEmail.',
 		riskLevel: 'write',
+		empty: false,
+	},
+	'contacts.setEmail': {
+		method: 'PATCH',
+		path: '/api/v2/employees/{employeeId}',
+		query: [],
+		description:
+			'Change the email address of a contact. If the contact gets the invoices of the company, they go to the new address, also the ones Axonaut sends by itself.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'contacts.setBillingContact': {
@@ -352,7 +362,7 @@ export const routes = {
 		path: '/api/v2/quotations',
 		query: [],
 		description:
-			'Write a quote. It is not sent. A line without a known product creates that product. To let the customer pay it online, use quotes.update afterwards.',
+			'Write a quote. It is not sent. A line without id and internal_id makes a new product, also when its product_code exists. To let the customer pay it online, use quotes.update afterwards.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -361,7 +371,7 @@ export const routes = {
 		path: '/api/v2/quotations/{quotationId}',
 		query: [],
 		description:
-			'Change a quote, also one the customer already has. products replaces all lines and chapters. online_payment lets the customer pay it online.',
+			'Change a pending quote, also one the customer already has. Axonaut resets that it was sent and its electronic signature and makes a new PDF, so send it to the customer again. It works only without an order, invoice or electronic signature. products replaces all lines and chapters. online_payment lets the customer pay it online, if the theme allows it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -370,7 +380,7 @@ export const routes = {
 		path: '/api/v2/quotations/{quotationId}/accepted',
 		query: [],
 		description:
-			"Record that the customer accepted a quote. The account's automations may message the customer.",
+			"Record that the customer accepted a quote. Axonaut makes the order by itself and returns its contract_id. Bill that order with orderForecasts.create, and do not add another. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -379,7 +389,7 @@ export const routes = {
 		path: '/api/v2/quotations/{quotationId}/refused',
 		query: [],
 		description:
-			"Record that the customer refused a quote. The account's automations may message the customer.",
+			"Record that the customer refused a quote. An accepted quote can not be refused. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -415,7 +425,7 @@ export const routes = {
 		path: '/api/v2/contracts',
 		query: [],
 		description:
-			"Add an order that sends no invoices by itself and collects nothing by direct debit. For that, use orders.createRecurring. The account's automations may message the customer.",
+			"Add an order that sends no invoices by itself and collects nothing by direct debit. For that, use orders.createRecurring. Accepting a quote already makes its order, so do not add another for it. The account's automations may message the customer.",
 		riskLevel: 'write',
 		empty: false,
 		preset: {
@@ -428,7 +438,7 @@ export const routes = {
 		path: '/api/v2/contracts',
 		query: [],
 		description:
-			'Add an order that can bill on a schedule. With generate_and_send_recurring_invoices 1, Axonaut sends each invoice to the customer. If you leave out preauthorized_debit, Axonaut may turn on direct debit by itself, so send false to be sure it is off.',
+			'Add an order that can bill on a schedule. Accepting a quote already makes its order, so do not add another for it. With generate_and_send_recurring_invoices 1, Axonaut sends each invoice to the customer. If you leave out preauthorized_debit, Axonaut may turn on direct debit by itself, so send false to be sure it is off.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -454,7 +464,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/v2/contracts/{contractId}',
 		query: [],
-		description: 'Delete an order.',
+		description:
+			'Delete an order. Its quotes go back to pending. Axonaut refuses this when the order has invoices, planned invoices, delivery notes or supplier orders.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
@@ -480,7 +491,7 @@ export const routes = {
 		path: '/api/v2/contracts/{contractId}/forecasts',
 		query: [],
 		description:
-			'Plan an invoice for an order, once or repeating. With generate_and_send_recurring_invoices 1, Axonaut sends it to the customer by itself.',
+			'Plan an invoice for an order, once or repeating. Every call makes a new one, so read orderForecasts.list first, also when you retry after an error. Without products it takes the lines of the quote. The date has to be after today. With generate_and_send_recurring_invoices 1, Axonaut sends it to the customer by itself.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -489,7 +500,7 @@ export const routes = {
 		path: '/api/v2/contracts/{contractId}/forecasts/{forecastId}',
 		query: [],
 		description:
-			'Change a planned invoice. products replaces its lines. With generate_and_send_recurring_invoices 1, Axonaut sends it to the customer by itself.',
+			'Change a planned invoice. products replaces its lines. A new date has to be after today. With generate_and_send_recurring_invoices 1, Axonaut sends it to the customer by itself.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -567,7 +578,7 @@ export const routes = {
 		path: '/api/v2/invoices',
 		query: [],
 		description:
-			"Issue an invoice. It gets a legal number, and the API can't change or delete it. origin_invoice_id makes it refer to an earlier one.",
+			"Issue an invoice. It gets a legal number, and the API can't change or delete it. Its date can't be before the one of the last invoice. A line without id and internal_id makes a new product, also when its product_code exists. For a credit note, use negative quantities and the original invoice in origin_invoice_id, which goes to the e-invoicing platform.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -600,7 +611,7 @@ export const routes = {
 		path: '/api/v2/payments',
 		query: [],
 		description:
-			"Record a payment on an invoice. No money moves. The API can't remove it.",
+			"Record a payment on an invoice that was already made. The API can't remove it.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -699,7 +710,7 @@ export const routes = {
 		path: '/api/v2/expenses/payments',
 		query: [],
 		description:
-			"Record that an expense was paid. No money moves. The API can't remove it.",
+			"Record a payment of an expense that was already made. The API can't remove it.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -726,7 +737,7 @@ export const routes = {
 		path: '/api/v2/supplier-contracts',
 		query: [],
 		description:
-			'Add an order with a supplier. It repeats every month unless you send 0 as frequency_in_months.',
+			'Add an order with a supplier. If your account counts stock from supplier orders, this also makes the delivery. It repeats every month unless you send 0 as frequency_in_months.',
 		riskLevel: 'destructive',
 		empty: true,
 	},

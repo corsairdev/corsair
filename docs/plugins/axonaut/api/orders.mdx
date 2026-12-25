@@ -13,7 +13,7 @@ Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every ope
 
 `orders.create`
 
-Add an order that sends no invoices by itself and collects nothing by direct debit. For that, use orders.createRecurring. The account's automations may message the customer.
+Add an order that sends no invoices by itself and collects nothing by direct debit. For that, use orders.createRecurring. Accepting a quote already makes its order, so do not add another for it. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -218,7 +218,7 @@ await corsair.axonaut.api.orders.create({
 
 `orders.createRecurring`
 
-Add an order that can bill on a schedule. With generate_and_send_recurring_invoices 1, Axonaut sends each invoice to the customer. If you leave out preauthorized_debit, Axonaut may turn on direct debit by itself, so send false to be sure it is off.
+Add an order that can bill on a schedule. Accepting a quote already makes its order, so do not add another for it. With generate_and_send_recurring_invoices 1, Axonaut sends each invoice to the customer. If you leave out preauthorized_debit, Axonaut may turn on direct debit by itself, so send false to be sure it is off.
 
 **Risk:** `destructive`
 
@@ -811,7 +811,7 @@ await corsair.axonaut.api.orders.listByCompany({ companyId: 55 });
 
 `orders.remove`
 
-Delete an order.
+Delete an order. Its quotes go back to pending. Axonaut refuses this when the order has invoices, planned invoices, delivery notes or supplier orders.
 
 **Risk:** `destructive`
 

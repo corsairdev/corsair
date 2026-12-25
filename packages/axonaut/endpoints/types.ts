@@ -48,6 +48,9 @@ const customFields = z
 	.describe(
 		'Names exactly as customFields.list returns them, with their values.',
 	);
+const orderFields = customFields.describe(
+	'Names exactly as customFields.list returns them, with their values. A name that does not exist makes a new field for the whole account.',
+);
 export const axonautEndpointInputSchemas = {
 	'account.get': z.strictObject({}),
 	'companies.list': z.strictObject({
@@ -155,12 +158,6 @@ export const axonautEndpointInputSchemas = {
 		companyId: segment,
 		body: z
 			.strictObject({
-				name: z.string().optional(),
-				address_contact_name: z.string().optional(),
-				address_street: z.string().optional(),
-				address_zip_code: z.union([z.string(), z.number()]).optional(),
-				address_city: z.string().optional(),
-				address_country: z.string().optional(),
 				language: z.string().optional(),
 				comments: z.string().optional(),
 				custom_fields: customFields.optional(),
@@ -179,6 +176,12 @@ export const axonautEndpointInputSchemas = {
 		companyId: segment,
 		body: z
 			.strictObject({
+				name: z.string().optional(),
+				address_contact_name: z.string().optional(),
+				address_street: z.string().optional(),
+				address_zip_code: z.union([z.string(), z.number()]).optional(),
+				address_city: z.string().optional(),
+				address_country: z.string().optional(),
 				currency: z.string().optional(),
 				thirdparty_code: z.union([z.string(), z.number()]).optional(),
 				intracommunity_number: z.string().optional(),
@@ -319,12 +322,15 @@ export const axonautEndpointInputSchemas = {
 					.describe('1 for Men 2 for Women'),
 				firstname: z.string().optional(),
 				lastname: z.string().optional(),
-				email: z.string().optional(),
 				phone_number: z.string().optional(),
 				cellphone_number: z.string().optional(),
 				custom_fields: customFields.optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0),
+	}),
+	'contacts.setEmail': z.strictObject({
+		employeeId: segment,
+		body: z.strictObject({ email: z.string().min(1) }),
 	}),
 	'contacts.setBillingContact': z.strictObject({
 		employeeId: segment,
@@ -568,18 +574,24 @@ export const axonautEndpointInputSchemas = {
 				theme_id: identifier.nullable().optional(),
 				online_payment: z.boolean().nullable().optional(),
 				comments: z.string().nullable().optional(),
-				mandatory_mentions: z.string().nullable().optional(),
-				payment_terms: z.string().nullable().optional(),
-				date: stamp
+				mandatory_mentions: z
+					.string()
+					.nullable()
 					.optional()
-					.describe(
-						'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
-					),
-				expiry_date: stamp
+					.describe('Empty or null brings back the text of the theme.'),
+				payment_terms: z
+					.string()
+					.nullable()
 					.optional()
-					.describe(
-						'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
-					),
+					.describe('Empty or null brings back the text of the theme.'),
+				date: z
+					.union([stamp, isoDay])
+					.optional()
+					.describe('Day such as 2026-12-31, or a time with its zone.'),
+				expiry_date: z
+					.union([stamp, isoDay])
+					.optional()
+					.describe('Day such as 2026-12-31, or a time with its zone.'),
 				global_discount_amount: z.number().nullable().optional(),
 				global_discount_unit_is_percent: z.boolean().nullable().optional(),
 				global_discount_comments: z.string().nullable().optional(),
@@ -740,7 +752,7 @@ export const axonautEndpointInputSchemas = {
 					}),
 				)
 				.optional(),
-			custom_fields: customFields.optional(),
+			custom_fields: orderFields.optional(),
 		}),
 	}),
 	'orders.createRecurring': z.strictObject({
@@ -828,7 +840,7 @@ export const axonautEndpointInputSchemas = {
 					}),
 				)
 				.optional(),
-			custom_fields: customFields.optional(),
+			custom_fields: orderFields.optional(),
 		}),
 	}),
 	'orders.update': z.strictObject({
@@ -855,7 +867,7 @@ export const axonautEndpointInputSchemas = {
 					.describe(
 						'Project to link the order to (no company or same company as the order). Send null or 0 to unlink the project. If not sent, the project is unchanged.',
 					),
-				custom_fields: customFields.optional(),
+				custom_fields: orderFields.optional(),
 				reference: z.string().nullable().optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0),
@@ -1255,90 +1267,109 @@ export const axonautEndpointInputSchemas = {
 	'invoices.get': z.strictObject({ invoiceId: segment }),
 	'invoices.download': z.strictObject({ invoiceId: segment }),
 	'invoices.create': z.strictObject({
-		body: z.strictObject({
-			company_id: identifier.nullable().optional(),
-			employee_email: z.string().optional(),
-			company_address_id: identifier.nullable().optional(),
-			contract_id: identifier.optional(),
-			project_id: identifier.nullable().optional(),
-			origin_invoice_id: identifier.nullable().optional(),
-			date: stamp
-				.optional()
-				.describe(
-					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
-				),
-			due_date: stamp
-				.optional()
-				.describe(
-					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
-				),
-			service_start_date: stamp
-				.optional()
-				.describe(
-					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
-				),
-			service_end_date: stamp
-				.optional()
-				.describe(
-					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
-				),
-			business_manager: z.string().nullable().optional(),
-			order_number: z.string().optional(),
-			global_discount_flat: z.number().optional(),
-			global_discount_percent: z.number().optional(),
-			global_discount_comments: z.string().optional(),
-			deposit_type: z
-				.union([z.literal(1), z.literal(2), z.literal(3)])
-				.optional(),
-			deposit_percent: z.number().optional(),
-			deposit_flat: z.number().optional(),
-			mandatory_mentions: z.string().optional(),
-			payment_terms: z.string().optional(),
-			theme_id: identifier.optional(),
-			allow_gocardless_payment: z.boolean().optional(),
-			allow_stripe_payment: z.boolean().optional(),
-			allow_paypal_payment: z.boolean().optional(),
-			allow_transfer_payment: z.boolean().optional(),
-			products: z.array(
-				z.strictObject({
-					id: identifier.optional(),
-					internal_id: identifier.optional(),
-					product_code: z.string().optional(),
-					name: z.string().optional(),
-					price: z.number().optional(),
-					tax_rate: z
-						.number()
-						.optional()
-						.describe(
-							'Tax rate value. When several tax rates share this value, use tax_rate_ids',
-						),
-					tax_rate_ids: z
-						.array(z.number().int())
-						.optional()
-						.describe(
-							'Ids of active sales tax rates of the account (taxRates.list), several for cumulative taxes. Has priority over tax_rate',
-						),
-					quantity: z.number().optional(),
-					unit: z.string().optional(),
-					description: z.string().optional(),
-					chapter: z.string().optional(),
-					discount_percent: z.number().optional(),
-					discount_flat: z.number().optional(),
-					unit_job_costing: z.number().optional(),
-				}),
+		body: z
+			.strictObject({
+				company_id: identifier.nullable().optional(),
+				employee_email: z.string().optional(),
+				company_address_id: identifier.nullable().optional(),
+				contract_id: identifier.optional(),
+				project_id: identifier.nullable().optional(),
+				origin_invoice_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						'For a credit note: the invoice it corrects. It goes to the e-invoicing platform.',
+					),
+				date: stamp
+					.optional()
+					.describe('Not before the date of the last invoice. Now without it.'),
+				due_date: stamp
+					.optional()
+					.describe(
+						'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
+					),
+				service_start_date: stamp
+					.optional()
+					.describe(
+						'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
+					),
+				service_end_date: stamp
+					.optional()
+					.describe(
+						'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
+					),
+				business_manager: z.string().nullable().optional(),
+				order_number: z.string().optional(),
+				global_discount_flat: z.number().optional(),
+				global_discount_percent: z.number().optional(),
+				global_discount_comments: z.string().optional(),
+				deposit_type: z
+					.union([z.literal(1), z.literal(2), z.literal(3)])
+					.optional()
+					.describe(
+						'For a deposit only: 1 first deposit, 2 further deposit, 3 balance.',
+					),
+				deposit_percent: z
+					.number()
+					.optional()
+					.describe('Wins over deposit_flat.'),
+				deposit_flat: z
+					.number()
+					.optional()
+					.describe('Used without deposit_percent.'),
+				mandatory_mentions: z.string().optional(),
+				payment_terms: z.string().optional(),
+				theme_id: identifier.optional(),
+				allow_gocardless_payment: z.boolean().optional(),
+				allow_stripe_payment: z.boolean().optional(),
+				allow_paypal_payment: z.boolean().optional(),
+				allow_transfer_payment: z.boolean().optional(),
+				products: z
+					.array(
+						z.strictObject({
+							id: identifier.optional(),
+							internal_id: identifier.optional(),
+							product_code: z.string().optional(),
+							name: z.string().optional(),
+							price: z.number().optional(),
+							tax_rate: z
+								.number()
+								.optional()
+								.describe(
+									'Tax rate value. When several tax rates share this value, use tax_rate_ids',
+								),
+							tax_rate_ids: z
+								.array(z.number().int())
+								.optional()
+								.describe(
+									'Ids of active sales tax rates of the account (taxRates.list), several for cumulative taxes. Has priority over tax_rate',
+								),
+							quantity: z.number().optional(),
+							unit: z.string().optional(),
+							description: z.string().optional(),
+							chapter: z.string().optional(),
+							discount_percent: z.number().optional(),
+							discount_flat: z.number().optional(),
+							unit_job_costing: z.number().optional(),
+						}),
+					)
+					.min(1),
+				delivery_address: z
+					.strictObject({
+						company_name: z.string().nullable().optional(),
+						contact_name: z.string().nullable().optional(),
+						street: z.string().nullable().optional(),
+						zip_code: z.union([z.string(), z.number()]).nullable().optional(),
+						city: z.string().nullable().optional(),
+						region: z.string().nullable().optional(),
+						country: z.string().nullable().optional(),
+					})
+					.optional(),
+			})
+			.refine(
+				(v) => v.company_id != null || v.employee_email !== undefined,
+				'Send company_id or employee_email',
 			),
-			delivery_address: z
-				.strictObject({
-					company_name: z.string().nullable().optional(),
-					contact_name: z.string().nullable().optional(),
-					street: z.string().nullable().optional(),
-					zip_code: z.union([z.string(), z.number()]).nullable().optional(),
-					city: z.string().nullable().optional(),
-					region: z.string().nullable().optional(),
-					country: z.string().nullable().optional(),
-				})
-				.optional(),
-		}),
 	}),
 	'themes.list': z.strictObject({
 		page: z
@@ -1491,14 +1522,14 @@ export const axonautEndpointInputSchemas = {
 			supplier_id: identifier.optional(),
 			workforce_id: identifier.optional(),
 			supplier_thirdparty_code: z.string().optional(),
-			title: z.string().optional(),
+			title: z.string(),
 			project_id: identifier.optional(),
 			date: stamp
 				.optional()
 				.describe(
 					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
 				),
-			pre_tax_amount: z.number().optional(),
+			pre_tax_amount: z.number(),
 			taxes: z
 				.array(
 					z.strictObject({
@@ -1588,8 +1619,8 @@ export const axonautEndpointInputSchemas = {
 	'supplierOrders.get': z.strictObject({ supplierContractId: segment }),
 	'supplierOrders.create': z.strictObject({
 		body: z.strictObject({
-			title: z.string().optional(),
-			supplier_id: identifier.optional(),
+			title: z.string(),
+			supplier_id: identifier,
 			start_date: stamp
 				.optional()
 				.describe(
@@ -1775,6 +1806,7 @@ export const axonautEndpointInputSchemas = {
 						quantity: z.number().optional(),
 					}),
 				)
+				.min(1)
 				.optional(),
 		}),
 	}),
@@ -2346,7 +2378,7 @@ export const axonautEndpointInputSchemas = {
 					.describe("order by creation date. Allow 'asc' and 'desc' values"),
 			})
 			.optional()
-			.describe('Date or value range. Send at least one bound.'),
+			.describe('Sort order. Send asc or desc for date or creationDate.'),
 		page: z
 			.number()
 			.int()
@@ -3114,6 +3146,24 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'contacts.update': z.looseObject({
+		id: identifier,
+		gender: z.union([z.number(), z.string()]).nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
+		email: z.string().nullish(),
+		phone_number: z.string().nullish(),
+		cellphone_number: z.string().nullish(),
+		job: z.string().nullish(),
+		is_billing_contact: z.boolean().nullish(),
+		company_id: replyId.nullish(),
+		custom_fields: z
+			.looseObject({
+				customFieldName: z.json().nullish(),
+				myCustomField: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'contacts.setEmail': z.looseObject({
 		id: identifier,
 		gender: z.union([z.number(), z.string()]).nullish(),
 		firstname: z.string().nullish(),

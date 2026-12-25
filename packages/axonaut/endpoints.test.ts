@@ -269,6 +269,28 @@ it('keeps bank details, billing, prices and replaced lists out of the plain writ
 			},
 		],
 		['contacts.create', { body: { company_id: 1, is_billing_contact: true } }],
+		['contacts.update', { employeeId: 1, body: { email: 'new@example.org' } }],
+		...['name', 'address_street', 'address_city'].map(
+			(k) =>
+				['companies.update', { companyId: 1, body: { [k]: 'a' } }] as [
+					Id,
+					object,
+				],
+		),
+		// An invoice and an expense stay for good
+		['invoices.create', { body: { products: [] } }],
+		['invoices.create', { body: { company_id: 1, products: [] } }],
+		[
+			'invoices.create',
+			{ body: { company_id: null, products: [{ name: 'a', price: 1 }] } },
+		],
+		['expenses.create', { body: {} }],
+		['expenses.create', { body: { title: 'a' } }],
+		['supplierOrders.create', { body: { title: 'a' } }],
+		[
+			'supplierDeliveries.receive',
+			{ supplierDeliveryId: 1, body: { products: [] } },
+		],
 		['contacts.update', { employeeId: 1, body: { is_billing_contact: true } }],
 		...['generate_and_send_recurring_invoices', 'preauthorized_debit'].flatMap(
 			(k) =>
@@ -314,6 +336,12 @@ it('checks each date in the form that filter uses', () => {
 			},
 		}),
 	).toBe(false);
+	for (const [date, good] of [
+		['2026-12-31', true],
+		['2026-12-31T10:00:00Z', true],
+		['31/12/2026', false],
+	] as const)
+		expect(ok('quotes.update', { quotationId: 1, body: { date } })).toBe(good);
 	expect(ok('quotes.list', { date_after: '2026-12-31' })).toBe(true);
 	expect(ok('quotes.list', { date_after: '31/12/2026' })).toBe(false);
 	for (const [date, good] of [
@@ -322,6 +350,21 @@ it('checks each date in the form that filter uses', () => {
 		['2026-05-28', false],
 	] as const)
 		expect(ok('events.create', { body: { company_id: 1, date } })).toBe(good);
+});
+it('says what Axonaut does by itself, before someone approves it', () => {
+	const said: [Id, RegExp][] = [
+		['quotes.update', /send it to the customer again/],
+		['quotes.accept', /makes the order by itself.*orderForecasts\.create/],
+		['orders.create', /Accepting a quote already makes its order/],
+		['orders.createRecurring', /Accepting a quote already makes its order/],
+		['orderForecasts.create', /Every call makes a new one/],
+		['orders.remove', /quotes go back to pending/],
+		['invoices.create', /makes a new product/],
+		['contacts.setEmail', /gets the invoices/],
+	];
+	for (const [id, text] of said)
+		expect(endpointMeta[id].description).toMatch(text);
+	expect(endpointMeta['contacts.setEmail'].riskLevel).toBe('destructive');
 });
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
@@ -343,6 +386,18 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+it('names an unexpected field in an error, but never an address or a sentence', async () => {
+	const check = wire.find((t) => t.id === 'account.get')!;
+	const said = (extra: object) =>
+		call(check.id, { ...check.args, ...extra }).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+	expect(await said({ pageCount: 1 })).toContain('pageCount');
+	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
+	for (const key of ['jane@example.org', 'Call Jane Doe'])
+		expect(await said({ [key]: 1 })).not.toContain(key);
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {

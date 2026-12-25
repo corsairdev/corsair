@@ -99,6 +99,7 @@ export const endpoints = {
 		get: operation('contacts.get'),
 		create: operation('contacts.create'),
 		update: operation('contacts.update'),
+		setEmail: operation('contacts.setEmail'),
 		setBillingContact: operation('contacts.setBillingContact'),
 		remove: operation('contacts.remove'),
 	},

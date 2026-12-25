@@ -13,7 +13,7 @@ Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every ope
 
 `quotes.accept`
 
-Record that the customer accepted a quote. The account's automations may message the customer.
+Record that the customer accepted a quote. Axonaut makes the order by itself and returns its contract_id. Bill that order with orderForecasts.create, and do not add another. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -113,7 +113,7 @@ await corsair.axonaut.api.quotes.accept({ quotationId: 55 });
 
 `quotes.create`
 
-Write a quote. It is not sent. A line without a known product creates that product. To let the customer pay it online, use quotes.update afterwards.
+Write a quote. It is not sent. A line without id and internal_id makes a new product, also when its product_code exists. To let the customer pay it online, use quotes.update afterwards.
 
 **Risk:** `write`
 
@@ -558,7 +558,7 @@ await corsair.axonaut.api.quotes.listByCompany({ companyId: 55 });
 
 `quotes.refuse`
 
-Record that the customer refused a quote. The account's automations may message the customer.
+Record that the customer refused a quote. An accepted quote can not be refused. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -658,7 +658,7 @@ await corsair.axonaut.api.quotes.refuse({ quotationId: 55 });
 
 `quotes.update`
 
-Change a quote, also one the customer already has. products replaces all lines and chapters. online_payment lets the customer pay it online.
+Change a pending quote, also one the customer already has. Axonaut resets that it was sent and its electronic signature and makes a new PDF, so send it to the customer again. It works only without an order, invoice or electronic signature. products replaces all lines and chapters. online_payment lets the customer pay it online, if the theme allows it.
 
 **Risk:** `destructive`
 
@@ -671,8 +671,6 @@ await corsair.axonaut.api.quotes.update({
 		project_id: 43,
 		opportunity_id: 123,
 		theme_id: 53,
-		date: '2022-05-28T18:05:35+02:00',
-		expiry_date: '2022-05-28T18:05:35+02:00',
 		global_discount_amount: 10,
 		global_discount_unit_is_percent: true,
 		global_discount_comments: 'Remise fidélité 10%',
@@ -702,8 +700,8 @@ await corsair.axonaut.api.quotes.update({
   comments?: string | null,
   mandatory_mentions?: string | null,
   payment_terms?: string | null,
-  date?: string,
-  expiry_date?: string,
+  date?: string | string,
+  expiry_date?: string | string,
   global_discount_amount?: number | null,
   global_discount_unit_is_percent?: boolean | null,
   global_discount_comments?: string | null,

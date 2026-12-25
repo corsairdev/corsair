@@ -13,7 +13,7 @@ Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every ope
 
 `companies.create`
 
-Add a customer or prospect with its contacts. Search first, because Axonaut documents no check for duplicates. Set bank details with companies.updateBilling and who gets invoices with contacts.setBillingContact.
+Add a customer or prospect with its contacts. With isB2C true, send one contact in employees: Axonaut then replaces the name of the company with the name of that contact. Search first, because Axonaut documents no check for duplicates. Set bank details with companies.updateBilling and who gets invoices with contacts.setBillingContact.
 
 **Risk:** `write`
 
@@ -625,25 +625,14 @@ await corsair.axonaut.api.companies.replaceCategories({
 
 `companies.update`
 
-Change the name, address, notes, custom fields or manager of a company. Categories are added to the ones it has. For bank and tax details, use companies.updateBilling.
+Change the notes, language, custom fields or manager of a company. Categories are added to the ones it has. For its name, address, bank and tax details, use companies.updateBilling.
 
 **Risk:** `write`
 
 ```ts
 await corsair.axonaut.api.companies.update({
 	companyId: 55,
-	body: {
-		name: 'foo',
-		address_contact_name: 'Claire Rousseau',
-		address_street: '5 rue de la gare',
-		address_zip_code: 31500,
-		address_city: 'Toulouse',
-		address_country: 'France',
-		language: 'fr',
-		custom_fields: { myCustomField: 1 },
-		internal_id: 'A254-5851-486H-HEA5',
-		business_manager: 'robert@mycompany.com',
-	},
+	body: { comments: 'Prefers email', language: 'fr' },
 });
 ```
 
@@ -659,12 +648,6 @@ await corsair.axonaut.api.companies.update({
 
 ```text
 {
-  name?: string,
-  address_contact_name?: string,
-  address_street?: string,
-  address_zip_code?: string | number,
-  address_city?: string,
-  address_country?: string,
   language?: string,
   comments?: string,
   custom_fields?: Record<string, JsonValue>,
@@ -773,7 +756,7 @@ await corsair.axonaut.api.companies.update({
 
 `companies.updateBilling`
 
-Change the bank account, SIRET, VAT number, accounting code or currency of a company. Direct debits and new invoices use them.
+Change the name, address, bank account, SIRET, VAT number, accounting code or currency of a company. Direct debits and new invoices use them.
 
 **Risk:** `destructive`
 
@@ -781,6 +764,12 @@ Change the bank account, SIRET, VAT number, accounting code or currency of a com
 await corsair.axonaut.api.companies.updateBilling({
 	companyId: 55,
 	body: {
+		name: 'foo',
+		address_contact_name: 'Claire Rousseau',
+		address_street: '5 rue de la gare',
+		address_zip_code: 31500,
+		address_city: 'Toulouse',
+		address_country: 'France',
 		currency: 'EUR',
 		thirdparty_code: 411000,
 		intracommunity_number: 'FR1X123456789',
@@ -803,6 +792,12 @@ await corsair.axonaut.api.companies.updateBilling({
 
 ```text
 {
+  name?: string,
+  address_contact_name?: string,
+  address_street?: string,
+  address_zip_code?: string | number,
+  address_city?: string,
+  address_country?: string,
   currency?: string,
   thirdparty_code?: string | number,
   intracommunity_number?: string,

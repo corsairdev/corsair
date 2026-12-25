@@ -1,7 +1,7 @@
 ---
 title: "Axonaut API: Contacts"
 sidebarTitle: "Contacts"
-description: "Axonaut API reference for Contacts: 7 `axonaut.api.*` operations with input and output types."
+description: "Axonaut API reference for Contacts: 8 `axonaut.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -337,11 +337,78 @@ await corsair.axonaut.api.contacts.setBillingContact({
 
 ---
 
+## setEmail
+
+`contacts.setEmail`
+
+Change the email address of a contact. If the contact gets the invoices of the company, they go to the new address, also the ones Axonaut sends by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.contacts.setEmail({
+	employeeId: 55,
+	body: { email: 'claire@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `gender` | `number \| string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `cellphone_number` | `string \| null` | No | — |
+| `job` | `string \| null` | No | — |
+| `is_billing_contact` | `boolean \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customFieldName?: JsonValue | null,
+  myCustomField?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `contacts.update`
 
-Change the name, email, phone or custom fields of a contact.
+Change the name, phone or custom fields of a contact. For the email address, use contacts.setEmail.
 
 **Risk:** `write`
 
@@ -351,7 +418,6 @@ await corsair.axonaut.api.contacts.update({
 	body: {
 		firstname: 'Claire',
 		lastname: 'Rousseau',
-		email: 'claire@axonaut.com',
 		phone_number: '0102030405',
 		cellphone_number: '0605040302',
 		custom_fields: { myCustomField: 1 },
@@ -374,7 +440,6 @@ await corsair.axonaut.api.contacts.update({
   gender?: 1 | 2,
   firstname?: string,
   lastname?: string,
-  email?: string,
   phone_number?: string,
   cellphone_number?: string,
   custom_fields?: Record<string, JsonValue>
