@@ -103,13 +103,14 @@ function refuseHidden(value: unknown, name = ''): void {
 			'A value holds [hidden] or ***, which stands for something the reply left out. Nothing was sent. Give the real value or leave the field out.',
 		);
 }
-/** Header and address values of tools, and signing secrets, are keys more often than not. Their names stay. */
+/** Header and address values of tools, and signing secrets, are keys more often than not. Their names stay. With `calls`, every address is one that Smallest AI calls. */
 // A reply can have any shape here, before its schema has seen it.
-function clean(value: unknown, part_of = ''): unknown {
-	if (Array.isArray(value)) return value.map((entry) => clean(entry, part_of));
+function clean(value: unknown, part_of = '', calls = false): unknown {
+	if (Array.isArray(value))
+		return value.map((entry) => clean(entry, part_of, calls));
 	if (typeof value !== 'object' || value === null) return value;
-	// A request that a tool or an agent makes has a method beside its address, a webhook its events.
-	const request = 'method' in value || 'subscriptions' in value;
+	// Elsewhere a request has a method beside its address, and a webhook its events.
+	const request = calls || 'method' in value || 'subscriptions' in value;
 	const { path, key, section } = value as Loose;
 	// The changes that branches.compare shows stand below the name of their section.
 	const inside = typeof section === 'string' ? section : part_of;
@@ -138,7 +139,7 @@ function clean(value: unknown, part_of = ''): unknown {
 			// What branches.compare shows of one setting.
 			if (secret && /^(before|after|from|to|old|new|a|b)(Value)?$/.test(name))
 				return [name, part && HIDDEN];
-			return [name, clean(part, inside)];
+			return [name, clean(part, inside, calls || name === 'preCallAPI')];
 		}),
 	);
 }
@@ -186,7 +187,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	refuseHidden(args);
 	return id === 'speech.create' || id === 'campaigns.exportCalls'
 		? ask(call, id, args)
-		: clean(await ask(call, id, args));
+		: clean(await ask(call, id, args), '', /^(webhooks|tools)\./.test(id));
 }
 
 /** Smallest AI knows no calling hours, so the start is checked here. */

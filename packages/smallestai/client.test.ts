@@ -232,6 +232,33 @@ test('hides signing secrets and the values an agent sends before a call', async 
 	});
 });
 
+test('hides an address also when the fields beside it are left out', async () => {
+	const url = 'https://sam:private@hooks.example.org/private?key=private';
+	replies = [
+		json({ status: true, data: { _id: 'a', url } }),
+		json({
+			status: true,
+			data: [{ toolId, definition: { url, requestBody: { a: 'private' } } }],
+		}),
+		json({
+			status: true,
+			data: {
+				preCallAPI: { url, body: { a: 'private' } },
+				_resolvedConfig: { preCallAPI: { url } },
+			},
+		}),
+	];
+	const shown = [
+		await send(options, 'webhooks.list', {}),
+		await send(options, 'tools.list', {}),
+		await send(options, 'agents.get', { agentId }),
+	];
+	expect(JSON.stringify(shown)).not.toContain('private');
+	expect(shown[0]).toMatchObject({
+		data: { url: 'https://hooks.example.org/[hidden]' },
+	});
+});
+
 test('gives back what the caller saved about a call as it is', async () => {
 	const variables = { headers: 'invoice', url: 'https://example.org/?a=1' };
 	replies = [json({ status: true, data: { variables } })];
