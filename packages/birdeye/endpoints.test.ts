@@ -16,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	// Fixtures hold whatever the vendor's example holds, so their type is open.
 	full?: Record<string, unknown>[];
 };
 const wire: Sample[] = JSON.parse(
@@ -120,6 +121,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
+	// A rejection can be anything, so it stays unknown until the check that follows.
 	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
@@ -183,6 +185,7 @@ it('leaves decimals and exponents alone while it protects long IDs', async () =>
 	);
 	const { score, big, reviewId, text } = (await app.birdeye.api.business.get({
 		businessId: '1',
+		// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 	})) as Record<string, unknown>;
 	expect({ score, big, reviewId, text }).toEqual({
 		score: 0.1234567890123456789,
@@ -295,7 +298,7 @@ it('hides the secrets of event subscriptions', async () => {
 	expect(await app.birdeye.api.subscriptions.list({})).toEqual([
 		{
 			id: 'a',
-			webhookUrl: 'https://u:***@example.org/hook?token=***',
+			webhookUrl: 'https://u:***@example.org/***?token=***',
 			eventName: 'REVIEW_CREATED',
 			customHeaders: { 'X-Auth-Token': '***' },
 		},
@@ -478,6 +481,98 @@ it('sees a refusal that comes with 200, also where the reference shows no reply'
 		mock.mockRestore();
 	}
 });
+it('hides the path of a hook address, which is a key in itself', async () => {
+	reply(
+		Response.json([
+			{
+				id: 'a',
+				webhookUrl: 'https://hooks.zapier.com/hooks/catch/123456/abcdef/',
+				eventName: 'REVIEW_CREATED',
+			},
+		]),
+	);
+	const said = await app.birdeye.api.subscriptions.list({});
+	expect(said).toMatchObject([{ webhookUrl: 'https://hooks.zapier.com/***' }]);
+	expect(
+		schemas['subscriptions.create'].input.safeParse({
+			businessId: 1,
+			body: {
+				webhookUrl: 'https://hooks.zapier.com/***',
+				eventName: 'REVIEW_CREATED',
+			},
+		}).success,
+	).toBe(false);
+});
+it('saves what a read calls websiteURL and logoURL, and turns its text back into numbers', async () => {
+	const read = wire.find((t) => t.id === 'business.get')!.response as Record<
+		string,
+		// The value is JSON whose fields differ per operation or account, so no stricter type fits.
+		unknown
+	>;
+	const mock = reply(Response.json({ code: 200, message: 'success' }));
+	await call('business.update', { businessId: 1, body: read }).catch(() => {});
+	// Parsed JSON has no type of its own. These are the fields that differ between Birdeye's read and its update.
+	const sent = JSON.parse(String(mock.mock.calls[0]![1]?.body)) as {
+		websiteUrl: string;
+		logoUrl: string;
+		coverImageUrl: string;
+		isSEOEnabled: boolean;
+		hoursOfOperations: { day: number }[];
+	};
+	expect(sent).toMatchObject({
+		websiteUrl: read.websiteURL,
+		logoUrl: read.logoURL,
+		coverImageUrl: read.coverImageURL,
+		isSEOEnabled: false,
+	});
+	expect(sent.hoursOfOperations.map((h) => h.day)).toEqual([
+		0, 1, 2, 3, 4, 5, 6,
+	]);
+	for (const name of ['websiteURL', 'logoURL', 'reviewCount', 'placeId'])
+		expect(JSON.stringify(sent)).not.toContain('"' + name + '"');
+});
+it('checks reports for any date and any company, not only those of the example', () => {
+	for (const id of [
+		'aiSearch.getVisibilityOverTime',
+		'aiSearch.getVisibilityByCompetitor',
+		'aiSearch.getShareOfVoice',
+		'aiSearch.getCitationShareByCompetitor',
+	] as Id[]) {
+		const text = JSON.stringify(wire.find((t) => t.id === id)!.response);
+		const other = text
+			.replaceAll('04/03/2026', '11/21/2026')
+			.replaceAll('Competitor A', 'Acme & Sons')
+			.replaceAll('mysite.com', 'acme.example.org');
+		expect([
+			id,
+			schemas[id].output.safeParse(JSON.parse(other)).success,
+		]).toEqual([id, true]);
+		expect([
+			id,
+			schemas[id].output.safeParse(
+				Object.fromEntries(
+					// Parsed JSON of any operation, so its fields have no common type.
+					Object.entries(JSON.parse(other) as Record<string, unknown>).map(
+						([name]) => [name, null],
+					),
+				),
+			).success,
+		]).toEqual([id, true]);
+		// A wrong shape under a new date is noticed as well.
+		if (other !== text)
+			expect([
+				id,
+				schemas[id].output.safeParse(
+					JSON.parse(
+						other.replace(
+							/("11\/21\/2026":)(\{[^{}]*\}|\{.*?\}\}|[-\d.]+)/,
+							'$1true',
+						),
+					),
+				).success,
+			]).toEqual([id, false]);
+	}
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'business.getTree')!;
@@ -505,6 +600,34 @@ it('names an unexpected field in an error, but never an address or a sentence', 
 	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
 	for (const key of ['jane@example.org', 'Call Jane Doe'])
 		expect(await said({ [key]: 1 })).not.toContain(key);
+});
+
+it('treats an undefined field as left out, everywhere', async () => {
+	for (const t of wire.filter(
+		(t) =>
+			t.risk !== 'read' &&
+			t.args.body &&
+			typeof t.args.body === 'object' &&
+			!Array.isArray(t.args.body),
+	)) {
+		const plain = schemas[t.id].input.safeParse(t.args);
+		const mock = intercept();
+		mock.mockResolvedValue(new Response('', { status: 500 }));
+		await call(t.id, {
+			...t.args,
+			nothing: undefined,
+			body: { ...(t.args.body as object), nothing: undefined },
+		}).catch(() => {});
+		expect([t.id, plain.success, mock.mock.calls.length]).toEqual([
+			t.id,
+			true,
+			1,
+		]);
+		expect(
+			String(mock.mock.calls[0]![0]) + String(mock.mock.calls[0]![1]?.body),
+		).not.toContain('nothing');
+		mock.mockRestore();
+	}
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
@@ -648,16 +771,22 @@ it.each(wire.filter((t) => t.full))(
 			await call(t.id, { ...t.args, body });
 			const sent = JSON.parse(
 				String(mock.mock.calls.at(-1)![1]?.body),
+				// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 			) as Record<string, unknown>;
-			const { readOnly = {} } = routes[t.id] as {
-				readOnly?: Record<string, unknown>;
+			const { fromRead = {} } = routes[t.id] as {
+				fromRead?: Record<string, unknown>;
 			};
-			const dropped = Object.keys(readOnly).filter(
-				(name) => readOnly[name] === 1,
-			);
-			for (const name of dropped) expect(sent).not.toHaveProperty([name]);
-			for (const name of Object.keys(body))
-				if (!(name in readOnly)) expect(sent).toHaveProperty([name]);
+			for (const name of Object.keys(body)) {
+				const rule = fromRead[name];
+				// Left out, saved under the name the change uses, or sent.
+				if (rule === 1) expect(sent).not.toHaveProperty([name]);
+				else
+					expect(sent).toHaveProperty([
+						typeof rule === 'string' && rule.startsWith('=')
+							? rule.slice(1)
+							: name,
+					]);
+			}
 			mock.mockRestore();
 		}
 	},

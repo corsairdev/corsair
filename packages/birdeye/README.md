@@ -37,7 +37,7 @@ pnpm add @corsair-dev/birdeye
 | `business.setHierarchyLevel` | `birdeye.api.business.setHierarchyLevel` | `destructive` | Place a location in the hierarchy. Send the value of every level, because the ones you send replace what is there. |
 | `business.setProfileTabs` | `birdeye.api.business.setProfileTabs` | `destructive` | Set the tabs on the public profile of a business, and where each one shows. |
 | `business.setStatus` | `birdeye.api.business.setStatus` | `destructive` | Turn a business on or off. An inactive business stops working in Birdeye. |
-| `business.update` | `birdeye.api.business.update` | `destructive` | Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out. |
+| `business.update` | `birdeye.api.business.update` | `destructive` | Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out. That includes the description and category, and Birdeye does not say whether those stay. |
 | `campaigns.getRequestUrl` | `birdeye.api.campaigns.getRequestUrl` | `write` | Get the short link of a review or survey request for one customer. It sends nothing. |
 | `competitors.addBrand` | `birdeye.api.competitors.addBrand` | `destructive` | Start following a competitor. The API can't remove one. |
 | `competitors.addLocation` | `birdeye.api.competitors.addLocation` | `destructive` | Add a location to a competitor you follow. The API can't remove one. |

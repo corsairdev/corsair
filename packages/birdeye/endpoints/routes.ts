@@ -31,10 +31,10 @@ export const routes = {
 		path: '/v1/business/{businessId}',
 		query: [],
 		description:
-			"Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out.",
+			"Change the profile of a business, which its public Birdeye page shows. Birdeye doesn't say what happens to fields you leave out, so read it with business.get first and send back everything you want to keep. Fields it can not change are accepted and left out. That includes the description and category, and Birdeye does not say whether those stay.",
 		riskLevel: 'destructive',
 		empty: false,
-		readOnly: {
+		fromRead: {
 			businessId: 1,
 			description: 1,
 			serviceAreas: { placeId: 1 },
@@ -44,11 +44,13 @@ export const routes = {
 			status: 1,
 			type: 1,
 			category: 1,
-			socialProfileURLs: { linkedinUrl: 1 },
-			websiteURL: 1,
-			logoURL: 1,
-			coverImageURL: 1,
+			socialProfileURLs: { linkedinUrl: '=linkedInUrl' },
+			websiteURL: '=websiteUrl',
+			logoURL: '=logoUrl',
+			coverImageURL: '=coverImageUrl',
 			baseUrl: 1,
+			hoursOfOperations: { day: 'number' },
+			isSEOEnabled: 'boolean',
 		},
 	},
 	'business.remove': {
@@ -1469,9 +1471,11 @@ export const routes = {
 			"Change the listing of a location on every directory. Birdeye doesn't say what happens to fields you leave out, so read it with listings.get first and send back everything you want to keep. Fields it can not change are accepted and left out.",
 		riskLevel: 'destructive',
 		empty: true,
-		readOnly: {
+		fromRead: {
 			businessInfo: { serviceAreas: { placeId: 1 } },
 			appleListing: { primaryCategoryName: 1, additionalCategoriesNames: 1 },
+			additionalInfo: { establishedYear: 'number' },
+			healthcare: { npi: 'number' },
 		},
 		noReply: true,
 	},
@@ -1632,7 +1636,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 		scope: true,
-		readOnly: {
+		fromRead: {
 			productId: 1,
 			productSku: 1,
 			locationCount: 1,

@@ -36,8 +36,8 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
-	if ('readOnly' in route)
-		args = { ...args, body: withoutRead(args.body, route.readOnly) };
+	if ('fromRead' in route)
+		args = { ...args, body: fitRead(args.body, route.fromRead) };
 	const fields =
 		'preset' in route
 			? { ...(args.body as object), ...route.preset }
@@ -189,6 +189,7 @@ const meaning: Record<string, number> = {
 	1033: 403,
 	1011: 404,
 };
+// The vendor's JSON before a schema has read it, so its type is not known yet.
 function errorInfo(data: unknown) {
 	const v =
 		data && typeof data === 'object' && !Array.isArray(data)
@@ -217,6 +218,8 @@ function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
 		if (url.password) url.password = HIDDEN;
+		// Anyone who has a hook address such as /hooks/catch/123/abc can post to it, so the path is hidden as well.
+		if (url.pathname.length > 1) url.pathname = '/' + HIDDEN;
 		for (const name of new Set(url.searchParams.keys()))
 			url.searchParams.set(name, HIDDEN);
 		return url.href === new URL(value).href ? value : url.href;
@@ -249,22 +252,34 @@ function keepDigits(text: string) {
 	);
 }
 
-// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
-type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
-function withoutRead(value: unknown, tree: ReadOnly): unknown {
-	if (Array.isArray(value))
-		return value.map((entry) => withoutRead(entry, tree));
+// How a record from a read has to change before it is sent back. 1 leaves a field out, =name saves it under the name
+// the change uses, a type turns text such as "7" into it, and * is for any name. A list applies to each entry.
+type Rules = { readonly [name: string]: 1 | string | Rules };
+// Any JSON can sit in a record, so the values stay unknown until a rule names their type.
+function fitRead(value: unknown, rules: Rules): unknown {
+	if (Array.isArray(value)) return value.map((entry) => fitRead(entry, rules));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([name]) => tree[name] !== 1)
-			.map(([name, part]) => {
-				const below = tree[name];
-				return [
+		Object.entries(value).flatMap(([name, part]): [string, unknown][] => {
+			const rule = rules[name] ?? rules['*'];
+			if (rule === undefined) return [[name, part]];
+			if (rule === 1) return [];
+			if (typeof rule === 'object') return [[name, fitRead(part, rule)]];
+			if (rule.startsWith('='))
+				return rule.slice(1) in value ? [] : [[rule.slice(1), part]];
+			return [
+				[
 					name,
-					typeof below === 'object' ? withoutRead(part, below) : part,
-				];
-			}),
+					rule === 'number' && typeof part === 'string'
+						? Number(part)
+						: rule === 'boolean' && typeof part === 'string'
+							? part === 'true'
+							: rule === 'string' && typeof part === 'number'
+								? String(part)
+								: part,
+				],
+			];
+		}),
 	);
 }
 
