@@ -85,6 +85,21 @@ describe('periods', () => {
 			expect(sent).not.toHaveBeenCalled();
 		},
 	);
+	it.each(['2024-01-01T99', '2024-01-01T00+99:99', '2024-01-01T00-05:60'])(
+		'refuses the hour or time zone in %s, which does not exist',
+		async (start) => {
+			const sent = answer(rows(0));
+			await expect(
+				datasets.getData({
+					route: 'x',
+					columns: ['value'],
+					frequency: 'local-hourly',
+					start,
+				}),
+			).rejects.toThrow('start: use 2024');
+			expect(sent).not.toHaveBeenCalled();
+		},
+	);
 	it('knows the frequency of the named lists', async () => {
 		const sent = answer(rows(0));
 		await expect(
