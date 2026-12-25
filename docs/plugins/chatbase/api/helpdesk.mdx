@@ -1,0 +1,305 @@
+---
+title: "Chatbase API: Helpdesk"
+sidebarTitle: "Helpdesk"
+description: "Chatbase API reference for Helpdesk: 5 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listActivity
+
+`helpdesk.listActivity`
+
+Read what each operator worked on, piece by piece, for up to 31 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.helpdesk.listActivity({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	startDate: '2026-12-01',
+	endDate: '2026-12-07',
+	timezone: 'America/New_York',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 1000, default 100) |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD), as a calendar day in timezone. At most 396 days ago. |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today in timezone, and at most 31 days from startDate counting both. |
+| `timezone` | `string` | Yes | IANA time zone that decides where each day starts and ends, the same as the time zone picker on the dashboard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  operator?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  kind?: string | null,
+  ticketNumber?: number | null,
+  startedAt?: string | null,
+  lastSeenAt?: string | null,
+  endedAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttendance
+
+`helpdesk.listAttendance`
+
+Read when each operator worked against their shift, for up to 31 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.helpdesk.listAttendance({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	startDate: '2026-12-01',
+	endDate: '2026-12-07',
+	timezone: 'America/New_York',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 1000, default 100) |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD), as a calendar day in timezone. At most 396 days ago. |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today in timezone, and at most 31 days from startDate counting both. |
+| `timezone` | `string` | Yes | IANA time zone that decides where each day starts and ends, the same as the time zone picker on the dashboard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  operator?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  shiftNumber?: number | null,
+  shiftCount?: number | null,
+  shiftName?: string | null,
+  scheduledStart?: string | null,
+  scheduledEnd?: string | null,
+  timeScheduledMinutes?: number | null,
+  loggedStart?: string | null,
+  loggedEnd?: string | null,
+  sessions?: {
+    start?: string | null,
+    end?: string | null
+  }[] | null,
+  timeLoggedMinutes?: number | null,
+  productiveTimeMinutes?: number | null,
+  breaksMinutes?: number | null,
+  lateMinutes?: number | null,
+  leftEarlyMinutes?: number | null,
+  overtimeMinutes?: number | null,
+  unplannedTimeOff?: boolean | null,
+  plannedTimeOff?: boolean | null,
+  plannedTimeOffMinutes?: number | null,
+  occupancyPercent?: number | null,
+  adherencePercent?: number | null,
+  conformancePercent?: number | null,
+  utilizationPercent?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`helpdesk.listFields`
+
+List the custom ticket fields with their options.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.helpdesk.listFields({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  internalLabel?: string | null,
+  externalLabel?: string | null,
+  type?: string | null,
+  isList?: boolean | null,
+  options?: {
+    id?: string | null,
+    internalLabel?: string | null,
+    externalLabel?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatuses
+
+`helpdesk.listStatuses`
+
+List the ticket statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.helpdesk.listStatuses({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  externalLabel?: string | null,
+  internalLabel?: string | null,
+  color?: string | null,
+  isDefault?: boolean | null,
+  position?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTeams
+
+`helpdesk.listTeams`
+
+List the Help Desk teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.helpdesk.listTeams({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  memberCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

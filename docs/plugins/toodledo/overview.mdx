@@ -1,0 +1,157 @@
+---
+title: "Toodledo plugin"
+sidebarTitle: "Overview"
+description: "Manage tasks, notes, outlines, custom lists, folders, contexts, goals and locations in Toodledo."
+---
+
+Use **Toodledo** through Corsair: one client, typed API calls.
+
+Register an app for free on [Toodledo's API page](https://api.toodledo.com/3/account/doc_register.php), with the redirect URL Corsair shows you. Save the client ID and secret, then sign in. Corsair renews the sign-in by itself. If nobody uses it for 30 days, Toodledo ends it and you sign in again.
+
+`tasks.list` returns the common fields of a task. Name others in `fields`. Folder, context, goal and location are IDs from `folders.list`, `contexts.list`, `goals.list` and `locations.list`.
+
+Give due and start dates as `YYYY-MM-DD`. The other times are Unix seconds, and `after` finds what changed since one of them. Toodledo stores times of day without a time zone.
+
+You can add, edit or delete 50 records in one call. The answer has `done` with what was saved and `failed` with the place and reason of each one that wasn't.
+
+Outlines, lists and rows have a `version`. Read the record first and send its version with your edit. Toodledo refuses an edit of an older version.
+
+Toodledo allows 100 calls with one token and 10 new tokens an hour. When a token is used up, Corsair gets a new one and sends the call again. Subtasks need a paid Toodledo plan.
+
+Sharing tasks and reading collaborators are left out, because Toodledo's terms don't let an app pass on other people's contact details. Toodledo has no webhooks.
+
+**What you get:**
+
+- 48 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/toodledo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/toodledo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/toodledo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/toodledo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { toodledo } from '@corsair-dev/toodledo';
+
+export const corsair = createCorsair({
+	plugins: [
+		toodledo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Register an app for free at api.toodledo.com/3/account/doc_register.php with the redirect URL shown here. Copy its client ID and secret.
+
+```ts
+toodledo()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for toodledo. Until both are enabled, use your own OAuth app.
+
+```ts
+toodledo({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'toodledo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read your account, with the time each section last changed**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.toodledo.api.account.get({});
+```
+
+
+**Add tasks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.toodledo.api.tasks.create({
+	tasks: [{ title: 'My Task' }, { title: 'Another', star: 1, ref: '98765' }],
+	fields: ['folder', 'star'],
+});
+```
+
+
+See the full list on the [API](/plugins/toodledo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/toodledo/api">
+    Every `toodledo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

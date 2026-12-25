@@ -1,0 +1,181 @@
+---
+title: "Dotdigital API: Marketing Email"
+sidebarTitle: "Marketing Email"
+description: "Dotdigital API reference for Marketing Email: 2 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`marketingEmail.send`
+
+Send a marketing email to one contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.marketingEmail.send({
+	to: 'alex@example.org',
+	content: {
+		source: 'template',
+		campaignId: 1024,
+		personalizationValues: [{ name: 'FIRSTNAME', value: 'Alex' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | Yes | The email address to send the email to. |
+| `from` | `string` | No | The From address for your email. You can add an optional friendly name using the format: *&#123;Friendly name&#125;* e.g. `Acme ` Note: _The From address must already be added to your account. |
+| `content` | `object` | Yes | — |
+| `attachments` | `object[]` | No | Files as links, file IDs or base64 |
+| `metadata` | `Record<string, any>` | No | Any additional metadata to be associated with the email. This is included on any related webhooks for correlation purposes. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  source: html,
+  subject: string,
+  htmlContent: string
+} | {
+  source: template,
+  campaignId: number,
+  personalizationValues?: {
+    name: string,
+    value: string
+  }[],
+  tags?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendBatch
+
+`marketingEmail.sendBatch`
+
+Send many marketing emails. The reply says which went out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.marketingEmail.sendBatch({
+	emails: [{
+		to: 'alex@example.org',
+		content: { source: 'html', subject: 'New products', htmlContent: '<html><body><h1>New products</h1><a href="http://$unsub$">Unsubscribe</a></body></html>' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | Emails to send. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  to: string,
+  from?: string,
+  content: {
+    source: html,
+    subject: string,
+    htmlContent: string
+  } | {
+    source: template,
+    campaignId: number,
+    personalizationValues?: {
+      name: string,
+      value: string
+    }[],
+    tags?: string[]
+  },
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[],
+  metadata?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  sent?: number | string | null,
+  uncontactable?: number | string | null,
+  failed?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | string | null,
+  status?: string | number | boolean | null,
+  failures?: {
+    failureCode?: string | number | boolean | null,
+    description?: string | number | boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
