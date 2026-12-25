@@ -1,0 +1,303 @@
+---
+title: "Mitti (SafetyCulture) API: Maintenance"
+sidebarTitle: "Maintenance"
+description: "Mitti (SafetyCulture) API reference for Maintenance: 3 `safetyculture.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`maintenance.list`
+
+List which assets need service, and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.maintenance.list({
+	body: {
+		page_size: 50,
+		filter: {
+			service_statuses: ['ASSET_SERVICE_STATUS_OVERDUE'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page_token?: string,
+  page_size?: number,
+  filter?: {
+    site_ids?: string[],
+    asset_ids?: string[],
+    program_ids?: string[],
+    type_ids?: string[],
+    service_statuses?: (ASSET_SERVICE_STATUS_OVERDUE | ASSET_SERVICE_STATUS_DUE_SOON | ASSET_SERVICE_STATUS_SCHEDULED | ASSET_SERVICE_STATUS_DATA_MISSING)[]
+  },
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  asset_summary?: {
+    id?: number | string | null,
+    label?: string | null,
+    description?: string | null,
+    metadata?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    state?: string | null,
+    type?: {
+      name?: string | null,
+      type_id?: number | string | null,
+      type?: string | null
+    } | null,
+    site?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    display_name?: string | null,
+    profile_image?: {
+      id?: number | string | null,
+      token?: string | null,
+      filename?: string | null,
+      media_type?: string | null
+    } | null,
+    user_has_access?: boolean | null
+  } | null,
+  program_summary?: {
+    id?: number | string | null,
+    name?: string | null,
+    state?: string | null
+  } | null,
+  plan_summary?: {
+    id?: number | string | null,
+    name?: string | null,
+    interval?: {
+      interval?: {
+        unit_value?: {
+          value?: JsonValue | null,
+          unit?: JsonValue | null
+        } | null,
+        timestamp?: JsonValue | null
+      } | null,
+      is_recurring?: boolean | null,
+      due_soon?: {
+        unit_value?: {
+          value?: JsonValue | null,
+          unit?: JsonValue | null
+        } | null,
+        timestamp?: JsonValue | null
+      } | null,
+      type?: string | null
+    } | null,
+    state?: string | null,
+    description?: string | null
+  } | null,
+  last_service?: {
+    unit_value?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    timestamp?: string | null
+  } | null,
+  next_service?: {
+    unit_value?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    timestamp?: string | null
+  } | null,
+  current_reading?: {
+    unit_value?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    timestamp?: string | null
+  } | null,
+  due_in_value?: {
+    unit_value?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    timestamp?: string | null
+  } | null,
+  service_status?: string | null,
+  last_service_timestamp?: string | null,
+  current_reading_timestamp?: string | null,
+  current_reading_source?: string | null,
+  open_action_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`maintenance.listHistory`
+
+List the past service of an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.maintenance.listHistory({
+	asset_id: '3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44',
+	body: { page_size: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number \| string` | Yes | The identifier of the asset. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  plan_id?: number | string,
+  page_token?: string,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  user?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  service_value?: {
+    unit_value?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    timestamp?: string | null
+  } | null,
+  created_at?: string | null,
+  asset_id?: number | string | null,
+  plan_id?: number | string | null,
+  service_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrograms
+
+`maintenance.listPrograms`
+
+List the maintenance programs.
+
+**Risk:** `read`
+
+```ts
+await corsair.safetyculture.api.maintenance.listPrograms({
+	body: { page_size: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page_token?: string,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `program_details` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="program_details full type">
+
+```text
+{
+  program?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null
+  } | null,
+  assets_count?: number | string | null,
+  plans_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,143 @@
+---
+title: "Double plugin"
+sidebarTitle: "Overview"
+description: "Run a bookkeeping practice in Double (formerly Keeper): clients, month-end closes, tasks, client questions, files, contacts, tax organizers, financial reports, metrics and time."
+---
+
+Use **Double** through Corsair: one client, typed API calls.
+
+In Double, open Practice Settings, then Practice Management, then General, and choose Create API key. Only a super admin can do this. Copy the client ID and client secret at once: Double shows them only then.
+
+The key works for the whole practice. Lists take limit and offset; the matching count operation says how many there are.
+
+Clients see some things at once: posts, published organizers, and files in a folder that shows in the client portal. Creating a user sends an invitation by email.
+
+Reports come from the ledger, QuickBooks or Xero, and each can be read once in 5 minutes for each client. Double allows 250 calls a minute and 500 in 5 minutes. Tax organizers need the Tax Suite.
+
+Double can call an address when something changes, but its reference describes neither a signature nor the content of those calls. So this plugin manages webhooks and has no events of its own.
+
+[Double API reference](https://api.doublehq.com/api-docs/swagger.json)
+
+**What you get:**
+
+- 110 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/doublehq better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/doublehq better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/doublehq better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/doublehq better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { doublehq } from '@corsair-dev/doublehq';
+
+export const corsair = createCorsair({
+	plugins: [
+		doublehq({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Double credentials for the selected tenant and account. Supply `api_key` or `client_id`, `client_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+doublehq({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'doublehq',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List clients**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.doublehq.api.clients.list({ limit: 50 });
+```
+
+
+**Create a task for a client**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.doublehq.api.customTasks.create({ taskName: 'Collect the bank statements', clientId: 311, dueDate: '2027-06-01' });
+```
+
+
+See the full list on the [API](/plugins/doublehq/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/doublehq/api">
+    Every `doublehq.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

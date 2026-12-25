@@ -1,0 +1,171 @@
+---
+title: "Snov.io API: Lists"
+sidebarTitle: "Lists"
+description: "Snov.io API reference for Lists: 3 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Create an empty prospect list.
+
+**Risk:** `write`
+
+```ts
+await corsair.snovio.api.lists.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  data?: {
+    id?: string | number | null
+  } | JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`lists.list`
+
+List prospect lists, also deleted ones (isDeleted).
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.lists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  contacts?: number | string | null,
+  isDeleted?: boolean | number | string | null,
+  creationDate?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  deletionDate?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProspects
+
+`lists.listProspects`
+
+List the people on a list, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.lists.listProspects({ listId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | ID of the list. |
+| `page` | `number` | No | Page number, from 1. |
+| `perPage` | `number` | No | People per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `list` | `object \| JsonValue[] \| null` | No | — |
+| `prospects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | number | null,
+  contacts?: number | string | null,
+  creationDate?: {
+    date?: string | number | null,
+    timezone_type?: number | string | null,
+    timezone?: string | number | null
+  } | JsonValue[] | null,
+  emailsCount?: JsonValue | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="prospects full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  emails?: {
+    email?: string | number | null,
+    probability?: number | string | null,
+    isVerified?: boolean | number | string | null,
+    jobStatus?: string | number | null,
+    domainType?: string | number | null,
+    isValidFormat?: boolean | number | string | null,
+    isDisposable?: boolean | number | string | null,
+    isWebmail?: boolean | number | string | null,
+    isGibberish?: boolean | number | string | null,
+    smtpStatus?: number | string | null
+  }[] | null,
+  customFields?: Record<string, JsonValue> | JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

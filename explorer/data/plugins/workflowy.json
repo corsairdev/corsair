@@ -1,0 +1,359 @@
+{
+  "id": "workflowy",
+  "displayName": "Workflowy",
+  "description": "Read and change a Workflowy outline: list, add, edit, move, complete, mirror and delete bullets.",
+  "npmPackageName": "@corsair-dev/workflowy",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://workflowy.com/api-reference/",
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      }
+    },
+    "check": {
+      "op": "targets.list"
+    }
+  },
+  "api": [
+    {
+      "path": "workflowy.api.nodes.complete",
+      "shortPath": "nodes.complete",
+      "description": "Mark a bullet as completed. For a mirror, the original is completed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.create",
+      "shortPath": "nodes.create",
+      "description": "Add a bullet. An empty line in the name starts a child bullet under the first one. Markdown works: **bold**, [text](address), # heading, - [ ] to-do, [2027-01-15] for a date. A calendar day is made if it is not there yet. If the place is shared, everyone it is shared with sees it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parent_id?: string, name: string, note?: string, layoutMode?: bullets | todo | h1 | h2 | h3 | code-block | quote-block, position?: top | bottom | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.delete",
+      "shortPath": "nodes.delete",
+      "description": "Permanently delete a bullet with everything under it. This cannot be undone. If it is a mirror, the original stays. It is refused as long as it, or any bullet under it, still has mirrors: delete those first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.deleteMirror",
+      "shortPath": "nodes.deleteMirror",
+      "description": "Remove a mirror. The original bullet stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.export",
+      "shortPath": "nodes.export",
+      "description": "Read every bullet of the outline as one flat list. parent_id and priority give the tree. The reply can be very large, and Workflowy allows this once a minute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string, parent_id?: string | null, name?: string | null, note?: string | null, priority?: number | null, completed?: boolean | null, data?: { layoutMode?: string | null, mirror?: { origin_id?: string | null, mirror_ids?: string[] | null } | null } | null, createdAt?: number | null, modifiedAt?: number | null, completedAt?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.get",
+      "shortPath": "nodes.get",
+      "description": "Read one bullet with its note and state. The ID can also be a word such as today, or a date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "node",
+            "optional": false,
+            "type": "{ id: string, parent_id?: string | null, name?: string | null, note?: string | null, priority?: number | null, completed?: boolean | null, data?: { layoutMode?: string | null, mirror?: { origin_id?: string | null, mirror_ids?: string[] | null } | null } | null, createdAt?: number | null, modifiedAt?: number | null, completedAt?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.list",
+      "shortPath": "nodes.list",
+      "description": "List the bullets directly under a node, or at the top level. They come in no order: sort them by priority. A date without a node yet gives \"not found\". A mirror can contain itself, so skip IDs you have already read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string",
+            "description": "A node ID, its address, a shortcut, inbox, today, tomorrow, next_week, a date such as 2027-01-15, or None for the top level."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string, parent_id?: string | null, name?: string | null, note?: string | null, priority?: number | null, completed?: boolean | null, data?: { layoutMode?: string | null, mirror?: { origin_id?: string | null, mirror_ids?: string[] | null } | null } | null, createdAt?: number | null, modifiedAt?: number | null, completedAt?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.mirror",
+      "shortPath": "nodes.mirror",
+      "description": "Put a live copy of a bullet in another place. Editing one changes all of them. If the new place is shared, everyone it is shared with sees the bullet and all that is under it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parent_id: string, position?: top | bottom }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "origin_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.move",
+      "shortPath": "nodes.move",
+      "description": "Move a bullet with everything under it. Without position it goes to the top. It cannot go under itself, and under a mirror it goes under the original. If the new place is shared, everyone it is shared with sees the bullet and all that is under it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parent_id: string, position?: top | bottom | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.uncomplete",
+      "shortPath": "nodes.uncomplete",
+      "description": "Mark a completed bullet as open again.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.nodes.update",
+      "shortPath": "nodes.update",
+      "description": "Change the text, note or layout of a bullet. What you leave out stays, and new text replaces the old. The name takes HTML: <b>, <i>, <s>, <code> and <a>. A change to a mirror changes the original and every other mirror.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, note?: string, layoutMode?: bullets | todo | h1 | h2 | h3 | code-block | quote-block }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "workflowy.api.targets.list",
+      "shortPath": "targets.list",
+      "description": "List the shortcuts of the account, and built-in places such as the inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targets",
+            "optional": false,
+            "type": "{ key: string, type: string, name?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
