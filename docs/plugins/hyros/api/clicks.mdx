@@ -1,0 +1,56 @@
+---
+title: "HYROS API: Clicks"
+sidebarTitle: "Clicks"
+description: "HYROS API reference for Clicks: 1 `hyros.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clicks.create`
+
+Record a click, and a lead when you give an email. It counts in attribution, and nothing here can delete it. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.clicks.create({ referrerUrl: 'landing.page.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrerUrl` | `string` | Yes | The URL for the click. |
+| `sessionId` | `string \| number` | No | Unique string representing the lead session. |
+| `previousUrl` | `string` | No | — |
+| `userAgent` | `string` | No | — |
+| `ip` | `string` | No | — |
+| `sourceLinkTag` | `string` | No | A @tag representing the ad. Must start with @. |
+| `isOrganic` | `boolean` | No | Marks the source this click is attributed to as organic: the same flag as isOrganic when creating a source. Normally paired with sourceLinkTag for an organic link. |
+| `integrationType` | `GOOGLE \| GOOGLE_V2 \| FACEBOOK \| TIKTOK \| SNAPCHAT \| LINKEDIN \| TWITTER \| PINTEREST \| BING` | No | Subset of AdspendType accepted when creating a click. |
+| `adSourceId` | `string \| number` | No | Id of the group of ads. Required if integrationType is present. - Facebook: adset id · Google: campaign id · TikTok: ad group id · Snapchat: ad squad id · LinkedIn: campaign id |
+| `adspendAdId` | `string \| number` | No | Id of the ad. Only for Facebook and Google. |
+| `adSourceClickId` | `string \| number` | No | Click id in the ad platform. Used for offline conversions (Facebook, Google, TikTok, Snapchat). |
+| `email` | `string` | No | — |
+| `phones` | `string[]` | No | — |
+| `tag` | `string` | No | Tag to apply to the lead. |
+| `date` | `string \| string \| string` | No | Date when the click was made. Allowed formats: yyyy-MM-ddTHH:mm:ssZ, yyyy-MM-ddTHH:mmZ, yyyy-MM-ddTHH:mm:ss+HH:mm, yyyy-MM-ddTHH:mm+HH:mm, yyyy-MM-ddTHH:mm:ss, yyyy-MM-ddTHH:mm, yyyy-MM-dd Without a time zone offset the date is stored as UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

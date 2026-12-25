@@ -1,0 +1,827 @@
+---
+title: "HYROS webhooks"
+sidebarTitle: "Webhooks"
+description: "HYROS incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The HYROS plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/hyros/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `attributed` (`call.attributed`)
+- `lead`
+  - `optedIn` (`lead.optedIn`)
+  - `optedInFirstTime` (`lead.optedInFirstTime`)
+  - `originAssigned` (`lead.originAssigned`)
+  - `stageChanged` (`lead.stageChanged`)
+  - `tagAdded` (`lead.tagAdded`)
+  - `tagRemoved` (`lead.tagRemoved`)
+- `sale`
+  - `attributed` (`sale.attributed`)
+  - `refunded` (`sale.refunded`)
+- `subscription`
+  - `created` (`subscription.created`)
+  - `statusChanged` (`subscription.statusChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Attributed
+
+`call.attributed`
+
+A sales call was assigned to a lead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `call.attributed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        call: {
+            attributed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Lead
+
+### Opted In
+
+`lead.optedIn`
+
+A lead opted in again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lead.opted.in` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        lead: {
+            optedIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opted In First Time
+
+`lead.optedInFirstTime`
+
+A lead opted in for the first time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lead.opted.in.first.time` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        lead: {
+            optedInFirstTime: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Origin Assigned
+
+`lead.originAssigned`
+
+A lead was recognized as the origin of another lead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lead.origin.assigned` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        lead: {
+            originAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stage Changed
+
+`lead.stageChanged`
+
+The current stage of a lead changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lead.stage.changed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        lead: {
+            stageChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Added
+
+`lead.tagAdded`
+
+Tags were added to a lead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lead.tag.added` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        lead: {
+            tagAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Removed
+
+`lead.tagRemoved`
+
+Tags were removed from a lead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `lead.tag.removed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        lead: {
+            tagRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sale
+
+### Attributed
+
+`sale.attributed`
+
+A sale was assigned to a lead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `sale.attributed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        sale: {
+            attributed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`sale.refunded`
+
+A sale was refunded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `sale.refunded` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        sale: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Created
+
+`subscription.created`
+
+A subscription was seen for the first time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        subscription: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`subscription.statusChanged`
+
+The status of a subscription changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.status.changed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `sentAt` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `leadId` | `string` | No | — |
+| `originLeadId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `fromStage` | `string` | No | — |
+| `toStage` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: sale.attributed | sale.refunded | lead.opted.in | lead.opted.in.first.time | lead.origin.assigned | lead.stage.changed | lead.tag.added | lead.tag.removed | call.attributed | subscription.created | subscription.status.changed,
+  eventId: string,
+  sentAt: string,
+  webhookId: string,
+  id?: string,
+  orderId?: string,
+  leadId?: string,
+  originLeadId?: string,
+  productId?: string,
+  status?: string,
+  fromStage?: string,
+  toStage?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hyros({
+    webhookHooks: {
+        subscription: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

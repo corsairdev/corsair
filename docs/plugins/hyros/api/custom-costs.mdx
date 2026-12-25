@@ -1,0 +1,179 @@
+---
+title: "HYROS API: Custom Costs"
+sidebarTitle: "Custom Costs"
+description: "HYROS API reference for Custom Costs: 4 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customCosts.create`
+
+Add a cost to sources, once or for each day. Profit and ROAS in reports include it. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.customCosts.create({
+	startDate: '2024-12-25T00:00:00.000Z',
+	frequency: 'DAILY',
+	cost: 999.5,
+	tags: ['@instagram', '@facebook'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Descriptive label for the cost. |
+| `startDate` | `string \| string \| string` | Yes | Start date in ISO 8601 format. If no time is provided, the start of the day is used. The time zone offset is discarded rather than converted, so the date is stored exactly as written. |
+| `endDate` | `string \| string \| string` | No | End date in ISO 8601 format. For ONE_TIME costs it is set to the start date. The time zone offset is discarded rather than converted, so the date is stored exactly as written. |
+| `frequency` | `DAILY \| ONE_TIME` | Yes | — |
+| `cost` | `number` | Yes | Must be greater than zero. Currency matches Hyros account settings. |
+| `tags` | `string[]` | Yes | Source tags to assign the costs to. Maximum of 10 tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`customCosts.delete`
+
+Delete a cost that was added by hand.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.customCosts.delete({ id: 'sle-6b86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Custom cost id to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customCosts.list`
+
+List the costs that were added by hand.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.customCosts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of custom cost ids. Maximum of 50 ids. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only costs active on or after this date will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only costs active on or before this date will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `pageSize` | `number` | No | Maximum number of custom costs per page. Range 1-250. Defaults to 50. |
+| `pageId` | `string \| number` | No | ID of the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  cost?: number | string | null,
+  frequency?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  tags?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`customCosts.replace`
+
+Replace a cost. Send every field, because one you leave out is cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.customCosts.replace({
+	id: 'sle-6b86',
+	startDate: '2024-12-25T00:00:00.000Z',
+	frequency: 'DAILY',
+	cost: 1299.5,
+	tags: ['@instagram', '@facebook'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the custom cost to update. |
+| `name` | `string` | No | Descriptive label for the cost. |
+| `startDate` | `string \| string \| string` | Yes | Start date in ISO 8601 format. If no time is provided, the start of the day is used. The time zone offset is discarded rather than converted, so the date is stored exactly as written. |
+| `endDate` | `string \| string \| string` | No | End date in ISO 8601 format. For ONE_TIME costs it is set to the start date. The time zone offset is discarded rather than converted, so the date is stored exactly as written. |
+| `frequency` | `DAILY \| ONE_TIME` | Yes | — |
+| `cost` | `number` | Yes | Must be greater than zero. Currency matches Hyros account settings. |
+| `tags` | `string[]` | Yes | Source tags to assign the costs to. Maximum of 10 tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

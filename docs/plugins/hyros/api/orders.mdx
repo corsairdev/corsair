@@ -1,0 +1,198 @@
+---
+title: "HYROS API: Orders"
+sidebarTitle: "Orders"
+description: "HYROS API reference for Orders: 3 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Record an order with its items, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.orders.create({
+	items: [{ name: 'Course', price: 99.5, quantity: 1 }],
+	email: 'ana@example.com',
+	orderId: '1042',
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email associated with the lead. Required if no phone number is provided. |
+| `parentEmail` | `string` | No | Email of the origin lead. If present, the sale will be attributed to the origin lead. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `leadIps` | `string[]` | No | IPs of the customer that made the purchase for ad attribution. Maximum of 3 ips. |
+| `stage` | `string` | No | — |
+| `phoneNumbers` | `string[]` | No | Required if no email is provided. |
+| `orderId` | `string \| number` | No | Identifier by which sales will be grouped. Only letters, numbers, underscores, hyphens, periods, and colons. No spaces. |
+| `externalSubscriptionId` | `string \| number` | No | — |
+| `cartId` | `string \| number` | No | — |
+| `provider` | `string` | No | Integration the order's sales are recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API), the same values integrationType takes in Update Order. Case-sensitive. A value that is not an integration name is not rejected; the sales are recorded under API, as when the field is omitted. |
+| `date` | `string \| string \| string` | No | ISO 8601 date when the transaction was processed. Defaults to current date. Without a time zone offset the date is stored as UTC. |
+| `shippingCost` | `number` | No | Shipping cost distributed across items. Default is 0. |
+| `taxes` | `number` | No | Order taxes distributed across items. Default is 0. |
+| `orderDiscount` | `number` | No | Discount applied to the complete order, distributed evenly across all line items. |
+| `hardCost` | `number` | No | A cost the merchant pays out of the order total, typically payment-processor fees (e.g. Stripe). Distributed evenly across the line items and reported as part of the sale hard cost, lowering net profit. Unlike taxes and shippingCost it is not added to the order revenue, because the buyer did not pay it. Must not be negative. Default is 0. |
+| `priceFormat` | `DECIMAL \| INTEGER` | No | Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string. |
+| `currency` | `string` | No | Currency code (e.g. EUR). Defaults to Hyros account setup. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  price: number,
+  externalId?: string | number,
+  quantity?: number,
+  sku?: string,
+  costOfGoods?: number,
+  taxes?: number,
+  itemDiscount?: number,
+  packages?: string[],
+  isRebill?: boolean,
+  tag?: string,
+  categoryName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## refund
+
+`orders.refund`
+
+Record a refund of an order, in full or of refundedAmount. The income of the lead changes; costs, taxes and shipping stay. No money moves. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.orders.refund({ id: 'sle-6b86', refundedAmount: '49.90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Order id to be refunded. |
+| `refundedAmount` | `string` | No | Amount to be refunded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Replace the items of an order. The sales it had are deleted and made again from the items you send, so send all of them. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.orders.update({
+	id: 'sle-6b86',
+	items: [{
+		name: 'T-Shirt - Blue',
+		price: 15.5,
+		costOfGoods: 2.25,
+		externalId: '18294892740',
+		quantity: 2,
+		sku: 'DEPOR-XYZ-BLN-41',
+		taxes: 2.5,
+		itemDiscount: 2.5,
+		isRebill: false,
+		tag: '$premiun-t-shirt-blue',
+		categoryName: 'premium store',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Identifier of the order to update. By default this is the order id used during creation. When integrationType is provided in the body, this value is matched against the externalId of any item belonging to the order (the id of its sale events, as returned by GET /api/v1.0/leads/journey with includeEvents=true), or against the order id when no item of that integration carries it. Either way, only the order's sales from that integration are updated. |
+| `integrationType` | `string` | No | External integration the order belongs to (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API). Case-sensitive: any other value is rejected. When present, the path id is matched against an item externalId for that integration, or against the order id when no item matches, and only that integration's sales of the order are updated. When omitted, the path id is matched against the order id; if the order holds sales from more than one integration the request is rejected, and integrationType must be sent to choose one. |
+| `stage` | `string` | No | Stage to apply to the customer's lead. |
+| `externalSubscriptionId` | `string \| number` | No | — |
+| `cartId` | `string \| number` | No | — |
+| `shippingCost` | `number` | No | Shipping cost distributed across items. Default is 0. |
+| `taxes` | `number` | No | Order taxes distributed across items. Default is 0. |
+| `orderDiscount` | `number` | No | Discount applied to the complete order, distributed evenly across all line items. |
+| `hardCost` | `number` | No | A cost the merchant pays out of the order total, typically payment-processor fees (e.g. Stripe). Distributed evenly across the line items and reported as part of the sale hard cost, lowering net profit; it is not added to the order revenue. If omitted, the value already stored on the order's sales is kept, so a later call can attach the fee without resending it. Send 0 to clear it. Must not be negative. |
+| `priceFormat` | `DECIMAL \| INTEGER` | No | Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string. |
+| `currency` | `string` | No | Currency code (e.g. EUR). Defaults to Hyros account setup. |
+| `items` | `object[]` | Yes | New items list. The existing items of the order will be replaced by this list. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  price: number,
+  externalId?: string | number,
+  quantity?: number,
+  sku?: string,
+  costOfGoods?: number,
+  taxes?: number,
+  itemDiscount?: number,
+  packages?: string[],
+  isRebill?: boolean,
+  tag?: string,
+  categoryName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,413 @@
+---
+title: "HYROS API: Sales"
+sidebarTitle: "Sales"
+description: "HYROS API reference for Sales: 4 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countBySource
+
+`sales.countBySource`
+
+Count sales by the tag of their first or last source.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.sales.countBySource({ attribute: 'LAST_SOURCE_TAG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribute` | `FIRST_SOURCE_TAG \| LAST_SOURCE_TAG` | Yes | The attribute to group the sales by. - FIRST_SOURCE_TAG, groups by the tag of the first source the sale was attributed to. Each group carries the source it belongs to under details.source. - LAST_SOURCE_TAG, groups by the tag of the last source the sale was attributed to. Each group carries the source it belongs to under details.source. |
+| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most sales first. A group is one value of the attribute. Must be between 1 and 1000. |
+| `ids` | `string[]` | No | List of sales ids to count. At most 50 can be provided. |
+| `emails` | `string[]` | No | List of emails or email prefixes to filter sales by. At most 50 can be provided. |
+| `leadIds` | `string[]` | No | List of lead ids to filter sales by. At most 50 can be provided. |
+| `productTags` | `string[]` | No | List of product tags to filter sales by. At most 20 can be provided. |
+| `firstSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose first source has any of these tags are counted. Tags must match exactly. When lastSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
+| `lastSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose last source has any of these tags are counted. Tags must match exactly. When firstSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
+| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Count only recurring sales, only non-recurring ones, or both. |
+| `saleRefundedState` | `REFUNDED \| NON_REFUNDED \| ALL` | No | Count only refunded sales, only non-refunded ones, or both. It reads the state the sale is in today, not when it was refunded. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales made on or after this date are counted. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only sales made on or before this date are counted. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales modified on or after this date are counted. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `updatedToDate` | `string \| string \| string` | No | ISO 8601 date. Only sales modified on or before this date are counted. Cannot be earlier than updatedFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  groups?: {
+    key?: string | number | null,
+    count?: number | string | null,
+    details?: {
+      name?: string | number | null,
+      organic?: boolean | number | string | null,
+      disregarded?: boolean | number | string | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  remainingCount?: number | string | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sales.delete`
+
+Delete a sale from HYROS. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.sales.delete({ id: 'sle-6b86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Sale id to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sales.list`
+
+List sales, or find them by id, email, lead, product tag, source tag or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.sales.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of sales ids. Maximum of 50 ids. |
+| `emails` | `string[]` | No | List of emails or prefixes. Maximum of 50 emails. |
+| `leadIds` | `string[]` | No | List of leadIds. Maximum of 50 lead ids. |
+| `productTags` | `string[]` | No | List of product tags. Maximum of 20 product tags. |
+| `firstSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose first source has any of these tags are returned. Tags must match exactly. When lastSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
+| `lastSourceTags` | `string[]` | No | List of source tags to filter sales by. Only sales whose last source has any of these tags are returned. Tags must match exactly. When firstSourceTags is also provided, a sale must match both. Maximum of 50 source tags. |
+| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Filter by recurring status. |
+| `saleRefundedState` | `REFUNDED \| NON_REFUNDED \| ALL` | No | Filter by refund status. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales after this date will be retrieved. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only sales before this date will be retrieved. Bounds the date the sale was made, never the date of its refund. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only sales modified on or after this date will be retrieved. Use it to fetch just the sales that changed since your last request. A sale is considered modified when one of its own fields changes: price, quantity, date, refund state, attribution or conversion state; changes to the lead it belongs to, such as its tags, do not count. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `updatedToDate` | `string \| string \| string` | No | ISO 8601 date. Only sales modified on or before this date will be retrieved. Cannot be earlier than updatedFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `pageSize` | `number` | No | Maximum number of sales per page. Range 1-250. |
+| `pageId` | `string \| number` | No | ID of the next page, taken from the nextPageId of a previous response. Omit it to fetch the first page. An invalid or expired pagination cursor is rejected with 400 Bad Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  orderId?: string | number | null,
+  creationDate?: string | number | null,
+  refundDate?: string | number | null,
+  lastUpdatedDate?: string | number | null,
+  qualified?: boolean | number | string | null,
+  score?: number | string | null,
+  recurring?: boolean | number | string | null,
+  quantity?: number | string | null,
+  lead?: {
+    email?: string | number | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    tags?: (string | number)[] | null,
+    ips?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    originLead?: JsonValue | null,
+    isOriginLead?: boolean | number | string | null
+  } | null,
+  firstSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  lastSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  price?: {
+    currency?: string | number | null,
+    price?: number | string | null,
+    discount?: number | string | null,
+    hardCost?: number | string | null,
+    refunded?: number | string | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    sku?: string | number | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null
+  } | null,
+  provider?: {
+    id?: string | number | null,
+    integration?: {
+      name?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sales.update`
+
+Mark up to 50 sales as recurring or refunded. Without refundedAmount HYROS does not say how much it records. No money moves. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.sales.update({
+	ids: ['sle-6b86'],
+	isRefunded: true,
+	refundedAmount: '49.90',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of sales ids. Maximum of 50 ids. |
+| `isRecurringSale` | `boolean` | No | Indicates if the sales will be recurring or not. |
+| `isRefunded` | `boolean` | No | Indicates if the sales will be refunded or not. |
+| `refundedDate` | `string \| string \| string` | No | ISO 8601 date. Optional even when isRefunded is true; if omitted, the refunded date is set to the present date. Without a time zone offset the date is stored as UTC. |
+| `refundedAmount` | `string` | No | Amount to be refunded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,449 @@
+---
+title: "HYROS API: Carts"
+sidebarTitle: "Carts"
+description: "HYROS API reference for Carts: 3 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`carts.create`
+
+Record a cart, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.carts.create({
+	items: [{
+		name: 'T-shirt-blue',
+		price: 9.5,
+		externalId: '23456798',
+		quantity: 3,
+		sku: 'DEPOR-XYZ-BLN-41',
+		isRebill: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| number` | No | ID of the cart. A default one will be created if not included. |
+| `email` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `leadIps` | `string[]` | No | IPs of the customer that owns the cart for ad attribution. Maximum of 3 ips. |
+| `phoneNumbers` | `string[]` | No | — |
+| `date` | `string \| string \| string` | No | ISO 8601 date. Timezone recommended. Without a time zone offset the date is stored as UTC. |
+| `priceFormat` | `DECIMAL \| INTEGER` | No | Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string. |
+| `currency` | `string` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  price: number,
+  externalId?: string | number,
+  quantity?: number,
+  sku?: string,
+  isRebill?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+| `message` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`carts.list`
+
+List carts, or find them by email or lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.carts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | No | List of emails or prefixes. Maximum of 50 emails. |
+| `leadIds` | `string[]` | No | List of leadIds. Maximum of 50 lead ids. |
+| `purchased` | `boolean` | No | Filter by purchased state. true returns only purchased carts (with orderId); false returns carts without orderId. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only carts whose creation date is more recent than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only carts whose creation date is older than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `pageSize` | `number` | No | Maximum number of carts per page. Range 1-250. |
+| `pageId` | `string \| number` | No | ID of the next page, taken from the nextPageId of a previous response. Omit it to fetch the first page. An invalid or expired pagination cursor is rejected with 400 Bad Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  orderId?: string | number | null,
+  creationDate?: string | number | null,
+  events?: number | string | null,
+  lead?: {
+    email?: string | number | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    tags?: (string | number)[] | null,
+    ips?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    originLead?: {
+      email?: string | number | null,
+      id?: string | number | null,
+      creationDate?: string | number | null,
+      lastUpdatedDate?: string | number | null,
+      tags?: (string | number)[] | null,
+      ips?: (string | number)[] | null,
+      phoneNumbers?: (string | number)[] | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null,
+      firstSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      lastSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      originLead?: JsonValue | null,
+      isOriginLead?: boolean | number | string | null
+    } | null,
+    isOriginLead?: boolean | number | string | null,
+    adOptimizationConsent?: string | number | null
+  } | null,
+  provider?: {
+    id?: string | number | null,
+    integration?: {
+      name?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    sku?: string | number | null,
+    price?: number | string | null,
+    customCost?: number | string | null,
+    recurring?: boolean | number | string | null,
+    callProduct?: boolean | number | string | null,
+    category?: string | number | null
+  }[] | null,
+  firstSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  lastSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`carts.update`
+
+Change the items of a cart, or add some. Items you do not send stay. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.carts.update({
+	cartId: 'd49b708b3df50505869ca54f026e7c97a4959b587605f14f91c7e289de9f80bd',
+	items: [{
+		name: 'T-shirt-red',
+		price: 9.5,
+		externalId: '23456333',
+		quantity: 1,
+		sku: 'DEPOR-XYZ-RED-41',
+		isRebill: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| number` | Yes | ID of the cart to update. |
+| `items` | `object[]` | Yes | — |
+| `date` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `priceFormat` | `DECIMAL \| INTEGER` | No | Format of the item prices. Defaults to DECIMAL when omitted, null or sent as an empty string. |
+| `currency` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  price: number,
+  externalId?: string | number,
+  quantity?: number,
+  sku?: string,
+  isRebill?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

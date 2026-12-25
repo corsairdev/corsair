@@ -1,0 +1,141 @@
+---
+title: "HYROS API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "HYROS API reference for Webhooks: 3 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events, with details of leads and sales, to an address. The signing key is returned only here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.webhooks.create({
+	name: 'My CRM sync',
+	targetUrl: 'https://example.com/hooks/hyros',
+	eventTypes: ['sale.attributed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the subscription. |
+| `targetUrl` | `string` | Yes | URL where the event payloads are sent. Must be a public http/https URL and cannot contain template placeholders like &#123;&#123;placeholder&#125;&#125;. Non-HTTP schemes and internal/private hosts (loopback, link-local, private RFC-1918 ranges, wildcard, multicast, and cloud-metadata addresses) are rejected. |
+| `eventTypes` | `(sale.attributed \| sale.refunded \| call.attributed \| lead.opted.in \| lead.opted.in.first.time \| lead.origin.assigned \| lead.stage.changed \| lead.tag.added \| lead.tag.removed \| subscription.created \| subscription.status.changed)[]` | Yes | Event types to subscribe to. Must contain at least one known event type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  externalId?: string | number | null,
+  name?: string | number | null,
+  targetUrl?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  state?: string | number | null,
+  secretKey?: string | number | null,
+  creationDate?: string | number | null,
+  lastDeliveryDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.webhooks.delete({ externalId: 'sub-2a475f6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string \| number` | Yes | Opaque identifier of the subscription to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of each address only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  externalId?: string | number | null,
+  name?: string | number | null,
+  targetUrl?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  state?: string | number | null,
+  secretKey?: string | number | null,
+  creationDate?: string | number | null,
+  lastDeliveryDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1611 @@
+---
+title: "HYROS API: Leads"
+sidebarTitle: "Leads"
+description: "HYROS API reference for Leads: 11 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSaleTags
+
+`leads.addSaleTags`
+
+Add sale tags, which start with $, to up to 50 leads by id and 50 by email. A tag that belongs to a product records a sale for each lead that did not have it yet. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.leads.addSaleTags({
+	tags: ['$course'],
+	emails: ['ana@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Ids of the leads to tag, as GET /leads returns them. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 ids. |
+| `emails` | `string[]` | No | Emails of the leads to tag, matched exactly. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 emails. |
+| `tags` | `string[]` | Yes | Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Send a JSON array; a single tag may also be sent as a plain string. An empty or blank string is read as no tags and answered with Missing required field: tags. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 tags. |
+| `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in this request, to backdate historical tags (defaults to now, cannot be in the future). Unlike PUT /leads, action tags (!) a lead already carries are re-dated to this date, so an existing assignment date is corrected; sale ($) and source (@) tags it already carries are left untouched. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`leads.addTags`
+
+Add action or source tags to up to 50 leads by id and 50 by email. An action tag a lead has already gets the date you give. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.leads.addTags({
+	tags: ['!webinar'],
+	ids: ['40b5af54'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Ids of the leads to tag, as GET /leads returns them. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 ids. |
+| `emails` | `string[]` | No | Emails of the leads to tag, matched exactly. Send a JSON array; a single value may also be sent as a plain string. An empty or blank string is read as no value. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 emails. |
+| `tags` | `string[]` | Yes | Tags to apply to every selected lead. A name prefixed with $ is a sale tag, with @ a source tag and with ! an action tag; a name with no prefix defaults to an action tag. Send a JSON array; a single tag may also be sent as a plain string. An empty or blank string is read as no tags and answered with Missing required field: tags. Any other shape, such as an object, is rejected with 400 Bad Request. Maximum of 50 tags. |
+| `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in this request, to backdate historical tags (defaults to now, cannot be in the future). Unlike PUT /leads, action tags (!) a lead already carries are re-dated to this date, so an existing assignment date is corrected; sale ($) and source (@) tags it already carries are left untouched. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## countBy
+
+`leads.countBy`
+
+Count leads by tag, stage or another attribute.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.leads.countBy({ attribute: 'STAGE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribute` | `TAG \| STAGE \| FIRST_SOURCE_TAG \| LAST_SOURCE_TAG` | Yes | The attribute to group the leads by. - TAG, groups by tag name; a lead is counted once per tag it holds. - STAGE, groups by the lead's current stage. The group key is the stage name; a stage deleted after the lead was indexed is reported by its id instead. - FIRST_SOURCE_TAG, groups by the tag of the first source link the lead was seen through. Each group carries the source it belongs to under details.source. - LAST_SOURCE_TAG, groups by the tag of the last source link the lead was seen through. |
+| `groupsLimit` | `number` | No | The maximum number of groups to return, the ones with the most leads first. A group is one value of the attribute. Must be between 1 and 1000. |
+| `ids` | `string[]` | No | List of lead ids to filter by. At most 50 can be provided. |
+| `emails` | `string[]` | No | List of emails or email prefixes to filter leads by. At most 50 can be provided. |
+| `phones` | `string[]` | No | List of phone numbers to filter leads by. Matching is done on the last digits, so formatting, spaces and country/area codes are tolerated. At most 50 can be provided. |
+| `tags` | `string[]` | No | Comma-separated tag names. Leads holding ANY of them are counted. Names are matched exactly, including their prefix. This filter narrows which leads are counted, not which groups come back. At most 50 can be provided. |
+| `tagFromDate` | `string \| string \| string` | No | ISO 8601 date. Only leads that had a tag applied on or after this date are counted. Cannot be later than tagToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `tagToDate` | `string \| string \| string` | No | ISO 8601 date. Only leads that had a tag applied on or before this date are counted. Cannot be earlier than tagFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `stage` | `string[]` | No | Comma-separated stage names. Leads whose current stage matches ANY of them are counted. A name that matches no stage of the account is not an error, and the result comes back empty rather than unfiltered. At most 50 can be provided. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only leads whose join date is more recent than this are counted. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only leads whose join date is older than this are counted. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only leads updated on or after this date are counted. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `updatedToDate` | `string \| string \| string` | No | ISO 8601 date. Only leads updated on or before this date are counted. Cannot be earlier than updatedFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  groups?: {
+    key?: string | number | null,
+    count?: number | string | null,
+    details?: {
+      name?: string | number | null,
+      organic?: boolean | number | string | null,
+      disregarded?: boolean | number | string | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  remainingCount?: number | string | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`leads.create`
+
+Create a lead, or change the one with this email. For a lead that exists, phoneNumbers takes the place of the numbers there, and leaving it out deletes them all: use leads.update for those. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.leads.create({
+	email: 'ana@example.com',
+	firstName: 'Ana',
+	phoneNumbers: ['+14155550100'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email of the lead. Required if no phone number is provided. If only a phone number is provided, a placeholder email @hyrosapi.com is generated and returned as the lead's email. |
+| `parentEmail` | `string` | No | Email of an existing lead to set as the origin lead of this lead. Ignored when no lead has that email, when this lead already has an origin lead or children of its own, or when the email of that lead is blocked. Sending the lead's own email creates the lead without an origin lead. The origin lead is always the older of the two leads: if this lead is older, the lead parentEmail names becomes its child instead, unless that lead already has children, in which case nothing changes. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `tags` | `string[]` | No | Tags to apply to the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, applies no tags. Any other shape, such as an object, is rejected with 400 Bad Request. |
+| `tagsDate` | `string \| string` | No | Optional ISO-8601 date (2023-05-01T10:00:00-03:00) applied as the assignment date of every tag in tags, to backdate historical tags during imports, migrations or CRM syncs. Defaults to the current time when omitted. Cannot be in the future. To assign tags with different dates, send one request per date. If a tag generates a sale or a source attribution, those are backdated too. Without a time zone offset the date is stored as UTC. |
+| `leadIps` | `string[]` | No | IPs of the lead for ad attribution. |
+| `phoneNumbers` | `string[]` | No | Phone numbers of the lead. Required if no email is provided. On an existing lead this replaces the stored numbers. |
+| `stage` | `string` | No | Stage to apply to the lead. On create the stage is a plain string; on update (PUT /leads) it is set via the leadStage object (&#123;name, date&#125;) instead. |
+| `adOptimizationConsent` | `GRANTED \| DENIED \| UNSPECIFIED` | No | Optional. Sent blank it reads as UNSPECIFIED. Omitted, a new lead starts as UNSPECIFIED and an existing lead keeps the value it already had. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`leads.delete`
+
+Delete a lead with its personal data, sales and tracking, and cancel its subscriptions in HYROS. Its email and phone numbers are blocked, so the lead cannot be recorded again. The block can be lifted only in the HYROS app.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.leads.delete({ id: '40b5af54' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email used to search for the lead to delete. |
+| `id` | `string \| number` | No | ID used to search for the lead to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getJourneys
+
+`leads.getJourneys`
+
+Get what leads did before they bought: sources, clicks, sales, calls and carts. Ask for journey in fields to see each step.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.leads.getJourneys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of lead ids. Maximum of 50 ids. |
+| `emails` | `string[]` | No | List of lead emails, matched exactly (case-insensitive). Maximum of 50 emails. |
+| `includeEvents` | `boolean` | No | When true, each returned journey includes a journey array with every event in the lead's timeline, in chronological order: source-link clicks, stage changes, sales, calls, carts, subscriptions, action (!) tags, opt-ins and emails (sends and opens). Source click events also carry the ad hierarchy they belong to. Defaults to false. Asking for journey in fields does the same. |
+| `fields` | `(lead \| sales \| calls \| carts \| subscriptions \| linkedLeads \| journey)[]` | No | Fields to include in each result. If omitted, every field except journey is returned. lead is always included, since it identifies whose journey the entry is. A field that is requested but holds no data is returned empty, and one that is not requested is not retrieved either, so a narrower selection answers faster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  lead?: {
+    email?: string | number | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    tags?: (string | number)[] | null,
+    ips?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    originLead?: {
+      email?: string | number | null,
+      id?: string | number | null,
+      creationDate?: string | number | null,
+      lastUpdatedDate?: string | number | null,
+      tags?: (string | number)[] | null,
+      ips?: (string | number)[] | null,
+      phoneNumbers?: (string | number)[] | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null,
+      firstSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      lastSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      originLead?: JsonValue | null,
+      isOriginLead?: boolean | number | string | null
+    } | null,
+    isOriginLead?: boolean | number | string | null,
+    adOptimizationConsent?: string | number | null,
+    currentStage?: {
+      name?: string | number | null,
+      date?: string | number | null
+    } | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    orderId?: string | number | null,
+    creationDate?: string | number | null,
+    refundDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    qualified?: boolean | number | string | null,
+    score?: number | string | null,
+    recurring?: boolean | number | string | null,
+    quantity?: number | string | null,
+    lead?: {
+      email?: string | number | null,
+      id?: string | number | null,
+      creationDate?: string | number | null,
+      lastUpdatedDate?: string | number | null,
+      tags?: (string | number)[] | null,
+      ips?: (string | number)[] | null,
+      phoneNumbers?: (string | number)[] | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null,
+      firstSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      lastSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      originLead?: JsonValue | null,
+      isOriginLead?: boolean | number | string | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      price?: number | string | null,
+      discount?: number | string | null,
+      hardCost?: number | string | null,
+      refunded?: number | string | null
+    } | null,
+    product?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      sku?: string | number | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null
+    } | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  calls?: {
+    id?: string | number | null,
+    tag?: string | number | null,
+    qualified?: boolean | number | string | null,
+    name?: string | number | null,
+    externalId?: string | number | null,
+    score?: number | string | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    state?: string | number | null,
+    qualification?: {
+      name?: string | number | null,
+      oldName?: string | number | null
+    } | null,
+    lead?: {
+      email?: string | number | null,
+      id?: string | number | null,
+      creationDate?: string | number | null,
+      lastUpdatedDate?: string | number | null,
+      tags?: (string | number)[] | null,
+      ips?: (string | number)[] | null,
+      phoneNumbers?: (string | number)[] | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null,
+      firstSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      lastSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      originLead?: JsonValue | null,
+      isOriginLead?: boolean | number | string | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null
+  }[] | null,
+  carts?: {
+    id?: string | number | null,
+    orderId?: string | number | null,
+    creationDate?: string | number | null,
+    events?: number | string | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    products?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      sku?: string | number | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null
+    }[] | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    cancelAtDate?: string | number | null,
+    trialStartDate?: string | number | null,
+    trialEndDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    price?: number | string | null,
+    status?: string | number | null,
+    periodicity?: string | number | null,
+    planId?: string | number | null,
+    tag?: string | number | null,
+    name?: string | number | null,
+    lead?: {
+      email?: string | number | null,
+      id?: string | number | null,
+      creationDate?: string | number | null,
+      lastUpdatedDate?: string | number | null,
+      tags?: (string | number)[] | null,
+      ips?: (string | number)[] | null,
+      phoneNumbers?: (string | number)[] | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      provider?: {
+        id?: string | number | null,
+        integration?: {
+          name?: string | number | null,
+          type?: string | number | null,
+          id?: string | number | null
+        } | null
+      } | null,
+      firstSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      lastSource?: {
+        sourceLinkId?: string | number | null,
+        name?: string | number | null,
+        tag?: string | number | null,
+        disregarded?: boolean | number | string | null,
+        organic?: boolean | number | string | null,
+        clickDate?: string | number | null,
+        clickId?: string | number | null,
+        adSource?: {
+          adSourceId?: string | number | null,
+          adAccountId?: string | number | null,
+          platform?: string | number | null
+        } | null,
+        sourceLinkAd?: {
+          name?: string | number | null,
+          adSourceId?: string | number | null
+        } | null,
+        trafficSource?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        goal?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        gclId?: string | number | null,
+        gbraId?: string | number | null,
+        wbraId?: string | number | null
+      } | null,
+      originLead?: JsonValue | null,
+      isOriginLead?: boolean | number | string | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  linkedLeads?: {
+    email?: string | number | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    tags?: (string | number)[] | null,
+    ips?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    originLead?: {
+… 131 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leads.list`
+
+List leads, or find them by id, email, phone, tag, stage or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.leads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of lead ids. Maximum of 50 ids. |
+| `emails` | `string[]` | No | List of emails or email prefixes. Maximum of 50 emails. |
+| `phones` | `string[]` | No | List of phone numbers. Maximum of 50 phones. |
+| `tags` | `string[]` | No | List of tag names. Leads matching any of the provided tags will be retrieved. Tags are matched exactly, including any prefix (e.g. !Tag1). Maximum of 50 tags. |
+| `tagFromDate` | `string \| string \| string` | No | ISO 8601 date. Only leads that had a tag applied on or after this date will be retrieved. Combined with tags it returns the leads that received one of those tags inside the period, so a lead tagged before it is left out even if it still holds the tag; on its own it matches any tag applied in the period. Leads whose tag assignment has no recorded date are not retrieved. A tagFromDate later than tagToDate is rejected with 400 Bad Request. Cannot be later than tagToDate. |
+| `tagToDate` | `string \| string \| string` | No | ISO 8601 date. Only leads that had a tag applied on or before this date will be retrieved. Cannot be earlier than tagFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `stage` | `string[]` | No | List of stage names. Leads matching any of the provided stages will be retrieved. Stage names are matched case-insensitively. Maximum of 50 stages. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only leads whose join date is more recent than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only leads whose join date is older than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only leads updated on or after this date will be retrieved. Use it to fetch just the leads that changed since your last request. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `updatedToDate` | `string \| string \| string` | No | ISO 8601 date. Only leads updated on or before this date will be retrieved. Cannot be earlier than updatedFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `pageSize` | `number` | No | Maximum number of leads per page. Range 1-250. |
+| `pageId` | `string \| number` | No | ID of the next page, taken from the nextPageId of a previous response. Omit it to fetch the first page. An invalid or expired pagination cursor is rejected with 400 Bad Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  email?: string | number | null,
+  id?: string | number | null,
+  creationDate?: string | number | null,
+  lastUpdatedDate?: string | number | null,
+  tags?: (string | number)[] | null,
+  ips?: (string | number)[] | null,
+  phoneNumbers?: (string | number)[] | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  provider?: {
+    id?: string | number | null,
+    integration?: {
+      name?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null
+  } | null,
+  firstSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  lastSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  originLead?: {
+    email?: string | number | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    tags?: (string | number)[] | null,
+    ips?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    originLead?: JsonValue | null,
+    isOriginLead?: boolean | number | string | null
+  } | null,
+  isOriginLead?: boolean | number | string | null,
+  adOptimizationConsent?: string | number | null,
+  currentStage?: {
+    name?: string | number | null,
+    date?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClicks
+
+`leads.listClicks`
+
+List the clicks of leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.leads.listClicks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | No | A single lead id. |
+| `leadIds` | `string[]` | No | List of lead ids. Maximum of 50 lead ids. |
+| `emails` | `string[]` | No | List of lead emails, matched exactly (case-insensitive). Maximum of 50 emails. An email may resolve to more than one lead, in which case the clicks of every matched lead are returned. |
+| `pageSize` | `number` | No | Maximum number of clicks per page. Between 1 and 250. |
+| `pageId` | `string \| number` | No | ID of the next page. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only clicks dated after this will be retrieved. When omitted, the search starts 90 days before the earliest join date among the selected leads, the age at which unassigned clicks are deleted, or has no lower bound when a selected lead has no join date. Providing it is recommended when selecting many leads, as it bounds the amount of data searched. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only clicks dated before this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  leadId?: string | number | null,
+  email?: string | number | null,
+  date?: string | number | null,
+  trackedUrl?: string | number | null,
+  page?: string | number | null,
+  previousUrl?: string | number | null,
+  adspendType?: string | number | null,
+  sourceLinkName?: string | number | null,
+  ip?: string | number | null,
+  agent?: string | number | null,
+  cartId?: string | number | null,
+  deduplicationParams?: Record<string, JsonValue> | null,
+  adSpendId?: string | number | null,
+  parsedParameters?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAdConsent
+
+`leads.setAdConsent`
+
+Record whether a lead lets their data be used to optimize ads. Record only what the person said. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.leads.setAdConsent({ adOptimizationConsent: 'DENIED', email: 'ana@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email used to search for the lead to update. |
+| `id` | `string \| number` | No | ID used to search for the lead to update. |
+| `phone` | `string` | No | Phone used to search for the lead to update. |
+| `adOptimizationConsent` | `GRANTED \| DENIED \| UNSPECIFIED` | Yes | GRANTED, DENIED or UNSPECIFIED. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setIdentity
+
+`leads.setIdentity`
+
+Give a lead another email, or name the lead it came from with parentEmail. A link to an origin lead cannot be replaced. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.leads.setIdentity({ id: 'sle-6b86', newEmail: 'ana@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID used to search for the lead to update. |
+| `newEmail` | `string` | No | New email of the lead. |
+| `parentEmail` | `string` | No | Email of the lead this one came from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`leads.update`
+
+Change a lead: names, tags, stages, and phone numbers, which are added. Tags that start with $ record a sale, so leads.addSaleTags adds those. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.leads.update({
+	email: 'ana@example.com',
+	firstName: 'Ana',
+	tags: ['!webinar'],
+	leadStage: { name: 'SQL', date: '2026-08-27T14:00:00-05:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email used to search for the lead to update. |
+| `id` | `string \| number` | No | ID used to search for the lead to update. |
+| `phone` | `string` | No | Phone used to search for the lead to update. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `tags` | `string[]` | No | Tags to add to the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, applies no tags. Any other shape, such as an object, is rejected with 400 Bad Request. |
+| `tagsDate` | `string \| string` | No | Optional ISO-8601 date applied as the assignment date of every tag in tags (defaults to now, cannot be in the future). Tags the lead already has are ignored, not re-dated. For tags with different dates, send one request per date. Without a time zone offset the date is stored as UTC. |
+| `removeTags` | `string[]` | No | Tags to remove from the lead. Send a JSON array; a single tag may also be sent as a plain string, for clients whose form builder cannot send an array. An empty or blank string, like null, removes no tags. Any other shape, such as an object, is rejected with 400 Bad Request. |
+| `leadIps` | `string[]` | No | — |
+| `phoneNumbers` | `string[]` | No | Phone numbers to add to the lead. Existing numbers are kept. |
+| `leadStage` | `object` | No | Stage to apply to the lead on update. Create (POST /leads) uses a plain stage string instead. |
+| `removeLeadStages` | `string[]` | No | Names of the stages to remove from the lead. Unknown names reject the request; stages the lead does not hold are ignored. |
+
+<AccordionGroup>
+<Accordion title="leadStage full type">
+
+```text
+{
+  name: string,
+  date?: string | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

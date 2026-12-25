@@ -1,0 +1,204 @@
+---
+title: "HYROS API: Products"
+sidebarTitle: "Products"
+description: "HYROS API reference for Products: 5 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a product with its price. Its tag is made from the name. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.products.create({ name: 'Product 1', price: 5.66 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the product. Must have at least 3 characters. |
+| `price` | `number` | Yes | Plain number only: up to 8 digits before the decimal point and up to 2 after (max 99999999.99). Currency symbols and separators are not accepted. |
+| `category` | `string` | No | — |
+| `packages` | `string[]` | No | Product packages (used for recurring sales attribution). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.products.delete({ id: 'sle-6b86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Product id (its tracking pixel, as returned by the products listing) to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products, or find them by name, tag or category.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter products whose name equals this value (exact match). |
+| `tag` | `string` | No | Filter products whose tag equals this value (exact match). The sale prefix "$" is added automatically when omitted. |
+| `category` | `string` | No | Filter products by the name of their category. |
+| `isRecurringSale` | `RECURRING \| NON_RECURRING \| ALL` | No | Filter by recurring status. |
+| `pageSize` | `number` | No | Maximum number of products per page. Range 1-250. |
+| `pageId` | `string \| number` | No | ID of the next page. Returned in nextPageId of each response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  tag?: string | number | null,
+  sku?: string | number | null,
+  price?: number | string | null,
+  customCost?: number | string | null,
+  recurring?: boolean | number | string | null,
+  callProduct?: boolean | number | string | null,
+  category?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCostForAllSales
+
+`products.setCostForAllSales`
+
+Set the cost of a product and apply it to the sales already made. Their profit and ROAS change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.products.setCostForAllSales({ id: 'sle-6b86', customCost: 12.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Product id (its tracking pixel, as returned by the products listing). |
+| `customCost` | `number` | Yes | Cost of goods of the product, used in profit and ROAS reporting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change a product. What you leave out stays. A new cost counts for new sales only.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.products.update({ id: 'sle-6b86', price: 99.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Product id (its tracking pixel, as returned by the products listing). |
+| `name` | `string` | No | Name of the product. Must have at least 3 characters. |
+| `price` | `number` | No | Plain number only: up to 8 digits before the decimal point and up to 2 after (max 99999999.99). Currency symbols and separators are not accepted. |
+| `customCost` | `number` | No | Cost of goods of the product, used in profit and ROAS reporting. |
+| `tag` | `string` | No | — |
+| `sku` | `string` | No | — |
+| `category` | `string` | No | — |
+| `isRecurringSale` | `boolean` | No | Whether the product is a recurring sale. A product cannot be both a recurring sale and a call product. |
+| `callProduct` | `boolean` | No | Whether the product is a call product. A product cannot be both a recurring sale and a call product. |
+| `packages` | `string[]` | No | Product packages (used for recurring sales attribution). Omit to keep the current packages unchanged; send an empty array to remove the product from all packages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

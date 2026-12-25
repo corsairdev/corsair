@@ -1,0 +1,191 @@
+---
+title: "HYROS API: Sources"
+sidebarTitle: "Sources"
+description: "HYROS API reference for Sources: 4 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sources.create`
+
+Create a traffic source, for a link or for an ad of Google, Meta, TikTok, Snapchat or LinkedIn. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.sources.create({ name: 'Organic ad 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `category` | `string` | No | Name of the source category, matched to an existing one ignoring case (an exact-case match takes precedence). Created if it does not exist. If several categories match and none can be told apart by case, a category with exactly that name that is not linked to an ad campaign is used, or created if there is none. With integrationType FACEBOOK, the name must instead match exactly a category linked to campaignId or to no campaign; otherwise one is created linked to campaignId. |
+| `goal` | `string` | No | — |
+| `trafficSource` | `string` | No | — |
+| `isDisregard` | `boolean` | No | Marks the source as disregarded, so it is de-prioritized when a sale is attributed: a non-disregarded source seen shortly before takes the credit instead. The source still appears on the lead's journey. |
+| `isOrganic` | `boolean` | No | Marks the source as organic, the same flag the Sources screen sets with "Mark as organic". It is independent of ad spend: leaving it false does not make the source paid, it only leaves it unflagged. |
+| `integrationType` | `GOOGLE \| FACEBOOK \| TIKTOK \| SNAPCHAT \| LINKEDIN` | No | Subset of AdspendType accepted when creating a source. |
+| `adSourceId` | `string \| number` | No | Id of the ad. Required if integrationType is present. - Facebook: adset id - Google: campaign id - TikTok: ad group id - Snapchat: ad squad id - LinkedIn: campaign id |
+| `accountId` | `string \| number` | No | Id of the ad account. Required if integrationType is present. |
+| `adspendSubType` | `DISPLAY \| VIDEO` | No | Required when integrationType is GOOGLE. |
+| `campaignId` | `string \| number` | No | Required when integrationType is FACEBOOK. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`sources.delete`
+
+Delete a source. It no longer shows up in attribution.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.sources.delete({ tag: '@newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| number` | Yes | The tag of the source to delete, as returned by GET /api/v1.0/sources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sources.list`
+
+List traffic sources, or find them by name, tag or ad.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.sources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adSourceIds` | `string[]` | No | List of ad source ids to retrieve. Maximum of 50 ad source ids. |
+| `includeOrganic` | `boolean` | No | Whether to include the sources flagged organic. Defaults to true, so an unfiltered response contains them. Note that the hyros_get_sources MCP tool defaults this to false instead. |
+| `includeDisregarded` | `boolean` | No | Whether to include disregarded sources. Defaults to true, so an unfiltered response contains them. Note that the hyros_get_sources MCP tool defaults this to false instead. |
+| `integrationType` | `FACEBOOK \| GOOGLE \| GOOGLE_V2 \| TIKTOK \| SNAPCHAT \| LINKEDIN \| TWITTER \| PINTEREST \| BING \| REDDIT \| APPLOVIN \| WHOP_ADS` | No | — |
+| `name` | `string` | No | Source name, matched in full and ignoring case. Partial names do not match. Combined with tag, both have to match. |
+| `tag` | `string` | No | Source tag, matched in full and ignoring case. A tag is unique within the account, so at most one source is returned. Combined with name, both have to match. |
+| `pageSize` | `number` | No | Between 1 and 250. |
+| `pageId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name?: string | number | null,
+  tag?: string | number | null,
+  disregarded?: boolean | number | string | null,
+  organic?: boolean | number | string | null,
+  adSource?: {
+    adSourceId?: string | number | null,
+    adAccountId?: string | number | null,
+    platform?: string | number | null
+  } | null,
+  trafficSource?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  goal?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  creationDate?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sources.update`
+
+Change a source. What you leave out stays. HYROS then assigns the sales of the source again, so past reports change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.sources.update({ tag: '@newsletter', name: 'Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| number` | Yes | — |
+| `name` | `string` | No | New name of the source. |
+| `category` | `string` | No | Name of the source category, matched to an existing one ignoring case (an exact-case match takes precedence). Created if it does not exist. If several categories match and none can be told apart by case, a category with exactly that name that is not linked to an ad campaign is used, or created if there is none. |
+| `goal` | `string` | No | Name of the goal. Created if it does not exist. |
+| `trafficSource` | `string` | No | Name of the traffic source. Created if it does not exist. |
+| `isDisregard` | `boolean` | No | Marks the source as disregarded, so it is de-prioritized when a sale is attributed: a non-disregarded source seen shortly before takes the credit instead. The source still appears on the lead's journey. |
+| `isOrganic` | `boolean` | No | Marks the source as organic, the same flag the Sources screen sets with "Mark as organic". It is independent of ad spend: setting it to false does not make the source paid, it only leaves it unflagged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

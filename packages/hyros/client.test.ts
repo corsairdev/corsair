@@ -1,0 +1,197 @@
+import { createCorsair } from 'corsair/core';
+import { hyros, hyrosEndpointInputSchemas as inputs } from './index';
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const permissions = { mode: 'open' } as const;
+const { api } = createCorsair({
+	plugins: [hyros({ key: 'fixture-key', permissions })],
+}).hyros;
+const done = { request_id: 'r1', result: 'OK' };
+const sent = () => JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+const address = () => new URL(String(mock.mock.calls.at(-1)![0]));
+
+test('writes a list in the address with quotes, so a comma stays in its value', async () => {
+	mock.mockResolvedValueOnce(Response.json({ result: [] }));
+	await api.leads.list({
+		emails: ['a@example.com', 'b@example.com'],
+		stage: ['Call, booked'],
+	});
+	expect(address().searchParams.get('emails')).toBe(
+		'"a@example.com","b@example.com"',
+	);
+	expect(address().searchParams.get('stage')).toBe('"Call, booked"');
+	for (const args of [
+		{ emails: [] },
+		{ emails: ['a"b'] },
+		{ email: 'a@example.com' },
+	])
+		expect(inputs['leads.list'].safeParse(args).success).toBe(false);
+});
+
+test('a plain change cannot record a sale, change an identity or touch consent', () => {
+	const who = { email: 'ana@example.com' };
+	for (const more of [
+		{ tags: ['$course'] },
+		{ tags: [' $course'] },
+		{ adOptimizationConsent: 'GRANTED' },
+		{ newEmail: 'b@example.com' },
+		{ parentEmail: 'b@example.com' },
+		{},
+	])
+		expect(inputs['leads.update'].safeParse({ ...who, ...more }).success).toBe(
+			false,
+		);
+	expect(
+		inputs['leads.addTags'].safeParse({ ids: ['1'], tags: ['$course'] })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['leads.addSaleTags'].safeParse({ ids: ['1'], tags: ['!course'] })
+			.success,
+	).toBe(false);
+	expect(inputs['leads.addTags'].safeParse({ tags: ['!x'] }).success).toBe(
+		false,
+	);
+});
+
+test('one lead at a time, named one way', () => {
+	for (const args of [{}, { id: '1', email: 'a@example.com' }])
+		expect(inputs['leads.delete'].safeParse(args).success).toBe(false);
+	expect(
+		inputs['leads.update'].safeParse({ id: '1', phone: '2', firstName: 'Ana' })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['calls.update'].safeParse({
+			ids: ['1'],
+			externalIds: ['2'],
+			name: 'x',
+		}).success,
+	).toBe(false);
+});
+
+test('a new email goes in the body, the lead in the address', async () => {
+	mock.mockResolvedValueOnce(Response.json(done));
+	await api.leads.setIdentity({ id: '40b5', newEmail: 'ana@example.org' });
+	expect(address().search).toBe('?id=40b5');
+	expect(sent()).toEqual({ email: 'ana@example.org' });
+});
+
+test('a new cost touches past sales only when asked', async () => {
+	mock.mockImplementation(async () => Response.json(done));
+	await api.products.update({ id: 'p1', customCost: 5 });
+	expect(sent()).toEqual({ customCost: 5, updateHistoricalSales: false });
+	await api.products.setCostForAllSales({ id: 'p1', customCost: 5 });
+	expect(sent()).toEqual({ customCost: 5, updateHistoricalSales: true });
+	expect(
+		inputs['products.update'].safeParse({
+			id: 'p1',
+			price: 1,
+			updateHistoricalSales: true,
+		}).success,
+	).toBe(false);
+});
+
+test('a refund is an amount above 0', () => {
+	for (const refundedAmount of ['0', '0.00', '-1', '', 'all'])
+		expect(
+			inputs['orders.refund'].safeParse({ id: 'o1', refundedAmount }).success,
+		).toBe(false);
+	expect(
+		inputs['orders.refund'].safeParse({ id: 'o1', refundedAmount: '49.90' })
+			.success,
+	).toBe(true);
+	expect(
+		inputs['sales.update'].safeParse({ ids: ['s1'], refundedAmount: '5' })
+			.success,
+	).toBe(false);
+});
+
+test('takes the dates HYROS takes everywhere', () => {
+	const date = (tagsDate: string) =>
+		inputs['leads.update'].safeParse({ id: '1', tags: ['!x'], tagsDate })
+			.success;
+	for (const good of [
+		'2026-08-27',
+		'2026-08-27T14:00:00Z',
+		'2026-08-27T14:00:00-05:00',
+	])
+		expect(date(good)).toBe(true);
+	for (const bad of [
+		'2026-02-30',
+		'2026-08-27T14:00:00.123Z',
+		'27/08/2026',
+		'',
+	])
+		expect(date(bad)).toBe(false);
+});
+
+test('works on the account of a client when one is set', async () => {
+	mock.mockImplementation(async () => Response.json({ result: {} }));
+	await api.account.get({});
+	expect(
+		new Headers(mock.mock.calls[0]![1]?.headers).has('Accessible-Account-Id'),
+	).toBe(false);
+	const agency = createCorsair({
+		plugins: [
+			hyros({ key: 'fixture-key', accountId: 'client-1', permissions }),
+		],
+	}).hyros.api;
+	await agency.account.get({});
+	expect(
+		new Headers(mock.mock.calls[1]![1]?.headers).get('Accessible-Account-Id'),
+	).toBe('client-1');
+});
+
+test('names the refused field and keeps the value to itself', async () => {
+	const refuse = (message: string, status = 400) =>
+		mock.mockResolvedValueOnce(
+			Response.json({ result: 'ERROR', message: [message] }, { status }),
+		);
+	const failure = () =>
+		api.customCosts
+			.create({
+				startDate: '2026-08-01',
+				frequency: 'DAILY',
+				cost: 1,
+				tags: ['@x'],
+			})
+			.catch((error: Error) => error.message);
+	refuse("Invalid frequency 'private'. Accepted values: DAILY, ONE_TIME");
+	const words = await failure();
+	expect(words).toContain('Check frequency.');
+	expect(words).not.toContain('private');
+	// The same refusal with a status that says yes.
+	refuse('Missing required field: tags', 200);
+	expect(await failure()).toContain('the answer reports an error');
+	refuse('Api key not valid', 401);
+	await expect(api.account.get({})).rejects.toMatchObject({ status: 401 });
+});
+
+test('shows the signing key once and never the path of an address', async () => {
+	const hook = {
+		externalId: 'sub-1',
+		targetUrl: 'https://bob:pw@crm.example/in/s3cr3t?k=1',
+		secretKey: 'ssk-1',
+	};
+	const shown = 'https://crm.example/[set]';
+	mock.mockResolvedValueOnce(Response.json({ result: hook }));
+	await expect(
+		api.webhooks.create({
+			name: 'CRM',
+			targetUrl: hook.targetUrl,
+			eventTypes: ['sale.refunded'],
+		}),
+	).resolves.toEqual({ result: { ...hook, targetUrl: shown } });
+	const { secretKey: _, ...listed } = hook;
+	mock.mockResolvedValueOnce(Response.json({ result: [listed] }));
+	await expect(api.webhooks.list({})).resolves.toEqual({
+		result: [{ ...listed, targetUrl: shown }],
+	});
+});

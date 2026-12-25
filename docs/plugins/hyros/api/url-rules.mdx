@@ -1,0 +1,291 @@
+---
+title: "HYROS API: Url Rules"
+sidebarTitle: "Url Rules"
+description: "HYROS API reference for Url Rules: 5 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`urlRules.create`
+
+Create a rule that tags visits by words in the address. It works at once unless isEnabled is false. A tag that starts with $ makes it record sales.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.urlRules.create({
+	name: 'Webinar page',
+	tag: '!webinar',
+	wordsToMatch: ['/webinar'],
+	sourceRuleTypes: ['PREVIOUS_URL'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A descriptive label for the rule. At most 255 characters. Cannot be blank: sending "" is rejected with Missing required field: name, on PUT as well as on POST. |
+| `tag` | `string` | Yes | The tag applied when the rule matches. Its prefix sets the rule flavor and must be one of ! (action tag), @ (source tag), $ (sale tag) or # (subscription tag). A tag with a missing or unrecognized prefix is rejected with Invalid tag: it must start with '!' (action tag), '$' (sale tag), '@' (source tag) or '#' (subscription tag). To create a lead-stage rule, send a tag without a prefix and set createLeadStage=true. |
+| `wordsToMatch` | `string[]` | Yes | The rule matches when the URL contains any one of these words/substrings. Matching is case-insensitive. Must contain at least one non-empty value, otherwise the request is rejected with Invalid field: wordsToMatch must contain at least one non-empty value. A value cannot contain a comma: these are persisted comma-separated, so a comma would split one value into several. On PUT it replaces the stored list, which cannot be left empty. |
+| `wordsNotToMatch` | `string[]` | No | If the URL contains any of these words/substrings, the rule does not match. Matching is case-insensitive. A value cannot contain a comma, for the same reason as wordsToMatch. On PUT it replaces the stored list; send [] to clear it. |
+| `sourceRuleTypes` | `(PREVIOUS_URL \| REFERRER_URL)[]` | Yes | Which URL(s) to inspect. An unrecognized value is rejected with Invalid sourceRuleTypes ' '. Accepted values: PREVIOUS_URL, REFERRER_URL. Must contain at least one value, otherwise the request is rejected with Invalid field: sourceRuleTypes must contain at least one value. On PUT it replaces the stored list, which cannot be left empty. |
+| `applyBaseDomain` | `boolean` | No | Match against the base domain only instead of the complete URL. Defaults to false on create. |
+| `disregardSource` | `boolean` | No | Mark matched traffic as low priority so it does not override an existing source ("disregard source"). Defaults to false on create. |
+| `trafficSourceToMatch` | `string[]` | No | URL parameter to read the traffic source from dynamically, e.g. utm_source ("Dynamic Source Traffic Parameter"). Maximum of 1 item; more than one is rejected with Invalid field: trafficSourceToMatch accepts at most one value. The value cannot contain a comma and is limited to 255 characters. Mutually exclusive with trafficSourceCategory: on PUT, sending a value here clears a traffic source category the rule already has; send [] to clear the parameter, which leaves the category alone. |
+| `trafficSourceCategory` | `string` | No | Assign a fixed traffic source category by name ("Set manual Traffic Source"). The category is created if it does not exist. Mutually exclusive with trafficSourceToMatch; sending both is rejected with Provide either trafficSourceToMatch (dynamic URL parameter) or trafficSourceCategory (manual category), not both. On PUT, a name clears any trafficSourceToMatch the rule has; send "" to remove the category, which leaves that parameter alone. |
+| `sourceCategoryToMatch` | `string[]` | No | URL parameter to read the source category from dynamically ("Dynamic Source Category Parameter"). Maximum of 1 item; more than one is rejected with Invalid field: sourceCategoryToMatch accepts at most one value. The value cannot contain a comma and is limited to 255 characters. Mutually exclusive with sourceCategory: on PUT, sending a value here clears a manual source category the rule already has; send [] to clear the parameter, which leaves the category alone. |
+| `sourceCategory` | `string` | No | Assign a fixed source category by name ("Set manual Source Category"). The category is created if it does not exist. Mutually exclusive with sourceCategoryToMatch; sending both is rejected with Provide either sourceCategoryToMatch (dynamic URL parameter) or sourceCategory (manual category), not both. On PUT, a name clears any sourceCategoryToMatch the rule has; send "" to remove the category, which leaves that parameter alone. |
+| `scores` | `object[]` | No | Keyword groups that score the sale attributed to a matched click; with the default score of 0 they mark it as unqualified ("Keywords to mark sale as unqualified" in the UI). On PUT they replace the stored groups; send [] to clear them. |
+| `isEnabled` | `boolean` | No | Whether the rule is active. Defaults to true on create. On PUT, send false to pause the rule and true to resume it; omitting it leaves the current state untouched. |
+| `createLeadStage` | `boolean` | No | Marks a lead-stage rule. When true, send a prefix-less tag: it becomes the lead stage name, the backend creates the stage, and the rule flavor is stamped as LEAD_STAGE. Defaults to false on create. On PUT it is not a stored flag but the rule's flavor, so omitting it keeps the rule as it is: a lead-stage rule stays one, prefix-less tag included. |
+
+<AccordionGroup>
+<Accordion title="scores full type">
+
+```text
+{
+  keywords: string[],
+  score?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`urlRules.delete`
+
+Delete a rule, so that it tags no more visits.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hyros.api.urlRules.delete({ id: 'sle-6b86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Opaque id of the URL rule to delete (e.g. ur- ), as returned by GET /api/v1.0/url-rules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`urlRules.get`
+
+Get one rule that tags visits.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.urlRules.get({ id: 'sle-6b86' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Opaque id of the URL rule to retrieve (e.g. ur- ), as returned by GET /api/v1.0/url-rules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  tag?: string | number | null,
+  wordsToMatch?: (string | number)[] | null,
+  wordsNotToMatch?: (string | number)[] | null,
+  sourceRuleTypes?: (string | number)[] | null,
+  applyBaseDomain?: boolean | number | string | null,
+  disregardSource?: boolean | number | string | null,
+  trafficSourceToMatch?: (string | number)[] | null,
+  sourceCategoryToMatch?: (string | number)[] | null,
+  trafficSourceCategory?: string | number | null,
+  sourceCategory?: string | number | null,
+  scores?: {
+    keywords?: (string | number)[] | null,
+    score?: number | string | null
+  }[] | null,
+  urlRuleActionType?: string | number | null,
+  urlRuleType?: string | number | null,
+  isEnabled?: boolean | number | string | null,
+  createLeadStage?: boolean | number | string | null,
+  creationDate?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`urlRules.list`
+
+List the rules that tag visits by words in the address.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.urlRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of opaque URL rule ids (as returned in the id field, e.g. ur- ) to filter by. Maximum of 50 ids. An id not matching that format is rejected with Invalid field format: ids. |
+| `tag` | `string` | No | Return only the rule carrying this exact tag, including its prefix. |
+| `urlRuleActionType` | `ACTION \| SOURCE_LINK \| SALE \| SUBSCRIPTION \| LEAD_STAGE \| CALL_QUALIFICATION` | No | Return only rules of this flavor. An unrecognized value is rejected with Invalid urlRuleActionType ' '. Accepted values: ACTION, SOURCE_LINK, SALE, SUBSCRIPTION, LEAD_STAGE, CALL_QUALIFICATION. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only rules created on or after this date are retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only rules created on or before this date are retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `pageSize` | `number` | No | Maximum number of rules per page. Range 1-250. Defaults to 50. |
+| `pageId` | `string \| number` | No | ID of the next page, returned as nextPageId in each response. Changing any other parameter resets pagination. A cursor that is unknown or has expired is rejected with The provided pageId is invalid or has expired rather than silently returning the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  tag?: string | number | null,
+  wordsToMatch?: (string | number)[] | null,
+  wordsNotToMatch?: (string | number)[] | null,
+  sourceRuleTypes?: (string | number)[] | null,
+  applyBaseDomain?: boolean | number | string | null,
+  disregardSource?: boolean | number | string | null,
+  trafficSourceToMatch?: (string | number)[] | null,
+  sourceCategoryToMatch?: (string | number)[] | null,
+  trafficSourceCategory?: string | number | null,
+  sourceCategory?: string | number | null,
+  scores?: {
+    keywords?: (string | number)[] | null,
+    score?: number | string | null
+  }[] | null,
+  urlRuleActionType?: string | number | null,
+  urlRuleType?: string | number | null,
+  isEnabled?: boolean | number | string | null,
+  createLeadStage?: boolean | number | string | null,
+  creationDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`urlRules.update`
+
+Change a rule that tags visits, or pause it with isEnabled false. What you leave out stays. A list you send takes the place of the one there, and an empty one clears it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.urlRules.update({ id: 'sle-6b86', isEnabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Opaque id of the URL rule to update (e.g. ur- ), as returned by GET /api/v1.0/url-rules. |
+| `name` | `string` | No | A descriptive label for the rule. At most 255 characters. Cannot be blank: sending "" is rejected with Missing required field: name, on PUT as well as on POST. |
+| `tag` | `string` | No | The tag applied when the rule matches. Its prefix sets the rule flavor and must be one of ! (action tag), @ (source tag), $ (sale tag) or # (subscription tag). A tag with a missing or unrecognized prefix is rejected with Invalid tag: it must start with '!' (action tag), '$' (sale tag), '@' (source tag) or '#' (subscription tag). To create a lead-stage rule, send a tag without a prefix and set createLeadStage=true. |
+| `wordsToMatch` | `string[]` | No | The rule matches when the URL contains any one of these words/substrings. Matching is case-insensitive. Must contain at least one non-empty value, otherwise the request is rejected with Invalid field: wordsToMatch must contain at least one non-empty value. A value cannot contain a comma: these are persisted comma-separated, so a comma would split one value into several. On PUT it replaces the stored list, which cannot be left empty. |
+| `wordsNotToMatch` | `string[]` | No | If the URL contains any of these words/substrings, the rule does not match. Matching is case-insensitive. A value cannot contain a comma, for the same reason as wordsToMatch. On PUT it replaces the stored list; send [] to clear it. |
+| `sourceRuleTypes` | `(PREVIOUS_URL \| REFERRER_URL)[]` | No | Which URL(s) to inspect. An unrecognized value is rejected with Invalid sourceRuleTypes ' '. Accepted values: PREVIOUS_URL, REFERRER_URL. Must contain at least one value, otherwise the request is rejected with Invalid field: sourceRuleTypes must contain at least one value. On PUT it replaces the stored list, which cannot be left empty. |
+| `applyBaseDomain` | `boolean` | No | Match against the base domain only instead of the complete URL. Defaults to false on create. |
+| `disregardSource` | `boolean` | No | Mark matched traffic as low priority so it does not override an existing source ("disregard source"). Defaults to false on create. |
+| `trafficSourceToMatch` | `string[]` | No | URL parameter to read the traffic source from dynamically, e.g. utm_source ("Dynamic Source Traffic Parameter"). Maximum of 1 item; more than one is rejected with Invalid field: trafficSourceToMatch accepts at most one value. The value cannot contain a comma and is limited to 255 characters. Mutually exclusive with trafficSourceCategory: on PUT, sending a value here clears a traffic source category the rule already has; send [] to clear the parameter, which leaves the category alone. |
+| `trafficSourceCategory` | `string` | No | Assign a fixed traffic source category by name ("Set manual Traffic Source"). The category is created if it does not exist. Mutually exclusive with trafficSourceToMatch; sending both is rejected with Provide either trafficSourceToMatch (dynamic URL parameter) or trafficSourceCategory (manual category), not both. On PUT, a name clears any trafficSourceToMatch the rule has; send "" to remove the category, which leaves that parameter alone. |
+| `sourceCategoryToMatch` | `string[]` | No | URL parameter to read the source category from dynamically ("Dynamic Source Category Parameter"). Maximum of 1 item; more than one is rejected with Invalid field: sourceCategoryToMatch accepts at most one value. The value cannot contain a comma and is limited to 255 characters. Mutually exclusive with sourceCategory: on PUT, sending a value here clears a manual source category the rule already has; send [] to clear the parameter, which leaves the category alone. |
+| `sourceCategory` | `string` | No | Assign a fixed source category by name ("Set manual Source Category"). The category is created if it does not exist. Mutually exclusive with sourceCategoryToMatch; sending both is rejected with Provide either sourceCategoryToMatch (dynamic URL parameter) or sourceCategory (manual category), not both. On PUT, a name clears any sourceCategoryToMatch the rule has; send "" to remove the category, which leaves that parameter alone. |
+| `scores` | `object[]` | No | Keyword groups that score the sale attributed to a matched click; with the default score of 0 they mark it as unqualified ("Keywords to mark sale as unqualified" in the UI). On PUT they replace the stored groups; send [] to clear them. |
+| `isEnabled` | `boolean` | No | Whether the rule is active. Defaults to true on create. On PUT, send false to pause the rule and true to resume it; omitting it leaves the current state untouched. |
+| `createLeadStage` | `boolean` | No | Marks a lead-stage rule. When true, send a prefix-less tag: it becomes the lead stage name, the backend creates the stage, and the rule flavor is stamped as LEAD_STAGE. Defaults to false on create. On PUT it is not a stored flag but the rule's flavor, so omitting it keeps the rule as it is: a lead-stage rule stays one, prefix-less tag included. |
+
+<AccordionGroup>
+<Accordion title="scores full type">
+
+```text
+{
+  keywords: string[],
+  score?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+

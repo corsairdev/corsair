@@ -1,0 +1,158 @@
+---
+title: "HYROS plugin"
+sidebarTitle: "Overview"
+description: "Read ad attribution in HYROS: leads and their journeys, sales, calls, orders, carts, subscriptions, sources, ads, ROAS and reports. Record orders, calls and tags, and change ad budgets."
+---
+
+Use **HYROS** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In HYROS, open Settings, then API, and create a key with the roles you need. An agency can also fill in the account ID of one client, and every call then works on that account.
+
+Most changes are accepted first and made later. The reply has a request_id: requests.get says for two hours whether the change is PENDING, PROCESSED or FAILED. PENDING is no failure, and sending the change again can record it twice. New records show up after about 10 seconds, changes after about 5 minutes.
+
+Lists come in pages of up to 250. Pass nextPageId from the reply as pageId for the next page.
+
+Give dates a time zone, such as 2026-08-27T14:00:00-05:00. Without one, HYROS stores dates as UTC but filters them in the time zone of the account. The attribution reports take no fractions of a second.
+
+A tag that starts with $ records a sale, @ a source and ! an action. HYROS keeps records about sales: refunding or deleting one here moves no money at the payment provider.
+
+[HYROS API reference](https://api-docs.hyros.com)
+
+**What you get:**
+
+- 69 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hyros better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hyros better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hyros better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hyros better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hyros } from '@corsair-dev/hyros';
+
+export const corsair = createCorsair({
+	plugins: [
+		hyros({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the HYROS credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+hyros({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hyros',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find leads by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hyros.api.leads.list({
+	emails: ['ana@example.com'],
+});
+```
+
+
+**Set the stage of a lead**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hyros.api.leads.update({
+	email: 'ana@example.com',
+	leadStage: { name: 'SQL' },
+});
+```
+
+
+See the full list on the [API](/plugins/hyros/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hyros/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hyros/api">
+    Every `hyros.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hyros/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

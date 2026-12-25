@@ -1,0 +1,371 @@
+displayName: HYROS
+domain: hyros.com
+description: 'Read ad attribution in HYROS: leads and their journeys, sales, calls, orders, carts, subscriptions,
+  sources, ads, ROAS and reports. Record orders, calls and tags, and change ad budgets.'
+category: analytics
+readmeAuthLine: In HYROS, open Settings, then API, and create a key with the roles you need. An agency can also
+  fill in the account ID of one client, and every call then works on that account.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: abc123
+    account_id:
+      label: Client account ID
+      placeholder: 3fbcb1563c51a0e0
+      needed_for: Agencies that work on the account of a client
+  check:
+    op: account.get
+overviewNote: 'In HYROS, open Settings, then API, and create a key with the roles you need. An agency can also fill
+  in the account ID of one client, and every call then works on that account.
+
+
+  Most changes are accepted first and made later. The reply has a request_id: requests.get says for two hours whether
+  the change is PENDING, PROCESSED or FAILED. PENDING is no failure, and sending the change again can record it
+  twice. New records show up after about 10 seconds, changes after about 5 minutes.
+
+
+  Lists come in pages of up to 250. Pass nextPageId from the reply as pageId for the next page.
+
+
+  Give dates a time zone, such as 2026-08-27T14:00:00-05:00. Without one, HYROS stores dates as UTC but filters
+  them in the time zone of the account. The attribution reports take no fractions of a second.
+
+
+  A tag that starts with $ records a sale, @ a source and ! an action. HYROS keeps records about sales: refunding
+  or deleting one here moves no money at the payment provider.
+
+
+  [HYROS API reference](https://api-docs.hyros.com)'
+examples:
+  read:
+    path: leads.list
+    title: Find leads by email
+    args:
+      emails:
+      - ana@example.com
+  write:
+    path: leads.update
+    title: Set the stage of a lead
+    args:
+      email: ana@example.com
+      leadStage:
+        name: SQL
+apiExamples:
+  leads.list:
+    args: {}
+  leads.create:
+    args:
+      email: ana@example.com
+      firstName: Ana
+      phoneNumbers:
+      - '+14155550100'
+  leads.update:
+    args:
+      email: ana@example.com
+      firstName: Ana
+      tags:
+      - '!webinar'
+      leadStage:
+        name: SQL
+        date: '2026-08-27T14:00:00-05:00'
+  leads.setIdentity:
+    args:
+      id: sle-6b86
+      newEmail: ana@example.org
+  leads.setAdConsent:
+    args:
+      adOptimizationConsent: DENIED
+      email: ana@example.com
+  leads.delete:
+    args:
+      id: 40b5af54
+  leads.addTags:
+    args:
+      tags:
+      - '!webinar'
+      ids:
+      - 40b5af54
+  leads.addSaleTags:
+    args:
+      tags:
+      - $course
+      emails:
+      - ana@example.com
+  leads.getJourneys:
+    args: {}
+  leads.countBy:
+    args:
+      attribute: STAGE
+  leads.listClicks:
+    args: {}
+  sales.list:
+    args: {}
+  sales.update:
+    args:
+      ids:
+      - sle-6b86
+      isRefunded: true
+      refundedAmount: '49.90'
+  sales.countBySource:
+    args:
+      attribute: LAST_SOURCE_TAG
+  sales.delete:
+    args:
+      id: sle-6b86
+  orders.create:
+    args:
+      items:
+      - name: Course
+        price: 99.5
+        quantity: 1
+      email: ana@example.com
+      orderId: '1042'
+      currency: USD
+  orders.update:
+    args:
+      id: sle-6b86
+      items:
+      - name: T-Shirt - Blue
+        price: 15.5
+        costOfGoods: 2.25
+        externalId: '18294892740'
+        quantity: 2
+        sku: DEPOR-XYZ-BLN-41
+        taxes: 2.5
+        itemDiscount: 2.5
+        isRebill: false
+        tag: $premiun-t-shirt-blue
+        categoryName: premium store
+  orders.refund:
+    args:
+      id: sle-6b86
+      refundedAmount: '49.90'
+  calls.list:
+    args: {}
+  calls.create:
+    args:
+      name: Call 1
+      email: john@doe.com
+  calls.update:
+    args:
+      name: Strategy call
+      ids:
+      - cll-d473
+      state: QUALIFIED
+  calls.countBySource:
+    args:
+      attribute: LAST_SOURCE_TAG
+  calls.delete:
+    args:
+      id: sle-6b86
+  attribution.getConversionPaths:
+    args:
+      conversionType: SALE
+  attribution.getAdReport:
+    args:
+      attributionModel: last_click
+      startDate: '2020-05-12T10:00:00'
+      endDate: '2021-04-13T10:00:00'
+      level: google_campaign
+      fields:
+      - sales
+      - revenue
+      - calls
+      - cost
+      - roi
+      - roas
+      ids:
+      - '205044496234'
+      - '205044496235'
+  attribution.getRoas:
+    args:
+      id: '23851234567890123'
+      level: source_link
+      startDate: '2020-05-12'
+      endDate: '2020-05-19'
+  attribution.getMarginalCac:
+    args:
+      id: '23851234567890123'
+      level: source_link
+  attribution.getAdAccountReport:
+    args:
+      attributionModel: last_click
+      startDate: '2020-05-12T10:00:00'
+      endDate: '2021-04-13T10:00:00'
+      fields:
+      - example
+      ids: '205044496234'
+  adAccounts.list:
+    args: {}
+  products.list:
+    args: {}
+  products.create:
+    args:
+      name: Product 1
+      price: 5.66
+  products.update:
+    args:
+      id: sle-6b86
+      price: 99.5
+  products.setCostForAllSales:
+    args:
+      id: sle-6b86
+      customCost: 12.5
+  products.delete:
+    args:
+      id: sle-6b86
+  tags.count:
+    args: {}
+  sources.list:
+    args: {}
+  sources.create:
+    args:
+      name: Organic ad 1
+  sources.update:
+    args:
+      tag: '@newsletter'
+      name: Newsletter
+  sources.delete:
+    args:
+      tag: '@newsletter'
+  ads.list:
+    args: {}
+  ads.getOnPlatform:
+    args:
+      adSourceIds:
+      - '120210000000000001'
+      - '120210000000000002'
+  ads.updateOnPlatform:
+    args:
+      ads:
+      - adSourceId: '120210000000000001'
+        status: PAUSED
+      - adSourceId: '120210000000000002'
+        status: ACTIVE
+        dailyBudget: 50.0
+  urlRules.list:
+    args: {}
+  urlRules.create:
+    args:
+      name: Webinar page
+      tag: '!webinar'
+      wordsToMatch:
+      - /webinar
+      sourceRuleTypes:
+      - PREVIOUS_URL
+  urlRules.get:
+    args:
+      id: sle-6b86
+  urlRules.update:
+    args:
+      id: sle-6b86
+      isEnabled: false
+  urlRules.delete:
+    args:
+      id: sle-6b86
+  customCosts.list:
+    args: {}
+  customCosts.create:
+    args:
+      startDate: '2024-12-25T00:00:00.000Z'
+      frequency: DAILY
+      cost: 999.5
+      tags:
+      - '@instagram'
+      - '@facebook'
+  customCosts.replace:
+    args:
+      id: sle-6b86
+      startDate: '2024-12-25T00:00:00.000Z'
+      frequency: DAILY
+      cost: 1299.5
+      tags:
+      - '@instagram'
+      - '@facebook'
+  customCosts.delete:
+    args:
+      id: sle-6b86
+  clicks.create:
+    args:
+      referrerUrl: landing.page.com
+  carts.list:
+    args: {}
+  carts.create:
+    args:
+      items:
+      - name: T-shirt-blue
+        price: 9.5
+        externalId: '23456798'
+        quantity: 3
+        sku: DEPOR-XYZ-BLN-41
+        isRebill: false
+  carts.update:
+    args:
+      cartId: d49b708b3df50505869ca54f026e7c97a4959b587605f14f91c7e289de9f80bd
+      items:
+      - name: T-shirt-red
+        price: 9.5
+        externalId: '23456333'
+        quantity: 1
+        sku: DEPOR-XYZ-RED-41
+        isRebill: false
+  account.get:
+    args: {}
+  keywords.list:
+    args: {}
+  subscriptions.list:
+    args: {}
+  subscriptions.create:
+    args:
+      status: ACTIVE
+      startDate: '2025-01-16T20:35:00'
+      price: 8.9
+      periodicity: MONTH
+      email: ana@example.com
+      name: Pro plan
+  subscriptions.update:
+    args:
+      ids:
+      - subscriptionId
+      status: CANCELED
+  account.getTrackingScript:
+    args: {}
+  account.listDomains:
+    args: {}
+  stages.list:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      name: My CRM sync
+      targetUrl: https://example.com/hooks/hyros
+      eventTypes:
+      - sale.attributed
+  webhooks.delete:
+    args:
+      externalId: sub-2a475f6b
+  reports.generate:
+    args:
+      configuration:
+        groupBy: JOURNEY
+        startDate: '2026-09-01'
+        endDate: '2026-09-07'
+        timeZone: -03:00
+        options:
+          journeyKeyMetric: TOTAL_REVENUE
+        filters:
+          sourceFilters:
+            includeSourceFilters:
+              sourceCategoryIds:
+              - 4412
+              - 4413
+  reports.get:
+    args:
+      externalId: sub-2a475f6b
+  requests.get:
+    args:
+      request_id: 251b9b0e

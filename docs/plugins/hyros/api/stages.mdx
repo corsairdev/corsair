@@ -1,0 +1,59 @@
+---
+title: "HYROS API: Stages"
+sidebarTitle: "Stages"
+description: "HYROS API reference for Stages: 1 `hyros.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`stages.list`
+
+List the stages a lead can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.stages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name to search stages by. |
+| `stageFromDate` | `string \| string \| string` | No | An ISO 8601 formatted date. Only the leads the stage was applied to on or after this date are counted. The stages returned are unaffected, so a stage nobody entered inside the period is still listed, with an amount of 0. A lead whose stage was later removed is not counted, even if it was applied inside the period. Counts above roughly 40,000 leads in a period are close estimates rather than exact totals; the default count is always exact. |
+| `stageToDate` | `string \| string \| string` | No | An ISO 8601 formatted date. Only the leads the stage was applied to on or before this date are counted. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `pageSize` | `number` | No | Range 1-250. |
+| `pageId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name?: string | number | null,
+  amount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

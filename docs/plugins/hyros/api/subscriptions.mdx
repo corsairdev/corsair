@@ -1,0 +1,339 @@
+---
+title: "HYROS API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "HYROS API reference for Subscriptions: 3 `hyros.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HYROS API reference](/plugins/hyros/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Record a subscription, and the lead when there is none. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.hyros.api.subscriptions.create({
+	status: 'ACTIVE',
+	startDate: '2025-01-16T20:35:00',
+	price: 8.9,
+	periodicity: 'MONTH',
+	email: 'ana@example.com',
+	name: 'Pro plan',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Required if no phone number is provided. |
+| `parentEmail` | `string` | No | Email of the origin lead. If present, the lead with this email is assigned as origin lead of the lead that owns the subscription, and the subscription is attributed to the origin lead. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `leadIps` | `string[]` | No | — |
+| `stage` | `string` | No | — |
+| `phoneNumbers` | `string[]` | No | Required if no email is provided. |
+| `subscriptionId` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `status` | `ACTIVE \| TRIALING \| CANCELED \| PAST_DUE \| INCOMPLETE \| INCOMPLETE_EXPIRED \| UNPAID \| COMPLETED \| PAUSED` | Yes | The statuses a write accepts, which is every status except the UNKNOWN sentinel Hyros stores for a status it does not model. |
+| `startDate` | `string \| string \| string` | Yes | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `endDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `cancelAtDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `trialStartDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `trialEndDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `planId` | `string \| number` | No | — |
+| `price` | `number` | Yes | — |
+| `periodicity` | `DAY \| WEEK \| MONTH \| QUARTER \| YEAR` | Yes | — |
+| `provider` | `string` | No | Integration the subscription is recorded under (e.g. STRIPE, SHOPIFY, KONNEKTIVE, API). Case-sensitive. A value that is not an integration name is not rejected; the subscription is recorded under API, as when the field is omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscriptions, or find them by id, email, lead, product tag, state or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.hyros.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of subscription ids. Maximum of 50 ids. |
+| `emails` | `string[]` | No | List of emails or prefixes. Maximum of 50 emails. |
+| `leadIds` | `string[]` | No | List of leadIds. Maximum of 50 lead ids. |
+| `productTags` | `string[]` | No | List of product tags. Maximum of 20 product tags. |
+| `subscriptionStates` | `(ACTIVE \| TRIALING \| CANCELED \| PAST_DUE \| INCOMPLETE \| INCOMPLETE_EXPIRED \| UNPAID \| COMPLETED \| PAUSED \| UNKNOWN)[]` | No | Filter by subscription status, comma separated. Defaults to all states. An unrecognized value is rejected with Invalid subscriptionStates ' '. Accepted values: ACTIVE, TRIALING, CANCELED, PAST_DUE, INCOMPLETE, INCOMPLETE_EXPIRED, UNPAID, COMPLETED, PAUSED, UNKNOWN. |
+| `fromDate` | `string \| string \| string` | No | ISO 8601 date. Only subscriptions whose join date is more recent than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or later than toDate. |
+| `toDate` | `string \| string \| string` | No | ISO 8601 date. Only subscriptions whose join date is older than this will be retrieved. If the date does not include a timezone, the configured account timezone will be assumed. Cannot be in a future month, or earlier than fromDate. |
+| `updatedFromDate` | `string \| string \| string` | No | ISO 8601 date. Only subscriptions updated on or after this date will be retrieved. Use it to fetch just the subscriptions that changed since your last request. Cannot be later than updatedToDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `updatedToDate` | `string \| string \| string` | No | ISO 8601 date. Only subscriptions updated on or before this date will be retrieved. Cannot be earlier than updatedFromDate. If the date does not include a timezone, the configured account timezone will be assumed. |
+| `pageSize` | `number` | No | Range 1-250. |
+| `pageId` | `string \| number` | No | ID of the next page, taken from the nextPageId of a previous response. Omit it to fetch the first page. An invalid or expired pagination cursor is rejected with 400 Bad Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `nextPageId` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  cancelAtDate?: string | number | null,
+  trialStartDate?: string | number | null,
+  trialEndDate?: string | number | null,
+  lastUpdatedDate?: string | number | null,
+  price?: number | string | null,
+  status?: string | number | null,
+  periodicity?: string | number | null,
+  planId?: string | number | null,
+  tag?: string | number | null,
+  name?: string | number | null,
+  lead?: {
+    email?: string | number | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    lastUpdatedDate?: string | number | null,
+    tags?: (string | number)[] | null,
+    ips?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    provider?: {
+      id?: string | number | null,
+      integration?: {
+        name?: string | number | null,
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null,
+    firstSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    lastSource?: {
+      sourceLinkId?: string | number | null,
+      name?: string | number | null,
+      tag?: string | number | null,
+      disregarded?: boolean | number | string | null,
+      organic?: boolean | number | string | null,
+      clickDate?: string | number | null,
+      clickId?: string | number | null,
+      adSource?: {
+        adSourceId?: string | number | null,
+        adAccountId?: string | number | null,
+        platform?: string | number | null
+      } | null,
+      sourceLinkAd?: {
+        name?: string | number | null,
+        adSourceId?: string | number | null
+      } | null,
+      trafficSource?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      goal?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      gclId?: string | number | null,
+      gbraId?: string | number | null,
+      wbraId?: string | number | null
+    } | null,
+    originLead?: JsonValue | null,
+    isOriginLead?: boolean | number | string | null
+  } | null,
+  firstSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  lastSource?: {
+    sourceLinkId?: string | number | null,
+    name?: string | number | null,
+    tag?: string | number | null,
+    disregarded?: boolean | number | string | null,
+    organic?: boolean | number | string | null,
+    clickDate?: string | number | null,
+    clickId?: string | number | null,
+    adSource?: {
+      adSourceId?: string | number | null,
+      adAccountId?: string | number | null,
+      platform?: string | number | null
+    } | null,
+    sourceLinkAd?: {
+      name?: string | number | null,
+      adSourceId?: string | number | null
+    } | null,
+    trafficSource?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    goal?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    gclId?: string | number | null,
+    gbraId?: string | number | null,
+    wbraId?: string | number | null
+  } | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  provider?: {
+    id?: string | number | null,
+    integration?: {
+      name?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Change the status, dates or price of up to 50 subscriptions in HYROS, all to the same values. The change is made later: ask requests.get for the request_id in the reply, and never send it twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hyros.api.subscriptions.update({
+	ids: ['subscriptionId'],
+	status: 'CANCELED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Array of subscription ids. Maximum of 50 ids. |
+| `name` | `string` | No | — |
+| `status` | `ACTIVE \| TRIALING \| CANCELED \| PAST_DUE \| INCOMPLETE \| INCOMPLETE_EXPIRED \| UNPAID \| COMPLETED \| PAUSED` | No | The statuses a write accepts, which is every status except the UNKNOWN sentinel Hyros stores for a status it does not model. |
+| `startDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `endDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `cancelAtDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `trialStartDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `trialEndDate` | `string \| string \| string` | No | ISO 8601 date. Without a time zone offset the date is stored as UTC. |
+| `price` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+
+
+
+---
+
