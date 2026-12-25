@@ -1,0 +1,60 @@
+---
+title: "PokéAPI plugin"
+sidebarTitle: "Overview"
+description: "Look up Pokémon, moves, abilities, items, types, locations and evolutions from every main series game."
+---
+
+Use **PokéAPI** through Corsair: one client, typed API calls.
+
+Use `pokeapi()` without credentials. [PokéAPI](https://pokeapi.co/) is a free, open source database of the main series games. It only answers reads.
+
+Every group has two operations. `list` returns names and links, `get` returns one full record. Names are in lower case with hyphens, such as `mr-mime` or `trophy-garden-area`. There is no text search, so ask for `limit: 2000` once to get every name of a group, and pick from it.
+
+A Pokémon and its species are two records. `pokemon.get` has the stats, types, abilities and moves of one form. `species.get` has the Pokédex texts, the egg groups and the link to the evolution chain. The number at the end of that link is the ID for `evolutionChains.get`.
+
+Full records can be long: `pokemon.get` lists every move in every game. In a script, return only the fields you need.
+
+PokéAPI asks people to [keep a local copy](https://pokeapi.co/v2/#fair-use-policy) of what they read, instead of asking for it again, and may block an IP address that asks too much. Pokémon and Pokémon character names are trademarks of Nintendo. PokéAPI and Nintendo do not endorse Corsair.
+
+**What you get:**
+
+- 102 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/pokeapi
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { pokeapi } from '@corsair-dev/pokeapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		pokeapi(),
+	],
+});
+```
+
+## Example API calls
+
+**Read a Pokémon with its stats, types and moves**
+
+```ts
+await corsair.pokeapi.api.pokemon.get({ id: 'pikachu' });
+```
+
+
+See the full list on the [API](/plugins/pokeapi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pokeapi/api">
+    Every `pokeapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

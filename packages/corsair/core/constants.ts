@@ -1275,6 +1275,7 @@ export const BaseProviders = [
 	'podio',
 	'podium',
 	'pointagram',
+	'pokeapi',
 	'polar',
 	'polygon',
 	'polygonio',
@@ -3105,6 +3106,7 @@ export const ProviderDisplayNames = {
 	podio: 'Podio',
 	podium: 'Podium',
 	pointagram: 'Pointagram',
+	pokeapi: 'PokéAPI',
 	polar: 'Polar',
 	polygon: 'Polygon OMS',
 	polygonio: 'Polygon.io',
@@ -4942,6 +4944,7 @@ export type AllProviders =
 	| 'podio'
 	| 'podium'
 	| 'pointagram'
+	| 'pokeapi'
 	| 'polar'
 	| 'polygon'
 	| 'polygonio'

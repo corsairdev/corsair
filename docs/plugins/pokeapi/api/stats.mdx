@@ -1,0 +1,178 @@
+---
+title: "PokéAPI API: Stats"
+sidebarTitle: "Stats"
+description: "PokéAPI API reference for Stats: 2 `pokeapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PokéAPI API reference](/plugins/pokeapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`stats.get`
+
+Read a stat: the moves and natures that change it.
+
+**Risk:** `read`
+
+```ts
+await corsair.pokeapi.api.stats.get({ id: 'attack' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Name in lower case with hyphens, such as attack, or the ID number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `game_index` | `number \| null` | No | — |
+| `is_battle_only` | `boolean \| null` | No | — |
+| `affecting_moves` | `object \| null` | No | — |
+| `affecting_natures` | `object \| null` | No | — |
+| `affecting_items` | `object[] \| null` | No | — |
+| `characteristics` | `object[] \| null` | No | — |
+| `move_damage_class` | `object \| null` | No | — |
+| `names` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affecting_moves full type">
+
+```text
+{
+  increase?: {
+    change?: number | null,
+    move?: {
+      name: string,
+      url: string
+    } | null
+  }[] | null,
+  decrease?: {
+    change?: number | null,
+    move?: {
+      name: string,
+      url: string
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affecting_natures full type">
+
+```text
+{
+  increase?: {
+    name: string,
+    url: string
+  }[] | null,
+  decrease?: {
+    name: string,
+    url: string
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affecting_items full type">
+
+```text
+{
+  name: string,
+  url: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="characteristics full type">
+
+```text
+{
+  url: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="move_damage_class full type">
+
+```text
+{
+  name: string,
+  url: string
+} | null
+```
+</Accordion>
+
+<Accordion title="names full type">
+
+```text
+{
+  name: string,
+  language?: {
+    name: string,
+    url: string
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stats.list`
+
+List all stats by name, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.pokeapi.api.stats.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return. The default is 20. Entries are only a name and link, so 2000 gets every name in one call. |
+| `offset` | `number` | No | How many entries to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | Yes | — |
+| `previous` | `string \| null` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
