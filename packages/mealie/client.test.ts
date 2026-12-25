@@ -206,6 +206,27 @@ const plain: [Id, object, string, object, unknown][] = [
 	],
 	['units.create', { name: 'gram' }, 'POST /api/units', {}, { name: 'gram' }],
 	[
+		'shoppingItems.delete',
+		{ ids: [A, B] },
+		'DELETE /api/households/shopping/items',
+		{ ids: B },
+		undefined,
+	],
+	[
+		'cookbooks.create',
+		{ name: 'Quick', queryFilterString: 'tags.name = "Quick"' },
+		'POST /api/households/cookbooks',
+		{},
+		{ name: 'Quick', queryFilterString: 'tags.name = "Quick"' },
+	],
+	[
+		'mealPlanRules.create',
+		{ day: 'friday', entryType: 'side', queryFilterString: 'rating > 3' },
+		'POST /api/households/mealplans/rules',
+		{},
+		{ day: 'friday', entryType: 'side', queryFilterString: 'rating > 3' },
+	],
+	[
 		'mealPlans.reorder',
 		{ date: '2027-01-08', entryIds: [2, 1] },
 		'PUT /api/households/mealplans/reorder',
@@ -255,9 +276,51 @@ const plain: [Id, object, string, object, unknown][] = [
 ];
 test('the list of plain calls is filled', () =>
 	expect(plain.length).toBeGreaterThan(15));
+const page = {
+	page: 1,
+	per_page: 50,
+	total: 1,
+	total_pages: 1,
+	items: [{ id: A, name: 'one' }],
+};
+const REPLIES: Partial<Record<Id, unknown>> = {
+	'recipes.createFromUrls': { reportId: A },
+	'comments.listForRecipe': [{ id: A, text: 'Good' }],
+	'mealPlans.reorder': null,
+	'shoppingItems.delete': { message: '', error: false },
+	'mealPlans.list': {
+		...page,
+		items: [{ id: 12, date: '2027-01-08', entryType: 'side' }],
+	},
+	'mealPlans.create': {
+		id: 12,
+		date: '2027-02-26',
+		entryType: 'side',
+		title: 'Bread',
+	},
+	'mealPlans.createRandom': {
+		id: 12,
+		date: '2027-01-08',
+		entryType: 'side',
+		recipeId: A,
+	},
+	'timeline.list': page,
+	'shoppingItems.list': page,
+	'shoppingItems.create': {
+		createdItems: [{ id: A, note: 'Salt' }],
+		updatedItems: [],
+		deletedItems: [],
+	},
+};
 test.each(plain)('%s sends %j', async (id, args, sent, search, body) => {
-	replies = [json({})];
-	await run(id, inputs[id].parse(args));
+	replies = [
+		json(
+			id in REPLIES ? REPLIES[id] : { id: A, slug: 'pancakes', name: 'one' },
+		),
+	];
+	expect(
+		outputs[id].safeParse(await run(id, inputs[id].parse(args))).error,
+	).toBeUndefined();
 	expect(calls).toHaveLength(1);
 	expect(said()).toEqual([sent]);
 	expect(query(calls[0]!.url)).toEqual(search);
@@ -265,18 +328,17 @@ test.each(plain)('%s sends %j', async (id, args, sent, search, body) => {
 });
 
 test.each([
-	'recipes.getImage',
-	'recipes.getAsset',
-	'recipes.exportPdf',
-	'cookbooks.exportPdf',
-] as const)('%s gives the file', async (id) => {
+	['recipes.getImage', { recipeId: A, file: 'original.webp' }],
+	['recipes.getAsset', { recipeId: A, file: 'scan.pdf' }],
+	['recipes.exportPdf', { recipe: 'pancakes' }],
+	['cookbooks.exportPdf', { cookbookId: A }],
+] as const)('%s gives the file', async (id, args) => {
 	replies = [
 		new Response('file', { headers: { 'Content-Type': 'application/pdf' } }),
 	];
-	const file = id === 'recipes.getImage' ? 'original.webp' : 'scan.pdf';
-	expect(
-		await run(id, { recipe: 'pancakes', recipeId: A, cookbookId: A, file }),
-	).toMatchObject({ byteLength: 4 });
+	expect(await run(id, inputs[id].parse(args))).toMatchObject({
+		byteLength: 4,
+	});
 	expect(calls).toHaveLength(1);
 });
 
@@ -582,6 +644,30 @@ test.each([
 		expect(calls).toHaveLength(1);
 	},
 );
+
+test('the recipes of a list are looked up first', async () => {
+	replies = [
+		json({ id: A, slug: 'pancakes' }),
+		json({ id: B, name: 'Week', listItems: [] }),
+	];
+	const args = {
+		shoppingListId: B,
+		recipes: [{ recipeId: A, recipeIncrementQuantity: 2 }],
+	};
+	expect(
+		outputs['shoppingLists.addRecipes'].safeParse(
+			await run(
+				'shoppingLists.addRecipes',
+				inputs['shoppingLists.addRecipes'].parse(args),
+			),
+		).error,
+	).toBeUndefined();
+	expect(said()).toEqual([
+		`GET /api/recipes/${A}`,
+		`POST /api/households/shopping/lists/${B}/recipe`,
+	]);
+	expect(calls[1]!.body).toEqual(args.recipes);
+});
 
 test('tags are sent as the server has them, and unknown ones are refused', async () => {
 	const tag = { id: A, name: 'Quick', slug: 'quick' };
@@ -956,6 +1042,83 @@ test('a new item waits until the list has its new name', async () => {
 		}),
 	]);
 	expect(calls.map(({ method }) => method)).toEqual(['GET', 'PUT', 'POST']);
+});
+
+test('changes of one recipe wait for each other, by slug and by id', async () => {
+	const old = {
+		id: A,
+		slug: 'pancakes',
+		settings: { public: true, locked: false },
+	};
+	replies = [
+		json(old),
+		json({ ...old, settings: { public: false, locked: false } }),
+		json({ ...old, settings: { public: false, locked: false } }),
+		json(old),
+	];
+	await Promise.all([
+		run('recipes.setSettings', { recipe: 'pancakes', public: false }),
+		run('recipes.setSettings', { recipe: A.toUpperCase(), locked: true }),
+	]);
+	expect(calls.map(({ method }) => method)).toEqual([
+		'GET',
+		'PATCH',
+		'GET',
+		'PATCH',
+	]);
+	expect(calls[3]!.body).toEqual({ settings: { public: false, locked: true } });
+});
+test('two changes of the preferences wait for each other', async () => {
+	const old = { id: A, privateHousehold: true, firstDayOfWeek: 0 };
+	replies = [
+		json(old),
+		json({ ...old, firstDayOfWeek: 1 }),
+		json({ ...old, firstDayOfWeek: 1 }),
+		json(old),
+	];
+	await Promise.all([
+		run('household.updatePreferences', { firstDayOfWeek: 1 }),
+		run('household.updatePreferences', { privateHousehold: false }),
+	]);
+	expect(calls.map(({ method }) => method)).toEqual([
+		'GET',
+		'PUT',
+		'GET',
+		'PUT',
+	]);
+	expect(calls[3]!.body).toEqual({
+		...old,
+		firstDayOfWeek: 1,
+		privateHousehold: false,
+	});
+});
+
+test('a delete is done with a message that is no error or with the record it was about', async () => {
+	const deletes: [Id, object, unknown][] = [
+		[
+			'comments.delete',
+			{ commentId: A },
+			{ message: 'Comment deleted', error: false },
+		],
+		['cookbooks.delete', { cookbookId: A }, { id: A, name: 'Quick' }],
+		['recipes.delete', { recipe: 'Pancakes' }, { id: B, slug: 'pancakes' }],
+		['tags.merge', { fromId: B, toId: A }, { id: A, name: 'Quick' }],
+		['mealPlans.delete', { entryId: 4 }, { id: 4 }],
+	];
+	for (const [id, args, reply] of deletes) {
+		replies = [json(reply)];
+		expect(await run(id, args)).toBeNull();
+		for (const odd of [
+			{ message: 'Not saved' },
+			{ id: 'other', slug: 'other' },
+			{ status: 'rejected' },
+			false,
+		]) {
+			replies = [json(odd)];
+			// The schema for a change without a result takes nothing else.
+			expect(outputs[id].safeParse(await run(id, args)).success).toBe(false);
+		}
+	}
 });
 
 test('an answer that is no record is not made into an empty one', async () => {

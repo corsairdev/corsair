@@ -186,10 +186,38 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		routes[id],
 		args,
 		() => perform(id, args, { call, before, read, stop }),
-		// A list is sent back with all its items, so a change of an item has to wait too.
-		/^shopping(Lists|Items)\./.test(id) ? 'shopping' : undefined,
+		together(id),
 	);
-	return shape(id, reply);
+	return shape(
+		id,
+		routes[id].riskLevel !== 'read' && 'empty' in routes[id]
+			? quiet(args, reply)
+			: reply,
+	);
+}
+
+/** What has to wait for each other although the ids differ. */
+function together(id: Id) {
+	// A list is sent back with all its items, so a change of an item has to wait too.
+	if (/^shopping(Lists|Items)\./.test(id)) return 'shopping';
+	// A recipe goes by its slug and by its id, and only the server knows which are the same.
+	const { path } = routes[id];
+	if (path.includes('{recipe}') || path.startsWith('/recipes/bulk-actions/'))
+		return 'recipes';
+	return id === 'household.updatePreferences' ? 'household' : undefined;
+}
+
+/** After a change without a result the server sends a message that is no error, or the record it was about. */
+function quiet(args: Loose, reply: unknown) {
+	const { error, message, id, slug } = record(reply);
+	const about = Object.values(args).map((value) => String(value).toLowerCase());
+	return (error === false && typeof message === 'string') ||
+		[id, slug].some(
+			(value) =>
+				value !== undefined && about.includes(String(value).toLowerCase()),
+		)
+		? null
+		: reply;
 }
 
 type Tools = {

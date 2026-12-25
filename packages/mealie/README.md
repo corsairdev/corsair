@@ -4,7 +4,7 @@ Keep the recipes, meal plan and shopping lists of your own Mealie server: find w
 
 ## Connect
 
-In Mealie, open your profile, choose API Tokens (under Advanced features, which you may have to switch on in your user settings), and make a token for Corsair. The server address is the one you open Mealie at, such as https://mealie.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet.
+In Mealie, open your profile, choose API Tokens (under Advanced features, which you may have to switch on in your user settings), and make a token for Corsair. The server address is the one you open Mealie at, such as https://mealie.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a server at home or inside a company network needs a tunnel or an HTTPS proxy.
 
 Install `@corsair-dev/mealie` next to `corsair`. Keep credentials on your server.
 

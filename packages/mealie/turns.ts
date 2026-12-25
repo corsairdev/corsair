@@ -18,7 +18,10 @@ export async function inTurn<T>(
 	together?: string,
 ) {
 	const record = [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) =>
-		String(args[name!]).toLowerCase(),
+		// One id can be written with and without capitals and dashes.
+		String(args[name!])
+			.toLowerCase()
+			.replaceAll('-', ''),
 	);
 	if (riskLevel === 'read' || !(together || record.length)) return work();
 	const name = JSON.stringify([

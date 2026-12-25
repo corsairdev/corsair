@@ -143,7 +143,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the preferences of the household for all its members. With privateHousehold false, and a public group, people without an account can see its public recipes. The plugin reads them first, so values left out stay.',
+			'Changes the preferences of the household for all its members. With privateHousehold false, and a public group, people without an account can see its public recipes. The plugin reads them first, so values left out stay. With privateHousehold true, share links go on working, and so do the addresses of pictures and files.',
 	},
 	'household.getStatistics': {
 		method: 'GET',
@@ -617,7 +617,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes who may see a recipe and what is shown with it. With public, anyone can read it without signing in if the group and the household are public too. Settings left out stay.',
+			'Changes who may see a recipe and what is shown with it. With public, anyone can read it without signing in if the group and the household are public too. Settings left out stay. With public false, share links go on working, and so do the addresses of its pictures and files for whoever has them: see shareLinks.list.',
 	},
 	'recipes.delete': {
 		method: 'DELETE',
@@ -783,7 +783,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Moves all recipes of one category into another, and deletes the first.',
+			'Moves all recipes of one category into another, and deletes the first. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'categories.get': {
 		method: 'GET',
@@ -797,7 +797,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Gives a category a new name for all its recipes. Its slug changes too.',
+			'Gives a category a new name for all its recipes. Its slug changes too. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'categories.delete': {
 		method: 'DELETE',
@@ -806,7 +806,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a category and takes it off its recipes. The recipes stay.',
+			'Deletes a category and takes it off its recipes. The recipes stay. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'tags.list': {
 		method: 'GET',
@@ -837,7 +837,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Puts one tag in the place of another on all recipes, and deletes the other one.',
+			'Puts one tag in the place of another on all recipes, and deletes the other one. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'tags.get': {
 		method: 'GET',
@@ -851,7 +851,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Gives a tag a new name for all its recipes. Its slug changes too.',
+			'Gives a tag a new name for all its recipes. Its slug changes too. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -860,7 +860,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a tag and takes it off its recipes. The recipes stay.',
+			'Deletes a tag and takes it off its recipes. The recipes stay. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'tools.list': {
 		method: 'GET',
@@ -891,7 +891,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Puts one kitchen tool in the place of another on all recipes, and deletes the other one.',
+			'Puts one kitchen tool in the place of another on all recipes, and deletes the other one. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'tools.get': {
 		method: 'GET',
@@ -905,7 +905,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the name of a kitchen tool, or which households have it. The plugin reads it first, so values left out stay.',
+			'Changes the name of a kitchen tool, or which households have it. The plugin reads it first, so values left out stay. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'tools.delete': {
 		method: 'DELETE',
@@ -914,7 +914,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a kitchen tool and takes it off its recipes. The recipes stay.',
+			'Deletes a kitchen tool and takes it off its recipes. The recipes stay. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'shareLinks.list': {
 		method: 'GET',
@@ -1022,7 +1022,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Puts one food in the place of another everywhere, and deletes the other one.',
+			'Puts one food in the place of another everywhere, and deletes the other one. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'foods.get': {
 		method: 'GET',
@@ -1036,7 +1036,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a food for all recipes that use it. The plugin reads it first, so values left out stay.',
+			'Changes a food for all recipes that use it. The plugin reads it first, so values left out stay. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'foods.delete': {
 		method: 'DELETE',
@@ -1045,7 +1045,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a food. Recipes and shopping items that use it keep their amount and lose the name of the food, so use foods.merge for one that is in use.',
+			'Deletes a food. Recipes and shopping items that use it keep their amount and lose the name of the food, so use foods.merge for one that is in use. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.',
 	},
 	'units.list': {
 		method: 'GET',
