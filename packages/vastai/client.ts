@@ -57,6 +57,8 @@ function prepare(id: Id, args: Loose): Loose {
 			if (sent[name] !== undefined) sent[name] = String(sent[name]);
 	};
 	if (id === 'instances.changeBid') sent.client_id = 'me';
+	// Vast.ai prices 8 GB and rents 10 when no size is given; the price is for what is rented.
+	if (id === 'offers.search') sent.allocated_storage ??= 10;
 	if (id === 'files.copy') asText('src_id', 'dst_id');
 	if (id === 'files.cancelCopy') asText('dst_id');
 	if (id === 'files.copyCloud') asText('instance_id', 'selected');
@@ -110,7 +112,9 @@ function words(text: string) {
 }
 
 /** Options as in a command line. Only ports, plain flags and names of variables show. */
-function options(text: string): string {
+function options(text: string, depth = 0): string {
+	// Options in options in options are nobody's command line.
+	if (depth > 3) return HIDDEN;
 	const shown: string[] = [];
 	const parts = words(text);
 	for (let at = 0; at < parts.length; at++) {
@@ -129,7 +133,8 @@ function options(text: string): string {
 		else if (option === '--disk')
 			shown.push(`${option} ${/^\d+$/.test(value) ? value : HIDDEN}`);
 		// The options of the container inside the options of the worker.
-		else if (/^-[ep]/.test(value)) shown.push(`${option} '${options(value)}'`);
+		else if (/^-[ep]/.test(value))
+			shown.push(`${option} '${options(value, depth + 1)}'`);
 		else shown.push(`${option} ${NAME.test(name) ? `${name}=` : ''}${HIDDEN}`);
 	}
 	return shown
@@ -174,10 +179,13 @@ function closed(id: Id, reply: unknown): unknown {
 	const value = shown(reply);
 	if (id === 'envVars.list') {
 		const { secrets, ...rest } = Object(value);
+		// Not a list of names: the output schema refuses it.
+		if (!secrets || typeof secrets !== 'object' || Array.isArray(secrets))
+			return value;
 		return {
 			...rest,
 			secrets: Object.fromEntries(
-				Object.keys(Object(secrets)).map((name) => [name, HIDDEN]),
+				Object.keys(secrets).map((name) => [name, HIDDEN]),
 			),
 		};
 	}

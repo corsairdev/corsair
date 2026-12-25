@@ -239,7 +239,7 @@ export const vastaiEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Workers to keep in all, as a multiple of what the load needs. More of them cost more. Vast.ai itself uses 3',
+					'Capacity to keep in all, active and not, as a multiple of the capacity the load needs. It is no limit on the cost: max_workers is. Vast.ai itself uses 3',
 				),
 			cold_workers: z
 				.number()
@@ -268,7 +268,7 @@ export const vastaiEndpointInputSchemas = {
 			inactivity_timeout: positive
 				.optional()
 				.describe(
-					'Seconds without requests after which active workers stop. Once it is set, it can be changed but not taken away',
+					'Seconds without requests after which active workers stop, down to what min_load asks for. Workers for min_load go on and cost money. Once it is set, it can be changed but not taken away',
 				),
 			endpoint_state: z
 				.enum(['active', 'suspended', 'stopped'])
@@ -326,7 +326,7 @@ export const vastaiEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'Disk size in GB, 10 if you leave it out. It cannot be changed later',
+					'Disk size in GB, 10 if you leave it out. It cannot be changed later, and the price counts it, so give offers.search the same size as allocated_storage',
 				),
 			runtype: z
 				.enum([
@@ -676,7 +676,7 @@ export const vastaiEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Workers to keep in all, as a multiple of what the load needs. More of them cost more',
+					'Capacity to keep in all, active and not, as a multiple of the capacity the load needs. It is no limit on the cost: max_workers is',
 				),
 			cold_workers: z
 				.number()
@@ -712,7 +712,7 @@ export const vastaiEndpointInputSchemas = {
 			inactivity_timeout: positive
 				.optional()
 				.describe(
-					'Seconds without requests after which active workers stop. Once it is set, it can be changed but not taken away',
+					'Seconds without requests after which active workers stop, down to what min_load asks for. Workers for min_load go on and cost money. Once it is set, it can be changed but not taken away',
 				),
 			endpoint_state: z
 				.enum(['active', 'suspended', 'stopped'])
@@ -1168,7 +1168,9 @@ export const vastaiEndpointInputSchemas = {
 			.number()
 			.min(1)
 			.optional()
-			.describe('Disk size in GB to count in the price. 8 if left out'),
+			.describe(
+				'Disk size in GB to count in the price, 10 if you leave it out, as in instances.create. Give both the same size',
+			),
 	}),
 	'volumes.searchOffers': z.strictObject({
 		limit: z
@@ -1540,7 +1542,7 @@ export const vastaiEndpointOutputSchemas = {
 	}),
 	'envVars.list': z.looseObject({
 		success: flag.nullish(),
-		secrets: z.record(z.string(), text).nullish(),
+		secrets: z.record(z.string(), text),
 	}),
 	'envVars.create': z.looseObject({
 		success: flag.nullish(),
@@ -2140,7 +2142,7 @@ export const vastaiEndpointOutputSchemas = {
 				image_uuid: text.nullish(),
 				image_args: z.array(text).nullish(),
 				image_runtype: text.nullish(),
-				extra_env: z.array(z.array(text)).nullish(),
+				extra_env: z.array(z.union([text, z.array(text)])).nullish(),
 				onstart: text.nullish(),
 				jupyter_token: text.nullish(),
 				status_msg: text.nullish(),

@@ -76,7 +76,7 @@ await corsair.vastai.api.instances.changeBid({ id: 12345678, price: 0.17 });
 
 `instances.create`
 
-Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Vast.ai takes no price limit and the reply has no price, so read dph_total of the offer just before, and instances.get after. The disk is 10 GB if you give no size. The rental ends on the end date of the offer, and the instance can be deleted 48 hours later. Give image or template_hash_id.
+Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Vast.ai takes no price limit and the reply has no price, so read dph_total of the offer just before, and instances.get after. The price counts the disk, 10 GB here and in offers.search if you give no size, so when you give disk here, give the same number as allocated_storage there. The rental ends on the end date of the offer, and the instance can be deleted 48 hours later. Give image or template_hash_id.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -98,7 +98,7 @@ await corsair.vastai.api.instances.create({
 | `image` | `string` | No | Docker image to use for the instance. |
 | `template_hash_id` | `string` | No | Content-based hash ID of a template to use as base configuration. Template values are merged with or overridden by request parameters (see precedence rules in endpoint description). When using a template, the image field is optional as the template provides it. |
 | `label` | `string` | No | Custom name for the instance |
-| `disk` | `number` | No | Disk size in GB, 10 if you leave it out. It cannot be changed later |
+| `disk` | `number` | No | Disk size in GB, 10 if you leave it out. It cannot be changed later, and the price counts it, so give offers.search the same size as allocated_storage |
 | `runtype` | `ssh \| jupyter \| args \| ssh_proxy \| ssh_direct \| jupyter_proxy \| jupyter_direct` | No | Launch mode for the instance. If omitted, defaults to 'ssh' unless args/args_str is provided. |
 | `target_state` | `running \| stopped` | No | State to begin in. running if you leave it out |
 | `price` | `number` | No | Only for an interruptible instance: your bid for the machine in dollars an hour. Leave it out for a fixed price |
@@ -455,7 +455,7 @@ Record<string, {
   image_uuid?: string | number | null,
   image_args?: (string | number)[] | null,
   image_runtype?: string | number | null,
-  extra_env?: (string | number)[][] | null,
+  extra_env?: (string | number | (string | number)[])[] | null,
   onstart?: string | number | null,
   jupyter_token?: string | number | null,
   status_msg?: string | number | null,

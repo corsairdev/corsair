@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import type {
 	WebhookSubscribeRequest,
 	WebhookSubscription,
@@ -29,7 +30,9 @@ const types = z.object({
 const made = z.object({
 	webhook: z.object({ id: z.number(), webhook_secret: z.string().min(1) }),
 });
-const NAME = 'Corsair';
+/** The name of a webhook this setup makes. Only who holds the saved secret can write it, so nobody has it by accident. */
+const named = (secret: string, target: string) =>
+	`Corsair ${createHmac('sha256', secret).update(target).digest('hex').slice(0, 24)}`;
 /** Vast.ai allows 4 webhooks per user. */
 const MOST = 4;
 
@@ -68,7 +71,7 @@ const ours = (vendorId: string) => {
 
 export async function subscribe(
 	key: string,
-	{ target, current }: WebhookSubscribeRequest,
+	{ target, secret, current }: WebhookSubscribeRequest,
 	slugs: readonly string[],
 ): Promise<WebhookSubscription> {
 	// The account decides which events there are: hosts have more.
@@ -92,26 +95,23 @@ export async function subscribe(
 			});
 		return { vendorId: save(kept.id, target) };
 	}
-	// Left by a try whose answer never came: the name, address and events this setup gives.
-	// Its secret is shown only once, so it is no use.
-	const left = same.filter(
-		(one) =>
-			one.name === NAME &&
-			one.event_types.every((type) => wanted.includes(type)),
-	);
+	// Left by a try whose answer never came. The secret of that try is saved before the first call,
+	// so the name proves whose it is. Its own secret is shown only once, so it is no use.
+	const name = named(secret, target);
+	const left = same.filter((one) => one.name === name);
 	const foreign = same.find((one) => !left.includes(one));
 	if (foreign)
 		throw new WebhookSubscribeError(
 			'not_supported',
 			undefined,
-			`Vast.ai has webhook ${foreign.id} at this address already, and it was not made by this setup. Delete it in Vast.ai, then try again.`,
+			`Vast.ai has webhook ${foreign.id} at this address already, and this connection has no record of making it, so it was left alone. Delete it in Vast.ai, then try again.`,
 		);
 	if (all.length - same.length >= MOST)
 		throw new WebhookSubscribeError('limit');
 	for (const { id } of left) await remove(key, id);
 	const { webhook } = made.parse(
 		await ask(key, 'POST', '/webhooks/', {
-			name: NAME,
+			name,
 			webhook_url: target,
 			event_types: wanted,
 		}),

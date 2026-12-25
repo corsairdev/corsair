@@ -236,8 +236,9 @@ describe('setup', () => {
 		mock.mockRestore();
 	});
 	const ctx = { key: JSON.stringify({ key: 'fixture' }) } as never;
-	const subscribe = (current?: { vendorId: string }) =>
-		contract.subscribe!(ctx, { target, secret: 'a', resource: '', current });
+	const subscribe = (current?: { vendorId: string }, secret = 'a') =>
+		contract.subscribe!(ctx, { target, secret, resource: '', current });
+	const NAME = /^Corsair [0-9a-f]{24}$/;
 	const other = { id: 7, webhook_url: 'https://b.example', event_types: keys };
 
 	it('makes one webhook for the events this account has', async () => {
@@ -248,7 +249,12 @@ describe('setup', () => {
 		});
 		expect(there).toEqual([
 			other,
-			{ id: 42, name: 'Corsair', webhook_url: target, event_types: keys },
+			{
+				id: 42,
+				name: expect.stringMatching(NAME),
+				webhook_url: target,
+				event_types: keys,
+			},
 		]);
 	});
 
@@ -265,20 +271,33 @@ describe('setup', () => {
 	});
 
 	it('replaces one left by a failed try', async () => {
+		await subscribe();
+		const { name } = there[0]!;
+		// The answer never came, and the account has other events by now.
 		const left = {
 			id: 9,
-			name: 'Corsair',
+			name,
 			webhook_url: target,
-			event_types: keys,
+			event_types: ['client:outbid'],
 		};
 		there = [other, left];
+		calls = [];
 		await subscribe();
 		expect(calls).toEqual(['DELETE /webhooks/9/', 'POST /webhooks/']);
 	});
 
+	it('leaves the webhook of another setup at this address', async () => {
+		await subscribe(undefined, 'b');
+		calls = [];
+		await expect(subscribe()).rejects.toThrow('webhook 42 at this address');
+		expect(calls).toEqual([]);
+	});
+
 	it.each([
 		{ name: 'Billing', event_types: keys },
-		{ name: 'Corsair', event_types: [...keys, 'client:payment_receipt'] },
+		{ name: 'Corsair', event_types: keys },
+		{ name: 'Corsair 1', event_types: keys },
+		{ event_types: keys },
 	])(
 		'leaves a webhook at this address that it did not make: %j',
 		async (one) => {

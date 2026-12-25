@@ -13,7 +13,7 @@ Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every oper
 
 `endpoints.create`
 
-Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money. Left out, cold_mult is 3, so Vast.ai keeps up to three times the workers the load needs.
+Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money. Left out, cold_mult is 3, so Vast.ai keeps about three times the capacity the load needs, or more with min_cold_load. Only max_workers limits the number.
 
 **Risk:** `destructive`
 
@@ -29,12 +29,12 @@ await corsair.vastai.api.endpoints.create({ endpoint_name: 'chat', cold_workers:
 | `min_load` | `number` | No | Minimum active capacity to maintain, in load per second. 0 allows the endpoint to scale to zero active workers. |
 | `min_cold_load` | `number` | No | Floor on the load used to size the total pool of active and inactive workers, in load per second. |
 | `target_util` | `number` | No | Load per worker to aim for, up to 1. Lower keeps more spare workers. Vast.ai itself uses 0.9 |
-| `cold_mult` | `number` | No | Workers to keep in all, as a multiple of what the load needs. More of them cost more. Vast.ai itself uses 3 |
+| `cold_mult` | `number` | No | Capacity to keep in all, active and not, as a multiple of the capacity the load needs. It is no limit on the cost: max_workers is. Vast.ai itself uses 3 |
 | `cold_workers` | `number` | Yes | Fewest workers to keep, active or not. They cost money without any load too. Vast.ai itself uses 5 |
 | `max_workers` | `number` | Yes | Most workers Vast.ai rents for this endpoint. It limits the cost. Vast.ai itself uses 20 |
 | `max_queue_time` | `number` | No | Seconds a request may wait at a worker before new ones are held back. Vast.ai itself uses 30 |
 | `target_queue_time` | `number` | No | Seconds of waiting above which Vast.ai adds workers. Not more than max_queue_time. Vast.ai itself uses 10 |
-| `inactivity_timeout` | `number` | No | Seconds without requests after which active workers stop. Once it is set, it can be changed but not taken away |
+| `inactivity_timeout` | `number` | No | Seconds without requests after which active workers stop, down to what min_load asks for. Workers for min_load go on and cost money. Once it is set, it can be changed but not taken away |
 | `endpoint_state` | `active \| suspended \| stopped` | No | active answers requests. suspended and stopped pause the scaling |
 
 
@@ -251,13 +251,13 @@ await corsair.vastai.api.endpoints.update({ id: 12345678, max_workers: 3 });
 | `id` | `string \| number` | Yes | ID of the endpoint group to update |
 | `min_load` | `number` | No | Minimum floor load in perf units/s (token/s for LLMs) |
 | `target_util` | `number` | No | Load per worker to aim for, up to 1. Lower keeps more spare workers |
-| `cold_mult` | `number` | No | Workers to keep in all, as a multiple of what the load needs. More of them cost more |
+| `cold_mult` | `number` | No | Capacity to keep in all, active and not, as a multiple of the capacity the load needs. It is no limit on the cost: max_workers is |
 | `cold_workers` | `number` | No | Fewest workers to keep, active or not. They cost money without any load too. |
 | `max_workers` | `number` | No | Most workers Vast.ai rents for this endpoint |
 | `min_cold_load` | `number` | No | Floor on the load used to size the total pool of active and inactive workers, in load per second |
 | `max_queue_time` | `number` | No | Seconds a request may wait at a worker before new ones are held back |
 | `target_queue_time` | `number` | No | Seconds of waiting above which Vast.ai adds workers. Not more than max_queue_time |
-| `inactivity_timeout` | `number` | No | Seconds without requests after which active workers stop. Once it is set, it can be changed but not taken away |
+| `inactivity_timeout` | `number` | No | Seconds without requests after which active workers stop, down to what min_load asks for. Workers for min_load go on and cost money. Once it is set, it can be changed but not taken away |
 | `endpoint_state` | `active \| suspended \| stopped` | No | active answers requests. suspended and stopped pause the scaling |
 | `endpoint_name` | `string` | No | Name of the endpoint, unique in the account |
 

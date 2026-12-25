@@ -102,7 +102,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money. Left out, cold_mult is 3, so Vast.ai keeps up to three times the workers the load needs.',
+			'Create a serverless endpoint. Once it has a workergroup, Vast.ai rents workers for it, and they cost money. Left out, cold_mult is 3, so Vast.ai keeps about three times the capacity the load needs, or more with min_cold_load. Only max_workers limits the number.',
 	},
 	'envVars.list': {
 		method: 'GET',
@@ -142,7 +142,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Vast.ai takes no price limit and the reply has no price, so read dph_total of the offer just before, and instances.get after. The disk is 10 GB if you give no size. The rental ends on the end date of the offer, and the instance can be deleted 48 hours later. Give image or template_hash_id.',
+			'Rent a machine from offers.search. This costs money every hour until instances.destroy, and a stopped instance still pays for its disk. Vast.ai takes no price limit and the reply has no price, so read dph_total of the offer just before, and instances.get after. The price counts the disk, 10 GB here and in offers.search if you give no size, so when you give disk here, give the same number as allocated_storage there. The rental ends on the end date of the offer, and the instance can be deleted 48 hours later. Give image or template_hash_id.',
 	},
 	'sshKeys.list': {
 		method: 'GET',

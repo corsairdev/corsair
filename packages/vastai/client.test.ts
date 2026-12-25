@@ -133,6 +133,65 @@ it.each([
 	expect(shown).not.toMatch(/s1|s[23](?!=)/);
 });
 
+it('stops at options that never end', async () => {
+	answer({
+		success: true,
+		templates_found: 1,
+		templates: [{ id: 5, env: '-e'.repeat(50_000) }],
+	});
+	const { templates } = await app.templates.search({
+		select_filters: { id: { eq: 5 } },
+	});
+	expect(String(templates![0]!.env).length).toBeLessThan(60);
+});
+
+it('shows a list of instances with a hidden port', async () => {
+	answer({
+		success: true,
+		instances_found: 1,
+		instances: [
+			{
+				id: 1,
+				extra_env: [
+					['-p 127.0.0.1:8000:8000', '1'],
+					['-p 80:80', '1'],
+					['HF_TOKEN', 'hf_secret'],
+				],
+			},
+		],
+	});
+	const { instances } = await app.instances.list({});
+	expect(instances![0]!.extra_env).toEqual([
+		'[set]',
+		['-p 80:80', '1'],
+		['HF_TOKEN', '[set]'],
+	]);
+});
+
+it('prices the disk size that a rental gets', async () => {
+	for (const [given, counted] of [
+		[undefined, 10],
+		[40, 40],
+	] as const) {
+		answer({ success: true, offers: [] });
+		await app.offers.search({ allocated_storage: given, limit: 1 });
+		expect(sent().body.allocated_storage).toBe(counted);
+	}
+});
+
+it.each([null, {}, { secrets: null }, { secrets: ['hf_secret'] }])(
+	'takes %j for no list of account variables',
+	async (body) => {
+		mock.mockResolvedValueOnce(Response.json(body));
+		const wrong: Error = await app.envVars.list({}).then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+		expect(wrong.message).toContain('shape this operation does not know');
+		expect(wrong.message).not.toContain('hf_secret');
+	},
+);
+
 it('shows only the host of a webhook address', async () => {
 	answer({
 		success: true,
