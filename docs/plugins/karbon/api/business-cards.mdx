@@ -1,0 +1,179 @@
+---
+title: "Karbon API: Business Cards"
+sidebarTitle: "Business Cards"
+description: "Karbon API reference for Business Cards: 2 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`businessCards.get`
+
+Get one business card: the emails, phone numbers, addresses and links of a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.businessCards.get({ BusinessCardKey: '2tBHyXtJBxBy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BusinessCardKey` | `string \| number` | Yes | The Karbon-generated Business Card key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BusinessCardKey` | `string` | Yes | — |
+| `EntityType` | `string \| null` | No | — |
+| `EntityKey` | `string \| null` | No | — |
+| `IsPrimaryCard` | `boolean \| null` | No | — |
+| `WebSites` | `(string \| null)[] \| null` | No | — |
+| `EmailAddresses` | `(string \| null)[] \| null` | No | — |
+| `OrganizationKey` | `string \| null` | No | — |
+| `RoleOrTitle` | `string \| null` | No | — |
+| `FacebookLink` | `string \| null` | No | — |
+| `LinkedInLink` | `string \| null` | No | — |
+| `TwitterLink` | `string \| null` | No | — |
+| `SkypeLink` | `string \| null` | No | — |
+| `Addresses` | `object[] \| null` | No | — |
+| `PhoneNumbers` | `object[] \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Addresses full type">
+
+```text
+{
+  AddressKey?: string | null,
+  AddressLines?: string | null,
+  City?: string | null,
+  StateProvinceCounty?: string | null,
+  ZipCode?: string | null,
+  CountryCode?: string | null,
+  Label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PhoneNumbers full type">
+
+```text
+{
+  PhoneNumberKey?: string | null,
+  Number?: string | null,
+  CountryCode?: string | null,
+  Label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`businessCards.replace`
+
+Replace a business card. Read it first and send back everything you want to keep, with the AddressKey and PhoneNumberKey of each address and number: the ones you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.businessCards.replace({
+	BusinessCardKey: '2tBHyXtJBxBy',
+	body: {
+		BusinessCardKey: '2tBHyXtJBxBy',
+		EntityType: 'Organization',
+		EntityKey: '4f4gnvcDT2yQ',
+		IsPrimaryCard: true,
+		OrganizationKey: null,
+		WebSites: ['www.examplebusiness.com.au'],
+		EmailAddresses: ['accounts@example.com', 'info@example.com'],
+		RoleOrTitle: null,
+		FacebookLink: 'facebook.com/examplebusiness',
+		LinkedInLink: 'linkedin.com/company/examplebusiness',
+		TwitterLink: 'twitter.com/examplebusiness',
+		SkypeLink: 'skype.com/examplebusiness',
+		Addresses: [{
+			AddressLines: 'Level 4, 123 Pitt Street',
+			City: 'Sydney',
+			StateProvinceCounty: 'NSW',
+			ZipCode: '2000',
+			CountryCode: 'AU',
+			Label: 'Physical',
+		}, {
+			AddressLines: 'PO Box 1042',
+			City: 'Sydney',
+			StateProvinceCounty: 'NSW',
+			ZipCode: '2001',
+			CountryCode: 'AU',
+			Label: 'Mailing',
+		}],
+		PhoneNumbers: [{ Number: '0255501234', CountryCode: 'AU', Label: 'Office' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BusinessCardKey` | `string \| number` | Yes | The Karbon-generated Business Card key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: Contact | Organization | ClientGroup | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  OrganizationKey?: string | null,
+  WebSites?: string[] | null,
+  EmailAddresses?: string[] | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: Physical | Mailing | Legal | Home | null,
+    AddressKey?: string | null
+  }[],
+  PhoneNumbers?: {
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: Work | Mobile | Office | Fax | Home | Other | null,
+    PhoneNumberKey?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

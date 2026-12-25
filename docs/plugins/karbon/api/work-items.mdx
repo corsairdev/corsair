@@ -1,0 +1,798 @@
+---
+title: "Karbon API: Work Items"
+sidebarTitle: "Work Items"
+description: "Karbon API reference for Work Items: 10 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workItems.create`
+
+Add a work item for a client. To start from a template, use workItems.createFromTemplate. Set fees and roles afterwards with workItems.setFees and workItems.setRoles. The account's automations may message the client.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.workItems.create({
+	body: {
+		AssigneeEmailAddress: 'jessica.tse@samplecompany.com',
+		Title: 'Monthly bookkeeping - March 2026',
+		ClientKey: '4f4gnvcDT2yQ',
+		ClientType: 'Organization',
+		RelatedClientGroupKey: '7pVnK2wRtB6m',
+		StartDate: '2026-04-01T00:00:00Z',
+		DueDate: '2026-04-10T00:00:00Z',
+		WorkType: 'Bookkeeping',
+		PrimaryStatus: 'ReadyToStart',
+		Description: 'Reconcile the March bank feeds and code all transactions ready for the quarterly BAS.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AssigneeEmailAddress: string,
+  Title: string,
+  ClientKey: string,
+  ClientType: Contact | Organization | ClientGroup,
+  RelatedClientGroupKey?: string,
+  StartDate: string,
+  DueDate?: string,
+  DeadlineDate?: string | null,
+  WorkType?: string,
+  PrimaryStatus?: Planned | ReadyToStart | InProgress | Waiting | Completed,
+  SecondaryStatus?: string,
+  EstimatedBudget?: number,
+  Description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `ClientTaskRecipient` | `object \| null` | No | — |
+| `UserRoleAssignments` | `object[] \| null` | No | — |
+| `FeeSettings` | `object \| null` | No | — |
+| `WorkItemKey` | `string` | Yes | — |
+| `AssigneeEmailAddress` | `string \| null` | No | — |
+| `AssigneeKey` | `string \| null` | No | — |
+| `AssigneeName` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `ClientKey` | `string \| null` | No | — |
+| `ClientName` | `string \| null` | No | — |
+| `ClientType` | `string \| null` | No | — |
+| `ClientUserDefinedIdentifier` | `string \| null` | No | — |
+| `RelatedClientGroupKey` | `string \| null` | No | — |
+| `ClientGroupKey` | `string \| null` | No | — |
+| `RelatedClientGroupName` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DeadlineDate` | `string \| null` | No | — |
+| `CompletedDate` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `ToDoPeriod` | `string \| null` | No | — |
+| `WorkType` | `string \| null` | No | — |
+| `WorkStatus` | `string \| null` | No | — |
+| `PrimaryStatus` | `string \| null` | No | — |
+| `SecondaryStatus` | `string \| null` | No | — |
+| `WorkTemplateKey` | `string \| null` | No | — |
+| `WorkTemplateTile` | `string \| null` | No | — |
+| `WorkScheduleKey` | `string \| null` | No | — |
+| `EstimatedBudget` | `number \| string \| null` | No | — |
+| `DueDateFilingDeadline` | `string \| null` | No | — |
+| `DueDateResolveType` | `string \| null` | No | — |
+| `DeadlineDateFilingDeadline` | `string \| null` | No | — |
+| `DeadlineDateResolveType` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClientTaskRecipient full type">
+
+```text
+{
+  RecipientKey?: string | null,
+  LinkType?: string | null,
+  EmailAddress?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="UserRoleAssignments full type">
+
+```text
+{
+  RoleKey?: string | null,
+  UserProfileKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="FeeSettings full type">
+
+```text
+{
+  FeeType?: string | null,
+  FeeValue?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromTemplate
+
+`workItems.createFromTemplate`
+
+Add a work item from a template, with its tasks, fees and roles. A template can hold client tasks that are scheduled to go to the recipient by email. Check HasScheduledClientTaskGroups in workTemplates.get first. The account's automations may message the client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workItems.createFromTemplate({
+	body: {
+		AssigneeEmailAddress: 'jessica.tse@samplecompany.com',
+		Title: 'Monthly bookkeeping - March 2026',
+		ClientKey: '4f4gnvcDT2yQ',
+		ClientType: 'Organization',
+		RelatedClientGroupKey: '7pVnK2wRtB6m',
+		StartDate: '2026-04-01T00:00:00Z',
+		DueDate: '2026-04-10T00:00:00Z',
+		WorkType: 'Bookkeeping',
+		PrimaryStatus: 'ReadyToStart',
+		WorkTemplateKey: '5tRwQ8mLkN3v',
+		Description: 'Reconcile the March bank feeds and code all transactions ready for the quarterly BAS.',
+		ClientTaskRecipient: { RecipientKey: '34yxkY51knn7', LinkType: 'Contact', EmailAddress: 'daniel.whitford@example.com' },
+		FeeSettings: { FeeType: 'FixedFee', FeeValue: 1000 },
+		UserRoleAssignments: [{ RoleKey: 'qTLmJpG85Ng', UserProfileKey: 'YzTNXkxxq2W' }, { RoleKey: '8wRnT4kVcP2x', UserProfileKey: '7mKdP2xWqR5n' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UserRoleAssignments?: {
+    RoleKey: string,
+    UserProfileKey: string
+  }[],
+  FeeSettings?: {
+    FeeType?: FixedFee | TimeAndMaterials | NonBillable,
+    FeeValue?: number | null
+  },
+  AssigneeEmailAddress: string,
+  Title: string,
+  ClientKey: string,
+  ClientType: Contact | Organization | ClientGroup,
+  RelatedClientGroupKey?: string,
+  StartDate: string,
+  DueDate?: string,
+  DeadlineDate?: string | null,
+  WorkType?: string,
+  PrimaryStatus?: Planned | ReadyToStart | InProgress | Waiting | Completed,
+  SecondaryStatus?: string,
+  WorkTemplateKey: string,
+  WorkScheduleKey?: string,
+  EstimatedBudget?: number,
+  Description?: string,
+  ClientTaskRecipient?: {
+    RecipientKey: string,
+    LinkType: Contact | Organization,
+    EmailAddress?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `ClientTaskRecipient` | `object \| null` | No | — |
+| `UserRoleAssignments` | `object[] \| null` | No | — |
+| `FeeSettings` | `object \| null` | No | — |
+| `WorkItemKey` | `string` | Yes | — |
+| `AssigneeEmailAddress` | `string \| null` | No | — |
+| `AssigneeKey` | `string \| null` | No | — |
+| `AssigneeName` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `ClientKey` | `string \| null` | No | — |
+| `ClientName` | `string \| null` | No | — |
+| `ClientType` | `string \| null` | No | — |
+| `ClientUserDefinedIdentifier` | `string \| null` | No | — |
+| `RelatedClientGroupKey` | `string \| null` | No | — |
+| `ClientGroupKey` | `string \| null` | No | — |
+| `RelatedClientGroupName` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DeadlineDate` | `string \| null` | No | — |
+| `CompletedDate` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `ToDoPeriod` | `string \| null` | No | — |
+| `WorkType` | `string \| null` | No | — |
+| `WorkStatus` | `string \| null` | No | — |
+| `PrimaryStatus` | `string \| null` | No | — |
+| `SecondaryStatus` | `string \| null` | No | — |
+| `WorkTemplateKey` | `string \| null` | No | — |
+| `WorkTemplateTile` | `string \| null` | No | — |
+| `WorkScheduleKey` | `string \| null` | No | — |
+| `EstimatedBudget` | `number \| string \| null` | No | — |
+| `DueDateFilingDeadline` | `string \| null` | No | — |
+| `DueDateResolveType` | `string \| null` | No | — |
+| `DeadlineDateFilingDeadline` | `string \| null` | No | — |
+| `DeadlineDateResolveType` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClientTaskRecipient full type">
+
+```text
+{
+  RecipientKey?: string | null,
+  LinkType?: string | null,
+  EmailAddress?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="UserRoleAssignments full type">
+
+```text
+{
+  RoleKey?: string | null,
+  UserProfileKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="FeeSettings full type">
+
+```text
+{
+  FeeType?: string | null,
+  FeeValue?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workItems.get`
+
+Get one work item with its client, assignee, dates, status, fees and roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workItems.get({ WorkItemKey: '2LPSrkzbYrn4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `ClientTaskRecipient` | `object \| null` | No | — |
+| `UserRoleAssignments` | `object[] \| null` | No | — |
+| `FeeSettings` | `object \| null` | No | — |
+| `WorkItemKey` | `string` | Yes | — |
+| `AssigneeEmailAddress` | `string \| null` | No | — |
+| `AssigneeKey` | `string \| null` | No | — |
+| `AssigneeName` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `ClientKey` | `string \| null` | No | — |
+| `ClientName` | `string \| null` | No | — |
+| `ClientType` | `string \| null` | No | — |
+| `ClientUserDefinedIdentifier` | `string \| null` | No | — |
+| `RelatedClientGroupKey` | `string \| null` | No | — |
+| `ClientGroupKey` | `string \| null` | No | — |
+| `RelatedClientGroupName` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `DeadlineDate` | `string \| null` | No | — |
+| `CompletedDate` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `ToDoPeriod` | `string \| null` | No | — |
+| `WorkType` | `string \| null` | No | — |
+| `WorkStatus` | `string \| null` | No | — |
+| `PrimaryStatus` | `string \| null` | No | — |
+| `SecondaryStatus` | `string \| null` | No | — |
+| `WorkTemplateKey` | `string \| null` | No | — |
+| `WorkTemplateTile` | `string \| null` | No | — |
+| `WorkScheduleKey` | `string \| null` | No | — |
+| `EstimatedBudget` | `number \| string \| null` | No | — |
+| `DueDateFilingDeadline` | `string \| null` | No | — |
+| `DueDateResolveType` | `string \| null` | No | — |
+| `DeadlineDateFilingDeadline` | `string \| null` | No | — |
+| `DeadlineDateResolveType` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClientTaskRecipient full type">
+
+```text
+{
+  RecipientKey?: string | null,
+  LinkType?: string | null,
+  EmailAddress?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="UserRoleAssignments full type">
+
+```text
+{
+  RoleKey?: string | null,
+  UserProfileKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="FeeSettings full type">
+
+```text
+{
+  FeeType?: string | null,
+  FeeValue?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workItems.list`
+
+List work items by client, assignee, status, type, template, schedule or start date. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workItems.list({ filter: 'ClientKey eq \'7wPqXnT4mBjK\' and PrimaryStatus eq \'In Progress\'', orderBy: 'DeadlineDate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: AssigneeEmailAddress, Title, WorkType, WorkStatus (eq, contains), ClientKey, PrimaryStatus, WorkScheduleKey, WorkTemplateKey (eq), StartDate (ge, le). Join with and. Example: ClientKey eq '7wPqXnT4mBjK' and PrimaryStatus eq 'In Progress' |
+| `orderBy` | `StartDate \| StartDate desc \| DeadlineDate \| DeadlineDate desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  WorkItemKey?: string | null,
+  AssigneeEmailAddress?: string | null,
+  AssigneeKey?: string | null,
+  AssigneeName?: string | null,
+  Title?: string | null,
+  ClientKey?: string | null,
+  ClientName?: string | null,
+  ClientType?: string | null,
+  ClientUserDefinedIdentifier?: string | null,
+  RelatedClientGroupKey?: string | null,
+  ClientGroupKey?: string | null,
+  RelatedClientGroupName?: string | null,
+  StartDate?: string | null,
+  DueDate?: string | null,
+  DeadlineDate?: string | null,
+  CompletedDate?: string | null,
+  LastModifiedDateTime?: string | null,
+  ToDoPeriod?: string | null,
+  WorkType?: string | null,
+  WorkStatus?: string | null,
+  PrimaryStatus?: string | null,
+  SecondaryStatus?: string | null,
+  WorkTemplateKey?: string | null,
+  WorkTemplateTile?: string | null,
+  WorkScheduleKey?: string | null,
+  EstimatedBudget?: number | string | null,
+  DueDateFilingDeadline?: string | null,
+  DueDateResolveType?: string | null,
+  DeadlineDateFilingDeadline?: string | null,
+  DeadlineDateResolveType?: string | null,
+  @odata.type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`workItems.listFiles`
+
+List the files on a work item, newest first. Download one with files.download and its FileContextKey. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workItems.listFiles({ WorkItemKey: '3lHtWNMVcTVQ', filter: 'FolderPath eq \'Final/Tax Returns\'', top: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: IsArchived, IsShared, Source, MimeType, FolderPath, all with eq. Join with and. Example: IsArchived eq false and MimeType eq 'application/pdf' |
+| `orderBy` | `DateCreated \| DateCreated desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 500. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  FileContextKey?: string | null,
+  Source?: string | null,
+  FileName?: string | null,
+  FileSize?: number | string | null,
+  MimeType?: string | null,
+  DownloadUrl?: string | null,
+  DateCreated?: string | null,
+  IsArchived?: boolean | null,
+  IsShared?: boolean | null,
+  FolderPath?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`workItems.listFolders`
+
+List the folders of a work item. Use a folder's Path to upload into it or to filter its files. Empty when the account doesn't use folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workItems.listFolders({ WorkItemKey: '3lHtWNMVcTVQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Name?: string | null,
+  Parent?: string | null,
+  Path?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`workItems.replace`
+
+Replace a work item. Any field you leave out is cleared, so read it first and send everything back. workItems.update is safer for most edits. The account's automations may message the client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workItems.replace({
+	WorkItemKey: '2LPSrkzbYrn4',
+	body: {
+		AssigneeEmailAddress: 'jessica.tse@samplecompany.com',
+		Title: 'Monthly bookkeeping - March 2026',
+		ClientKey: '4f4gnvcDT2yQ',
+		ClientType: 'Organization',
+		RelatedClientGroupKey: '7pVnK2wRtB6m',
+		StartDate: '2026-04-01T00:00:00Z',
+		DueDate: '2026-04-14T00:00:00Z',
+		WorkType: 'Bookkeeping',
+		PrimaryStatus: 'InProgress',
+		SecondaryStatus: 'Review',
+		WorkTemplateKey: '5tRwQ8mLkN3v',
+		Description: 'Bank feeds reconciled. Waiting on manager review before the quarterly BAS is prepared.',
+		ClientTaskRecipient: { RecipientKey: '34yxkY51knn7', LinkType: 'Contact', EmailAddress: 'daniel.whitford@example.com' },
+		FeeSettings: { FeeType: 'FixedFee', FeeValue: 1000 },
+		UserRoleAssignments: [{ RoleKey: 'qTLmJpG85Ng', UserProfileKey: 'YzTNXkxxq2W' }, { RoleKey: '8wRnT4kVcP2x', UserProfileKey: '7mKdP2xWqR5n' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UserRoleAssignments?: {
+    RoleKey: string,
+    UserProfileKey: string
+  }[] | null,
+  FeeSettings?: {
+    FeeType?: FixedFee | TimeAndMaterials | NonBillable | null,
+    FeeValue?: number | null
+  },
+  AssigneeEmailAddress: string,
+  Title: string,
+  ClientKey: string,
+  ClientType: Contact | Organization | ClientGroup,
+  RelatedClientGroupKey?: string | null,
+  StartDate: string,
+  DueDate?: string | null,
+  DeadlineDate?: string | null,
+  WorkType?: string | null,
+  WorkStatus?: string | null,
+  PrimaryStatus?: Planned | ReadyToStart | InProgress | Waiting | Completed | null,
+  SecondaryStatus?: string | null,
+  WorkTemplateKey?: string | null,
+  WorkScheduleKey?: string | null,
+  EstimatedBudget?: number | null,
+  Description?: string | null,
+  ClientTaskRecipient?: {
+    RecipientKey: string,
+    LinkType: Contact | Organization,
+    EmailAddress?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setFees
+
+`workItems.setFees`
+
+Change how a work item is billed. It replaces the fee settings as a whole. Karbon refuses it with 422 when an engagement or an approved recurring invoice sets the fee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workItems.setFees({
+	WorkItemKey: '2LPSrkzbYrn4',
+	body: {
+		FeeSettings: { FeeType: 'FixedFee', FeeValue: 1100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FeeSettings: {
+    FeeType: FixedFee | TimeAndMaterials | NonBillable,
+    FeeValue?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRoles
+
+`workItems.setRoles`
+
+Set who holds each role on a work item. The list replaces the roles already there, so send all of them. Time estimates of a role move to its new user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workItems.setRoles({
+	WorkItemKey: '2LPSrkzbYrn4',
+	body: {
+		UserRoleAssignments: [{ RoleKey: '2mYzTtly89Lq', UserProfileKey: '2Qy48WVCRBcP' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UserRoleAssignments: {
+    RoleKey: string,
+    UserProfileKey: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`workItems.update`
+
+Change the title, description, dates, assignee, type or status of a work item. Only the fields you send change, but PrimaryStatus sent alone clears the secondary status. The account's automations may message the client.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.workItems.update({
+	WorkItemKey: '2LPSrkzbYrn4',
+	body: { DueDate: '2026-04-14T00:00:00Z', PrimaryStatus: 'InProgress', SecondaryStatus: 'Review' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title?: string,
+  Description?: string | null,
+  StartDate?: string,
+  DueDate?: string | null,
+  DeadlineDate?: string | null,
+  DeadlineDateFilingDeadline?: string | null,
+  DeadlineDateResolveType?: FilingDeadline | FilingDeadlineExtension | null,
+  AssigneeEmailAddress?: string,
+  WorkType?: string,
+  PrimaryStatus?: Planned | ReadyToStart | InProgress | Waiting | Completed,
+  SecondaryStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

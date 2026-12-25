@@ -1,0 +1,307 @@
+---
+title: "Karbon API: Work Schedules"
+sidebarTitle: "Work Schedules"
+description: "Karbon API reference for Work Schedules: 4 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workSchedules.create`
+
+Repeat a work item on a schedule. Karbon then keeps creating work items by itself until the end date. The account's automations may message the client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workSchedules.create({
+	body: {
+		CreatedFromWorkItemKey: '3lHtWNMVcTVQ',
+		AssigneeUserKey: '7mKdP2xWqR5n',
+		RecurrenceFrequency: 'Month',
+		CustomFrequencyUnits: null,
+		CustomFrequencyMultiple: 1,
+		ScheduleStartDate: '2026-04-01T00:00:00Z',
+		ScheduleEndDate: '2027-06-30T00:00:00Z',
+		ScheduleDueDateMethod: 'DayOfMonth',
+		ScheduleDueDateDays: 10,
+		ScheduleDeadlineDateMethod: 'DayOfMonth',
+		ScheduleDeadlineDateDays: 15,
+		PreventStartEndOnWeekend: true,
+		InitializeBeforeStartDateUnits: 'Days',
+		InitializeBeforeStartDateMultiple: 7,
+		InitializeTasksBeforeStartDateUnits: 'Days',
+		InitializeTasksBeforeStartDateMultiple: 3,
+		WorkItemTitleDefinition: '[{"Text":"Monthly bookkeeping - ","Variable":null,"Format":null,"Offset":0},{"Text":null,"Variable":"RepeatPeriod","Format":"MMMM YYYY","Offset":-1}]',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AssigneeUserKey?: string | null,
+  CreatedFromWorkItemKey: string,
+  RecurrenceFrequency: Day | Week | SemiMonth | Fortnight | Month | Quarter | Year | Custom,
+  CustomFrequencyUnits?: Days | Weeks | Months | Years | null,
+  CustomFrequencyMultiple: number,
+  ScheduleStartDate: string,
+  ScheduleEndDate?: string | null,
+  ScheduleDueDateMethod: DaysFromStartDate | DayOfMonth | LastDayOfMonth | DayOfNextMonth | DayOfSubsequentMonth | OnFilingDate | NoDueDate,
+  ScheduleDueDateDays?: number,
+  ScheduleDueDateMonthMultiple?: number | null,
+  ScheduleDeadlineDateMethod?: DaysFromStartDate | DayOfMonth | LastDayOfMonth | DayOfNextMonth | DayOfSubsequentMonth | OnFilingDate | NoDeadlineDate,
+  ScheduleDeadlineDateDays?: number,
+  ScheduleDeadlineDateMonthMultiple?: number | null,
+  ScheduleDueDateFilingDeadlineKey?: string,
+  ScheduleDueDateResolveType?: FilingDeadline | FilingDeadlineExtension,
+  ScheduleDeadlineDateFilingDeadlineKey?: string,
+  ScheduleDeadlineDateResolveType?: FilingDeadline | FilingDeadlineExtension,
+  PreventStartEndOnWeekend: boolean,
+  InitializeBeforeStartDateUnits?: Days | Weeks | Months | Years,
+  InitializeBeforeStartDateMultiple?: number,
+  InitializeTasksBeforeStartDateUnits: Days | Weeks | Months | Years,
+  InitializeTasksBeforeStartDateMultiple: number,
+  WorkItemTitleDefinition: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `WorkScheduleKey` | `string` | Yes | — |
+| `ClientKey` | `string \| null` | No | — |
+| `ClientType` | `string \| null` | No | — |
+| `CreatedFromWorkItemKey` | `string \| null` | No | — |
+| `RecurrenceFrequency` | `string \| null` | No | — |
+| `CustomFrequencyUnits` | `string \| null` | No | — |
+| `CustomFrequencyMultiple` | `number \| string \| null` | No | — |
+| `FrequencyDescription` | `string \| null` | No | — |
+| `ScheduleStartDate` | `string \| null` | No | — |
+| `ScheduleEndDate` | `string \| null` | No | — |
+| `ScheduleDueDateMethod` | `string \| null` | No | — |
+| `ScheduleDueDateDays` | `number \| string \| null` | No | — |
+| `ScheduleDueDateMonthMultiple` | `number \| string \| null` | No | — |
+| `ScheduleDeadlineDateMethod` | `string \| null` | No | — |
+| `ScheduleDeadlineDateDays` | `number \| string \| null` | No | — |
+| `ScheduleDeadlineDateMonthMultiple` | `number \| string \| null` | No | — |
+| `ScheduleDueDateFilingDeadlineKey` | `string \| null` | No | — |
+| `ScheduleDueDateResolveType` | `string \| null` | No | — |
+| `ScheduleDeadlineDateFilingDeadlineKey` | `string \| null` | No | — |
+| `ScheduleDeadlineDateResolveType` | `string \| null` | No | — |
+| `AssigneeUserKey` | `string \| null` | No | — |
+| `WorkItemDescription` | `string \| null` | No | — |
+| `PreventStartEndOnWeekend` | `boolean \| null` | No | — |
+| `InitializeBeforeStartDateUnits` | `string \| null` | No | — |
+| `InitializeBeforeStartDateMultiple` | `number \| string \| null` | No | — |
+| `WorkItemTitleDefinition` | `string \| null` | No | — |
+| `WorkItemTitleDisplayText` | `string \| null` | No | — |
+| `InitializeTasksBeforeStartDateUnits` | `string \| null` | No | — |
+| `InitializeTasksBeforeStartDateMultiple` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workSchedules.get`
+
+Get a repeating work schedule. A work item names its schedule in WorkScheduleKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workSchedules.get({ WorkScheduleKey: 'Bm6CGxrWp8W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkScheduleKey` | `string \| number` | Yes | The Karbon-generated Work Schedule key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `WorkScheduleKey` | `string` | Yes | — |
+| `ClientKey` | `string \| null` | No | — |
+| `ClientType` | `string \| null` | No | — |
+| `CreatedFromWorkItemKey` | `string \| null` | No | — |
+| `RecurrenceFrequency` | `string \| null` | No | — |
+| `CustomFrequencyUnits` | `string \| null` | No | — |
+| `CustomFrequencyMultiple` | `number \| string \| null` | No | — |
+| `FrequencyDescription` | `string \| null` | No | — |
+| `ScheduleStartDate` | `string \| null` | No | — |
+| `ScheduleEndDate` | `string \| null` | No | — |
+| `ScheduleDueDateMethod` | `string \| null` | No | — |
+| `ScheduleDueDateDays` | `number \| string \| null` | No | — |
+| `ScheduleDueDateMonthMultiple` | `number \| string \| null` | No | — |
+| `ScheduleDeadlineDateMethod` | `string \| null` | No | — |
+| `ScheduleDeadlineDateDays` | `number \| string \| null` | No | — |
+| `ScheduleDeadlineDateMonthMultiple` | `number \| string \| null` | No | — |
+| `ScheduleDueDateFilingDeadlineKey` | `string \| null` | No | — |
+| `ScheduleDueDateResolveType` | `string \| null` | No | — |
+| `ScheduleDeadlineDateFilingDeadlineKey` | `string \| null` | No | — |
+| `ScheduleDeadlineDateResolveType` | `string \| null` | No | — |
+| `AssigneeUserKey` | `string \| null` | No | — |
+| `WorkItemDescription` | `string \| null` | No | — |
+| `PreventStartEndOnWeekend` | `boolean \| null` | No | — |
+| `InitializeBeforeStartDateUnits` | `string \| null` | No | — |
+| `InitializeBeforeStartDateMultiple` | `number \| string \| null` | No | — |
+| `WorkItemTitleDefinition` | `string \| null` | No | — |
+| `WorkItemTitleDisplayText` | `string \| null` | No | — |
+| `InitializeTasksBeforeStartDateUnits` | `string \| null` | No | — |
+| `InitializeTasksBeforeStartDateMultiple` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`workSchedules.replace`
+
+Replace the settings of a work schedule. Read it first and send everything back. How often it repeats, its start date and the work item it came from can't change. It can remove work items that no longer fit, but not invoiced ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workSchedules.replace({
+	WorkScheduleKey: 'Bm6CGxrWp8W',
+	body: {
+		WorkScheduleKey: '8kHvT2nWqP6r',
+		CreatedFromWorkItemKey: '3lHtWNMVcTVQ',
+		AssigneeUserKey: '7mKdP2xWqR5n',
+		RecurrenceFrequency: 'Month',
+		CustomFrequencyUnits: null,
+		CustomFrequencyMultiple: 1,
+		ScheduleStartDate: '2026-04-01T00:00:00Z',
+		ScheduleEndDate: '2027-06-30T00:00:00Z',
+		ScheduleDueDateMethod: 'DayOfMonth',
+		ScheduleDueDateDays: 12,
+		ScheduleDueDateMonthMultiple: null,
+		ScheduleDeadlineDateMethod: 'DayOfMonth',
+		ScheduleDeadlineDateDays: 20,
+		ScheduleDeadlineDateMonthMultiple: null,
+		PreventStartEndOnWeekend: true,
+		InitializeBeforeStartDateUnits: 'Days',
+		InitializeBeforeStartDateMultiple: 7,
+		InitializeTasksBeforeStartDateUnits: 'Days',
+		InitializeTasksBeforeStartDateMultiple: 3,
+		WorkItemTitleDefinition: '[{"Text":"Monthly bookkeeping - ","Variable":null,"Format":null,"Offset":0},{"Text":null,"Variable":"RepeatPeriod","Format":"MMMM YYYY","Offset":-1}]',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkScheduleKey` | `string \| number` | Yes | The Karbon-generated Work Schedule key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AssigneeUserKey?: string | null,
+  CreatedFromWorkItemKey: string,
+  RecurrenceFrequency: Day | Week | SemiMonth | Fortnight | Month | Quarter | Year | Custom,
+  CustomFrequencyUnits?: Days | Weeks | Months | Years | null,
+  CustomFrequencyMultiple: number,
+  ScheduleStartDate: string,
+  ScheduleEndDate?: string | null,
+  ScheduleDueDateMethod: DaysFromStartDate | DayOfMonth | LastDayOfMonth | DayOfNextMonth | DayOfSubsequentMonth | OnFilingDate | NoDueDate,
+  ScheduleDueDateDays?: number | null,
+  ScheduleDueDateMonthMultiple?: number | null,
+  ScheduleDeadlineDateMethod?: DaysFromStartDate | DayOfMonth | LastDayOfMonth | DayOfNextMonth | DayOfSubsequentMonth | OnFilingDate | NoDeadlineDate | null,
+  ScheduleDeadlineDateDays?: number | null,
+  ScheduleDeadlineDateMonthMultiple?: number | null,
+  ScheduleDueDateFilingDeadlineKey?: string | null,
+  ScheduleDueDateResolveType?: FilingDeadline | FilingDeadlineExtension | null,
+  ScheduleDeadlineDateFilingDeadlineKey?: string | null,
+  ScheduleDeadlineDateResolveType?: FilingDeadline | FilingDeadlineExtension | null,
+  PreventStartEndOnWeekend: boolean,
+  InitializeBeforeStartDateUnits?: Days | Weeks | Months | Years | null,
+  InitializeBeforeStartDateMultiple?: number | null,
+  InitializeTasksBeforeStartDateUnits: Days | Weeks | Months | Years,
+  InitializeTasksBeforeStartDateMultiple: number,
+  WorkItemTitleDefinition: string,
+  WorkScheduleKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`workSchedules.update`
+
+Set when a work schedule ends, or who gets its work. null for ScheduleEndDate lets it run on. A new assignee takes over every unfinished work item in the series.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.workSchedules.update({
+	WorkScheduleKey: 'Bm6CGxrWp8W',
+	body: { ScheduleEndDate: '2027-12-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkScheduleKey` | `string \| number` | Yes | The Karbon-generated Work Schedule key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ScheduleEndDate?: string | null,
+  AssigneeUserKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

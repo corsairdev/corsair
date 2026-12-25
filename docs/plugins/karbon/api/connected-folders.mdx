@@ -1,0 +1,187 @@
+---
+title: "Karbon API: Connected Folders"
+sidebarTitle: "Connected Folders"
+description: "Karbon API reference for Connected Folders: 3 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`connectedFolders.connect`
+
+Connect a SharePoint, OneDrive or Google Drive folder to a client, work item or schedule. The firm then works with the files in it. Karbon turns this on when you ask for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.connectedFolders.connect({
+	EntityType: 'WorkItem',
+	body: {
+		'@odata.type': '#KarbonService.SharePointConnectedFolderDTO',
+		EntityKey: 'M2dVbCt4RHk1',
+		HasDecoratedName: true,
+		LibraryId: 'b!abc123',
+		FolderId: '01ABC123',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityType` | `Contact \| Organization \| ClientGroup \| WorkItem \| WorkItemSchedule` | Yes | What the key belongs to. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  @odata.type: #KarbonService.SharePointConnectedFolderDTO,
+  EntityKey: string,
+  HasDecoratedName?: boolean,
+  LibraryId: string | number,
+  FolderId: string | number
+} | {
+  @odata.type: #KarbonService.OneDriveConnectedFolderDTO,
+  EntityKey: string,
+  HasDecoratedName?: boolean,
+  DriveId: string | number,
+  FolderId: string | number
+} | {
+  @odata.type: #KarbonService.GoogleDriveConnectedFolderDTO,
+  EntityKey: string,
+  HasDecoratedName?: boolean,
+  FolderId: string | number
+} | {
+  @odata.type: #KarbonService.GoogleSharedDriveConnectedFolderDTO,
+  EntityKey: string,
+  HasDecoratedName?: boolean,
+  FolderId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  @odata.type?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  HasDecoratedName?: boolean | null,
+  LibraryId?: string | number | null,
+  FolderId?: string | number | null
+} | {
+  @odata.type?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  HasDecoratedName?: boolean | null,
+  DriveId?: string | number | null,
+  FolderId?: string | number | null
+} | {
+  @odata.type?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  HasDecoratedName?: boolean | null,
+  FolderId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnect
+
+`connectedFolders.disconnect`
+
+Disconnect the folder from a client, work item or schedule. The folder and its files stay where they are. Karbon answers the same when nothing was connected or the key doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.connectedFolders.disconnect({ EntityType: 'WorkItem', entityKey: 'M2dVbCt4RHk1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityType` | `Contact \| Organization \| ClientGroup \| WorkItem \| WorkItemSchedule` | Yes | What the key belongs to. |
+| `entityKey` | `string` | Yes | 12-character PermaKey of the entity. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`connectedFolders.get`
+
+Get the SharePoint, OneDrive or Google Drive folder connected to a client, work item or schedule. Karbon turns this on when you ask for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.connectedFolders.get({ EntityType: 'WorkItem', entityKey: 'M2dVbCt4RHk1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityType` | `Contact \| Organization \| ClientGroup \| WorkItem \| WorkItemSchedule` | Yes | What the key belongs to. |
+| `entityKey` | `string` | Yes | 12-character PermaKey of the entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  @odata.type?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  HasDecoratedName?: boolean | null,
+  LibraryId?: string | number | null,
+  FolderId?: string | number | null
+} | {
+  @odata.type?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  HasDecoratedName?: boolean | null,
+  DriveId?: string | number | null,
+  FolderId?: string | number | null
+} | {
+  @odata.type?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  HasDecoratedName?: boolean | null,
+  FolderId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

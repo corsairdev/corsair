@@ -1,0 +1,241 @@
+---
+title: "Karbon API: Invoices"
+sidebarTitle: "Invoices"
+description: "Karbon API reference for Invoices: 2 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Get one invoice. Expand LineItems, Payments or Data (the work and expenses it bills). InvoiceMagicLink lets anyone who has it pay the invoice. To save the PDF, pass InvoicePdfUrl to files.downloadByUrl.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.invoices.get({
+	InvoiceKey: 'M2dVbCt4RHk',
+	expand: ['LineItems', 'Payments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InvoiceKey` | `string \| number` | Yes | The Karbon-generated Invoice key |
+| `expand` | `(LineItems \| Payments \| Data)[]` | No | Extra sections to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | No | — |
+| `Payments` | `object[] \| null` | No | — |
+| `LineItems` | `object[] \| null` | No | — |
+| `TaxLineItems` | `object[] \| null` | No | — |
+| `Client` | `object \| null` | No | — |
+| `InvoiceKey` | `string` | Yes | — |
+| `InvoiceNumber` | `string \| null` | No | — |
+| `TotalAmountDue` | `number \| string \| null` | No | — |
+| `InvoiceTotal` | `number \| string \| null` | No | — |
+| `InvoiceSubTotal` | `number \| string \| null` | No | — |
+| `InvoiceTaxTotal` | `number \| string \| null` | No | — |
+| `InvoiceDate` | `string \| null` | No | — |
+| `PaymentDueDate` | `string \| null` | No | — |
+| `UpdatedAt` | `string \| null` | No | — |
+| `CurrencyCode` | `string \| null` | No | — |
+| `PaymentInstructions` | `string \| null` | No | — |
+| `InvoiceStatus` | `string \| null` | No | — |
+| `InvoiceMagicLink` | `string \| null` | No | — |
+| `InvoicePdfUrl` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  EntityKey?: string | null,
+  EntityType?: string | null,
+  Billed?: number | string | null,
+  Expenses?: {
+    Billed?: number | string | null,
+    Expenses?: {
+      TaxRate?: number | string | null,
+      TaxRateName?: string | null,
+      TaxAmount?: number | string | null,
+      ExpenseKey?: string | null,
+      Description?: string | null,
+      Billed?: number | string | null
+    }[] | null
+  } | null,
+  Service?: {
+    TaxRate?: number | string | null,
+    TaxRateName?: string | null,
+    TaxAmount?: number | string | null,
+    WorkType?: string | null,
+    Billed?: number | string | null
+  } | null,
+  Work?: {
+    TaxRate?: number | string | null,
+    TaxRateName?: string | null,
+    TaxAmount?: number | string | null,
+    FeeType?: string | null,
+    WorkType?: string | null,
+    InvoiceType?: string | null,
+    Billed?: number | string | null,
+    TimeEntries?: {
+      TimeEntryKey?: string | null,
+      ColleagueKey?: string | null,
+      RoleName?: string | null,
+      TaskTypeName?: string | null,
+      Billed?: number | string | null
+    }[] | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Payments full type">
+
+```text
+{
+  PaymentKey?: string | null,
+  PaymentReference?: string | null,
+  PaymentType?: string | null,
+  PaymentDate?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LineItems full type">
+
+```text
+{
+  LineItemKey?: string | null,
+  BillableItemEntityKey?: string | null,
+  BillableItemType?: string | null,
+  Description?: string | null,
+  Quantity?: number | string | null,
+  UnitPrice?: string | null,
+  Amount?: number | string | null,
+  TaxRate?: number | string | null,
+  TaxRateName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="TaxLineItems full type">
+
+```text
+{
+  TaxName?: string | null,
+  TaxValue?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Client full type">
+
+```text
+{
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  Name?: string | null,
+  AddressLine?: string | null,
+  City?: string | null,
+  StateProvinceCounty?: string | null,
+  ZipCode?: string | null,
+  Country?: string | null,
+  EmailAddress?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices with their status, dates, totals and client. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.invoices.list({ filter: 'InvoiceStatus eq \'AwaitingPayment\'', orderBy: 'InvoiceDate desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Only InvoiceStatus with eq: Approved, AwaitingPayment, Paid, Exported or Voided. Example: InvoiceStatus eq 'AwaitingPayment' |
+| `orderBy` | `InvoiceDate \| InvoiceDate desc \| CreatedAt \| CreatedAt desc \| UpdatedAt \| UpdatedAt desc \| InvoiceNumber \| InvoiceNumber desc` | No | — |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  TaxLineItems?: {
+    TaxName?: string | null,
+    TaxValue?: number | string | null
+  }[] | null,
+  Client?: {
+    ClientKey?: string | null,
+    ClientType?: string | null,
+    Name?: string | null,
+    AddressLine?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    Country?: string | null,
+    EmailAddress?: string | null
+  } | null,
+  InvoiceKey?: string | null,
+  InvoiceNumber?: string | null,
+  TotalAmountDue?: number | string | null,
+  InvoiceTotal?: number | string | null,
+  InvoiceSubTotal?: number | string | null,
+  InvoiceTaxTotal?: number | string | null,
+  InvoiceDate?: string | null,
+  PaymentDueDate?: string | null,
+  UpdatedAt?: string | null,
+  CurrencyCode?: string | null,
+  PaymentInstructions?: string | null,
+  InvoiceStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

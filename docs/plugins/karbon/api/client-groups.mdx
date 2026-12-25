@@ -1,0 +1,679 @@
+---
+title: "Karbon API: Client Groups"
+sidebarTitle: "Client Groups"
+description: "Karbon API reference for Client Groups: 7 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clientGroups.create`
+
+Add a client group and its members.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.clientGroups.create({
+	body: {
+		FullName: 'Abigail Silvers',
+		ClientOwner: 'rodney.muller@samplecompany.com',
+		ClientManager: 'jessica.tse@samplecompany.com',
+		ContactType: 'Client',
+		UserDefinedIdentifier: 'SILVERS',
+		PrimaryContact: 'Duncan Moore',
+		EntityDescription: { Text: 'Bicycle rental service in the New jersey area.' },
+		Members: [{ ContactKey: null, OrganizationKey: 'X6Hm1D2Jvxf' }, { ContactKey: 'CFbcmM5Lvzc', OrganizationKey: null }],
+		ClientTeam: [{ MemberKey: '2q2wx44pTBNh', MemberType: 'User', RoleType: 'ClientManager' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ClientTeam?: {
+    MemberKey?: string,
+    MemberType?: User | Team,
+    RoleType?: ClientOwner | ClientManager | UserDefinedRole1 | UserDefinedRole2 | null
+  }[],
+  BusinessCard?: {
+    BusinessCardKey?: string,
+    EntityType?: Contact | Organization | ClientGroup,
+    EntityKey?: string,
+    IsPrimaryCard?: boolean,
+    WebSites?: string[],
+    EmailAddresses?: string[],
+    OrganizationKey?: string,
+    RoleOrTitle?: string,
+    FacebookLink?: string,
+    LinkedInLink?: string,
+    TwitterLink?: string,
+    SkypeLink?: string,
+    Addresses?: {
+      AddressKey?: string,
+      AddressLines?: string,
+      City?: string,
+      StateProvinceCounty?: string,
+      ZipCode?: string,
+      CountryCode?: string,
+      Label?: Physical | Mailing | Legal | Home
+    }[],
+    PhoneNumbers?: {
+      PhoneNumberKey?: string,
+      Number?: string,
+      CountryCode?: string,
+      Label?: Work | Mobile | Office | Fax | Home | Other
+    }[]
+  },
+  FullName: string,
+  ClientOwner?: string,
+  ClientManager?: string,
+  ContactType?: string,
+  UserDefinedIdentifier?: string,
+  PrimaryContact?: string,
+  EntityDescription?: {
+    Text?: string
+  },
+  Members?: {
+    ContactKey?: string | null,
+    OrganizationKey?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientTeam` | `object[] \| null` | No | — |
+| `BusinessCard` | `object \| null` | No | — |
+| `AccountingDetails` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ClientGroupKey` | `string` | Yes | — |
+| `FullName` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `PrimaryContact` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `Members` | `object[] \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="BusinessCard full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  OrganizationKey?: string | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressKey?: string | null,
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    PhoneNumberKey?: string | null,
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Members full type">
+
+```text
+{
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`clientGroups.get`
+
+Get one client group. Expand BusinessCard for emails, phone numbers and addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.clientGroups.get({
+	ClientGroupKey: '4t8LbR1QcbGS',
+	expand: ['BusinessCard'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientGroupKey` | `string \| number` | Yes | The Karbon-generated Client Group key |
+| `expand` | `(BusinessCard \| ClientTeam)[]` | No | Extra sections to return. Contact details such as emails and phone numbers are in the business cards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientTeam` | `object[] \| null` | No | — |
+| `BusinessCard` | `object \| null` | No | — |
+| `AccountingDetails` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ClientGroupKey` | `string` | Yes | — |
+| `FullName` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `PrimaryContact` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `Members` | `object[] \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="BusinessCard full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  OrganizationKey?: string | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressKey?: string | null,
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    PhoneNumberKey?: string | null,
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Members full type">
+
+```text
+{
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByIdentifier
+
+`clientGroups.getByIdentifier`
+
+Get one client group by the identifier your firm gave it.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.clientGroups.getByIdentifier({ UserDefinedIdentifier: 'SILVERS', expand: 'BusinessCard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserDefinedIdentifier` | `string \| number` | Yes | A unique identifier that you had created to identify this Client Group. This parameter is **not** case sensitive. |
+| `expand` | `BusinessCard` | No | One extra section to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientTeam` | `object[] \| null` | No | — |
+| `BusinessCard` | `object \| null` | No | — |
+| `AccountingDetails` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ClientGroupKey` | `string` | Yes | — |
+| `FullName` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `PrimaryContact` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `Members` | `object[] \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="BusinessCard full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  OrganizationKey?: string | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressKey?: string | null,
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    PhoneNumberKey?: string | null,
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Members full type">
+
+```text
+{
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clientGroups.list`
+
+List client groups by name, or when they last changed. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.clientGroups.list({ filter: 'contains(FullName, \'Sharma\')', top: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: FullName (eq, contains), LastModifiedDateTime (eq, gt, ge, lt, le). Join with and. Example: LastModifiedDateTime ge 2026-12-01T00:00:00Z |
+| `orderBy` | `FullName \| FullName desc \| LastModifiedDateTime \| LastModifiedDateTime desc` | No | — |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  @odata.type?: string | null,
+  FullName?: string | null,
+  PhoneNumber?: string | null,
+  Website?: string | null,
+  LastModifiedDateTime?: string | null,
+  ClientGroupKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`clientGroups.listFiles`
+
+List the files on a client group, newest first. Download one with files.download and its FileContextKey. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.clientGroups.listFiles({ ClientGroupKey: '4t8LbR1QcbGS', filter: 'IsArchived eq false', top: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientGroupKey` | `string \| number` | Yes | The Karbon-generated Client Group key |
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: IsArchived, IsShared, Source, MimeType, all with eq. Join with and. Example: IsArchived eq false and MimeType eq 'application/pdf' |
+| `orderBy` | `DateCreated \| DateCreated desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 500. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  FileContextKey?: string | null,
+  Source?: string | null,
+  FileName?: string | null,
+  FileSize?: number | string | null,
+  MimeType?: string | null,
+  DownloadUrl?: string | null,
+  DateCreated?: string | null,
+  IsArchived?: boolean | null,
+  IsShared?: boolean | null,
+  FolderPath?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`clientGroups.rename`
+
+Change the name of a client group.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.clientGroups.rename({
+	ClientGroupKey: '4t8LbR1QcbGS',
+	body: { FullName: 'Abigail Silvers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientGroupKey` | `string \| number` | Yes | The Karbon-generated Client Group key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FullName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`clientGroups.replace`
+
+Replace the details of a client group, its members and its business card. Read it first with expand BusinessCard and send back everything you want to keep, because what you leave out may be cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.clientGroups.replace({
+	ClientGroupKey: '4t8LbR1QcbGS',
+	body: {
+		FullName: 'Abigail Silvers',
+		ClientOwner: 'rodney.muller@samplecompany.com',
+		ClientManager: 'jessica.tse@samplecompany.com',
+		ContactType: 'Client',
+		UserDefinedIdentifier: 'SILVERS',
+		PrimaryContact: 'Duncan Moore',
+		EntityDescription: { Text: 'Bicycle rental service in the New jersey area.' },
+		BusinessCard: {
+			IsPrimaryCard: true,
+			WebSites: ['www.website.one', 'www.website.two'],
+			EmailAddresses: ['sample@example.com', 'sample.two@example.com'],
+			RoleOrTitle: 'COO',
+			FacebookLink: 'facebook.com/sampleName',
+			LinkedInLink: 'linkedin.com/sampleName',
+			TwitterLink: 'twitter.com/sampleName',
+			SkypeLink: 'skype.com/sampleName',
+			Addresses: [{
+				AddressLines: '45 Sample Street',
+				City: 'Alexandria',
+				StateProvinceCounty: 'NSW',
+				ZipCode: '2015',
+				CountryCode: 'AU',
+				Label: 'Physical',
+			}],
+			PhoneNumbers: [{ Number: '1234567890', CountryCode: 'AU', Label: 'Work' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientGroupKey` | `string \| number` | Yes | The Karbon-generated Client Group key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  BusinessCard?: {
+    BusinessCardKey?: string | null,
+    EntityType?: Contact | Organization | ClientGroup | null,
+    EntityKey?: string | null,
+    IsPrimaryCard?: boolean | null,
+    OrganizationKey?: string | null,
+    WebSites?: string[] | null,
+    EmailAddresses?: string[] | null,
+    RoleOrTitle?: string | null,
+    FacebookLink?: string | null,
+    LinkedInLink?: string | null,
+    TwitterLink?: string | null,
+    SkypeLink?: string | null,
+    Addresses?: {
+      AddressLines?: string | null,
+      City?: string | null,
+      StateProvinceCounty?: string | null,
+      ZipCode?: string | null,
+      CountryCode?: string | null,
+      Label?: Physical | Mailing | Legal | Home | null,
+      AddressKey?: string | null
+    }[],
+    PhoneNumbers?: {
+      Number?: string | null,
+      CountryCode?: string | null,
+      Label?: Work | Mobile | Office | Fax | Home | Other | null,
+      PhoneNumberKey?: string | null
+    }[]
+  },
+  FullName: string,
+  ClientOwner?: string | null,
+  ClientManager?: string | null,
+  ContactType?: string | null,
+  UserDefinedIdentifier?: string | null,
+  PrimaryContact?: string | null,
+  EntityDescription?: {
+    Text?: string | null
+  },
+  Members?: {
+    ContactKey?: string | null,
+    OrganizationKey?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
