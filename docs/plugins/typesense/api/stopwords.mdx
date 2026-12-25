@@ -1,0 +1,173 @@
+---
+title: "Typesense API: Stopwords"
+sidebarTitle: "Stopwords"
+description: "Typesense API reference for Stopwords: 4 `typesense.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Typesense API reference](/plugins/typesense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`stopwords.get`
+
+Get one stopwords set.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.stopwords.get({ setId: 'common' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setId` | `string \| number` | Yes | The ID of the stopwords set to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stopwords` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stopwords full type">
+
+```text
+{
+  id?: string | number | null,
+  stopwords?: (string | null)[] | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stopwords.list`
+
+List stopwords sets, the words a search ignores.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.stopwords.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stopwords` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stopwords full type">
+
+```text
+{
+  id?: string | number | null,
+  stopwords?: (string | null)[] | null,
+  locale?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`stopwords.remove`
+
+Delete a stopwords set. Searches that name it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.stopwords.remove({ setId: 'common' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setId` | `string \| number` | Yes | The ID of the stopwords set to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## save
+
+`stopwords.save`
+
+Create a stopwords set or replace all its words.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.stopwords.save({
+	setId: 'common',
+	body: {
+		stopwords: ['a', 'the', 'of'],
+		locale: 'en',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setId` | `string \| number` | Yes | The ID of the stopwords set to upsert. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stopwords: string[],
+  locale?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `stopwords` | `(string \| null)[]` | Yes | — |
+| `locale` | `string \| null` | No | — |
+
+
+
+---
+
