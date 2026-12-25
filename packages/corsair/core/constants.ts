@@ -106,6 +106,7 @@ export const BaseProviders = [
 	'apollo',
 	'appcues',
 	'appointo',
+	'appsflyer',
 	'appveyor',
 	'appwrite',
 	'argocd',
@@ -2011,6 +2012,7 @@ export const ProviderDisplayNames = {
 	apollo: 'Apollo',
 	appcues: 'Appcues',
 	appointo: 'Appointo',
+	appsflyer: 'AppsFlyer',
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
 	argocd: 'Argo CD',
@@ -3923,6 +3925,7 @@ export type AllProviders =
 	| 'apollo'
 	| 'appcues'
 	| 'appointo'
+	| 'appsflyer'
 	| 'appveyor'
 	| 'appwrite'
 	| 'argocd'
