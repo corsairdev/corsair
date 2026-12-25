@@ -1,7 +1,7 @@
 ---
 title: "Wiki.js API: Pages"
 sidebarTitle: "Pages"
-description: "Wiki.js API reference for Pages: 32 `wikijs.api.*` operations with input and output types."
+description: "Wiki.js API reference for Pages: 33 `wikijs.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,9 +13,9 @@ Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every oper
 
 `pages.create`
 
-Makes a page as a draft, which only people who may edit it see. pages.publish shows it to readers.
+Makes a page as a draft. The text stays hidden, but a site can show the title and address in its menu at once. navigation.addPagesToParentMenu in sites.getCurrent says whether it does. A copy also goes to the site's storage, such as Git. pages.publish shows the page to readers.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.wikijs.api.pages.create({
@@ -30,7 +30,7 @@ await corsair.wikijs.api.pages.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `path` | `string` | Yes | Where the page goes, such as recipes/pasta. Wiki.js writes it in small letters, with - for spaces. Folders that are missing are made |
 | `title` | `string` | Yes | Title |
 | `content` | `string` | Yes | The text, as the editor writes it |
@@ -50,7 +50,9 @@ await corsair.wikijs.api.pages.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object` | Yes | — |
 | `rendering` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -225,7 +227,7 @@ await corsair.wikijs.api.pages.create({
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -238,9 +240,9 @@ await corsair.wikijs.api.pages.create({
 
 `pages.delete`
 
-Deletes a page. pages.restore brings it back.
+Deletes a page. pages.restore brings back its text and history. Comments, ratings, watchers and open suggestions are gone for good. People who watch it are told, by email as well.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.wikijs.api.pages.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
@@ -250,8 +252,8 @@ await corsair.wikijs.api.pages.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -276,7 +278,7 @@ await corsair.wikijs.api.pages.findByAlias({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `alias` | `string \| number` | Yes | Short name of the page |
 
 
@@ -309,8 +311,8 @@ await corsair.wikijs.api.pages.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b21
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `withContent` | `boolean` | No | true also gives the text as it was written |
 
 
@@ -572,8 +574,8 @@ await corsair.wikijs.api.pages.getMySuggestion({ siteId: '41a34e9a-7c9a-4ac1-aa7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `withContent` | `boolean` | No | true also gives the text as it was written |
 
 
@@ -619,8 +621,8 @@ await corsair.wikijs.api.pages.getPath({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -652,9 +654,9 @@ await corsair.wikijs.api.pages.getVersion({ siteId: '41a34e9a-7c9a-4ac1-aa75-754
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
-| `versionId` | `string \| number` | Yes | Id of the version, from pages.listVersions |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
+| `versionId` | `string` | Yes | Id of the version, from pages.listVersions |
 
 
 
@@ -694,7 +696,7 @@ await corsair.wikijs.api.pages.getVersion({ siteId: '41a34e9a-7c9a-4ac1-aa75-754
 
 `pages.list`
 
-Lists the pages in a folder that readers can open, up to 1000 of them.
+Lists the pages in a folder that readers can open. Gives 10 unless limit says otherwise, up to 1000.
 
 **Risk:** `read`
 
@@ -706,7 +708,7 @@ await corsair.wikijs.api.pages.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `path` | `string` | No | Path of the folder, such as recipes. Left out, the top level |
 | `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
 | `tags` | `string[]` | No | Only entries with all of these tags |
@@ -756,8 +758,8 @@ await corsair.wikijs.api.pages.listBacklinks({ siteId: '41a34e9a-7c9a-4ac1-aa75-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -802,7 +804,7 @@ await corsair.wikijs.api.pages.listBrokenLinks({ siteId: '41a34e9a-7c9a-4ac1-aa7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 
 
 
@@ -851,7 +853,7 @@ await corsair.wikijs.api.pages.listDeleted({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `locale` | `string` | Yes | Language, such as en |
 
 
@@ -900,8 +902,8 @@ await corsair.wikijs.api.pages.listLinks({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -944,7 +946,7 @@ await corsair.wikijs.api.pages.listTemplates({ siteId: '41a34e9a-7c9a-4ac1-aa75-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
 
 
@@ -994,7 +996,7 @@ await corsair.wikijs.api.pages.listTranslations({ siteId: '41a34e9a-7c9a-4ac1-aa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `path` | `string` | Yes | Path of the page, such as recipes/pasta |
 | `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
 
@@ -1051,8 +1053,8 @@ await corsair.wikijs.api.pages.listVersions({ siteId: '41a34e9a-7c9a-4ac1-aa75-7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -1099,7 +1101,7 @@ await corsair.wikijs.api.pages.listWatched({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 
 
 
@@ -1126,6 +1128,38 @@ await corsair.wikijs.api.pages.listWatched({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 ---
 
+## lock
+
+`pages.lock`
+
+Locks a page so nobody can change, move or delete it until pages.unlock.
+
+**Risk:** `write`
+
+```ts
+await corsair.wikijs.api.pages.lock({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `isEditLocked` | `true` | Yes | — |
+
+
+
+---
+
 ## markReviewed
 
 `pages.markReviewed`
@@ -1142,8 +1176,8 @@ await corsair.wikijs.api.pages.markReviewed({ siteId: '41a34e9a-7c9a-4ac1-aa75-7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -1151,7 +1185,7 @@ await corsair.wikijs.api.pages.markReviewed({ siteId: '41a34e9a-7c9a-4ac1-aa75-7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string` | Yes | — |
+| `ok` | `true` | Yes | — |
 
 
 
@@ -1161,7 +1195,7 @@ await corsair.wikijs.api.pages.markReviewed({ siteId: '41a34e9a-7c9a-4ac1-aa75-7
 
 `pages.move`
 
-Moves a page to another path. Its old address stops working.
+Moves a page to another path. Its old address stops working. People who watch it are told, by email as well.
 
 **Risk:** `destructive`
 
@@ -1178,8 +1212,8 @@ await corsair.wikijs.api.pages.move({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `path` | `string` | Yes | New path, such as recipes/italian/pasta |
 | `updateLinks` | `boolean` | Yes | true also changes the pages that link to the old address, where you may edit them. false leaves those links broken |
 | `locale` | `string` | No | Language to move it to. Left out, it stays in its own |
@@ -1191,9 +1225,9 @@ await corsair.wikijs.api.pages.move({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `page` | `object \| null` | No | — |
+| `page` | `object` | Yes | — |
 | `relinked` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -1368,7 +1402,7 @@ await corsair.wikijs.api.pages.move({
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 
@@ -1402,7 +1436,7 @@ await corsair.wikijs.api.pages.move({
 
 `pages.publish`
 
-Shows a page to its readers, now or between the dates you give. People who watch it are told.
+Shows a page to its readers, now or between the dates you give. A live page is hidden until the start date. People who watch it are told.
 
 **Risk:** `destructive`
 
@@ -1414,10 +1448,10 @@ await corsair.wikijs.api.pages.publish({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
-| `publishStartDate` | `string` | No | When readers can see it from. With this or publishEndDate the page is scheduled |
-| `publishEndDate` | `string` | No | When readers can no longer see it |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
+| `publishStartDate` | `string` | No | When readers can see it from. A page that is live is hidden until then |
+| `publishEndDate` | `string` | No | When readers can no longer see it. It has to be in the future |
 
 
 
@@ -1425,9 +1459,9 @@ await corsair.wikijs.api.pages.publish({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `page` | `object \| null` | No | — |
+| `page` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="page full type">
@@ -1601,7 +1635,7 @@ await corsair.wikijs.api.pages.publish({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1626,8 +1660,8 @@ await corsair.wikijs.api.pages.rate({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `value` | `number` | Yes | 1 or -1 where the site uses thumbs, 1 to 5 where it uses stars. features.ratingsMode in sites.getCurrent says which. An idea takes only 1 |
 
 
@@ -1636,9 +1670,9 @@ await corsair.wikijs.api.pages.rate({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `rating` | `object \| null` | No | — |
-| `value` | `number \| string \| null` | No | — |
+| `value` | `number \| string` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="rating full type">
@@ -1675,7 +1709,7 @@ await corsair.wikijs.api.pages.readByPath({ siteId: '41a34e9a-7c9a-4ac1-aa75-754
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `path` | `string` | Yes | Path of the page, such as recipes/pasta. home is the front page |
 | `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
 
@@ -1711,8 +1745,8 @@ await corsair.wikijs.api.pages.removeRating({ siteId: '41a34e9a-7c9a-4ac1-aa75-7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -1720,9 +1754,9 @@ await corsair.wikijs.api.pages.removeRating({ siteId: '41a34e9a-7c9a-4ac1-aa75-7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `rating` | `object \| null` | No | — |
-| `value` | `number \| string \| null` | No | — |
+| `value` | `number \| string` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="rating full type">
@@ -1759,8 +1793,8 @@ await corsair.wikijs.api.pages.render({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -1768,7 +1802,7 @@ await corsair.wikijs.api.pages.render({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
 
 
@@ -1779,7 +1813,7 @@ await corsair.wikijs.api.pages.render({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 `pages.restore`
 
-Brings back a deleted page in the state it had, so one that was published is open to readers again.
+Brings back a deleted page in the state it had, so one that was published is open to readers again. Wiki.js makes its HTML anew, without embeds and styles; when rendering says failed, readers get an empty page until pages.update gives html.
 
 **Risk:** `destructive`
 
@@ -1791,8 +1825,8 @@ await corsair.wikijs.api.pages.restore({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `versionId` | `string` | Yes | versionId of the page in pages.listDeleted |
 | `path` | `string` | No | Where to put it. Left out, where it was |
 | `locale` | `string` | No | Language to restore it to. Left out, the one it had |
@@ -1804,7 +1838,9 @@ await corsair.wikijs.api.pages.restore({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object` | Yes | — |
 | `rendering` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -1979,7 +2015,7 @@ await corsair.wikijs.api.pages.restore({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1992,7 +2028,7 @@ await corsair.wikijs.api.pages.restore({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 `pages.search`
 
-Finds pages by words, path, tags and more.
+Finds pages by words, path, tags and more. Pages that are kept out of the search never come, so finding nothing does not prove there is none: folders.listContents lists them. Gives 25 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -2004,7 +2040,7 @@ await corsair.wikijs.api.pages.search({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `query` | `string` | No | Words to look for. Quotes keep words together, or allows either side, and a minus in front leaves a word out. Left out, only the filters count |
 | `path` | `string` | No | Only pages whose path starts with this |
 | `locales` | `string[]` | No | Languages, such as en. Left out, all |
@@ -2054,39 +2090,6 @@ await corsair.wikijs.api.pages.search({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 ---
 
-## setEditLock
-
-`pages.setEditLock`
-
-Locks a page so nobody can change, move or delete it, or unlocks it.
-
-**Risk:** `write`
-
-```ts
-await corsair.wikijs.api.pages.setEditLock({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c', isEditLocked: true });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
-| `isEditLocked` | `boolean` | Yes | true locks the page, false unlocks it |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
-| `isEditLocked` | `boolean \| number \| string \| null` | No | — |
-
-
-
----
-
 ## suggestEdit
 
 `pages.suggestEdit`
@@ -2103,8 +2106,8 @@ await corsair.wikijs.api.pages.suggestEdit({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `content` | `string` | Yes | The whole text of the page as you suggest it, not only the change |
 
 
@@ -2113,8 +2116,8 @@ await corsair.wikijs.api.pages.suggestEdit({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
-| `submission` | `object \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `submission` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="submission full type">
@@ -2123,10 +2126,42 @@ await corsair.wikijs.api.pages.suggestEdit({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 {
   id?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`pages.unlock`
+
+Unlocks a page. This takes away a protection that someone may have set on purpose.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wikijs.api.pages.unlock({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pageId: '5bbaebc4-148a-4005-88d8-28b921b3a93c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `isEditLocked` | `false` | Yes | — |
 
 
 
@@ -2148,8 +2183,8 @@ await corsair.wikijs.api.pages.unpublish({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -2157,9 +2192,9 @@ await corsair.wikijs.api.pages.unpublish({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `page` | `object \| null` | No | — |
+| `page` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="page full type">
@@ -2333,7 +2368,7 @@ await corsair.wikijs.api.pages.unpublish({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -2358,8 +2393,8 @@ await corsair.wikijs.api.pages.unwatch({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -2367,8 +2402,8 @@ await corsair.wikijs.api.pages.unwatch({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
-| `isWatching` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `isWatching` | `false` | Yes | — |
 
 
 
@@ -2378,7 +2413,7 @@ await corsair.wikijs.api.pages.unwatch({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 `pages.update`
 
-Changes a page. When it is published, readers see the change and people who watch it are told. Fields left out stay.
+Changes a page. When it is published, readers see the change and people who watch it are told. A new title can show in the menu of the site at once, for a draft as well. Fields left out stay.
 
 **Risk:** `destructive`
 
@@ -2390,8 +2425,8 @@ await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `title` | `string` | No | Title |
 | `content` | `string` | No | The whole new text, as the editor of the page writes it. It replaces the old one |
 | `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
@@ -2409,7 +2444,9 @@ await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object` | Yes | — |
 | `rendering` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -2584,7 +2621,7 @@ await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -2597,7 +2634,7 @@ await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 `pages.updateDraft`
 
-Changes a page that is a draft. A page in another state is refused. Fields left out stay.
+Changes the text and settings of a page that is a draft. A page in another state is refused. Its title can show in a menu, so only pages.update changes that. Fields left out stay.
 
 **Risk:** `write`
 
@@ -2609,9 +2646,8 @@ await corsair.wikijs.api.pages.updateDraft({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
-| `title` | `string` | No | Title |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 | `content` | `string` | No | The whole new text, as the editor of the page writes it. It replaces the old one |
 | `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
 | `description` | `string` | No | Short text shown under the title. Empty text removes it |
@@ -2628,7 +2664,9 @@ await corsair.wikijs.api.pages.updateDraft({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `object \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `page` | `object` | Yes | — |
 | `rendering` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -2803,7 +2841,7 @@ await corsair.wikijs.api.pages.updateDraft({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
       } | null
     }[] | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -2828,8 +2866,8 @@ await corsair.wikijs.api.pages.watch({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `pageId` | `string \| number` | Yes | Id of the page |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `pageId` | `string` | Yes | Id of the page |
 
 
 
@@ -2837,8 +2875,8 @@ await corsair.wikijs.api.pages.watch({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
-| `isWatching` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
+| `isWatching` | `true` | Yes | — |
 
 
 

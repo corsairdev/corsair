@@ -1,6 +1,6 @@
 import type { Route } from '../transport';
 
-// https://js.wiki/docs/api
+// https://docs.js.wiki/dev/api
 export const routes = {
 	'approvals.list': {
 		method: 'GET',
@@ -89,7 +89,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Crops, turns, resizes or covers parts of a PNG, JPEG, WebP or GIF. An animation becomes its first picture.',
+			'Crops, turns, resizes or covers parts of a PNG, JPEG, WebP or GIF. With replace, the old picture is gone for good. An animation becomes its first picture.',
 	},
 	'files.upload': {
 		method: 'POST',
@@ -99,7 +99,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Uploads a file. A file of the same name in that folder is replaced, unless the site is set to keep both or to refuse.',
+			'Uploads a file. A file of the same name in that folder is replaced for good, unless the site is set to keep both or to refuse.',
 	},
 	'blogs.listPosts': {
 		method: 'GET',
@@ -232,7 +232,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replaces a term. Fields left out are emptied, so give every value to keep.',
+			'Replaces a term. Fields left out are emptied, so give every value to keep. glossary.get names three of them differently: documentation.path is documentationPath here, documentation.label is documentationLabel, and relatedTerms takes only the ids.',
 	},
 	'glossary.delete': {
 		method: 'DELETE',
@@ -288,9 +288,9 @@ export const routes = {
 		method: 'POST',
 		path: '/sites/{siteId}/pages',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Makes a page as a draft, which only people who may edit it see. pages.publish shows it to readers.',
+			"Makes a page as a draft. The text stays hidden, but a site can show the title and address in its menu at once. navigation.addPagesToParentMenu in sites.getCurrent says whether it does. A copy also goes to the site's storage, such as Git. pages.publish shows the page to readers.",
 	},
 	'pages.search': {
 		method: 'GET',
@@ -312,7 +312,8 @@ export const routes = {
 		],
 		comma: ['locales', 'tags'],
 		riskLevel: 'read',
-		description: 'Finds pages by words, path, tags and more.',
+		description:
+			'Finds pages by words, path, tags and more. Pages that are kept out of the search never come, so finding nothing does not prove there is none: folders.listContents lists them. Gives 25 at a time unless limit says otherwise.',
 	},
 	'pages.listTemplates': {
 		method: 'GET',
@@ -350,7 +351,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a page. When it is published, readers see the change and people who watch it are told. Fields left out stay.',
+			'Changes a page. When it is published, readers see the change and people who watch it are told. A new title can show in the menu of the site at once, for a draft as well. Fields left out stay.',
 	},
 	'pages.updateDraft': {
 		method: 'PATCH',
@@ -358,7 +359,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a page that is a draft. A page in another state is refused. Fields left out stay.',
+			'Changes the text and settings of a page that is a draft. A page in another state is refused. Its title can show in a menu, so only pages.update changes that. Fields left out stay.',
 	},
 	'pages.publish': {
 		method: 'PATCH',
@@ -366,7 +367,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Shows a page to its readers, now or between the dates you give. People who watch it are told.',
+			'Shows a page to its readers, now or between the dates you give. A live page is hidden until the start date. People who watch it are told.',
 	},
 	'pages.unpublish': {
 		method: 'PATCH',
@@ -381,14 +382,17 @@ export const routes = {
 		path: '/sites/{siteId}/pages/{pageId}',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Deletes a page. pages.restore brings it back.',
+		irreversible: true,
+		description:
+			'Deletes a page. pages.restore brings back its text and history. Comments, ratings, watchers and open suggestions are gone for good. People who watch it are told, by email as well.',
 	},
 	'pages.move': {
 		method: 'PUT',
 		path: '/sites/{siteId}/pages/{pageId}/path',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Moves a page to another path. Its old address stops working.',
+		description:
+			'Moves a page to another path. Its old address stops working. People who watch it are told, by email as well.',
 	},
 	'pages.render': {
 		method: 'POST',
@@ -396,13 +400,21 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Has Wiki.js make the HTML of a page again from its text.',
 	},
-	'pages.setEditLock': {
+	'pages.lock': {
 		method: 'PUT',
 		path: '/sites/{siteId}/pages/{pageId}/edit-lock',
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Locks a page so nobody can change, move or delete it, or unlocks it.',
+			'Locks a page so nobody can change, move or delete it until pages.unlock.',
+	},
+	'pages.unlock': {
+		method: 'PUT',
+		path: '/sites/{siteId}/pages/{pageId}/edit-lock',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Unlocks a page. This takes away a protection that someone may have set on purpose.',
 	},
 	'pages.listDeleted': {
 		method: 'GET',
@@ -418,7 +430,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Brings back a deleted page in the state it had, so one that was published is open to readers again.',
+			'Brings back a deleted page in the state it had, so one that was published is open to readers again. Wiki.js makes its HTML anew, without embeds and styles; when rendering says failed, readers get an empty page until pages.update gives html.',
 	},
 	'pages.listVersions': {
 		method: 'GET',
@@ -497,7 +509,8 @@ export const routes = {
 		path: '/sites/{siteId}/tags',
 		query: ['limit'],
 		riskLevel: 'read',
-		description: 'Lists the tags in use, the most used first.',
+		description:
+			'Lists the tags in use, the most used first. Gives 1000 at a time unless limit says otherwise.',
 	},
 	'folders.listContents': {
 		method: 'GET',
@@ -516,7 +529,8 @@ export const routes = {
 		],
 		comma: ['types', 'tags'],
 		riskLevel: 'read',
-		description: 'Lists the folders, pages and files in a folder.',
+		description:
+			'Lists the folders, pages and files in a folder. Gives 1000 at a time unless limit says otherwise.',
 	},
 	'pages.list': {
 		method: 'GET',
@@ -533,7 +547,7 @@ export const routes = {
 		comma: ['tags'],
 		riskLevel: 'read',
 		description:
-			'Lists the pages in a folder that readers can open, up to 1000 of them.',
+			'Lists the pages in a folder that readers can open. Gives 10 unless limit says otherwise, up to 1000.',
 	},
 	'folders.get': {
 		method: 'GET',
@@ -547,7 +561,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Renames a folder. A new pathName changes the address of everything in it. The present one only changes the title.',
+			'Renames a folder. A new pathName changes the address of everything in it, and links to those pages break. The present one only changes the title, which the menu of the site can show.',
 	},
 	'folders.delete': {
 		method: 'DELETE',
@@ -556,14 +570,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a folder with everything in it. Its pages can be restored one by one, its files cannot.',
+			'Deletes a folder with everything in it. pages.restore brings back the text and history of its pages, one by one. Files, comments, ratings and watchers are gone for good. People who watch the pages are told, by email as well.',
 	},
 	'folders.create': {
 		method: 'POST',
 		path: '/sites/{siteId}/tree/folders',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Makes a folder.',
+		riskLevel: 'destructive',
+		description:
+			'Makes a folder. A site can show its title and address in its menu at once. navigation.createFolderMenus in sites.getCurrent says whether it does.',
 	},
 	'folders.move': {
 		method: 'PUT',
@@ -571,7 +586,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Moves a folder with everything in it. All their addresses change.',
+			'Moves a folder with everything in it. All their addresses change, and links to those pages break.',
 	},
 	'folders.duplicate': {
 		method: 'POST',

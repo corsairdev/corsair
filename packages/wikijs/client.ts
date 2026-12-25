@@ -40,7 +40,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	[/API is (disabled|not enabled)/i, 'the API of this wiki is switched off'],
 	[
 		/locked and cannot be edited/,
-		'the page is locked, so unlock it with pages.setEditLock first',
+		'the page is locked, so unlock it with pages.unlock first',
 	],
 	[/password protected/, 'the page has a password'],
 	[/page already exists/, 'there is a page at this path already'],
@@ -156,7 +156,7 @@ export async function send(
 	};
 	const call = (name: keyof typeof routes, sent: Loose) => {
 		const route: Route = routes[name];
-		return run(id, route, target, sent, problem);
+		return run(name, route, target, sent, problem);
 	};
 	if (id === 'pages.updateDraft') {
 		const page = await call('pages.get', {
@@ -217,6 +217,9 @@ function prepare(id: string, args: Loose): Loose {
 		}
 		case 'pages.unpublish':
 			return { ...args, publishState: 'draft' };
+		case 'pages.lock':
+		case 'pages.unlock':
+			return { ...args, isEditLocked: id === 'pages.lock' };
 		case 'files.upload': {
 			const { file, ...where } = args;
 			return { ...where, body: file };

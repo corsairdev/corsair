@@ -26,6 +26,6 @@ const result = await corsair.wikijs.api.pages.search({"siteId": "41a34e9a-7c9a-4
 
 ## Good to know
 
-Made for Wiki.js 3.10 and later. It uses a personal access token, which acts as you, with the scopes you chose; the API keys of the administration cannot write pages. Wiki.js 2 has a different API and is not covered. Most actions need siteId: call sites.getCurrent({}) first, which gives it. Wiki.js shows readers HTML that it makes from the text of a page. When the text of a page is saved here, rendering in the reply says whether that HTML is queued, was given by you, or could not be queued; the text is saved in each case. Webhooks are not covered, because Wiki.js does not sign them.
+Made for Wiki.js 3.10 and later. It uses a personal access token, which acts as you, with the scopes you chose; the API keys of the administration cannot write pages. Wiki.js 2 has a different API and is not covered. Most actions need siteId: call sites.getCurrent({}) first, which gives it. Wiki.js shows readers HTML that it makes from the text of a page. When the text of a page is saved here, rendering in the reply says whether that HTML is queued, was given by you, or could not be queued; the text is saved in each case. A draft hides its text, not its title: a site can show the title and address of a draft or folder in its menus at once, and navigation.addPagesToParentMenu in sites.getCurrent says whether it does. Webhooks are not covered, because Wiki.js does not sign them.
 
-[Wiki.js API reference](https://js.wiki/docs/api)
+[Wiki.js API reference](https://docs.js.wiki/dev/api)

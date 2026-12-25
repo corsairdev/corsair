@@ -13,9 +13,9 @@ Part of the [Wiki.js API reference](/plugins/wikijs/api), which lists every oper
 
 `folders.create`
 
-Makes a folder.
+Makes a folder. A site can show its title and address in its menu at once. navigation.createFolderMenus in sites.getCurrent says whether it does.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.wikijs.api.folders.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141', pathName: 'italian', title: 'Italian' });
@@ -25,7 +25,7 @@ await corsair.wikijs.api.folders.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `pathName` | `string` | Yes | Name in the address. Wiki.js writes it in small letters, with - for spaces |
 | `title` | `string` | Yes | Name to show |
 | `parentId` | `string` | No | Folder to make it in, by its id. It wins over parentPath |
@@ -38,9 +38,9 @@ await corsair.wikijs.api.folders.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `folder` | `object \| null` | No | — |
+| `folder` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="folder full type">
@@ -56,7 +56,7 @@ await corsair.wikijs.api.folders.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
   hue?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -69,7 +69,7 @@ await corsair.wikijs.api.folders.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
 
 `folders.delete`
 
-Deletes a folder with everything in it. Its pages can be restored one by one, its files cannot.
+Deletes a folder with everything in it. pages.restore brings back the text and history of its pages, one by one. Files, comments, ratings and watchers are gone for good. People who watch the pages are told, by email as well.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -81,8 +81,8 @@ await corsair.wikijs.api.folders.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `folderId` | `string \| number` | Yes | Id of the folder, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `folderId` | `string` | Yes | Id of the folder, from folders.listContents |
 
 
 
@@ -113,8 +113,8 @@ await corsair.wikijs.api.folders.duplicate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `folderId` | `string \| number` | Yes | Id of the folder, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `folderId` | `string` | Yes | Id of the folder, from folders.listContents |
 | `pathName` | `string` | Yes | Name in the address. Wiki.js writes it in small letters, with - for spaces |
 | `title` | `string` | Yes | Name to show |
 | `folderPath` | `string` | Yes | Path of the folder to copy it into. Empty text is the top level. A folder that is missing is made |
@@ -126,9 +126,9 @@ await corsair.wikijs.api.folders.duplicate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `folder` | `object \| null` | No | — |
+| `folder` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="folder full type">
@@ -144,7 +144,7 @@ await corsair.wikijs.api.folders.duplicate({
   hue?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -169,8 +169,8 @@ await corsair.wikijs.api.folders.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `folderId` | `string \| number` | Yes | Id of the folder, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `folderId` | `string` | Yes | Id of the folder, from folders.listContents |
 
 
 
@@ -196,7 +196,7 @@ await corsair.wikijs.api.folders.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b
 
 `folders.listContents`
 
-Lists the folders, pages and files in a folder.
+Lists the folders, pages and files in a folder. Gives 1000 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -208,7 +208,7 @@ await corsair.wikijs.api.folders.listContents({ siteId: '41a34e9a-7c9a-4ac1-aa75
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `parentId` | `string` | No | Folder to list, by its id. It wins over parentPath |
 | `parentPath` | `string` | No | Folder to list, by its path such as recipes/italian. Without it and parentId, the top level |
 | `locale` | `string` | No | Only this language, such as en. Left out, all |
@@ -261,7 +261,7 @@ await corsair.wikijs.api.folders.listContents({ siteId: '41a34e9a-7c9a-4ac1-aa75
 
 `folders.move`
 
-Moves a folder with everything in it. All their addresses change.
+Moves a folder with everything in it. All their addresses change, and links to those pages break.
 
 **Risk:** `destructive`
 
@@ -273,8 +273,8 @@ await corsair.wikijs.api.folders.move({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `folderId` | `string \| number` | Yes | Id of the folder, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `folderId` | `string` | Yes | Id of the folder, from folders.listContents |
 | `folderPath` | `string` | Yes | Path of the folder to move it into. Empty text is the top level. A folder that is missing is made |
 | `locale` | `string` | No | Language to move it to. Left out, it stays in its own |
 
@@ -284,9 +284,9 @@ await corsair.wikijs.api.folders.move({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `folder` | `object \| null` | No | — |
+| `folder` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="folder full type">
@@ -302,7 +302,7 @@ await corsair.wikijs.api.folders.move({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
   hue?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -315,7 +315,7 @@ await corsair.wikijs.api.folders.move({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 `folders.rename`
 
-Renames a folder. A new pathName changes the address of everything in it. The present one only changes the title.
+Renames a folder. A new pathName changes the address of everything in it, and links to those pages break. The present one only changes the title, which the menu of the site can show.
 
 **Risk:** `destructive`
 
@@ -332,8 +332,8 @@ await corsair.wikijs.api.folders.rename({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `folderId` | `string \| number` | Yes | Id of the folder, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `folderId` | `string` | Yes | Id of the folder, from folders.listContents |
 | `pathName` | `string` | Yes | Name in the address. Wiki.js writes it in small letters, with - for spaces |
 | `title` | `string` | Yes | Name to show |
 
@@ -343,9 +343,9 @@ await corsair.wikijs.api.folders.rename({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `folder` | `object \| null` | No | — |
+| `folder` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="folder full type">
@@ -361,7 +361,7 @@ await corsair.wikijs.api.folders.rename({
   hue?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>

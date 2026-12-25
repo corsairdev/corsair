@@ -5,9 +5,14 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -408,18 +413,20 @@ const watchedPageReply = z.looseObject({
 
 export const wikijsEndpointInputSchemas = {
 	'approvals.list': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 	}),
 	'approvals.get': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		submissionId: segment.describe('Id of the suggestion, from approvals.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		submissionId: z
+			.uuid()
+			.describe('Id of the suggestion, from approvals.list'),
 	}),
 	'approvals.approve': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
-			submissionId: segment.describe(
-				'Id of the suggestion, from approvals.list',
-			),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+			submissionId: z
+				.uuid()
+				.describe('Id of the suggestion, from approvals.list'),
 			content: z
 				.string()
 				.min(1)
@@ -440,24 +447,26 @@ export const wikijsEndpointInputSchemas = {
 			'html needs the content it was made from',
 		),
 	'approvals.reject': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		submissionId: segment.describe('Id of the suggestion, from approvals.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		submissionId: z
+			.uuid()
+			.describe('Id of the suggestion, from approvals.list'),
 	}),
 	'approvals.listForPage': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.getMySuggestion': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		withContent: z
 			.boolean()
 			.optional()
 			.describe('true also gives the text as it was written'),
 	}),
 	'pages.suggestEdit': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		content: z
 			.string()
 			.min(1)
@@ -467,13 +476,13 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'files.get': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		assetId: segment.describe('Id of the file, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		assetId: z.uuid().describe('Id of the file, from folders.listContents'),
 	}),
 	'files.update': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
-			assetId: segment.describe('Id of the file, from folders.listContents'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+			assetId: z.uuid().describe('Id of the file, from folders.listContents'),
 			fileName: z
 				.string()
 				.min(3)
@@ -500,17 +509,17 @@ export const wikijsEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'files.delete': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		assetId: segment.describe('Id of the file, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		assetId: z.uuid().describe('Id of the file, from folders.listContents'),
 	}),
 	'files.download': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		assetId: segment.describe('Id of the file, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		assetId: z.uuid().describe('Id of the file, from folders.listContents'),
 	}),
 	'files.editImage': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
-			assetId: segment.describe('Id of the file, from folders.listContents'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+			assetId: z.uuid().describe('Id of the file, from folders.listContents'),
 			operations: z
 				.array(
 					z.discriminatedUnion('op', [
@@ -567,7 +576,7 @@ export const wikijsEndpointInputSchemas = {
 			mode: z
 				.enum(['replace', 'saveAs'])
 				.describe(
-					'replace writes over the image, on every page that shows it. saveAs makes another file, but replaces a file with that name when the site is set to overwrite',
+					'replace writes over the image, on every page that shows it, and the old one is gone for good. saveAs makes another file, but replaces a file with that name when the site is set to overwrite',
 				),
 			fileName: z
 				.string()
@@ -604,7 +613,7 @@ export const wikijsEndpointInputSchemas = {
 			'fileName goes with saveAs, and only with it',
 		),
 	'files.upload': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		fileName: z
 			.string()
 			.min(1)
@@ -635,7 +644,7 @@ export const wikijsEndpointInputSchemas = {
 	}),
 	'blogs.listPosts': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 			path: z.string().min(1).max(2048).describe('Path of the blog'),
 			locale: z
 				.string()
@@ -670,12 +679,12 @@ export const wikijsEndpointInputSchemas = {
 			'month needs year',
 		),
 	'comments.list': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'comments.create': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		content: z
 			.string()
 			.max(8000)
@@ -686,8 +695,8 @@ export const wikijsEndpointInputSchemas = {
 		parentId: z.uuid().optional().describe('Comment to answer'),
 	}),
 	'users.listComments': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		userId: segment.describe('Id of the user, such as authorId of a page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		userId: z.uuid().describe('Id of the user, such as authorId of a page'),
 		offset: z
 			.number()
 			.int()
@@ -703,8 +712,8 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Records on one page, up to 100. Left out, 25'),
 	}),
 	'comments.update': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		commentId: segment.describe('Id of the comment, from comments.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		commentId: z.uuid().describe('Id of the comment, from comments.list'),
 		content: z
 			.string()
 			.max(8000)
@@ -714,8 +723,8 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'comments.delete': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		commentId: segment.describe('Id of the comment, from comments.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		commentId: z.uuid().describe('Id of the comment, from comments.list'),
 		withReplies: z
 			.boolean()
 			.optional()
@@ -724,10 +733,10 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'annotations.update': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		annotationId: segment.describe(
-			'Id of the annotation, from the comment in comments.list',
-		),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		annotationId: z
+			.uuid()
+			.describe('Id of the annotation, from the comment in comments.list'),
 		note: z
 			.string()
 			.max(2000)
@@ -735,22 +744,22 @@ export const wikijsEndpointInputSchemas = {
 			.describe('The new note, as Markdown'),
 	}),
 	'annotations.delete': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		annotationId: segment.describe(
-			'Id of the annotation, from the comment in comments.list',
-		),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		annotationId: z
+			.uuid()
+			.describe('Id of the annotation, from the comment in comments.list'),
 	}),
 	'annotations.setResolved': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		annotationId: segment.describe(
-			'Id of the annotation, from the comment in comments.list',
-		),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		annotationId: z
+			.uuid()
+			.describe('Id of the annotation, from the comment in comments.list'),
 		resolved: z
 			.boolean()
 			.describe('true marks it as done, false opens it again'),
 	}),
 	'comments.findUsers': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		q: z
 			.string()
 			.min(1)
@@ -759,7 +768,7 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Part of a name or handle. Left out, the first few'),
 	}),
 	'feedback.listIdeas': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		path: z.string().min(1).max(2048).describe('Path of the board'),
 		locale: z
 			.string()
@@ -802,8 +811,8 @@ export const wikijsEndpointInputSchemas = {
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 	}),
 	'feedback.setStatus': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		status: z
 			.enum([
 				'open',
@@ -822,11 +831,11 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Comment to post with it, as Markdown'),
 	}),
 	'glossary.list': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		locale: z.string().min(1).max(10).describe('Language, such as en'),
 	}),
 	'glossary.create': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		locale: z
 			.string()
 			.min(1)
@@ -855,7 +864,9 @@ export const wikijsEndpointInputSchemas = {
 			.array(z.uuid())
 			.max(50)
 			.optional()
-			.describe('Ids of related terms. Each of them shows this one as well'),
+			.describe(
+				'Ids of related terms, which glossary.get gives as records. Each of them shows this one as well',
+			),
 		documentationPath: z
 			.string()
 			.max(255)
@@ -864,13 +875,17 @@ export const wikijsEndpointInputSchemas = {
 				'Only letters, numbers, spaces, _, - and / can be in a path',
 			)
 			.optional()
-			.describe('Path of the page about it'),
+			.describe(
+				'Path of the page about it, which glossary.get gives as documentation.path',
+			),
 		documentationLabel: z
 			.string()
 			.min(1)
 			.max(255)
 			.optional()
-			.describe('Text of the link to that page'),
+			.describe(
+				'Text of the link to that page, which glossary.get gives as documentation.label',
+			),
 		references: z
 			.array(
 				z.strictObject({
@@ -896,11 +911,11 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'glossary.listCategories': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		locale: z.string().min(1).max(10).describe('Language, such as en'),
 	}),
 	'glossary.findByName': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		locale: z.string().min(1).max(10).describe('Language, such as en'),
 		name: z
 			.string()
@@ -909,12 +924,12 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Name of the term, or one of its aliases'),
 	}),
 	'glossary.get': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		termId: segment.describe('Id of the term, from glossary.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		termId: z.uuid().describe('Id of the term, from glossary.list'),
 	}),
 	'glossary.update': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		termId: segment.describe('Id of the term, from glossary.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		termId: z.uuid().describe('Id of the term, from glossary.list'),
 		term: z.string().min(1).max(255).describe('Name of the term'),
 		expansion: z
 			.string()
@@ -936,7 +951,9 @@ export const wikijsEndpointInputSchemas = {
 			.array(z.uuid())
 			.max(50)
 			.optional()
-			.describe('Ids of related terms. Each of them shows this one as well'),
+			.describe(
+				'Ids of related terms, which glossary.get gives as records. Each of them shows this one as well',
+			),
 		documentationPath: z
 			.string()
 			.max(255)
@@ -945,13 +962,17 @@ export const wikijsEndpointInputSchemas = {
 				'Only letters, numbers, spaces, _, - and / can be in a path',
 			)
 			.optional()
-			.describe('Path of the page about it'),
+			.describe(
+				'Path of the page about it, which glossary.get gives as documentation.path',
+			),
 		documentationLabel: z
 			.string()
 			.min(1)
 			.max(255)
 			.optional()
-			.describe('Text of the link to that page'),
+			.describe(
+				'Text of the link to that page, which glossary.get gives as documentation.label',
+			),
 		references: z
 			.array(
 				z.strictObject({
@@ -982,12 +1003,12 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'glossary.delete': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		termId: segment.describe('Id of the term, from glossary.list'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		termId: z.uuid().describe('Id of the term, from glossary.list'),
 	}),
 	'navigation.getMenu': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		navId: segment.describe('Id of the menu, from navigationId of a page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		navId: z.uuid().describe('Id of the menu, from navigationId of a page'),
 		full: z
 			.boolean()
 			.optional()
@@ -996,7 +1017,7 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'notifications.list': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		cursor: z
 			.string()
 			.min(1)
@@ -1013,11 +1034,11 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Records on one page, up to 100'),
 	}),
 	'notifications.countUnread': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 	}),
 	'notifications.markRead': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 			ids: z
 				.array(z.uuid())
 				.min(1)
@@ -1049,16 +1070,16 @@ export const wikijsEndpointInputSchemas = {
 			'Give ids, pageId or categories',
 		),
 	'notifications.markAllRead': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 	}),
 	'notifications.dismiss': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		notificationId: segment.describe(
-			'Id of the notification, from notifications.list',
-		),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		notificationId: z
+			.uuid()
+			.describe('Id of the notification, from notifications.list'),
 	}),
 	'pages.create': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		path: z
 			.string()
 			.max(255)
@@ -1121,7 +1142,7 @@ export const wikijsEndpointInputSchemas = {
 			.describe('false turns off comments on this page'),
 	}),
 	'pages.search': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		query: z
 			.string()
 			.min(1)
@@ -1142,7 +1163,12 @@ export const wikijsEndpointInputSchemas = {
 			.optional()
 			.describe('Languages, such as en. Left out, all'),
 		tags: z
-			.array(z.string().regex(/^[^,]*[^\s,][^,]*$/, 'Give one tag'))
+			.array(
+				z
+					.string()
+					.regex(/^\s*[^\s,][^,]*$/, 'Give one tag')
+					.max(255),
+			)
 			.min(1)
 			.optional()
 			.describe(
@@ -1191,7 +1217,7 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Records on one page, up to 100. Left out, 25'),
 	}),
 	'pages.listTemplates': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		locale: z
 			.string()
 			.min(1)
@@ -1200,7 +1226,7 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Language of the site, such as en. Left out, its main one'),
 	}),
 	'pages.readByPath': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		path: z
 			.string()
 			.min(1)
@@ -1216,7 +1242,7 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Language of the site, such as en. Left out, its main one'),
 	}),
 	'pages.listTranslations': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		path: z
 			.string()
 			.min(1)
@@ -1230,8 +1256,8 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Language of the site, such as en. Left out, its main one'),
 	}),
 	'pages.get': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		withContent: z
 			.boolean()
 			.optional()
@@ -1239,8 +1265,8 @@ export const wikijsEndpointInputSchemas = {
 	}),
 	'pages.update': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
-			pageId: segment.describe('Id of the page'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+			pageId: z.uuid().describe('Id of the page'),
 			title: z.string().min(1).max(255).optional().describe('Title'),
 			content: z
 				.string()
@@ -1303,9 +1329,8 @@ export const wikijsEndpointInputSchemas = {
 		),
 	'pages.updateDraft': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
-			pageId: segment.describe('Id of the page'),
-			title: z.string().min(1).max(255).optional().describe('Title'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+			pageId: z.uuid().describe('Id of the page'),
 			content: z
 				.string()
 				.min(1)
@@ -1367,18 +1392,20 @@ export const wikijsEndpointInputSchemas = {
 		),
 	'pages.publish': z
 		.strictObject({
-			siteId: segment.describe('Id of the site, from sites.getCurrent'),
-			pageId: segment.describe('Id of the page'),
+			siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+			pageId: z.uuid().describe('Id of the page'),
 			publishStartDate: z.iso
 				.datetime({ offset: true })
 				.optional()
 				.describe(
-					'When readers can see it from. With this or publishEndDate the page is scheduled',
+					'When readers can see it from. A page that is live is hidden until then',
 				),
 			publishEndDate: z.iso
 				.datetime({ offset: true })
 				.optional()
-				.describe('When readers can no longer see it'),
+				.describe(
+					'When readers can no longer see it. It has to be in the future',
+				),
 		})
 		.refine(
 			(value) =>
@@ -1386,18 +1413,23 @@ export const wikijsEndpointInputSchemas = {
 				!value.publishEndDate ||
 				Date.parse(value.publishStartDate) < Date.parse(value.publishEndDate),
 			'publishEndDate has to be after publishStartDate',
+		)
+		.refine(
+			(value) =>
+				!value.publishEndDate || Date.parse(value.publishEndDate) > Date.now(),
+			'publishEndDate is in the past, which would hide the page',
 		),
 	'pages.unpublish': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.delete': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.move': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		path: z
 			.string()
 			.max(255)
@@ -1425,21 +1457,24 @@ export const wikijsEndpointInputSchemas = {
 			.describe('New title. Left out, it stays'),
 	}),
 	'pages.render': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
-	'pages.setEditLock': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
-		isEditLocked: z.boolean().describe('true locks the page, false unlocks it'),
+	'pages.lock': z.strictObject({
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
+	}),
+	'pages.unlock': z.strictObject({
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.listDeleted': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		locale: z.string().min(1).max(10).describe('Language, such as en'),
 	}),
 	'pages.restore': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		versionId: z.uuid().describe('versionId of the page in pages.listDeleted'),
 		path: z
 			.string()
@@ -1464,40 +1499,40 @@ export const wikijsEndpointInputSchemas = {
 			.describe('New title. Left out, the one it had'),
 	}),
 	'pages.listVersions': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.getVersion': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
-		versionId: segment.describe('Id of the version, from pages.listVersions'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
+		versionId: z.uuid().describe('Id of the version, from pages.listVersions'),
 	}),
 	'pages.findByAlias': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		alias: segment.describe('Short name of the page'),
 	}),
 	'pages.getPath': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.listBacklinks': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.listLinks': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.listBrokenLinks': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 	}),
 	'pages.markReviewed': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.rate': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 		value: z
 			.number()
 			.int()
@@ -1509,12 +1544,12 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'pages.removeRating': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'sites.getCurrent': z.strictObject({}),
 	'tags.list': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		limit: z
 			.number()
 			.int()
@@ -1524,7 +1559,7 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Records on one page, up to 5000. Left out, 1000'),
 	}),
 	'folders.listContents': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		parentId: z
 			.uuid()
 			.optional()
@@ -1549,7 +1584,12 @@ export const wikijsEndpointInputSchemas = {
 			.optional()
 			.describe('Only these kinds'),
 		tags: z
-			.array(z.string().regex(/^[^,]*[^\s,][^,]*$/, 'Give one tag'))
+			.array(
+				z
+					.string()
+					.regex(/^\s*[^\s,][^,]*$/, 'Give one tag')
+					.max(255),
+			)
 			.min(1)
 			.optional()
 			.describe('Only entries with all of these tags'),
@@ -1585,7 +1625,7 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'pages.list': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		path: z
 			.string()
 			.min(1)
@@ -1599,7 +1639,12 @@ export const wikijsEndpointInputSchemas = {
 			.optional()
 			.describe('Language of the site, such as en. Left out, its main one'),
 		tags: z
-			.array(z.string().regex(/^[^,]*[^\s,][^,]*$/, 'Give one tag'))
+			.array(
+				z
+					.string()
+					.regex(/^\s*[^\s,][^,]*$/, 'Give one tag')
+					.max(255),
+			)
 			.min(1)
 			.optional()
 			.describe('Only entries with all of these tags'),
@@ -1629,12 +1674,12 @@ export const wikijsEndpointInputSchemas = {
 			),
 	}),
 	'folders.get': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		folderId: segment.describe('Id of the folder, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		folderId: z.uuid().describe('Id of the folder, from folders.listContents'),
 	}),
 	'folders.rename': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		folderId: segment.describe('Id of the folder, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		folderId: z.uuid().describe('Id of the folder, from folders.listContents'),
 		pathName: z
 			.string()
 			.max(255)
@@ -1648,11 +1693,11 @@ export const wikijsEndpointInputSchemas = {
 		title: z.string().min(1).max(255).describe('Name to show'),
 	}),
 	'folders.delete': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		folderId: segment.describe('Id of the folder, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		folderId: z.uuid().describe('Id of the folder, from folders.listContents'),
 	}),
 	'folders.create': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 		pathName: z
 			.string()
 			.max(255)
@@ -1683,8 +1728,8 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Language of the site, such as en. Left out, its main one'),
 	}),
 	'folders.move': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		folderId: segment.describe('Id of the folder, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		folderId: z.uuid().describe('Id of the folder, from folders.listContents'),
 		folderPath: z
 			.string()
 			.max(255)
@@ -1699,8 +1744,8 @@ export const wikijsEndpointInputSchemas = {
 			.describe('Language to move it to. Left out, it stays in its own'),
 	}),
 	'folders.duplicate': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		folderId: segment.describe('Id of the folder, from folders.listContents'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		folderId: z.uuid().describe('Id of the folder, from folders.listContents'),
 		pathName: z
 			.string()
 			.max(255)
@@ -1728,18 +1773,18 @@ export const wikijsEndpointInputSchemas = {
 	'profile.get': z.strictObject({}),
 	'profile.listGroups': z.strictObject({}),
 	'users.getProfile': z.strictObject({
-		userId: segment.describe('Id of the user, such as authorId of a page'),
+		userId: z.uuid().describe('Id of the user, such as authorId of a page'),
 	}),
 	'pages.watch': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.unwatch': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
-		pageId: segment.describe('Id of the page'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
+		pageId: z.uuid().describe('Id of the page'),
 	}),
 	'pages.listWatched': z.strictObject({
-		siteId: segment.describe('Id of the site, from sites.getCurrent'),
+		siteId: z.uuid().describe('Id of the site, from sites.getCurrent'),
 	}),
 };
 
@@ -1771,11 +1816,11 @@ export const wikijsEndpointOutputSchemas = {
 		patch: text.nullish(),
 	}),
 	'approvals.approve': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
 	}),
 	'approvals.reject': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
 	}),
 	'approvals.listForPage': z.looseObject({
@@ -1791,10 +1836,8 @@ export const wikijsEndpointOutputSchemas = {
 		content: text.nullish(),
 	}),
 	'pages.suggestEdit': z.looseObject({
-		ok: flag.nullish(),
-		submission: z
-			.looseObject({ id: id.nullish(), updatedAt: text.nullish() })
-			.nullish(),
+		ok: z.literal(true),
+		submission: z.looseObject({ id: id.nullish(), updatedAt: text.nullish() }),
 	}),
 	'files.get': z.looseObject({
 		id: id,
@@ -1813,21 +1856,21 @@ export const wikijsEndpointOutputSchemas = {
 		updatedAt: text.nullish(),
 	}),
 	'files.update': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		asset: assetReply.nullish(),
+		asset: assetReply,
 	}),
 	'files.delete': z.null(),
 	'files.download': FileOutputSchema,
 	'files.editImage': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		asset: assetReply.nullish(),
+		asset: assetReply,
 	}),
 	'files.upload': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		asset: assetReply.nullish(),
+		asset: assetReply,
 	}),
 	'blogs.listPosts': z.looseObject({
 		posts: z.array(
@@ -1909,8 +1952,8 @@ export const wikijsEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'comments.delete': z.looseObject({
-		ok: flag.nullish(),
-		keptForReplies: flag.nullish(),
+		ok: z.literal(true),
+		keptForReplies: flag,
 		repliesDeleted: count.nullish(),
 	}),
 	'annotations.update': z.looseObject({
@@ -1926,9 +1969,9 @@ export const wikijsEndpointOutputSchemas = {
 		resolvedByName: text.nullish(),
 	}),
 	'annotations.delete': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		commentDeleted: flag.nullish(),
-		keptForReplies: flag.nullish(),
+		keptForReplies: flag,
 	}),
 	'annotations.setResolved': z.looseObject({
 		id: id,
@@ -1971,7 +2014,7 @@ export const wikijsEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'feedback.setStatus': z.looseObject({
-		status: feedbackIdeaStatusReply.nullish(),
+		status: feedbackIdeaStatusReply,
 		comment: commentReply.nullish(),
 	}),
 	'glossary.list': z.array(glossaryTermSummaryReply),
@@ -2061,7 +2104,7 @@ export const wikijsEndpointOutputSchemas = {
 		createdAt: text.nullish(),
 		updatedAt: text.nullish(),
 	}),
-	'glossary.delete': z.looseObject({ ok: flag }),
+	'glossary.delete': z.looseObject({ ok: z.literal(true) }),
 	'navigation.getMenu': z.array(
 		z.looseObject({
 			id: id.nullish(),
@@ -2105,16 +2148,18 @@ export const wikijsEndpointOutputSchemas = {
 		latestAt: text.nullish(),
 	}),
 	'notifications.markRead': z.looseObject({
-		ok: flag.nullish(),
-		updated: count.nullish(),
+		ok: z.literal(true),
+		updated: count,
 	}),
 	'notifications.markAllRead': z.looseObject({
-		ok: flag.nullish(),
-		updated: count.nullish(),
+		ok: z.literal(true),
+		updated: count,
 	}),
-	'notifications.dismiss': z.looseObject({ ok: flag }),
+	'notifications.dismiss': z.looseObject({ ok: z.literal(true) }),
 	'pages.create': z.looseObject({
-		page: pageReply.nullish(),
+		ok: z.literal(true),
+		message: text.nullish(),
+		page: pageReply,
 		rendering: text.nullish(),
 	}),
 	'pages.search': z.looseObject({
@@ -2264,28 +2309,32 @@ export const wikijsEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'pages.update': z.looseObject({
-		page: pageReply.nullish(),
+		ok: z.literal(true),
+		message: text.nullish(),
+		page: pageReply,
 		rendering: text.nullish(),
 	}),
 	'pages.updateDraft': z.looseObject({
-		page: pageReply.nullish(),
+		ok: z.literal(true),
+		message: text.nullish(),
+		page: pageReply,
 		rendering: text.nullish(),
 	}),
 	'pages.publish': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		page: pageReply.nullish(),
+		page: pageReply,
 	}),
 	'pages.unpublish': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		page: pageReply.nullish(),
+		page: pageReply,
 	}),
 	'pages.delete': z.null(),
 	'pages.move': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		page: pageReply.nullish(),
+		page: pageReply,
 		relinked: z
 			.looseObject({
 				updated: count.nullish(),
@@ -2308,12 +2357,16 @@ export const wikijsEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'pages.render': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
 	}),
-	'pages.setEditLock': z.looseObject({
-		ok: flag.nullish(),
-		isEditLocked: flag.nullish(),
+	'pages.lock': z.looseObject({
+		ok: z.literal(true),
+		isEditLocked: z.literal(true),
+	}),
+	'pages.unlock': z.looseObject({
+		ok: z.literal(true),
+		isEditLocked: z.literal(false),
 	}),
 	'pages.listDeleted': z.array(
 		z.looseObject({
@@ -2332,7 +2385,9 @@ export const wikijsEndpointOutputSchemas = {
 		}),
 	),
 	'pages.restore': z.looseObject({
-		page: pageReply.nullish(),
+		ok: z.literal(true),
+		message: text.nullish(),
+		page: pageReply,
 		rendering: text.nullish(),
 	}),
 	'pages.listVersions': z.array(pageHistoryEntryReply),
@@ -2407,16 +2462,16 @@ export const wikijsEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'pages.markReviewed': z.looseObject({ ok: flag }),
+	'pages.markReviewed': z.looseObject({ ok: z.literal(true) }),
 	'pages.rate': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		rating: pageRatingSummaryReply.nullish(),
-		value: count.nullish(),
+		value: count,
 	}),
 	'pages.removeRating': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		rating: pageRatingSummaryReply.nullish(),
-		value: count.nullish(),
+		value: count,
 	}),
 	'sites.getCurrent': z.looseObject({
 		id: id,
@@ -2631,25 +2686,25 @@ export const wikijsEndpointOutputSchemas = {
 		updatedAt: text.nullish(),
 	}),
 	'folders.rename': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		folder: folderReply.nullish(),
+		folder: folderReply,
 	}),
 	'folders.delete': z.null(),
 	'folders.create': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		folder: folderReply.nullish(),
+		folder: folderReply,
 	}),
 	'folders.move': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		folder: folderReply.nullish(),
+		folder: folderReply,
 	}),
 	'folders.duplicate': z.looseObject({
-		ok: flag.nullish(),
+		ok: z.literal(true),
 		message: text.nullish(),
-		folder: folderReply.nullish(),
+		folder: folderReply,
 	}),
 	'profile.get': z.looseObject({
 		id: id,
@@ -2686,12 +2741,12 @@ export const wikijsEndpointOutputSchemas = {
 		lastLoginAt: text.nullish(),
 	}),
 	'pages.watch': z.looseObject({
-		ok: flag.nullish(),
-		isWatching: flag.nullish(),
+		ok: z.literal(true),
+		isWatching: z.literal(true),
 	}),
 	'pages.unwatch': z.looseObject({
-		ok: flag.nullish(),
-		isWatching: flag.nullish(),
+		ok: z.literal(true),
+		isWatching: z.literal(false),
 	}),
 	'pages.listWatched': z.array(watchedPageReply),
 };

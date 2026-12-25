@@ -177,6 +177,17 @@ test('a restored page gets its HTML back', async () => {
 	]);
 });
 
+test('locks and unlocks a page', async () => {
+	await send(options, 'pages.lock', { siteId, pageId });
+	await send(options, 'pages.unlock', { siteId, pageId });
+	expect(calls).toEqual(
+		[true, false].map((isEditLocked) => ({
+			call: `PUT pages/${pageId}/edit-lock`,
+			body: { isEditLocked },
+		})),
+	);
+});
+
 test('changes a draft', async () => {
 	replies = [json({ id: pageId, publishState: 'draft' }), saved()];
 	await send(options, 'pages.updateDraft', text);
@@ -200,7 +211,7 @@ test.each([
 });
 
 test('publishes now or between dates, and never leaves an old date behind', async () => {
-	const publishEndDate = '2027-02-15T10:00:00Z';
+	const publishEndDate = '2099-02-15T10:00:00Z';
 	await send(options, 'pages.publish', { siteId, pageId });
 	await send(options, 'pages.publish', { siteId, pageId, publishEndDate });
 	await send(options, 'pages.unpublish', { siteId, pageId });
@@ -213,7 +224,7 @@ test('publishes now or between dates, and never leaves an old date behind', asyn
 		inputs['pages.publish'].safeParse({
 			siteId,
 			pageId,
-			publishStartDate: '2027-03-01T00:00:00Z',
+			publishStartDate: '2099-03-01T00:00:00Z',
 			publishEndDate,
 		}).success,
 	).toBe(false);
@@ -283,6 +294,10 @@ test('refuses what the server would skip or read as everything', () => {
 		['pages.update', { pageId, reasonForChange: 'Only a reason' }],
 		['pages.search', { tags: [] }],
 		['pages.search', { tags: ['a,b'] }],
+		['pages.search', { tags: ['a'.repeat(256)] }],
+		// The title shows in menus, and an end in the past hides a live page.
+		['pages.updateDraft', { pageId, title: 'New' }],
+		['pages.publish', { pageId, publishEndDate: '2020-01-01T00:00:00Z' }],
 		['pages.move', { pageId, path: '/', updateLinks: true }],
 		['pages.move', { pageId, path: 'recipes' }],
 		['blogs.listPosts', { path: 'news', month: 12 }],

@@ -25,15 +25,15 @@ await corsair.wikijs.api.glossary.create({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `locale` | `string` | Yes | Language the term is in, such as en. It cannot be changed later |
 | `term` | `string` | Yes | Name of the term |
 | `expansion` | `string` | No | The full form, when the term is short for something |
 | `definition` | `string` | No | What it means, as Markdown |
 | `aliases` | `string[]` | No | Other forms of the name |
-| `relatedTerms` | `string[]` | No | Ids of related terms. Each of them shows this one as well |
-| `documentationPath` | `string` | No | Path of the page about it |
-| `documentationLabel` | `string` | No | Text of the link to that page |
+| `relatedTerms` | `string[]` | No | Ids of related terms, which glossary.get gives as records. Each of them shows this one as well |
+| `documentationPath` | `string` | No | Path of the page about it, which glossary.get gives as documentation.path |
+| `documentationLabel` | `string` | No | Text of the link to that page, which glossary.get gives as documentation.label |
 | `references` | `object[]` | No | Links to other sites |
 | `category` | `string` | No | Category |
 | `caseSensitive` | `boolean` | No | true matches the name in pages only with the same capital letters. Left out, false |
@@ -137,8 +137,8 @@ await corsair.wikijs.api.glossary.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `termId` | `string \| number` | Yes | Id of the term, from glossary.list |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `termId` | `string` | Yes | Id of the term, from glossary.list |
 
 
 
@@ -146,7 +146,7 @@ await corsair.wikijs.api.glossary.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string` | Yes | — |
+| `ok` | `true` | Yes | — |
 
 
 
@@ -168,7 +168,7 @@ await corsair.wikijs.api.glossary.findByName({ siteId: '41a34e9a-7c9a-4ac1-aa75-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `locale` | `string` | Yes | Language, such as en |
 | `name` | `string` | Yes | Name of the term, or one of its aliases |
 
@@ -200,8 +200,8 @@ await corsair.wikijs.api.glossary.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `termId` | `string \| number` | Yes | Id of the term, from glossary.list |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `termId` | `string` | Yes | Id of the term, from glossary.list |
 
 
 
@@ -289,7 +289,7 @@ await corsair.wikijs.api.glossary.list({ siteId: '41a34e9a-7c9a-4ac1-aa75-754057
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `locale` | `string` | Yes | Language, such as en |
 
 
@@ -332,7 +332,7 @@ await corsair.wikijs.api.glossary.listCategories({ siteId: '41a34e9a-7c9a-4ac1-a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `locale` | `string` | Yes | Language, such as en |
 
 
@@ -346,7 +346,7 @@ await corsair.wikijs.api.glossary.listCategories({ siteId: '41a34e9a-7c9a-4ac1-a
 
 `glossary.update`
 
-Replaces a term. Fields left out are emptied, so give every value to keep.
+Replaces a term. Fields left out are emptied, so give every value to keep. glossary.get names three of them differently: documentation.path is documentationPath here, documentation.label is documentationLabel, and relatedTerms takes only the ids.
 
 **Risk:** `destructive`
 
@@ -363,15 +363,15 @@ await corsair.wikijs.api.glossary.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `termId` | `string \| number` | Yes | Id of the term, from glossary.list |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `termId` | `string` | Yes | Id of the term, from glossary.list |
 | `term` | `string` | Yes | Name of the term |
 | `expansion` | `string` | No | The full form, when the term is short for something |
 | `definition` | `string` | No | What it means, as Markdown |
 | `aliases` | `string[]` | No | Other forms of the name |
-| `relatedTerms` | `string[]` | No | Ids of related terms. Each of them shows this one as well |
-| `documentationPath` | `string` | No | Path of the page about it |
-| `documentationLabel` | `string` | No | Text of the link to that page |
+| `relatedTerms` | `string[]` | No | Ids of related terms, which glossary.get gives as records. Each of them shows this one as well |
+| `documentationPath` | `string` | No | Path of the page about it, which glossary.get gives as documentation.path |
+| `documentationLabel` | `string` | No | Text of the link to that page, which glossary.get gives as documentation.label |
 | `references` | `object[]` | No | Links to other sites |
 | `category` | `string` | No | Category |
 | `caseSensitive` | `boolean` | No | true matches the name in pages only with the same capital letters. Left out, false |

@@ -25,8 +25,8 @@ await corsair.wikijs.api.files.delete({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string` | Yes | Id of the file, from folders.listContents |
 
 
 
@@ -51,8 +51,8 @@ await corsair.wikijs.api.files.download({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string` | Yes | Id of the file, from folders.listContents |
 
 
 
@@ -78,7 +78,7 @@ await corsair.wikijs.api.files.download({ siteId: '41a34e9a-7c9a-4ac1-aa75-75405
 
 `files.editImage`
 
-Crops, turns, resizes or covers parts of a PNG, JPEG, WebP or GIF. An animation becomes its first picture.
+Crops, turns, resizes or covers parts of a PNG, JPEG, WebP or GIF. With replace, the old picture is gone for good. An animation becomes its first picture.
 
 **Risk:** `destructive`
 
@@ -102,10 +102,10 @@ await corsair.wikijs.api.files.editImage({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string` | Yes | Id of the file, from folders.listContents |
 | `operations` | `object[]` | Yes | What to do, in this order. Sizes and places are in pixels |
-| `mode` | `replace \| saveAs` | Yes | replace writes over the image, on every page that shows it. saveAs makes another file, but replaces a file with that name when the site is set to overwrite |
+| `mode` | `replace \| saveAs` | Yes | replace writes over the image, on every page that shows it, and the old one is gone for good. saveAs makes another file, but replaces a file with that name when the site is set to overwrite |
 | `fileName` | `string` | No | Name of the new file with its ending, for saveAs |
 | `quality` | `number` | No | Quality for JPEG and WebP. Left out, 85 |
 | `adjust` | `object` | No | Colors. 1 changes nothing |
@@ -175,9 +175,9 @@ await corsair.wikijs.api.files.editImage({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `asset` | `object \| null` | No | — |
+| `asset` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="asset full type">
@@ -198,7 +198,7 @@ await corsair.wikijs.api.files.editImage({
   height?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -223,8 +223,8 @@ await corsair.wikijs.api.files.get({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b21
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string` | Yes | Id of the file, from folders.listContents |
 
 
 
@@ -267,8 +267,8 @@ await corsair.wikijs.api.files.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
-| `assetId` | `string \| number` | Yes | Id of the file, from folders.listContents |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
+| `assetId` | `string` | Yes | Id of the file, from folders.listContents |
 | `fileName` | `string` | No | New name with its ending |
 | `folderPath` | `string` | No | Path of the folder to move it to. Empty text is the top level. A folder that is missing is made |
 | `locale` | `string` | No | Language to move it to |
@@ -279,9 +279,9 @@ await corsair.wikijs.api.files.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `asset` | `object \| null` | No | — |
+| `asset` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="asset full type">
@@ -302,7 +302,7 @@ await corsair.wikijs.api.files.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
   height?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -315,14 +315,14 @@ await corsair.wikijs.api.files.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 `files.upload`
 
-Uploads a file. A file of the same name in that folder is replaced, unless the site is set to keep both or to refuse.
+Uploads a file. A file of the same name in that folder is replaced for good, unless the site is set to keep both or to refuse.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.wikijs.api.files.upload({
 	siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2141',
-	fileName: 'example',
+	fileName: 'note.txt',
 	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
 });
 ```
@@ -331,7 +331,7 @@ await corsair.wikijs.api.files.upload({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `siteId` | `string \| number` | Yes | Id of the site, from sites.getCurrent |
+| `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `fileName` | `string` | Yes | Name with its ending. Wiki.js can change it, so use the name and id of the reply |
 | `folderId` | `string \| number` | No | Folder to put it in, by its id. It wins over folderPath |
 | `folderPath` | `string` | No | Folder to put it in, by its path. One that is missing is made. Without it and folderId, the top level |
@@ -361,9 +361,9 @@ string | {
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ok` | `boolean \| number \| string \| null` | No | — |
+| `ok` | `true` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `asset` | `object \| null` | No | — |
+| `asset` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="asset full type">
@@ -384,7 +384,7 @@ string | {
   height?: number | string | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>

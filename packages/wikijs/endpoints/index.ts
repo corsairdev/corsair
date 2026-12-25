@@ -13,6 +13,22 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+/** Names from a request or reply as they go into an error. A name can be data, such as an email address, so only what looks like a field is repeated. */
+const field = (name: PropertyKey) =>
+	/^(\d{1,4}|[a-z_][\w-]{0,63})$/i.test(String(name))
+		? String(name)
+		: '(name left out)';
+const place = (issue: z.core.$ZodIssue | undefined, top: string) =>
+	issue?.path.map(field).join('.') || top;
+const reason = (issue: z.core.$ZodIssue | undefined) =>
+	issue?.code === 'unrecognized_keys'
+		? `there is no field ${issue.keys.map(field).join(', ')}`
+		: (issue?.message ?? 'not accepted');
+
+/** No answer, `null` or `{}`. Anything else, such as `false` or a message, can be a refusal. */
+// The reply has passed no schema yet.
+const nothing = (raw: unknown) => raw === null || JSON.stringify(raw) === '{}';
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<WikijsContext, Input<K>, Output<K>> {
@@ -21,23 +37,22 @@ function operation<K extends Id>(
 		if (!input.success) {
 			const issue = input.error.issues[0];
 			throw new Error(
-				`Invalid Wiki.js ${id} input at ${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'not accepted'}`,
+				`Invalid Wiki.js ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, and the transport has already
-		// refused an error, so any other answer means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
+		// Nothing has to come back from this change. Only an empty answer means that it is done.
+		if (!output.success && empty && riskLevel !== 'read' && nothing(raw))
 			return null as Output<K>;
 		if (!output.success) {
-			const place = output.error.issues[0]?.path.join('.') || 'the top level';
+			const where = place(output.error.issues[0], 'the top level');
 			throw new Error(
 				riskLevel === 'read'
-					? `Wiki.js ${id} answered in a shape this operation does not know, at ${place}.`
-					: `Wiki.js accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
+					? `Wiki.js ${id} answered in a shape this operation does not know, at ${where}.`
+					: `Wiki.js accepted ${id}, but its reply has a shape this operation does not know, at ${where}. Check the outcome before retrying.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.
@@ -83,7 +98,8 @@ export const endpoints = {
 		delete: operation('pages.delete'),
 		move: operation('pages.move'),
 		render: operation('pages.render'),
-		setEditLock: operation('pages.setEditLock'),
+		lock: operation('pages.lock'),
+		unlock: operation('pages.unlock'),
 		listDeleted: operation('pages.listDeleted'),
 		restore: operation('pages.restore'),
 		listVersions: operation('pages.listVersions'),
