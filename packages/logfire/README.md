@@ -14,8 +14,8 @@ pnpm add @corsair-dev/logfire
 |-----------|--------------|------|-------------|
 | `alerts.create` | `logfire.api.alerts.create` | `destructive` | Create an alert that runs an SQL query again and again. It runs by itself and notifies the people behind its channels. With active false it waits until you turn it on. |
 | `alerts.delete` | `logfire.api.alerts.delete` | `destructive` | Delete an alert. Nobody is told about the problem any more. |
-| `alerts.get` | `logfire.api.alerts.get` | `read` | Read one alert with its query and channels. |
-| `alerts.list` | `logfire.api.alerts.list` | `read` | List the alerts of a project. |
+| `alerts.get` | `logfire.api.alerts.get` | `read` | Read one alert with its query and channels, without the keys of the channels. |
+| `alerts.list` | `logfire.api.alerts.list` | `read` | List the alerts of a project. Of their channels, keys are left out and only the host of each address shows. |
 | `alerts.update` | `logfire.api.alerts.update` | `destructive` | Change an alert, or turn it on or off. Fields you leave out stay. channel_assignments replaces the channels. It runs by itself and notifies the people behind its channels. |
 | `channels.create` | `logfire.api.channels.create` | `destructive` | Create a channel. Alerts that use it send what they find to it, and that can be data of the app. |
 | `channels.delete` | `logfire.api.channels.delete` | `destructive` | Delete a channel. Alerts that use it no longer reach anyone through it. |
@@ -58,7 +58,7 @@ pnpm add @corsair-dev/logfire
 | `variables.delete` | `logfire.api.variables.delete` | `destructive` | Delete a managed variable. Apps that read it fall back to the value in their code. |
 | `variables.get` | `logfire.api.variables.get` | `read` | Read one managed variable with its versions and rollout. |
 | `variables.list` | `logfire.api.variables.list` | `read` | List the managed variables of a project, such as prompts and settings that running apps read. |
-| `variables.setRollout` | `logfire.api.variables.setRollout` | `destructive` | Change which versions of a variable apps get, and how often. Running apps change at once. |
+| `variables.setRollout` | `logfire.api.variables.setRollout` | `destructive` | Change which versions of a variable apps get, and how often. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute. |
 | `writeTokens.create` | `logfire.api.writeTokens.create` | `destructive` | Make a token that can send data to a project. The reply shows it once, and whoever has it can use it. |
 | `writeTokens.list` | `logfire.api.writeTokens.list` | `read` | List the tokens that send data to a project. The tokens themselves are not shown. |
 | `writeTokens.revoke` | `logfire.api.writeTokens.revoke` | `destructive` | End a token at once. Everything that uses it stops working. Logfire refuses for the token of a frontend application. |

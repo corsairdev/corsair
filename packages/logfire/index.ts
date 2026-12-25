@@ -24,7 +24,7 @@ const tokenUrl = 'https://logfire-us.pydantic.dev/api/oauth/token';
 const defaultAuthType = 'oauth_2' as const;
 export type LogfirePluginOptions = {
 	key?: string;
-	/** Where the account is: us, or eu for logfire-eu.pydantic.dev. The default is us. */
+	/** Only for a key that doesn't name its region, as pylf_v1_eu_… does. The default is us. */
 	region?: 'us' | 'eu';
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 
@@ -152,8 +152,12 @@ export function logfire<const T extends LogfirePluginOptions>(
 					: undefined);
 			if (!value || /[^!-~]/.test(value))
 				throw new AuthMissingError('logfire', 'api_key');
-			// A stored key goes with the region stored beside it, never with the one in the options.
-			const region = ((saved ? area : options.region) || 'us')
+			// A key names its region, so the two can't come apart: pylf_v1_eu_…. The region that
+			// is saved beside the key, or stands beside it in the options, is for one that doesn't.
+			const region = (
+				/^pylf_v\d+_(us|eu)_/.exec(value)?.[1] ??
+				((saved ? area : options.region) || 'us')
+			)
 				.trim()
 				.toLowerCase();
 			if (region !== 'us' && region !== 'eu')

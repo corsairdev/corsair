@@ -165,14 +165,20 @@ export const routes = {
 		path: '/api/v1/projects/{project_id}/alerts/',
 		query: [],
 		riskLevel: 'read',
-		description: 'List the alerts of a project.',
+		description:
+			'List the alerts of a project. Of their channels, keys are left out and only the host of each address shows.',
+		hide: ['*.channels.*.config.auth_key', '*.channels.*.config.routing_key'],
+		maskUrls: ['*.channels.*.config.url'],
 	},
 	'alerts.get': {
 		method: 'GET',
 		path: '/api/v1/projects/{project_id}/alerts/{alert_id}/',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read one alert with its query and channels.',
+		description:
+			'Read one alert with its query and channels, without the keys of the channels.',
+		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
+		maskUrls: ['channels.*.config.url'],
 	},
 	'alerts.create': {
 		method: 'POST',
@@ -181,6 +187,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create an alert that runs an SQL query again and again. It runs by itself and notifies the people behind its channels. With active false it waits until you turn it on.',
+		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
+		maskUrls: ['channels.*.config.url'],
 	},
 	'alerts.update': {
 		method: 'PUT',
@@ -189,6 +197,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an alert, or turn it on or off. Fields you leave out stay. channel_assignments replaces the channels. It runs by itself and notifies the people behind its channels.',
+		hide: ['channels.*.config.auth_key', 'channels.*.config.routing_key'],
+		maskUrls: ['channels.*.config.url'],
 	},
 	'alerts.delete': {
 		method: 'DELETE',
@@ -346,7 +356,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change which versions of a variable apps get, and how often. Running apps change at once.',
+			'Change which versions of a variable apps get, and how often. Running apps take it over at once when they are connected, otherwise at their next check, by default within a minute.',
 	},
 	'variables.delete': {
 		method: 'DELETE',

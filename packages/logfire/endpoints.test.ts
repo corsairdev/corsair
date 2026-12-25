@@ -176,6 +176,34 @@ it('leaves the keys of a channel and invitation links out', async () => {
 	expect(JSON.stringify(await call('invitations.list', {}))).not.toContain(
 		'private',
 	);
+	const secrets = [
+		channel({ type: 'opsgenie', auth_key: 'private' }),
+		channel({ type: 'pagerduty', routing_key: 'private' }),
+		channel({
+			type: 'webhook',
+			format: 'auto',
+			url: 'https://hooks.example.org/private',
+		}),
+	];
+	for (const id of [
+		'alerts.list',
+		'alerts.get',
+		'alerts.create',
+		'alerts.update',
+	]) {
+		const { args, response } = cases.find((c) => c.id === id)!;
+		const fill = (alert: Value) => ({ ...(alert as Json), channels: secrets });
+		jest
+			.mocked(fetch)
+			.mockResolvedValueOnce(
+				Response.json(
+					Array.isArray(response) ? response.map(fill) : fill(response),
+				),
+			);
+		const alerts = JSON.stringify(await call(id, args));
+		expect(alerts).toContain('https://hooks.example.org/***');
+		expect(alerts).not.toContain('private');
+	}
 });
 it('names an unknown field without sending it', async () => {
 	const spy = mock();

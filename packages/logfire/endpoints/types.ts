@@ -43,17 +43,27 @@ const some = <T extends z.ZodType>(schema: T) =>
 // The query route only reads, and this keeps it that way whatever the server would allow:
 // one statement that starts as a read, and no statement that changes something inside it.
 // Texts and comments are taken out in one pass, in the order in which they start, so a
-// quote inside a comment can't hide a statement.
+// quote inside a comment can't hide a statement. A comment inside a comment can end in
+// two places, so it is refused.
 const bare = (sql: string) =>
 	sql
 		.replace(
-			/'(?:[^']|'')*'|"(?:[^"]|"")*"|--[^\n]*|\/\*[\s\S]*?\*\//g,
-			(part) => (part.startsWith('-') || part.startsWith('/') ? ' ' : "''"),
+			/\be'(?:[^'\\]|\\[\s\S]|'')*'|'(?:[^']|'')*'|"(?:[^"]|"")*"|\$(\w*)\$[\s\S]*?\$\1\$|--[^\r\n]*|\/\*[\s\S]*?\*\//gi,
+			(part) =>
+				part.startsWith('/*')
+					? part.includes('/*', 2)
+						? ';;'
+						: ' '
+					: part.startsWith('--')
+						? ' '
+						: "''",
 		)
 		.trim()
 		.replace(/;\s*$/, '');
+// INTO only stands in a statement that writes. The second group is a statement that
+// starts after a bracket or after EXPLAIN.
 const CHANGES =
-	/\b(insert\s+into|update\s+\S+\s+set|delete\s+from|merge\s+into|(create|drop|alter|truncate)\s+(or\s+replace\s+)?(\w+\s+)?(table|view|schema|database|function|index|catalog|role|user)|copy\s*(\(|\S+\s+to)|grant\s+\w+\s+on|revoke\s+\w+\s+on)/i;
+	/\b(into|update\s[\s\S]*?\bset|delete\s+from|(create|drop|alter|truncate)\s+(or\s+replace\s+)?(\w+\s+)?(table|view|schema|database|function|index|catalog|role|user)|copy\s*(\(|\S+\s+to)|grant\s+\w+\s+on|revoke\s+\w+\s+on)\b|([()]|\bexplain|\banaly[sz]e|\bverbose)\s*(insert|update|delete|merge|create|drop|alter|truncate|copy|grant|revoke|call|execute)\s+\w/i;
 const select = z
 	.string()
 	.min(1)
@@ -146,7 +156,7 @@ const queryRunInput = z.strictObject({
 			.max(10000)
 			.optional()
 			.describe(
-				'How many rows to return, up to 10000. The default is 100, and Logfire cuts the rest without saying so.',
+				'How many rows to return, up to 10000. The default is 100, and Logfire cuts the rest without saying so. If that many rows come back, there can be more.',
 			),
 		timezone: z.string().min(1).optional().describe('Such as Europe/Paris.'),
 		deployment_environment: z

@@ -33,6 +33,19 @@ it.each([
 			'Bearer lf-key',
 		);
 });
+it.each([
+	['pylf_v1_eu_a', 'us', 'eu'],
+	['pylf_v2_us_a', 'eu', 'us'],
+] as const)('sends %s to its own region', async (key, region, wanted) => {
+	const spy = mock();
+	const app = createCorsair({
+		plugins: [logfire({ authType: 'api_key', key, region })],
+	});
+	await app.logfire.api.projects.list({});
+	expect(String(spy.mock.calls[0]![0])).toBe(
+		'https://api-' + wanted + '.pydantic.dev/api/v1/projects/',
+	);
+});
 it('reads the region that is saved beside the key', async () => {
 	const db = createTestDatabase();
 	const spy = mock();
@@ -74,6 +87,11 @@ it('accepts a query that reads', async () => {
 		"SELECT attributes->>'db.statement' FROM records WHERE otel_scope_name = 'it''s; fine'",
 		'(SELECT 1) UNION (SELECT 2)',
 		'EXPLAIN SELECT 1',
+		'EXPLAIN ANALYZE SELECT 1',
+		'SELECT $$drop table x; delete from y$$ FROM records',
+		"SELECT E'it\\'s; fine' FROM records",
+		'SELECT max(updated) AS update_time, count(*) AS created FROM records',
+		"SELECT coalesce(level, 0), replace(message, 'a', 'b') FROM records",
 	];
 	for (const sql of good) await run(sql);
 	expect(spy).toHaveBeenCalledTimes(good.length);
@@ -90,6 +108,13 @@ it('accepts a query that reads', async () => {
 		"COPY (SELECT 1) TO 'https://example.org'",
 		'CREATE OR REPLACE VIEW v AS SELECT 1',
 		'SET x = 1',
+		"WITH x AS (SELECT 1) UPDATE records AS r SET message = 'x'",
+		'SELECT * INTO audit_copy FROM records',
+		'WITH x AS (SELECT 1) MERGE INTO records USING x ON true',
+		'EXPLAIN (ANALYZE) TRUNCATE records',
+		"SELECT $$'$$; DELETE FROM records; SELECT $$'$$",
+		"SELECT E'\\'' ; DROP TABLE records --'",
+		"SELECT 1 /* /* */ ' */ ; DELETE FROM records --'",
 		"SELECT 1 -- it's\n; DROP TABLE records --'",
 		"SELECT 1 /* it's */; DELETE FROM records --'",
 		"SELECT 'a\\'; DELETE FROM records --'",
