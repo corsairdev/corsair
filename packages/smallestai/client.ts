@@ -88,8 +88,8 @@ function address(raw: string) {
 function clean(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(clean);
 	if (typeof value !== 'object' || value === null) return value;
-	// A request that a tool or an agent makes has a method beside its address.
-	const request = 'method' in value;
+	// A request that a tool or an agent makes has a method beside its address, a webhook its events.
+	const request = 'method' in value || 'subscriptions' in value;
 	const { path, key, section } = value as Loose;
 	const place = [section, path, key].flat().join('.');
 	const secret = /headers|queryParams|requestBody|preCallAPI|url/i.test(place);
@@ -101,6 +101,9 @@ function clean(value: unknown): unknown {
 				)
 			)
 				return [name, part && HIDDEN];
+			// What the caller saved about a person or a call, under names of their own.
+			if (/^(variables|defaultVariables|members)$/.test(name))
+				return [name, part];
 			if (/^(headers|headersArray|queryParams)$/.test(name))
 				return [name, names(part)];
 			if (/^(requestBody|body)$/.test(name) && request)
@@ -121,6 +124,15 @@ function names(part: unknown) {
 	return part && typeof part === 'object'
 		? Object.fromEntries(Object.keys(part).map((name) => [name, HIDDEN]))
 		: part && HIDDEN;
+}
+
+/** The server of an address. A placeholder in it makes it differ from every other. */
+function host(address: unknown) {
+	try {
+		return new URL(String(address)).host;
+	} catch {
+		return address;
+	}
 }
 
 const AUDIO: Record<string, string> = {
@@ -211,6 +223,19 @@ async function ask(call: Call, id: Id, args: Loose) {
 			)
 				throw new Error(
 					'Smallest AI hides header values of this tool, so they would be lost. Nothing was changed. Change it in Smallest AI.',
+				);
+			const holds = [old.headers, old.headersArray, old.queryParams].some(
+				(part) => Object.keys(Object(part)).length,
+			);
+			const signs =
+				![undefined, 'none'].includes(Object(old.auth).type) && !changes.auth;
+			if (
+				changes.url &&
+				host(changes.url) !== host(old.url) &&
+				(holds || signs)
+			)
+				throw new Error(
+					'This tool sends a sign-in, headers or address values, which would go to another server. Nothing was changed. Make a new tool for it.',
 				);
 			return call(id, { toolId, definition: { ...old, ...changes } });
 		}

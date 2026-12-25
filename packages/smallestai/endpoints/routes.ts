@@ -552,7 +552,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Makes a tool. An agent uses it once its id is in toolRefs of drafts.save.',
+			'Makes a tool. An agent uses it once drafts.save has its id in toolRefs and drafts.publish has made that live.',
 	},
 	'tools.update': {
 		method: 'PATCH',
@@ -787,7 +787,7 @@ export const routes = {
 		body: 'json',
 		reply: 'file',
 		accept: 'application/octet-stream',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Turns text into spoken audio and gives the file. It costs credits.',
 	},

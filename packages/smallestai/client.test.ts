@@ -164,7 +164,8 @@ test('hides signing secrets and the values an agent sends before a call', async 
 			data: [
 				{
 					_id: 'a',
-					url: 'https://hooks.example.org/a',
+					url: 'https://sam:private@hooks.example.org/a?key=private',
+					subscriptions: [],
 					decryptedSecretKey: 'whsec_private',
 				},
 			],
@@ -217,6 +218,74 @@ test('hides signing secrets and the values an agent sends before a call', async 
 	expect(shown[2]).toMatchObject({
 		data: { diffs: [{ changes: [{}, { oldValue: 'Hi', newValue: 'Hello' }] }] },
 	});
+});
+
+test('gives back what the caller saved about a call as it is', async () => {
+	const variables = { headers: 'invoice', url: 'https://example.org/?a=1' };
+	replies = [json({ status: true, data: { variables } })];
+	expect(await send(options, 'calls.get', { callId: 'CALL-1' })).toEqual({
+		status: true,
+		data: { variables },
+	});
+});
+
+test('sends the sign-in of a tool to no other server', async () => {
+	const url = 'https://other.example.org/orders';
+	const list = (definition: object) =>
+		json({ status: true, data: [{ toolId, definition }] });
+	const open = {
+		type: 'api_call',
+		url: 'https://api.example.org/a',
+		method: 'GET',
+	};
+	for (const held of [
+		{ headers: { 'X-Key': 'a' } },
+		{ headersArray: [{ key: 'a', value: 'b' }] },
+		{ queryParams: [{ key: 'a', value: 'b' }] },
+		{ auth: { type: 'bearer', token: 'KEY' } },
+	]) {
+		replies = [list({ ...open, ...held })];
+		expect(
+			(await failure(send(options, 'tools.update', { toolId, url }))).message,
+		).toContain('another server');
+	}
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	calls = [];
+	const auth = { type: 'bearer', token: 'OTHER' };
+	replies = [
+		list({ ...open, auth: { type: 'bearer', token: 'KEY' } }),
+		json({ status: true }),
+		list({ ...open, headers: { a: 'b' } }),
+		json({ status: true }),
+	];
+	await send(options, 'tools.update', { toolId, url, auth });
+	await send(options, 'tools.update', {
+		toolId,
+		url: 'https://api.example.org/b',
+	});
+	expect(calls[1]?.body).toEqual({ definition: { ...open, url, auth } });
+	expect(calls[3]?.body).toEqual({
+		definition: {
+			...open,
+			headers: { a: 'b' },
+			url: 'https://api.example.org/b',
+		},
+	});
+});
+
+test('takes an empty text and an empty list in a draft', () => {
+	const draft = { agentId, branchId };
+	expect(
+		inputs['drafts.save'].safeParse({ ...draft, backgroundSound: '' }).success,
+	).toBe(true);
+	expect(
+		inputs['drafts.save'].safeParse({ ...draft, prompt: 'Help', toolRefs: [] })
+			.success,
+	).toBe(true);
+	expect(
+		inputs['drafts.save'].safeParse({ ...draft, backgroundSound: 'loud' })
+			.success,
+	).toBe(false);
 });
 
 test('changes one field of a tool and sends the others again', async () => {

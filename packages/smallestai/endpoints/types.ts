@@ -2260,10 +2260,10 @@ export const smallestaiEndpointInputSchemas = {
 				),
 			toolRefs: z
 				.array(z.string().min(1))
-				.min(1)
+				.min(0)
 				.optional()
 				.describe(
-					'Tools of the library it may use, by toolId from tools.list. Give the prompt too, and name there when to use each',
+					'Tools of the library it may use, by toolId from tools.list. Give the prompt too, and name there when to use each. They replace the old ones, and an empty list takes all away',
 				),
 			globalPrompt: z
 				.string()
@@ -2395,7 +2395,7 @@ export const smallestaiEndpointInputSchemas = {
 				.optional()
 				.describe('Seconds to wait after somebody interrupted it'),
 			backgroundSound: z
-				.enum(['office', 'cafe', 'call_center', 'static'])
+				.enum(['', 'office', 'cafe', 'call_center', 'static'])
 				.optional()
 				.describe('Sound behind the voice. An empty text means none'),
 			enableStyleGuide: z
