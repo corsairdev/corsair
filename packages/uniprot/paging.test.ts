@@ -43,8 +43,33 @@ it('reads the entry that a merged one became, with the same fields', async () =>
 		'https://rest.uniprot.org/uniprotkb/P05067?fields=length',
 	]);
 });
+it('downloads the file of the entry that a merged one became', async () => {
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(moved('/uniprotkb/P05067.fasta?from=P09000'))
+		.mockResolvedValueOnce(new Response('>sp|P05067|A4_HUMAN'));
+	await expect(
+		api.proteins.getFile({ accession: 'P09000' }),
+	).resolves.toMatchObject({
+		text: '>sp|P05067|A4_HUMAN',
+	});
+	expect(String(sent.mock.calls[1]?.[0])).toBe(
+		'https://rest.uniprot.org/uniprotkb/P05067.fasta?format=fasta',
+	);
+});
+it('takes the accession of an isoform', async () => {
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ results: [] }));
+	await api.proteins.getMany({ accessions: ['P05067-2'] });
+	await api.proteins.get({ accession: 'p05067-2' }).catch(() => {});
+	expect(sent.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(
+		['/uniprotkb/accessions', '/uniprotkb/P05067-2'],
+	);
+});
 it.each([
 	'https://example.com/uniprotkb/P05067',
+	'/uniprotkb/P05067.exe',
 	'/taxonomy/9606',
 	'/uniprotkb/../idmapping',
 ])('does not follow a redirect to %s', async (location) => {

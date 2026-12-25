@@ -43,12 +43,20 @@ const plainAccession = z
 		/^(?:[OPQ]\d[A-Z0-9]{3}\d|[A-NR-Z]\d(?:[A-Z][A-Z0-9]{2}\d){1,2})$/,
 		'use a UniProt accession such as P05067',
 	);
+const isoform = z
+	.string()
+	.trim()
+	.toUpperCase()
+	.regex(
+		/^(?:[OPQ]\d[A-Z0-9]{3}\d|[A-NR-Z]\d(?:[A-Z][A-Z0-9]{2}\d){1,2})(?:-\d{1,3})?$/,
+		'use a UniProt accession such as P05067 or P05067-2',
+	);
 const accession = z
 	.string()
 	.trim()
 	.toUpperCase()
 	.regex(
-		/^[A-Z0-9]{1,16}(?:_[A-Z0-9]{1,5})?$/,
+		/^[A-Z0-9]{1,16}(?:_[A-Z0-9]{1,5}|-\d{1,3})?$/,
 		'use an accession such as P05067 or an entry name such as A4_HUMAN',
 	);
 const paths = {
@@ -123,7 +131,7 @@ const operations = {
 		'Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence.',
 		z.strictObject({
 			accession: accession.describe(
-				'UniProt accession such as P05067, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became.',
+				'UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became.',
 			),
 			fields: names
 				.optional()
@@ -140,11 +148,13 @@ const operations = {
 	'proteins.getMany': operation(
 		'Read up to 1,000 proteins by accession. Numbers that are merged or deleted are missing from the reply.',
 		z.strictObject({
-			accessions: plainAccession
+			accessions: isoform
 				.array()
 				.min(1)
 				.max(1000)
-				.describe('UniProt accessions.'),
+				.describe(
+					'UniProt accessions, such as P05067, or P05067-2 for an isoform.',
+				),
 			fields: names
 				.optional()
 				.describe(
@@ -231,7 +241,7 @@ const operations = {
 		'Download one protein as a FASTA, GFF or UniProt text file.',
 		z.strictObject({
 			accession: accession.describe(
-				'UniProt accession such as P05067, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became.',
+				'UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became.',
 			),
 			format: z
 				.enum(['fasta', 'gff', 'txt'])

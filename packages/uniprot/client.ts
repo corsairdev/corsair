@@ -66,7 +66,7 @@ function currentEntry(url: URL, location: string | null) {
 	if (
 		next.origin !== url.origin ||
 		!next.pathname.startsWith(collection) ||
-		!/^[\w-]+$/.test(id)
+		!/^[\w-]+(?:\.(?:fasta|gff|txt))?$/.test(id)
 	)
 		return undefined;
 	next.search = url.search;
