@@ -141,9 +141,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(runwareEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -425,13 +427,17 @@ const LISTS: readonly Id[] = [
 	'volumes.list',
 	'volumes.listFiles',
 ];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'models.getSchema',
-	'media.upload',
-	'appTasks.start',
-	'environmentVariables.getValue',
-	'environmentDefaults.update',
-	'environmentDefaults.setUnauthenticatedAccess',
-	'connectors.update',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'models.getSchema':
+		'gives the schema of a model without the key and without what the plugin sets',
+	'media.upload': '%s is done only when the answer names it',
+	'appTasks.start': 'names the task when it is not clear whether it was taken',
+	'environmentVariables.getValue':
+		'shows the value of one variable, and only the names in the list',
+	'environmentDefaults.update':
+		'keeps the other defaults, which Runware replaces as a whole',
+	'environmentDefaults.setUnauthenticatedAccess':
+		'keeps the other defaults, which Runware replaces as a whole',
+	'connectors.update': 'keeps the other values of a connector',
+};

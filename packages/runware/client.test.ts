@@ -135,7 +135,15 @@ test('names the task when it is not clear whether it was taken', async () => {
 							parameter: 'duration',
 							min: 2,
 							max: 45,
-							allowedValues: ['auto', 'rw_long-key and more'],
+							allowedValues: [
+								'auto',
+								'rw_long-key',
+								'rw_long-key and more',
+								'xrw_long-keyx',
+								'long-key',
+								'aB3dE5gH7jK9mN1pQ3sT',
+								'a',
+							],
 							message: 'rw_long-key',
 						},
 					],
@@ -145,9 +153,9 @@ test('names the task when it is not clear whether it was taken', async () => {
 	};
 	const error = await send(options, 'images.generate', args).catch(String);
 	expect(error).toContain(
-		'failed (400 invalidValue): the model does not take this value. It takes at least 2, at most 45, one of auto. Check duration.',
+		'failed (400 invalidValue): the model does not take this value. It takes at least 2, at most 45, one of auto, a. Check duration.',
 	);
-	expect(error).not.toMatch(/rw_long-key|tasks\.getResult/);
+	expect(error).not.toMatch(/long-key|aB3dE5|tasks\.getResult/);
 	replies = { [`POST ${APPS}/apps/tagger/invoke-async`]: () => json({}, 502) };
 	await expect(
 		send(options, 'appTasks.start', {

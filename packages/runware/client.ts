@@ -104,11 +104,19 @@ const REASONS: Record<string, string> = {
 const list = (value: unknown): Loose[] =>
 	(Array.isArray(value) ? value : []).map((one) => Object(one));
 
+/** Whether a word from a reply is the key, holds it, is a part of it, or looks like one. */
+const secret = (word: string, key: string) =>
+	word.includes(key) ||
+	(word.length > 3 && key.includes(word)) ||
+	/^(?=.*\d)(?=.*[a-z])\w{20,}$/i.test(word);
+
 /** Limits the reply names. Only numbers and short words are repeated. */
-function limits({ min, max, allowedValues }: Loose) {
+function limits({ min, max, allowedValues }: Loose, key: string) {
+	// Any part of a reply.
 	const number = (value: unknown) => typeof value === 'number';
 	const words = (Array.isArray(allowedValues) ? allowedValues : [])
 		.filter((one) => number(one) || /^[\w.:+-]{1,24}$/.test(String(one)))
+		.filter((one) => !secret(String(one), key))
 		.slice(0, 20);
 	const said = [
 		number(min) ? `at least ${min}` : '',
@@ -119,7 +127,7 @@ function limits({ min, max, allowedValues }: Loose) {
 }
 
 // The body of a failed reply can be anything.
-function problem(status: number, body: unknown): Problem {
+function problem(status: number, body: unknown, key: string): Problem {
 	const { errors, type } = Object(body);
 	const all = list(errors);
 	const first = all[0] ?? {};
@@ -130,7 +138,7 @@ function problem(status: number, body: unknown): Problem {
 		(status === 401 ? 'the API key was not accepted' : undefined);
 	return {
 		code,
-		text: reason && reason + limits(first),
+		text: reason && reason + limits(first, key),
 		fields: all.flatMap(({ parameter, parameters, pointer }) =>
 			typeof pointer === 'string'
 				? [pointer.replace(/^\//, '').replace(/\//g, '.')]
@@ -142,13 +150,15 @@ function problem(status: number, body: unknown): Problem {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key } = JSON.parse(resolved);
 	const headers = { Authorization: `Bearer ${key}` };
+	// The body of a failed reply can be anything.
+	const explain = (status: number, body: unknown) => problem(status, body, key);
 	const call = (
 		base: string,
 		route: Route,
 		values: Loose,
 		more: Partial<Target> = {},
 	) =>
-		run(id, route, { base, headers, secrets: [key], ...more }, values, problem);
+		run(id, route, { base, headers, secrets: [key], ...more }, values, explain);
 	const task = TASKS[id];
 	if (task) {
 		const { given, own } = await fill(id, args);
@@ -167,7 +177,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					)
 				: stored(id, answer, args);
 		});
-		if (id === 'tasks.getResult') return result(reply, args.taskUUID);
+		if (id === 'tasks.getResult') return result(reply, args.taskUUID, key);
 		return id === 'tasks.getDetails' ? masked(reply) : reply;
 	}
 	const route: Route = routes[id];
@@ -197,7 +207,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					{ ...route, path },
 					{ base: SITE, headers: {}, secrets: [key] },
 					{},
-					problem,
+					explain,
 				),
 			);
 		case 'environmentDefaults.update':
@@ -262,6 +272,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return names(await ask());
 		case 'environmentVariables.getValue': {
 			const { variableName, ...rest } = args;
+			// Sent back as it came, whatever the server uses for it.
 			let cursor: unknown;
 			do {
 				const { data, nextCursor }: Loose = Object(
@@ -391,15 +402,17 @@ async function known(
 
 /** What failed in a task is its result. Any other error is about the request itself. */
 // The reply has passed no schema.
-function result(reply: unknown, taskUUID: unknown) {
+function result(reply: unknown, taskUUID: unknown, key: string) {
 	const { data, errors } = Object(reply);
 	const failed = list(errors);
 	const strange = [...failed, ...list(data).filter((one) => one.taskUUID)].some(
 		(one) => !same(one.taskUUID, taskUUID),
 	);
 	if (strange || (!failed.length && !Array.isArray(data))) {
-		const { code, text } = problem(200, reply);
-		const safe = /^[\w-]{1,64}$/.test(String(code ?? '')) ? ` (${code})` : '';
+		const { code, text } = problem(200, reply, key);
+		const word = String(code ?? '');
+		const safe =
+			/^[\w-]{1,64}$/.test(word) && !secret(word, key) ? ` (${code})` : '';
 		throw new Error(
 			`Runware tasks.getResult failed${safe}: ${text ?? 'the answer has no result'}.`,
 		);
