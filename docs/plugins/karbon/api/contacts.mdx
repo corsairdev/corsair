@@ -1,0 +1,1534 @@
+---
+title: "Karbon API: Contacts"
+sidebarTitle: "Contacts"
+description: "Karbon API reference for Contacts: 9 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact (a Person in Karbon), visible to the whole firm. To create one that only the client team can see, use contacts.createRestricted. Search first: Karbon documents no check for duplicates.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.contacts.create({
+	body: {
+		FirstName: 'Daniel',
+		MiddleName: 'James',
+		LastName: 'Whitford',
+		PreferredName: 'Dan',
+		Salutation: 'Mr',
+		ClientOwner: 'rodney.muller@samplecompany.com',
+		ClientManager: 'jessica.tse@samplecompany.com',
+		ContactType: 'Client',
+		UserDefinedIdentifier: 'WHITFORD-D',
+		BusinessCards: [{
+			IsPrimaryCard: true,
+			OrganizationKey: '4f4gnvcDT2yQ',
+			RoleOrTitle: 'Director',
+			WebSites: ['www.examplebusiness.com.au'],
+			EmailAddresses: ['daniel.whitford@example.com'],
+			LinkedInLink: 'linkedin.com/in/danielwhitford',
+			Addresses: [{
+				AddressLines: 'Level 4, 123 Pitt Street',
+				City: 'Sydney',
+				StateProvinceCounty: 'NSW',
+				ZipCode: '2000',
+				CountryCode: 'AU',
+				Label: 'Physical',
+			}],
+			PhoneNumbers: [{ Number: '0491570156', CountryCode: 'AU', Label: 'Mobile' }, { Number: '0255501234', CountryCode: 'AU', Label: 'Work' }],
+		}],
+		EntityDescription: { Text: 'Director of Example Business Pty Ltd. Prefers email; signs off on BAS each quarter.' },
+		AccountingDetail: {
+			BirthDate: '1978-06-23T00:00:00Z',
+			Salutation: 'Mr',
+			Sex: 'M',
+			FinancialYearEndDay: 30,
+			FinancialYearEndMonth: 5,
+			TaxCountryCode: 'AU',
+			PaysTax: true,
+			RegistrationNumbers: [{ RegistrationNumber: '459 599 230', Type: 'Tax File Number (TFN)' }],
+			Notes: [{ Body: 'Individual tax return lodged by the firm each October.', Type: 'Tax' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName: string,
+  MiddleName?: string,
+  LastName: string,
+  PreferredName?: string,
+  Salutation?: string,
+  Suffix?: string,
+  ClientOwner?: string,
+  ClientManager?: string,
+  ContactType?: string,
+  UserDefinedIdentifier?: string,
+  BusinessCards?: {
+    BusinessCardKey?: string,
+    EntityType?: Contact | Organization | ClientGroup,
+    EntityKey?: string,
+    IsPrimaryCard?: boolean,
+    OrganizationKey?: string | null,
+    WebSites?: string[],
+    EmailAddresses?: string[],
+    RoleOrTitle?: string | null,
+    FacebookLink?: string,
+    LinkedInLink?: string,
+    TwitterLink?: string,
+    SkypeLink?: string,
+    Addresses?: {
+      AddressLines?: string,
+      City?: string,
+      StateProvinceCounty?: string,
+      ZipCode?: string,
+      CountryCode?: string,
+      Label?: Physical | Mailing | Legal | Home,
+      AddressKey?: string
+    }[],
+    PhoneNumbers?: {
+      Number?: string,
+      CountryCode?: string,
+      Label?: Work | Mobile | Office | Fax | Home | Other,
+      PhoneNumberKey?: string
+    }[]
+  }[],
+  EntityDescription?: {
+    Text?: string
+  },
+  AccountingDetail?: {
+    ContactPermaKey?: string | null,
+    OrganizationPermaKey?: string | null,
+    BirthDate?: string | null,
+    DeathDate?: string | null,
+    Salutation?: string | null,
+    Sex?: string | null,
+    FinancialYearEndDay?: number | null,
+    FinancialYearEndMonth?: number | null,
+    IncorporationDate?: string | null,
+    IncorporationState?: string | null,
+    LegalName?: string | null,
+    LineOfBusiness?: string | null,
+    EntityType?: Corporation | Club or Society | Estate or Trust | Exempt Organization | Partnership | Private Foundation | S Corporation | Person | Sole Proprietor | Limited Liability | Charitable Incorporated Organisation | Company Limited by Guarantee | Community Interest Company | Limited Liability Partnership | Local Authority | Non Departmental Public Body | Pension Scheme | Royal Charter | Unincorporated Association | Other/None | null,
+    TaxCountryCode?: string | null,
+    TradingName?: string | null,
+    AnnualRevenue?: number | null,
+    BaseCurrency?: string | null,
+    GstBasis?: string | null,
+    GstPeriod?: string | null,
+    IncomeTaxInstallmentPeriod?: string | null,
+    IsVATRegistered?: boolean | null,
+    OrganizationValuation?: number | null,
+    PaysTax?: boolean | null,
+    PrepareGST?: boolean | null,
+    ProvisionalTaxBasis?: string | null,
+    ProvisionalTaxRatio?: string | null,
+    RevenueModel?: string | null,
+    SalesTaxBasis?: string | null,
+    SalesTaxPeriod?: string | null,
+    Sells?: string | null,
+    DateSignedEngagement?: string | null,
+    Bank?: string[],
+    Payroll?: string[],
+    BillPay?: string[],
+    Benefits?: string[],
+    Revenue?: string[],
+    Expenses?: string[],
+    FileManagement?: string[],
+    Accounting?: string[],
+    RegistrationNumbers?: {
+      RegistrationNumber: string,
+      Type: string
+    }[],
+    LegalFirm?: {
+      Name?: string,
+      OrganizationKey?: string | null
+    } | null,
+    TaxProvider?: {
+      Name?: string,
+      OrganizationKey?: string | null
+    } | null,
+    Notes?: {
+      Body: string,
+      Type: string
+    }[],
+    ContactKey?: string | null,
+    OrganizationKey?: string | null
+  },
+  ClientTeam?: {
+    MemberKey?: string,
+    MemberType?: User | Team,
+    RoleType?: ClientOwner | ClientManager | UserDefinedRole1 | UserDefinedRole2 | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ContactKey` | `string` | Yes | — |
+| `FirstName` | `string \| null` | No | — |
+| `MiddleName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `PreferredName` | `string \| null` | No | — |
+| `Salutation` | `string \| null` | No | — |
+| `Suffix` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `AvatarUrl` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+| `AccountingDetail` | `object \| null` | No | — |
+| `BusinessCards` | `object[] \| null` | No | — |
+| `ClientTeam` | `object[] \| null` | No | — |
+| `ClientAccess` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AccountingDetail full type">
+
+```text
+{
+  ContactPermaKey?: string | null,
+  OrganizationPermaKey?: string | null,
+  BirthDate?: string | null,
+  DeathDate?: string | null,
+  Salutation?: string | null,
+  Sex?: string | null,
+  FinancialYearEndDay?: number | string | null,
+  FinancialYearEndMonth?: number | string | null,
+  IncorporationDate?: string | null,
+  IncorporationState?: string | null,
+  LegalName?: string | null,
+  LineOfBusiness?: string | null,
+  EntityType?: string | null,
+  TaxCountryCode?: string | null,
+  TradingName?: string | null,
+  AnnualRevenue?: number | string | null,
+  BaseCurrency?: string | null,
+  GstBasis?: string | null,
+  GstPeriod?: string | null,
+  IncomeTaxInstallmentPeriod?: string | null,
+  IsVATRegistered?: boolean | null,
+  OrganizationValuation?: number | string | null,
+  PaysTax?: boolean | null,
+  PrepareGST?: boolean | null,
+  ProvisionalTaxBasis?: string | null,
+  ProvisionalTaxRatio?: string | null,
+  RevenueModel?: string | null,
+  SalesTaxBasis?: string | null,
+  SalesTaxPeriod?: string | null,
+  Sells?: string | null,
+  DateSignedEngagement?: string | null,
+  Bank?: (string | null)[] | null,
+  Payroll?: (string | null)[] | null,
+  BillPay?: (string | null)[] | null,
+  Benefits?: (string | null)[] | null,
+  Revenue?: (string | null)[] | null,
+  Expenses?: (string | null)[] | null,
+  FileManagement?: (string | null)[] | null,
+  Accounting?: (string | null)[] | null,
+  RegistrationNumbers?: {
+    RegistrationNumber?: string | null,
+    Type?: string | null
+  }[] | null,
+  LegalFirm?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  TaxProvider?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  Notes?: {
+    Body?: string | null,
+    Type?: string | null
+  }[] | null,
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="BusinessCards full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  OrganizationKey?: string | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    AddressKey?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    PhoneNumberKey?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientAccess full type">
+
+```text
+{
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  AccessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRestricted
+
+`contacts.createRestricted`
+
+Add a contact and set who in the firm can see it. Private and Hidden need extra permission on the API application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.contacts.createRestricted({
+	body: {
+		FirstName: 'Daniel',
+		MiddleName: 'James',
+		LastName: 'Whitford',
+		PreferredName: 'Dan',
+		Salutation: 'Mr',
+		RestrictionLevel: 'Public',
+		ClientOwner: 'rodney.muller@samplecompany.com',
+		ClientManager: 'jessica.tse@samplecompany.com',
+		ContactType: 'Client',
+		UserDefinedIdentifier: 'WHITFORD-D',
+		BusinessCards: [{
+			IsPrimaryCard: true,
+			OrganizationKey: '4f4gnvcDT2yQ',
+			RoleOrTitle: 'Director',
+			WebSites: ['www.examplebusiness.com.au'],
+			EmailAddresses: ['daniel.whitford@example.com'],
+			LinkedInLink: 'linkedin.com/in/danielwhitford',
+			Addresses: [{
+				AddressLines: 'Level 4, 123 Pitt Street',
+				City: 'Sydney',
+				StateProvinceCounty: 'NSW',
+				ZipCode: '2000',
+				CountryCode: 'AU',
+				Label: 'Physical',
+			}],
+			PhoneNumbers: [{ Number: '0491570156', CountryCode: 'AU', Label: 'Mobile' }, { Number: '0255501234', CountryCode: 'AU', Label: 'Work' }],
+		}],
+		EntityDescription: { Text: 'Director of Example Business Pty Ltd. Prefers email; signs off on BAS each quarter.' },
+		AccountingDetail: {
+			BirthDate: '1978-06-23T00:00:00Z',
+			Salutation: 'Mr',
+			Sex: 'M',
+			FinancialYearEndDay: 30,
+			FinancialYearEndMonth: 5,
+			TaxCountryCode: 'AU',
+			PaysTax: true,
+			RegistrationNumbers: [{ RegistrationNumber: '459 599 230', Type: 'Tax File Number (TFN)' }],
+			Notes: [{ Body: 'Individual tax return lodged by the firm each October.', Type: 'Tax' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName: string,
+  MiddleName?: string,
+  LastName: string,
+  PreferredName?: string,
+  Salutation?: string,
+  Suffix?: string,
+  RestrictionLevel?: Public | Private | Hidden,
+  ClientOwner?: string,
+  ClientManager?: string,
+  ContactType?: string,
+  UserDefinedIdentifier?: string,
+  BusinessCards?: {
+    BusinessCardKey?: string,
+    EntityType?: Contact | Organization | ClientGroup,
+    EntityKey?: string,
+    IsPrimaryCard?: boolean,
+    OrganizationKey?: string | null,
+    WebSites?: string[],
+    EmailAddresses?: string[],
+    RoleOrTitle?: string | null,
+    FacebookLink?: string,
+    LinkedInLink?: string,
+    TwitterLink?: string,
+    SkypeLink?: string,
+    Addresses?: {
+      AddressLines?: string,
+      City?: string,
+      StateProvinceCounty?: string,
+      ZipCode?: string,
+      CountryCode?: string,
+      Label?: Physical | Mailing | Legal | Home,
+      AddressKey?: string
+    }[],
+    PhoneNumbers?: {
+      Number?: string,
+      CountryCode?: string,
+      Label?: Work | Mobile | Office | Fax | Home | Other,
+      PhoneNumberKey?: string
+    }[]
+  }[],
+  EntityDescription?: {
+    Text?: string
+  },
+  AccountingDetail?: {
+    ContactPermaKey?: string | null,
+    OrganizationPermaKey?: string | null,
+    BirthDate?: string | null,
+    DeathDate?: string | null,
+    Salutation?: string | null,
+    Sex?: string | null,
+    FinancialYearEndDay?: number | null,
+    FinancialYearEndMonth?: number | null,
+    IncorporationDate?: string | null,
+    IncorporationState?: string | null,
+    LegalName?: string | null,
+    LineOfBusiness?: string | null,
+    EntityType?: Corporation | Club or Society | Estate or Trust | Exempt Organization | Partnership | Private Foundation | S Corporation | Person | Sole Proprietor | Limited Liability | Charitable Incorporated Organisation | Company Limited by Guarantee | Community Interest Company | Limited Liability Partnership | Local Authority | Non Departmental Public Body | Pension Scheme | Royal Charter | Unincorporated Association | Other/None | null,
+    TaxCountryCode?: string | null,
+    TradingName?: string | null,
+    AnnualRevenue?: number | null,
+    BaseCurrency?: string | null,
+    GstBasis?: string | null,
+    GstPeriod?: string | null,
+    IncomeTaxInstallmentPeriod?: string | null,
+    IsVATRegistered?: boolean | null,
+    OrganizationValuation?: number | null,
+    PaysTax?: boolean | null,
+    PrepareGST?: boolean | null,
+    ProvisionalTaxBasis?: string | null,
+    ProvisionalTaxRatio?: string | null,
+    RevenueModel?: string | null,
+    SalesTaxBasis?: string | null,
+    SalesTaxPeriod?: string | null,
+    Sells?: string | null,
+    DateSignedEngagement?: string | null,
+    Bank?: string[],
+    Payroll?: string[],
+    BillPay?: string[],
+    Benefits?: string[],
+    Revenue?: string[],
+    Expenses?: string[],
+    FileManagement?: string[],
+    Accounting?: string[],
+    RegistrationNumbers?: {
+      RegistrationNumber: string,
+      Type: string
+    }[],
+    LegalFirm?: {
+      Name?: string,
+      OrganizationKey?: string | null
+    } | null,
+    TaxProvider?: {
+      Name?: string,
+      OrganizationKey?: string | null
+    } | null,
+    Notes?: {
+      Body: string,
+      Type: string
+    }[],
+    ContactKey?: string | null,
+    OrganizationKey?: string | null
+  },
+  ClientTeam?: {
+    MemberKey?: string,
+    MemberType?: User | Team,
+    RoleType?: ClientOwner | ClientManager | UserDefinedRole1 | UserDefinedRole2 | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ContactKey` | `string` | Yes | — |
+| `FirstName` | `string \| null` | No | — |
+| `MiddleName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `PreferredName` | `string \| null` | No | — |
+| `Salutation` | `string \| null` | No | — |
+| `Suffix` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `AvatarUrl` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+| `AccountingDetail` | `object \| null` | No | — |
+| `BusinessCards` | `object[] \| null` | No | — |
+| `ClientTeam` | `object[] \| null` | No | — |
+| `ClientAccess` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AccountingDetail full type">
+
+```text
+{
+  ContactPermaKey?: string | null,
+  OrganizationPermaKey?: string | null,
+  BirthDate?: string | null,
+  DeathDate?: string | null,
+  Salutation?: string | null,
+  Sex?: string | null,
+  FinancialYearEndDay?: number | string | null,
+  FinancialYearEndMonth?: number | string | null,
+  IncorporationDate?: string | null,
+  IncorporationState?: string | null,
+  LegalName?: string | null,
+  LineOfBusiness?: string | null,
+  EntityType?: string | null,
+  TaxCountryCode?: string | null,
+  TradingName?: string | null,
+  AnnualRevenue?: number | string | null,
+  BaseCurrency?: string | null,
+  GstBasis?: string | null,
+  GstPeriod?: string | null,
+  IncomeTaxInstallmentPeriod?: string | null,
+  IsVATRegistered?: boolean | null,
+  OrganizationValuation?: number | string | null,
+  PaysTax?: boolean | null,
+  PrepareGST?: boolean | null,
+  ProvisionalTaxBasis?: string | null,
+  ProvisionalTaxRatio?: string | null,
+  RevenueModel?: string | null,
+  SalesTaxBasis?: string | null,
+  SalesTaxPeriod?: string | null,
+  Sells?: string | null,
+  DateSignedEngagement?: string | null,
+  Bank?: (string | null)[] | null,
+  Payroll?: (string | null)[] | null,
+  BillPay?: (string | null)[] | null,
+  Benefits?: (string | null)[] | null,
+  Revenue?: (string | null)[] | null,
+  Expenses?: (string | null)[] | null,
+  FileManagement?: (string | null)[] | null,
+  Accounting?: (string | null)[] | null,
+  RegistrationNumbers?: {
+    RegistrationNumber?: string | null,
+    Type?: string | null
+  }[] | null,
+  LegalFirm?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  TaxProvider?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  Notes?: {
+    Body?: string | null,
+    Type?: string | null
+  }[] | null,
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="BusinessCards full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  OrganizationKey?: string | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    AddressKey?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    PhoneNumberKey?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientAccess full type">
+
+```text
+{
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  AccessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact (a Person in Karbon). Expand BusinessCards for emails, phone numbers and addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.contacts.get({
+	ContactKey: '4jgPTtcXxwC2',
+	expand: ['BusinessCards'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactKey` | `string \| number` | Yes | The Karbon-generated Contact key |
+| `expand` | `(BusinessCards \| ClientTeam \| ClientAccess \| ServiceTypes)[]` | No | Extra sections to return. Contact details such as emails and phone numbers are in the business cards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ContactKey` | `string` | Yes | — |
+| `FirstName` | `string \| null` | No | — |
+| `MiddleName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `PreferredName` | `string \| null` | No | — |
+| `Salutation` | `string \| null` | No | — |
+| `Suffix` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `AvatarUrl` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+| `AccountingDetail` | `object \| null` | No | — |
+| `BusinessCards` | `object[] \| null` | No | — |
+| `ClientTeam` | `object[] \| null` | No | — |
+| `ClientAccess` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AccountingDetail full type">
+
+```text
+{
+  ContactPermaKey?: string | null,
+  OrganizationPermaKey?: string | null,
+  BirthDate?: string | null,
+  DeathDate?: string | null,
+  Salutation?: string | null,
+  Sex?: string | null,
+  FinancialYearEndDay?: number | string | null,
+  FinancialYearEndMonth?: number | string | null,
+  IncorporationDate?: string | null,
+  IncorporationState?: string | null,
+  LegalName?: string | null,
+  LineOfBusiness?: string | null,
+  EntityType?: string | null,
+  TaxCountryCode?: string | null,
+  TradingName?: string | null,
+  AnnualRevenue?: number | string | null,
+  BaseCurrency?: string | null,
+  GstBasis?: string | null,
+  GstPeriod?: string | null,
+  IncomeTaxInstallmentPeriod?: string | null,
+  IsVATRegistered?: boolean | null,
+  OrganizationValuation?: number | string | null,
+  PaysTax?: boolean | null,
+  PrepareGST?: boolean | null,
+  ProvisionalTaxBasis?: string | null,
+  ProvisionalTaxRatio?: string | null,
+  RevenueModel?: string | null,
+  SalesTaxBasis?: string | null,
+  SalesTaxPeriod?: string | null,
+  Sells?: string | null,
+  DateSignedEngagement?: string | null,
+  Bank?: (string | null)[] | null,
+  Payroll?: (string | null)[] | null,
+  BillPay?: (string | null)[] | null,
+  Benefits?: (string | null)[] | null,
+  Revenue?: (string | null)[] | null,
+  Expenses?: (string | null)[] | null,
+  FileManagement?: (string | null)[] | null,
+  Accounting?: (string | null)[] | null,
+  RegistrationNumbers?: {
+    RegistrationNumber?: string | null,
+    Type?: string | null
+  }[] | null,
+  LegalFirm?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  TaxProvider?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  Notes?: {
+    Body?: string | null,
+    Type?: string | null
+  }[] | null,
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="BusinessCards full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  OrganizationKey?: string | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    AddressKey?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    PhoneNumberKey?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientAccess full type">
+
+```text
+{
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  AccessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByIdentifier
+
+`contacts.getByIdentifier`
+
+Get one contact (a Person in Karbon) by the identifier your firm gave it.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.contacts.getByIdentifier({ UserDefinedIdentifier: 'BILLJR', expand: 'BusinessCards' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserDefinedIdentifier` | `string` | Yes | A unique identifier that you had created to identify this Contact. This parameter is **not** case sensitive. |
+| `expand` | `BusinessCards \| ServiceTypes` | No | One extra section to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ContactKey` | `string` | Yes | — |
+| `FirstName` | `string \| null` | No | — |
+| `MiddleName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `PreferredName` | `string \| null` | No | — |
+| `Salutation` | `string \| null` | No | — |
+| `Suffix` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `AvatarUrl` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+| `AccountingDetail` | `object \| null` | No | — |
+| `BusinessCards` | `object[] \| null` | No | — |
+| `ClientTeam` | `object[] \| null` | No | — |
+| `ClientAccess` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AccountingDetail full type">
+
+```text
+{
+  ContactPermaKey?: string | null,
+  OrganizationPermaKey?: string | null,
+  BirthDate?: string | null,
+  DeathDate?: string | null,
+  Salutation?: string | null,
+  Sex?: string | null,
+  FinancialYearEndDay?: number | string | null,
+  FinancialYearEndMonth?: number | string | null,
+  IncorporationDate?: string | null,
+  IncorporationState?: string | null,
+  LegalName?: string | null,
+  LineOfBusiness?: string | null,
+  EntityType?: string | null,
+  TaxCountryCode?: string | null,
+  TradingName?: string | null,
+  AnnualRevenue?: number | string | null,
+  BaseCurrency?: string | null,
+  GstBasis?: string | null,
+  GstPeriod?: string | null,
+  IncomeTaxInstallmentPeriod?: string | null,
+  IsVATRegistered?: boolean | null,
+  OrganizationValuation?: number | string | null,
+  PaysTax?: boolean | null,
+  PrepareGST?: boolean | null,
+  ProvisionalTaxBasis?: string | null,
+  ProvisionalTaxRatio?: string | null,
+  RevenueModel?: string | null,
+  SalesTaxBasis?: string | null,
+  SalesTaxPeriod?: string | null,
+  Sells?: string | null,
+  DateSignedEngagement?: string | null,
+  Bank?: (string | null)[] | null,
+  Payroll?: (string | null)[] | null,
+  BillPay?: (string | null)[] | null,
+  Benefits?: (string | null)[] | null,
+  Revenue?: (string | null)[] | null,
+  Expenses?: (string | null)[] | null,
+  FileManagement?: (string | null)[] | null,
+  Accounting?: (string | null)[] | null,
+  RegistrationNumbers?: {
+    RegistrationNumber?: string | null,
+    Type?: string | null
+  }[] | null,
+  LegalFirm?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  TaxProvider?: {
+    Name?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  Notes?: {
+    Body?: string | null,
+    Type?: string | null
+  }[] | null,
+  ContactKey?: string | null,
+  OrganizationKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="BusinessCards full type">
+
+```text
+{
+  BusinessCardKey?: string | null,
+  EntityType?: string | null,
+  EntityKey?: string | null,
+  IsPrimaryCard?: boolean | null,
+  OrganizationKey?: string | null,
+  WebSites?: (string | null)[] | null,
+  EmailAddresses?: (string | null)[] | null,
+  RoleOrTitle?: string | null,
+  FacebookLink?: string | null,
+  LinkedInLink?: string | null,
+  TwitterLink?: string | null,
+  SkypeLink?: string | null,
+  Addresses?: {
+    AddressLines?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    AddressKey?: string | null
+  }[] | null,
+  PhoneNumbers?: {
+    Number?: string | null,
+    CountryCode?: string | null,
+    Label?: string | null,
+    PhoneNumberKey?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientTeam full type">
+
+```text
+{
+  MemberKey?: string | null,
+  MemberType?: string | null,
+  RoleType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ClientAccess full type">
+
+```text
+{
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  AccessLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts (People in Karbon) by name, email, type, or when they last changed. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.contacts.list({ filter: 'contains(FullName, \'Sharma\')', top: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: FullName, EmailAddress, PhoneNumber, ContactType (eq, contains), ExternalKey (eq), LastModifiedDateTime (eq, gt, ge, lt, le). Join with and. Example: contains(FullName, 'Sharma') and ContactType eq 'Client' |
+| `orderBy` | `FullName \| FullName desc \| LastModifiedDateTime \| LastModifiedDateTime desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  @odata.type?: string | null,
+  ContactKey?: string | null,
+  FullName?: string | null,
+  PreferredName?: string | null,
+  Salutation?: string | null,
+  ClientOwner?: string | null,
+  ClientManager?: string | null,
+  Address?: string | null,
+  EmailAddress?: string | null,
+  PhoneNumber?: string | null,
+  RoleOrTitle?: string | null,
+  ContactType?: string | null,
+  UserDefinedIdentifier?: string | null,
+  LastModifiedDateTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`contacts.listFiles`
+
+List the files on a contact (a Person in Karbon), newest first. Download one with files.download and its FileContextKey. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.contacts.listFiles({ ContactKey: '4jgPTtcXxwC2', filter: 'IsArchived eq false', top: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactKey` | `string \| number` | Yes | The Karbon-generated Contact key |
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: IsArchived, IsShared, Source, MimeType, all with eq. Join with and. Example: IsArchived eq false and MimeType eq 'application/pdf' |
+| `orderBy` | `DateCreated \| DateCreated desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 500. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send only ContactKey with it: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  FileContextKey?: string | null,
+  Source?: string | null,
+  FileName?: string | null,
+  FileSize?: number | string | null,
+  MimeType?: string | null,
+  DownloadUrl?: string | null,
+  DateCreated?: string | null,
+  IsArchived?: boolean | null,
+  IsShared?: boolean | null,
+  FolderPath?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`contacts.replace`
+
+Replace the details of a contact, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon can remove business cards, addresses and phone numbers you leave out of a list you send, with any client requests tied to them. A card you keep needs its BusinessCardKey, EntityType and EntityKey, or it can be removed too. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.contacts.replace({
+	ContactKey: '4t8LbR1QcbGS',
+	body: {
+		FirstName: 'Daniel',
+		MiddleName: 'James',
+		LastName: 'Whitford',
+		PreferredName: 'Dan',
+		Salutation: 'Mr',
+		RestrictionLevel: 'Public',
+		ClientOwner: 'rodney.muller@samplecompany.com',
+		ClientManager: 'jessica.tse@samplecompany.com',
+		ContactType: 'Client',
+		UserDefinedIdentifier: 'WHITFORD-D',
+		BusinessCards: [{
+			BusinessCardKey: '8dLqW4sPzR7k',
+			EntityType: 'Contact',
+			EntityKey: '4t8LbR1QcbGS',
+			IsPrimaryCard: true,
+			OrganizationKey: '4f4gnvcDT2yQ',
+			RoleOrTitle: 'Director',
+			WebSites: ['www.examplebusiness.com.au'],
+			EmailAddresses: ['daniel.whitford@example.com'],
+			LinkedInLink: 'linkedin.com/in/danielwhitford',
+			Addresses: [{
+				AddressLines: 'Level 4, 123 Pitt Street',
+				City: 'Sydney',
+				StateProvinceCounty: 'NSW',
+				ZipCode: '2000',
+				CountryCode: 'AU',
+				Label: 'Physical',
+			}],
+			PhoneNumbers: [{ Number: '0491570156', CountryCode: 'AU', Label: 'Mobile' }, { Number: '0255501234', CountryCode: 'AU', Label: 'Work' }],
+		}],
+		EntityDescription: { Text: 'Director of Example Business Pty Ltd. Prefers email; signs off on BAS each quarter.' },
+		AccountingDetail: {
+			BirthDate: '1978-06-23T00:00:00Z',
+			Salutation: 'Mr',
+			Sex: 'M',
+			FinancialYearEndDay: 30,
+			FinancialYearEndMonth: 5,
+			TaxCountryCode: 'AU',
+			PaysTax: true,
+			RegistrationNumbers: [{ RegistrationNumber: '459 599 230', Type: 'Tax File Number (TFN)' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactKey` | `string \| number` | Yes | The Karbon-generated Contact key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName: string | null,
+  MiddleName?: string | null,
+  LastName: string | null,
+  PreferredName?: string | null,
+  Salutation?: string | null,
+  Suffix?: string | null,
+  RestrictionLevel?: Public | Private | Hidden | null,
+  ClientOwner?: string | null,
+  ClientManager?: string | null,
+  ContactType?: string | null,
+  UserDefinedIdentifier?: string | null,
+  BusinessCards?: {
+    BusinessCardKey?: string | null,
+    EntityType?: Contact | Organization | ClientGroup | null,
+    EntityKey?: string | null,
+    IsPrimaryCard?: boolean | null,
+    OrganizationKey?: string | null,
+    WebSites?: string[] | null,
+    EmailAddresses?: string[] | null,
+    RoleOrTitle?: string | null,
+    FacebookLink?: string | null,
+    LinkedInLink?: string | null,
+    TwitterLink?: string | null,
+    SkypeLink?: string | null,
+    Addresses?: {
+      AddressLines?: string | null,
+      City?: string | null,
+      StateProvinceCounty?: string | null,
+      ZipCode?: string | null,
+      CountryCode?: string | null,
+      Label?: Physical | Mailing | Legal | Home | null,
+      AddressKey?: string | null
+    }[] | null,
+    PhoneNumbers?: {
+      Number?: string | null,
+      CountryCode?: string | null,
+      Label?: Work | Mobile | Office | Fax | Home | Other | null,
+      PhoneNumberKey?: string | null
+    }[] | null
+  }[] | null,
+  EntityDescription?: {
+    Text?: string | null
+  } | null,
+  AccountingDetail?: {
+    ContactPermaKey?: string | null,
+    OrganizationPermaKey?: string | null,
+    BirthDate?: string | null,
+    DeathDate?: string | null,
+    Salutation?: string | null,
+    Sex?: string | null,
+    FinancialYearEndDay?: number | null,
+    FinancialYearEndMonth?: number | null,
+    IncorporationDate?: string | null,
+    IncorporationState?: string | null,
+    LegalName?: string | null,
+    LineOfBusiness?: string | null,
+    EntityType?: Corporation | Club or Society | Estate or Trust | Exempt Organization | Partnership | Private Foundation | S Corporation | Person | Sole Proprietor | Limited Liability | Charitable Incorporated Organisation | Company Limited by Guarantee | Community Interest Company | Limited Liability Partnership | Local Authority | Non Departmental Public Body | Pension Scheme | Royal Charter | Unincorporated Association | Other/None | null,
+    TaxCountryCode?: string | null,
+    TradingName?: string | null,
+    AnnualRevenue?: number | null,
+    BaseCurrency?: string | null,
+    GstBasis?: string | null,
+    GstPeriod?: string | null,
+    IncomeTaxInstallmentPeriod?: string | null,
+    IsVATRegistered?: boolean | null,
+    OrganizationValuation?: number | null,
+    PaysTax?: boolean | null,
+    PrepareGST?: boolean | null,
+    ProvisionalTaxBasis?: string | null,
+    ProvisionalTaxRatio?: string | null,
+    RevenueModel?: string | null,
+    SalesTaxBasis?: string | null,
+    SalesTaxPeriod?: string | null,
+    Sells?: string | null,
+    DateSignedEngagement?: string | null,
+    Bank?: string[] | null,
+    Payroll?: string[] | null,
+    BillPay?: string[] | null,
+    Benefits?: string[] | null,
+    Revenue?: string[] | null,
+    Expenses?: string[] | null,
+    FileManagement?: string[] | null,
+    Accounting?: string[] | null,
+    RegistrationNumbers?: {
+      RegistrationNumber: string | null,
+      Type: string | null
+    }[] | null,
+    LegalFirm?: {
+      Name?: string | null,
+      OrganizationKey?: string | null
+    } | null,
+    TaxProvider?: {
+      Name?: string | null,
+      OrganizationKey?: string | null
+    } | null,
+    Notes?: {
+      Body: string | null,
+      Type: string | null
+    }[] | null,
+    ContactKey?: string | null,
+    OrganizationKey?: string | null
+  } | null,
+  ClientTeam?: {
+    MemberKey?: string | null,
+    MemberType?: User | Team | null,
+    RoleType?: ClientOwner | ClientManager | UserDefinedRole1 | UserDefinedRole2 | null
+  }[] | null,
+  @odata.context?: JsonValue,
+  @odata.type?: JsonValue,
+  ContactKey?: JsonValue,
+  AvatarUrl?: JsonValue,
+  LastModifiedDateTime?: JsonValue,
+  ClientAccess?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRestrictionLevel
+
+`contacts.setRestrictionLevel`
+
+Change who in the firm can see and manage a contact. Private and Hidden need extra permission on the API application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.contacts.setRestrictionLevel({
+	ContactKey: '4t8LbR1QcbGS',
+	body: { RestrictionLevel: 'Private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactKey` | `string \| number` | Yes | The Karbon-generated Contact key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RestrictionLevel: Public | Private | Hidden
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ContactKey` | `string \| null` | No | — |
+| `FirstName` | `string \| null` | No | — |
+| `MiddleName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `PreferredName` | `string \| null` | No | — |
+| `Salutation` | `string \| null` | No | — |
+| `Suffix` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `AvatarUrl` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+| `AccountingDetail` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the name, preferred name, salutation or suffix of a contact. Only the fields you send change. For anything else, use contacts.replace, or businessCards.replace for contact details.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.contacts.update({
+	ContactKey: '4t8LbR1QcbGS',
+	body: {
+		FirstName: 'Daniel',
+		MiddleName: 'James',
+		LastName: 'Whitford',
+		PreferredName: 'Danny',
+		Salutation: 'Dr',
+		Suffix: 'Jr.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactKey` | `string \| number` | Yes | The Karbon-generated Contact key |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName?: string,
+  MiddleName?: string,
+  LastName?: string,
+  PreferredName?: string,
+  Salutation?: string,
+  Suffix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.type` | `string \| null` | No | — |
+| `ContactKey` | `string \| null` | No | — |
+| `FirstName` | `string \| null` | No | — |
+| `MiddleName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `PreferredName` | `string \| null` | No | — |
+| `Salutation` | `string \| null` | No | — |
+| `Suffix` | `string \| null` | No | — |
+| `ClientOwner` | `string \| null` | No | — |
+| `ClientManager` | `string \| null` | No | — |
+| `ContactType` | `string \| null` | No | — |
+| `UserDefinedIdentifier` | `string \| null` | No | — |
+| `RestrictionLevel` | `string \| null` | No | — |
+| `AvatarUrl` | `string \| null` | No | — |
+| `LastModifiedDateTime` | `string \| null` | No | — |
+| `EntityDescription` | `object \| null` | No | — |
+| `AccountingDetail` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EntityDescription full type">
+
+```text
+{
+  Text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

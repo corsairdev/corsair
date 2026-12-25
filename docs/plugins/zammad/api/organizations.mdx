@@ -1,0 +1,486 @@
+---
+title: "Zammad API: Organizations"
+sidebarTitle: "Organizations"
+description: "Zammad API reference for Organizations: 10 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Add an organization. Its members do not see the tickets of each other until organizations.setSharing turns that on.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.organizations.create({ name: 'Example Ltd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `vip` | `boolean` | No | — |
+| `note` | `string` | No | — |
+| `custom_fields` | `Record<string, JsonValue>` | No | Values of your own fields, by their internal name, as listed by objects.list |
+| `domain` | `string` | No | Email domain of its people |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `sharing_mode` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `domain_assignment` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `vip` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `member_ids` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `secondary_member_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`organizations.delete`
+
+Delete an organization. Zammad refuses this while it has members or tickets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.organizations.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`organizations.get`
+
+Get one organization with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.organizations.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `sharing_mode` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `domain_assignment` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `vip` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `member_ids` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `secondary_member_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getHistory
+
+`organizations.getHistory`
+
+Get every change of an organization with who made it and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.organizations.getHistory({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[]` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  object?: string | number | null,
+  attribute?: string | number | null,
+  value_from?: string | number | null,
+  value_to?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+List organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  shared?: boolean | number | string | null,
+  sharing_mode?: string | number | null,
+  domain?: string | number | null,
+  domain_assignment?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  vip?: boolean | number | string | null,
+  note?: string | number | null,
+  member_ids?: JsonValue[] | null,
+  members?: JsonValue[] | null,
+  secondary_member_ids?: JsonValue[] | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`organizations.search`
+
+Find organizations by name or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.organizations.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  shared?: boolean | number | string | null,
+  sharing_mode?: string | number | null,
+  domain?: string | number | null,
+  domain_assignment?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  vip?: boolean | number | string | null,
+  note?: string | number | null,
+  member_ids?: JsonValue[] | null,
+  members?: JsonValue[] | null,
+  secondary_member_ids?: JsonValue[] | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setActive
+
+`organizations.setActive`
+
+Turn an organization on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.organizations.setActive({ id: '5', active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `sharing_mode` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `domain_assignment` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `vip` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `member_ids` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `secondary_member_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setMembers
+
+`organizations.setMembers`
+
+Set who has this as their main organization. People you leave out are taken out of it, and an empty list takes out all of them. People who have it as a further organization stay: users.setOrganizations changes those.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.organizations.setMembers({
+	id: '5',
+	member_ids: ['11'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `member_ids` | `(string \| number)[]` | Yes | Ids of users |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `sharing_mode` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `domain_assignment` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `vip` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `member_ids` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `secondary_member_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setSharing
+
+`organizations.setSharing`
+
+Decide whether the members see the tickets of each other, and which new users join by themselves: with domain_assignment on, everyone with an address at domain does, and sees shared tickets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.organizations.setSharing({ id: '5', shared: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `domain` | `string` | No | Email domain of its people |
+| `shared` | `boolean` | No | true: every member sees all tickets of the organization |
+| `domain_assignment` | `boolean` | No | true: new users with its domain join it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `sharing_mode` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `domain_assignment` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `vip` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `member_ids` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `secondary_member_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Change an organization. Fields you leave out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.organizations.update({ id: '5', note: 'Prefers phone calls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `vip` | `boolean` | No | — |
+| `note` | `string` | No | — |
+| `custom_fields` | `Record<string, JsonValue>` | No | Values of your own fields, by their internal name, as listed by objects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `sharing_mode` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `domain_assignment` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `vip` | `boolean \| number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `member_ids` | `JsonValue[] \| null` | No | — |
+| `members` | `JsonValue[] \| null` | No | — |
+| `secondary_member_ids` | `JsonValue[] \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
