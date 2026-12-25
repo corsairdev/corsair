@@ -14,8 +14,10 @@ const { api } = createCorsair({
 		acumbamail({ key: 'fixture-token', permissions: { mode: 'open' } }),
 	],
 }).acumbamail;
+// Replies differ per operation.
 const reply = (body: unknown, status = 200) =>
 	mock.mockResolvedValueOnce(Response.json(body, { status }));
+// Any call that should fail, whatever it returns.
 const failed = (call: Promise<unknown>) =>
 	call.then(
 		() => new Error('no failure'),
@@ -62,6 +64,7 @@ test('keeps the token out of the address', async () => {
 });
 
 test('adding a person never emails them or changes someone by itself', async () => {
+	// Any operation, whatever it returns.
 	const flags = async (call: () => Promise<unknown>) => {
 		reply({ email: 'ann@example.org', id: 555 });
 		await call();
@@ -189,6 +192,7 @@ test('refuses dates that do not exist and content given twice', async () => {
 		subject: 'd',
 		content: 'e',
 	};
+	// Calls of different operations in one list.
 	const calls: Promise<unknown>[] = [
 		api.emails.send(email),
 		api.emails.send({ ...email, body: 'a', template_id: 1 }),
