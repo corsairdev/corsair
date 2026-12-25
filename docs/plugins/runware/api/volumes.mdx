@@ -1,0 +1,419 @@
+---
+title: "Runware API: Volumes"
+sidebarTitle: "Volumes"
+description: "Runware API reference for Volumes: 9 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumes.create`
+
+Add an empty shared volume. Files are added with the command line of Runware.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.volumes.create({ name: 'weights', description: 'Model files' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | The environment, production without it. |
+| `name` | `string` | Yes | Lowercase letters, digits, dots, hyphens and underscores. |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `environment` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `logicalBytes` | `number \| string \| null` | No | — |
+| `fileCount` | `number \| string \| null` | No | — |
+| `manifestSha256` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`volumes.delete`
+
+Delete a shared volume with all its files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.volumes.delete({ volumeName: 'weights', volumeId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | Name from volumes.list. |
+| `volumeId` | `string \| number` | Yes | The id of the volume from volumes.get, so that no other volume with this name is hit. |
+| `confirmRollbackLoss` | `boolean` | No | Delete it although older versions of apps need it to be deployed again. |
+| `environment` | `string` | Yes | The environment, such as production. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`volumes.get`
+
+Get a shared volume.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.volumes.get({ volumeName: 'weights' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | Name from volumes.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `environment` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `logicalBytes` | `number \| string \| null` | No | — |
+| `fileCount` | `number \| string \| null` | No | — |
+| `manifestSha256` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`volumes.getSettings`
+
+Get the limits for shared volumes and how much is stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.volumes.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `boolean \| number \| string` | Yes | — |
+| `limits` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  maxStoredBytes?: number | string | null,
+  maxFileBytes?: number | string | null,
+  maxFilesPerVolume?: number | string | null,
+  maxMountedBytesPerAppVersion?: number | string | null,
+  uploadSessionTtlSeconds?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  storedBytes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+List the shared volumes of an environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.volumes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  environment?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  logicalBytes?: number | string | null,
+  fileCount?: number | string | null,
+  manifestSha256?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`volumes.listFiles`
+
+List the files of a shared volume.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.volumes.listFiles({ volumeName: 'weights' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | Name from volumes.list. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `manifestSha256` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  path?: string | number | null,
+  mode?: number | string | null,
+  size?: number | string | null,
+  sha256?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferences
+
+`volumes.listReferences`
+
+List the apps that use a shared volume.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.volumes.listReferences({ volumeName: 'weights' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | Name from volumes.list. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `blocking` | `object[]` | Yes | — |
+| `rollbackTargets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="blocking full type">
+
+```text
+{
+  appId?: string | number | null,
+  appVersionNumber?: number | string | null,
+  appDeleted?: boolean | number | string | null,
+  kind?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="rollbackTargets full type">
+
+```text
+{
+  appId?: string | number | null,
+  appVersionNumber?: number | string | null,
+  appDeleted?: boolean | number | string | null,
+  kind?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFiles
+
+`volumes.removeFiles`
+
+Remove files from a shared volume.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.volumes.removeFiles({
+	volumeName: 'weights',
+	environment: 'staging',
+	paths: ['old/model.bin'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | Name from volumes.list. |
+| `environment` | `string` | Yes | The environment, such as production. |
+| `paths` | `string[]` | Yes | Paths from volumes.listFiles. |
+| `recursive` | `boolean` | No | Let a path be a folder and remove everything in it. |
+| `removalId` | `string` | No | Your own UUID for this removal, to repeat it safely. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removalId` | `string \| number \| null` | No | — |
+| `volumeId` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `manifestSha256` | `string \| number \| null` | No | — |
+| `missingPaths` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`volumes.update`
+
+Rename a shared volume or change its description. Apps that name it have to use the new name in their next change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.volumes.update({ volumeName: 'weights', volumeId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', name: 'weights-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volumeName` | `string \| number` | Yes | Name from volumes.list. |
+| `volumeId` | `string \| number` | No | The id of the volume from volumes.get, needed for a new name. |
+| `environment` | `string` | No | The environment, production without it. |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | null removes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `environment` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `logicalBytes` | `number \| string \| null` | No | — |
+| `fileCount` | `number \| string \| null` | No | — |
+| `manifestSha256` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+

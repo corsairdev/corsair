@@ -1,0 +1,137 @@
+---
+title: "Runware API: Workers"
+sidebarTitle: "Workers"
+description: "Runware API reference for Workers: 2 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workers.get`
+
+Get a worker of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.workers.get({ appId: 'image-tagger', workerId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `workerId` | `string \| number` | Yes | — |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `appId` | `string \| number \| null` | No | — |
+| `versionId` | `string \| number \| null` | No | — |
+| `podName` | `string \| number \| null` | No | — |
+| `nodeName` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `statusReason` | `string \| number \| null` | No | — |
+| `statusOccurredAt` | `string \| number \| null` | No | — |
+| `gpuCount` | `number \| string \| null` | No | — |
+| `gpuType` | `string \| number \| null` | No | — |
+| `gpuAvailability` | `string \| number \| null` | No | — |
+| `lastSeenAt` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mounts full type">
+
+```text
+{
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  manifestSha256?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workers.list`
+
+List the workers of an app. Only those of the active version without versionId.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.workers.list({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `versionId` | `string \| number` | No | Id from versions.list, or all. |
+| `state` | `live \| all` | No | all without it, with the stopped ones. |
+| `status` | `pending \| pulling \| loading \| ready \| busy \| unhealthy \| draining \| stopping \| stopped` | No | — |
+| `q` | `string` | No | Part of an id or name. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  versionId?: string | number | null,
+  podName?: string | number | null,
+  nodeName?: string | number | null,
+  status?: string | number | null,
+  statusReason?: string | number | null,
+  statusOccurredAt?: string | number | null,
+  gpuCount?: number | string | null,
+  gpuType?: string | number | null,
+  gpuAvailability?: string | number | null,
+  lastSeenAt?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  mounts?: {
+    name?: string | number | null,
+    mountPath?: string | number | null,
+    manifestSha256?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

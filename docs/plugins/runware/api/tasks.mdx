@@ -1,0 +1,141 @@
+---
+title: "Runware API: Tasks"
+sidebarTitle: "Tasks"
+description: "Runware API reference for Tasks: 2 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`tasks.getDetails`
+
+Look up what was sent for a task and what came back. Keys and webhook addresses in it are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.tasks.getDetails({ taskUUID: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskUUID` | `string` | Yes | The taskUUID of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  request?: JsonValue[] | null,
+  response?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`tasks.getResult`
+
+Get the result of a task, or how far it is. data holds results and errors holds what failed. The addresses work for 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.tasks.getResult({ taskUUID: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskUUID` | `string` | Yes | The taskUUID of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | number | null,
+  message?: string | number | null,
+  parameter?: string | number | null,
+  status?: string | number | null,
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  documentation?: string | number | null,
+  retryable?: boolean | number | string | null,
+  retryAfter?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

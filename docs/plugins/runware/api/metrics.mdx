@@ -1,0 +1,135 @@
+---
+title: "Runware API: Metrics"
+sidebarTitle: "Metrics"
+description: "Runware API reference for Metrics: 2 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSeries
+
+`metrics.getSeries`
+
+Read a metric over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.metrics.getSeries({ queryId: 'throughput', window: '24h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | Id from metrics.listQueries. |
+| `window` | `1h \| 6h \| 24h \| 7d \| 30d` | Yes | How far back. |
+| `deployment` | `string` | No | Only this app, by appId. |
+| `endpoint` | `string` | No | Only this endpoint, by its id from endpoints.list. Needs deployment. |
+| `statusClass` | `2xx \| 4xx \| 5xx` | No | — |
+| `worker` | `string` | No | Only this worker, by id. Needs deployment. |
+| `appId` | `(string \| number)[]` | No | One line for each of these apps, for the metrics that start with apps_, with window 24h. |
+| `endpointId` | `(string \| number)[]` | No | One line for each of these endpoints, for the metrics that start with endpoints_, with deployment. |
+| `pinnedTo` | `number` | No | Last time to read, to give several metrics the same end. |
+| `environment` | `string` | No | Where the app of deployment runs, production without it. Without deployment most metrics count all environments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| number \| null` | No | — |
+| `unit` | `string \| number \| null` | No | — |
+| `step_s` | `number \| string \| null` | No | — |
+| `aggregation` | `string \| number \| null` | No | — |
+| `window` | `object \| null` | No | — |
+| `t` | `(number \| string)[] \| null` | No | — |
+| `series` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="window full type">
+
+```text
+{
+  from?: number | string | null,
+  to?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  v?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueries
+
+`metrics.listQueries`
+
+List the metrics and logs that can be read, and what each can be narrowed by.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.metrics.listQueries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+| `logs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  id?: string | number | null,
+  unit?: string | number | null,
+  aggregation?: string | number | null,
+  windows?: (string | number)[] | null,
+  selectors?: (string | number)[] | null,
+  series?: (string | number)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  id?: string | number | null,
+  unit?: string | number | null,
+  aggregation?: string | number | null,
+  windows?: (string | number)[] | null,
+  selectors?: (string | number)[] | null,
+  series?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

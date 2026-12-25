@@ -1,0 +1,230 @@
+---
+title: "Runware API: App Tasks"
+sidebarTitle: "App Tasks"
+description: "Runware API reference for App Tasks: 5 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`appTasks.cancel`
+
+Cancel a task that no worker has started.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.appTasks.cancel({ appId: 'image-tagger', taskId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `taskId` | `string \| number` | Yes | — |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `queueDepth` | `number \| string \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `endpointPath` | `string \| number \| null` | No | — |
+| `endpointId` | `string \| number \| null` | No | — |
+| `output` | `JsonValue \| null` | No | — |
+| `outputOmitted` | `boolean \| number \| string \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## cancelAll
+
+`appTasks.cancelAll`
+
+Cancel all tasks of an app that wait in the queue.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.appTasks.cancelAll({ appId: 'image-tagger', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled` | `number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`appTasks.get`
+
+Get a task of an app, with its output or error once it has ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.appTasks.get({ appId: 'image-tagger', taskId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `taskId` | `string \| number` | Yes | — |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `queueDepth` | `number \| string \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `endpointPath` | `string \| number \| null` | No | — |
+| `endpointId` | `string \| number \| null` | No | — |
+| `output` | `JsonValue \| null` | No | — |
+| `outputOmitted` | `boolean \| number \| string \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`appTasks.list`
+
+List the tasks of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.appTasks.list({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `status` | `pending \| completed \| failed \| canceled` | No | — |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  queueDepth?: number | string | null,
+  appId?: string | number | null,
+  endpointPath?: string | number | null,
+  endpointId?: string | number | null,
+  output?: JsonValue | null,
+  outputOmitted?: boolean | number | string | null,
+  error?: string | number | null,
+  createdAt?: string | number | null,
+  completedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`appTasks.start`
+
+Send work to an app. Paid. The reply has the id to ask appTasks.get for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.appTasks.start({
+	appId: 'image-tagger',
+	payload: { image: 'https://example.org/chair.jpg' },
+	endpointPath: 'generate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+| `payload` | `Record<string, JsonValue>` | Yes | What the endpoint takes. |
+| `endpointPath` | `string` | No | Path from endpoints.list. The default endpoint without it. |
+| `taskId` | `string` | No | Your own UUID for the task. Sending it twice runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `queueDepth` | `number \| string \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `endpointPath` | `string \| number \| null` | No | — |
+| `endpointId` | `string \| number \| null` | No | — |
+| `output` | `JsonValue \| null` | No | — |
+| `outputOmitted` | `boolean \| number \| string \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+

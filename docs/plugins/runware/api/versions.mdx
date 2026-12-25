@@ -1,0 +1,230 @@
+---
+title: "Runware API: Versions"
+sidebarTitle: "Versions"
+description: "Runware API reference for Versions: 3 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`versions.delete`
+
+Delete a version that is not in use. It cannot be deployed again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.versions.delete({ appId: 'image-tagger', versionNumber: '3', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `versionNumber` | `string \| number` | Yes | Number from versions.list. |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`versions.get`
+
+Get a version of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.versions.get({ appId: 'image-tagger', versionNumber: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `versionNumber` | `string \| number` | Yes | Number from versions.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `appId` | `string \| number \| null` | No | — |
+| `versionNumber` | `number \| string \| null` | No | — |
+| `buildId` | `string \| number \| null` | No | — |
+| `gpuType` | `string \| number \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `buildDurationMs` | `number \| string \| null` | No | — |
+| `changes` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  kind?: string | number | null,
+  id?: string | number | null,
+  displayName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  imageChanged?: boolean | number | string | null,
+  workerConfig?: {
+    field?: string | number | null,
+    from?: string | number | null,
+    to?: string | number | null
+  }[] | null,
+  environmentVariables?: {
+    added?: (string | number)[] | null,
+    removed?: (string | number)[] | null,
+    changed?: (string | number)[] | null
+  } | null,
+  endpoints?: {
+    added?: (string | number)[] | null,
+    removed?: (string | number)[] | null,
+    changed?: (string | number)[] | null
+  } | null,
+  caches?: {
+    added?: (string | number)[] | null,
+    removed?: (string | number)[] | null,
+    changed?: (string | number)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`versions.list`
+
+List the versions of an app and what changed in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.versions.list({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  versionNumber?: number | string | null,
+  buildId?: string | number | null,
+  gpuType?: string | number | null,
+  author?: {
+    kind?: string | number | null,
+    id?: string | number | null,
+    displayName?: string | number | null
+  } | null,
+  buildDurationMs?: number | string | null,
+  changes?: {
+    imageChanged?: boolean | number | string | null,
+    workerConfig?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    environmentVariables?: {
+      added?: (string | number)[] | null,
+      removed?: (string | number)[] | null,
+      changed?: (string | number)[] | null
+    } | null,
+    endpoints?: {
+      added?: (string | number)[] | null,
+      removed?: (string | number)[] | null,
+      changed?: (string | number)[] | null
+    } | null,
+    caches?: {
+      added?: (string | number)[] | null,
+      removed?: (string | number)[] | null,
+      changed?: (string | number)[] | null
+    } | null
+  } | null,
+  createdAt?: string | number | null,
+  mounts?: {
+    kind?: string | number | null,
+    name?: string | number | null,
+    mountPath?: string | number | null,
+    readOnly?: boolean | number | string | null,
+    deleted?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

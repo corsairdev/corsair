@@ -1,0 +1,126 @@
+---
+title: "Runware API: Environment Variables"
+sidebarTitle: "Environment Variables"
+description: "Runware API reference for Environment Variables: 3 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`environmentVariables.delete`
+
+Delete an environment variable of an app. This makes a new version. The running workers are replaced.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.environmentVariables.delete({ appId: 'image-tagger', variableName: 'LOG_LEVEL', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `variableName` | `string \| number` | Yes | Name of the variable. |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`environmentVariables.list`
+
+List the environment variables of an app with their values. Secrets are kept apart, see secrets.listByApp.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.environmentVariables.list({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`environmentVariables.set`
+
+Set an environment variable of an app, or replace its value. This makes a new version. The running workers are replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.environmentVariables.set({ appId: 'image-tagger', variableName: 'LOG_LEVEL', value: 'debug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `variableName` | `string \| number` | Yes | Name of the variable. |
+| `environment` | `string` | No | The environment, production without it. |
+| `value` | `string` | Yes | Taken as it is. Keys belong in secrets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `key` | `string \| number` | Yes | — |
+| `value` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+

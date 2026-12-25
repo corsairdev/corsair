@@ -1,0 +1,286 @@
+---
+title: "Runware API: Usage"
+sidebarTitle: "Usage"
+description: "Runware API reference for Usage: 4 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCreditPool
+
+`usage.getCreditPool`
+
+Get the credit left for serverless apps, and how much of it is held.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.usage.getCreditPool({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionMode` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `totalBalance` | `object \| null` | No | — |
+| `heldCredit` | `object \| null` | No | — |
+| `availableBalance` | `object \| null` | No | — |
+| `observedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totalBalance full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="heldCredit full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableBalance full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`usage.getSummary`
+
+Get GPU time and spending of the serverless apps. The last 24 hours without from and to.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.usage.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | From this time, such as 2026-12-01T00:00:00Z. |
+| `to` | `string` | No | Before this time. |
+| `appId` | `string \| number` | No | Only this app. |
+| `environment` | `string` | No | Only this environment. All without it, but production when appId is given. |
+| `gpuType` | `string` | No | Only this GPU type. |
+| `groupBy` | `string[]` | No | Such as app, environment, gpuType, day or hour. hour works for up to 48 hours. |
+| `timezone` | `string` | No | Such as Europe/Paris. UTC without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| number \| null` | No | — |
+| `to` | `string \| number \| null` | No | — |
+| `buckets` | `object[]` | Yes | — |
+| `total` | `object \| null` | No | — |
+| `calculatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  appId?: string | number | null,
+  environment?: string | number | null,
+  gpuType?: string | number | null,
+  day?: string | number | null,
+  hour?: string | number | null,
+  coverage?: string | number | null,
+  gpuMilliseconds?: number | string | null,
+  paygSpend?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  paygEquivalentValue?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  appId?: string | number | null,
+  environment?: string | number | null,
+  gpuType?: string | number | null,
+  day?: string | number | null,
+  hour?: string | number | null,
+  coverage?: string | number | null,
+  gpuMilliseconds?: number | string | null,
+  paygSpend?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  paygEquivalentValue?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`usage.list`
+
+List when workers started, ran and stopped, with the price per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.usage.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | No | Only this app. |
+| `environment` | `string` | No | Where the app of appId runs, production without it. It narrows nothing without appId. |
+| `from` | `string` | No | From this time, such as 2026-12-01T00:00:00Z. |
+| `to` | `string` | No | Before this time. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  environment?: string | number | null,
+  workerId?: string | number | null,
+  eventType?: string | number | null,
+  gpuCount?: number | string | null,
+  gpuType?: string | number | null,
+  pricePerSecond?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  occurredAt?: string | number | null,
+  createdAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReservedCapacity
+
+`usage.listReservedCapacity`
+
+List the reserved GPUs and how much of them was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.usage.listReservedCapacity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | From this time, such as 2026-12-01T00:00:00Z. |
+| `to` | `string` | No | Before this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  gpuType?: string | number | null,
+  region?: string | number | null,
+  terms?: {
+    id?: string | number | null,
+    gpuCount?: number | string | null,
+    startsAt?: string | number | null,
+    endsAt?: string | number | null
+  }[] | null,
+  committedGpuCount?: number | string | null,
+  coveredGpuCount?: number | string | null,
+  unusedGpuCount?: number | string | null,
+  paygOverflowGpuCount?: number | string | null,
+  from?: string | number | null,
+  to?: string | number | null,
+  coveredGpuMilliseconds?: number | string | null,
+  paygGpuMilliseconds?: number | string | null,
+  paygSpend?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  coveredValue?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  calculatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

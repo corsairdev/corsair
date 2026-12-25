@@ -1,0 +1,214 @@
+---
+title: "Runware API: Builds"
+sidebarTitle: "Builds"
+description: "Runware API reference for Builds: 3 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`builds.delete`
+
+Cancel a build that waits or runs, or delete a finished one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.builds.delete({ appId: 'image-tagger', buildId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `buildId` | `string \| number` | Yes | — |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`builds.get`
+
+Get a build of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.builds.get({ appId: 'image-tagger', buildId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `buildId` | `string \| number` | Yes | — |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `triggeredBy` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `versionId` | `string \| number \| null` | No | — |
+| `versionNumber` | `number \| string \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `failureSlug` | `string \| number \| null` | No | — |
+| `exitCode` | `number \| string \| null` | No | — |
+| `logTail` | `string \| number \| null` | No | — |
+| `sourceImages` | `object[] \| null` | No | — |
+| `durationMs` | `number \| string \| null` | No | — |
+| `phases` | `object[]` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `completedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggeredBy full type">
+
+```text
+{
+  kind?: string | number | null,
+  id?: string | number | null,
+  displayName?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceImages full type">
+
+```text
+{
+  reference?: string | number | null,
+  digest?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  name?: string | number | null,
+  startedAt?: string | number | null,
+  completedAt?: string | number | null,
+  outcome?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`builds.list`
+
+List the builds of an app, with the end of the log of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.builds.list({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  source?: {
+    type?: string | number | null
+  } | null,
+  triggeredBy?: {
+    kind?: string | number | null,
+    id?: string | number | null,
+    displayName?: string | number | null
+  } | null,
+  status?: string | number | null,
+  versionId?: string | number | null,
+  versionNumber?: number | string | null,
+  error?: string | number | null,
+  failureSlug?: string | number | null,
+  exitCode?: number | string | null,
+  logTail?: string | number | null,
+  sourceImages?: {
+    reference?: string | number | null,
+    digest?: string | number | null
+  }[] | null,
+  durationMs?: number | string | null,
+  phases?: {
+    name?: string | number | null,
+    startedAt?: string | number | null,
+    completedAt?: string | number | null,
+    outcome?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  completedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total?: number | string | null,
+  versions?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,89 @@
+---
+title: "Runware API: Models3d"
+sidebarTitle: "Models3d"
+description: "Runware API reference for Models3d: 1 `runware.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`models3d.generate`
+
+Make a 3D model from words or pictures. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.models3d.generate({ model: 'meshy:meshy@6', positivePrompt: 'A small wooden stool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as meshy:meshy@6. |
+| `positivePrompt` | `string` | No | What the object is. |
+| `negativePrompt` | `string` | No | What to keep out. |
+| `seed` | `number` | No | The same seed gives a similar result. |
+| `numberResults` | `number` | No | How many to make, 1 without it. Each one is paid. |
+| `outputFormat` | `GLB \| FBX \| OBJ \| USDZ \| USD \| 3MF \| STL` | No | File type of the result. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | No | Such as &#123;"images": ["https://example.org/a.jpg"]&#125; or meshFile. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `ttl` | `number` | No | Seconds the result stays online, 7 days without it. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,401 @@
+---
+title: "Runware API: Environments"
+sidebarTitle: "Environments"
+description: "Runware API reference for Environments: 6 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Add an environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.environments.create({
+	name: 'staging',
+	maxConcurrentWorkers: 4,
+	monthlyBudget: { amount: '500.00', currency: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Lowercase letters, digits, dots, hyphens and underscores. |
+| `maxConcurrentWorkers` | `number \| null` | No | Most workers at a time. The default of the organization without it. |
+| `maxConcurrentGpus` | `number \| null` | No | Most GPUs at a time. The default of the organization without it. |
+| `monthlyBudget` | `object \| null` | No | Most to spend in a month, such as &#123;"amount": "500.00", "currency": "USD"&#125;. No limit without it. |
+| `budgetAlertPercents` | `number[]` | No | Percentages of the budget at which Runware emails the people of the organization. 50, 80 and 100 without it. |
+| `pauseAtBudget` | `boolean` | No | Stop all apps of the environment when the budget is reached. |
+
+<AccordionGroup>
+<Accordion title="monthlyBudget full type">
+
+```text
+{
+  amount: string,
+  currency: USD
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `oidcSubjectPrefix` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+| `maxConcurrentWorkers` | `number \| string \| null` | No | — |
+| `maxConcurrentGpus` | `number \| string \| null` | No | — |
+| `monthlyBudget` | `object \| null` | No | — |
+| `budgetAlertPercents` | `(number \| string)[]` | Yes | — |
+| `pauseAtBudget` | `boolean \| number \| string \| null` | No | — |
+| `unauthenticatedAccess` | `string \| number \| null` | No | — |
+| `resolved` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monthlyBudget full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved full type">
+
+```text
+{
+  maxConcurrentWorkers?: number | string | null,
+  maxConcurrentGpus?: number | string | null,
+  unauthenticatedAccess?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Delete an environment that has no apps, secrets or volumes left.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.environments.delete({ environmentName: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentName` | `string \| number` | Yes | Name from environments.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`environments.get`
+
+Get an environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.environments.get({ environmentName: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentName` | `string \| number` | Yes | Name from environments.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `oidcSubjectPrefix` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+| `maxConcurrentWorkers` | `number \| string \| null` | No | — |
+| `maxConcurrentGpus` | `number \| string \| null` | No | — |
+| `monthlyBudget` | `object \| null` | No | — |
+| `budgetAlertPercents` | `(number \| string)[]` | Yes | — |
+| `pauseAtBudget` | `boolean \| number \| string \| null` | No | — |
+| `unauthenticatedAccess` | `string \| number \| null` | No | — |
+| `resolved` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monthlyBudget full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved full type">
+
+```text
+{
+  maxConcurrentWorkers?: number | string | null,
+  maxConcurrentGpus?: number | string | null,
+  unauthenticatedAccess?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List the environments with their limits and budgets.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Part of the name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  oidcSubjectPrefix?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  maxConcurrentWorkers?: number | string | null,
+  maxConcurrentGpus?: number | string | null,
+  monthlyBudget?: {
+    amount?: string | number | null,
+    currency?: string | number | null
+  } | null,
+  budgetAlertPercents?: (number | string)[] | null,
+  pauseAtBudget?: boolean | number | string | null,
+  unauthenticatedAccess?: string | number | null,
+  resolved?: {
+    maxConcurrentWorkers?: number | string | null,
+    maxConcurrentGpus?: number | string | null,
+    unauthenticatedAccess?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setUnauthenticatedAccess
+
+`environments.setUnauthenticatedAccess`
+
+Let new versions in an environment open endpoints to anyone without a key, at your cost, or go back to the default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.environments.setUnauthenticatedAccess({ environmentName: 'staging', unauthenticatedAccess: 'allow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentName` | `string \| number` | Yes | Name from environments.list. |
+| `unauthenticatedAccess` | `allow \| null` | Yes | null goes back to the default of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `oidcSubjectPrefix` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+| `maxConcurrentWorkers` | `number \| string \| null` | No | — |
+| `maxConcurrentGpus` | `number \| string \| null` | No | — |
+| `monthlyBudget` | `object \| null` | No | — |
+| `budgetAlertPercents` | `(number \| string)[] \| null` | No | — |
+| `pauseAtBudget` | `boolean \| number \| string \| null` | No | — |
+| `unauthenticatedAccess` | `string \| number \| null` | No | — |
+| `resolved` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monthlyBudget full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved full type">
+
+```text
+{
+  maxConcurrentWorkers?: number | string | null,
+  maxConcurrentGpus?: number | string | null,
+  unauthenticatedAccess?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Change the limits and budget of an environment. A lower budget can stop its apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.environments.update({
+	environmentName: 'staging',
+	maxConcurrentWorkers: 4,
+	monthlyBudget: { amount: '500.00', currency: 'USD' },
+	budgetAlertPercents: [],
+	pauseAtBudget: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentName` | `string \| number` | Yes | Name from environments.list. |
+| `maxConcurrentWorkers` | `number \| null` | No | Most workers at a time. null goes back to the default. |
+| `maxConcurrentGpus` | `number \| null` | No | Most GPUs at a time. null goes back to the default. |
+| `monthlyBudget` | `object \| null` | No | Most to spend in a month, such as &#123;"amount": "500.00", "currency": "USD"&#125;. null takes the limit away. |
+| `budgetAlertPercents` | `number[]` | No | Percentages of the budget at which Runware emails the people of the organization. An empty list sends none. |
+| `pauseAtBudget` | `boolean` | No | Stop all apps of the environment when the budget is reached. |
+
+<AccordionGroup>
+<Accordion title="monthlyBudget full type">
+
+```text
+{
+  amount: string,
+  currency: USD
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `oidcSubjectPrefix` | `string \| number \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+| `maxConcurrentWorkers` | `number \| string \| null` | No | — |
+| `maxConcurrentGpus` | `number \| string \| null` | No | — |
+| `monthlyBudget` | `object \| null` | No | — |
+| `budgetAlertPercents` | `(number \| string)[]` | Yes | — |
+| `pauseAtBudget` | `boolean \| number \| string \| null` | No | — |
+| `unauthenticatedAccess` | `string \| number \| null` | No | — |
+| `resolved` | `object \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monthlyBudget full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved full type">
+
+```text
+{
+  maxConcurrentWorkers?: number | string | null,
+  maxConcurrentGpus?: number | string | null,
+  unauthenticatedAccess?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

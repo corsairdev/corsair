@@ -1,0 +1,557 @@
+---
+title: "Runware API: Connectors"
+sidebarTitle: "Connectors"
+description: "Runware API reference for Connectors: 10 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`connectors.attach`
+
+Let an app sign in with a connector. The running workers are replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.connectors.attach({ appId: 'image-tagger', connectorName: 'aws-main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+| `connectorName` | `string` | Yes | Name from connectors.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `audience` | `string \| number \| null` | No | — |
+| `aws` | `object \| null` | No | — |
+| `gcp` | `object \| null` | No | — |
+| `issuer` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `subjectPattern` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  roleArn?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  workloadIdentityProvider?: string | number | null,
+  serviceAccountEmail?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`connectors.create`
+
+Add a connector. No app uses it before connectors.attach.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.connectors.create({
+	name: 'aws-main',
+	kind: 'aws',
+	aws: { roleArn: 'arn:aws:iam::123456789012:role/runware' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `kind` | `aws \| gcp \| generic` | Yes | — |
+| `audience` | `string` | No | Who the token is for. |
+| `aws` | `object` | No | For AWS: the role to take, as &#123;"roleArn": "arn:aws:iam::…"&#125;. |
+| `gcp` | `object` | No | For Google Cloud: workloadIdentityProvider, and serviceAccountEmail to act as that account. |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  roleArn: string
+}
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  workloadIdentityProvider: string,
+  serviceAccountEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `audience` | `string \| number \| null` | No | — |
+| `aws` | `object \| null` | No | — |
+| `gcp` | `object \| null` | No | — |
+| `issuer` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  roleArn?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  workloadIdentityProvider?: string | number | null,
+  serviceAccountEmail?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`connectors.delete`
+
+Delete a connector that no app uses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.connectors.delete({ connectorName: 'aws-main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectorName` | `string \| number` | Yes | Name from connectors.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## detach
+
+`connectors.detach`
+
+Take a connector away from an app. The running workers are replaced.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.connectors.detach({ appId: 'image-tagger', connectorName: 'aws-main', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `connectorName` | `string \| number` | Yes | Name from connectors.list. |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`connectors.get`
+
+Get a connector.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.connectors.get({ connectorName: 'aws-main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectorName` | `string \| number` | Yes | Name from connectors.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `audience` | `string \| number \| null` | No | — |
+| `aws` | `object \| null` | No | — |
+| `gcp` | `object \| null` | No | — |
+| `issuer` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  roleArn?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  workloadIdentityProvider?: string | number | null,
+  serviceAccountEmail?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTest
+
+`connectors.getTest`
+
+Get the result of a test of a connector.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.connectors.getTest({ appId: 'image-tagger', connectorName: 'aws-main', testId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `connectorName` | `string \| number` | Yes | Name from connectors.list. |
+| `testId` | `string \| number` | Yes | — |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `reason` | `string \| number \| null` | No | — |
+| `stage` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `troubleshooting` | `string \| number \| null` | No | — |
+| `identity` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `deadlineAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`connectors.list`
+
+List the connectors that let apps sign in to AWS or Google Cloud without a key.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.connectors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  kind?: string | number | null,
+  audience?: string | number | null,
+  aws?: {
+    roleArn?: string | number | null
+  } | null,
+  gcp?: {
+    workloadIdentityProvider?: string | number | null,
+    serviceAccountEmail?: string | number | null
+  } | null,
+  issuer?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByApp
+
+`connectors.listByApp`
+
+List the connectors of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.connectors.listByApp({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  kind?: string | number | null,
+  audience?: string | number | null,
+  aws?: {
+    roleArn?: string | number | null
+  } | null,
+  gcp?: {
+    workloadIdentityProvider?: string | number | null,
+    serviceAccountEmail?: string | number | null
+  } | null,
+  issuer?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  subject?: string | number | null,
+  subjectPattern?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`connectors.test`
+
+Test whether an app can sign in with a connector. connectors.getTest has the result within two minutes.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.connectors.test({ appId: 'image-tagger', connectorName: 'aws-main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `connectorName` | `string \| number` | Yes | Name from connectors.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `reason` | `string \| number \| null` | No | — |
+| `stage` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `troubleshooting` | `string \| number \| null` | No | — |
+| `identity` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `deadlineAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`connectors.update`
+
+Change the role or audience of a connector. The workers of all apps that use it are replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.connectors.update({
+	connectorName: 'aws-main',
+	aws: { roleArn: 'arn:aws:iam::123456789012:role/runware' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectorName` | `string \| number` | Yes | Name from connectors.list. |
+| `audience` | `string` | No | Who the token is for. |
+| `aws` | `object` | No | For AWS: the role to take, as &#123;"roleArn": "arn:aws:iam::…"&#125;. |
+| `gcp` | `object` | No | For Google Cloud: workloadIdentityProvider, and serviceAccountEmail to act as that account. |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  roleArn: string
+}
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  workloadIdentityProvider: string,
+  serviceAccountEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `audience` | `string \| number \| null` | No | — |
+| `aws` | `object \| null` | No | — |
+| `gcp` | `object \| null` | No | — |
+| `issuer` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  roleArn?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  workloadIdentityProvider?: string | number | null,
+  serviceAccountEmail?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

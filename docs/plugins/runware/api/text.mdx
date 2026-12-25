@@ -1,0 +1,105 @@
+---
+title: "Runware API: Text"
+sidebarTitle: "Text"
+description: "Runware API reference for Text: 1 `runware.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`text.generate`
+
+Get an answer from a language model. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.text.generate({
+	model: 'anthropic:claude@haiku-4.5',
+	messages: [{ role: 'user', content: 'Name three uses of cork.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as anthropic:claude@haiku-4.5. |
+| `messages` | `object[]` | Yes | The conversation. The last message is from user. |
+| `jsonSchema` | `Record<string, JsonValue>` | No | JSON schema the answer has to follow, for outputFormat JSON. |
+| `outputFormat` | `TEXT \| JSON` | No | TEXT without it. |
+| `numberResults` | `number` | No | How many to make, 1 without it. Each one is paid. |
+| `seed` | `number` | No | The same seed gives a similar result. |
+| `tools` | `Record<string, JsonValue>[]` | No | Tools the model may ask for, by its schema. |
+| `toolChoice` | `Record<string, JsonValue>` | No | Which tool to use, such as &#123;"type": "auto"&#125;. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model, such as systemPrompt and maxTokens. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | No | Such as &#123;"images": ["https://example.org/a.jpg"]&#125;, documents, videos or audios. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

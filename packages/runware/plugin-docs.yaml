@@ -1,0 +1,479 @@
+displayName: Runware
+domain: runware.ai
+description: Make pictures, videos, sound, text and 3D models with hundreds of AI models, and run your own GPU apps
+  on Runware Serverless.
+category: ai
+readmeAuthLine: In the Runware console, open API Keys and create a key. Copy it right away. To manage GPU apps too,
+  tick the Serverless permission of the key.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: rw_...
+  check:
+    op: models.search
+    args:
+      limit: 1
+overviewNote: 'In the Runware console, open API Keys and create a key. Copy it right away. To manage GPU apps too,
+  tick the Serverless permission of the key.
+
+
+  Start with models.search, then ask models.getSchema what the model takes. The operations that make something answer
+  at once with a taskUUID, and tasks.getResult has the result, its address and its cost in US dollars. Ask again
+  every few seconds while the status is processing. Results stay online for 7 days, so save what you want to keep.
+  When no answer comes, look the task up by its taskUUID before you send it again, or it can be paid twice. The
+  groups for apps, environments, secrets, connectors and volumes belong to Runware Serverless. They need a key with
+  the Serverless permission, and take the production environment when none is named. Upload the code of an app with
+  the command line of Runware, and make secrets in the console. Runware does not sign its webhooks, so this plugin
+  has no triggers.
+
+
+  [Runware API reference](https://runware.ai/docs)'
+examples:
+  read:
+    path: models.search
+    title: Find a model
+    args:
+      search: flux
+      limit: 10
+  write:
+    path: images.generate
+    title: Make a picture
+    args:
+      model: bytedance:seedream@5.0-flash
+      positivePrompt: A red chair in an empty white room
+      width: 2048
+      height: 2048
+apiExamples:
+  images.generate:
+    args:
+      model: bytedance:seedream@5.0-flash
+      positivePrompt: A red chair in an empty white room
+      width: 2048
+      height: 2048
+  videos.generate:
+    args:
+      model: klingai:kling-video@2.6-standard
+      positivePrompt: A paper boat drifts down a stream
+      duration: 5
+  audio.generate:
+    args:
+      model: minimax:music@2.6
+      positivePrompt: Calm piano with soft rain
+  text.generate:
+    args:
+      model: anthropic:claude@haiku-4.5
+      messages:
+      - role: user
+        content: Name three uses of cork.
+  worlds.generate:
+    args:
+      model: alibaba:happyoyster@1.5-adventure
+      inputs:
+        frameImages:
+        - https://example.org/chair.jpg
+      positivePrompt: A quiet harbor at dawn
+  models3d.generate:
+    args:
+      model: meshy:meshy@6
+      positivePrompt: A small wooden stool
+  media.upscale:
+    args:
+      model: runware:504@1
+      inputs:
+        image: https://example.org/chair.jpg
+      upscaleFactor: 2
+  media.removeBackground:
+    args:
+      model: runware:112@5
+      inputs:
+        image: https://example.org/chair.jpg
+  media.caption:
+    args:
+      model: runware:152@50
+      inputs:
+        image: https://example.org/chair.jpg
+  media.process:
+    args:
+      model: runware:ffmpeg@0
+      inputs:
+        media:
+        - url: https://example.org/clip.mp4
+      outputFormat: MP4
+      settings:
+        outputOptions:
+        - -t
+        - '5'
+  images.mask:
+    args:
+      model: runware:35@6
+      inputs:
+        image: https://example.org/chair.jpg
+  images.preprocess:
+    args:
+      model: runware:controlnet-preprocess@depth
+      inputs:
+        image: https://example.org/chair.jpg
+  images.vectorize:
+    args:
+      model: recraft:1@1
+      inputs:
+        image: https://example.org/chair.jpg
+  prompts.enhance:
+    args:
+      model: runware:llama-3.1-8b@prompt-enhancer
+      prompt: a red chair
+  models.train:
+    args:
+      model: runware:flux-1-dev@style-lora-training
+      importModel:
+        air: acme:42@1
+        name: Acme style
+      inputs:
+        dataset: https://example.org/set.zip
+      trainingSteps: 500
+  tasks.getResult:
+    args:
+      taskUUID: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  tasks.getDetails:
+    args:
+      taskUUID: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  models.search:
+    args:
+      search: flux
+      limit: 10
+  models.getSchema:
+    args:
+      model: bytedance:seedream@5.0-flash
+  models.upload:
+    args:
+      name: Acme style
+      version: v1
+      category: lora
+      architecture: flux-1-dev
+      downloadURL: https://example.org/style.safetensors
+      air: acme:42@1
+      uniqueIdentifier: abc123def456
+  media.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  media.delete:
+    args:
+      mediaUUID: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  account.getDetails:
+    args: {}
+  account.getUsage:
+    args:
+      startDate: '2026-12-01'
+      endDate: '2026-12-20'
+      groupBy:
+      - date
+  account.getPerformance:
+    args:
+      startDate: '2026-12-01'
+      endDate: '2026-12-20'
+      groupBy:
+      - date
+  account.getErrors:
+    args:
+      startDate: '2026-12-01'
+      endDate: '2026-12-20'
+      groupBy:
+      - date
+  apps.list:
+    args: {}
+  apps.create:
+    args:
+      appId: image-tagger
+      appName: Image tagger
+      configuration:
+        gpuType: nvidia-h100
+        maxWorkers: 2
+        idleTtlSecs: 60
+        scalingDelaySecs: 90
+      appSource:
+        type: container
+        source:
+          sourceId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  apps.get:
+    args:
+      appId: image-tagger
+  apps.update:
+    args:
+      appId: image-tagger
+      appName: Image tagger
+      configuration:
+        maxWorkers: 3
+  apps.delete:
+    args:
+      appId: image-tagger
+      environment: staging
+  apps.getSummary:
+    args: {}
+  apps.deploy:
+    args:
+      appId: image-tagger
+      versionNumber: 3
+  apps.stop:
+    args:
+      appId: image-tagger
+  apps.resume:
+    args:
+      appId: image-tagger
+  apps.favorite:
+    args:
+      appId: image-tagger
+  apps.unfavorite:
+    args:
+      appId: image-tagger
+  apps.listEvents:
+    args:
+      appId: image-tagger
+  apps.listErrors:
+    args:
+      appId: image-tagger
+  endpoints.list:
+    args:
+      appId: image-tagger
+  endpoints.get:
+    args:
+      appId: image-tagger
+      endpointId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  versions.list:
+    args:
+      appId: image-tagger
+  versions.get:
+    args:
+      appId: image-tagger
+      versionNumber: '3'
+  versions.delete:
+    args:
+      appId: image-tagger
+      versionNumber: '3'
+      environment: staging
+  builds.list:
+    args:
+      appId: image-tagger
+  builds.get:
+    args:
+      appId: image-tagger
+      buildId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  builds.delete:
+    args:
+      appId: image-tagger
+      buildId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      environment: staging
+  workers.list:
+    args:
+      appId: image-tagger
+  workers.get:
+    args:
+      appId: image-tagger
+      workerId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  appTasks.start:
+    args:
+      appId: image-tagger
+      payload:
+        image: https://example.org/chair.jpg
+      endpointPath: generate
+  appTasks.get:
+    args:
+      appId: image-tagger
+      taskId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  appTasks.list:
+    args:
+      appId: image-tagger
+  appTasks.cancel:
+    args:
+      appId: image-tagger
+      taskId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      environment: staging
+  appTasks.cancelAll:
+    args:
+      appId: image-tagger
+      environment: staging
+  environmentVariables.list:
+    args:
+      appId: image-tagger
+  environmentVariables.set:
+    args:
+      appId: image-tagger
+      variableName: LOG_LEVEL
+      value: debug
+  environmentVariables.delete:
+    args:
+      appId: image-tagger
+      variableName: LOG_LEVEL
+      environment: staging
+  environments.list:
+    args: {}
+  environments.create:
+    args:
+      name: staging
+      maxConcurrentWorkers: 4
+      monthlyBudget:
+        amount: '500.00'
+        currency: USD
+  environments.get:
+    args:
+      environmentName: staging
+  environments.update:
+    args:
+      environmentName: staging
+      maxConcurrentWorkers: 4
+      monthlyBudget:
+        amount: '500.00'
+        currency: USD
+      budgetAlertPercents: []
+      pauseAtBudget: false
+  environments.delete:
+    args:
+      environmentName: staging
+  environments.setUnauthenticatedAccess:
+    args:
+      environmentName: staging
+      unauthenticatedAccess: allow
+  environmentDefaults.get:
+    args: {}
+  environmentDefaults.update:
+    args:
+      maxConcurrentWorkers: 10
+  environmentDefaults.setUnauthenticatedAccess:
+    args:
+      unauthenticatedAccess: deny
+  gpuTypes.list:
+    args: {}
+  gpuTypes.get:
+    args:
+      gpuTypeId: nvidia-h100
+  regions.list:
+    args: {}
+  metrics.listQueries:
+    args: {}
+  metrics.getSeries:
+    args:
+      queryId: throughput
+      window: 24h
+  logs.listEntries:
+    args:
+      queryId: throughput
+      window: 24h
+  secrets.list:
+    args: {}
+  secrets.listApps:
+    args:
+      secretName: HF_TOKEN
+  secrets.listByApp:
+    args:
+      appId: image-tagger
+  secrets.attach:
+    args:
+      appId: image-tagger
+      secretName: HF_TOKEN
+  secrets.detach:
+    args:
+      appId: image-tagger
+      secretName: HF_TOKEN
+      environment: staging
+  secrets.copy:
+    args:
+      secretName: HF_TOKEN
+      targetEnvironments:
+      - production
+  secrets.delete:
+    args:
+      secretName: HF_TOKEN
+      environment: staging
+  connectors.list:
+    args: {}
+  connectors.create:
+    args:
+      name: aws-main
+      kind: aws
+      aws:
+        roleArn: arn:aws:iam::123456789012:role/runware
+  connectors.get:
+    args:
+      connectorName: aws-main
+  connectors.update:
+    args:
+      connectorName: aws-main
+      aws:
+        roleArn: arn:aws:iam::123456789012:role/runware
+  connectors.delete:
+    args:
+      connectorName: aws-main
+  connectors.listByApp:
+    args:
+      appId: image-tagger
+  connectors.attach:
+    args:
+      appId: image-tagger
+      connectorName: aws-main
+  connectors.detach:
+    args:
+      appId: image-tagger
+      connectorName: aws-main
+      environment: staging
+  connectors.test:
+    args:
+      appId: image-tagger
+      connectorName: aws-main
+  connectors.getTest:
+    args:
+      appId: image-tagger
+      connectorName: aws-main
+      testId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  sources.list:
+    args: {}
+  sources.get:
+    args:
+      sourceId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  usage.list:
+    args: {}
+  usage.getSummary:
+    args: {}
+  usage.getCreditPool:
+    args: {}
+  usage.listReservedCapacity:
+    args: {}
+  auditLogs.list:
+    args: {}
+  volumes.getSettings:
+    args: {}
+  volumes.list:
+    args: {}
+  volumes.create:
+    args:
+      name: weights
+      description: Model files
+  volumes.get:
+    args:
+      volumeName: weights
+  volumes.update:
+    args:
+      volumeName: weights
+      volumeId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      name: weights-2
+  volumes.delete:
+    args:
+      volumeName: weights
+      volumeId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+      environment: staging
+  volumes.listReferences:
+    args:
+      volumeName: weights
+  volumes.listFiles:
+    args:
+      volumeName: weights
+  volumes.removeFiles:
+    args:
+      volumeName: weights
+      environment: staging
+      paths:
+      - old/model.bin

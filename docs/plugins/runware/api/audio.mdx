@@ -1,0 +1,91 @@
+---
+title: "Runware API: Audio"
+sidebarTitle: "Audio"
+description: "Runware API reference for Audio: 1 `runware.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`audio.generate`
+
+Make music, sounds or speech. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.audio.generate({ model: 'minimax:music@2.6', positivePrompt: 'Calm piano with soft rain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as minimax:music@2.6. |
+| `positivePrompt` | `string` | No | What it sounds like. |
+| `negativePrompt` | `string` | No | What to keep out. |
+| `duration` | `number` | No | In seconds. |
+| `seed` | `number` | No | The same seed gives a similar result. |
+| `numberResults` | `number` | No | How many to make, 1 without it. Each one is paid. |
+| `outputFormat` | `MP3 \| WAV \| FLAC \| OGG \| MP4 \| MOV \| WEBM` | No | File type of the result. |
+| `speech` | `Record<string, JsonValue>` | No | For speech: the text and the voice, such as &#123;"text": "Hello", "voice": "…"&#125;. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | No | Such as &#123;"audio": "https://example.org/song.mp3"&#125;, referenceAudios or video. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `ttl` | `number` | No | Seconds the result stays online, 7 days without it. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

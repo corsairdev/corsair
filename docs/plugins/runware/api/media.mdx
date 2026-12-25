@@ -1,0 +1,453 @@
+---
+title: "Runware API: Media"
+sidebarTitle: "Media"
+description: "Runware API reference for Media: 6 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## caption
+
+`media.caption`
+
+Describe a picture or video, or write down what is said in a recording. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.media.caption({
+	model: 'runware:152@50',
+	inputs: { image: 'https://example.org/chair.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:152@50. |
+| `prompt` | `string` | No | What to say about it, for models that take a question. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | Yes | &#123;"image": "https://example.org/a.jpg"&#125; or audio. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`media.delete`
+
+Delete a stored file for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.media.delete({ mediaUUID: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaUUID` | `string \| number` | Yes | From media.upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  operation?: string | number | null,
+  mediaUUID?: string | number | null,
+  mediaURL?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`media.process`
+
+Cut, join or convert videos, sound and pictures with FFmpeg. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.media.process({
+	model: 'runware:ffmpeg@0',
+	inputs: {
+		media: [{ url: 'https://example.org/clip.mp4' }],
+	},
+	outputFormat: 'MP4',
+	settings: {
+		outputOptions: ['-t', '5'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:ffmpeg@0. |
+| `outputFormat` | `MP4 \| WEBM \| MOV \| MKV \| MP3 \| WAV \| AAC \| FLAC \| OGG \| PNG \| JPG \| WEBP` | No | File type of the result. |
+| `settings` | `Record<string, JsonValue>` | No | filterComplex, maps and outputOptions of FFmpeg. |
+| `ttl` | `number` | No | Seconds the result stays online, 7 days without it. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+| `inputs` | `object` | Yes | The files, in the order FFmpeg numbers them. options go before the file, one word each. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+  media: {
+    url: string,
+    options?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBackground
+
+`media.removeBackground`
+
+Cut out the subject of a picture or video. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.media.removeBackground({
+	model: 'runware:112@5',
+	inputs: { image: 'https://example.org/chair.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:112@5. |
+| `outputFormat` | `PNG \| WEBP \| JPG \| WEBM \| MOV` | No | File type of the result. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | Yes | &#123;"image": "https://example.org/a.jpg"&#125; or video. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `ttl` | `number` | No | Seconds the result stays online, 7 days without it. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`media.upload`
+
+Store a picture, video or sound at Runware, to use it in tasks by its mediaUUID. Anyone with the mediaURL can open it.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.media.upload({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The file, up to 50 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  operation?: string | number | null,
+  mediaUUID?: string | number | null,
+  mediaURL?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upscale
+
+`media.upscale`
+
+Make a picture or video larger and sharper. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.media.upscale({
+	model: 'runware:504@1',
+	inputs: { image: 'https://example.org/chair.jpg' },
+	upscaleFactor: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:504@1. |
+| `positivePrompt` | `string` | No | What to bring out, for models that take it. |
+| `upscaleFactor` | `number` | No | How many times larger. |
+| `targetMegapixels` | `number` | No | Size of the result. |
+| `width` | `number` | No | In pixels. |
+| `height` | `number` | No | In pixels. |
+| `resolution` | `string` | No | For a video, such as 1080p. |
+| `fps` | `number` | No | For a video, frames each second. |
+| `outputFormat` | `JPG \| PNG \| WEBP \| MP4 \| WEBM \| MOV` | No | File type of the result. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | Yes | &#123;"image": "https://example.org/a.jpg"&#125; or video. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `ttl` | `number` | No | Seconds the result stays online, 7 days without it. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

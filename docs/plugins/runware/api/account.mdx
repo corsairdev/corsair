@@ -1,0 +1,281 @@
+---
+title: "Runware API: Account"
+sidebarTitle: "Account"
+description: "Runware API reference for Account: 4 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`account.getDetails`
+
+Get the balance, the team, the API keys without their secret part, and how much was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.account.getDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organizationName?: string | number | null,
+  organizationUUID?: string | number | null,
+  AIRSource?: string | number | null,
+  balance?: number | string | null,
+  team?: {
+    name?: string | number | null,
+    email?: string | number | null,
+    roles?: (string | number)[] | null,
+    joinedAt?: string | number | null
+  }[] | null,
+  apiKeys?: {
+    apiKey?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    enabled?: boolean | number | string | null,
+    createdAt?: string | number | null,
+    lastUsedAt?: string | number | null,
+    requests?: number | string | null
+  }[] | null,
+  usage?: {
+    today?: {
+      credits?: number | string | null,
+      requests?: number | string | null
+    } | null,
+    last7Days?: {
+      credits?: number | string | null,
+      requests?: number | string | null
+    } | null,
+    last30Days?: {
+      credits?: number | string | null,
+      requests?: number | string | null
+    } | null,
+    total?: {
+      credits?: number | string | null,
+      requests?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getErrors
+
+`account.getErrors`
+
+Get how many requests failed, by day, model or key.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.account.getErrors({
+	startDate: '2026-12-01',
+	endDate: '2026-12-20',
+	groupBy: ['date'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | First day, such as 2026-12-01. |
+| `endDate` | `string` | No | Last day, at most 30 days after the first. |
+| `models` | `string[]` | No | Only these models, by air. |
+| `apiKeys` | `string[]` | No | Only these keys, by UUID. |
+| `groupBy` | `(date \| model \| apiKey)[]` | No | date and model without it. |
+| `timezone` | `string` | No | Such as Europe/Paris. UTC without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  usage?: {
+    timeseries?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null,
+    model?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null,
+    apiKey?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerformance
+
+`account.getPerformance`
+
+Get how long tasks took, by day, model or key.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.account.getPerformance({
+	startDate: '2026-12-01',
+	endDate: '2026-12-20',
+	groupBy: ['date'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | First day, such as 2026-12-01. |
+| `endDate` | `string` | No | Last day, at most 30 days after the first. |
+| `models` | `string[]` | No | Only these models, by air. |
+| `apiKeys` | `string[]` | No | Only these keys, by UUID. |
+| `groupBy` | `(date \| model \| apiKey)[]` | No | date and model without it. |
+| `timezone` | `string` | No | Such as Europe/Paris. UTC without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  usage?: {
+    timeseries?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null,
+    model?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null,
+    apiKey?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`account.getUsage`
+
+Get requests and spending by day, model or key.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.account.getUsage({
+	startDate: '2026-12-01',
+	endDate: '2026-12-20',
+	groupBy: ['date'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | First day, such as 2026-12-01. |
+| `endDate` | `string` | No | Last day, at most 30 days after the first. |
+| `models` | `string[]` | No | Only these models, by air. |
+| `apiKeys` | `string[]` | No | Only these keys, by UUID. |
+| `groupBy` | `(date \| model \| apiKey)[]` | No | date and model without it. |
+| `timezone` | `string` | No | Such as Europe/Paris. UTC without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  usage?: {
+    timeseries?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null,
+    model?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null,
+    apiKey?: {
+      data?: JsonValue[] | null,
+      meta?: JsonValue | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

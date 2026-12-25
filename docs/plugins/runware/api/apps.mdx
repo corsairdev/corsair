@@ -1,0 +1,1899 @@
+---
+title: "Runware API: Apps"
+sidebarTitle: "Apps"
+description: "Runware API reference for Apps: 13 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apps.create`
+
+Build an app from an uploaded source and start it. Its workers cost while they run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.apps.create({
+	appId: 'image-tagger',
+	appName: 'Image tagger',
+	configuration: {
+		gpuType: 'nvidia-h100',
+		maxWorkers: 2,
+		idleTtlSecs: 60,
+		scalingDelaySecs: 90,
+	},
+	appSource: {
+		type: 'container',
+		source: { sourceId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | The environment, production without it. |
+| `appId` | `string \| number` | Yes | Id of the app. It cannot change. |
+| `appName` | `string` | Yes | — |
+| `configuration` | `object` | Yes | Workers and limits. |
+| `appSource` | `object` | Yes | What to build, from sources.list. For type code: baseImage, requirements and codebase with sourceId and modelFile. For type container: sourceId. |
+| `regions` | `string[]` | No | Codes from regions.list, ["global"] without it. |
+| `secrets` | `object[]` | No | Secrets to give the app, by name. envVarName gives one another name in the app. |
+| `environmentVariables` | `Record<string, string>` | No | Plain values by name. Keys belong in secrets. |
+| `mounts` | `object[]` | No | Volumes by name, and caches. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  gpuType: string,
+  fallbackGpuType?: string,
+  gpusPerWorker?: 1 | 2 | 4 | 8,
+  minWorkers?: number,
+  maxWorkers: number,
+  minAvailableWorkers?: number,
+  availableWorkersPct?: number,
+  idleTtlSecs: number,
+  scalingDelaySecs: number,
+  concurrency?: number,
+  requestTimeoutSecs?: number,
+  startupTimeoutSecs?: number,
+  shmSizeMib?: number
+}
+```
+</Accordion>
+
+<Accordion title="appSource full type">
+
+```text
+{
+  type: code,
+  source: {
+    baseImage: string,
+    requirements?: string[],
+    codebase: {
+      sourceId: string | number,
+      modelFile: string
+    },
+    sourceImageCredential?: {
+      secretName: string
+    }
+  }
+} | {
+  type: container,
+  source: {
+    sourceId: string | number,
+    sourceImageCredential?: {
+      secretName: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretName: string,
+  envVarName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind: volume | cache,
+  name?: string,
+  mountPath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app and stop its workers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.runware.api.apps.delete({ appId: 'image-tagger', environment: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | Yes | The environment, such as production. It has to be named, as an app can run in several. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`apps.deploy`
+
+Switch an app to one of its versions, or back to an older one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.apps.deploy({ appId: 'image-tagger', versionNumber: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+| `versionNumber` | `number` | Yes | A ready version from versions.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## favorite
+
+`apps.favorite`
+
+Mark an app as a favorite of the organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.apps.favorite({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get an app with its status, health, workers and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.apps.get({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`apps.getSummary`
+
+Get totals of all apps in an environment: workers, GPUs, requests, errors and the spending of today.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.apps.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeApps` | `number \| string` | Yes | — |
+| `totalApps` | `number \| string \| null` | No | — |
+| `activeWorkers` | `number \| string \| null` | No | — |
+| `provisionedGpuCount` | `number \| string \| null` | No | — |
+| `requests24h` | `number \| string \| null` | No | — |
+| `errorRate24h` | `number \| string \| null` | No | — |
+| `spendToday` | `object \| null` | No | — |
+| `calculatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spendToday full type">
+
+```text
+{
+  amount?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List the apps in an environment. Environment variables are listed without their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Part of the name or appId. |
+| `status` | `initializing \| active \| stopping \| stopped \| deleting \| deleted \| failed` | No | — |
+| `gpuType` | `string` | No | Id from gpuTypes.list. |
+| `favorite` | `boolean` | No | — |
+| `sort` | `createdAt \| name` | No | createdAt starts with the newest. Favorites come first in both. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appId?: string | number | null,
+  regions?: (string | number)[] | null,
+  environment?: string | number | null,
+  appName?: string | number | null,
+  configuration?: {
+    id?: string | number | null,
+    appId?: string | number | null,
+    computeType?: string | number | null,
+    gpuType?: string | number | null,
+    fallbackGpuType?: string | number | null,
+    gpusPerWorker?: number | string | null,
+    minWorkers?: number | string | null,
+    maxWorkers?: number | string | null,
+    minAvailableWorkers?: number | string | null,
+    availableWorkersPct?: number | string | null,
+    idleTtlSecs?: number | string | null,
+    scalingDelaySecs?: number | string | null,
+    concurrency?: number | string | null,
+    requestTimeoutSecs?: number | string | null,
+    startupTimeoutSecs?: number | string | null,
+    shmSizeMib?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  health?: {
+    state?: string | number | null,
+    reason?: string | number | null,
+    since?: string | number | null,
+    observedAt?: string | number | null,
+    applicationLine?: string | number | null,
+    explanations?: {
+      type?: string | number | null,
+      message?: string | number | null,
+      nextStep?: string | number | null,
+      workers?: number | string | null,
+      since?: string | number | null
+    }[] | null,
+    directModelDownload?: {
+      message?: string | number | null,
+      nextStep?: string | number | null
+    } | null
+  } | null,
+  effectiveMaxWorkers?: number | string | null,
+  runtime?: {
+    activeWorkers?: number | string | null,
+    servingWorkers?: number | string | null,
+    answeringVersionId?: string | number | null,
+    provisionedGpuCount?: number | string | null,
+    calculatedAt?: string | number | null,
+    requests24h?: number | string | null,
+    errorRate24h?: number | string | null,
+    averageRequestDuration24h?: number | string | null,
+    queueDepth?: number | string | null
+  } | null,
+  secrets?: {
+    id?: string | number | null,
+    environment?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    metadata?: Record<string, JsonValue> | null,
+    headerNames?: (string | number)[] | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    envVarName?: string | number | null
+  }[] | null,
+  environmentVariables?: {
+    id?: string | number | null,
+    appId?: string | number | null,
+    key?: string | number | null,
+    value?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  status?: string | number | null,
+  isFavorite?: boolean | number | string | null,
+  activeVersionId?: string | number | null,
+  mounts?: {
+    kind?: string | number | null,
+    name?: string | number | null,
+    mountPath?: string | number | null,
+    readOnly?: boolean | number | string | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listErrors
+
+`apps.listErrors`
+
+List the failed requests of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.apps.listErrors({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `window` | `1h \| 6h \| 24h \| 7d \| 30d` | No | 24h without it. |
+| `statusClass` | `4xx \| 5xx` | No | Both without it. |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: number | string | null,
+  level?: string | number | null,
+  body?: string | number | null,
+  fields?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`apps.listEvents`
+
+List what happened to an app: deploys, scaling, changes and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.apps.listEvents({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `type` | `deploy \| scaling \| audit \| error` | No | — |
+| `limit` | `number` | No | 20 without it. |
+| `cursor` | `string` | No | nextCursor of the last reply. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  workerId?: string | number | null,
+  endpointId?: string | number | null,
+  type?: string | number | null,
+  message?: string | number | null,
+  createdAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`apps.resume`
+
+Start a stopped app. Its workers cost while they run, and tasks that wait in the queue run too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.apps.resume({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`apps.stop`
+
+Stop an app and its workers. New tasks wait in the queue until it is resumed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.apps.stop({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfavorite
+
+`apps.unfavorite`
+
+Take an app out of the favorites.
+
+**Risk:** `write`
+
+```ts
+await corsair.runware.api.apps.unfavorite({ appId: 'image-tagger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apps.update`
+
+Change the name, workers, source or mounts of an app. The running workers are replaced. Secrets and environment variables have operations of their own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.apps.update({
+	appId: 'image-tagger',
+	appName: 'Image tagger',
+	configuration: { maxWorkers: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | The appId from apps.list. |
+| `environment` | `string` | No | The environment, production without it. |
+| `appName` | `string` | No | — |
+| `configuration` | `object` | No | Only what is given changes. |
+| `appSource` | `object` | No | What to build, from sources.list. For type code: baseImage, requirements and codebase with sourceId and modelFile. For type container: sourceId. |
+| `mounts` | `object[]` | No | All volumes of the app. Volumes that are not in the list are taken away. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  gpuType?: string,
+  fallbackGpuType?: string,
+  gpusPerWorker?: 1 | 2 | 4 | 8,
+  minWorkers?: number,
+  maxWorkers?: number,
+  minAvailableWorkers?: number,
+  availableWorkersPct?: number,
+  idleTtlSecs?: number,
+  scalingDelaySecs?: number,
+  concurrency?: number,
+  requestTimeoutSecs?: number,
+  startupTimeoutSecs?: number,
+  shmSizeMib?: number
+}
+```
+</Accordion>
+
+<Accordion title="appSource full type">
+
+```text
+{
+  type: code,
+  source: {
+    baseImage: string,
+    requirements?: string[],
+    codebase: {
+      sourceId: string | number,
+      modelFile: string
+    },
+    sourceImageCredential?: {
+      secretName: string
+    }
+  }
+} | {
+  type: container,
+  source: {
+    sourceId: string | number,
+    sourceImageCredential?: {
+      secretName: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind: volume | cache,
+  name?: string,
+  mountPath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number \| null` | No | — |
+| `regions` | `(string \| number)[]` | Yes | — |
+| `environment` | `string \| number \| null` | No | — |
+| `appName` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `effectiveMaxWorkers` | `number \| string \| null` | No | — |
+| `runtime` | `object \| null` | No | — |
+| `secrets` | `object[]` | Yes | — |
+| `environmentVariables` | `object[]` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `activeVersionId` | `string \| number \| null` | No | — |
+| `mounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  computeType?: string | number | null,
+  gpuType?: string | number | null,
+  fallbackGpuType?: string | number | null,
+  gpusPerWorker?: number | string | null,
+  minWorkers?: number | string | null,
+  maxWorkers?: number | string | null,
+  minAvailableWorkers?: number | string | null,
+  availableWorkersPct?: number | string | null,
+  idleTtlSecs?: number | string | null,
+  scalingDelaySecs?: number | string | null,
+  concurrency?: number | string | null,
+  requestTimeoutSecs?: number | string | null,
+  startupTimeoutSecs?: number | string | null,
+  shmSizeMib?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health full type">
+
+```text
+{
+  state?: string | number | null,
+  reason?: string | number | null,
+  since?: string | number | null,
+  observedAt?: string | number | null,
+  applicationLine?: string | number | null,
+  explanations?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    nextStep?: string | number | null,
+    workers?: number | string | null,
+    since?: string | number | null
+  }[] | null,
+  directModelDownload?: {
+    message?: string | number | null,
+    nextStep?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  activeWorkers?: number | string | null,
+  servingWorkers?: number | string | null,
+  answeringVersionId?: string | number | null,
+  provisionedGpuCount?: number | string | null,
+  calculatedAt?: string | number | null,
+  requests24h?: number | string | null,
+  errorRate24h?: number | string | null,
+  averageRequestDuration24h?: number | string | null,
+  queueDepth?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | number | null,
+  environment?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  headerNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  envVarName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  id?: string | number | null,
+  appId?: string | number | null,
+  key?: string | number | null,
+  value?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="mounts full type">
+
+```text
+{
+  kind?: string | number | null,
+  name?: string | number | null,
+  mountPath?: string | number | null,
+  readOnly?: boolean | number | string | null,
+  deleted?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,286 @@
+---
+title: "Runware API: Models"
+sidebarTitle: "Models"
+description: "Runware API reference for Models: 4 `runware.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSchema
+
+`models.getSchema`
+
+Get what a model takes: its parameters as a JSON schema, its operation and its price.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.models.getSchema({ model: 'bytedance:seedream@5.0-flash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The air of an official model, or the architecture of a community model. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `summary` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `operation` | `string \| number \| null` | No | — |
+| `pricing` | `JsonValue \| null` | No | — |
+| `modes` | `JsonValue \| null` | No | — |
+| `parameters` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## search
+
+`models.search`
+
+Find models of Runware, its partners and the community, and your own.
+
+**Risk:** `read`
+
+```ts
+await corsair.runware.api.models.search({ search: 'flux', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Part of the name, description or air. |
+| `source` | `official \| community` | No | — |
+| `category` | `checkpoint \| lora \| lycoris \| vae \| embeddings` | No | — |
+| `architecture` | `string` | No | Such as flux-1-dev. |
+| `capabilities` | `string[]` | No | Such as ["text-to-video"]. |
+| `visibility` | `public \| private \| favorite \| owned` | No | owned finds your own. |
+| `sort` | `_score \| popularity \| -popularity \| name \| -name \| addedUnixTimestamp \| -addedUnixTimestamp \| updatedDateUnixTimestamp \| -updatedDateUnixTimestamp` | No | A minus turns the order around. popularity already starts with the most popular. |
+| `limit` | `number` | No | 20 without it. |
+| `offset` | `number` | No | How many to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  totalResults?: number | string | null,
+  results?: {
+    air?: string | number | null,
+    name?: string | number | null,
+    category?: string | number | null,
+    architecture?: string | number | null,
+    capabilities?: JsonValue[] | null,
+    source?: string | number | null,
+    private?: boolean | number | string | null,
+    isFavorite?: boolean | number | string | null,
+    provider?: string | number | null,
+    version?: string | number | null,
+    type?: string | number | null,
+    shortDescription?: string | number | null,
+    comment?: string | number | null,
+    tags?: JsonValue[] | null,
+    positiveTriggerWords?: string | number | null,
+    defaultWidth?: number | string | null,
+    defaultHeight?: number | string | null,
+    defaultSteps?: number | string | null,
+    defaultCFG?: number | string | null,
+    defaultScheduler?: string | number | null,
+    defaultStrength?: number | string | null,
+    defaultWeight?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## train
+
+`models.train`
+
+Train a LoRA on your own pictures. The new model is private. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.models.train({
+	model: 'runware:flux-1-dev@style-lora-training',
+	importModel: { air: 'acme:42@1', name: 'Acme style' },
+	inputs: { dataset: 'https://example.org/set.zip' },
+	trainingSteps: 500,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as runware:flux-1-dev@style-lora-training. |
+| `importModel` | `object` | Yes | The model that comes out. |
+| `triggerWord` | `string` | No | Word that calls up what was learned. |
+| `trainingSteps` | `number` | No | Each step is paid. |
+| `learningRate` | `number` | No | — |
+| `inputs` | `Record<string, JsonValue>` | Yes | &#123;"dataset": "https://example.org/set.zip"&#125;, with checkpoint to go on from a LoRA trained before. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+<AccordionGroup>
+<Accordion title="importModel full type">
+
+```text
+{
+  air: string,
+  name: string,
+  version?: string,
+  shortDescription?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`models.upload`
+
+Add your own model from an address. It is always private. It is ready when models.search finds it with visibility owned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.models.upload({
+	name: 'Acme style',
+	version: 'v1',
+	category: 'lora',
+	architecture: 'flux-1-dev',
+	downloadURL: 'https://example.org/style.safetensors',
+	air: 'acme:42@1',
+	uniqueIdentifier: 'abc123def456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | Such as v1. |
+| `category` | `checkpoint \| lora \| lycoris \| vae \| embeddings` | Yes | — |
+| `architecture` | `string` | Yes | What it was made for, such as sdxl or flux-1-dev. |
+| `downloadURL` | `string` | Yes | Address of the safetensors file. |
+| `air` | `string` | No | Id for the model. It starts with the AIRSource of account.getDetails, such as acme:42@1. |
+| `uniqueIdentifier` | `string` | No | Your own id of the file, such as its hash. |
+| `type` | `positive \| negative` | No | For embeddings. |
+| `shortDescription` | `string` | No | — |
+| `comment` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `positiveTriggerWords` | `string` | No | — |
+| `heroImageURL` | `string` | No | Address of a picture for it. |
+| `defaultScheduler` | `string` | No | — |
+| `defaultSteps` | `number` | No | — |
+| `defaultCFG` | `number` | No | — |
+| `defaultStrength` | `number` | No | — |
+| `defaultWeight` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  message?: string | number | null,
+  air?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

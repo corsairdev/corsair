@@ -1,0 +1,95 @@
+---
+title: "Runware API: Videos"
+sidebarTitle: "Videos"
+description: "Runware API reference for Videos: 1 `runware.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Runware API reference](/plugins/runware/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`videos.generate`
+
+Make or edit videos from words, pictures, sound and other videos. Paid. The reply has the taskUUID to ask tasks.getResult for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.runware.api.videos.generate({ model: 'klingai:kling-video@2.6-standard', positivePrompt: 'A paper boat drifts down a stream', duration: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model as models.search gives it in air, such as klingai:kling-video@2.6-standard. |
+| `positivePrompt` | `string` | No | What happens in the video. |
+| `negativePrompt` | `string` | No | What to keep out. |
+| `width` | `number` | No | In pixels. |
+| `height` | `number` | No | In pixels. |
+| `resolution` | `string` | No | Such as 1080p for a video or 2K for a picture, in place of width and height. |
+| `duration` | `number \| auto` | No | In seconds. Some models take auto. |
+| `fps` | `number` | No | Frames each second. |
+| `seed` | `number` | No | The same seed gives a similar result. |
+| `numberResults` | `number` | No | How many to make, 1 without it. Each one is paid. |
+| `outputFormat` | `MP4 \| WEBM \| MOV` | No | File type of the result. |
+| `speech` | `Record<string, JsonValue>` | No | What is said and by which voice, for models that speak. |
+| `settings` | `Record<string, JsonValue>` | No | Settings of the model. models.getSchema lists them. |
+| `inputs` | `Record<string, JsonValue>` | No | Such as &#123;"frameImages": [&#123;"image": "https://example.org/a.jpg", "frame": "first"&#125;]&#125;, referenceImages, video or audio. A picture or file is given by its address, by the mediaUUID from media.upload or as a data URI. |
+| `ttl` | `number` | No | Seconds the result stays online, 7 days without it. |
+| `options` | `Record<string, JsonValue>` | No | Other parameters of the model, under the names models.getSchema lists. |
+| `taskUUID` | `string` | No | Your own UUID for the task. Sending an image or video task twice with one UUID runs it once. A new one is made without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  taskType?: string | number | null,
+  taskUUID?: string | number | null,
+  status?: string | number | null,
+  progress?: number | string | null,
+  text?: string | number | null,
+  cost?: number | string | null,
+  listCost?: number | string | null,
+  seed?: number | string | null,
+  imageUUID?: string | number | null,
+  imageURL?: string | number | null,
+  videoUUID?: string | number | null,
+  videoURL?: string | number | null,
+  audioUUID?: string | number | null,
+  audioURL?: string | number | null,
+  maskImageUUID?: string | number | null,
+  maskImageURL?: string | number | null,
+  guideImageUUID?: string | number | null,
+  guideImageURL?: string | number | null,
+  inputImageUUID?: string | number | null,
+  NSFWContent?: boolean | number | string | null,
+  outputs?: JsonValue | null,
+  usage?: JsonValue | null,
+  structuredData?: JsonValue | null,
+  structuredPrompt?: JsonValue | null,
+  detections?: JsonValue | null,
+  air?: string | number | null,
+  finishReason?: string | number | null,
+  reasoningContent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
