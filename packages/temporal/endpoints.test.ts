@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { temporalEndpointSchemas as schemas, temporal } from './index';
 
 type Id = keyof typeof schemas;
@@ -291,11 +292,18 @@ it('refuses a limit without a number, an unclear access and a move with two answ
 			body: {
 				...v,
 				destinationProjectId: 'p2',
-				ruleIds: { ids: ['r1'] },
+				ruleIds: { connectivityRuleIds: ['r1'] },
 				unrestricted: {},
 			},
 		}),
 	).rejects.toThrow('not both');
+	for (const ruleIds of [{}, { ids: ['r1'] }, { connectivityRuleIds: [] }])
+		await expect(
+			call('namespaces.move', {
+				...n,
+				body: { ...v, destinationProjectId: 'p2', ruleIds },
+			}),
+		).rejects.toThrow('ruleIds.connectivityRuleIds');
 	expect(mock).not.toHaveBeenCalled();
 	mock.mockResolvedValueOnce(
 		Response.json({ asyncOperation: { id: 'op1', state: 'STATE_PENDING' } }),
@@ -358,4 +366,70 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 		await expect(reply(t, '[[]]')).rejects.toThrow(
 			/ accepted .+Check the outcome before retrying/,
 		);
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			if (!name || !(name in t.args)) continue;
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(20);
+	expect(mock).not.toHaveBeenCalled();
+});
+it("never names the customer's own keys in an error", async () => {
+	// The fixtures mix records and lists, so each is walked as a tree.
+	const spoil = (node: unknown, at: string[] = []): object[][] =>
+		node && typeof node === 'object'
+			? [
+					[{ at }],
+					...Object.entries(node).flatMap(([key, item]) =>
+						spoil(item, [...at, key]),
+					),
+				]
+			: [];
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [spot] of spoil(t.args)) {
+			const args = structuredClone(t.args);
+			const { at } = spot as { at: string[] };
+			let node: object = args;
+			for (const key of at) node = Reflect.get(node, key);
+			// No JSON value, so an open field refuses it as well.
+			Reflect.set(node, 'alice@example.org', Symbol('bad'));
+			checked++;
+			const said = await call(t.id, args).then(
+				() => '',
+				(err: Error) => err.message,
+			);
+			expect(said).not.toContain('alice');
+		}
+	expect(checked).toBeGreaterThan(wire.length);
+	mock.mockRestore();
 });

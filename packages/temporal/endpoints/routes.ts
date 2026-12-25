@@ -245,7 +245,7 @@ export const routes = {
 		path: '/cloud/namespaces/{namespace}/user-groups/{groupId}/access',
 		query: [],
 		description:
-			'Set what a user group can do in a namespace. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.',
+			'Set what a user group can do in a namespace. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

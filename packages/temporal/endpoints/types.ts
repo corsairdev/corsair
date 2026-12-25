@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
+const recordId = z.union([z.string().min(1), z.number()]);
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true });
@@ -219,7 +222,7 @@ const changedCloudAuditLogSinksNameInput = z.looseObject({
 	enabled: z
 		.boolean()
 		.describe(
-			'Whether it sends. Give the value from the read, or it can stop.',
+			'Whether it sends. Give the value from the read, and false when the read does not show it.',
 		),
 	kinesisSink: v1KinesisSpecInput.optional(),
 	pubSubSink: v1PubSubSpecInput.optional(),
@@ -889,7 +892,7 @@ const changedCloudNamespacesNamespaceExportSinksNameInput = z.looseObject({
 	enabled: z
 		.boolean()
 		.describe(
-			'Whether it sends. Give the value from the read, or it can stop.',
+			'Whether it sends. Give the value from the read, and false when the read does not show it.',
 		),
 	filter: exportSinkSpecSinkFilterInput.optional(),
 	gcs: v1GCSSpecInput.optional(),
@@ -1235,7 +1238,7 @@ const changedCloudApiKeysKeyidInput = z.looseObject({
 	disabled: z
 		.boolean()
 		.describe(
-			'true turns the key off. Send false to keep it on. Send true for a key that is off, or it could work again.',
+			'true turns the key off. Send false to keep it on. Send true for a key that is off, or it could work again. A read that does not show it means false.',
 		),
 	displayName: z.string().describe('The display name of the API key.'),
 	expiryTime: dateTime.optional().describe('The expiry time of the API key.'),
@@ -1769,6 +1772,11 @@ export const temporalEndpointInputSchemas = {
 			.refine(
 				(body) => !(body.ruleIds && body.unrestricted),
 				'Give ruleIds or unrestricted, not both.',
+			)
+			.refine(
+				(body) =>
+					!body.ruleIds || Boolean(body.ruleIds.connectivityRuleIds?.length),
+				'Give the rules in ruleIds.connectivityRuleIds. To remove them all, send unrestricted.',
 			),
 	}),
 	'namespaces.listUsers': z.strictObject({
@@ -1861,13 +1869,16 @@ export const temporalEndpointInputSchemas = {
 		namespace: segment.describe('The namespace to set permissions for.'),
 		groupId: segment.describe('The id of the group to set permissions for.'),
 		body: z.strictObject({
-			access: z.strictObject({
-				permission: z
-					.enum(['PERMISSION_ADMIN', 'PERMISSION_WRITE', 'PERMISSION_READ'])
-					.describe(
-						'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
-					),
-			}),
+			access: z
+				.strictObject({
+					permission: z
+						.enum(['PERMISSION_ADMIN', 'PERMISSION_WRITE', 'PERMISSION_READ'])
+						.describe(
+							'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
+						),
+				})
+				.nullable()
+				.describe('null takes the access to this namespace away.'),
 			asyncOperationId: identifier
 				.optional()
 				.describe('The id to use for this async operation - optional.'),
@@ -2877,8 +2888,10 @@ export const temporalEndpointInputSchemas = {
 };
 export const temporalEndpointOutputSchemas = {
 	'account.getIdentity': z.union([
-		z.looseObject({ user: z.looseObject({ id: identifier }) }),
-		z.looseObject({ serviceAccount: z.looseObject({ id: identifier }) }),
+		z.looseObject({ user: v1UserRecord.extend({ id: recordId }) }),
+		z.looseObject({
+			serviceAccount: v1ServiceAccountRecord.extend({ id: recordId }),
+		}),
 	]),
 	'account.get': z.looseObject({ account: v1AccountRecord.nullish() }),
 	'account.update': z.looseObject({
