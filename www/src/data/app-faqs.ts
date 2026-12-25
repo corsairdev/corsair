@@ -106,7 +106,7 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			id: 'add-expenses',
 			question: 'Can Claude add an expense to Splitwise without asking me?',
 			answer:
-				'Not in the default Cautious mode: adding, changing or deleting an expense waits for your approval. The other people in the split see the expense, as they would if you added it in Splitwise.',
+				"It depends on your link's mode. In Cautious mode, adding, changing or deleting an expense waits for your approval. In Open mode it runs at once, and a new account's first link starts in Open, so set the mode in Corsair first. The other people in the split see the expense, as they would if you added it in Splitwise.",
 		},
 		{
 			id: 'settle-up',
