@@ -836,6 +836,7 @@ export const BaseProviders = [
 	'rescuetime',
 	'rezdy',
 	'rocketchat',
+	'runware',
 	'sakari',
 	'saleor',
 	'samcart',
@@ -2777,6 +2778,7 @@ export const ProviderDisplayNames = {
 	rescuetime: 'RescueTime',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
+	runware: 'Runware',
 	sakari: 'Sakari',
 	saleor: 'Saleor',
 	samcart: 'SamCart',
@@ -4725,6 +4727,7 @@ export type AllProviders =
 	| 'rescuetime'
 	| 'rezdy'
 	| 'rocketchat'
+	| 'runware'
 	| 'sakari'
 	| 'saleor'
 	| 'samcart'
