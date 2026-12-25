@@ -1,0 +1,680 @@
+---
+title: "Guesty API: Accounting"
+sidebarTitle: "Accounting"
+description: "Guesty API reference for Accounting: 9 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createExpense
+
+`accounting.createExpense`
+
+Create a PMC expense (PMC pays the vendor). By default, 100% of the expense is applied to the PMC. If you provide expenseShare, the expense is split between PMC and a specific owner (the owner share portion is charged to the owner). Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.accounting.createExpense({
+	body: {
+		name: 'Maintenance expense',
+		description: 'Bulb replacement',
+		amount: 5,
+		recognitionDate: '2023-10-27',
+		vendorId: '5f4f6e1c1c6e4e001f7e8b4e',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  category?: advertising | cleaning | damage_waiver | electricity | furniture_appliances | gas | internet | lock_automation | management | mortgage | pest_control | pool_cleaning | property_taxes | repairs_maintenance | supplies_purchases | other_misc | taxes_paid | telephone | television | trash | water_septic | guest_cleaning | owner_cleaning | channel_commission | payment_charge | pet_fee | startup_fee | fotoshoot | vat | gst | insurance | monitoring_surveillance | garden_maintenance | jacuzzi_maintenance | sauna_maintenance | photoshoot | bank_fees | sta_licensing | security | laundry | listing_fee | gardening | guest_compensation | home_improvement | other_expenses | other_income | other_services_ops_assistants | painting | plumbing | refund | refund_security_deposit | rubbish_removal_service | set_up_fee | strata_rates | security_deposit,
+  categoryId?: number | string,
+  description: string,
+  amount: number,
+  recognitionDate: string,
+  vendorId: number | string,
+  referenceId?: number | string,
+  expenseShare?: {
+    shareSplit: number,
+    ownerId: number | string,
+    listingId?: number | string
+  },
+  attachments?: {
+    url: string,
+    urlThumbnail: string,
+    extension: string,
+    fileName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createExpenseForListing
+
+`accounting.createExpenseForListing`
+
+Create a PMC expense for a listing (PMC pays the vendor). The listing is taken from expenseShare.listingId, so send expenseShare to attach the expense to a listing — omitting it records the expense on the PMC alone, with no listing. expenseShare.shareSplit sets the owner portion: 0 keeps the full amount on the PMC while still attaching the listing, and a value between 0 and 1 charges that portion to the owner(s) — to expenseShare.ownerId when provided, otherwise spread across all owners of the listing. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.accounting.createExpenseForListing({
+	body: {
+		name: 'Maintenance expense',
+		description: 'Bulb replacement',
+		amount: 5,
+		recognitionDate: '2023-10-27',
+		vendorId: '5f4f6e1c1c6e4e001f7e8b4e',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  category?: advertising | cleaning | damage_waiver | electricity | furniture_appliances | gas | internet | lock_automation | management | mortgage | pest_control | pool_cleaning | property_taxes | repairs_maintenance | supplies_purchases | other_misc | taxes_paid | telephone | television | trash | water_septic | guest_cleaning | owner_cleaning | channel_commission | payment_charge | pet_fee | startup_fee | fotoshoot | vat | gst | insurance | monitoring_surveillance | garden_maintenance | jacuzzi_maintenance | sauna_maintenance | photoshoot | bank_fees | sta_licensing | security | laundry | listing_fee | gardening | guest_compensation | home_improvement | other_expenses | other_income | other_services_ops_assistants | painting | plumbing | refund | refund_security_deposit | rubbish_removal_service | set_up_fee | strata_rates | security_deposit,
+  categoryId?: number | string,
+  description: string,
+  amount: number,
+  recognitionDate: string,
+  vendorId: number | string,
+  referenceId?: number | string,
+  expenseShare?: {
+    shareSplit: number,
+    ownerId?: number | string,
+    listingId: number | string
+  },
+  attachments?: {
+    url: string,
+    urlThumbnail: string,
+    extension: string,
+    fileName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createOwnerCharge
+
+`accounting.createOwnerCharge`
+
+Create charge for provided owner. Not idempotent: each call creates a new charge; verify whether it was created before retrying after a timeout. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.accounting.createOwnerCharge({
+	body: {
+		name: 'Furniture repairment',
+		description: 'Furniture repair',
+		amount: 100,
+		recognitionDate: '2023-10-27',
+		ownerId: '67166b458d730bb789c969e1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  category?: advertising | cleaning | damage_waiver | electricity | furniture_appliances | gas | internet | lock_automation | management | mortgage | pest_control | pool_cleaning | property_taxes | repairs_maintenance | supplies_purchases | other_misc | taxes_paid | telephone | television | trash | water_septic | guest_cleaning | owner_cleaning | channel_commission | payment_charge | pet_fee | startup_fee | fotoshoot | vat | gst | insurance | monitoring_surveillance | garden_maintenance | jacuzzi_maintenance | sauna_maintenance | photoshoot | bank_fees | sta_licensing | security | laundry | listing_fee | gardening | guest_compensation | home_improvement | other_expenses | other_income | other_services_ops_assistants | painting | plumbing | refund | refund_security_deposit | rubbish_removal_service | set_up_fee | strata_rates | security_deposit,
+  categoryId?: number | string,
+  description: string,
+  amount: number,
+  recognitionDate: string,
+  ownerId: number | string,
+  listingId?: number | string,
+  revenueShare?: {
+    shareSplit: number,
+    vendorId: number | string
+  },
+  vatOCConfig?: {
+    name: string,
+    description: string,
+    percent: number,
+    categoryCode?: vat | gst,
+    categoryId?: number | string,
+    categoryName?: string
+  },
+  referenceId?: number | string,
+  attachments?: {
+    url: string,
+    urlThumbnail: string,
+    extension: string,
+    fileName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createOwnerChargeForListing
+
+`accounting.createOwnerChargeForListing`
+
+Charge the owners of a listing. Without ownerId every owner of it is charged. Each call makes a new charge, so check before you repeat one. Needs a paid Guesty add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.accounting.createOwnerChargeForListing({
+	body: {
+		name: 'Furniture repairment',
+		description: 'Furniture repair',
+		amount: 100,
+		recognitionDate: '2023-10-27',
+		listingId: '67166b51607b95e9450d9c30',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  category?: advertising | cleaning | damage_waiver | electricity | furniture_appliances | gas | internet | lock_automation | management | mortgage | pest_control | pool_cleaning | property_taxes | repairs_maintenance | supplies_purchases | other_misc | taxes_paid | telephone | television | trash | water_septic | guest_cleaning | owner_cleaning | channel_commission | payment_charge | pet_fee | startup_fee | fotoshoot | vat | gst | insurance | monitoring_surveillance | garden_maintenance | jacuzzi_maintenance | sauna_maintenance | photoshoot | bank_fees | sta_licensing | security | laundry | listing_fee | gardening | guest_compensation | home_improvement | other_expenses | other_income | other_services_ops_assistants | painting | plumbing | refund | refund_security_deposit | rubbish_removal_service | set_up_fee | strata_rates | security_deposit,
+  categoryId?: number | string,
+  description: string,
+  amount: number,
+  recognitionDate: string,
+  ownerId?: number | string,
+  listingId: number | string,
+  revenueShare?: {
+    shareSplit: number,
+    vendorId: number | string
+  },
+  vatOCConfig?: {
+    name: string,
+    description: string,
+    percent: number,
+    categoryCode?: vat | gst,
+    categoryId?: number | string,
+    categoryName?: string
+  },
+  referenceId?: number | string,
+  attachments?: {
+    url: string,
+    urlThumbnail: string,
+    extension: string,
+    fileName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getDisbursement
+
+`accounting.getDisbursement`
+
+Returns an account-scoped disbursement. A missing disbursement and a disbursement owned by another account both return 404. Mirrors the Disbursements report columns. accountNumber is masked to its last four digits; bankNumber (routing / bank identifier) is returned in full. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accounting.getDisbursement({ disbursementId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disbursementId` | `number \| string` | Yes | ID of the disbursement, e.g. `3fa85f64-5717-4562-b3fc-2c963f66afa6`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  payoutDate?: string | null,
+  createdAt?: string | null,
+  entityName?: string | null,
+  cashAccount?: string | null,
+  checkNumber?: string | null,
+  payoutMethod?: string | null,
+  payoutStatus?: string | null,
+  referenceNumber?: string | null,
+  accountNumber?: string | null,
+  bankNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`accounting.listCategories`
+
+Lists categories, both predefined by Guesty® and created by users, sorted by name from A to Z. Use q to search by name. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accounting.listCategories({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Text to search for in the category name. Matches any part of the name, ignoring case, e.g. `office`. |
+| `skip` | `number` | No | Pagination skip value |
+| `limit` | `number` | No | 20 if you leave it out, 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `current` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  createdByUser?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDisbursements
+
+`accounting.listDisbursements`
+
+Returns account-scoped disbursements with filtering, sorting, and offset pagination. Mirrors the Disbursements report columns. Monetary amount / line-item breakdown is intentionally out of scope for this resource — use journal entries filtered by triggers=DISBURSEMENT when you need amounts. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accounting.listDisbursements({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | 25 if you leave it out, 100 at most. |
+| `skip` | `number` | No | Number of disbursements to skip |
+| `payoutDateFrom` | `string` | No | Inclusive payout date lower bound (`yyyy-MM-dd`) |
+| `payoutDateTo` | `string` | No | Inclusive payout date upper bound (`yyyy-MM-dd`) |
+| `createdAtFrom` | `string` | No | Inclusive creation timestamp lower bound (ISO-8601) |
+| `createdAtTo` | `string` | No | Inclusive creation timestamp upper bound (ISO-8601) |
+| `payoutStatus` | `(CREATED \| CANCELED \| CANCELLING \| RECEIVED \| PROCESSING \| FAILED \| INSUFFICIENT_FUNDS \| INVALID \| VOID_FAILED \| READY_TO_PRINT \| CHECK_PRINTED \| ON_HOLD)[]` | No | Payout status. Values: - `CREATED` — Created (not yet paid; also matches rows with a null payout status) - `PROCESSING` — Processing (creation/paying pipeline in progress) - `RECEIVED` — Received (payout completed / funds received) - `CANCELED` — Canceled - `CANCELLING` — Cancelling in progress - `FAILED` — Failed - `INSUFFICIENT_FUNDS` — Failed due to insufficient funds - `INVALID` — Failed / invalid payout - `VOID_FAILED` — Void attempt failed - `READY_TO_PRINT` — Ready to print (check) - `CHECK_PRINTED` — Check printed - `ON_HOLD` — On hold. |
+| `payoutMethod` | `(Check \| ECheck \| Cash \| BankTransfer \| SEAMLESSCHEX \| NACHA \| ABA \| PrintCheck \| ACH)[]` | No | Payout method. Repeat the parameter or provide comma-separated values. |
+| `entityName` | `string` | No | Payee name to search for. Matches any part of the name, ignoring case, e.g. `smith`. |
+| `referenceNumber` | `string` | No | Exact reference number filter |
+| `sort` | `payoutDate \| -payoutDate \| createdAt \| -createdAt \| payoutStatus \| -payoutStatus \| checkNumber \| -checkNumber` | No | Prefix the field with - for descending order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  payoutDate?: string | null,
+  createdAt?: string | null,
+  entityName?: string | null,
+  cashAccount?: string | null,
+  checkNumber?: string | null,
+  payoutMethod?: string | null,
+  payoutStatus?: string | null,
+  referenceNumber?: string | null,
+  accountNumber?: string | null,
+  bankNumber?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchAllJournalEntries
+
+`accounting.searchAllJournalEntries`
+
+Returns recognized and unrecognized journal entries. Use the recognized parameter to return only one kind. Each entry includes its transaction category name (category, null when uncategorized). Entries flagged as reversed are not returned. The transactionDate boundaries use the account's time zone. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accounting.searchAllJournalEntries({
+	transactionDate: { operator: '@in_past_days', value: 7 },
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionDate` | `object` | Yes | Transaction-date filter as a URL-encoded JSON object with `operator` and `value`. The examples show a date (`@on`), a number of days (`@in_past_days`), and `true` (`@in_future`). |
+| `name` | `string` | No | Filter list by journal entries name, it will search by matching strings from filter input |
+| `description` | `string` | No | Filter list by journal entries description, it will search by matching strings from filter input |
+| `reservationConfirmationCodes` | `string[]` | No | Filter by reservation confirmation codes |
+| `ledger` | `(AD \| AP \| C \| O \| POA \| DO \| WC)[]` | No | Filter by ledger type. Available ledgers: - AD (Advanced deposit) - AP (Accounts payable) - C (Cash) - O (Owners) - WC (Working capital) - POA (deprecated) - DO (deprecated) |
+| `guests` | `string[]` | No | Show journal entries for selected guests ID |
+| `vendors` | `string[]` | No | Show journal entries for selected vendors ID |
+| `owners` | `string[]` | No | Show journal entries for selected owners ID |
+| `listings` | `string[]` | No | Show journal entries for selected listings ID |
+| `chargeCode` | `(AF \| AFO \| CF \| PCM \| CM \| LT \| CT \| TT \| GST \| LGT \| OT \| VAT \| VATOC \| VATOCA \| VATPE \| TAX \| AFE \| CCP \| PR \| RF \| CHB \| CHBRV \| CMS \| OC \| PFO \| OCR \| ODB \| PO \| PV \| FT \| PE \| PI \| CFE \| EXNRI \| CCNRI \| ST \| COT \| OCT \| TOT \| HSHAT \| HST \| MAT \| TRT \| PP \| RCA \| WOCAP \| OCWC \| TAF \| GPC \| RR \| SDC \| SDCP \| AFD \| AFA \| LOSD \| GCD \| AFWD \| AFMD \| EPF \| MAR \| MARF \| MARD \| CO \| PRO \| ARC \| JE)[]` | No | Show journal entries for selected transaction codes |
+| `triggers` | `(MANUAL \| PAYMENT \| PERIODIC \| RESERVATION_CREATED \| RESERVATION_UPDATED \| RESERVATION_CANCELLED \| DISBURSEMENT \| RECONCILIATION_CASH_ADJUSTMENT \| COMMISSION_ADJUSTMENT \| OPENAPI \| EXPENSES_CSV_IMPORT \| BULK_UPLOADS)[]` | No | Show journal entries for selected triggers. Available triggers: - PAYMENT - MANUAL - PERIODIC - RESERVATION_CANCELLED - RESERVATION_CREATED - RESERVATION_UPDATED - DISBURSEMENT - RECONCILIATION_CASH_ADJUSTMENT - COMMISSION_ADJUSTMENT - OPENAPI - EXPENSES_CSV_IMPORT - BULK_UPLOADS |
+| `skip` | `number` | No | Pagination skip value. Defaults to `0`. |
+| `limit` | `number` | No | 100 if you leave it out, 100 at most. |
+| `sortByDate` | `ASC \| DESC` | No | Sort order by journal entry date: ASC for oldest first, DESC for newest first. Defaults to DESC. |
+| `recognized` | `string` | No | Filter by recognition status of the transaction. Accepts `true` or `false` (case-insensitive); any other value is treated as `false`. |
+
+<AccordionGroup>
+<Accordion title="transactionDate full type">
+
+```text
+{
+  operator: @in_future | @in_past | @in_next_days | @is_after_days | @in_past_days | @is_before_days | @on | @between | @gt | @gte | @lt | @lte | @today,
+  value: string | boolean | number | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `current` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  transactionId?: number | string | null,
+  date?: string | null,
+  description?: string | null,
+  ledger?: string | null,
+  guest?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  name?: string | null,
+  listing?: {
+    href?: string | null,
+    title?: string | null,
+    target?: string | null
+  } | null,
+  chargeType?: string | null,
+  reservationConfirmationCode?: {
+    href?: string | null,
+    title?: string | null,
+    target?: string | null
+  } | null,
+  paymentConfirmationCode?: string | null,
+  chargeCode?: string | null,
+  trigger?: string | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | null,
+    urlThumbnail?: string | null,
+    uploadedBy?: string | null,
+    uploadedAt?: number | string | null,
+    originalFilename?: string | null,
+    originalExtension?: string | null
+  }[] | null,
+  recognized?: boolean | null,
+  category?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchJournalEntries
+
+`accounting.searchJournalEntries`
+
+Returns only recognized journal entries. To include unrecognized entries, or to filter by recognition status, use GET /journal-entries/all. Entries flagged as reversed are not returned. The transactionDate boundaries use the account's time zone. Needs a paid Guesty add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.accounting.searchJournalEntries({
+	transactionDate: { operator: '@on', value: '2026-12-01' },
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionDate` | `object` | Yes | Transaction-date filter as a URL-encoded JSON object with `operator` and `value`. The examples show a date (`@on`), a number of days (`@in_past_days`), and `true` (`@in_future`). |
+| `name` | `string` | No | Filter list by journal entries name, it will search by matching strings from filter input |
+| `description` | `string` | No | Filter list by journal entries description, it will search by matching strings from filter input |
+| `reservationConfirmationCodes` | `string[]` | No | Filter by reservation confirmation codes |
+| `ledger` | `(AD \| AP \| C \| O \| POA \| DO \| WC)[]` | No | Filter by ledger type. Available ledgers: - AD (Advanced deposit) - AP (Accounts payable) - C (Cash) - O (Owners) - WC (Working capital) - POA (deprecated) - DO (deprecated) |
+| `guests` | `string[]` | No | Show journal entries for selected guests ID |
+| `vendors` | `string[]` | No | Show journal entries for selected vendors ID |
+| `owners` | `string[]` | No | Show journal entries for selected owners ID |
+| `listings` | `string[]` | No | Show journal entries for selected listings ID |
+| `chargeCode` | `(AF \| AFO \| CF \| PCM \| CM \| LT \| CT \| TT \| GST \| LGT \| OT \| VAT \| VATOC \| VATOCA \| VATPE \| TAX \| AFE \| CCP \| PR \| RF \| CHB \| CHBRV \| CMS \| OC \| PFO \| OCR \| ODB \| PO \| PV \| FT \| PE \| PI \| CFE \| EXNRI \| CCNRI \| ST \| COT \| OCT \| TOT \| HSHAT \| HST \| MAT \| TRT \| PP \| RCA \| WOCAP \| OCWC \| TAF \| GPC \| RR \| SDC \| SDCP \| AFD \| AFA \| LOSD \| GCD \| AFWD \| AFMD \| EPF \| MAR \| MARF \| MARD \| CO \| PRO \| ARC \| JE)[]` | No | Show journal entries for selected transaction codes |
+| `triggers` | `(MANUAL \| PAYMENT \| PERIODIC \| RESERVATION_CREATED \| RESERVATION_UPDATED \| RESERVATION_CANCELLED \| DISBURSEMENT \| RECONCILIATION_CASH_ADJUSTMENT \| COMMISSION_ADJUSTMENT \| OPENAPI \| EXPENSES_CSV_IMPORT \| BULK_UPLOADS)[]` | No | Show journal entries for selected triggers. Available triggers: - PAYMENT - MANUAL - PERIODIC - RESERVATION_CANCELLED - RESERVATION_CREATED - RESERVATION_UPDATED - DISBURSEMENT - RECONCILIATION_CASH_ADJUSTMENT - COMMISSION_ADJUSTMENT - OPENAPI - EXPENSES_CSV_IMPORT - BULK_UPLOADS |
+| `skip` | `number` | No | Pagination skip value. Defaults to `0`. |
+| `limit` | `number` | No | 100 if you leave it out, 100 at most. |
+| `sortByDate` | `ASC \| DESC` | No | Sort order by journal entry date: ASC for oldest first, DESC for newest first. Defaults to DESC. |
+
+<AccordionGroup>
+<Accordion title="transactionDate full type">
+
+```text
+{
+  operator: @in_future | @in_past | @in_next_days | @is_after_days | @in_past_days | @is_before_days | @on | @between | @gt | @gte | @lt | @lte | @today,
+  value: string | boolean | number | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `current` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  transactionId?: number | string | null,
+  date?: string | null,
+  description?: string | null,
+  ledger?: string | null,
+  guest?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  owner?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  amount?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  name?: string | null,
+  listing?: {
+    href?: string | null,
+    title?: string | null,
+    target?: string | null
+  } | null,
+  chargeType?: string | null,
+  reservationConfirmationCode?: {
+    href?: string | null,
+    title?: string | null,
+    target?: string | null
+  } | null,
+  paymentConfirmationCode?: string | null,
+  chargeCode?: string | null,
+  trigger?: string | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | null,
+    urlThumbnail?: string | null,
+    uploadedBy?: string | null,
+    uploadedAt?: number | string | null,
+    originalFilename?: string | null,
+    originalExtension?: string | null
+  }[] | null,
+  recognized?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
