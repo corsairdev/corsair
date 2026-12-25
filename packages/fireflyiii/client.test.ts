@@ -60,6 +60,52 @@ const split = (id: string, more: object = {}) => ({
 	reconciled: false,
 	...more,
 });
+test('a split is deleted in the turn of its transaction', async () => {
+	replies = [json({ data: { id: '7', attributes: {} } }), done()];
+	expect(await run('transactions.deleteSplit', { splitId: '42' })).toBeNull();
+	expect(calls.map(({ method }) => method)).toEqual(['GET', 'DELETE']);
+	const order: string[] = [];
+	const group = (...ids: string[]) =>
+		json({
+			data: {
+				id: '7',
+				attributes: {
+					group_title: 'T',
+					transactions: ids.map((id) => split(id)),
+				},
+			},
+		});
+	let there = ['41', '42'];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		const { method } = init ?? {};
+		order.push(`${method} ${String(url).split('/api/v1')[1]}`);
+		if (method === 'DELETE') {
+			there = ['41'];
+			return done();
+		}
+		return group(...there);
+	});
+	await Promise.all([
+		run('transactions.update', { transactionId: '7', group_title: 'A' }),
+		run('transactions.deleteSplit', { splitId: '42' }),
+		run('transactions.update', { transactionId: '7', group_title: 'B' }),
+	]);
+	expect(
+		order.filter((one) => !one.includes('GET /transaction-journals')),
+	).toHaveLength(5);
+	// Each change of the transaction is read and sent without the deletion in between.
+	const at = order.indexOf('DELETE /transaction-journals/42');
+	expect(
+		order.slice(0, at).filter((one) => one.startsWith('GET /transactions/'))
+			.length,
+	).toBe(order.slice(0, at).filter((one) => one.startsWith('PUT')).length);
+	jest.restoreAllMocks();
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(json({ data: {} }));
+	expect(
+		(await failure(run('transactions.deleteSplit', { splitId: '42' }))).message,
+	).toContain('Nothing was changed');
+});
+
 const sent = () =>
 	calls.map(({ method, url }) => `${method} ${url.replace('/api/v1', '')}`);
 
@@ -369,6 +415,46 @@ describe('two accounts of your own', () => {
 				(await failure(run('transactions.create', { transactions: [one] })))
 					.message,
 			).toContain(words);
+			expect(calls.map(({ method }) => method)).toEqual(['GET', 'GET']);
+		},
+	);
+
+	it.each([
+		['deposit', { source_id: '2', destination_id: '1' }, 'EUR', 'GBP'],
+		['withdrawal', { source_id: '1', destination_id: '2' }, 'GBP', 'EUR'],
+	])(
+		'say in which currency a recurring %s with a loan is',
+		async (type, sides, arrives, currency_code) => {
+			const transaction = {
+				description: 'Loan',
+				amount: '10',
+				foreign_amount: '11',
+				foreign_currency_code: arrives,
+				...sides,
+			};
+			const args = {
+				type,
+				title: 'Loan',
+				first_date: '2027-02-01',
+				repetition: { type: 'monthly', moment: '1' },
+			};
+			const accounts = () => [
+				account('2', 'GBP', 'liabilities'),
+				account('1', 'EUR'),
+			];
+			replies = [...accounts(), json({ data: { id: '5', attributes: {} } })];
+			await run('recurrences.create', { ...args, transaction });
+			expect(calls.at(-1)!.body).toMatchObject({
+				transactions: [{ ...transaction, currency_code }],
+			});
+			calls = [];
+			replies = accounts();
+			await failure(
+				run('recurrences.create', {
+					...args,
+					transaction: { ...transaction, foreign_currency_code: currency_code },
+				}),
+			);
 			expect(calls.map(({ method }) => method)).toEqual(['GET', 'GET']);
 		},
 	);

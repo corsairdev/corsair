@@ -157,10 +157,26 @@ function connect(resolved: string, id: Id): Tools {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const address = server(JSON.parse(resolved).baseUrl);
 	const route: Route = routes[id];
-	const reply = await inTurn(address, id, route, args, () =>
-		perform(id, args, connect(resolved, id)),
+	const tools = connect(resolved, id);
+	// A split goes in the turn of its transaction: a change of that would make it again.
+	const turn: Parameters<typeof inTurn>[3] =
+		id === 'transactions.deleteSplit'
+			? { splitId: await parentOf(args, tools) }
+			: args;
+	const reply = await inTurn(address, id, route, turn, () =>
+		perform(id, args, tools),
 	);
 	return route.empty ? reply : shape(id, reply);
+}
+
+/** The id of the transaction that a split belongs to. */
+async function parentOf({ splitId }: Loose, { call, stop }: Tools) {
+	const { id } = record(
+		record(await call({ splitId }, { method: 'GET', empty: false })).data,
+	);
+	return typeof id === 'string' && id
+		? id
+		: stop('the transaction of this split could not be read');
 }
 
 /** The reply as the server sent it. Only the webhook setup needs it: it holds the signing secret. */
@@ -278,7 +294,7 @@ function bothAmounts(
 		);
 }
 
-/** Paid to a loan or taken from one: the server records a foreign amount that does not fit, and one account never sees it. */
+/** Paid to a loan or taken from one: the server records a foreign amount that does not fit, and one account never sees it. Gives the currency of the amount. */
 async function loanAmounts(
 	type: unknown,
 	one: Loose,
@@ -306,6 +322,7 @@ async function loanAmounts(
 			'the currency of the accounts could not be read. Name them by id',
 		);
 	bothAmounts(from, to, one, name, tools.stop);
+	return from;
 }
 
 async function updateSplits(args: Loose, tools: Tools) {
@@ -610,9 +627,12 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		case 'recurrences.create': {
 			const { repetition, transaction, ...rest } = args;
 			const one = record(transaction);
-			const currency_code = await currencyOf(args.type, one, tools);
-			if (one.foreign_amount !== undefined)
-				await loanAmounts(args.type, one, 'this transaction', tools);
+			// Money from a loan has its amount in the currency of the loan.
+			const loan =
+				one.foreign_amount === undefined
+					? undefined
+					: await loanAmounts(args.type, one, 'this transaction', tools);
+			const currency_code = loan ?? (await currencyOf(args.type, one, tools));
 			return call({
 				...rest,
 				repetitions: [schedule(record(repetition))],

@@ -1788,7 +1788,7 @@ export const fireflyiiiEndpointInputSchemas = {
 				.strictObject({
 					description: z.string().max(255).describe('What it is for'),
 					amount: amount.describe(
-						'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit',
+						'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. For a deposit from a loan in another currency, the amount is in the currency of the loan',
 					),
 					foreign_amount: amount
 						.optional()
@@ -1960,7 +1960,7 @@ export const fireflyiiiEndpointInputSchemas = {
 			amount: amount
 				.optional()
 				.describe(
-					'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit',
+					'Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. For a deposit from a loan in another currency, the amount is in the currency of the loan',
 				),
 			foreign_amount: amount
 				.optional()
@@ -3797,13 +3797,8 @@ export const fireflyiiiEndpointOutputSchemas = {
 				last_activity: text.nullish(),
 				opening_balance: text.nullish(),
 				opening_balance_date: text.nullish(),
-				primary_currency_code: text.nullish(),
-				debt_amount: text.nullish(),
-				liability_type: text.nullish(),
-				liability_direction: text.nullish(),
-				interest: text.nullish(),
-				interest_period: text.nullish(),
-				notes: text.nullish(),
+				account_role: text.nullish(),
+				bic: text.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -4368,11 +4363,10 @@ export const fireflyiiiEndpointOutputSchemas = {
 							destination_name: text.nullish(),
 							destination_type: text.nullish(),
 							reconciled: flag.nullish(),
-							tags: z.array(text).nullish(),
+							tags: z.array(open).nullish(),
 							has_attachments: flag.nullish(),
 							category_id: text.nullish(),
 							category_name: text.nullish(),
-							notes: text.nullish(),
 						}),
 					)
 					.nullish(),
@@ -4401,10 +4395,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
-				auto_budget_type: text.nullish(),
-				auto_budget_period: text.nullish(),
-				currency_code: text.nullish(),
-				auto_budget_amount: text.nullish(),
 				primary_currency_code: text.nullish(),
 				pc_spent: z
 					.array(
@@ -4415,6 +4405,10 @@ export const fireflyiiiEndpointOutputSchemas = {
 					)
 					.nullish(),
 				notes: text.nullish(),
+				auto_budget_type: text.nullish(),
+				auto_budget_period: text.nullish(),
+				currency_code: text.nullish(),
+				auto_budget_amount: text.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -5126,14 +5120,11 @@ export const fireflyiiiEndpointOutputSchemas = {
 							destination_name: text.nullish(),
 							destination_type: text.nullish(),
 							currency_code: text.nullish(),
-							foreign_amount: text.nullish(),
-							foreign_currency_code: text.nullish(),
 							budget_id: text.nullish(),
 							budget_name: text.nullish(),
 						}),
 					)
 					.nullish(),
-				nr_of_repetitions: count.nullish(),
 				repeat_until: text.nullish(),
 				description: text.nullish(),
 			}),
@@ -5510,10 +5501,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 								internal_reference: text.nullish(),
 								external_url: text.nullish(),
 								has_attachments: flag.nullish(),
-								notes: text.nullish(),
-								foreign_currency_code: text.nullish(),
-								primary_currency_code: text.nullish(),
-								foreign_amount: text.nullish(),
 							}),
 						)
 						.nullish(),
@@ -6199,7 +6186,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 							reconciled: flag.nullish(),
 							tags: z.array(text).nullish(),
 							has_attachments: flag.nullish(),
-							notes: text.nullish(),
 							foreign_currency_code: text.nullish(),
 							foreign_amount: text.nullish(),
 							category_id: text.nullish(),
@@ -6212,7 +6198,6 @@ export const fireflyiiiEndpointOutputSchemas = {
 							subscription_name: text.nullish(),
 							internal_reference: text.nullish(),
 							external_url: text.nullish(),
-							primary_currency_code: text.nullish(),
 						}),
 					)
 					.nullish(),
