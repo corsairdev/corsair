@@ -1,0 +1,161 @@
+---
+title: "SimplyBook.me plugin"
+sidebarTitle: "Overview"
+description: "Run appointment booking with SimplyBook.me: find free times, make and change bookings, and manage clients, services, providers, notes, invoices and gift cards."
+---
+
+Use **SimplyBook.me** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In SimplyBook.me, switch on Custom Features &gt; API and open its settings. Copy the REST API Endpoint, then open API User Keys there and create a key.
+
+The key acts as the staff user who made it, so give that user only the permissions you need. The first API User Key of a company also turns on email checks for people who sign in with a password from a new address. The company login is the first part of your booking page address, such as mycompany in mycompany.simplybook.me, and the user login is the one of the staff user.
+
+All dates and times are in the time zone of the company, which company.get shows. To book, find the service with services.list and the provider with providers.list, take a free time from schedule.listAvailableSlots, find the client with clients.list or add one with clients.create, then call bookings.create. The admin side of SimplyBook.me skips some limits of the booking page, so offer only times from schedule.listAvailableSlots. Bookings made, changed or cancelled here can send the client a message, as the notification settings of the company say. The search in clients.list is loose, so compare the email address yourself. Lists take page and on_page (up to 100) and say in metadata.pages_count how many pages there are; bookings.list includes cancelled bookings. Many parts are custom features that a company switches on, such as intake forms, locations, memberships and invoices. SimplyBook.me allows about 5,000 requests a day, 5 a second and 2 at the same time.
+
+To receive events, also save the secret key from the API settings: SimplyBook.me signs each delivery with it. Events carry the booking id, and bookings.get has the rest.
+
+[SimplyBook.me API reference](https://simplybook.me/en/api/developer-api/tab/rest_api)
+
+**What you get:**
+
+- 95 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/simplybook better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/simplybook better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/simplybook better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/simplybook better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { simplybook } from '@corsair-dev/simplybook';
+
+export const corsair = createCorsair({
+	plugins: [
+		simplybook({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the SimplyBook.me credentials for the selected tenant and account. Supply `api_key`, `company_login`, `user_login`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+simplybook({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'simplybook',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find free times on a day**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.simplybook.api.schedule.listAvailableSlots({
+	service_id: 3,
+	provider_id: 5,
+	date: '2027-01-15',
+	count: 1,
+});
+```
+
+
+**Book an appointment**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.simplybook.api.bookings.create({
+	service_id: 3,
+	provider_id: 5,
+	client_id: 112,
+	start_datetime: '2027-01-15 14:30:00',
+});
+```
+
+
+See the full list on the [API](/plugins/simplybook/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/simplybook/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/simplybook/api">
+    Every `simplybook.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/simplybook/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

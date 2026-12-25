@@ -1,0 +1,750 @@
+---
+title: "SimplyBook.me API: Clients"
+sidebarTitle: "Clients"
+description: "SimplyBook.me API reference for Clients: 13 `simplybook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SimplyBook.me API reference](/plugins/simplybook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`clients.block`
+
+Block a client, so they can no longer book.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplybook.api.clients.block({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_be_edited` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `email_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `sms_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `state_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`clients.create`
+
+Add a client. Look with clients.list first, so that nobody is added twice. Some companies require a phone number: clients.listFields shows which fields are not optional. The account's automations may message the client.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplybook.api.clients.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Client name |
+| `email` | `string` | No | Client email |
+| `phone` | `string` | No | Client phone |
+| `address1` | `string \| null` | No | Client address fields These fields related to Client login custom feature and can be null. |
+| `address2` | `string \| null` | No | Client address fields These fields related to Client login custom feature and can be null. |
+| `city` | `string \| null` | No | Client city These fields related to Client login custom feature and can be null. |
+| `zip` | `string \| null` | No | Client zip code These fields related to Client login custom feature and can be null. |
+| `country_id` | `string \| number \| null` | No | Client country id These fields related to Client login custom feature and can be null. |
+| `state_id` | `string \| number \| null` | No | Client state id These fields related to Client login custom feature and can be null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_be_edited` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `email_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `sms_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `state_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createWithFields
+
+`clients.createWithFields`
+
+Add a client with the company's own fields filled in. Look with clients.list first, so that nobody is added twice. The account's automations may message the client.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplybook.api.clients.createWithFields({
+	fields: [{ id: 41, value: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | Array of fields with values |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number,
+  value?: string | number | boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  field?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    default_value?: string | number | number | string | boolean | number | string | null,
+    values?: {
+      value?: string | number | null,
+      is_default?: boolean | number | string | null,
+      position?: number | string | null
+    }[] | null,
+    value?: string | number | number | string | boolean | number | string | null,
+    is_visible?: boolean | number | string | null,
+    is_optional?: boolean | number | string | null,
+    is_built_in?: boolean | number | string | null,
+    type?: string | number | null
+  } | JsonValue[] | null,
+  value?: string | number | number | string | boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Delete a client.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplybook.api.clients.delete({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`clients.get`
+
+Get one client with their contacts and address.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.clients.get({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_be_edited` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `email_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `sms_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `state_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getFields
+
+`clients.getFields`
+
+Get all fields of a client, the company's own fields included.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.clients.getFields({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  field?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    default_value?: string | number | number | string | boolean | number | string | null,
+    values?: {
+      value?: string | number | null,
+      is_default?: boolean | number | string | null,
+      position?: number | string | null
+    }[] | null,
+    value?: string | number | number | string | boolean | number | string | null,
+    is_visible?: boolean | number | string | null,
+    is_optional?: boolean | number | string | null,
+    is_built_in?: boolean | number | string | null,
+    type?: string | number | null
+  } | JsonValue[] | null,
+  value?: string | number | number | string | boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clients.list`
+
+List clients, or search by name, email or phone. The search is loose, so compare the email yourself before you use a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page in list |
+| `on_page` | `number` | No | Items per page |
+| `search` | `string` | No | Search string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  can_be_edited?: boolean | number | string | null,
+  is_deleted?: boolean | number | string | null,
+  email_promo_subscribed?: boolean | number | string | null,
+  sms_promo_subscribed?: boolean | number | string | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  zip?: string | number | null,
+  country_id?: string | number | null,
+  state_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  items_count?: number | string | null,
+  pages_count?: number | string | null,
+  page?: number | string | null,
+  on_page?: number | string | null,
+  alphabet_index?: {
+    letter?: string | number | null,
+    index?: number | string | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`clients.listFields`
+
+List the client fields of the company, built in and its own, and which are optional.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.clients.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  default_value?: string | number | number | string | boolean | number | string | null,
+  values?: {
+    value?: string | number | null,
+    is_default?: boolean | number | string | null,
+    position?: number | string | null
+  }[] | null,
+  value?: string | number | number | string | boolean | number | string | null,
+  is_visible?: boolean | number | string | null,
+  is_optional?: boolean | number | string | null,
+  is_built_in?: boolean | number | string | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMemberships
+
+`clients.listMemberships`
+
+List the memberships clients have, with how many bookings are left. Use the id as client_membership_id in bookings.create and in memberships.cancel.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.clients.listMemberships({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page in list |
+| `on_page` | `number` | No | Items per page |
+| `client_id` | `string \| number` | No | Client id |
+| `service_id` | `string \| number` | No | Service id |
+| `service_start_date` | `string` | No | Booking start date to filter actual memberships only (YYYY-MM-DD format) |
+| `count` | `number` | No | Group bookings count |
+| `active_only` | `boolean` | No | Active memberships only |
+| `search` | `string` | No | Search string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    zip?: string | number | null,
+    country_id?: string | number | null,
+    state_id?: string | number | null
+  } | JsonValue[] | null,
+  rest?: number | string | null,
+  simultaneous_rest?: number | string | null,
+  count?: number | string | null,
+  can_be_used?: boolean | number | string | null,
+  is_expired?: boolean | number | string | null,
+  invoice_id?: string | number | null,
+  invoice_number?: string | number | null,
+  invoice_datetime?: string | number | null,
+  recurring_profile_id?: string | number | null,
+  recurring_profile_status?: string | number | null,
+  status?: string | number | null,
+  bookings?: Record<string, JsonValue>[] | null,
+  id?: string | number | null,
+  client_id?: string | number | null,
+  period_start?: string | number | null,
+  period_end?: string | number | null,
+  created?: string | number | null,
+  membership_id?: string | number | null,
+  membership?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    file_id?: string | number | null,
+    picture_preview?: string | number | null,
+    picture_large?: string | number | null,
+    first_price?: number | string | null,
+    recurring_price?: number | string | null,
+    currency?: string | number | null,
+    is_recurring?: boolean | number | string | null,
+    is_recurring_only?: boolean | number | string | null,
+    tax_id?: string | number | null,
+    tax?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      ratio?: number | string | null,
+      is_default?: boolean | number | string | null
+    } | JsonValue[] | null,
+    duration?: number | string | null,
+    duration_type?: string | number | null,
+    limit?: number | string | null,
+    simultaneous_limit?: number | string | null,
+    is_unlimited?: boolean | number | string | null,
+    is_active?: boolean | number | string | null,
+    is_visible?: boolean | number | string | null
+  } | JsonValue[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  items_count?: number | string | null,
+  pages_count?: number | string | null,
+  page?: number | string | null,
+  on_page?: number | string | null,
+  alphabet_index?: {
+    letter?: string | number | null,
+    index?: number | string | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`clients.listPaymentMethods`
+
+List the saved payment methods of a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplybook.api.clients.listPaymentMethods({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_recurring_supported?: boolean | number | string | null,
+  is_rebilling_supported?: boolean | number | string | null,
+  is_refund_supported?: boolean | number | string | null,
+  payment_system?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setFields
+
+`clients.setFields`
+
+Change fields of a client, the company's own fields included. Take the field ids from clients.listFields.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplybook.api.clients.setFields({
+	id: 41,
+	fields: [{ id: 41, value: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+| `fields` | `object[]` | Yes | Array of fields with values |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number,
+  value?: string | number | boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  field?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    default_value?: string | number | number | string | boolean | number | string | null,
+    values?: {
+      value?: string | number | null,
+      is_default?: boolean | number | string | null,
+      position?: number | string | null
+    }[] | null,
+    value?: string | number | number | string | boolean | number | string | null,
+    is_visible?: boolean | number | string | null,
+    is_optional?: boolean | number | string | null,
+    is_built_in?: boolean | number | string | null,
+    type?: string | number | null
+  } | JsonValue[] | null,
+  value?: string | number | number | string | boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unblock
+
+`clients.unblock`
+
+Let a blocked client book again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplybook.api.clients.unblock({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_be_edited` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `email_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `sms_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `state_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`clients.update`
+
+Change the name, contacts or address of a client. Send the values that must stay too: the vendor does not say what happens to values that are left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplybook.api.clients.update({ id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Client id |
+| `name` | `string` | No | Client name |
+| `email` | `string` | No | Client email |
+| `phone` | `string` | No | Client phone |
+| `address1` | `string \| null` | No | Client address fields These fields related to Client login custom feature and can be null. |
+| `address2` | `string \| null` | No | Client address fields These fields related to Client login custom feature and can be null. |
+| `city` | `string \| null` | No | Client city These fields related to Client login custom feature and can be null. |
+| `zip` | `string \| null` | No | Client zip code These fields related to Client login custom feature and can be null. |
+| `country_id` | `string \| number \| null` | No | Client country id These fields related to Client login custom feature and can be null. |
+| `state_id` | `string \| number \| null` | No | Client state id These fields related to Client login custom feature and can be null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_be_edited` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `email_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `sms_promo_subscribed` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `state_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

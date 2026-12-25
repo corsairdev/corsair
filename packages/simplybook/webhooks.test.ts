@@ -1,0 +1,211 @@
+import { createHmac } from 'node:crypto';
+import { createCorsair, processWebhook } from 'corsair';
+import { simplybook } from './index';
+
+const secret = 'company-secret-key';
+const options = {
+	key: 'api_user_key_fixture',
+	companyLogin: 'mycompany',
+	userLogin: 'sam',
+	baseUrl: 'https://user-api-v2.simplybook.me',
+	webhookSecret: secret,
+};
+const plugin = simplybook(options);
+const contract = plugin.webhookContract!;
+const now = () => Math.floor(Date.now() / 1000);
+// The fields SimplyBook.me lists for a booking delivery: https://simplybook.me/agents/setup.md
+const body = (notification_type: string, time = now()) => ({
+	booking_id: '4127',
+	booking_hash: 'f0a1private',
+	company: 'mycompany',
+	notification_type,
+	webhook_timestamp: time,
+	signature_algo: 'sha256',
+});
+const delivery = (value: object, by = secret) => {
+	const rawBody = JSON.stringify(value);
+	return {
+		rawBody,
+		query: {},
+		url: 'https://hooks.example.org/a',
+		headers: {
+			'content-type': 'application/json',
+			'x-signature': createHmac('sha256', by).update(rawBody).digest('hex'),
+		},
+	};
+};
+
+test.each([
+	['create', 'booking.created'],
+	['change', 'booking.changed'],
+	['cancel', 'booking.cancelled'],
+	['notify', 'booking.reminder'],
+])('accepts a signed %s delivery', async (type, name) => {
+	const request = delivery(body(type));
+	expect(await contract.verify(request, secret)).toBe(true);
+	expect(contract.eventName(request)).toBe(name);
+	const seen = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			simplybook({
+				...options,
+				webhookHooks: {
+					booking: {
+						[name.split('.')[1]!]: {
+							before: (ctx: object, args: { payload: object }) => {
+								seen(args.payload);
+								return { ctx, args };
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const result = await processWebhook(
+		corsair,
+		request.headers,
+		request.rawBody,
+	);
+	expect(result).toMatchObject({ plugin: 'simplybook', action: name });
+	const event = { event: type, bookingId: '4127', company: 'mycompany' };
+	expect(result.response).toMatchObject({ success: true });
+	expect(seen).toHaveBeenCalledWith(expect.objectContaining(event));
+	// The hash opens the booking for whoever has it.
+	expect(JSON.stringify(seen.mock.calls)).not.toContain('private');
+	expect(
+		plugin.webhookSchemas![name]!.payload!.safeParse(seen.mock.calls[0]![0])
+			.success,
+	).toBe(true);
+});
+
+test('refuses what SimplyBook.me did not sign just now', async () => {
+	const good = delivery(body('create'));
+	for (const bad of [
+		delivery(body('create'), 'another key'),
+		{ ...good, rawBody: good.rawBody.replace('4127', '4128') },
+		{ ...good, headers: {} },
+		{
+			...good,
+			headers: { ...good.headers, 'X-Signature': good.headers['x-signature'] },
+		},
+		delivery(body('create', now() - 301)),
+		delivery(body('create', now() + 301)),
+		delivery({ ...body('create'), webhook_timestamp: undefined }),
+	])
+		expect(await contract.verify(bad, secret)).toBe(false);
+	expect(await contract.verify(good, ' ')).toBe(false);
+	for (const other of ['', '[]', '{"client_id":5}', 'x'])
+		expect(contract.eventName({ ...good, rawBody: other })).toBeNull();
+});
+
+describe('setup', () => {
+	const target = 'https://hooks.example.org/a';
+	const ctx = (more = {}) => ({
+		key: JSON.stringify({ ...options, ...more }),
+	});
+	const request = { target, secret: 'unused', resource: '' };
+	const mock = jest.spyOn(globalThis, 'fetch');
+	// Webhooks as the account has them.
+	let hooks: { id: number; url: string; event: string; is_active: boolean }[];
+	const hook = (id: number, event: string, url = target, is_active = true) => ({
+		id,
+		url,
+		event,
+		is_active,
+	});
+	let fail: string | undefined;
+	beforeEach(() => {
+		hooks = [];
+		fail = undefined;
+		let next = 100;
+		mock.mockReset().mockImplementation(async (input, init) => {
+			const { pathname } = new URL(String(input));
+			if (pathname === '/admin/auth') return Response.json({ token: 'one' });
+			if (init?.method === 'GET') return Response.json(hooks);
+			if (init?.method === 'DELETE') {
+				const id = Number(pathname.split('/').at(-1));
+				if (!hooks.some((h) => h.id === id))
+					return Response.json({ code: 404 }, { status: 404 });
+				hooks = hooks.filter((h) => h.id !== id);
+				return new Response('');
+			}
+			const { url, event } = JSON.parse(String(init?.body));
+			if (event === fail) return Response.json({ code: 403 }, { status: 403 });
+			const made = hook(next++, event, url);
+			hooks.push(made);
+			return Response.json(made);
+		});
+	});
+	afterAll(() => {
+		mock.mockRestore();
+	});
+	const events = () => hooks.map((h) => `${h.id} ${h.event}`);
+
+	test('makes one webhook for each event and answers the key of the company', async () => {
+		expect(await contract.subscribe!(ctx(), request)).toEqual({
+			vendorId: '100,101,102',
+			secret,
+		});
+		expect(events()).toEqual([
+			'100 new_booking',
+			'101 change_booking',
+			'102 cancel_booking',
+		]);
+		// A second run changes nothing.
+		expect(await contract.subscribe!(ctx(), request)).toMatchObject({
+			vendorId: '100,101,102',
+		});
+		await contract.unsubscribe!(ctx(), {
+			vendorId: '100,101,99',
+			resource: '',
+		});
+		expect(events()).toEqual(['102 cancel_booking']);
+	});
+
+	test('keeps what works, adds what is missing, and leaves the webhooks of others', async () => {
+		hooks = [
+			hook(1, 'new_booking'),
+			hook(2, 'new_booking', 'https://example.org/other'),
+			hook(3, 'change_booking', target, false),
+			hook(4, 'cancel_booking', 'https://hooks.example.org/old'),
+		];
+		expect(
+			await contract.subscribe!(ctx(), {
+				...request,
+				current: { vendorId: '1,3,4' },
+			}),
+		).toMatchObject({ vendorId: '1,100,101' });
+		expect(events()).toEqual([
+			'1 new_booking',
+			'2 new_booking',
+			'100 change_booking',
+			'101 cancel_booking',
+		]);
+	});
+
+	test('does not push out the webhook of someone else', async () => {
+		hooks = [1, 2, 3, 4, 5].map((id) =>
+			hook(id, 'new_booking', `https://example.org/${id}`),
+		);
+		await expect(contract.subscribe!(ctx(), request)).rejects.toMatchObject({
+			code: 'limit',
+		});
+		expect(hooks).toHaveLength(5);
+	});
+
+	test('takes back what it made when a later step fails', async () => {
+		fail = 'cancel_booking';
+		await expect(contract.subscribe!(ctx(), request)).rejects.toMatchObject({
+			code: 'missing_scope',
+		});
+		expect(hooks).toEqual([]);
+	});
+
+	test('asks for the secret key when it is not saved', async () => {
+		await expect(
+			contract.subscribe!(ctx({ webhookSecret: undefined }), request),
+		).rejects.toMatchObject({ code: 'missing_scope' });
+		expect(mock).not.toHaveBeenCalled();
+	});
+});

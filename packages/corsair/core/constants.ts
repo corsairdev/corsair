@@ -746,6 +746,7 @@ export const BaseProviders = [
 	'ovhcloud',
 	'samcart',
 	'signoz',
+	'simplybook',
 	'strapi',
 	'systemeio',
 	'unifi',
@@ -2537,6 +2538,7 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	samcart: 'SamCart',
 	signoz: 'SigNoz',
+	simplybook: 'SimplyBook.me',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	unifi: 'UniFi',
@@ -4335,6 +4337,7 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'samcart'
 	| 'signoz'
+	| 'simplybook'
 	| 'strapi'
 	| 'systemeio'
 	| 'unifi'

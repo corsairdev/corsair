@@ -1,0 +1,387 @@
+displayName: SimplyBook.me
+domain: simplybook.me
+description: 'Run appointment booking with SimplyBook.me: find free times, make and change bookings, and manage
+  clients, services, providers, notes, invoices and gift cards.'
+category: calendar
+readmeAuthLine: In SimplyBook.me, switch on Custom Features > API and open its settings. Copy the REST API Endpoint,
+  then open API User Keys there and create a key.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API User Key
+      placeholder: api_user_key_...
+    company_login:
+      required: true
+      label: Company login
+      placeholder: mycompany
+    user_login:
+      required: true
+      label: User login
+      placeholder: you@example.com
+    base_url:
+      required: true
+      label: REST API Endpoint
+      placeholder: https://user-api-v2.simplybook.me
+    secret_key:
+      needed_for: events
+      label: Secret key
+  check:
+    op: company.get
+overviewNote: 'In SimplyBook.me, switch on Custom Features > API and open its settings. Copy the REST API Endpoint,
+  then open API User Keys there and create a key.
+
+
+  The key acts as the staff user who made it, so give that user only the permissions you need. The first API User
+  Key of a company also turns on email checks for people who sign in with a password from a new address. The company
+  login is the first part of your booking page address, such as mycompany in mycompany.simplybook.me, and the user
+  login is the one of the staff user.
+
+
+  All dates and times are in the time zone of the company, which company.get shows. To book, find the service with
+  services.list and the provider with providers.list, take a free time from schedule.listAvailableSlots, find the
+  client with clients.list or add one with clients.create, then call bookings.create. The admin side of SimplyBook.me
+  skips some limits of the booking page, so offer only times from schedule.listAvailableSlots. Bookings made, changed
+  or cancelled here can send the client a message, as the notification settings of the company say. The search in
+  clients.list is loose, so compare the email address yourself. Lists take page and on_page (up to 100) and say
+  in metadata.pages_count how many pages there are; bookings.list includes cancelled bookings. Many parts are custom
+  features that a company switches on, such as intake forms, locations, memberships and invoices. SimplyBook.me
+  allows about 5,000 requests a day, 5 a second and 2 at the same time.
+
+
+  To receive events, also save the secret key from the API settings: SimplyBook.me signs each delivery with it.
+  Events carry the booking id, and bookings.get has the rest.
+
+
+  [SimplyBook.me API reference](https://simplybook.me/en/api/developer-api/tab/rest_api)'
+examples:
+  read:
+    path: schedule.listAvailableSlots
+    title: Find free times on a day
+    args:
+      service_id: 3
+      provider_id: 5
+      date: '2027-01-15'
+      count: 1
+  write:
+    path: bookings.create
+    title: Book an appointment
+    args:
+      service_id: 3
+      provider_id: 5
+      client_id: 112
+      start_datetime: '2027-01-15 14:30:00'
+apiExamples:
+  company.get:
+    args: {}
+  company.getSettings:
+    args: {}
+  bookings.list:
+    args: {}
+  bookings.create:
+    args:
+      service_id: 3
+      provider_id: 5
+      start_datetime: '2027-01-15 14:30:00'
+      client_id: 112
+  bookings.get:
+    args:
+      id: 41
+  bookings.update:
+    args:
+      id: 41
+      service_id: 3
+      provider_id: 5
+      start_datetime: '2027-01-15 14:30:00'
+  bookings.cancel:
+    args:
+      id: 41
+  bookings.approve:
+    args:
+      id: 41
+  bookings.decline:
+    args:
+      id: 41
+  bookings.setStatus:
+    args:
+      id: 41
+      status_id: 2
+  bookings.getLinks:
+    args:
+      id: 41
+  bookings.setComment:
+    args:
+      id: 41
+      comment: example
+  bookings.getHostMeetingLink:
+    args:
+      id: 41
+  bookings.getMeetingLink:
+    args:
+      id: 41
+  schedule.listDays:
+    args:
+      service_id: 3
+      provider_id: 5
+      date_from: '2027-01-15'
+      date_to: '2027-01-15'
+  schedule.listSlots:
+    args:
+      service_id: 3
+      provider_id: 5
+      date: '2027-01-15'
+  schedule.listAvailableSlots:
+    args:
+      service_id: 3
+      provider_id: 5
+      date: '2027-01-15'
+      count: 25
+  schedule.getFirstAvailableSlot:
+    args:
+      service_id: 3
+      provider_id: 5
+      date: '2027-01-15'
+      count: 25
+  schedule.getEndTime:
+    args:
+      service_id: 3
+      provider_id: 5
+      start_datetime: '2027-01-15 14:30:00'
+  schedule.listTimeline:
+    args:
+      service_id: 3
+      date_from: '2027-01-15'
+      date_to: '2027-01-15'
+  calendar.get:
+    args: {}
+  reports.create:
+    args:
+      filter:
+        date_from: '2027-01-01'
+        date_to: '2027-01-31'
+  reports.get:
+    args:
+      id: 41
+  bookings.setTestResult:
+    args:
+      id: 41
+      status: positive
+  clients.list:
+    args: {}
+  clients.create:
+    args:
+      name: Example
+  clients.get:
+    args:
+      id: 41
+  clients.update:
+    args:
+      id: 41
+  clients.delete:
+    args:
+      id: 41
+  clients.block:
+    args:
+      id: 41
+  clients.unblock:
+    args:
+      id: 41
+  clients.listMemberships:
+    args: {}
+  clients.listFields:
+    args: {}
+  clients.getFields:
+    args:
+      id: 41
+  clients.setFields:
+    args:
+      id: 41
+      fields:
+      - id: 41
+        value: example
+  clients.createWithFields:
+    args:
+      fields:
+      - id: 41
+        value: example
+  services.list:
+    args: {}
+  services.create:
+    args:
+      name: Example
+      duration: 25
+  services.get:
+    args:
+      id: 41
+  services.update:
+    args:
+      id: 41
+  services.delete:
+    args:
+      id: 41
+  services.listProducts:
+    args: {}
+  services.listCategories:
+    args: {}
+  providers.list:
+    args: {}
+  providers.create:
+    args:
+      name: Example
+  providers.get:
+    args:
+      id: 41
+  providers.update:
+    args:
+      id: 41
+  providers.delete:
+    args:
+      id: 41
+  locations.list:
+    args: {}
+  locations.create:
+    args:
+      name: Example
+  locations.get:
+    args:
+      id: 41
+  locations.update:
+    args:
+      id: 41
+  locations.delete:
+    args:
+      id: 41
+  bookings.listFields:
+    args: {}
+  products.list:
+    args: {}
+  products.get:
+    args:
+      id: 41
+  bookings.listStatuses:
+    args: {}
+  notes.list:
+    args: {}
+  notes.create:
+    args:
+      start_date_time: '2027-01-15 14:30:00'
+      end_date_time: '2027-01-15 14:30:00'
+      note: example
+  notes.blockTime:
+    args:
+      start_date_time: '2027-01-15 14:30:00'
+      end_date_time: '2027-01-15 14:30:00'
+      mode: provider
+      provider_id: 5
+  notes.get:
+    args:
+      id: 41
+  notes.update:
+    args:
+      id: 41
+  notes.delete:
+    args:
+      id: 41
+  notes.listTypes:
+    args: {}
+  notes.getDefaultType:
+    args: {}
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      id: 41
+  invoices.getLink:
+    args:
+      id: 41
+  invoices.acceptPayment:
+    args:
+      id: 41
+      payment_processor: example
+  invoices.chargeSavedMethod:
+    args:
+      id: 41
+      payment_method_id: 25
+  invoices.getPaymentLink:
+    args:
+      id: 41
+  invoices.sendPaymentLink:
+    args:
+      id: 41
+      type: email
+  invoices.applyPromoCode:
+    args:
+      id: 41
+      code: example
+  invoices.removePromoCode:
+    args:
+      id: 41
+      instanceId: abc123
+  invoices.addTip:
+    args:
+      id: 41
+      percent: 10
+  invoices.removeTip:
+    args:
+      id: 41
+  invoices.chargeTerminal:
+    args:
+      id: 41
+      paymentSystem: example
+      readerId: abc123
+  invoices.listTerminalReaders:
+    args: {}
+  invoices.applyPackage:
+    args:
+      id: 41
+      package_instance_id: 25
+  invoices.removePackage:
+    args:
+      id: 41
+      instanceId: abc123
+  clients.listPaymentMethods:
+    args:
+      id: 41
+  tickets.get:
+    args:
+      code: example
+  tickets.checkIn:
+    args:
+      code: example
+  promotions.list:
+    args: {}
+  promotions.listGiftCards:
+    args: {}
+  promotions.listCoupons:
+    args: {}
+  promotions.issueGiftCards:
+    args:
+      promotion_id: 7
+      start_date: '2027-01-15'
+      personalized: false
+      count: 5
+  memberships.assign:
+    args:
+      membership_id: 25
+      clients:
+      - 25
+      period_start: '2027-01-15'
+  memberships.cancel:
+    args:
+      id: 41
+  company.getPlan:
+    args: {}
+  company.getStatistics:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      url: https://example.org/page
+      event: new_booking
+  webhooks.delete:
+    args:
+      id: 41
+  company.listFeatures:
+    args: {}
