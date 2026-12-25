@@ -1,0 +1,150 @@
+---
+title: "Virtuous API: Saved Queries"
+sidebarTitle: "Saved Queries"
+description: "Virtuous API reference for Saved Queries: 2 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`savedQueries.list`
+
+Returns the queries of the given type that are saved in Virtuous and that the caller is allowed to run. These are the queries built and saved on the Queries page in the CRM. Pass the `id` of one to savedQueries.run to get its results without building the filter yourself. The response doesn't include a query's conditions. The max take is 1,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.savedQueries.list({ queryType: 'Contact', skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryType` | `string \| number` | Yes | The type of saved query to list. Supported values are `Contact` and `ContactIndividual`. `Individual`, the name the CRM uses, is also accepted. Matching ignores case, and numeric query type values are rejected. |
+| `filter` | `string` | No | Text matched against each query's name and description. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  queryType?: string | number | null,
+  isPrivate?: boolean | string | null,
+  isBestPractice?: boolean | string | null,
+  selectedResultFields?: (string | number | null)[] | null,
+  createdDateTimeUtc?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  lastExecutionUtc?: string | number | null,
+  lastResultCount?: number | string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`savedQueries.run`
+
+Run a saved query and get one page of the matching records. The filter comes from the saved query. fields picks the columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.savedQueries.run({
+	queryType: 'Contact',
+	queryId: 4821,
+	skip: 0,
+	take: 25,
+	body: {
+		sortBy: 'Id',
+		descending: false,
+		fields: ['Id'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryType` | `string \| number` | Yes | The type of the saved query: `Contact` or `ContactIndividual` (`Individual` is also accepted). It must match the `queryType` the query was saved as. Matching ignores case, and numeric values are rejected. |
+| `queryId` | `string \| number` | Yes | The `id` of the saved query, from List Saved Queries. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sortBy?: string,
+  descending?: boolean,
+  fields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| number \| null)[] \| null` | No | — |
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item?: {
+    id?: string | number | null,
+    contactId?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    isPrimary?: boolean | string | null,
+    contactMethods?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null,
+      isOptedIn?: boolean | string | null,
+      isPrimary?: boolean | string | null
+    }[] | null
+  } | null,
+  values?: (number | string | number | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

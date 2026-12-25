@@ -1,0 +1,1150 @@
+---
+title: "Zilliz API: Batch Jobs"
+sidebarTitle: "Batch Jobs"
+description: "Zilliz API reference for Batch Jobs: 12 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## backfill
+
+`batchJobs.backfill`
+
+Fill new fields of a collection from files. It is billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.backfill({
+	projectId: 'proj-0123456789abcdef01234',
+	body: { clusterId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clusterId: string | number,
+  dbName?: string,
+  collectionName?: string,
+  fields?: string[],
+  columnMapping?: Record<string, string>,
+  mode?: string,
+  resourceSize?: SMALL | MEDIUM | LARGE | XLARGE | 2XLARGE | 3XLARGE,
+  timeoutSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`batchJobs.cancel`
+
+Cancel a batch job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.cancel({ projectId: 'proj-0123456789abcdef01234', jobId: 'job-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `jobId` | `string \| number` | Yes | The batch job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  result?: {
+    volumeName?: string | null,
+    manifestPath?: string | null,
+    format?: string | null,
+    queryCount?: string | null,
+    hitCount?: string | null
+  } | null,
+  progress?: {
+    phase?: string | null,
+    queryCount?: string | null,
+    completedQueries?: string | null
+  } | null,
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  artifact?: {
+    volumeName?: string | null,
+    path?: string | null
+  } | null,
+  details?: {
+    dbName?: string | null,
+    collectionName?: string | null,
+    input?: {
+      type?: string | null,
+      volumeName?: string | null,
+      path?: string | null,
+      format?: string | null
+    } | null,
+    fields?: (string | null)[] | null,
+    columnMapping?: Record<string, string> | null,
+    mode?: string | null,
+    resourceSize?: string | null
+  } | null,
+  failureReason?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null,
+  precheckReport?: {
+    passed?: boolean | null,
+    dbName?: string | null,
+    collectionName?: string | null,
+    input?: string | null,
+    fields?: (string | null)[] | null,
+    columnMapping?: Record<string, string> | null,
+    requiredSourceColumns?: (string | null)[] | null,
+    errors?: {
+      code?: string | null,
+      sourceColumn?: string | null,
+      targetField?: string | null,
+      expectedType?: string | null,
+      actualType?: string | null,
+      message?: string | null
+    }[] | null,
+    checkedRows?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  submittedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cluster
+
+`batchJobs.cluster`
+
+Group the vectors in files into clusters. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.cluster({
+	projectId: 'proj-0123456789abcdef01234',
+	body: {
+		description: 'Daily vector processing job.',
+		regionId: 'aws-us-west-2',
+		input: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/input/data.parquet',
+			format: 'parquet',
+		},
+		output: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/output/results',
+			format: 'parquet',
+			writeMode: 'OVERWRITE',
+		},
+		resourceSize: 'medium',
+		timeoutSeconds: 3600,
+		primaryKeyField: 'id',
+		vectorField: 'embedding',
+		metric: 'L2',
+		numClusters: 8,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  regionId: string | number,
+  input: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  output: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  resourceSize?: string,
+  timeoutSeconds?: number,
+  primaryKeyField?: string,
+  vectorField: string,
+  metric: string,
+  numClusters: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dedupeByKey
+
+`batchJobs.dedupeByKey`
+
+Remove rows with the same primary key from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.dedupeByKey({
+	projectId: 'proj-0123456789abcdef01234',
+	body: {
+		description: 'Daily vector processing job.',
+		regionId: 'aws-us-west-2',
+		input: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/input/data.parquet',
+			format: 'parquet',
+		},
+		output: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/output/results',
+			format: 'parquet',
+			writeMode: 'OVERWRITE',
+		},
+		resourceSize: 'medium',
+		timeoutSeconds: 3600,
+		primaryKeyField: 'id',
+		keepBy: 'updated_at:max',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  regionId: string | number,
+  input: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  output: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  resourceSize?: string,
+  timeoutSeconds?: number,
+  primaryKeyField: string,
+  keepBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dedupeByVector
+
+`batchJobs.dedupeByVector`
+
+Remove rows with nearly the same vector from files. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.dedupeByVector({
+	projectId: 'proj-0123456789abcdef01234',
+	body: {
+		description: 'Daily vector processing job.',
+		regionId: 'aws-us-west-2',
+		input: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/input/data.parquet',
+			format: 'parquet',
+		},
+		output: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/output/results',
+			format: 'parquet',
+			writeMode: 'OVERWRITE',
+		},
+		resourceSize: 'medium',
+		timeoutSeconds: 3600,
+		primaryKeyField: 'id',
+		vectorField: 'embedding',
+		keepBy: 'updated_at:max',
+		metric: 'L2',
+		similarityThreshold: 0.1,
+		outputMode: 'DEDUPLICATED',
+		targetDedupRate: 0.2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  regionId: string | number,
+  input: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  output: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  resourceSize?: string,
+  timeoutSeconds?: number,
+  primaryKeyField?: string,
+  vectorField: string,
+  keepBy?: string,
+  metric: string,
+  similarityThreshold?: number,
+  outputMode?: string,
+  targetDedupRate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exactSearch
+
+`batchJobs.exactSearch`
+
+Run an exact search over the vectors in files. It is billed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.exactSearch({
+	projectId: 'proj-0123456789abcdef01234',
+	idempotencyKey: 'search-2026-12-01',
+	body: {
+		regionId: 'aws-us-west-2',
+		input: {
+			type: 'collection',
+			clusterId: 'in-example',
+			dbName: 'default',
+			collectionName: 'docs',
+			vectorField: 'embedding',
+		},
+		output: { type: 'volume', volumeName: 'results', path: 'ground-truth/run-01/' },
+		query: {
+			volumeName: 'queries',
+			paths: ['evaluation/queries/'],
+			vectorField: 'embedding',
+			metric: 'COSINE',
+			topK: 100,
+		},
+		resourceSize: 'SMALL',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | Project containing every input and output. |
+| `idempotencyKey` | `string` | Yes | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  regionId: string | number,
+  input: {
+    type: collection | volume,
+    volumeName?: string,
+    primaryKeyField?: string,
+    vectorField: string,
+    paths?: string[],
+    format?: parquet | json,
+    clusterId?: string | number,
+    dbName?: string,
+    collectionName?: string,
+    snapshotName?: string
+  },
+  output: {
+    type: volume,
+    volumeName: string,
+    path: string,
+    format?: parquet,
+    writeMode?: ERROR_IF_EXISTS
+  },
+  query: {
+    volumeName: string,
+    paths: string[],
+    format?: parquet | json,
+    primaryKeyField?: string,
+    vectorField: string,
+    metric: L2 | IP | COSINE,
+    topK?: number
+  },
+  resourceSize?: SMALL | MEDIUM | LARGE | XLARGE | 2XLARGE | 3XLARGE,
+  timeoutSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findAnomalies
+
+`batchJobs.findAnomalies`
+
+Find the rows in files whose vectors stand out. It is billed. output.writeMode OVERWRITE replaces the files that are already at the output path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.findAnomalies({
+	projectId: 'proj-0123456789abcdef01234',
+	body: {
+		description: 'Daily vector processing job.',
+		regionId: 'aws-us-west-2',
+		input: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/input/data.parquet',
+			format: 'parquet',
+		},
+		output: {
+			type: 'VOLUME',
+			volumeName: 'volume-xxxxxxxxxxxxxxxxxxx',
+			path: '/output/results',
+			format: 'parquet',
+			writeMode: 'OVERWRITE',
+		},
+		resourceSize: 'medium',
+		timeoutSeconds: 3600,
+		primaryKeyField: 'id',
+		vectorField: 'embedding',
+		outputWithFeatures: false,
+		topK: 100,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  regionId: string | number,
+  input: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  output: {
+    type: string,
+    volumeName: string,
+    path: string,
+    format?: parquet | json | lance | csv,
+    writeMode?: ERROR_IF_EXISTS | OVERWRITE
+  },
+  resourceSize?: string,
+  timeoutSeconds?: number,
+  primaryKeyField?: string,
+  vectorField: string,
+  outputWithFeatures?: boolean,
+  topK?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batchJobs.get`
+
+Get one batch job with its state and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.batchJobs.get({ projectId: 'proj-0123456789abcdef01234', jobId: 'job-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `jobId` | `string \| number` | Yes | The batch job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  result?: {
+    volumeName?: string | null,
+    manifestPath?: string | null,
+    format?: string | null,
+    queryCount?: string | null,
+    hitCount?: string | null
+  } | null,
+  progress?: {
+    phase?: string | null,
+    queryCount?: string | null,
+    completedQueries?: string | null
+  } | null,
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  artifact?: {
+    volumeName?: string | null,
+    path?: string | null
+  } | null,
+  details?: {
+    dbName?: string | null,
+    collectionName?: string | null,
+    input?: {
+      type?: string | null,
+      volumeName?: string | null,
+      path?: string | null,
+      format?: string | null
+    } | null,
+    fields?: (string | null)[] | null,
+    columnMapping?: Record<string, string> | null,
+    mode?: string | null,
+    resourceSize?: string | null
+  } | null,
+  failureReason?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null,
+  precheckReport?: {
+    passed?: boolean | null,
+    dbName?: string | null,
+    collectionName?: string | null,
+    input?: string | null,
+    fields?: (string | null)[] | null,
+    columnMapping?: Record<string, string> | null,
+    requiredSourceColumns?: (string | null)[] | null,
+    errors?: {
+      code?: string | null,
+      sourceColumn?: string | null,
+      targetField?: string | null,
+      expectedType?: string | null,
+      actualType?: string | null,
+      message?: string | null
+    }[] | null,
+    checkedRows?: number | string | null
+  } | null,
+  createdAt?: string | null,
+  submittedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batchJobs.list`
+
+List batch jobs. Batch jobs have to be turned on for your organization by Zilliz.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.batchJobs.list({ type: 'SPARK', regionId: 'aws-us-west-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `SPARK` | Yes | The job type. Currently only `SPARK` is supported. |
+| `regionId` | `string \| number` | Yes | The cloud region whose Spark batch jobs you want to list. |
+| `pageSize` | `number` | No | The number of jobs per page. The default value is 20 and the maximum value is 100. |
+| `createdAfter` | `string` | No | Optional ISO-8601 UTC lower bound on job creation time. |
+| `createdBefore` | `string` | No | Optional ISO-8601 UTC upper bound on job creation time. |
+| `pageToken` | `string` | No | Opaque cursor returned by the previous page. Omit it for the first page. |
+| `status` | `string` | No | Optional Spark batch job status filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  items?: {
+    jobId?: string | number | null,
+    projectId?: string | number | null,
+    type?: string | null,
+    description?: string | null,
+    status?: string | null,
+    regionId?: string | number | null,
+    clusterId?: string | number | null,
+    createdAt?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    durationSeconds?: number | string | null
+  }[] | null,
+  nextPageToken?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`batchJobs.listLogs`
+
+Read the log of a PySpark job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.batchJobs.listLogs({ projectId: 'proj-0123456789abcdef01234', jobId: 'job-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | Target project ID. |
+| `jobId` | `string \| number` | Yes | Spark batch job ID. |
+| `start` | `number` | No | Optional start timestamp in UTC epoch milliseconds. |
+| `end` | `number` | No | Optional end timestamp in UTC epoch milliseconds. |
+| `keyword` | `string` | No | Optional substring filter applied to log lines. |
+| `limit` | `number` | No | Maximum number of log lines to return (1 to 1000, default 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  applicationId?: string | number | null,
+  entries?: {
+    timestamp?: string | null,
+    pod?: string | null,
+    container?: string | null,
+    line?: string | null
+  }[] | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## precheckBackfill
+
+`batchJobs.precheckBackfill`
+
+Check whether files can fill new fields of a collection. It runs as a billed job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.precheckBackfill({
+	projectId: 'proj-0123456789abcdef01234',
+	body: { clusterId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clusterId: string | number,
+  dbName?: string,
+  collectionName?: string,
+  fields?: string[],
+  columnMapping?: Record<string, string>,
+  resourceSize?: SMALL | MEDIUM | LARGE | XLARGE | 2XLARGE | 3XLARGE,
+  timeoutSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runPyspark
+
+`batchJobs.runPyspark`
+
+Run your own PySpark code on Zilliz's compute. It is billed and can change the data it reaches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.batchJobs.runPyspark({
+	projectId: 'proj-0123456789abcdef01234',
+	body: {
+		regionId: 'aws-us-west-2',
+		artifact: { volumeName: 'incoming', path: 'jobs/clean.py' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | Target project ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Send the same key when you repeat this call. For about 25 hours, Zilliz then returns the first job instead of starting a second one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  regionId: string | number,
+  input?: {
+    type?: string,
+    volumeName?: string,
+    path?: string,
+    format?: string,
+    writeMode?: string
+  },
+  output?: {
+    type?: string,
+    volumeName?: string,
+    path?: string,
+    format?: string,
+    writeMode?: string
+  },
+  resourceSize?: string,
+  timeoutSeconds?: number,
+  artifact: {
+    volumeName: string,
+    path: string
+  },
+  arguments?: string[],
+  jobParameters?: Record<string, string>,
+  sparkConf?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | number | null,
+  projectId?: string | number | null,
+  type?: string | null,
+  description?: string | null,
+  status?: string | null,
+  regionId?: string | number | null,
+  clusterId?: string | number | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  durationSeconds?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

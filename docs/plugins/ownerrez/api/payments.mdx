@@ -1,0 +1,123 @@
+---
+title: "OwnerRez API: Payments"
+sidebarTitle: "Payments"
+description: "OwnerRez API reference for Payments: 2 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payments.get`
+
+Get one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.payments.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The payment unqiue Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `amount` | `number \| string \| null` | No | — |
+| `booking_id` | `string \| number \| null` | No | — |
+| `collected_utc` | `string \| number \| null` | No | — |
+| `deposits` | `object[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_deposited` | `boolean \| number \| string \| null` | No | — |
+| `total_fees` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deposits full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  deposit_id?: string | number | null,
+  deposited_utc?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_utc` | `string` | No | Filter for payments created or changed since a specific date (UTC). |
+| `booking_id` | `string \| number` | No | Filter for payments attached to a booking. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  booking_id?: string | number | null,
+  collected_utc?: string | number | null,
+  deposits?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    deposit_id?: string | number | null,
+    deposited_utc?: string | number | null
+  }[] | null,
+  description?: string | number | null,
+  is_deposited?: boolean | number | string | null,
+  total_fees?: number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

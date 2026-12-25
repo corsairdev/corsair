@@ -1,0 +1,541 @@
+---
+title: "Productive API: Contact Entries"
+sidebarTitle: "Contact Entries"
+description: "Productive API reference for Contact Entries: 6 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contactEntries.create`
+
+Add an email, phone number, website or address. For billing details, use contactEntries.updateBilling afterwards.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.contactEntries.create({
+	body: { email: 'hello@example.org', type: 'email', company_id: '55' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address?: string | null,
+  city?: string | null,
+  contactable_type?: person | company | invoice | subsidiary | organization | purchase_order | invoice_template,
+  country?: string | null,
+  email?: string | null,
+  name?: string,
+  phone?: string | null,
+  state?: string | null,
+  type?: address | email | phone | website | bill_from | bill_to,
+  website?: string | null,
+  zipcode?: string | null,
+  company_id?: string | number,
+  person_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    address?: string | null | null,
+    billing_address?: boolean | null | null,
+    billing_email?: boolean | null | null,
+    city?: string | null | null,
+    contactable_type?: string | null,
+    country?: string | null | null,
+    email?: string | null | null,
+    external_id?: string | number | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    state?: string | null | null,
+    type?: string | null,
+    vat?: string | null | null,
+    website?: string | null | null,
+    zipcode?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contactEntries.get`
+
+Get a contact detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.contactEntries.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, company, person, invoice, subsidiary, purchase_order, invoice_template, proposal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    address?: string | null | null,
+    billing_address?: boolean | null | null,
+    billing_email?: boolean | null | null,
+    city?: string | null | null,
+    contactable_type?: string | null,
+    country?: string | null | null,
+    email?: string | null | null,
+    external_id?: string | number | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    state?: string | null | null,
+    type?: string | null,
+    vat?: string | null | null,
+    website?: string | null | null,
+    zipcode?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contactEntries.list`
+
+List emails, phone numbers and addresses of companies and people.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.contactEntries.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: id, company_id, contactable_id, contactable_type, invoice_id, person_id, subsidiary_id. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. |
+| `include` | `string[]` | No | Linked records to return in full: organization, company, person, invoice, subsidiary, purchase_order, invoice_template, proposal. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    address?: string | null | null,
+    billing_address?: boolean | null | null,
+    billing_email?: boolean | null | null,
+    city?: string | null | null,
+    contactable_type?: string | null,
+    country?: string | null | null,
+    email?: string | null | null,
+    external_id?: string | number | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    state?: string | null | null,
+    type?: string | null,
+    vat?: string | null | null,
+    website?: string | null | null,
+    zipcode?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contactEntries.remove`
+
+Delete a contact detail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.contactEntries.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`contactEntries.update`
+
+Change a contact detail. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.contactEntries.update({
+	id: '120',
+	body: { address: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address?: string | null,
+  city?: string | null,
+  contactable_type?: person | company | invoice | subsidiary | organization | purchase_order | invoice_template,
+  country?: string | null,
+  email?: string | null,
+  name?: string,
+  phone?: string | null,
+  state?: string | null,
+  type?: address | email | phone | website | bill_from | bill_to,
+  website?: string | null,
+  zipcode?: string | null,
+  company_id?: string | number,
+  person_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    address?: string | null | null,
+    billing_address?: boolean | null | null,
+    billing_email?: boolean | null | null,
+    city?: string | null | null,
+    contactable_type?: string | null,
+    country?: string | null | null,
+    email?: string | null | null,
+    external_id?: string | number | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    state?: string | null | null,
+    type?: string | null,
+    vat?: string | null | null,
+    website?: string | null | null,
+    zipcode?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBilling
+
+`contactEntries.updateBilling`
+
+Change the billing email, billing address or VAT number of a contact detail. Invoices go there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.contactEntries.updateBilling({
+	id: '120',
+	body: { billing_address: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_address?: boolean,
+  billing_email?: boolean,
+  vat?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    address?: string | null | null,
+    billing_address?: boolean | null | null,
+    billing_email?: boolean | null | null,
+    city?: string | null | null,
+    contactable_type?: string | null,
+    country?: string | null | null,
+    email?: string | null | null,
+    external_id?: string | number | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    state?: string | null | null,
+    type?: string | null,
+    vat?: string | null | null,
+    website?: string | null | null,
+    zipcode?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

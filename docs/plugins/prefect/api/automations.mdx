@@ -1,0 +1,3392 @@
+---
+title: "Prefect API: Automations"
+sidebarTitle: "Automations"
+description: "Prefect API reference for Automations: 8 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`automations.count`
+
+Count automations.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.automations.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  automations?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    created?: {
+      before_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    managed?: {
+      eq_?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`automations.create`
+
+Create an automation: a trigger and the actions to take. It is on unless enabled is false, and its actions can start or stop runs and send messages without asking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.automations.create({
+	body: {
+		name: 'Tell us when the load fails',
+		trigger: {
+			type: 'event',
+			posture: 'Reactive',
+			expect: ['prefect.flow-run.Failed'],
+			match: { 'prefect.resource.id': 'prefect.flow-run.*' },
+			threshold: 1,
+			within: 0,
+		},
+		actions: [{
+			type: 'send-notification',
+			block_document_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+			subject: 'Load failed',
+			body: '{{ flow_run.name }} failed',
+		}],
+		enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  enabled?: boolean,
+  trigger: {
+    type: event,
+    id?: string | number,
+    match?: Record<string, string | string[]>,
+    match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+    after?: string[],
+    expect?: string[],
+    for_each?: string[],
+    posture: Reactive | Proactive,
+    threshold?: number,
+    within?: number | string
+  } | {
+    type: metric,
+    id?: string | number,
+    match?: Record<string, string | string[]>,
+    match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+    posture?: Metric,
+    metric: {
+      name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+      threshold: number,
+      operator: < | <= |> |>=,
+      range?: number | string,
+      firing_for?: number | string
+    }
+  } | {
+    type: compound,
+    id?: string | number,
+    triggers: (
+      {
+        type: event,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        after?: string[],
+        expect?: string[],
+        for_each?: string[],
+        posture: Reactive | Proactive,
+        threshold?: number,
+        within?: number | string
+      } | {
+        type: metric,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        posture?: Metric,
+        metric: {
+          name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+          threshold: number,
+          operator: < | <= |> |>=,
+          range?: number | string,
+          firing_for?: number | string
+        }
+      } | JsonValue | {
+        type: sequence,
+        id?: string | number,
+        triggers: (
+          {
+            type: event,
+            id?: string | number,
+            match?: Record<string, string | string[]>,
+            match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+            after?: string[],
+            expect?: string[],
+            for_each?: string[],
+            posture: Reactive | Proactive,
+            threshold?: number,
+            within?: number | string
+          } | {
+            type: metric,
+            id?: string | number,
+            match?: Record<string, string | string[]>,
+            match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+            posture?: Metric,
+            metric: {
+              name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+              threshold: number,
+              operator: < | <= |> |>=,
+              range?: number | string,
+              firing_for?: number | string
+            }
+          } | JsonValue
+        )[],
+        within: number | string | null
+      }
+    )[],
+    within: number | string | null,
+    require: number | any | all
+  } | {
+    type: sequence,
+    id?: string | number,
+    triggers: (
+      {
+        type: event,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        after?: string[],
+        expect?: string[],
+        for_each?: string[],
+        posture: Reactive | Proactive,
+        threshold?: number,
+        within?: number | string
+      } | {
+        type: metric,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        posture?: Metric,
+        metric: {
+          name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+          threshold: number,
+          operator: < | <= |> |>=,
+          range?: number | string,
+          firing_for?: number | string
+        }
+      } | JsonValue
+    )[],
+    within: number | string | null
+  },
+  actions: (
+    {
+      type: do-nothing
+    } | {
+      type: run-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null,
+      parameters?: Record<string, JsonValue> | null,
+      job_variables?: Record<string, JsonValue> | null,
+      schedule_after?: number | string
+    } | {
+      type: run-execution-plan,
+      parameters?: Record<string, JsonValue> | null,
+      flow_id: string | number
+    } | {
+      type: pause-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: resume-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: pause-schedule-for-flow-run,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type: resume-schedule-for-flow-run,
+      deployment_id: string | number,
+      schedule_id: string | number
+    } | {
+      type: cancel-flow-run,
+      force?: boolean
+    } | {
+      type: delete-flow-run
+    } | {
+      type: change-flow-run-state,
+      force?: boolean,
+      name?: string | null,
+      state: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+      message?: string | null
+    } | {
+      type: pause-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: resume-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: send-notification,
+      block_document_id: string | number,
+      subject?: string,
+      body: string
+    } | {
+      type: call-webhook,
+      block_document_id: string | number,
+      payload?: string
+    } | {
+      type: pause-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: resume-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: suspend-flow-run,
+      force?: boolean
+    } | {
+      type: resume-flow-run
+    } | {
+      type: declare-incident
+    } | {
+      type: pause-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: resume-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: sla-violation,
+      source?: inferred,
+      deployment_id?: string | number | null,
+      sla_severity?: minor | low | moderate | high | critical,
+      sla_payload?: Record<string, string | boolean | number | number>
+    } | {
+      type: send-email-notification,
+      block_document_id?: string | number,
+      subject?: string,
+      body: string,
+      body_format?: text | html,
+      emails: string[]
+    } | {
+      type: prefect-notification,
+      notification_type: string,
+      message: string
+    } | {
+      type: archive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: unarchive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: send-slack-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-teams-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-run-notifications,
+      sends?: states | outputs
+    }
+  )[],
+  actions_on_trigger?: (
+    {
+      type: do-nothing
+    } | {
+      type: run-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null,
+      parameters?: Record<string, JsonValue> | null,
+      job_variables?: Record<string, JsonValue> | null,
+      schedule_after?: number | string
+    } | {
+      type: run-execution-plan,
+      parameters?: Record<string, JsonValue> | null,
+      flow_id: string | number
+    } | {
+      type: pause-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: resume-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: pause-schedule-for-flow-run,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type: resume-schedule-for-flow-run,
+      deployment_id: string | number,
+      schedule_id: string | number
+    } | {
+      type: cancel-flow-run,
+      force?: boolean
+    } | {
+      type: delete-flow-run
+    } | {
+      type: change-flow-run-state,
+      force?: boolean,
+      name?: string | null,
+      state: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+      message?: string | null
+    } | {
+      type: pause-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: resume-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: send-notification,
+      block_document_id: string | number,
+      subject?: string,
+      body: string
+    } | {
+      type: call-webhook,
+      block_document_id: string | number,
+      payload?: string
+    } | {
+      type: pause-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: resume-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: suspend-flow-run,
+      force?: boolean
+    } | {
+      type: resume-flow-run
+    } | {
+      type: declare-incident
+    } | {
+      type: pause-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: resume-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: sla-violation,
+      source?: inferred,
+      deployment_id?: string | number | null,
+      sla_severity?: minor | low | moderate | high | critical,
+      sla_payload?: Record<string, string | boolean | number | number>
+    } | {
+      type: send-email-notification,
+      block_document_id?: string | number,
+      subject?: string,
+      body: string,
+      body_format?: text | html,
+      emails: string[]
+    } | {
+      type: prefect-notification,
+      notification_type: string,
+      message: string
+    } | {
+      type: archive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: unarchive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: send-slack-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-teams-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-run-notifications,
+      sends?: states | outputs
+    }
+  )[],
+  actions_on_resolve?: (
+    {
+      type: do-nothing
+    } | {
+      type: run-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null,
+      parameters?: Record<string, JsonValue> | null,
+      job_variables?: Record<string, JsonValue> | null,
+      schedule_after?: number | string
+    } | {
+      type: run-execution-plan,
+      parameters?: Record<string, JsonValue> | null,
+      flow_id: string | number
+    } | {
+      type: pause-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: resume-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: pause-schedule-for-flow-run,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type: resume-schedule-for-flow-run,
+      deployment_id: string | number,
+      schedule_id: string | number
+    } | {
+      type: cancel-flow-run,
+      force?: boolean
+    } | {
+      type: delete-flow-run
+    } | {
+      type: change-flow-run-state,
+      force?: boolean,
+      name?: string | null,
+      state: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+      message?: string | null
+    } | {
+      type: pause-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: resume-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: send-notification,
+      block_document_id: string | number,
+      subject?: string,
+      body: string
+    } | {
+      type: call-webhook,
+      block_document_id: string | number,
+      payload?: string
+    } | {
+      type: pause-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: resume-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: suspend-flow-run,
+      force?: boolean
+    } | {
+      type: resume-flow-run
+    } | {
+      type: declare-incident
+    } | {
+      type: pause-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: resume-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: sla-violation,
+      source?: inferred,
+      deployment_id?: string | number | null,
+      sla_severity?: minor | low | moderate | high | critical,
+      sla_payload?: Record<string, string | boolean | number | number>
+    } | {
+      type: send-email-notification,
+      block_document_id?: string | number,
+      subject?: string,
+      body: string,
+      body_format?: text | html,
+      emails: string[]
+    } | {
+      type: prefect-notification,
+      notification_type: string,
+      message: string
+    } | {
+      type: archive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: unarchive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: send-slack-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-teams-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-run-notifications,
+      sends?: states | outputs
+    }
+  )[],
+  labels?: Record<string, boolean | number | number | string> | null,
+  tags?: string[],
+  owner_resource?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `actions_on_trigger` | `object[] \| null` | No | — |
+| `actions_on_resolve` | `object[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | number | null,
+  match?: Record<string, string | (string | null)[]> | null,
+  match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+  after?: (string | null)[] | null,
+  expect?: (string | null)[] | null,
+  for_each?: (string | null)[] | null,
+  posture?: string | null,
+  threshold?: number | string | null,
+  within?: number | string | null
+} | {
+  type?: string | null,
+  id?: string | number | null,
+  match?: Record<string, string | (string | null)[]> | null,
+  match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+  posture?: string | null,
+  metric?: {
+    name?: string | null,
+    threshold?: number | string | null,
+    operator?: string | null,
+    range?: number | string | null,
+    firing_for?: number | string | null
+  } | null
+} | {
+  type?: string | null,
+  id?: string | number | null,
+  triggers?: (
+    {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      after?: (string | null)[] | null,
+      expect?: (string | null)[] | null,
+      for_each?: (string | null)[] | null,
+      posture?: string | null,
+      threshold?: number | string | null,
+      within?: number | string | null
+    } | {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      posture?: string | null,
+      metric?: {
+        name?: string | null,
+        threshold?: number | string | null,
+        operator?: string | null,
+        range?: number | string | null,
+        firing_for?: number | string | null
+      } | null
+    } | JsonValue | {
+      type?: string | null,
+      id?: string | number | null,
+      triggers?: (
+        {
+          type?: string | null,
+          id?: string | number | null,
+          match?: Record<string, string | (string | null)[]> | null,
+          match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+          after?: (string | null)[] | null,
+          expect?: (string | null)[] | null,
+          for_each?: (string | null)[] | null,
+          posture?: string | null,
+          threshold?: number | string | null,
+          within?: number | string | null
+        } | {
+          type?: string | null,
+          id?: string | number | null,
+          match?: Record<string, string | (string | null)[]> | null,
+          match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+          posture?: string | null,
+          metric?: {
+            name?: string | null,
+            threshold?: number | string | null,
+            operator?: string | null,
+            range?: number | string | null,
+            firing_for?: number | string | null
+          } | null
+        } | JsonValue
+      )[] | null,
+      within?: number | string | null | null
+    }
+  )[] | null,
+  within?: number | string | null | null,
+  require?: number | string | string | null
+} | {
+  type?: string | null,
+  id?: string | number | null,
+  triggers?: (
+    {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      after?: (string | null)[] | null,
+      expect?: (string | null)[] | null,
+      for_each?: (string | null)[] | null,
+      posture?: string | null,
+      threshold?: number | string | null,
+      within?: number | string | null
+    } | {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      posture?: string | null,
+      metric?: {
+        name?: string | null,
+        threshold?: number | string | null,
+        operator?: string | null,
+        range?: number | string | null,
+        firing_for?: number | string | null
+      } | null
+    } | JsonValue
+  )[] | null,
+  within?: number | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    job_variables?: Record<string, JsonValue> | null | null,
+    schedule_after?: number | string | null
+  } | {
+    type?: string | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    flow_id?: string | number | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null | null,
+    schedule_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null,
+    schedule_id?: string | number | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    force?: boolean | null,
+    name?: string | null | null,
+    state?: string | null,
+    message?: string | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    payload?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    sla_severity?: string | null,
+    sla_payload?: Record<string, string | boolean | number | string> | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null,
+    body_format?: string | null,
+    emails?: (string | null)[] | null
+  } | {
+    type?: string | null,
+    notification_type?: string | null,
+    message?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    sends?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions_on_trigger full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    job_variables?: Record<string, JsonValue> | null | null,
+    schedule_after?: number | string | null
+  } | {
+    type?: string | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    flow_id?: string | number | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null | null,
+    schedule_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null,
+    schedule_id?: string | number | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    force?: boolean | null,
+    name?: string | null | null,
+    state?: string | null,
+    message?: string | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    payload?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    sla_severity?: string | null,
+    sla_payload?: Record<string, string | boolean | number | string> | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null,
+    body_format?: string | null,
+    emails?: (string | null)[] | null
+  } | {
+    type?: string | null,
+    notification_type?: string | null,
+    message?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    sends?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions_on_resolve full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    job_variables?: Record<string, JsonValue> | null | null,
+    schedule_after?: number | string | null
+  } | {
+    type?: string | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    flow_id?: string | number | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null | null,
+    schedule_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null,
+    schedule_id?: string | number | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    force?: boolean | null,
+    name?: string | null | null,
+    state?: string | null,
+    message?: string | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    payload?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    sla_severity?: string | null,
+    sla_payload?: Record<string, string | boolean | number | string> | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null,
+    body_format?: string | null,
+    emails?: (string | null)[] | null
+  } | {
+    type?: string | null,
+    notification_type?: string | null,
+    message?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    sends?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  actor_id?: string | number | null,
+  handle?: string | null,
+  user_id?: string | number | null | null,
+  bot_id?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Get one automation with its trigger and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.automations.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `actions_on_trigger` | `object[] \| null` | No | — |
+| `actions_on_resolve` | `object[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | number | null,
+  match?: Record<string, string | (string | null)[]> | null,
+  match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+  after?: (string | null)[] | null,
+  expect?: (string | null)[] | null,
+  for_each?: (string | null)[] | null,
+  posture?: string | null,
+  threshold?: number | string | null,
+  within?: number | string | null
+} | {
+  type?: string | null,
+  id?: string | number | null,
+  match?: Record<string, string | (string | null)[]> | null,
+  match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+  posture?: string | null,
+  metric?: {
+    name?: string | null,
+    threshold?: number | string | null,
+    operator?: string | null,
+    range?: number | string | null,
+    firing_for?: number | string | null
+  } | null
+} | {
+  type?: string | null,
+  id?: string | number | null,
+  triggers?: (
+    {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      after?: (string | null)[] | null,
+      expect?: (string | null)[] | null,
+      for_each?: (string | null)[] | null,
+      posture?: string | null,
+      threshold?: number | string | null,
+      within?: number | string | null
+    } | {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      posture?: string | null,
+      metric?: {
+        name?: string | null,
+        threshold?: number | string | null,
+        operator?: string | null,
+        range?: number | string | null,
+        firing_for?: number | string | null
+      } | null
+    } | JsonValue | {
+      type?: string | null,
+      id?: string | number | null,
+      triggers?: (
+        {
+          type?: string | null,
+          id?: string | number | null,
+          match?: Record<string, string | (string | null)[]> | null,
+          match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+          after?: (string | null)[] | null,
+          expect?: (string | null)[] | null,
+          for_each?: (string | null)[] | null,
+          posture?: string | null,
+          threshold?: number | string | null,
+          within?: number | string | null
+        } | {
+          type?: string | null,
+          id?: string | number | null,
+          match?: Record<string, string | (string | null)[]> | null,
+          match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+          posture?: string | null,
+          metric?: {
+            name?: string | null,
+            threshold?: number | string | null,
+            operator?: string | null,
+            range?: number | string | null,
+            firing_for?: number | string | null
+          } | null
+        } | JsonValue
+      )[] | null,
+      within?: number | string | null | null
+    }
+  )[] | null,
+  within?: number | string | null | null,
+  require?: number | string | string | null
+} | {
+  type?: string | null,
+  id?: string | number | null,
+  triggers?: (
+    {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      after?: (string | null)[] | null,
+      expect?: (string | null)[] | null,
+      for_each?: (string | null)[] | null,
+      posture?: string | null,
+      threshold?: number | string | null,
+      within?: number | string | null
+    } | {
+      type?: string | null,
+      id?: string | number | null,
+      match?: Record<string, string | (string | null)[]> | null,
+      match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+      posture?: string | null,
+      metric?: {
+        name?: string | null,
+        threshold?: number | string | null,
+        operator?: string | null,
+        range?: number | string | null,
+        firing_for?: number | string | null
+      } | null
+    } | JsonValue
+  )[] | null,
+  within?: number | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    job_variables?: Record<string, JsonValue> | null | null,
+    schedule_after?: number | string | null
+  } | {
+    type?: string | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    flow_id?: string | number | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null | null,
+    schedule_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null,
+    schedule_id?: string | number | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    force?: boolean | null,
+    name?: string | null | null,
+    state?: string | null,
+    message?: string | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    payload?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    sla_severity?: string | null,
+    sla_payload?: Record<string, string | boolean | number | string> | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null,
+    body_format?: string | null,
+    emails?: (string | null)[] | null
+  } | {
+    type?: string | null,
+    notification_type?: string | null,
+    message?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    sends?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions_on_trigger full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    job_variables?: Record<string, JsonValue> | null | null,
+    schedule_after?: number | string | null
+  } | {
+    type?: string | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    flow_id?: string | number | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null | null,
+    schedule_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null,
+    schedule_id?: string | number | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    force?: boolean | null,
+    name?: string | null | null,
+    state?: string | null,
+    message?: string | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    payload?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    sla_severity?: string | null,
+    sla_payload?: Record<string, string | boolean | number | string> | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null,
+    body_format?: string | null,
+    emails?: (string | null)[] | null
+  } | {
+    type?: string | null,
+    notification_type?: string | null,
+    message?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    sends?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions_on_resolve full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    job_variables?: Record<string, JsonValue> | null | null,
+    schedule_after?: number | string | null
+  } | {
+    type?: string | null,
+    parameters?: Record<string, JsonValue> | null | null,
+    flow_id?: string | number | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null | null,
+    schedule_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    deployment_id?: string | number | null,
+    schedule_id?: string | number | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    force?: boolean | null,
+    name?: string | null | null,
+    state?: string | null,
+    message?: string | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_queue_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    payload?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    automation_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    force?: boolean | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    work_pool_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    deployment_id?: string | number | null | null,
+    sla_severity?: string | null,
+    sla_payload?: Record<string, string | boolean | number | string> | null
+  } | {
+    type?: string | null,
+    block_document_id?: string | number | null,
+    subject?: string | null,
+    body?: string | null,
+    body_format?: string | null,
+    emails?: (string | null)[] | null
+  } | {
+    type?: string | null,
+    notification_type?: string | null,
+    message?: string | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    flow_id?: string | number | null | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    channel_id?: string | number | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    sends?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  actor_id?: string | number | null,
+  handle?: string | null,
+  user_id?: string | number | null | null,
+  bot_id?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List automations. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.automations.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sort?: CREATED_DESC | UPDATED_DESC | NAME_ASC | NAME_DESC,
+  offset?: number,
+  automations?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    created?: {
+      before_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    managed?: {
+      eq_?: boolean | null
+    } | null
+  } | null,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  trigger?: {
+    type?: string | null,
+    id?: string | number | null,
+    match?: Record<string, string | (string | null)[]> | null,
+    match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+    after?: (string | null)[] | null,
+    expect?: (string | null)[] | null,
+    for_each?: (string | null)[] | null,
+    posture?: string | null,
+    threshold?: number | string | null,
+    within?: number | string | null
+  } | {
+    type?: string | null,
+    id?: string | number | null,
+    match?: Record<string, string | (string | null)[]> | null,
+    match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+    posture?: string | null,
+    metric?: {
+      name?: string | null,
+      threshold?: number | string | null,
+      operator?: string | null,
+      range?: number | string | null,
+      firing_for?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | number | null,
+    triggers?: (
+      {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        after?: (string | null)[] | null,
+        expect?: (string | null)[] | null,
+        for_each?: (string | null)[] | null,
+        posture?: string | null,
+        threshold?: number | string | null,
+        within?: number | string | null
+      } | {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        posture?: string | null,
+        metric?: {
+          name?: string | null,
+          threshold?: number | string | null,
+          operator?: string | null,
+          range?: number | string | null,
+          firing_for?: number | string | null
+        } | null
+      } | JsonValue | {
+        type?: string | null,
+        id?: string | number | null,
+        triggers?: (
+          {
+            type?: string | null,
+            id?: string | number | null,
+            match?: Record<string, string | (string | null)[]> | null,
+            match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+            after?: (string | null)[] | null,
+            expect?: (string | null)[] | null,
+            for_each?: (string | null)[] | null,
+            posture?: string | null,
+            threshold?: number | string | null,
+            within?: number | string | null
+          } | {
+            type?: string | null,
+            id?: string | number | null,
+            match?: Record<string, string | (string | null)[]> | null,
+            match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+            posture?: string | null,
+            metric?: {
+              name?: string | null,
+              threshold?: number | string | null,
+              operator?: string | null,
+              range?: number | string | null,
+              firing_for?: number | string | null
+            } | null
+          } | JsonValue
+        )[] | null,
+        within?: number | string | null | null
+      }
+    )[] | null,
+    within?: number | string | null | null,
+    require?: number | string | string | null
+  } | {
+    type?: string | null,
+    id?: string | number | null,
+    triggers?: (
+      {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        after?: (string | null)[] | null,
+        expect?: (string | null)[] | null,
+        for_each?: (string | null)[] | null,
+        posture?: string | null,
+        threshold?: number | string | null,
+        within?: number | string | null
+      } | {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        posture?: string | null,
+        metric?: {
+          name?: string | null,
+          threshold?: number | string | null,
+          operator?: string | null,
+          range?: number | string | null,
+          firing_for?: number | string | null
+        } | null
+      } | JsonValue
+    )[] | null,
+    within?: number | string | null | null
+  } | null,
+  actions?: (
+    {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      job_variables?: Record<string, JsonValue> | null | null,
+      schedule_after?: number | string | null
+    } | {
+      type?: string | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      flow_id?: string | number | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null | null,
+      schedule_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      force?: boolean | null,
+      name?: string | null | null,
+      state?: string | null,
+      message?: string | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      payload?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      sla_severity?: string | null,
+      sla_payload?: Record<string, string | boolean | number | string> | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null,
+      body_format?: string | null,
+      emails?: (string | null)[] | null
+    } | {
+      type?: string | null,
+      notification_type?: string | null,
+      message?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      sends?: string | null
+    }
+  )[] | null,
+  actions_on_trigger?: (
+    {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      job_variables?: Record<string, JsonValue> | null | null,
+      schedule_after?: number | string | null
+    } | {
+      type?: string | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      flow_id?: string | number | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null | null,
+      schedule_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      force?: boolean | null,
+      name?: string | null | null,
+      state?: string | null,
+      message?: string | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      payload?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      sla_severity?: string | null,
+      sla_payload?: Record<string, string | boolean | number | string> | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null,
+      body_format?: string | null,
+      emails?: (string | null)[] | null
+    } | {
+      type?: string | null,
+      notification_type?: string | null,
+      message?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      sends?: string | null
+    }
+  )[] | null,
+  actions_on_resolve?: (
+    {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      job_variables?: Record<string, JsonValue> | null | null,
+      schedule_after?: number | string | null
+    } | {
+      type?: string | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      flow_id?: string | number | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null | null,
+      schedule_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      force?: boolean | null,
+      name?: string | null | null,
+      state?: string | null,
+      message?: string | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      payload?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      sla_severity?: string | null,
+      sla_payload?: Record<string, string | boolean | number | string> | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null,
+      body_format?: string | null,
+      emails?: (string | null)[] | null
+    } | {
+      type?: string | null,
+      notification_type?: string | null,
+      message?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      sends?: string | null
+    }
+  )[] | null,
+  labels?: Record<string, boolean | number | string | string> | null | null,
+  tags?: (string | null)[] | null,
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account?: string | null,
+  workspace?: string | null,
+  actor?: {
+    actor_id?: string | number | null,
+    handle?: string | null,
+    user_id?: string | number | null | null,
+    bot_id?: string | number | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByResource
+
+`automations.listByResource`
+
+List the automations that involve a resource, such as `prefect.deployment.` and its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.automations.listByResource({ resource_id: 'prefect.deployment.9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  trigger?: {
+    type?: string | null,
+    id?: string | number | null,
+    match?: Record<string, string | (string | null)[]> | null,
+    match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+    after?: (string | null)[] | null,
+    expect?: (string | null)[] | null,
+    for_each?: (string | null)[] | null,
+    posture?: string | null,
+    threshold?: number | string | null,
+    within?: number | string | null
+  } | {
+    type?: string | null,
+    id?: string | number | null,
+    match?: Record<string, string | (string | null)[]> | null,
+    match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+    posture?: string | null,
+    metric?: {
+      name?: string | null,
+      threshold?: number | string | null,
+      operator?: string | null,
+      range?: number | string | null,
+      firing_for?: number | string | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | number | null,
+    triggers?: (
+      {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        after?: (string | null)[] | null,
+        expect?: (string | null)[] | null,
+        for_each?: (string | null)[] | null,
+        posture?: string | null,
+        threshold?: number | string | null,
+        within?: number | string | null
+      } | {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        posture?: string | null,
+        metric?: {
+          name?: string | null,
+          threshold?: number | string | null,
+          operator?: string | null,
+          range?: number | string | null,
+          firing_for?: number | string | null
+        } | null
+      } | JsonValue | {
+        type?: string | null,
+        id?: string | number | null,
+        triggers?: (
+          {
+            type?: string | null,
+            id?: string | number | null,
+            match?: Record<string, string | (string | null)[]> | null,
+            match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+            after?: (string | null)[] | null,
+            expect?: (string | null)[] | null,
+            for_each?: (string | null)[] | null,
+            posture?: string | null,
+            threshold?: number | string | null,
+            within?: number | string | null
+          } | {
+            type?: string | null,
+            id?: string | number | null,
+            match?: Record<string, string | (string | null)[]> | null,
+            match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+            posture?: string | null,
+            metric?: {
+              name?: string | null,
+              threshold?: number | string | null,
+              operator?: string | null,
+              range?: number | string | null,
+              firing_for?: number | string | null
+            } | null
+          } | JsonValue
+        )[] | null,
+        within?: number | string | null | null
+      }
+    )[] | null,
+    within?: number | string | null | null,
+    require?: number | string | string | null
+  } | {
+    type?: string | null,
+    id?: string | number | null,
+    triggers?: (
+      {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        after?: (string | null)[] | null,
+        expect?: (string | null)[] | null,
+        for_each?: (string | null)[] | null,
+        posture?: string | null,
+        threshold?: number | string | null,
+        within?: number | string | null
+      } | {
+        type?: string | null,
+        id?: string | number | null,
+        match?: Record<string, string | (string | null)[]> | null,
+        match_related?: Record<string, string | (string | null)[]> | Record<string, string | (JsonValue | null)[]>[] | null,
+        posture?: string | null,
+        metric?: {
+          name?: string | null,
+          threshold?: number | string | null,
+          operator?: string | null,
+          range?: number | string | null,
+          firing_for?: number | string | null
+        } | null
+      } | JsonValue
+    )[] | null,
+    within?: number | string | null | null
+  } | null,
+  actions?: (
+    {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      job_variables?: Record<string, JsonValue> | null | null,
+      schedule_after?: number | string | null
+    } | {
+      type?: string | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      flow_id?: string | number | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null | null,
+      schedule_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      force?: boolean | null,
+      name?: string | null | null,
+      state?: string | null,
+      message?: string | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      payload?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      sla_severity?: string | null,
+      sla_payload?: Record<string, string | boolean | number | string> | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null,
+      body_format?: string | null,
+      emails?: (string | null)[] | null
+    } | {
+      type?: string | null,
+      notification_type?: string | null,
+      message?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      sends?: string | null
+    }
+  )[] | null,
+  actions_on_trigger?: (
+    {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      job_variables?: Record<string, JsonValue> | null | null,
+      schedule_after?: number | string | null
+    } | {
+      type?: string | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      flow_id?: string | number | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null | null,
+      schedule_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      force?: boolean | null,
+      name?: string | null | null,
+      state?: string | null,
+      message?: string | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      payload?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      sla_severity?: string | null,
+      sla_payload?: Record<string, string | boolean | number | string> | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null,
+      body_format?: string | null,
+      emails?: (string | null)[] | null
+    } | {
+      type?: string | null,
+      notification_type?: string | null,
+      message?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      sends?: string | null
+    }
+  )[] | null,
+  actions_on_resolve?: (
+    {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      job_variables?: Record<string, JsonValue> | null | null,
+      schedule_after?: number | string | null
+    } | {
+      type?: string | null,
+      parameters?: Record<string, JsonValue> | null | null,
+      flow_id?: string | number | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null | null,
+      schedule_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      force?: boolean | null,
+      name?: string | null | null,
+      state?: string | null,
+      message?: string | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_queue_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      payload?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      automation_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      force?: boolean | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      work_pool_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      deployment_id?: string | number | null | null,
+      sla_severity?: string | null,
+      sla_payload?: Record<string, string | boolean | number | string> | null
+    } | {
+      type?: string | null,
+      block_document_id?: string | number | null,
+      subject?: string | null,
+      body?: string | null,
+      body_format?: string | null,
+      emails?: (string | null)[] | null
+    } | {
+      type?: string | null,
+      notification_type?: string | null,
+      message?: string | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      source?: string | null,
+      flow_id?: string | number | null | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      channel_id?: string | number | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      sends?: string | null
+    }
+  )[] | null,
+  labels?: Record<string, boolean | number | string | string> | null | null,
+  tags?: (string | null)[] | null,
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account?: string | null,
+  workspace?: string | null,
+  actor?: {
+    actor_id?: string | number | null,
+    handle?: string | null,
+    user_id?: string | number | null | null,
+    bot_id?: string | number | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`automations.remove`
+
+Delete an automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.automations.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`automations.replace`
+
+Replace an automation. Everything you leave out goes back to its default, so read it with automations.get, change that record and send it back whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.automations.replace({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		name: 'Tell us when the load fails',
+		trigger: {
+			type: 'event',
+			posture: 'Reactive',
+			expect: ['prefect.flow-run.Failed'],
+			match: { 'prefect.resource.id': 'prefect.flow-run.*' },
+			threshold: 1,
+			within: 0,
+		},
+		actions: [{
+			type: 'send-notification',
+			block_document_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+			subject: 'Load failed',
+			body: '{{ flow_run.name }} failed',
+		}],
+		enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  enabled: boolean,
+  trigger: {
+    type: event,
+    id?: string | number,
+    match?: Record<string, string | string[]>,
+    match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+    after?: string[],
+    expect?: string[],
+    for_each?: string[],
+    posture: Reactive | Proactive,
+    threshold?: number,
+    within?: number | string
+  } | {
+    type: metric,
+    id?: string | number,
+    match?: Record<string, string | string[]>,
+    match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+    posture?: Metric,
+    metric: {
+      name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+      threshold: number,
+      operator: < | <= |> |>=,
+      range?: number | string,
+      firing_for?: number | string
+    }
+  } | {
+    type: compound,
+    id?: string | number,
+    triggers: (
+      {
+        type: event,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        after?: string[],
+        expect?: string[],
+        for_each?: string[],
+        posture: Reactive | Proactive,
+        threshold?: number,
+        within?: number | string
+      } | {
+        type: metric,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        posture?: Metric,
+        metric: {
+          name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+          threshold: number,
+          operator: < | <= |> |>=,
+          range?: number | string,
+          firing_for?: number | string
+        }
+      } | JsonValue | {
+        type: sequence,
+        id?: string | number,
+        triggers: (
+          {
+            type: event,
+            id?: string | number,
+            match?: Record<string, string | string[]>,
+            match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+            after?: string[],
+            expect?: string[],
+            for_each?: string[],
+            posture: Reactive | Proactive,
+            threshold?: number,
+            within?: number | string
+          } | {
+            type: metric,
+            id?: string | number,
+            match?: Record<string, string | string[]>,
+            match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+            posture?: Metric,
+            metric: {
+              name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+              threshold: number,
+              operator: < | <= |> |>=,
+              range?: number | string,
+              firing_for?: number | string
+            }
+          } | JsonValue
+        )[],
+        within: number | string | null
+      }
+    )[],
+    within: number | string | null,
+    require: number | any | all
+  } | {
+    type: sequence,
+    id?: string | number,
+    triggers: (
+      {
+        type: event,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        after?: string[],
+        expect?: string[],
+        for_each?: string[],
+        posture: Reactive | Proactive,
+        threshold?: number,
+        within?: number | string
+      } | {
+        type: metric,
+        id?: string | number,
+        match?: Record<string, string | string[]>,
+        match_related?: Record<string, string | string[]> | Record<string, string | JsonValue[]>[],
+        posture?: Metric,
+        metric: {
+          name: lateness | duration | successes | volume | sla_violations | sla_violations_by_severity | concurrency_cancellations,
+          threshold: number,
+          operator: < | <= |> |>=,
+          range?: number | string,
+          firing_for?: number | string
+        }
+      } | JsonValue
+    )[],
+    within: number | string | null
+  },
+  actions: (
+    {
+      type: do-nothing
+    } | {
+      type: run-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null,
+      parameters?: Record<string, JsonValue> | null,
+      job_variables?: Record<string, JsonValue> | null,
+      schedule_after?: number | string
+    } | {
+      type: run-execution-plan,
+      parameters?: Record<string, JsonValue> | null,
+      flow_id: string | number
+    } | {
+      type: pause-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: resume-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: pause-schedule-for-flow-run,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type: resume-schedule-for-flow-run,
+      deployment_id: string | number,
+      schedule_id: string | number
+    } | {
+      type: cancel-flow-run,
+      force?: boolean
+    } | {
+      type: delete-flow-run
+    } | {
+      type: change-flow-run-state,
+      force?: boolean,
+      name?: string | null,
+      state: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+      message?: string | null
+    } | {
+      type: pause-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: resume-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: send-notification,
+      block_document_id: string | number,
+      subject?: string,
+      body: string
+    } | {
+      type: call-webhook,
+      block_document_id: string | number,
+      payload?: string
+    } | {
+      type: pause-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: resume-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: suspend-flow-run,
+      force?: boolean
+    } | {
+      type: resume-flow-run
+    } | {
+      type: declare-incident
+    } | {
+      type: pause-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: resume-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: sla-violation,
+      source?: inferred,
+      deployment_id?: string | number | null,
+      sla_severity?: minor | low | moderate | high | critical,
+      sla_payload?: Record<string, string | boolean | number | number>
+    } | {
+      type: send-email-notification,
+      block_document_id?: string | number,
+      subject?: string,
+      body: string,
+      body_format?: text | html,
+      emails: string[]
+    } | {
+      type: prefect-notification,
+      notification_type: string,
+      message: string
+    } | {
+      type: archive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: unarchive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: send-slack-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-teams-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-run-notifications,
+      sends?: states | outputs
+    }
+  )[],
+  actions_on_trigger?: (
+    {
+      type: do-nothing
+    } | {
+      type: run-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null,
+      parameters?: Record<string, JsonValue> | null,
+      job_variables?: Record<string, JsonValue> | null,
+      schedule_after?: number | string
+    } | {
+      type: run-execution-plan,
+      parameters?: Record<string, JsonValue> | null,
+      flow_id: string | number
+    } | {
+      type: pause-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: resume-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: pause-schedule-for-flow-run,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type: resume-schedule-for-flow-run,
+      deployment_id: string | number,
+      schedule_id: string | number
+    } | {
+      type: cancel-flow-run,
+      force?: boolean
+    } | {
+      type: delete-flow-run
+    } | {
+      type: change-flow-run-state,
+      force?: boolean,
+      name?: string | null,
+      state: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+      message?: string | null
+    } | {
+      type: pause-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: resume-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: send-notification,
+      block_document_id: string | number,
+      subject?: string,
+      body: string
+    } | {
+      type: call-webhook,
+      block_document_id: string | number,
+      payload?: string
+    } | {
+      type: pause-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: resume-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: suspend-flow-run,
+      force?: boolean
+    } | {
+      type: resume-flow-run
+    } | {
+      type: declare-incident
+    } | {
+      type: pause-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: resume-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: sla-violation,
+      source?: inferred,
+      deployment_id?: string | number | null,
+      sla_severity?: minor | low | moderate | high | critical,
+      sla_payload?: Record<string, string | boolean | number | number>
+    } | {
+      type: send-email-notification,
+      block_document_id?: string | number,
+      subject?: string,
+      body: string,
+      body_format?: text | html,
+      emails: string[]
+    } | {
+      type: prefect-notification,
+      notification_type: string,
+      message: string
+    } | {
+      type: archive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: unarchive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: send-slack-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-teams-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-run-notifications,
+      sends?: states | outputs
+    }
+  )[],
+  actions_on_resolve?: (
+    {
+      type: do-nothing
+    } | {
+      type: run-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null,
+      parameters?: Record<string, JsonValue> | null,
+      job_variables?: Record<string, JsonValue> | null,
+      schedule_after?: number | string
+    } | {
+      type: run-execution-plan,
+      parameters?: Record<string, JsonValue> | null,
+      flow_id: string | number
+    } | {
+      type: pause-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: resume-deployment,
+      source?: selected | inferred,
+      deployment_id?: string | number | null
+    } | {
+      type: pause-schedule-for-flow-run,
+      deployment_id?: string | number | null,
+      schedule_id?: string | number | null
+    } | {
+      type: resume-schedule-for-flow-run,
+      deployment_id: string | number,
+      schedule_id: string | number
+    } | {
+      type: cancel-flow-run,
+      force?: boolean
+    } | {
+      type: delete-flow-run
+    } | {
+      type: change-flow-run-state,
+      force?: boolean,
+      name?: string | null,
+      state: SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING,
+      message?: string | null
+    } | {
+      type: pause-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: resume-work-queue,
+      source?: selected | inferred,
+      work_queue_id?: string | number | null
+    } | {
+      type: send-notification,
+      block_document_id: string | number,
+      subject?: string,
+      body: string
+    } | {
+      type: call-webhook,
+      block_document_id: string | number,
+      payload?: string
+    } | {
+      type: pause-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: resume-automation,
+      source?: selected | inferred,
+      automation_id?: string | number | null
+    } | {
+      type: suspend-flow-run,
+      force?: boolean
+    } | {
+      type: resume-flow-run
+    } | {
+      type: declare-incident
+    } | {
+      type: pause-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: resume-work-pool,
+      source?: selected | inferred,
+      work_pool_id?: string | number | null
+    } | {
+      type: sla-violation,
+      source?: inferred,
+      deployment_id?: string | number | null,
+      sla_severity?: minor | low | moderate | high | critical,
+      sla_payload?: Record<string, string | boolean | number | number>
+    } | {
+      type: send-email-notification,
+      block_document_id?: string | number,
+      subject?: string,
+      body: string,
+      body_format?: text | html,
+      emails: string[]
+    } | {
+      type: prefect-notification,
+      notification_type: string,
+      message: string
+    } | {
+      type: archive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: unarchive-flow,
+      source?: selected | inferred,
+      flow_id?: string | number | null
+    } | {
+      type: send-slack-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-teams-message,
+      channel_id: string | number,
+      text: string
+    } | {
+      type: send-run-notifications,
+      sends?: states | outputs
+    }
+  )[],
+  labels?: Record<string, boolean | number | number | string> | null,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setEnabled
+
+`automations.setEnabled`
+
+Turn an automation on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.automations.setEnabled({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

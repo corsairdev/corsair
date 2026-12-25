@@ -1,0 +1,308 @@
+---
+title: "Content Snare API: Request Columns"
+sidebarTitle: "Request Columns"
+description: "Content Snare API reference for Request Columns: 4 `contentsnare.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Content Snare API reference](/plugins/contentsnare/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeOptions
+
+`requestColumns.changeOptions`
+
+Add, rename, move or remove choices of a table column of a request. Content Snare refuses to rename or remove one that answers use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.requestColumns.changeOptions({
+	request_id: 'req_24EkzBl6uGNn65',
+	field_id: 'fld_9sKd2LmQ7wXc4v',
+	column_id: 'fcl_24EkzBl6uGNn65',
+	body: {
+		options: [{ label: 'Other' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | Live request ID returned by the Partner API. It must begin with `req_`. |
+| `field_id` | `number \| string` | Yes | Table field ID returned by the Partner API. It must begin with `fld_` and belong to the request. |
+| `column_id` | `number \| string` | Yes | Column ID returned by the Partner API. It must begin with `fcl_` and belong to the table field. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  options: {
+    id?: string,
+    label?: string,
+    position?: number,
+    remove?: true
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `sorting_position` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  default_country?: string | null,
+  default_currency?: string | null,
+  multi_select?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | null,
+  sorting_position?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`requestColumns.create`
+
+Add a column to a table field of a request. The client sees it if the request is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentsnare.api.requestColumns.create({
+	request_id: 'req_24EkzBl6uGNn65',
+	field_id: 'fld_9sKd2LmQ7wXc4v',
+	body: { type: 'text', name: 'Quantity' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | Live request ID returned by the Partner API. It must begin with `req_`. |
+| `field_id` | `number \| string` | Yes | Table field ID returned by the Partner API. It must begin with `fld_` and belong to the request. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: text | textarea | email | phone | number | date/time | select | country select | currency | date range | address | file,
+  name: string,
+  required?: boolean,
+  read_only?: boolean,
+  settings?: {
+    default_country?: string | null,
+    default_currency?: string,
+    multi_select?: boolean
+  },
+  options?: {
+    label: string
+  }[],
+  position?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `sorting_position` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  default_country?: string | null,
+  default_currency?: string | null,
+  multi_select?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | null,
+  sorting_position?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`requestColumns.delete`
+
+Delete a column of a table field of a request. If it holds values, Content Snare refuses unless force is true, and then deletes them too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.requestColumns.delete({
+	request_id: 'req_24EkzBl6uGNn65',
+	field_id: 'fld_9sKd2LmQ7wXc4v',
+	column_id: 'fcl_24EkzBl6uGNn65',
+	force: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | Live request ID returned by the Partner API. It must begin with `req_`. |
+| `field_id` | `number \| string` | Yes | Table field ID returned by the Partner API. It must begin with `fld_` and belong to the request. |
+| `column_id` | `number \| string` | Yes | Column ID returned by the Partner API. It must begin with `fcl_` and belong to the table field. |
+| `force` | `boolean` | No | true deletes it even when it holds answers. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`requestColumns.update`
+
+Change a column of a table field of a request. The client sees it if the request is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentsnare.api.requestColumns.update({
+	request_id: 'req_24EkzBl6uGNn65',
+	field_id: 'fld_9sKd2LmQ7wXc4v',
+	column_id: 'fcl_24EkzBl6uGNn65',
+	body: { name: 'Amount' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | Live request ID returned by the Partner API. It must begin with `req_`. |
+| `field_id` | `number \| string` | Yes | Table field ID returned by the Partner API. It must begin with `fld_` and belong to the request. |
+| `column_id` | `number \| string` | Yes | Column ID returned by the Partner API. It must begin with `fcl_` and belong to the table field. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  required?: boolean,
+  read_only?: boolean,
+  settings?: {
+    default_country?: string | null,
+    default_currency?: string,
+    multi_select?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `read_only` | `boolean \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `sorting_position` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  default_country?: string | null,
+  default_currency?: string | null,
+  multi_select?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | null,
+  sorting_position?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

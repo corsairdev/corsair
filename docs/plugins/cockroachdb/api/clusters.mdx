@@ -1,0 +1,1400 @@
+---
+title: "CockroachDB API: Clusters"
+sidebarTitle: "Clusters"
+description: "CockroachDB API reference for Clusters: 14 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clusters.create`
+
+Create a cluster. It is billed by its plan and size. The cost of a Basic one follows its use, and without usage_limits this call sets no cap. A Basic or Standard one starts with nobody let in: add addresses with allowlist.add, or set with_empty_ip_allowlist to false to let every address connect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clusters.create({
+	body: {
+		name: 'orders',
+		provider: 'AWS',
+		spec: {
+			plan: 'STANDARD',
+			serverless: {
+				regions: ['us-east-1'],
+				usage_limits: { provisioned_virtual_cpus: '2' },
+				with_empty_ip_allowlist: true,
+			},
+			delete_protection: 'ENABLED',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  provider: GCP | AWS | AZURE,
+  spec: {
+    customer_cloud_account?: {
+      aws?: {
+        arn: string
+      },
+      azure?: {
+        subscription_id: string | number,
+        tenant_id: string | number
+      },
+      gcp?: {
+        service_account_email: string
+      }
+    },
+    dedicated?: {
+      cidr_range?: string,
+      cockroach_version?: string,
+      hardware: {
+        disk_iops?: number,
+        machine_spec?: {
+          machine_type?: string,
+          num_virtual_cpus?: number
+        },
+        storage_gib: number
+      },
+      network_visibility?: PUBLIC | PRIVATE,
+      region_machine_specs?: Record<string, {
+        machine_type?: string,
+        num_virtual_cpus?: number
+      }>,
+      region_nodes: Record<string, number>,
+      restrict_egress_traffic?: boolean,
+      supports_cluster_virtualization?: boolean
+    },
+    delete_protection?: ENABLED | DISABLED,
+    edition?: STANDARD | MISSION_CRITICAL,
+    host?: {
+      cidr_range?: string,
+      cockroach_version?: string,
+      hardware: {
+        disk_iops?: number,
+        machine_spec?: {
+          machine_type?: string,
+          num_virtual_cpus?: number
+        },
+        storage_gib: number
+      },
+      network_visibility?: PUBLIC | PRIVATE,
+      region_machine_specs?: Record<string, {
+        machine_type?: string,
+        num_virtual_cpus?: number
+      }>,
+      region_nodes: Record<string, number>,
+      restrict_egress_traffic?: boolean,
+      warm_sql_pods?: number
+    },
+    labels?: Record<string, string>,
+    parent_id?: string | number,
+    plan?: BASIC | STANDARD | ADVANCED,
+    security_settings?: {
+      tls_policy: DEFAULT | TLS_1_3_ONLY
+    },
+    serverless?: {
+      primary_region?: string,
+      regions: string[],
+      upgrade_type?: MANUAL | AUTOMATIC,
+      usage_limits?: {
+        provisioned_virtual_cpus?: string,
+        request_unit_limit?: string,
+        storage_mib_limit?: string
+      },
+      with_empty_ip_allowlist: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`clusters.get`
+
+Get one cluster with its plan, regions, version and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionString
+
+`clusters.getConnectionString`
+
+Get the address for a SQL connection, without a password.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.getConnectionString({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	database: 'defaultdb',
+	sql_user: 'app',
+	os: 'LINUX',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `database` | `string` | No | — |
+| `sql_user` | `string` | No | — |
+| `os` | `MAC \| LINUX \| WINDOWS` | No | os indicates the target operating system, used with formatting the default SSL certificate path. Required only for dedicated clusters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_string` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  Database?: string | null,
+  Host?: string | null,
+  Port?: string | null,
+  Username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSecuritySettings
+
+`clusters.getSecuritySettings`
+
+Read the TLS policy of a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.getSecuritySettings({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID of the cluster whose security settings are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tls_policy` | `string \| null` | No | — |
+
+
+
+---
+
+## getVersionDeferral
+
+`clusters.getVersionDeferral`
+
+See whether patch upgrades of a cluster are put off.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.getVersionDeferral({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deferral_policy` | `string \| null` | No | — |
+| `deferred_until` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`clusters.list`
+
+List clusters with their plan, regions, version and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.list({ show_inactive: false, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_inactive` | `boolean` | No | If `true`, show clusters that have been deleted or failed to initialize. Note that inactive clusters will only be included if the requesting user has organization-scoped cluster read permissions. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+| `sortBy` | `NAME \| CREATED_AT \| DELETED_AT` | No | - NAME: Sort by cluster name. This is the default unless otherwise specified. - CREATED_AT: Sort by cluster created_at. - DELETED_AT: Sort by cluster deleted_at. Active clusters will be sorted by created_at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusters` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clusters full type">
+
+```text
+{
+  account_id?: string | number | null,
+  azure_cluster_identity_client_id?: string | number | null,
+  cidr_range?: string | null,
+  cloud_provider?: string | null,
+  cockroach_version?: string | null,
+  config?: {
+    dedicated?: {
+      disk_iops?: number | string | null,
+      machine_type?: string | null,
+      memory_gib?: number | string | null,
+      num_virtual_cpus?: number | string | null,
+      storage_gib?: number | string | null
+    } | null,
+    host?: {
+      disk_iops?: number | string | null,
+      machine_type?: string | null,
+      memory_gib?: number | string | null,
+      num_virtual_cpus?: number | string | null,
+      storage_gib?: number | string | null,
+      warm_pool?: {
+        count_per_region?: number | string | null,
+        region_targets?: Record<string, number | string> | null
+      } | null
+    } | null,
+    serverless?: {
+      routing_id?: string | number | null,
+      upgrade_type?: string | null,
+      usage_limits?: {
+        provisioned_virtual_cpus?: string | null,
+        request_unit_limit?: string | null,
+        storage_mib_limit?: string | null
+      } | null
+    } | null,
+    virtual?: {
+      routing_id?: string | number | null,
+      virtual_cpu_burst_limit?: number | string | null,
+      workspace_id?: string | number | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  creator_id?: string | number | null,
+  customer_cloud_account?: {
+    aws?: {
+      arn?: string | null
+    } | null,
+    azure?: {
+      subscription_id?: string | number | null,
+      tenant_id?: string | number | null
+    } | null,
+    gcp?: {
+      service_account_email?: string | null
+    } | null
+  } | null,
+  delete_protection?: string | null,
+  deleted_at?: string | null,
+  edition?: string | null,
+  egress_private_endpoint_principal?: string | null,
+  egress_traffic_policy?: string | null,
+  id?: string | number | null,
+  labels?: Record<string, string> | null,
+  name?: string | null,
+  network_visibility?: string | null,
+  operation_status?: string | null,
+  parent_id?: string | number | null,
+  plan?: string | null,
+  regions?: {
+    disk_iops?: number | string | null,
+    internal_dns?: string | null,
+    machine_type?: string | null,
+    name?: string | null,
+    node_count?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    primary?: boolean | null,
+    private_endpoint_dns?: string | null,
+    s3_vpc_endpoint_id?: string | number | null,
+    sql_dns?: string | null,
+    ui_dns?: string | null
+  }[] | null,
+  sql_dns?: string | null,
+  state?: string | null,
+  updated_at?: string | null,
+  upgrade_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNodes
+
+`clusters.listNodes`
+
+List the nodes of an Advanced cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.listNodes({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `region_name` | `string` | No | Optional filter to limit response to a single region. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name?: string | null,
+  region_name?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegions
+
+`clusters.listRegions`
+
+List the cloud regions a cluster can run in.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.listRegions({ provider: 'AWS', serverless: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `GCP \| AWS \| AZURE` | No | Optional CloudProvider for filtering. - GCP: The Google Cloud Platform cloud provider. - AWS: The Amazon Web Services cloud provider. - AZURE: The Azure cloud provider. |
+| `serverless` | `boolean` | No | Optional filter to only show regions available for serverless clusters. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `regions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  distance?: number | string | null,
+  location?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  serverless?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`clusters.listVersions`
+
+List CockroachDB versions and what each one can be upgraded to.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.clusters.listVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `versions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  allowed_upgrades?: (string | null)[] | null,
+  release_type?: string | null,
+  support_end?: string | null,
+  support_status?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`clusters.remove`
+
+Delete a cluster with all its data. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clusters.remove({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setVersionDeferral
+
+`clusters.setVersionDeferral`
+
+Put off patch upgrades of a cluster, or let them run as released.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clusters.setVersionDeferral({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { deferral_policy: 'DEFERRAL_60_DAYS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deferral_policy: NOT_DEFERRED | DEFERRAL_60_DAYS | FIXED_DEFERRAL | DEFERRAL_30_DAYS | DEFERRAL_90_DAYS,
+  deferred_until?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deferral_policy` | `string \| null` | No | — |
+| `deferred_until` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`clusters.update`
+
+Resize, upgrade or change a cluster: nodes, hardware, limits, plan, version, delete protection or folder. It can change the bill and restart nodes. A list of regions replaces the old one. A finalized upgrade can't be rolled back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clusters.update({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		serverless: {
+			usage_limits: { provisioned_virtual_cpus: '4' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cockroach_version?: string,
+  dedicated?: {
+    cmek_region_specs?: {
+      key_spec?: {
+        auth_principal?: string,
+        type?: AWS_KMS | GCP_CLOUD_KMS | NULL_KMS | AZURE_KEY_VAULT,
+        uri?: string
+      },
+      region?: string
+    }[],
+    hardware?: {
+      disk_iops?: number,
+      machine_spec?: {
+        machine_type?: string,
+        num_virtual_cpus?: number
+      },
+      storage_gib?: number
+    },
+    region_machine_specs?: Record<string, {
+      machine_type?: string,
+      num_virtual_cpus?: number
+    }>,
+    region_nodes?: Record<string, number>
+  },
+  delete_protection?: ENABLED | DISABLED,
+  host?: {
+    cmek_region_specs?: {
+      key_spec?: {
+        auth_principal?: string,
+        type?: AWS_KMS | GCP_CLOUD_KMS | NULL_KMS | AZURE_KEY_VAULT,
+        uri?: string
+      },
+      region?: string
+    }[],
+    hardware?: {
+      disk_iops?: number,
+      machine_spec?: {
+        machine_type?: string,
+        num_virtual_cpus?: number
+      },
+      storage_gib?: number
+    },
+    region_machine_specs?: Record<string, {
+      machine_type?: string,
+      num_virtual_cpus?: number
+    }>,
+    region_nodes?: Record<string, number>,
+    warm_sql_pods?: number
+  },
+  parent_id?: string | number,
+  plan?: BASIC | STANDARD | ADVANCED,
+  serverless?: {
+    primary_region?: string,
+    regions?: string[],
+    upgrade_type?: MANUAL | AUTOMATIC,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string,
+      request_unit_limit?: string,
+      storage_mib_limit?: string
+    }
+  },
+  upgrade_status?: FINALIZED | MAJOR_UPGRADE_RUNNING | UPGRADE_AVAILABLE | PENDING_FINALIZATION | ROLLBACK_RUNNING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLabels
+
+`clusters.updateLabels`
+
+Replace a cluster's labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.cockroachdb.api.clusters.updateLabels({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		labels: { team: 'orders' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labels: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number \| null` | No | — |
+| `azure_cluster_identity_client_id` | `string \| number \| null` | No | — |
+| `cidr_range` | `string \| null` | No | — |
+| `cloud_provider` | `string \| null` | No | — |
+| `cockroach_version` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `customer_cloud_account` | `object \| null` | No | — |
+| `delete_protection` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `edition` | `string \| null` | No | — |
+| `egress_private_endpoint_principal` | `string \| null` | No | — |
+| `egress_traffic_policy` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `network_visibility` | `string \| null` | No | — |
+| `operation_status` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `regions` | `object[] \| null` | No | — |
+| `sql_dns` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upgrade_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  dedicated?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null
+  } | null,
+  host?: {
+    disk_iops?: number | string | null,
+    machine_type?: string | null,
+    memory_gib?: number | string | null,
+    num_virtual_cpus?: number | string | null,
+    storage_gib?: number | string | null,
+    warm_pool?: {
+      count_per_region?: number | string | null,
+      region_targets?: Record<string, number | string> | null
+    } | null
+  } | null,
+  serverless?: {
+    routing_id?: string | number | null,
+    upgrade_type?: string | null,
+    usage_limits?: {
+      provisioned_virtual_cpus?: string | null,
+      request_unit_limit?: string | null,
+      storage_mib_limit?: string | null
+    } | null
+  } | null,
+  virtual?: {
+    routing_id?: string | number | null,
+    virtual_cpu_burst_limit?: number | string | null,
+    workspace_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_cloud_account full type">
+
+```text
+{
+  aws?: {
+    arn?: string | null
+  } | null,
+  azure?: {
+    subscription_id?: string | number | null,
+    tenant_id?: string | number | null
+  } | null,
+  gcp?: {
+    service_account_email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regions full type">
+
+```text
+{
+  disk_iops?: number | string | null,
+  internal_dns?: string | null,
+  machine_type?: string | null,
+  name?: string | null,
+  node_count?: number | string | null,
+  num_virtual_cpus?: number | string | null,
+  primary?: boolean | null,
+  private_endpoint_dns?: string | null,
+  s3_vpc_endpoint_id?: string | number | null,
+  sql_dns?: string | null,
+  ui_dns?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSecuritySettings
+
+`clusters.updateSecuritySettings`
+
+Change the TLS policy of a cluster. Older clients can lose their connection, and the change can restart the cluster's nodes one after another.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.clusters.updateSecuritySettings({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { tls_policy: 'TLS_1_3_ONLY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id is the ID of the cluster whose security settings are updated. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tls_policy: DEFAULT | TLS_1_3_ONLY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tls_policy` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1954 @@
+---
+title: "PhoneBurner API: Contacts"
+sidebarTitle: "Contacts"
+description: "PhoneBurner API reference for Contacts: 14 `phoneburner.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PhoneBurner API reference](/plugins/phoneburner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact. If its duplicate checks find one with the same phone, email, lead ID or external ID, nothing changes: PhoneBurner refuses with 409, and the error gives the IDs of those contacts. allow_duplicates turns the checks on phone and email off. Campaigns that use a tag you add can then email or text the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.phoneburner.api.contacts.create({
+	body: {
+		first_name: 'Jordan',
+		last_name: 'Sample',
+		phone: '5125550143',
+		phone_type: 3,
+		email: 'jordan@example.org',
+		email_double_opt_status: 1,
+		lead_id: 'crm-lead-1001',
+		tags: ['Webinar'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  ad_code?: string,
+  last_name?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  state_other?: string,
+  zip?: string,
+  country?: string,
+  company_name?: string,
+  company_title?: string,
+  description?: string,
+  notes?: string,
+  call_result?: string,
+  rating?: number,
+  category_id?: number | string,
+  tags?: string[],
+  follow_up_date?: string | null,
+  consent_date?: string,
+  external_id?: string,
+  custom_fields?: {
+    id?: number | string,
+    name?: string,
+    type?: 1 | 2 | 3 | 6 | 7,
+    value: string | number
+  }[],
+  phone: string,
+  phone_type?: 1 | 2 | 3 | 4 | 5,
+  phone_label?: string,
+  additional_phone?: {
+    number: string,
+    phone_type?: 1 | 2 | 3 | 4 | 5,
+    phone_label?: string
+  }[],
+  email?: string,
+  email_double_opt_status?: 1 | 2 | 3,
+  lead_id?: string,
+  allow_duplicates?: boolean,
+  duplicate_scrubbing_policy?: 0 | 1 | 2,
+  owner_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _link?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  http_status?: string | number | null,
+  status?: string | number | null,
+  contacts?: {
+    contacts?: {
+      user_id?: number | string | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      email_address?: string | number | null,
+      phone?: string | number | null,
+      date_added?: string | number | null,
+      notes?: string | number | null,
+      lead_id?: number | string | null,
+      external_crm_data?: {
+        crm_id?: number | string | null,
+        crm_name?: string | number | null
+      }[] | null,
+      contact_user_id?: number | string | null,
+      import_result?: string | number | null
+    } | null,
+    additional_messages?: (string | number)[] | null,
+    total_results?: string | number | null,
+    page?: string | number | null,
+    page_size?: string | number | null,
+    total_pages?: string | number | null
+  } | null
+} | {
+  _link?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  http_status?: string | number | null,
+  status?: string | number | null,
+  contact?: {
+    contacts?: {
+      contact?: {
+        user_id?: number | string | null,
+        first_name?: string | number | null,
+        last_name?: string | number | null,
+        email_address?: string | number | null,
+        phone?: string | number | null,
+        date_added?: string | number | null,
+        notes?: string | number | null,
+        lead_id?: number | string | null,
+        external_crm_data?: {
+          crm_id?: number | string | null,
+          crm_name?: string | number | null
+        }[] | null,
+        contact_user_id?: number | string | null,
+        import_result?: string | number | null
+      } | null,
+      additional_messages?: (string | number)[] | null
+    }[] | null,
+    errors?: (string | number)[] | null,
+    duplicates?: Record<string | number, (string | number)[]> | (string | number)[][] | null,
+    total_results?: string | number | null,
+    page?: string | number | null,
+    page_size?: string | number | null,
+    total_pages?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePermanently
+
+`contacts.deletePermanently`
+
+Delete a contact for good. It cannot be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.contacts.deletePermanently({ contact_id: '1318004417', permanent: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `permanent` | `1` | Yes | Always 1. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## find
+
+`contacts.find`
+
+Find contacts of the team by phone number or by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.contacts.find({ phone: '5125550143', scope: 'team', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | — |
+| `email` | `string` | No | — |
+| `scope` | `team` | No | Needed to search by email, and to search the whole team by phone. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | How many to return. The default is 25. total_pages in the reply says if there are more. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string \| number \| null` | No | — |
+| `page_size` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+| `total_pages` | `string \| number \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null,
+  next?: {
+    href?: string | number | null
+  } | null,
+  prev?: {
+    href?: string | number | null
+  } | null,
+  contacts?: {
+    href?: string | number | null,
+    title?: string | number | null,
+    trashed?: boolean | number | string | null,
+    removed?: boolean | number | string | null,
+    contact_id?: number | string | null,
+    owner_id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findByLeadId
+
+`contacts.findByLeadId`
+
+Read every contact with this lead ID, trashed ones too. PhoneBurner answers 404 when there is none.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.contacts.findByLeadId({ lead_id: 'LD90817' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | Letters and digits only. PhoneBurner finds nothing for a lead ID with any other character. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contacts_leadids` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts_leadids full type">
+
+```text
+{
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_results?: string | number | null,
+  total_pages?: string | number | null,
+  contacts_leadids?: {
+    user_id?: number | string | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    date_added?: string | number | null,
+    owner_id?: number | string | null,
+    original_ip?: string | number | null,
+    time_zone?: string | number | null,
+    location_name?: string | number | null,
+    latitude?: string | number | null,
+    longitude?: string | number | null,
+    raw_zip?: string | number | null,
+    raw_phone?: string | number | null,
+    do_not_call?: string | number | null,
+    call_result?: string | number | null,
+    date_updated?: string | number | null,
+    last_called?: string | number | null,
+    notes?: JsonValue[] | null,
+    category?: Record<string | number, JsonValue> | null,
+    events?: {
+      last_event?: Record<string | number, JsonValue> | null,
+      next_event?: Record<string | number, JsonValue> | null
+    } | null,
+    primary_email?: Record<string | number, JsonValue> | null,
+    primary_phone?: Record<string | number, JsonValue> | null,
+    primary_address?: Record<string | number, JsonValue> | null,
+    rating?: string | number | null,
+    entities?: JsonValue[] | null,
+    total_calls?: string | number | null,
+    contact_owner_id?: number | string | null,
+    archived?: string | number | null,
+    trashed?: string | number | null,
+    removed?: string | number | null,
+    viewed?: string | number | null,
+    date_trashed?: string | number | null,
+    first_call?: string | number | null,
+    last_call?: string | number | null,
+    custom_fields?: {
+      name?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact with its phones, emails, notes and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.contacts.get({ contact_id: '1318004417' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contacts?: {
+    user_id?: number | string | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    date_added?: string | number | null,
+    owner_id?: number | string | null,
+    original_ip?: string | number | null,
+    ad_code?: string | number | null,
+    source_code?: string | number | null,
+    language?: string | number | null,
+    region?: string | number | null,
+    time_zone?: string | number | null,
+    location_name?: string | number | null,
+    latitude?: string | number | null,
+    longitude?: string | number | null,
+    raw_zip?: string | number | null,
+    raw_phone?: string | number | null,
+    last_login?: string | number | null,
+    do_not_call?: string | number | null,
+    call_result?: string | number | null,
+    date_updated?: string | number | null,
+    notes?: {
+      notes?: string | number | null
+    } | null,
+    primary_email?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null,
+      soft_bounce_count?: string | number | null,
+      hard_bounce_count?: string | number | null,
+      double_opt_status?: string | number | null,
+      type?: string | number | null
+    } | null,
+    emails?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null
+    }[] | null,
+    primary_phone?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    } | null,
+    names?: {
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    }[] | null,
+    phones?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    }[] | null,
+    primary_address?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    } | null,
+    addresses?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    contact?: {
+      contact_id?: number | string | null,
+      user_id?: number | string | null,
+      contact_owner_id?: number | string | null,
+      site_id?: number | string | null,
+      archived?: string | number | null,
+      trashed?: string | number | null,
+      removed?: string | number | null,
+      viewed?: string | number | null,
+      rating?: string | number | null,
+      vendor_id?: number | string | null,
+      contact_num?: string | number | null,
+      contacted?: string | number | null,
+      date_updated?: string | number | null,
+      date_trashed?: string | number | null,
+      original_category_id?: number | string | null
+    } | null,
+    last_call_time?: string | number | null,
+    total_calls?: string | number | null,
+    contact_owner_id?: number | string | null,
+    archived?: string | number | null,
+    trashed?: string | number | null,
+    removed?: string | number | null,
+    viewed?: string | number | null,
+    rating?: string | number | null,
+    vendor_id?: number | string | null,
+    follow_up_date?: string | number | null,
+    contact_user_id?: number | string | null,
+    date_modified?: string | number | null,
+    entities?: JsonValue[] | null,
+    description?: string | number | null,
+    custom_fields?: {
+      custom_field_id?: number | string | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    lead_id?: number | string | null,
+    external_crm_data?: {
+      crm_id?: number | string | null,
+      crm_name?: string | number | null
+    }[] | null,
+    category?: {
+      category_id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null
+    } | null,
+    tags?: {
+      id?: number | string | null,
+      title?: string | number | null
+    }[] | null,
+    events?: {
+      last_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null,
+      next_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  total_results?: string | number | null,
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List the active contacts of the member. At most 10 of these can run at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.contacts.list({ page: 1, page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | How many to return. The default is 25. total_pages in the reply says if there are more. |
+| `category_id` | `number \| string` | No | Folder, from folders.list. |
+| `updated_from` | `string` | No | — |
+| `updated_to` | `string` | No | — |
+| `created_from` | `string` | No | — |
+| `created_to` | `string` | No | — |
+| `email_address` | `string` | No | — |
+| `include_trashed` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contacts?: {
+    user_id?: number | string | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    date_added?: string | number | null,
+    owner_id?: number | string | null,
+    original_ip?: string | number | null,
+    ad_code?: string | number | null,
+    source_code?: string | number | null,
+    language?: string | number | null,
+    region?: string | number | null,
+    time_zone?: string | number | null,
+    location_name?: string | number | null,
+    latitude?: string | number | null,
+    longitude?: string | number | null,
+    raw_zip?: string | number | null,
+    raw_phone?: string | number | null,
+    last_login?: string | number | null,
+    do_not_call?: string | number | null,
+    call_result?: string | number | null,
+    date_updated?: string | number | null,
+    notes?: {
+      notes?: string | number | null
+    } | null,
+    primary_email?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null,
+      soft_bounce_count?: string | number | null,
+      hard_bounce_count?: string | number | null,
+      double_opt_status?: string | number | null,
+      type?: string | number | null
+    } | null,
+    emails?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null
+    }[] | null,
+    primary_phone?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    } | null,
+    names?: {
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    }[] | null,
+    phones?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    }[] | null,
+    primary_address?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    } | null,
+    addresses?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    contact?: {
+      contact_id?: number | string | null,
+      user_id?: number | string | null,
+      contact_owner_id?: number | string | null,
+      site_id?: number | string | null,
+      archived?: string | number | null,
+      trashed?: string | number | null,
+      removed?: string | number | null,
+      viewed?: string | number | null,
+      rating?: string | number | null,
+      vendor_id?: number | string | null,
+      contact_num?: string | number | null,
+      contacted?: string | number | null,
+      date_updated?: string | number | null,
+      date_trashed?: string | number | null,
+      original_category_id?: number | string | null
+    } | null,
+    last_call_time?: string | number | null,
+    total_calls?: string | number | null,
+    contact_owner_id?: number | string | null,
+    archived?: string | number | null,
+    trashed?: string | number | null,
+    removed?: string | number | null,
+    viewed?: string | number | null,
+    rating?: string | number | null,
+    vendor_id?: number | string | null,
+    follow_up_date?: string | number | null,
+    contact_user_id?: number | string | null,
+    date_modified?: string | number | null,
+    entities?: JsonValue[] | null,
+    description?: string | number | null,
+    custom_fields?: {
+      custom_field_id?: number | string | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    lead_id?: number | string | null,
+    external_crm_data?: {
+      crm_id?: number | string | null,
+      crm_name?: string | number | null
+    }[] | null,
+    category?: {
+      category_id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null
+    } | null,
+    tags?: {
+      id?: number | string | null,
+      title?: string | number | null
+    }[] | null,
+    events?: {
+      last_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null,
+      next_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  member_user_id?: number | string | null,
+  user_id?: number | string | null,
+  page?: string | number | null,
+  page_size?: boolean | number | string | null,
+  total_results?: boolean | number | string | null,
+  total_pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`contacts.listActivities`
+
+List what happened with a contact, such as calls and emails, over the last days.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.contacts.listActivities({ contact_id: '1318004417', days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `days` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contact_activities` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_activities full type">
+
+```text
+{
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_results?: string | number | null,
+  total_pages?: string | number | null,
+  contact_activities?: {
+    user_activity_id?: number | string | null,
+    activity_id?: number | string | null,
+    code?: string | number | null,
+    activity?: string | number | null,
+    date?: string | number | null,
+    member?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`contacts.listChanges`
+
+List the changes made to a contact, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.contacts.listChanges({ contact_id: '1318004417', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | How many to return. The default is 25. total_pages in the reply says if there are more. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contact_activities` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_activities full type">
+
+```text
+{
+  contact_activities?: {
+    contact_id?: number | string | null,
+    member_id?: number | string | null,
+    action?: string | number | null,
+    data_type?: string | number | null,
+    old?: string | number | null,
+    new?: string | number | null,
+    date_added?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`contacts.restore`
+
+Take a contact out of the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.phoneburner.api.contacts.restore({
+	contact_id: '1318004417',
+	body: { first_name: 'Jordan', ad_code: '' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  ad_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contacts?: {
+    user_id?: number | string | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    date_added?: string | number | null,
+    owner_id?: number | string | null,
+    original_ip?: string | number | null,
+    ad_code?: string | number | null,
+    source_code?: string | number | null,
+    language?: string | number | null,
+    region?: string | number | null,
+    time_zone?: string | number | null,
+    location_name?: string | number | null,
+    latitude?: string | number | null,
+    longitude?: string | number | null,
+    raw_zip?: string | number | null,
+    raw_phone?: string | number | null,
+    last_login?: string | number | null,
+    do_not_call?: string | number | null,
+    call_result?: string | number | null,
+    date_updated?: string | number | null,
+    notes?: {
+      notes?: string | number | null
+    } | null,
+    primary_email?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null,
+      soft_bounce_count?: string | number | null,
+      hard_bounce_count?: string | number | null,
+      double_opt_status?: string | number | null,
+      type?: string | number | null
+    } | null,
+    emails?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null
+    }[] | null,
+    primary_phone?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    } | null,
+    names?: {
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    }[] | null,
+    phones?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    }[] | null,
+    primary_address?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    } | null,
+    addresses?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    contact?: {
+      contact_id?: number | string | null,
+      user_id?: number | string | null,
+      contact_owner_id?: number | string | null,
+      site_id?: number | string | null,
+      archived?: string | number | null,
+      trashed?: string | number | null,
+      removed?: string | number | null,
+      viewed?: string | number | null,
+      rating?: string | number | null,
+      vendor_id?: number | string | null,
+      contact_num?: string | number | null,
+      contacted?: string | number | null,
+      date_updated?: string | number | null,
+      date_trashed?: string | number | null,
+      original_category_id?: number | string | null
+    } | null,
+    last_call_time?: string | number | null,
+    total_calls?: string | number | null,
+    contact_owner_id?: number | string | null,
+    archived?: string | number | null,
+    trashed?: string | number | null,
+    removed?: string | number | null,
+    viewed?: string | number | null,
+    rating?: string | number | null,
+    vendor_id?: number | string | null,
+    follow_up_date?: string | number | null,
+    contact_user_id?: number | string | null,
+    date_modified?: string | number | null,
+    entities?: JsonValue[] | null,
+    description?: string | number | null,
+    custom_fields?: {
+      custom_field_id?: number | string | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    lead_id?: number | string | null,
+    external_crm_data?: {
+      crm_id?: number | string | null,
+      crm_name?: string | number | null
+    }[] | null,
+    category?: {
+      category_id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null
+    } | null,
+    tags?: {
+      id?: number | string | null,
+      title?: string | number | null
+    }[] | null,
+    events?: {
+      last_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null,
+      next_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  additional_messages?: (string | number)[] | null,
+  total_results?: string | number | null,
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`contacts.transfer`
+
+Give a contact to another member, with its calendar events and tasks. You may no longer be able to see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.contacts.transfer({
+	contact_id: '1318004417',
+	body: { first_name: 'Jordan', ad_code: '', transfer_to_user_id: 1302441875 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  ad_code: string,
+  transfer_to_user_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contacts?: {
+    user_id?: number | string | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    date_added?: string | number | null,
+    owner_id?: number | string | null,
+    original_ip?: string | number | null,
+    ad_code?: string | number | null,
+    source_code?: string | number | null,
+    language?: string | number | null,
+    region?: string | number | null,
+    time_zone?: string | number | null,
+    location_name?: string | number | null,
+    latitude?: string | number | null,
+    longitude?: string | number | null,
+    raw_zip?: string | number | null,
+    raw_phone?: string | number | null,
+    last_login?: string | number | null,
+    do_not_call?: string | number | null,
+    call_result?: string | number | null,
+    date_updated?: string | number | null,
+    notes?: {
+      notes?: string | number | null
+    } | null,
+    primary_email?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null,
+      soft_bounce_count?: string | number | null,
+      hard_bounce_count?: string | number | null,
+      double_opt_status?: string | number | null,
+      type?: string | number | null
+    } | null,
+    emails?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null
+    }[] | null,
+    primary_phone?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    } | null,
+    names?: {
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    }[] | null,
+    phones?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    }[] | null,
+    primary_address?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    } | null,
+    addresses?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    contact?: {
+      contact_id?: number | string | null,
+      user_id?: number | string | null,
+      contact_owner_id?: number | string | null,
+      site_id?: number | string | null,
+      archived?: string | number | null,
+      trashed?: string | number | null,
+      removed?: string | number | null,
+      viewed?: string | number | null,
+      rating?: string | number | null,
+      vendor_id?: number | string | null,
+      contact_num?: string | number | null,
+      contacted?: string | number | null,
+      date_updated?: string | number | null,
+      date_trashed?: string | number | null,
+      original_category_id?: number | string | null
+    } | null,
+    last_call_time?: string | number | null,
+    total_calls?: string | number | null,
+    contact_owner_id?: number | string | null,
+    archived?: string | number | null,
+    trashed?: string | number | null,
+    removed?: string | number | null,
+    viewed?: string | number | null,
+    rating?: string | number | null,
+    vendor_id?: number | string | null,
+    follow_up_date?: string | number | null,
+    contact_user_id?: number | string | null,
+    date_modified?: string | number | null,
+    entities?: JsonValue[] | null,
+    description?: string | number | null,
+    custom_fields?: {
+      custom_field_id?: number | string | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    lead_id?: number | string | null,
+    external_crm_data?: {
+      crm_id?: number | string | null,
+      crm_name?: string | number | null
+    }[] | null,
+    category?: {
+      category_id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null
+    } | null,
+    tags?: {
+      id?: number | string | null,
+      title?: string | number | null
+    }[] | null,
+    events?: {
+      last_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null,
+      next_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  additional_messages?: (string | number)[] | null,
+  total_results?: string | number | null,
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trash
+
+`contacts.trash`
+
+Move a contact to the trash. contacts.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.contacts.trash({ contact_id: '1318004417' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## trashMany
+
+`contacts.trashMany`
+
+Move several contacts to the trash. PhoneBurner stops at the first one it cannot find, and the ones before it stay in the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.contacts.trashMany({
+	body: {
+		contact_user_ids: [1318004417, 1318004418],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_user_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact. Fields you leave out stay, except first_name and ad_code, which you always send. Campaigns that use a tag you add can then email or text the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.phoneburner.api.contacts.update({
+	contact_id: '1318004417',
+	body: {
+		first_name: 'Jordan',
+		ad_code: '',
+		city: 'Austin',
+		rating: 4,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  ad_code: string,
+  last_name?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  state_other?: string,
+  zip?: string,
+  country?: string,
+  company_name?: string,
+  company_title?: string,
+  description?: string,
+  notes?: string,
+  call_result?: string,
+  rating?: number,
+  category_id?: number | string,
+  tags?: string[],
+  follow_up_date?: string | null,
+  consent_date?: string,
+  external_id?: string,
+  custom_fields?: {
+    id?: number | string,
+    name?: string,
+    type?: 1 | 2 | 3 | 6 | 7,
+    value: string | number
+  }[],
+  phone?: string,
+  phone_type?: 1 | 2 | 3 | 4 | 5,
+  email?: string,
+  email_double_opt_status?: 1 | 2 | 3
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_link` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `http_status` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_link full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contacts?: {
+    user_id?: number | string | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    date_added?: string | number | null,
+    owner_id?: number | string | null,
+    original_ip?: string | number | null,
+    ad_code?: string | number | null,
+    source_code?: string | number | null,
+    language?: string | number | null,
+    region?: string | number | null,
+    time_zone?: string | number | null,
+    location_name?: string | number | null,
+    latitude?: string | number | null,
+    longitude?: string | number | null,
+    raw_zip?: string | number | null,
+    raw_phone?: string | number | null,
+    last_login?: string | number | null,
+    do_not_call?: string | number | null,
+    call_result?: string | number | null,
+    date_updated?: string | number | null,
+    notes?: {
+      notes?: string | number | null
+    } | null,
+    primary_email?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null,
+      soft_bounce_count?: string | number | null,
+      hard_bounce_count?: string | number | null,
+      double_opt_status?: string | number | null,
+      type?: string | number | null
+    } | null,
+    emails?: {
+      email_address?: string | number | null,
+      status?: string | number | null,
+      status_description?: string | number | null
+    }[] | null,
+    primary_phone?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    } | null,
+    names?: {
+      first_name?: string | number | null,
+      last_name?: string | number | null
+    }[] | null,
+    phones?: {
+      user_phone_id?: number | string | null,
+      phone?: string | number | null,
+      raw_phone?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      do_not_call?: string | number | null,
+      is_global_dnc?: string | number | null
+    }[] | null,
+    primary_address?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    } | null,
+    addresses?: {
+      address?: string | number | null,
+      address_2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      state_other?: string | number | null,
+      zip?: string | number | null,
+      country?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    contact?: {
+      contact_id?: number | string | null,
+      user_id?: number | string | null,
+      contact_owner_id?: number | string | null,
+      site_id?: number | string | null,
+      archived?: string | number | null,
+      trashed?: string | number | null,
+      removed?: string | number | null,
+      viewed?: string | number | null,
+      rating?: string | number | null,
+      vendor_id?: number | string | null,
+      contact_num?: string | number | null,
+      contacted?: string | number | null,
+      date_updated?: string | number | null,
+      date_trashed?: string | number | null,
+      original_category_id?: number | string | null
+    } | null,
+    last_call_time?: string | number | null,
+    total_calls?: string | number | null,
+    contact_owner_id?: number | string | null,
+    archived?: string | number | null,
+    trashed?: string | number | null,
+    removed?: string | number | null,
+    viewed?: string | number | null,
+    rating?: string | number | null,
+    vendor_id?: number | string | null,
+    follow_up_date?: string | number | null,
+    contact_user_id?: number | string | null,
+    date_modified?: string | number | null,
+    entities?: JsonValue[] | null,
+    description?: string | number | null,
+    custom_fields?: {
+      custom_field_id?: number | string | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    lead_id?: number | string | null,
+    external_crm_data?: {
+      crm_id?: number | string | null,
+      crm_name?: string | number | null
+    }[] | null,
+    category?: {
+      category_id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null
+    } | null,
+    tags?: {
+      id?: number | string | null,
+      title?: string | number | null
+    }[] | null,
+    events?: {
+      last_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null,
+      next_event?: {
+        title?: string | number | null,
+        event_start?: string | number | null,
+        event_end?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  additional_messages?: (string | number)[] | null,
+  total_results?: string | number | null,
+  page?: string | number | null,
+  page_size?: string | number | null,
+  total_pages?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`contacts.upsert`
+
+Add a contact, or overwrite the matching one with the fields you send. A match has the same phone, email, lead ID or external ID. The opt-in status you send replaces the one it has, so read the contact first. Campaigns that use a tag you add can then email or text the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.contacts.upsert({
+	body: {
+		first_name: 'Jordan',
+		last_name: 'Sample',
+		phone: '5125550143',
+		phone_type: 3,
+		email: 'jordan@example.org',
+		email_double_opt_status: 1,
+		lead_id: 'crm-lead-1001',
+		tags: ['Webinar'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  ad_code?: string,
+  last_name?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  state?: string,
+  state_other?: string,
+  zip?: string,
+  country?: string,
+  company_name?: string,
+  company_title?: string,
+  description?: string,
+  notes?: string,
+  call_result?: string,
+  rating?: number,
+  category_id?: number | string,
+  tags?: string[],
+  follow_up_date?: string | null,
+  consent_date?: string,
+  external_id?: string,
+  custom_fields?: {
+    id?: number | string,
+    name?: string,
+    type?: 1 | 2 | 3 | 6 | 7,
+    value: string | number
+  }[],
+  phone: string,
+  phone_type?: 1 | 2 | 3 | 4 | 5,
+  phone_label?: string,
+  additional_phone?: {
+    number: string,
+    phone_type?: 1 | 2 | 3 | 4 | 5,
+    phone_label?: string
+  }[],
+  email?: string,
+  email_double_opt_status?: 1 | 2 | 3,
+  lead_id?: string,
+  allow_duplicates?: boolean,
+  duplicate_scrubbing_policy?: 0 | 1 | 2,
+  owner_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _link?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  http_status?: string | number | null,
+  status?: string | number | null,
+  contacts?: {
+    contacts?: {
+      user_id?: number | string | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      email_address?: string | number | null,
+      phone?: string | number | null,
+      date_added?: string | number | null,
+      notes?: string | number | null,
+      lead_id?: number | string | null,
+      external_crm_data?: {
+        crm_id?: number | string | null,
+        crm_name?: string | number | null
+      }[] | null,
+      contact_user_id?: number | string | null,
+      import_result?: string | number | null
+    } | null,
+    additional_messages?: (string | number)[] | null,
+    total_results?: string | number | null,
+    page?: string | number | null,
+    page_size?: string | number | null,
+    total_pages?: string | number | null
+  } | null
+} | {
+  _link?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  http_status?: string | number | null,
+  status?: string | number | null,
+  contact?: {
+    contacts?: {
+      contact?: {
+        user_id?: number | string | null,
+        first_name?: string | number | null,
+        last_name?: string | number | null,
+        email_address?: string | number | null,
+        phone?: string | number | null,
+        date_added?: string | number | null,
+        notes?: string | number | null,
+        lead_id?: number | string | null,
+        external_crm_data?: {
+          crm_id?: number | string | null,
+          crm_name?: string | number | null
+        }[] | null,
+        contact_user_id?: number | string | null,
+        import_result?: string | number | null
+      } | null,
+      additional_messages?: (string | number)[] | null
+    }[] | null,
+    errors?: (string | number)[] | null,
+    duplicates?: Record<string | number, (string | number)[]> | (string | number)[][] | null,
+    total_results?: string | number | null,
+    page?: string | number | null,
+    page_size?: string | number | null,
+    total_pages?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

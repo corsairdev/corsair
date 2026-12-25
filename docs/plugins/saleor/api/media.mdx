@@ -1,0 +1,297 @@
+---
+title: "Saleor API: Media"
+sidebarTitle: "Media"
+description: "Saleor API reference for Media: 5 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`media.bulkDelete`
+
+Delete several images or videos. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.media.bulkDelete({
+	ids: ['UHJvZHVjdE1lZGlhOjcy'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of product media IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  field?: string | number | null,
+  path?: string | number | null,
+  message?: string | number | null,
+  code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`media.create`
+
+Add an image, or a video or image by address, to a product. The store shows it at once. Give image or mediaUrl. Saleor fetches an address a little later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.media.create({
+	input: { product: 'UHJvZHVjdDo3Mg==', mediaUrl: 'https://example.org/shirt.jpg', alt: 'Linen shirt in blue' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a product media. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  alt?: string,
+  image?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  product: string,
+  mediaUrl?: string,
+  externalReference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  alt?: string | number | null,
+  type?: string | number | null,
+  sortOrder?: number | string | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`media.delete`
+
+Delete an image or video of a product. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.media.delete({ id: 'UHJvZHVjdE1lZGlhOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product media to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorder
+
+`media.reorder`
+
+Put the images and videos of a product in order. Give the ids of all of them.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.media.reorder({
+	mediaIds: ['UHJvZHVjdE1lZGlhOjcy'],
+	productId: 'UHJvZHVjdDo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaIds` | `string[]` | Yes | IDs of a product media in the desired order. |
+| `productId` | `string` | Yes | ID of product that media order will be altered. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  alt?: string | number | null,
+  type?: string | number | null,
+  sortOrder?: number | string | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`media.update`
+
+Change the text that describes an image or video of a product.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.media.update({
+	input: { alt: 'Linen shirt in blue' },
+	id: 'UHJvZHVjdE1lZGlhOjcy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product media to update. |
+| `input` | `object` | Yes | Fields required to update a product media. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  alt?: string,
+  externalReference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  alt?: string | number | null,
+  type?: string | number | null,
+  sortOrder?: number | string | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

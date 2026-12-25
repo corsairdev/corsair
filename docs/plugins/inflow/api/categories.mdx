@@ -1,0 +1,227 @@
+---
+title: "inFlow Inventory API: Categories"
+sidebarTitle: "Categories"
+description: "inFlow Inventory API reference for Categories: 5 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Add a product category.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.categories.create({
+	body: { name: 'Shirts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  parentCategoryId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentCategoryId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `parentCategory` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Delete a category. Its products move to the category above it. One with categories under it is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.categories.delete({ id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`categories.get`
+
+Read one category.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.categories.get({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	include: ['parentCategory'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related records: parentCategory. A dot goes deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentCategoryId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `parentCategory` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`categories.list`
+
+List product categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.categories.list({
+	count: 50,
+	include: ['parentCategory'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | 100 if you leave it out, the most inFlow returns at once. Defaults to 100. |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `include` | `string[]` | No | Related records: parentCategory. A dot goes deeper. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categoryId?: string | null,
+  isDefault?: boolean | null,
+  name?: string | null,
+  parentCategoryId?: string | null,
+  timestamp?: string | null,
+  parentCategory?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`categories.update`
+
+Rename a category, move it under another one, or make it the default one of the company. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.categories.update({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { name: 'T-shirts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isDefault?: boolean,
+  name?: string,
+  parentCategoryId?: string | null,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentCategoryId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `parentCategory` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

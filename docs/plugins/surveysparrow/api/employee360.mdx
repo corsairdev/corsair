@@ -1,0 +1,366 @@
+---
+title: "SurveySparrow API: Employee360"
+sidebarTitle: "Employee360"
+description: "SurveySparrow API reference for Employee360: 7 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getReport
+
+`employee360.getReport`
+
+Get the 360 report of one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.employee360.getReport({ survey_id: 1000, subject_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | Id of the survey |
+| `subject_id` | `string \| number` | Yes | Id of the subject |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## invite
+
+`employee360.invite`
+
+Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule. Send invite_now true, or schedule with the time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.employee360.invite({
+	survey_id: 1000,
+	body: {
+		subject: { full_name: 'Jane Doe', email: 'jane@example.com' },
+		evaluators: [{ full_name: 'Sam Lee', email: 'sam@example.com', relation: 'Peer' }],
+		approver: { full_name: 'Kim Park', email: 'kim@example.com' },
+		properties: { require_approval: true, self_evaluation: true, self_nomination: false },
+		invite_now: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: {
+    full_name: string,
+    email: string
+  },
+  evaluators: {
+    full_name: string,
+    email: string,
+    relation: string
+  }[],
+  approver: {
+    full_name: string,
+    email: string
+  },
+  properties: {
+    require_approval: boolean,
+    self_evaluation: boolean,
+    self_nomination: boolean
+  },
+  invite_now?: boolean,
+  schedule?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## listApprovers
+
+`employee360.listApprovers`
+
+List the approvers of a 360 survey. For more, raise page until you have as many records as count says.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.employee360.listApprovers({ survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | Id of the survey |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    joined_portal?: boolean | null,
+    approvals?: number | string | null,
+    approved?: number | string | null,
+    declined?: number | string | null,
+    pending?: number | string | null
+  }[] | null,
+  count?: number | string | null,
+  limit?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvaluators
+
+`employee360.listEvaluators`
+
+List who evaluates one person. For more, raise page until you have as many records as count says.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.employee360.listEvaluators({ survey_id: 1000, subject_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | Id of the survey |
+| `subject_id` | `string \| number` | Yes | Id of the subject |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    status?: string | null,
+    joined_portal?: boolean | null
+  }[] | null,
+  count?: number | string | null,
+  limit?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelations
+
+`employee360.listRelations`
+
+List the relations of a 360 survey, such as Peer or Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.employee360.listRelations({ survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | Id of the survey |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: {
+    id?: string | number | null,
+    name?: string | null,
+    label?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubjects
+
+`employee360.listSubjects`
+
+List the people a 360 survey is about. For more, raise page until you have as many records as count says.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.employee360.listSubjects({ survey_id: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | Id of the survey |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    joined_portal?: boolean | null,
+    properties?: {
+      self_evaluation?: boolean | null,
+      self_nomination?: boolean | null,
+      require_approval?: boolean | null
+    } | null,
+    approver?: {
+      id?: string | number | null,
+      name?: string | null,
+      email?: string | null,
+      joined_portal?: boolean | null
+    } | null
+  }[] | null,
+  count?: number | string | null,
+  limit?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEvaluators
+
+`employee360.updateEvaluators`
+
+Change the evaluators of one person in a 360 survey. New ones may be invited by email. People you leave out may lose their place, so send everyone who should stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.employee360.updateEvaluators({
+	survey_id: 1000,
+	subject_id: 3,
+	body: {
+		evaluators: [{ full_name: 'Sam Lee', email: 'sam@example.com', relation: 'Peer' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string \| number` | Yes | — |
+| `subject_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  evaluators: {
+    full_name: string,
+    email: string,
+    relation: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

@@ -1,0 +1,4475 @@
+{
+  "id": "matrix",
+  "displayName": "Matrix",
+  "description": "Read and send messages, run rooms and spaces, and find people on any Matrix homeserver.",
+  "npmPackageName": "@corsair-dev/matrix",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 111,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "label": "Homeserver address",
+        "required": true,
+        "example": "https://matrix-client.matrix.org"
+      },
+      "api_key": {
+        "label": "Access token",
+        "required": true,
+        "placeholder": "Your access token"
+      }
+    },
+    "check": {
+      "op": "me.get"
+    }
+  },
+  "api": [
+    {
+      "path": "matrix.api.accountData.get",
+      "shortPath": "accountData.get",
+      "description": "Read one of your account settings that apps share, such as m.direct.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the setting, such as m.direct"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.accountData.getForRoom",
+      "shortPath": "accountData.getForRoom",
+      "description": "Read one of your settings for a room.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the setting, such as m.direct"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.accountData.set",
+      "shortPath": "accountData.set",
+      "description": "Replace one of your account settings that apps share. Everything you leave out is lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the setting, such as m.direct"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The whole new setting"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.accountData.setForRoom",
+      "shortPath": "accountData.setForRoom",
+      "description": "Replace one of your settings for a room. Everything you leave out is lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the setting, such as m.direct"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The whole new setting"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.admin.getLock",
+      "shortPath": "admin.getLock",
+      "description": "Read whether an account is locked. Server admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locked",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.admin.getSessions",
+      "shortPath": "admin.getSessions",
+      "description": "List the sessions of a person, with IP addresses. For others than yourself you must be a server admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "devices",
+            "optional": true,
+            "type": "Record<string, { sessions?: { connections?: { ip?: string | null, last_seen?: number | null, user_agent?: string | null }[] | null }[] | null } | null> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.admin.getSuspension",
+      "shortPath": "admin.getSuspension",
+      "description": "Read whether an account is suspended. Server admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "suspended",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.admin.setLock",
+      "shortPath": "admin.setLock",
+      "description": "Lock an account, so it cannot be used, or unlock it. Server admins only. Newer servers only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "locked",
+            "optional": false,
+            "type": "boolean",
+            "description": "true to lock, false to unlock"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locked",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.admin.setSuspension",
+      "shortPath": "admin.setSuspension",
+      "description": "Suspend an account, so it can only read, or lift the suspension. Server admins only. Newer servers only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "suspended",
+            "optional": false,
+            "type": "boolean",
+            "description": "true to suspend, false to lift it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "suspended",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.aliases.create",
+      "shortPath": "aliases.create",
+      "description": "Give a room another address.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomAlias",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the room, such as #support:example.com"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.aliases.get",
+      "shortPath": "aliases.get",
+      "description": "Find the room ID behind an address such as #matrix:matrix.org.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomAlias",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the room, such as #support:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "servers",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.aliases.list",
+      "shortPath": "aliases.list",
+      "description": "List the addresses of a room on your homeserver.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aliases",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.aliases.remove",
+      "shortPath": "aliases.remove",
+      "description": "Remove an address of a room. Links to it stop working. If it was the main address, the room loses that too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomAlias",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the room, such as #support:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.bridges.findByRoom",
+      "shortPath": "bridges.findByRoom",
+      "description": "Find the bridged channel behind a Matrix room.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the Matrix room"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ alias?: string | null, protocol?: string | null, fields?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "matrix.api.bridges.findByUser",
+      "shortPath": "bridges.findByUser",
+      "description": "Find the bridged person behind a Matrix user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userid",
+            "optional": false,
+            "type": "string",
+            "description": "Matrix user ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userid?: string | null, protocol?: string | null, fields?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "matrix.api.bridges.getProtocol",
+      "shortPath": "bridges.getProtocol",
+      "description": "Read one bridged network, with the fields to search it by.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the network, from bridges.listProtocols"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_fields",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "location_fields",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_types",
+            "optional": true,
+            "type": "Record<string, { regexp?: string | null, placeholder?: string | null } | null> | null"
+          },
+          {
+            "key": "instances",
+            "optional": true,
+            "type": "{ desc?: string | null, icon?: string | null, fields?: Record<string, JsonValue> | null, network_id?: string | null, instance_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.bridges.listProtocols",
+      "shortPath": "bridges.listProtocols",
+      "description": "List the other chat networks the homeserver is bridged to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { user_fields?: string[] | null, location_fields?: string[] | null, icon?: string | null, field_types?: Record<string, { regexp?: string | null, placeholder?: string | null } | null> | null, instances?: { desc?: string | null, icon?: string | null, fields?: Record<string, JsonValue> | null, network_id?: string | null, instance_id?: string | null }[] | null } | null>"
+      }
+    },
+    {
+      "path": "matrix.api.bridges.listRooms",
+      "shortPath": "bridges.listRooms",
+      "description": "Find the Matrix rooms that stand for a channel on a bridged network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the network, from bridges.listProtocols"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Values to search by. bridges.getProtocol gives the names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ alias?: string | null, protocol?: string | null, fields?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "matrix.api.bridges.listUsers",
+      "shortPath": "bridges.listUsers",
+      "description": "Find the Matrix users that stand for a person on a bridged network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protocol",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the network, from bridges.listProtocols"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Values to search by. bridges.getProtocol gives the names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userid?: string | null, protocol?: string | null, fields?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "matrix.api.delayedEvents.cancel",
+      "shortPath": "delayedEvents.cancel",
+      "description": "Cancel a scheduled event. It is not sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delayId",
+            "optional": false,
+            "type": "string",
+            "description": "ID from delayedEvents.schedule"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.delayedEvents.get",
+      "shortPath": "delayedEvents.get",
+      "description": "Read a scheduled event and whether it was sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delayId",
+            "optional": false,
+            "type": "string",
+            "description": "ID from delayedEvents.schedule"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delay_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "room_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delay_ms",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "delayed_since_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "finalised",
+            "optional": true,
+            "type": "{ error?: { errcode?: string | null } | null, event_id?: string | null, finalised_ts?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.delayedEvents.restart",
+      "shortPath": "delayedEvents.restart",
+      "description": "Start the wait of a scheduled event again from the beginning.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delayId",
+            "optional": false,
+            "type": "string",
+            "description": "ID from delayedEvents.schedule"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.delayedEvents.schedule",
+      "shortPath": "delayedEvents.schedule",
+      "description": "Schedule a message or other event for later. Encrypted rooms are refused. Newer servers only. If the room turns on encryption in the meantime, the event still goes out unencrypted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the event, such as m.room.message"
+          },
+          {
+            "key": "txnId",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made."
+          },
+          {
+            "key": "delay_ms",
+            "optional": false,
+            "type": "number",
+            "description": "How long to wait, in milliseconds"
+          },
+          {
+            "key": "state_key",
+            "optional": true,
+            "type": "string",
+            "description": "Give it to change a room setting. Empty for most settings."
+          },
+          {
+            "key": "sticky_duration_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Send again to people who join within this time, in milliseconds"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Content of the event"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delay_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.delayedEvents.send",
+      "shortPath": "delayedEvents.send",
+      "description": "Send a scheduled event now. It goes out as plain text, also when the room was encrypted after you scheduled it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delayId",
+            "optional": false,
+            "type": "string",
+            "description": "ID from delayedEvents.schedule"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Read one session of your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID, from devices.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen_ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List the sessions signed in to your account, with the last IP address and time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "devices",
+            "optional": false,
+            "type": "{ device_id?: string | null, display_name?: string | null, last_seen_ip?: string | null, last_seen_ts?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.devices.rename",
+      "shortPath": "devices.rename",
+      "description": "Rename a session.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "string",
+            "description": "Session ID, from devices.list"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "New name of the session"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.directory.getVisibility",
+      "shortPath": "directory.getVisibility",
+      "description": "Read whether a room is in the public room list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.directory.list",
+      "shortPath": "directory.list",
+      "description": "List the public rooms of a homeserver.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on: next_batch or prev_batch from the last reply"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string",
+            "description": "Homeserver to ask, such as matrix.org. Yours if left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ canonical_alias?: string | null, name?: string | null, num_joined_members?: number | null, room_id?: string | null, topic?: string | null, world_readable?: boolean | null, guest_can_join?: boolean | null, avatar_url?: string | null, join_rule?: string | null, room_type?: string | null }[]"
+          },
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_room_count_estimate",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.directory.search",
+      "shortPath": "directory.search",
+      "description": "Search the public rooms of a homeserver.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string",
+            "description": "Homeserver to ask, such as matrix.org. Yours if left out."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on: next_batch or prev_batch from the last reply"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ generic_search_term?: string, room_types?: (string | null)[] }",
+            "description": "What to match"
+          },
+          {
+            "key": "include_all_networks",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also search bridged networks"
+          },
+          {
+            "key": "third_party_instance_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this bridged network"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ canonical_alias?: string | null, name?: string | null, num_joined_members?: number | null, room_id?: string | null, topic?: string | null, world_readable?: boolean | null, guest_can_join?: boolean | null, avatar_url?: string | null, join_rule?: string | null, room_type?: string | null }[]"
+          },
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_room_count_estimate",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.directory.setVisibility",
+      "shortPath": "directory.setVisibility",
+      "description": "Add a room to the public room list, or take it out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "private | public",
+            "description": "public to list the room, private to take it out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.events.findByTime",
+      "shortPath": "events.findByTime",
+      "description": "Find the event closest to a point in time, to start reading from there.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "ts",
+            "optional": false,
+            "type": "number",
+            "description": "Point in time, in milliseconds since 1970"
+          },
+          {
+            "key": "dir",
+            "optional": false,
+            "type": "f | b",
+            "description": "f for the first event after the time, b for the last one before it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "origin_server_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.events.get",
+      "shortPath": "events.get",
+      "description": "Read one message or other event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "origin_server_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sticky",
+            "optional": true,
+            "type": "{ duration_ms?: number | null } | null"
+          },
+          {
+            "key": "unsigned",
+            "optional": true,
+            "type": "{ redacted_because?: JsonValue | null } | null"
+          },
+          {
+            "key": "room_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.events.listRelations",
+      "shortPath": "events.listRelations",
+      "description": "List the replies in a thread, reactions and edits of a message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Where to stop, as a token from another reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "b | f",
+            "description": "f goes forward in time, b goes back"
+          },
+          {
+            "key": "recurse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include relations of relations"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recursion_depth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.events.listRelationsByKind",
+      "shortPath": "events.listRelationsByKind",
+      "description": "List one kind of relation of a message, such as m.thread for the messages of a thread.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "relType",
+            "optional": false,
+            "type": "string",
+            "description": "Kind of relation: m.thread, m.annotation for reactions, m.replace for edits or m.reference"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Where to stop, as a token from another reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "b | f",
+            "description": "f goes forward in time, b goes back"
+          },
+          {
+            "key": "recurse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include relations of relations"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recursion_depth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.events.listRelationsByType",
+      "shortPath": "events.listRelationsByType",
+      "description": "List one kind of relation of a message, limited to one event type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "relType",
+            "optional": false,
+            "type": "string",
+            "description": "Kind of relation: m.thread, m.annotation for reactions, m.replace for edits or m.reference"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the event, such as m.room.message"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Where to stop, as a token from another reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "b | f",
+            "description": "f goes forward in time, b goes back"
+          },
+          {
+            "key": "recurse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include relations of relations"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prev_batch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recursion_depth",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.events.send",
+      "shortPath": "events.send",
+      "description": "Send an event of any type to a room, such as a poll. Encrypted rooms are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the event, such as m.room.message"
+          },
+          {
+            "key": "txnId",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Content of the event"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.filters.create",
+      "shortPath": "filters.create",
+      "description": "Save a filter for sync.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "event_fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields of each event, such as content.body"
+          },
+          {
+            "key": "event_format",
+            "optional": true,
+            "type": "client | federation",
+            "description": "client is the normal form"
+          },
+          {
+            "key": "presence",
+            "optional": true,
+            "type": "{ limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[] }",
+            "description": "Whether you are online"
+          },
+          {
+            "key": "account_data",
+            "optional": true,
+            "type": "{ limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[] }",
+            "description": "Your account settings"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{ not_rooms?: string[], rooms?: string[], ephemeral?: { limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[], unread_thread_notifications?: boolean, lazy_load_members?: boolean, include_redundant_members?: boolean, not_rooms?: string[], rooms?: string[], contains_url?: boolean }, include_leave?: boolean, state?: { limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[], unread_thread_notifications?: boolean, lazy_load_members?: boolean, include_redundant_members?: boolean, not_rooms?: string[], rooms?: string[], contains_url?: boolean }, timeline?: { limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[], unread_thread_notifications?: boolean, lazy_load_members?: boolean, include_redundant_members?: boolean, not_rooms?: string[], rooms?: string[], contains_url?: boolean }, account_data?: { limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[], unread_thread_notifications?: boolean, lazy_load_members?: boolean, include_redundant_members?: boolean, not_rooms?: string[], rooms?: string[], contains_url?: boolean } }",
+            "description": "Events in rooms"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.filters.get",
+      "shortPath": "filters.get",
+      "description": "Read a saved filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "filterId",
+            "optional": false,
+            "type": "string",
+            "description": "ID from filters.create"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_fields",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "event_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "presence",
+            "optional": true,
+            "type": "{ limit?: number | null, not_senders?: string[] | null, not_types?: string[] | null, senders?: string[] | null, types?: string[] | null } | null"
+          },
+          {
+            "key": "account_data",
+            "optional": true,
+            "type": "{ limit?: number | null, not_senders?: string[] | null, not_types?: string[] | null, senders?: string[] | null, types?: string[] | null } | null"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{ not_rooms?: string[] | null, rooms?: string[] | null, ephemeral?: { limit?: number | null, not_senders?: string[] | null, not_types?: string[] | null, senders?: string[] | null, types?: string[] | null, unread_thread_notifications?: boolean | null, lazy_load_members?: boolean | null, include_redundant_members?: boolean | null, not_rooms?: string[] | null, rooms?: string[] | null, contains_url?: boolean | null } | null, include_leave?: boolean | null, state?: { limit?: number | null, not_senders?: string[] | null, not_types?: string[] | null, senders?: string[] | null, types?: string[] | null, unread_thread_notifications?: boolean | null, lazy_load_members?: boolean | null, include_redundant_members?: boolean | null, not_rooms?: string[] | null, rooms?: string[] | null, contains_url?: boolean | null } | null, timeline?: { limit?: number | null, not_senders?: string[] | null, not_types?: string[] | null, senders?: string[] | null, types?: string[] | null, unread_thread_notifications?: boolean | null, lazy_load_members?: boolean | null, include_redundant_members?: boolean | null, not_rooms?: string[] | null, rooms?: string[] | null, contains_url?: boolean | null } | null, account_data?: { limit?: number | null, not_senders?: string[] | null, not_types?: string[] | null, senders?: string[] | null, types?: string[] | null, unread_thread_notifications?: boolean | null, lazy_load_members?: boolean | null, include_redundant_members?: boolean | null, not_rooms?: string[] | null, rooms?: string[] | null, contains_url?: boolean | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.me.get",
+      "shortPath": "me.get",
+      "description": "Read which account and session the access token belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_guest",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.me.listContacts",
+      "shortPath": "me.listContacts",
+      "description": "List the email addresses and phone numbers of your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threepids",
+            "optional": false,
+            "type": "{ medium?: string | null, address?: string | null, validated_at?: number | null, added_at?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.me.removeContact",
+      "shortPath": "me.removeContact",
+      "description": "Remove an email address or phone number from your account. It can no longer be used to recover the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id_server",
+            "optional": true,
+            "type": "string",
+            "description": "Identity server it was shared with. The homeserver finds it if left out."
+          },
+          {
+            "key": "medium",
+            "optional": false,
+            "type": "email | msisdn",
+            "description": "email for an email address, msisdn for a phone number"
+          },
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string",
+            "description": "The email address, or the phone number with country code and no plus"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id_server_unbind_result",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.me.unbindContact",
+      "shortPath": "me.unbindContact",
+      "description": "Stop people finding you by an email address or phone number. It stays on your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id_server",
+            "optional": true,
+            "type": "string",
+            "description": "Identity server it was shared with. The homeserver finds it if left out."
+          },
+          {
+            "key": "medium",
+            "optional": false,
+            "type": "email | msisdn",
+            "description": "email for an email address, msisdn for a phone number"
+          },
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string",
+            "description": "The email address, or the phone number with country code and no plus"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id_server_unbind_result",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.media.download",
+      "shortPath": "media.download",
+      "description": "Download a file from its mxc:// address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverName",
+            "optional": false,
+            "type": "string",
+            "description": "First part of the mxc:// address, such as example.com"
+          },
+          {
+            "key": "mediaId",
+            "optional": false,
+            "type": "string",
+            "description": "Last part of the mxc:// address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.media.getLimits",
+      "shortPath": "media.getLimits",
+      "description": "Read how large an upload can be.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "m.upload.size",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.media.getThumbnail",
+      "shortPath": "media.getThumbnail",
+      "description": "Download a small version of a picture.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverName",
+            "optional": false,
+            "type": "string",
+            "description": "First part of the mxc:// address, such as example.com"
+          },
+          {
+            "key": "mediaId",
+            "optional": false,
+            "type": "string",
+            "description": "Last part of the mxc:// address"
+          },
+          {
+            "key": "width",
+            "optional": false,
+            "type": "number",
+            "description": "Width you want, in pixels"
+          },
+          {
+            "key": "height",
+            "optional": false,
+            "type": "number",
+            "description": "Height you want, in pixels"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "crop | scale",
+            "description": "crop to fill the size, scale to fit inside it"
+          },
+          {
+            "key": "animated",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep the animation if there is one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.media.getUrlPreview",
+      "shortPath": "media.getUrlPreview",
+      "description": "Read the title, description and picture of a web page. The homeserver opens the page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the web page"
+          },
+          {
+            "key": "ts",
+            "optional": true,
+            "type": "number",
+            "description": "Point in time, in milliseconds since 1970"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matrix:image:size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "og:image",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload a file to the homeserver and get its mxc:// address, for messages.send. Matrix has no call to delete it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_uri",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.messages.getContext",
+      "shortPath": "messages.getContext",
+      "description": "Read a message with the ones just before and after it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter as JSON text, such as {\"types\":[\"m.room.message\"]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events_before",
+            "optional": true,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[] | null"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null } | null"
+          },
+          {
+            "key": "events_after",
+            "optional": true,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[] | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "Read the messages and other events of a room, newest first with dir b. Encrypted messages come back unreadable.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Where to stop, as a token from another reply"
+          },
+          {
+            "key": "dir",
+            "optional": false,
+            "type": "b | f",
+            "description": "f goes forward in time, b goes back"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter as JSON text, such as {\"types\":[\"m.room.message\"]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.messages.react",
+      "shortPath": "messages.react",
+      "description": "Add an emoji reaction to a message. Take it back with messages.redact and its event ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "txnId",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made."
+          },
+          {
+            "key": "sticky_duration_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Send again to people who join within this time, in milliseconds"
+          },
+          {
+            "key": "m.relates_to",
+            "optional": false,
+            "type": "{ rel_type: m.annotation, event_id: string, key: string }",
+            "description": "The reaction"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.messages.redact",
+      "shortPath": "messages.redact",
+      "description": "Delete the content of a message or other event for everyone. It cannot be brought back. Some servers accept an unknown event ID without an error.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "txnId",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made."
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.messages.report",
+      "shortPath": "messages.report",
+      "description": "Report a message to the people who run your homeserver.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "What is wrong. Server admins read it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.messages.search",
+      "shortPath": "messages.search",
+      "description": "Search the text of messages, room names and topics in your rooms. Encrypted rooms are not searched.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string",
+            "description": "next_batch from the last reply"
+          },
+          {
+            "key": "search_categories",
+            "optional": false,
+            "type": "{ room_events?: { search_term: string, keys?: (content.body | content.name | content.topic)[], filter?: { limit?: number, not_senders?: string[], not_types?: string[], senders?: string[], types?: string[], unread_thread_notifications?: boolean, lazy_load_members?: boolean, include_redundant_members?: boolean, not_rooms?: string[], rooms?: string[], contains_url?: boolean }, order_by?: recent | rank, event_context?: { before_limit?: number, after_limit?: number, include_profile?: boolean }, include_state?: boolean, groupings?: { group_by?: { key?: room_id | sender }[] } } }",
+            "description": "What to search. room_events holds the search text and filters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_categories",
+            "optional": false,
+            "type": "{ room_events?: { count?: number | null, highlights?: string[] | null, results?: { rank?: number | null, result?: { event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null } | null, context?: { start?: string | null, end?: string | null, profile_info?: Record<string, JsonValue> | null, events_before?: { event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[] | null, events_after?: { event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[] | null } | null }[] | null, state?: Record<string, JsonValue> | null, groups?: Record<string, Record<string, { next_batch?: string | null, order?: number | null, results?: string[] | null } | null> | null> | null, next_batch?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a message to a room. It can be a reply, a thread message, an edit or a file. Encrypted rooms are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "txnId",
+            "optional": true,
+            "type": "string",
+            "description": "Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made."
+          },
+          {
+            "key": "sticky_duration_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Send again to people who join within this time, in milliseconds"
+          },
+          {
+            "key": "msgtype",
+            "optional": false,
+            "type": "m.text | m.notice | m.emote | m.image | m.file | m.audio | m.video | m.location",
+            "description": "m.text for text, m.notice for a message from a bot, m.emote for an action, or a kind of file"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the message. For a file, its caption or name."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "org.matrix.custom.html",
+            "description": "Set this when you give formatted_body"
+          },
+          {
+            "key": "formatted_body",
+            "optional": true,
+            "type": "string",
+            "description": "The text as HTML"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "mxc:// address from media.upload, for a picture, file, audio or video"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the file, when body is a caption"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ mimetype?: string, size?: number, w?: number, h?: number, duration?: number, thumbnail_url?: string }",
+            "description": "Details of the file"
+          },
+          {
+            "key": "geo_uri",
+            "optional": true,
+            "type": "string",
+            "description": "Place for m.location, such as geo:51.5008,0.1247"
+          },
+          {
+            "key": "m.mentions",
+            "optional": true,
+            "type": "{ user_ids?: string[], room?: boolean }",
+            "description": "People to notify. Without it a name in the text notifies nobody."
+          },
+          {
+            "key": "m.relates_to",
+            "optional": true,
+            "type": "{ rel_type?: m.thread | m.replace | m.reference, event_id?: string, is_falling_back?: boolean, m.in_reply_to?: { event_id: string } }",
+            "description": "What it answers or changes"
+          },
+          {
+            "key": "m.new_content",
+            "optional": true,
+            "type": "{ msgtype: m.text | m.notice | m.emote | m.image | m.file | m.audio | m.video | m.location, body: string, format?: org.matrix.custom.html, formatted_body?: string, url?: string, filename?: string, info?: { mimetype?: string, size?: number, w?: number, h?: number, duration?: number, thumbnail_url?: string }, geo_uri?: string, m.mentions?: { user_ids?: string[], room?: boolean } }",
+            "description": "The new message, for an edit"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "List the messages you were notified about.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "only",
+            "optional": true,
+            "type": "highlight",
+            "description": "highlight for mentions and keywords only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ actions?: (Record<string, JsonValue> | string)[] | null, event?: { event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { age?: number | null, redacted_because?: Record<string, JsonValue> | null, transaction_id?: string | null, delay_id?: string | null, prev_content?: Record<string, JsonValue> | null, prev_sender?: string | null, replaces_state?: string | null, membership?: string | null, sticky_duration_remaining_ms?: number | null } | null } | null, profile_tag?: string | null, read?: boolean | null, room_id?: string | null, ts?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.presence.get",
+      "shortPath": "presence.get",
+      "description": "Read whether a person is online, with their status text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presence",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_active_ago",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status_msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currently_active",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.presence.set",
+      "shortPath": "presence.set",
+      "description": "Set whether you are online, and your status text. On servers with presence turned off, nothing changes and no error comes back.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "presence",
+            "optional": false,
+            "type": "online | offline | unavailable",
+            "description": "Whether you are online"
+          },
+          {
+            "key": "status_msg",
+            "optional": true,
+            "type": "string",
+            "description": "Status text. Leaving it out clears it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.profile.get",
+      "shortPath": "profile.get",
+      "description": "Read the profile of a person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "displayname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "m.tz",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.profile.getField",
+      "shortPath": "profile.getField",
+      "description": "Read one field of a profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "keyName",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field, such as displayname, avatar_url or m.tz"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.profile.removeField",
+      "shortPath": "profile.removeField",
+      "description": "Remove one field from your profile. Removing displayname or avatar_url leaves it empty.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "keyName",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field, such as displayname, avatar_url or m.tz"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.profile.setAvatar",
+      "shortPath": "profile.setAvatar",
+      "description": "Change your picture. Upload it with media.upload first.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "avatar_url",
+            "optional": false,
+            "type": "string",
+            "description": "mxc:// address from media.upload"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.profile.setDisplayName",
+      "shortPath": "profile.setDisplayName",
+      "description": "Change your display name. It changes in all your rooms.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "displayname",
+            "optional": false,
+            "type": "string",
+            "description": "New display name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.profile.setField",
+      "shortPath": "profile.setField",
+      "description": "Set one field of your profile, such as m.tz for your time zone. Others can see it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "keyName",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field, such as displayname, avatar_url or m.tz"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The field with its new value, such as {\"m.tz\":\"Europe/London\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.pushers.list",
+      "shortPath": "pushers.list",
+      "description": "List where your push notifications go. The push keys are left out. Keys in an address show as ***.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pushers",
+            "optional": false,
+            "type": "{ pushkey?: string | null, kind?: string | null, app_id?: string | null, app_display_name?: string | null, device_display_name?: string | null, profile_tag?: string | null, lang?: string | null, data?: { url?: string | null, format?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.get",
+      "shortPath": "pushRules.get",
+      "description": "Read one notification rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "(string | Record<string, JsonValue>)[] | null"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "{ kind?: string | null, key?: string | null, pattern?: string | null, is?: string | null, value?: string | number | boolean | null }[] | null"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.getActions",
+      "shortPath": "pushRules.getActions",
+      "description": "Read what a notification rule does.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "(string | Record<string, JsonValue>)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.getEnabled",
+      "shortPath": "pushRules.getEnabled",
+      "description": "Read whether a notification rule is on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.list",
+      "shortPath": "pushRules.list",
+      "description": "List your rules for which messages notify you.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "{ content?: { actions?: (string | Record<string, JsonValue>)[] | null, default?: boolean | null, enabled?: boolean | null, rule_id?: string | null, conditions?: { kind?: string | null, key?: string | null, pattern?: string | null, is?: string | null, value?: string | number | boolean | null }[] | null, pattern?: string | null }[] | null, override?: { actions?: (string | Record<string, JsonValue>)[] | null, default?: boolean | null, enabled?: boolean | null, rule_id?: string | null, conditions?: { kind?: string | null, key?: string | null, pattern?: string | null, is?: string | null, value?: string | number | boolean | null }[] | null, pattern?: string | null }[] | null, room?: { actions?: (string | Record<string, JsonValue>)[] | null, default?: boolean | null, enabled?: boolean | null, rule_id?: string | null, conditions?: { kind?: string | null, key?: string | null, pattern?: string | null, is?: string | null, value?: string | number | boolean | null }[] | null, pattern?: string | null }[] | null, sender?: { actions?: (string | Record<string, JsonValue>)[] | null, default?: boolean | null, enabled?: boolean | null, rule_id?: string | null, conditions?: { kind?: string | null, key?: string | null, pattern?: string | null, is?: string | null, value?: string | number | boolean | null }[] | null, pattern?: string | null }[] | null, underride?: { actions?: (string | Record<string, JsonValue>)[] | null, default?: boolean | null, enabled?: boolean | null, rule_id?: string | null, conditions?: { kind?: string | null, key?: string | null, pattern?: string | null, is?: string | null, value?: string | number | boolean | null }[] | null, pattern?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.remove",
+      "shortPath": "pushRules.remove",
+      "description": "Delete a notification rule. Built-in rules cannot be deleted, only turned off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.set",
+      "shortPath": "pushRules.set",
+      "description": "Add a notification rule, or replace the whole rule with this ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the rule that this one comes right before"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the rule that this one comes right after"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "(string | Record<string, JsonValue>)[]",
+            "description": "What happens: notify, or a tweak such as {\"set_tweak\":\"highlight\"}. An empty list does nothing."
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "{ kind: string, key?: string, pattern?: string, is?: string, value?: string | number | boolean | null }[]",
+            "description": "What a message must match, for override and underride rules"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string",
+            "description": "Word to match, for content rules. An asterisk stands for any text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.setActions",
+      "shortPath": "pushRules.setActions",
+      "description": "Set what a notification rule does. The actions you give replace the ones before.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "(string | Record<string, JsonValue>)[]",
+            "description": "What happens: notify, or a tweak such as {\"set_tweak\":\"highlight\"}. An empty list does nothing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.pushRules.setEnabled",
+      "shortPath": "pushRules.setEnabled",
+      "description": "Turn a notification rule on or off.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "override | underride | sender | room | content",
+            "description": "Kind of rule. override and underride have conditions, content matches a word, room and sender match an ID."
+          },
+          {
+            "key": "ruleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the rule. For room and sender rules it is the room or user ID."
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true for on, false for off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.receipts.send",
+      "shortPath": "receipts.send",
+      "description": "Mark a room or thread as read up to a message. With m.read the others see it, with m.read.private only you.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "receiptType",
+            "optional": false,
+            "type": "m.read | m.read.private | m.fully_read",
+            "description": "m.read, which others see, m.read.private or m.fully_read"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID of the message"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string",
+            "description": "Mark only this thread, by the event ID of its first message, or main for messages outside threads"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.receipts.setMarkers",
+      "shortPath": "receipts.setMarkers",
+      "description": "Set how far you have read in a room. The others see m.read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "m.fully_read",
+            "optional": true,
+            "type": "string",
+            "description": "Event ID you have read up to. Only you see it."
+          },
+          {
+            "key": "m.read",
+            "optional": true,
+            "type": "string",
+            "description": "Event ID you have read up to. Others see it."
+          },
+          {
+            "key": "m.read.private",
+            "optional": true,
+            "type": "string",
+            "description": "Event ID you have read up to. Only you see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.ban",
+      "shortPath": "rooms.ban",
+      "description": "Remove a person from a room and keep them out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.create",
+      "shortPath": "rooms.create",
+      "description": "Create a private room or space with you as the only member and admin. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_alias_name",
+            "optional": true,
+            "type": "string",
+            "description": "First part of an address for the room: support gives #support:example.com"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the room"
+          },
+          {
+            "key": "topic",
+            "optional": true,
+            "type": "string",
+            "description": "Topic of the room"
+          },
+          {
+            "key": "room_version",
+            "optional": true,
+            "type": "string",
+            "description": "Room version. The server chooses if left out."
+          },
+          {
+            "key": "creation_content",
+            "optional": true,
+            "type": "{ type?: string, m.federate?: boolean }",
+            "description": "Settings that can never be changed later"
+          },
+          {
+            "key": "initial_state",
+            "optional": true,
+            "type": "{ type: string, state_key?: string, content: Record<string, JsonValue> }[]",
+            "description": "Settings to start with, such as m.room.avatar"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.createDirect",
+      "shortPath": "rooms.createDirect",
+      "description": "Create a direct message room and invite people to it. They get an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invite",
+            "optional": false,
+            "type": "string[]",
+            "description": "User IDs of the people to invite"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the room"
+          },
+          {
+            "key": "topic",
+            "optional": true,
+            "type": "string",
+            "description": "Topic of the room"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.createDirectWithAdmins",
+      "shortPath": "rooms.createDirectWithAdmins",
+      "description": "Create a direct message room and give everyone you invite the same full rights as you.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invite",
+            "optional": false,
+            "type": "string[]",
+            "description": "User IDs of the people to invite"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the room"
+          },
+          {
+            "key": "topic",
+            "optional": true,
+            "type": "string",
+            "description": "Topic of the room"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.forget",
+      "shortPath": "rooms.forget",
+      "description": "Forget a room you have left. You can no longer read its history. When nobody on your homeserver still has the room, the server can delete it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.getState",
+      "shortPath": "rooms.getState",
+      "description": "Read one setting of a room, such as m.room.power_levels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the setting, such as m.room.join_rules or m.room.power_levels"
+          },
+          {
+            "key": "stateKey",
+            "optional": true,
+            "type": "string",
+            "description": "Key of the setting. Leave it out for most, or give a user ID for m.room.member."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "content | event",
+            "description": "content for the setting alone, event with sender and time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { content?: Record<string, JsonValue> | null, type?: string | null, event_id?: string | null, sender?: string | null, origin_server_ts?: number | null, unsigned?: { age?: number | null } | null, room_id?: string | null, state_key?: string | null }"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.getSummary",
+      "shortPath": "rooms.getSummary",
+      "description": "Read the name, topic, member count and join rule of a room, also before you join it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomIdOrAlias",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, or an address such as #support:example.com"
+          },
+          {
+            "key": "via",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers to go through, for a room your server does not know"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canonical_alias",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "num_joined_members",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "world_readable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "guest_can_join",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "join_rule",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "room_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "allowed_room_ids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "encryption",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "room_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "membership",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.invite",
+      "shortPath": "rooms.invite",
+      "description": "Invite a person to a room. With the usual settings they can also read the messages sent before they joined.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.join",
+      "shortPath": "rooms.join",
+      "description": "Join a room by ID or address, or accept an invitation. The members can see it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomIdOrAlias",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, or an address such as #support:example.com"
+          },
+          {
+            "key": "via",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers to go through, for a room your server does not know"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.kick",
+      "shortPath": "rooms.kick",
+      "description": "Remove a person from a room. They can come back if the room lets them in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.knock",
+      "shortPath": "rooms.knock",
+      "description": "Ask to be let into a room. Its members see the request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomIdOrAlias",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, or an address such as #support:example.com"
+          },
+          {
+            "key": "via",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers to go through, for a room your server does not know"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.leave",
+      "shortPath": "rooms.leave",
+      "description": "Leave a room or turn down an invitation. You need a new invitation to come back to a private room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.listJoined",
+      "shortPath": "rooms.listJoined",
+      "description": "List the IDs of the rooms you are in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "joined_rooms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.listJoinedMembers",
+      "shortPath": "rooms.listJoinedMembers",
+      "description": "List who is in a room now, with names and pictures.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "joined",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.listMembers",
+      "shortPath": "rooms.listMembers",
+      "description": "List the membership events of a room, with invited, banned and former members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "at",
+            "optional": true,
+            "type": "string",
+            "description": "Point in time, as a prev_batch token from sync.get"
+          },
+          {
+            "key": "membership",
+            "optional": true,
+            "type": "join | invite | knock | leave | ban",
+            "description": "Only people with this membership"
+          },
+          {
+            "key": "not_membership",
+            "optional": true,
+            "type": "join | invite | knock | leave | ban",
+            "description": "Leave out people with this membership"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.listShared",
+      "shortPath": "rooms.listShared",
+      "description": "List the rooms you share with a person. Newer servers only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "joined",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.listSpaceRooms",
+      "shortPath": "rooms.listSpaceRooms",
+      "description": "List the rooms and spaces inside a space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "suggested_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only rooms the space suggests"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "max_depth",
+            "optional": true,
+            "type": "number",
+            "description": "How many levels of spaces inside spaces to follow"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rooms",
+            "optional": false,
+            "type": "{ canonical_alias?: string | null, name?: string | null, num_joined_members?: number | null, room_id?: string | null, topic?: string | null, world_readable?: boolean | null, guest_can_join?: boolean | null, avatar_url?: string | null, join_rule?: string | null, room_type?: JsonValue | null, allowed_room_ids?: JsonValue | null, encryption?: JsonValue | null, room_version?: JsonValue | null, children_state?: { content?: Record<string, JsonValue> | null, state_key?: string | null, type?: string | null, sender?: string | null, origin_server_ts?: number | null }[] | null }[]"
+          },
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.listState",
+      "shortPath": "rooms.listState",
+      "description": "Read all settings of a room, such as name, topic, join rule, permissions and members. Large for busy rooms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.report",
+      "shortPath": "rooms.report",
+      "description": "Report a room to the people who run your homeserver.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string",
+            "description": "What is wrong. Server admins read it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.setName",
+      "shortPath": "rooms.setName",
+      "description": "Rename a room. A notice shows in the room.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.setPowerLevels",
+      "shortPath": "rooms.setPowerLevels",
+      "description": "Set who is admin or moderator of a room and what each level may do. Everything is replaced, so read it first with rooms.getState and m.room.power_levels.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "Record<string, number>",
+            "description": "Level of each user ID. 100 is an admin, 50 a moderator. Keep yourself in it, or you lose your rights."
+          },
+          {
+            "key": "users_default",
+            "optional": true,
+            "type": "number",
+            "description": "Level of everyone else, 0 if left out"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Level needed to send each event type, such as {\"m.room.power_levels\":100}"
+          },
+          {
+            "key": "events_default",
+            "optional": true,
+            "type": "number",
+            "description": "Level needed to send a message, 0 if left out"
+          },
+          {
+            "key": "state_default",
+            "optional": true,
+            "type": "number",
+            "description": "Level needed to change a setting, 50 if left out"
+          },
+          {
+            "key": "invite",
+            "optional": true,
+            "type": "number",
+            "description": "Level needed to invite, 0 if left out"
+          },
+          {
+            "key": "kick",
+            "optional": true,
+            "type": "number",
+            "description": "Level needed to remove people, 50 if left out"
+          },
+          {
+            "key": "ban",
+            "optional": true,
+            "type": "number",
+            "description": "Level needed to ban, 50 if left out"
+          },
+          {
+            "key": "redact",
+            "optional": true,
+            "type": "number",
+            "description": "Level needed to remove messages of others, 50 if left out"
+          },
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Level needed to notify everyone, as {\"room\":50}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.setState",
+      "shortPath": "rooms.setState",
+      "description": "Replace one setting of a room, such as its permissions or join rule. Everything you leave out is lost. Encryption cannot be turned off again. With m.room.member it invites, removes or bans the person in stateKey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the setting, such as m.room.join_rules or m.room.power_levels"
+          },
+          {
+            "key": "stateKey",
+            "optional": true,
+            "type": "string",
+            "description": "Key of the setting. Leave it out for most, or give a user ID for m.room.member."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The whole new setting, such as {\"join_rule\":\"public\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.setTopic",
+      "shortPath": "rooms.setTopic",
+      "description": "Set the topic of a room. A notice shows in the room.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "string",
+            "description": "New topic"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.rooms.unban",
+      "shortPath": "rooms.unban",
+      "description": "Lift a ban, so the person can join or be invited again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason. Others in the room can see it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.rooms.upgrade",
+      "shortPath": "rooms.upgrade",
+      "description": "Replace a room with a new one of another version. The old room is closed and everyone has to join the new one. Its addresses move to the new room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "new_version",
+            "optional": false,
+            "type": "string",
+            "description": "Room version, from server.getCapabilities"
+          },
+          {
+            "key": "additional_creators",
+            "optional": true,
+            "type": "string[]",
+            "description": "User IDs who get the same full rights as you, from room version 12"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replacement_room",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.server.getCapabilities",
+      "shortPath": "server.getCapabilities",
+      "description": "Read what the homeserver lets you do, such as changing your name or scheduling messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "capabilities",
+            "optional": false,
+            "type": "{ m.change_password?: { enabled?: boolean | null } | null, m.forget_forced_upon_leave?: { enabled?: boolean | null } | null, m.room_versions?: { default?: string | null, available?: Record<string, string | null> | null } | null, m.set_displayname?: { enabled?: boolean | null } | null, m.set_avatar_url?: { enabled?: boolean | null } | null, m.3pid_changes?: { enabled?: boolean | null } | null, m.get_login_token?: { enabled?: boolean | null } | null, m.preview_url?: { enabled?: boolean | null } | null, m.delayed_events?: { max_delay_ms?: number | null, max_scheduled?: number | null } | null, m.profile_fields?: { allowed?: string[] | null, disallowed?: string[] | null, enabled?: boolean | null } | null, m.account_moderation?: { suspend?: boolean | null, lock?: boolean | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.server.listCallTransports",
+      "shortPath": "server.listCallTransports",
+      "description": "List the call services of the homeserver.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transports",
+            "optional": false,
+            "type": "{ type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.server.listVersions",
+      "shortPath": "server.listVersions",
+      "description": "List the versions of the Matrix API the homeserver supports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "unstable_features",
+            "optional": true,
+            "type": "Record<string, boolean | null> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.sync.get",
+      "shortPath": "sync.get",
+      "description": "Get everything new since your last sync: messages, invitations, read receipts and room changes. With since, the server drops the encryption messages waiting for this session, so don't use the token of a session that an app still uses.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "ID from filters.create, or a filter as JSON text, such as {\"room\":{\"timeline\":{\"limit\":10}}}"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "next_batch from your last sync. Without it everything comes back, which is large."
+          },
+          {
+            "key": "full_state",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return all room settings, not only the changed ones"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait for something new, in milliseconds"
+          },
+          {
+            "key": "use_state_after",
+            "optional": true,
+            "type": "boolean",
+            "description": "Give the room settings as they are after the last message, in state_after"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_batch",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ join?: Record<string, JsonValue> | null, invite?: Record<string, JsonValue> | null, knock?: Record<string, JsonValue> | null, leave?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "presence",
+            "optional": true,
+            "type": "{ events?: { content?: Record<string, JsonValue> | null, type?: string | null }[] | null } | null"
+          },
+          {
+            "key": "account_data",
+            "optional": true,
+            "type": "{ events?: { content?: Record<string, JsonValue> | null, type?: string | null }[] | null } | null"
+          },
+          {
+            "key": "to_device",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "device_lists",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "device_one_time_keys_count",
+            "optional": true,
+            "type": "Record<string, number | null> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List your tags on a room.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "Record<string, { order?: number | null } | null>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.tags.remove",
+      "shortPath": "tags.remove",
+      "description": "Take your tag off a room.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the tag: m.favourite, m.lowpriority or your own as u.name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.tags.set",
+      "shortPath": "tags.set",
+      "description": "Tag a room for yourself, for example m.favourite.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the tag: m.favourite, m.lowpriority or your own as u.name"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number",
+            "description": "Place among rooms with this tag, from 0 to 1. Lower comes first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.threads.list",
+      "shortPath": "threads.list",
+      "description": "List the threads of a room, latest activity first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "all | participated",
+            "description": "all, or only threads you took part in"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Where to go on, from the last reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chunk",
+            "optional": false,
+            "type": "{ event_id?: string | null, type?: string | null, state_key?: string | null, sender?: string | null, origin_server_ts?: number | null, content?: Record<string, JsonValue> | null, sticky?: { duration_ms?: number | null } | null, unsigned?: { redacted_because?: JsonValue | null } | null, room_id?: string | null }[]"
+          },
+          {
+            "key": "next_batch",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matrix.api.typing.set",
+      "shortPath": "typing.set",
+      "description": "Show or stop showing that you are typing.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Your own user ID, from me.get"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string",
+            "description": "Room ID, such as !abc:example.com"
+          },
+          {
+            "key": "typing",
+            "optional": false,
+            "type": "boolean",
+            "description": "true while you type, false to stop"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number",
+            "description": "How long to show it, in milliseconds"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.users.report",
+      "shortPath": "users.report",
+      "description": "Report a person to the people who run your homeserver.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID, such as @kim:example.com"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string",
+            "description": "What is wrong. Server admins read it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "matrix.api.users.search",
+      "shortPath": "users.search",
+      "description": "Search for people by name or user ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_term",
+            "optional": false,
+            "type": "string",
+            "description": "Name or user ID to search for"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return at most"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ user_id?: string | null, display_name?: string | null, avatar_url?: string | null }[]"
+          },
+          {
+            "key": "limited",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

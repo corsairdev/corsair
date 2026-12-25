@@ -1,0 +1,179 @@
+---
+title: "Smoobu plugin"
+sidebarTitle: "Overview"
+description: "Run holiday rentals with Smoobu: read bookings, guests and messages, make, change and cancel bookings, check availability, set prices and minimum stays, and message guests."
+---
+
+Use **Smoobu** through Corsair: one client, typed API calls.
+
+In Smoobu, open Settings &gt; Advanced &gt; API Keys and choose Create API Key. Tick Guest Data (PII) if guest names, emails and phone numbers should come through. Then choose Generate Secret and copy the key and the secret, which is shown only once.
+
+apartments.list gives the apartment ids that most operations need. To book, check the dates with availability.check, which wants your own user id from account.get, then call bookings.create. Smoobu passes a new booking or price on to the connected channels, such as Airbnb and Booking.com.
+
+Amounts are in whole units of the currency, such as 150.20. Dates are written 2027-03-01 and times 16:00. bookings.list gives 25 bookings a page and up to 100 with pageSize: ask for the next page until you reach page_count. Without filters it also returns blocked periods, so set excludeBlocked for guests only. Smoobu allows 700 calls a minute.
+
+Guest names, emails and phone numbers come back empty when the API key was made without Guest Data (PII). Older keys from Settings &gt; Profile stopped working on October 31, 2026, so make a new key with a secret.
+
+guest-app-url in a booking opens the guest pages of that booking for whoever has it. Smoobu does not sign its webhooks, so this plugin has no events. webhooks manages the addresses that get them, and shows each only as far as its host.
+
+[Smoobu API reference](https://docs.smoobu.com/)
+
+**What you get:**
+
+- 41 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/smoobu better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/smoobu better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/smoobu better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/smoobu better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { smoobu } from '@corsair-dev/smoobu';
+
+export const corsair = createCorsair({
+	plugins: [
+		smoobu({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Smoobu credentials for the selected tenant and account. Supply `api_key`, `api_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+smoobu({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for smoobu. Until both are enabled, use an API key or your own OAuth app.
+
+```ts
+smoobu({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Smoobu gives OAuth apps to partners only. Ask partner support at Smoobu to register your application with your callback URL. You get a client ID and a client secret.
+
+```ts
+smoobu({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'smoobu',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List arrivals in a week**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smoobu.api.bookings.list({ arrivalFrom: '2027-03-01', arrivalTo: '2027-03-07', excludeBlocked: true });
+```
+
+
+**Add a booking**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smoobu.api.bookings.create({
+	arrivalDate: '2027-03-01',
+	departureDate: '2027-03-04',
+	apartmentId: 398,
+	channelId: 13,
+	firstName: 'Max',
+	lastName: 'Mustermann',
+	email: 'max@example.com',
+	adults: 2,
+	price: 450,
+});
+```
+
+
+See the full list on the [API](/plugins/smoobu/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/smoobu/api">
+    Every `smoobu.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
