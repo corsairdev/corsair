@@ -1,0 +1,356 @@
+---
+title: "GoCanvas API: Users"
+sidebarTitle: "Users"
+description: "GoCanvas API reference for Users: 6 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changePassword
+
+`users.changePassword`
+
+Set a new password for a user. Only an admin can. It must follow the password policy of the company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.users.changePassword({
+	user_id: 114,
+	body: { password: 'a-new-long-passphrase' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  password: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`users.create`
+
+Add a user, which can use a paid seat. GoCanvas emails them to set a password unless skip_welcome_email is true. account_role gives a role in the whole company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.users.create({
+	body: {
+		email: 'new.user@example.org',
+		first_name: 'New',
+		last_name: 'User',
+		department_role: 'department_user',
+		department_id: 1999,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name: string,
+  last_name: string,
+  department_role: department_admin | department_reporter | department_user | department_designer | department_dispatcher,
+  department_id?: number | string,
+  account_role?: account_admin | account_reporter,
+  password?: string,
+  phone?: string,
+  skip_welcome_email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `login` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Read one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.users.get({ user_id: 20122 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `login` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of the company. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.users.list({ enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | Only users who can sign in, or only those who cannot. |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_at?: string | null,
+  enabled?: boolean | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  login?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`users.setEnabled`
+
+Let a user sign in, or stop them. Turning one on needs a free seat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.users.setEnabled({
+	user_id: 114,
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_at?: string | null,
+  enabled?: boolean | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  login?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Change a user's name or phone number.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.users.update({
+	user_id: 114,
+	body: { phone: '5555555555' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  created_at?: string | null,
+  enabled?: boolean | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  login?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
