@@ -1,0 +1,593 @@
+---
+title: "Temporal API: Groups"
+sidebarTitle: "Groups"
+description: "Temporal API reference for Groups: 8 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`groups.addMember`
+
+Add a person to a Cloud group, which gives them its access. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.groups.addMember({
+	groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		memberId: { userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The id of the group to add the member for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  memberId?: {
+    userId?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a user group with access for everyone in it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.groups.create({
+	body: {
+		spec: {
+			displayName: 'Orders team',
+			access: {
+				accountAccess: { role: 'ROLE_DEVELOPER' },
+				namespaceAccesses: {
+					'orders.a1b2c': { permission: 'PERMISSION_WRITE' },
+				},
+			},
+			cloudGroup: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: string[],
+        role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ
+      },
+      namespaceAccesses?: Record<string, {
+        permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+      }>,
+      projectAccesses?: Record<string, {
+        customRoles?: string[],
+        role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+      }>
+    },
+    cloudGroup?: Record<string, JsonValue>,
+    displayName?: string,
+    googleGroup?: {
+      emailAddress?: string
+    },
+    scimGroup?: {
+      idpId?: string | number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `groupId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get one user group with its access.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.groups.get({ groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The id of the group to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      } | null,
+      namespaceAccesses?: Record<string, {
+        permission?: string | null
+      }> | null,
+      projectAccesses?: Record<string, {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      }> | null
+    } | null,
+    cloudGroup?: Record<string, JsonValue> | null,
+    displayName?: string | null,
+    googleGroup?: {
+      emailAddress?: string | null
+    } | null,
+    scimGroup?: {
+      idpId?: string | number | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List user groups with their access.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+| `namespace` | `string` | No | Filter groups by the namespace they have access to - optional. |
+| `displayName` | `string` | No | Filter groups by the display name - optional. |
+| `googleGroup.emailAddress` | `string` | No | Filter groups by the google group email - optional. |
+| `scimGroup.idpId` | `string \| number` | No | Filter groups by the SCIM IDP id - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      } | null,
+      namespaceAccesses?: Record<string, {
+        permission?: string | null
+      }> | null,
+      projectAccesses?: Record<string, {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      }> | null
+    } | null,
+    cloudGroup?: Record<string, JsonValue> | null,
+    displayName?: string | null,
+    googleGroup?: {
+      emailAddress?: string | null
+    } | null,
+    scimGroup?: {
+      idpId?: string | number | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List the people in a user group.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.groups.listMembers({ groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The group id to list members of. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  createdTime?: string | null,
+  memberId?: {
+    userId?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Delete a user group. Its members lose the access it gave. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.groups.remove({ groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The id of the group to delete. |
+| `resourceVersion` | `string` | Yes | The version of the group for which this delete is intended for. The latest version can be found in the GetGroup operation response. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation. Optional, if not provided a random id will be generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Take a person out of a Cloud group. They lose its access. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.groups.removeMember({
+	groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		memberId: { userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The id of the group to add the member for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  memberId?: {
+    userId?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Change a user group's name or access. The spec replaces the old one, so send all of it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.groups.update({
+	groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		spec: {
+			displayName: 'Orders team',
+			access: {
+				accountAccess: { role: 'ROLE_DEVELOPER' },
+				namespaceAccesses: {
+					'orders.a1b2c': { permission: 'PERMISSION_WRITE' },
+				},
+			},
+			cloudGroup: {},
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | The id of the group to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: string[],
+        role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ
+      },
+      namespaceAccesses?: Record<string, {
+        permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+      }>,
+      projectAccesses?: Record<string, {
+        customRoles?: string[],
+        role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+      }>
+    },
+    cloudGroup?: Record<string, JsonValue>,
+    displayName?: string,
+    googleGroup?: {
+      emailAddress?: string
+    },
+    scimGroup?: {
+      idpId?: string | number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

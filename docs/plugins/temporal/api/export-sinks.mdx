@@ -1,0 +1,506 @@
+---
+title: "Temporal API: Export Sinks"
+sidebarTitle: "Export Sinks"
+description: "Temporal API reference for Export Sinks: 6 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exportSinks.create`
+
+Start exporting closed workflow histories to a storage bucket. Export is billed. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.exportSinks.create({
+	namespace: 'orders.a1b2c',
+	body: {
+		spec: {
+			name: 'archive',
+			enabled: true,
+			s3: {
+				roleName: 'temporal-export',
+				bucketName: 'histories',
+				region: 'us-west-2',
+				awsAccountId: '123456789012',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace under which the sink is configured. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec?: {
+    azureBlob?: {
+      containerName?: string,
+      region?: string,
+      resourceGroup?: string,
+      storageAccount?: string,
+      subscriptionId?: string | number,
+      tenantId?: string | number
+    },
+    enabled?: boolean,
+    filter?: {
+      disableStandaloneActivityExport?: boolean
+    },
+    gcs?: {
+      bucketName?: string,
+      gcpProjectId?: string | number,
+      region?: string,
+      saId?: string | number
+    },
+    name?: string,
+    s3?: {
+      awsAccountId?: string | number,
+      bucketName?: string,
+      kmsArn?: string,
+      region?: string,
+      roleName?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`exportSinks.get`
+
+Get one history export destination with its health.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.exportSinks.get({ namespace: 'orders.a1b2c', name: 'archive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to which the sink belongs. |
+| `name` | `string \| number` | Yes | The name of the sink to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sink` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sink full type">
+
+```text
+{
+  errorMessage?: string | null,
+  health?: string | null,
+  lastHealthCheckTime?: string | null,
+  latestDataExportTime?: string | null,
+  name?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    azureBlob?: {
+      containerName?: string | null,
+      region?: string | null,
+      resourceGroup?: string | null,
+      storageAccount?: string | null,
+      subscriptionId?: string | number | null,
+      tenantId?: string | number | null
+    } | null,
+    enabled?: boolean | null,
+    filter?: {
+      disableStandaloneActivityExport?: boolean | null
+    } | null,
+    gcs?: {
+      bucketName?: string | null,
+      gcpProjectId?: string | number | null,
+      region?: string | null,
+      saId?: string | number | null
+    } | null,
+    name?: string | null,
+    s3?: {
+      awsAccountId?: string | number | null,
+      bucketName?: string | null,
+      kmsArn?: string | null,
+      region?: string | null,
+      roleName?: string | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`exportSinks.list`
+
+List where a namespace's workflow history is exported.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.exportSinks.list({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to which the sinks belong. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve. Cannot exceed 1000. Defaults to 100 if not specified. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `sinks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sinks full type">
+
+```text
+{
+  errorMessage?: string | null,
+  health?: string | null,
+  lastHealthCheckTime?: string | null,
+  latestDataExportTime?: string | null,
+  name?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    azureBlob?: {
+      containerName?: string | null,
+      region?: string | null,
+      resourceGroup?: string | null,
+      storageAccount?: string | null,
+      subscriptionId?: string | number | null,
+      tenantId?: string | number | null
+    } | null,
+    enabled?: boolean | null,
+    filter?: {
+      disableStandaloneActivityExport?: boolean | null
+    } | null,
+    gcs?: {
+      bucketName?: string | null,
+      gcpProjectId?: string | number | null,
+      region?: string | null,
+      saId?: string | number | null
+    } | null,
+    name?: string | null,
+    s3?: {
+      awsAccountId?: string | number | null,
+      bucketName?: string | null,
+      kmsArn?: string | null,
+      region?: string | null,
+      roleName?: string | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`exportSinks.remove`
+
+Stop exporting workflow histories to a destination. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.exportSinks.remove({ namespace: 'orders.a1b2c', name: 'archive', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to which the sink belongs. |
+| `name` | `string \| number` | Yes | The name of the sink to delete. |
+| `resourceVersion` | `string` | Yes | The version of the sink to delete. The latest version can be retrieved using the GetNamespaceExportSink call. |
+| `asyncOperationId` | `string \| number` | No | The ID to use for this async operation - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`exportSinks.update`
+
+Change a history export destination or turn it off. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.exportSinks.update({
+	namespace: 'orders.a1b2c',
+	name: 'archive',
+	body: {
+		spec: {
+			enabled: true,
+			s3: {
+				roleName: 'temporal-export',
+				bucketName: 'histories',
+				region: 'us-west-2',
+				awsAccountId: '123456789012',
+			},
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to which the sink belongs. |
+| `name` | `string \| number` | Yes | The unique name of the export sink, it can't be changed once set. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec?: {
+    azureBlob?: {
+      containerName?: string,
+      region?: string,
+      resourceGroup?: string,
+      storageAccount?: string,
+      subscriptionId?: string | number,
+      tenantId?: string | number
+    },
+    enabled?: boolean,
+    filter?: {
+      disableStandaloneActivityExport?: boolean
+    },
+    gcs?: {
+      bucketName?: string,
+      gcpProjectId?: string | number,
+      region?: string,
+      saId?: string | number
+    },
+    s3?: {
+      awsAccountId?: string | number,
+      bucketName?: string,
+      kmsArn?: string,
+      region?: string,
+      roleName?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`exportSinks.validate`
+
+Test a history export destination before you create it. It delivers a test file there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.exportSinks.validate({
+	namespace: 'orders.a1b2c',
+	body: {
+		spec: {
+			name: 'archive',
+			enabled: true,
+			s3: {
+				roleName: 'temporal-export',
+				bucketName: 'histories',
+				region: 'us-west-2',
+				awsAccountId: '123456789012',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to which the sink belongs. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spec?: {
+    azureBlob?: {
+      containerName?: string,
+      region?: string,
+      resourceGroup?: string,
+      storageAccount?: string,
+      subscriptionId?: string | number,
+      tenantId?: string | number
+    },
+    enabled?: boolean,
+    filter?: {
+      disableStandaloneActivityExport?: boolean
+    },
+    gcs?: {
+      bucketName?: string,
+      gcpProjectId?: string | number,
+      region?: string,
+      saId?: string | number
+    },
+    name?: string,
+    s3?: {
+      awsAccountId?: string | number,
+      bucketName?: string,
+      kmsArn?: string,
+      region?: string,
+      roleName?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

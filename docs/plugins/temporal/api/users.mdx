@@ -1,0 +1,392 @@
+---
+title: "Temporal API: Users"
+sidebarTitle: "Users"
+description: "Temporal API reference for Users: 5 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Invite a person to the account by email, with their access. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.users.create({
+	body: {
+		spec: {
+			email: 'sam@example.org',
+			access: {
+				accountAccess: { role: 'ROLE_DEVELOPER' },
+				namespaceAccesses: {
+					'orders.a1b2c': { permission: 'PERMISSION_WRITE' },
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: string[],
+        role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ
+      },
+      namespaceAccesses?: Record<string, {
+        permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+      }>,
+      projectAccesses?: Record<string, {
+        customRoles?: string[],
+        role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+      }>
+    },
+    email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one person with their access.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.users.get({ userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | The id of the user to get |
+| `includeGroupMemberships` | `boolean` | No | Whether to include the user's group memberships in the response - optional. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  groupMemberships?: {
+    displayName?: string | null,
+    groupId?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  invitation?: {
+    createdTime?: string | null,
+    expiredTime?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      } | null,
+      namespaceAccesses?: Record<string, {
+        permission?: string | null
+      }> | null,
+      projectAccesses?: Record<string, {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      }> | null
+    } | null,
+    email?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List people in the account with their access.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+| `email` | `string` | No | Filter users by email address - optional. |
+| `namespace` | `string` | No | Filter users by the namespace they have access to - optional. |
+| `includeGroupMemberships` | `boolean` | No | Whether to include each user's group memberships in the response - optional. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  groupMemberships?: {
+    displayName?: string | null,
+    groupId?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  invitation?: {
+    createdTime?: string | null,
+    expiredTime?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      } | null,
+      namespaceAccesses?: Record<string, {
+        permission?: string | null
+      }> | null,
+      projectAccesses?: Record<string, {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      }> | null
+    } | null,
+    email?: string | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Remove a person from the account. Their API keys stop working. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.users.remove({ userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | The id of the user to delete |
+| `resourceVersion` | `string` | Yes | The version of the user for which this delete is intended for The latest version can be found in the GetUser operation response |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation - optional |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change a person's access. The spec replaces the old one, so send all of it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.users.update({
+	userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		spec: {
+			email: 'sam@example.org',
+			access: {
+				accountAccess: { role: 'ROLE_DEVELOPER' },
+				namespaceAccesses: {
+					'orders.a1b2c': { permission: 'PERMISSION_WRITE' },
+				},
+			},
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | The id of the user to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: string[],
+        role?: ROLE_UNSPECIFIED | ROLE_OWNER | ROLE_ADMIN | ROLE_DEVELOPER | ROLE_FINANCE_ADMIN | ROLE_READ | ROLE_METRICS_READ
+      },
+      namespaceAccesses?: Record<string, {
+        permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+      }>,
+      projectAccesses?: Record<string, {
+        customRoles?: string[],
+        role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+      }>
+    },
+    email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

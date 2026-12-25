@@ -1,0 +1,781 @@
+---
+title: "Temporal API: Projects"
+sidebarTitle: "Projects"
+description: "Temporal API reference for Projects: 12 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create an empty project. Follow it with operations.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.temporal.api.projects.create({
+	body: {
+		spec: { displayName: 'Shop', description: 'Everything the shop runs' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec?: {
+    description?: string,
+    displayName?: string,
+    lifecycle?: {
+      enableDeleteProtection?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.projects.get({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The id of the project to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    description?: string | null,
+    displayName?: string | null,
+    lifecycle?: {
+      enableDeleteProtection?: boolean | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+| `projectIds` | `string[]` | No | Filter by project IDs - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    description?: string | null,
+    displayName?: string | null,
+    lifecycle?: {
+      enableDeleteProtection?: boolean | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`projects.listGroups`
+
+List user groups that can reach a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.projects.listGroups({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The id of the project to get user groups for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  displayName?: string | null,
+  id?: string | number | null,
+  inheritedAccess?: boolean | null,
+  projectAccess?: {
+    customRoles?: (string | null)[] | null,
+    role?: string | null
+  } | null,
+  resourceVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServiceAccountAccess
+
+`projects.listServiceAccountAccess`
+
+List service accounts that can reach a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.projects.listServiceAccountAccess({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The id of the project to get service accounts for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `serviceAccounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="serviceAccounts full type">
+
+```text
+{
+  id?: string | number | null,
+  inheritedAccess?: boolean | null,
+  name?: string | null,
+  projectAccess?: {
+    customRoles?: (string | null)[] | null,
+    role?: string | null
+  } | null,
+  resourceVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServiceAccounts
+
+`projects.listServiceAccounts`
+
+List service accounts that belong to a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.projects.listServiceAccounts({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project to list project scoped service accounts for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `serviceAccounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="serviceAccounts full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    access?: {
+      accountAccess?: {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      } | null,
+      namespaceAccesses?: Record<string, {
+        permission?: string | null
+      }> | null,
+      projectAccesses?: Record<string, {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      }> | null
+    } | null,
+    description?: string | null,
+    name?: string | null,
+    namespaceScopedAccess?: {
+      access?: {
+        permission?: string | null
+      } | null,
+      namespace?: string | null
+    } | null,
+    projectScopedAccess?: {
+      access?: {
+        customRoles?: (string | null)[] | null,
+        role?: string | null
+      } | null,
+      namespaceAccesses?: Record<string, {
+        permission?: string | null
+      }> | null,
+      projectId?: string | number | null
+    } | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`projects.listUsers`
+
+List people who can reach a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.projects.listUsers({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The id of the project to get users for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | number | null,
+  inheritedAccess?: boolean | null,
+  projectAccess?: {
+    customRoles?: (string | null)[] | null,
+    role?: string | null
+  } | null,
+  resourceVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`projects.remove`
+
+Delete a project. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.projects.remove({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The id of the project to delete. |
+| `resourceVersion` | `string` | Yes | The version of the project for which this delete is intended for. The latest version can be found in the GetProject operation response. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation. Optional, if not provided a random id will be generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setGroupAccess
+
+`projects.setGroupAccess`
+
+Set what a user group can do in a project. Leaving access out takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.projects.setGroupAccess({
+	projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access: { role: 'PROJECT_ROLE_READ' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project to set permissions for. |
+| `groupId` | `string \| number` | Yes | The id of the group to set permissions for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access?: {
+    customRoles?: string[],
+    role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+  },
+  asyncOperationId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setServiceAccountAccess
+
+`projects.setServiceAccountAccess`
+
+Set what a service account can do in a project. Leaving access out takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.projects.setServiceAccountAccess({
+	projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	serviceAccountId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access: { role: 'PROJECT_ROLE_READ' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project to set permissions for. |
+| `serviceAccountId` | `string \| number` | Yes | The id of the service account to set permissions for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access?: {
+    customRoles?: string[],
+    role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+  },
+  asyncOperationId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setUserAccess
+
+`projects.setUserAccess`
+
+Set what a person can do in a project. Leaving access out takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.projects.setUserAccess({
+	projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access: { role: 'PROJECT_ROLE_READ' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The project to set permissions for. |
+| `userId` | `string \| number` | Yes | The id of the user to set permissions for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access?: {
+    customRoles?: string[],
+    role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+  },
+  asyncOperationId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project's name, description or delete protection. The spec replaces the old one, so send all of it. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.projects.update({
+	projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		spec: { displayName: 'Shop', description: 'Everything the shop runs' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The id of the project to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec?: {
+    description?: string,
+    displayName?: string,
+    lifecycle?: {
+      enableDeleteProtection?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

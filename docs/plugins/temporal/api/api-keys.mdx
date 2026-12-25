@@ -1,0 +1,338 @@
+---
+title: "Temporal API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Temporal API reference for Api Keys: 5 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create an API key for a user or service account. The reply holds the token once. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.apiKeys.create({
+	body: {
+		spec: {
+			ownerId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+			ownerType: 'OWNER_TYPE_SERVICE_ACCOUNT',
+			displayName: 'pipeline',
+			expiryTime: '2027-06-01T00:00:00Z',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  spec?: {
+    description?: string,
+    disabled?: boolean,
+    displayName?: string,
+    expiryTime?: string,
+    ownerId?: string | number,
+    ownerType?: OWNER_TYPE_UNSPECIFIED | OWNER_TYPE_USER | OWNER_TYPE_SERVICE_ACCOUNT
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `keyId` | `string \| number \| null` | No | — |
+| `token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Get one API key's settings. The key itself is never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.apiKeys.get({ keyId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyId` | `string \| number` | Yes | The id of the api key to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    description?: string | null,
+    disabled?: boolean | null,
+    displayName?: string | null,
+    expiryTime?: string | null,
+    ownerId?: string | number | null,
+    ownerType?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API keys with their owner and expiry. The keys themselves are never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+| `ownerId` | `string \| number` | No | Filter api keys by owner id - optional. |
+| `ownerType` | `OWNER_TYPE_UNSPECIFIED \| OWNER_TYPE_USER \| OWNER_TYPE_SERVICE_ACCOUNT` | No | Filter api keys by owner type - optional. - OWNER_TYPE_USER: The owner is a user. - OWNER_TYPE_SERVICE_ACCOUNT: The owner is a service account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeys` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKeys full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  createdTime?: string | null,
+  id?: string | number | null,
+  lastModifiedTime?: string | null,
+  resourceVersion?: string | null,
+  spec?: {
+    description?: string | null,
+    disabled?: boolean | null,
+    displayName?: string | null,
+    expiryTime?: string | null,
+    ownerId?: string | number | null,
+    ownerType?: string | null
+  } | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`apiKeys.remove`
+
+Delete an API key. Everything that uses it stops working. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.apiKeys.remove({ keyId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyId` | `string \| number` | Yes | The id of the api key to delete. |
+| `resourceVersion` | `string` | Yes | The version of the api key for which this delete is intended for. The latest version can be found in the GetApiKey operation response. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Rename, turn off or change the description of an API key. A key that is off stops working. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.apiKeys.update({
+	keyId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		spec: {
+			ownerId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+			ownerType: 'OWNER_TYPE_SERVICE_ACCOUNT',
+			displayName: 'pipeline',
+			expiryTime: '2027-06-01T00:00:00Z',
+			disabled: true,
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyId` | `string \| number` | Yes | The id of the api key to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec?: {
+    description?: string,
+    disabled?: boolean,
+    displayName?: string,
+    expiryTime?: string,
+    ownerId?: string | number,
+    ownerType?: OWNER_TYPE_UNSPECIFIED | OWNER_TYPE_USER | OWNER_TYPE_SERVICE_ACCOUNT
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,233 @@
+---
+title: "Temporal API: Account"
+sidebarTitle: "Account"
+description: "Temporal API reference for Account: 4 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Get the account with its settings and metrics endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  id?: string | number | null,
+  metrics?: {
+    uri?: string | null
+  } | null,
+  resourceVersion?: string | null,
+  spec?: {
+    authenticationSettings?: {
+      restrictSessionLifetimes?: boolean | null
+    } | null,
+    metrics?: {
+      acceptedClientCa?: string | null
+    } | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIdentity
+
+`account.getIdentity`
+
+See which user or service account the key belongs to, and its access.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.account.getIdentity({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user: {
+    id: string | number
+  }
+} | {
+  serviceAccount: {
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAuditLogs
+
+`account.listAuditLogs`
+
+List audit log events in a time range: who changed what.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.account.listAuditLogs({ pageSize: 50, startTimeInclusive: '2026-12-01T00:00:00Z', endTimeExclusive: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+| `startTimeInclusive` | `string` | No | Filter for UTC time &gt;= (defaults to 30 days ago) - optional. |
+| `endTimeExclusive` | `string` | No | Filter for UTC time &lt; (defaults to current time) - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  asyncOperationId?: string | number | null,
+  emitTime?: string | null,
+  logId?: string | number | null,
+  operation?: string | null,
+  principal?: {
+    apiKeyId?: string | number | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  rawDetails?: Record<string, JsonValue> | null,
+  status?: string | null,
+  version?: number | string | null,
+  xForwardedFor?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`account.update`
+
+Change the account's settings. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.account.update({
+	body: {
+		spec: {
+			authenticationSettings: { restrictSessionLifetimes: true },
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec?: {
+    authenticationSettings?: {
+      restrictSessionLifetimes?: boolean
+    },
+    metrics?: {
+      acceptedClientCa?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
