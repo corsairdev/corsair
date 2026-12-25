@@ -1,0 +1,926 @@
+---
+title: "Matrix API: Rooms"
+sidebarTitle: "Rooms"
+description: "Matrix API reference for Rooms: 25 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ban
+
+`rooms.ban`
+
+Remove a person from a room and keep them out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.ban({ roomId: '!636q39766251:example.com', user_id: '@cheeky_monkey:matrix.org', reason: 'Telling unfunny jokes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `user_id` | `string` | Yes | User ID, such as @kim:example.com |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## create
+
+`rooms.create`
+
+Create a private room or space with you as the only member and admin. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.rooms.create({ name: 'Launch plan', topic: 'Dates and tasks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_alias_name` | `string` | No | First part of an address for the room: support gives #support:example.com |
+| `name` | `string` | No | Name of the room |
+| `topic` | `string` | No | Topic of the room |
+| `room_version` | `string` | No | Room version. The server chooses if left out. |
+| `creation_content` | `object` | No | Settings that can never be changed later |
+| `initial_state` | `object[]` | No | Settings to start with, such as m.room.avatar |
+
+<AccordionGroup>
+<Accordion title="creation_content full type">
+
+```text
+{
+  type?: string,
+  m.federate?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="initial_state full type">
+
+```text
+{
+  type: string,
+  state_key?: string,
+  content: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | — |
+
+
+
+---
+
+## createDirect
+
+`rooms.createDirect`
+
+Create a direct message room and invite people to it. They get an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.createDirect({
+	invite: ['@kim:example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite` | `string[]` | Yes | User IDs of the people to invite |
+| `name` | `string` | No | Name of the room |
+| `topic` | `string` | No | Topic of the room |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | — |
+
+
+
+---
+
+## createDirectWithAdmins
+
+`rooms.createDirectWithAdmins`
+
+Create a direct message room and give everyone you invite the same full rights as you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.createDirectWithAdmins({
+	invite: ['@kim:example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite` | `string[]` | Yes | User IDs of the people to invite |
+| `name` | `string` | No | Name of the room |
+| `topic` | `string` | No | Topic of the room |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | — |
+
+
+
+---
+
+## forget
+
+`rooms.forget`
+
+Forget a room you have left. You can no longer read its history. When nobody on your homeserver still has the room, the server can delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.forget({ roomId: '!636q39766251:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getState
+
+`rooms.getState`
+
+Read one setting of a room, such as m.room.power_levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.getState({ roomId: '!636q39766251:example.com', eventType: 'm.room.power_levels', stateKey: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventType` | `string` | Yes | Name of the setting, such as m.room.join_rules or m.room.power_levels |
+| `stateKey` | `string` | No | Key of the setting. Leave it out for most, or give a user ID for m.room.member. |
+| `format` | `content \| event` | No | content for the setting alone, event with sender and time |
+
+
+
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  content?: Record<string, JsonValue> | null,
+  type?: string | null,
+  event_id?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  unsigned?: {
+    age?: number | null
+  } | null,
+  room_id?: string | null,
+  state_key?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummary
+
+`rooms.getSummary`
+
+Read the name, topic, member count and join rule of a room, also before you join it.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.getSummary({
+	roomIdOrAlias: '#support:example.com',
+	via: ['matrix.org', 'elsewhere.ca'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomIdOrAlias` | `string` | Yes | Room ID, or an address such as #support:example.com |
+| `via` | `string[]` | No | Servers to go through, for a room your server does not know |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canonical_alias` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `num_joined_members` | `number \| null` | No | — |
+| `room_id` | `string` | Yes | — |
+| `topic` | `string \| null` | No | — |
+| `world_readable` | `boolean \| null` | No | — |
+| `guest_can_join` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `join_rule` | `string \| null` | No | — |
+| `room_type` | `string \| null` | No | — |
+| `allowed_room_ids` | `string[] \| null` | No | — |
+| `encryption` | `string \| null` | No | — |
+| `room_version` | `string \| null` | No | — |
+| `membership` | `string \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`rooms.invite`
+
+Invite a person to a room. With the usual settings they can also read the messages sent before they joined.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.invite({ roomId: '!636q39766251:example.com', user_id: '@cheeky_monkey:matrix.org', reason: 'Welcome to the team!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `user_id` | `string` | Yes | User ID, such as @kim:example.com |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## join
+
+`rooms.join`
+
+Join a room by ID or address, or accept an invitation. The members can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.rooms.join({
+	roomIdOrAlias: '#support:example.com',
+	via: ['example.com', 'example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomIdOrAlias` | `string` | Yes | Room ID, or an address such as #support:example.com |
+| `via` | `string[]` | No | Servers to go through, for a room your server does not know |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | — |
+
+
+
+---
+
+## kick
+
+`rooms.kick`
+
+Remove a person from a room. They can come back if the room lets them in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.kick({ roomId: '!636q39766251:example.com', user_id: '@cheeky_monkey:matrix.org', reason: 'Telling unfunny jokes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `user_id` | `string` | Yes | User ID, such as @kim:example.com |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## knock
+
+`rooms.knock`
+
+Ask to be let into a room. Its members see the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.knock({
+	roomIdOrAlias: '#support:example.com',
+	via: ['matrix.org', 'elsewhere.ca'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomIdOrAlias` | `string` | Yes | Room ID, or an address such as #support:example.com |
+| `via` | `string[]` | No | Servers to go through, for a room your server does not know |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | — |
+
+
+
+---
+
+## leave
+
+`rooms.leave`
+
+Leave a room or turn down an invitation. You need a new invitation to come back to a private room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.leave({ roomId: '!636q39766251:example.com', reason: 'Saying farewell - thanks for the support!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listJoined
+
+`rooms.listJoined`
+
+List the IDs of the rooms you are in.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.listJoined({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `joined_rooms` | `string[]` | Yes | — |
+
+
+
+---
+
+## listJoinedMembers
+
+`rooms.listJoinedMembers`
+
+List who is in a room now, with names and pictures.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.listJoinedMembers({ roomId: '!636q39766251:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `joined` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## listMembers
+
+`rooms.listMembers`
+
+List the membership events of a room, with invited, banned and former members.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.listMembers({ roomId: '!636q39766251:example.com', membership: 'join', not_membership: 'leave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `at` | `string` | No | Point in time, as a prev_batch token from sync.get |
+| `membership` | `join \| invite \| knock \| leave \| ban` | No | Only people with this membership |
+| `not_membership` | `join \| invite \| knock \| leave \| ban` | No | Leave out people with this membership |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chunk` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShared
+
+`rooms.listShared`
+
+List the rooms you share with a person. Newer servers only.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.listShared({ user_id: '@kim:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID, such as @kim:example.com |
+| `from` | `string` | No | Where to go on, from the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `joined` | `string[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `next_batch` | `string \| null` | No | — |
+
+
+
+---
+
+## listSpaceRooms
+
+`rooms.listSpaceRooms`
+
+List the rooms and spaces inside a space.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.listSpaceRooms({
+	roomId: '!636q39766251:example.com',
+	suggested_only: true,
+	limit: 20,
+	max_depth: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `suggested_only` | `boolean` | No | Only rooms the space suggests |
+| `limit` | `number` | No | How many to return at most |
+| `max_depth` | `number` | No | How many levels of spaces inside spaces to follow |
+| `from` | `string` | No | Where to go on, from the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[]` | Yes | — |
+| `next_batch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  canonical_alias?: string | null,
+  name?: string | null,
+  num_joined_members?: number | null,
+  room_id?: string | null,
+  topic?: string | null,
+  world_readable?: boolean | null,
+  guest_can_join?: boolean | null,
+  avatar_url?: string | null,
+  join_rule?: string | null,
+  room_type?: JsonValue | null,
+  allowed_room_ids?: JsonValue | null,
+  encryption?: JsonValue | null,
+  room_version?: JsonValue | null,
+  children_state?: {
+    content?: Record<string, JsonValue> | null,
+    state_key?: string | null,
+    type?: string | null,
+    sender?: string | null,
+    origin_server_ts?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listState
+
+`rooms.listState`
+
+Read all settings of a room, such as name, topic, join rule, permissions and members. Large for busy rooms.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.rooms.listState({ roomId: '!636q39766251:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## report
+
+`rooms.report`
+
+Report a room to the people who run your homeserver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.report({ roomId: '!636q39766251:example.com', reason: 'this makes me sad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `reason` | `string` | Yes | What is wrong. Server admins read it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setName
+
+`rooms.setName`
+
+Rename a room. A notice shows in the room.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.rooms.setName({ roomId: '!636q39766251:example.com', name: 'Launch plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## setPowerLevels
+
+`rooms.setPowerLevels`
+
+Set who is admin or moderator of a room and what each level may do. Everything is replaced, so read it first with rooms.getState and m.room.power_levels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.setPowerLevels({
+	roomId: '!636q39766251:example.com',
+	users: { '@me:example.com': 100, '@kim:example.com': 50 },
+	events: { 'm.room.power_levels': 100 },
+	invite: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `users` | `Record<string, number>` | Yes | Level of each user ID. 100 is an admin, 50 a moderator. Keep yourself in it, or you lose your rights. |
+| `users_default` | `number` | No | Level of everyone else, 0 if left out |
+| `events` | `Record<string, number>` | No | Level needed to send each event type, such as &#123;"m.room.power_levels":100&#125; |
+| `events_default` | `number` | No | Level needed to send a message, 0 if left out |
+| `state_default` | `number` | No | Level needed to change a setting, 50 if left out |
+| `invite` | `number` | No | Level needed to invite, 0 if left out |
+| `kick` | `number` | No | Level needed to remove people, 50 if left out |
+| `ban` | `number` | No | Level needed to ban, 50 if left out |
+| `redact` | `number` | No | Level needed to remove messages of others, 50 if left out |
+| `notifications` | `Record<string, number>` | No | Level needed to notify everyone, as &#123;"room":50&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## setState
+
+`rooms.setState`
+
+Replace one setting of a room, such as its permissions or join rule. Everything you leave out is lost. Encryption cannot be turned off again. With m.room.member it invites, removes or bans the person in stateKey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.setState({
+	roomId: '!636q39766251:example.com',
+	eventType: 'm.room.join_rules',
+	stateKey: '',
+	body: { join_rule: 'invite' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventType` | `string` | Yes | Name of the setting, such as m.room.join_rules or m.room.power_levels |
+| `stateKey` | `string` | No | Key of the setting. Leave it out for most, or give a user ID for m.room.member. |
+| `body` | `Record<string, JsonValue>` | Yes | The whole new setting, such as &#123;"join_rule":"public"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## setTopic
+
+`rooms.setTopic`
+
+Set the topic of a room. A notice shows in the room.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.rooms.setTopic({ roomId: '!636q39766251:example.com', topic: 'Dates and tasks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `topic` | `string` | Yes | New topic |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## unban
+
+`rooms.unban`
+
+Lift a ban, so the person can join or be invited again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.unban({ roomId: '!636q39766251:example.com', user_id: '@cheeky_monkey:matrix.org', reason: 'They\'ve been banned long enough' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `user_id` | `string` | Yes | User ID, such as @kim:example.com |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## upgrade
+
+`rooms.upgrade`
+
+Replace a room with a new one of another version. The old room is closed and everyone has to join the new one. Its addresses move to the new room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.upgrade({ roomId: '!636q39766251:example.com', new_version: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `new_version` | `string` | Yes | Room version, from server.getCapabilities |
+| `additional_creators` | `string[]` | No | User IDs who get the same full rights as you, from room version 12 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replacement_room` | `string` | Yes | — |
+
+
+
+---
+

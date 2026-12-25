@@ -1,0 +1,233 @@
+---
+title: "Sendblue API: Seats"
+sidebarTitle: "Seats"
+description: "Sendblue API reference for Seats: 5 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`seats.count`
+
+Count the people on your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.seats.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Optional exact-match filter on seat email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## create
+
+`seats.create`
+
+Add a team member. They get an invitation by email unless send_invitation is false. It needs seat changes turned on for your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.seats.create({
+	email: 'rep@example.com',
+	send_invitation: true,
+	forwarding_number: '+12125550123',
+	idempotency_key: '7d669aab-48fd-4fad-b964-8ed7d4c82966',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A new UUID for this change. Use the same one only to repeat the same request. |
+| `email` | `string` | Yes | — |
+| `forwarding_number` | `string` | No | Individual forwarding destination in E.164 format. Omit to leave it unset. |
+| `role` | `member` | No | — |
+| `send_invitation` | `boolean` | No | Set to false to create the seat without sending an invitation email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="seat full type">
+
+```text
+{
+  email?: string | null,
+  forwarding_number?: string | null,
+  invitation_email_delivery?: string | null,
+  seat_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`seats.get`
+
+Read one team member.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.seats.get({ seat_id: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="seat full type">
+
+```text
+{
+  account?: string | null,
+  created_at?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  forwarding_number?: string | null,
+  last_name?: string | null,
+  seat_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`seats.list`
+
+List the people on your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.seats.list({ email: 'rep@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Optional exact-match filter on seat email |
+| `limit` | `number` | No | Maximum number of seats to return |
+| `offset` | `number` | No | Number of seats to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account?: string | null,
+  created_at?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  forwarding_number?: string | null,
+  last_name?: string | null,
+  seat_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setForwarding
+
+`seats.setForwarding`
+
+Set where calls for a team member are forwarded. Null clears it. It needs seat changes turned on for your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.seats.setForwarding({ seat_id: '550e8400-e29b-41d4-a716-446655440000', forwarding_number: '+12125550124', idempotency_key: 'cf394962-4fd1-45e0-aecb-937bbed2d934' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat_id` | `string` | Yes | — |
+| `idempotency_key` | `string` | Yes | A new UUID for this change. Use the same one only to repeat the same request. |
+| `forwarding_number` | `string \| null` | Yes | Use E.164 format to set the destination or JSON null to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seat` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="seat full type">
+
+```text
+{
+  email?: string | null,
+  forwarding_number?: string | null,
+  seat_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,153 @@
+---
+title: "TeamUp API: Webhook Deliveries"
+sidebarTitle: "Webhook Deliveries"
+description: "TeamUp API reference for Webhook Deliveries: 2 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webhookDeliveries.get`
+
+Read one webhook delivery with its contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.webhookDeliveries.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `object` | `JsonValue \| null` | No | — |
+| `destination` | `number \| string \| object \| null` | No | — |
+| `feed_item` | `number \| string \| object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `next_attempt_at` | `string \| null` | No | — |
+| `delivery_attempts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="feed_item full type">
+
+```text
+number | string | {
+  id?: number | string | null,
+  object?: JsonValue | null,
+  type?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_attempts full type">
+
+```text
+{
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookDeliveries.list`
+
+List what was sent to a webhook, newest first. TeamUp keeps this for 182 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.webhookDeliveries.list({ destination: 1, page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `destination` | `number` | Yes | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `status` | `(pending \| processing \| success \| failed)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  object?: JsonValue | null,
+  destination?: number | string | {
+    id?: number | string | null
+  } | null,
+  feed_item?: number | string | {
+    id?: number | string | null,
+    object?: JsonValue | null,
+    type?: string | null,
+    created_at?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  next_attempt_at?: string | null,
+  delivery_attempts?: {
+    id?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

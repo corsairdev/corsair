@@ -1,0 +1,355 @@
+---
+title: "Mautic API: Text Messages"
+sidebarTitle: "Text Messages"
+description: "Mautic API reference for Text Messages: 6 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`textMessages.create`
+
+Create a text message. It starts unpublished. Publish it with the matching update.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.textMessages.create({ name: 'Reminder', message: 'Your session starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Title of the SMS |
+| `message` | `string` | Yes | Message of the SMS |
+| `publishUp` | `string \| null` | No | Date/time when the SMS should gets published |
+| `publishDown` | `string \| null` | No | Date/time the SMS should gets unpublished |
+| `language` | `string` | No | Language locale of the SMS |
+| `smsType` | `template \| list` | No | template for campaigns, list for segments |
+| `lists` | `(string \| number)[]` | No | Segment IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: any | null,
+  modifiedBy?: any | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  category?: any | null,
+  publishUp?: any | null,
+  publishDown?: any | null,
+  sentCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`textMessages.delete`
+
+Delete a text message for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.textMessages.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: any | null,
+  modifiedBy?: any | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  category?: any | null,
+  publishUp?: any | null,
+  publishDown?: any | null,
+  sentCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`textMessages.get`
+
+Get one text message.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.textMessages.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: any | null,
+  modifiedBy?: any | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  category?: any | null,
+  publishUp?: any | null,
+  publishDown?: any | null,
+  sentCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`textMessages.list`
+
+List text messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.textMessages.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `smses` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="smses full type">
+
+```text
+Record<string, {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: any | null,
+  modifiedBy?: any | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  category?: any | null,
+  publishUp?: any | null,
+  publishDown?: any | null,
+  sentCount?: number | string | null
+}> | {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: any | null,
+  modifiedBy?: any | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  category?: any | null,
+  publishUp?: any | null,
+  publishDown?: any | null,
+  sentCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`textMessages.send`
+
+Send a text message to one contact now. Check success and status in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.textMessages.send({ id: 2, contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`textMessages.update`
+
+Change a text message or publish it. Campaigns use the new text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.textMessages.update({ id: 1, message: 'Your session starts at 11.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Title of the SMS |
+| `message` | `string` | No | Message of the SMS |
+| `isPublished` | `boolean` | No | true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply |
+| `publishUp` | `string \| null` | No | Date/time when the SMS should gets published |
+| `publishDown` | `string \| null` | No | Date/time the SMS should gets unpublished |
+| `language` | `string` | No | Language locale of the SMS |
+| `smsType` | `template \| list` | No | template for campaigns, list for segments |
+| `lists` | `(string \| number)[]` | No | Segment IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: any | null,
+  modifiedBy?: any | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  category?: any | null,
+  publishUp?: any | null,
+  publishDown?: any | null,
+  sentCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

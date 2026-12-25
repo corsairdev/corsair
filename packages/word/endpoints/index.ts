@@ -15,6 +15,11 @@ import {
 	upload as documentsUpload,
 } from './documents';
 import {
+	create as filesCreate,
+	edit as filesEdit,
+	read as filesRead,
+} from './files';
+import {
 	addRows as tablesAddRows,
 	deleteRows as tablesDeleteRows,
 	updateCell as tablesUpdateCell,
@@ -54,12 +59,12 @@ function checked<K extends keyof WordEndpointInputs & keyof WordEndpoints>(
 	handler: WordEndpoints[K],
 ): WordEndpoints[K] {
 	const schema = WordEndpointInputSchemas[key];
-	// unknown: one wrapper serves sixteen handlers with different input and
+	// unknown: one wrapper serves every handler, each with its own input and
 	// output types; the schemas check both, and the cast back keeps each
 	// handler's own type for callers.
 	const run = handler as unknown as (ctx: unknown, input: unknown) => unknown;
 	return (async (ctx: unknown, input: unknown) => {
-		// TypeScript callers may hand upload a Blob, which has no JSON form and so
+		// TypeScript callers may hand over a Blob, which has no JSON form and so
 		// isn't in the schema; resolveFileInput reads it as it is.
 		// unknown: checked with instanceof on the next line.
 		const file = (input as { file?: unknown } | null)?.file;
@@ -112,6 +117,12 @@ export const Tables = {
 export const Comments = {
 	list: checked('commentsList', commentsList),
 	add: checked('commentsAdd', commentsAdd),
+};
+
+export const Files = {
+	read: checked('filesRead', filesRead),
+	create: checked('filesCreate', filesCreate),
+	edit: checked('filesEdit', filesEdit),
 };
 
 export * from './types';
