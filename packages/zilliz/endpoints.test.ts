@@ -171,6 +171,71 @@ it('honors stored fields and permits per-field fallback only in confirmed defaul
 	}
 });
 
+it('sends imports to Zilliz Cloud with their cluster and a repeat key', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 0, data: { jobId: 'job-1' } }),
+	);
+	await call('imports.create', {
+		idempotencyKey: 'load-1',
+		body: {
+			clusterId: 'in01-1',
+			collectionName: 'x',
+			volumeName: 'v',
+			dataPaths: [['a.json']],
+		},
+	});
+	const [url, init] = mock.mock.calls[0]!;
+	expect(String(url)).toBe(
+		'https://api.cloud.zilliz.com/v2/vectordb/jobs/import/create',
+	);
+	expect(new Headers(init?.headers).get('idempotency-key')).toBe('load-1');
+});
+it('searches with text and sparse vectors, and builds a BM25 index', async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () => Response.json({ code: 0, data: [] }));
+	for (const data of [['rain jacket'], [{ '12': 0.4 }], [[0.1, 0.2]]])
+		await call('vectors.search', {
+			body: { collectionName: 'x', annsField: 'v', data },
+		});
+	mock.mockImplementation(async () => Response.json({ code: 0, data: {} }));
+	await call('indexes.create', {
+		body: {
+			collectionName: 'x',
+			indexParams: [
+				{
+					fieldName: 'v',
+					indexName: 'v',
+					indexType: 'SPARSE_INVERTED_INDEX',
+					metricType: 'BM25',
+				},
+			],
+		},
+	});
+	expect(mock).toHaveBeenCalledTimes(4);
+});
+it('leaves ordinary large numbers as numbers, and an empty metrics text empty', async () => {
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(
+			new Response('{"code":0,"data":[{"id":"1","views":1125899906842624}]}'),
+		)
+		.mockResolvedValueOnce(new Response(''));
+	expect(
+		await call('vectors.query', { body: { collectionName: 'x' } }),
+	).toMatchObject({ data: [{ views: 1125899906842624 }] });
+	expect(await call('metrics.export', { clusterId: 'in01-1' })).toBe('');
+});
+it('says a new key was made when its secret is missing from the reply', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ code: 0, data: {} }));
+	await expect(
+		call('serviceAccounts.createKey', {
+			serviceAccountId: 'sa1',
+			body: { name: 'x', expireDays: 1 },
+		}),
+	).rejects.toThrow('Zilliz accepted serviceAccounts.createKey');
+});
 it('keeps a compaction ID exact on the way out and back', async () => {
 	const mock = intercept();
 	mock
@@ -201,13 +266,9 @@ it('never offers partitions where the server would act on the whole collection',
 		'collections.remove',
 		'collections.release',
 	] as const)
-		expect(
-			JSON.stringify(
-				schemas[id].input.safeParse({
-					body: { collectionName: 'x', partitionNames: ['p'] },
-				}),
-			),
-		).toContain('partitionNames');
+		await expect(
+			call(id, { body: { collectionName: 'x', partitionNames: ['p'] } }),
+		).rejects.toThrow('Invalid Zilliz');
 	expect(mock).not.toHaveBeenCalled();
 });
 it('sends data calls to the cluster and the rest to Zilliz Cloud', async () => {

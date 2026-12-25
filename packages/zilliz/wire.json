@@ -348,8 +348,7 @@
         ],
         "load": "LoadStateLoaded",
         "partitionsNum": 1,
-        "properties": [],
-        "shardsNum": 1
+        "properties": []
       }
     },
     "status": 200,
@@ -399,8 +398,7 @@
         ],
         "load": "LoadStateLoaded",
         "partitionsNum": 1,
-        "properties": [],
-        "shardsNum": 1
+        "properties": []
       }
     }
   },
@@ -1067,7 +1065,7 @@
         {
           "indexName": "embedding_idx",
           "fieldName": "embedding",
-          "indexType": "IVF_FLAT",
+          "indexType": "AUTOINDEX",
           "metricType": "COSINE",
           "mmap.enabled": "false",
           "indexoffsetcache.enabled": "false",
@@ -1082,15 +1080,15 @@
           "indexParams": [
             {
               "key": "index_type",
-              "value": "IVF_FLAT"
+              "value": "AUTOINDEX"
             },
             {
               "key": "metric_type",
-              "value": "L2"
+              "value": "COSINE"
             },
             {
               "key": "params",
-              "value": "{\"nlist\":128}"
+              "value": "{}"
             }
           ]
         }
@@ -1388,11 +1386,13 @@
     "id": "imports.create",
     "args": {
       "body": {
+        "clusterId": "in01-0123456789abcde",
         "collectionName": "products",
-        "files": [["samples/products.parquet"]]
+        "volumeName": "incoming",
+        "dataPaths": [["samples/products.parquet"]]
       }
     },
-    "url": "https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530/v2/vectordb/jobs/import/create",
+    "url": "https://api.cloud.zilliz.com/v2/vectordb/jobs/import/create",
     "method": "POST",
     "response": {
       "code": 0,
@@ -1407,10 +1407,11 @@
     "id": "imports.get",
     "args": {
       "body": {
-        "jobId": "job-xxxxxxxxxxxxxxxx"
+        "jobId": "job-0123456789abcdef",
+        "clusterId": "in01-0123456789abcde"
       }
     },
-    "url": "https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530/v2/vectordb/jobs/import/describe",
+    "url": "https://api.cloud.zilliz.com/v2/vectordb/jobs/import/describe",
     "method": "POST",
     "response": {
       "code": 0,
@@ -1443,10 +1444,12 @@
     "id": "imports.list",
     "args": {
       "body": {
-        "clusterId": "inxx-xxxxxxxxxxxxxxx"
+        "clusterId": "in01-0123456789abcde",
+        "pageSize": 20,
+        "currentPage": 1
       }
     },
-    "url": "https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530/v2/vectordb/jobs/import/list",
+    "url": "https://api.cloud.zilliz.com/v2/vectordb/jobs/import/list",
     "method": "POST",
     "response": {
       "code": 0,
@@ -1507,7 +1510,7 @@
         "collectionName": "ext_books",
         "state": "RefreshInProgress",
         "progress": 42,
-        "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
+        "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/books\"}",
         "startTime": 1712832000000,
         "endTime": 0
       }
@@ -1521,7 +1524,7 @@
         "collectionName": "ext_books",
         "state": "RefreshInProgress",
         "progress": 42,
-        "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
+        "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/books\"}",
         "startTime": 1712832000000,
         "endTime": 0
       }
@@ -1546,7 +1549,7 @@
             "collectionName": "ext_books",
             "state": "RefreshCompleted",
             "progress": 100,
-            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
+            "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/books\"}",
             "startTime": 1712832000000,
             "endTime": 1712832600000
           },
@@ -1555,7 +1558,7 @@
             "collectionName": "ext_movies",
             "state": "RefreshInProgress",
             "progress": 42,
-            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/movies/\"}",
+            "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/movies\"}",
             "startTime": 1712833000000,
             "endTime": 0
           }
@@ -1573,7 +1576,7 @@
             "collectionName": "ext_books",
             "state": "RefreshCompleted",
             "progress": 100,
-            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
+            "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/books\"}",
             "startTime": 1712832000000,
             "endTime": 1712832600000
           },
@@ -1582,7 +1585,7 @@
             "collectionName": "ext_movies",
             "state": "RefreshInProgress",
             "progress": 42,
-            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/movies/\"}",
+            "externalSource": "{\"type\":\"volume\",\"path\":\"volume://my-volume/movies\"}",
             "startTime": 1712833000000,
             "endTime": 0
           }
@@ -1737,7 +1740,7 @@
     "method": "POST",
     "response": {
       "code": 0,
-      "data": ["root"]
+      "data": ["db_admin"]
     },
     "status": 200,
     "risk": "read"
@@ -1799,8 +1802,8 @@
     "id": "databaseUsers.grantRole",
     "args": {
       "body": {
-        "roleName": "admin",
-        "userName": "milvusAdmin"
+        "roleName": "db_admin",
+        "userName": "myUser"
       }
     },
     "url": "https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530/v2/vectordb/users/grant_role",
@@ -1816,8 +1819,8 @@
     "id": "databaseUsers.revokeRole",
     "args": {
       "body": {
-        "roleName": "admin",
-        "userName": "milvusAdmin"
+        "roleName": "db_admin",
+        "userName": "myUser"
       }
     },
     "url": "https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530/v2/vectordb/users/revoke_role",
@@ -1854,7 +1857,7 @@
     "method": "POST",
     "response": {
       "code": 0,
-      "data": ["admin", "public"]
+      "data": ["db_admin", "db_ro", "db_rw"]
     },
     "status": 200,
     "risk": "read"
@@ -1863,7 +1866,7 @@
     "id": "databaseRoles.get",
     "args": {
       "body": {
-        "roleName": "root"
+        "roleName": "db_admin"
       }
     },
     "url": "https://in01-0123456789abcde.aws-us-west-2.vectordb.zillizcloud.com:19530/v2/vectordb/roles/describe",
@@ -1873,21 +1876,21 @@
       "data": [
         {
           "db_name": "*",
-          "grantor": "root",
+          "grantor": "db_admin",
           "object_name": "*",
           "object_type": "Global",
           "privilege": "ShowCollections"
         },
         {
           "db_name": "*",
-          "grantor": "root",
+          "grantor": "db_admin",
           "object_name": "*",
           "object_type": "Global",
           "privilege": "ShowCollections"
         },
         {
           "db_name": "*",
-          "grantor": "root",
+          "grantor": "db_admin",
           "object_name": "*",
           "object_type": "Global",
           "privilege": "ShowCollections"
@@ -2344,8 +2347,10 @@
   },
   {
     "id": "clusters.listVersions",
-    "args": {},
-    "url": "https://api.cloud.zilliz.com/v2/clusters/versions",
+    "args": {
+      "regionId": "aws-us-west-2"
+    },
+    "url": "https://api.cloud.zilliz.com/v2/clusters/versions?regionId=aws-us-west-2",
     "method": "GET",
     "response": {
       "code": 0,
@@ -3264,7 +3269,7 @@
       "code": 0,
       "data": {
         "projectId": "proj-xxx",
-        "regionId": "ali-cn-hangzhou",
+        "regionId": "aws-us-west-2",
         "status": "enabled"
       }
     },
@@ -5000,16 +5005,14 @@
     "id": "cloudRoles.create",
     "args": {
       "body": {
-        "roleName": "Org Manager",
-        "description": "Can view members and manage org roles",
+        "projectId": "proj-0123456789abcdef01234",
+        "roleName": "Data Reader",
+        "description": "Can read serving clusters",
         "policies": [
           {
-            "resourceType": "org_member",
+            "resourceType": "serving_cluster",
+            "resources": ["*"],
             "privileges": ["view"]
-          },
-          {
-            "resourceType": "org_role",
-            "privileges": ["grant", "manage"]
           }
         ]
       }
@@ -5942,8 +5945,11 @@
     "args": {
       "projectId": "proj-0123456789abcdef01234",
       "body": {
-        "regionId": "sample",
-        "artifact": {}
+        "regionId": "aws-us-west-2",
+        "artifact": {
+          "volumeName": "incoming",
+          "path": "jobs/clean.py"
+        }
       }
     },
     "url": "https://api.cloud.zilliz.com/v2/projects/proj-0123456789abcdef01234/jobs/pyspark",

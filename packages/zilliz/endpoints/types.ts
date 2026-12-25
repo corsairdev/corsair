@@ -23,10 +23,16 @@ export const zillizEndpointInputSchemas = {
 					'The name of the collection to which this operation applies.',
 				),
 			data: z
-				.array(z.array(z.number()))
+				.array(
+					z.union([
+						z.array(z.number()),
+						z.string(),
+						z.record(z.string(), z.number()),
+					]),
+				)
 				.optional()
 				.describe(
-					'A list of vector embeddings. Zilliz Cloud searches for the most similar vector embeddings to the specified ones. This parameter is mutually exclusive with **ids**.',
+					'What to search for, one entry per question: a list of numbers, a sparse vector such as {"12":0.4}, or text when the collection has a BM25 or embedding function.',
 				),
 			ids: z
 				.array(z.json())
@@ -84,10 +90,10 @@ export const zillizEndpointInputSchemas = {
 			searchParams: z
 				.looseObject({
 					metricType: z
-						.enum(['L2', 'IP', 'COSINE'])
+						.string()
 						.optional()
 						.describe(
-							'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection.',
+							'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
 						),
 					params: z
 						.looseObject({
@@ -444,9 +450,15 @@ export const zillizEndpointInputSchemas = {
 				.array(
 					z.looseObject({
 						data: z
-							.array(z.union([z.number(), z.json()]))
+							.array(
+								z.union([
+									z.array(z.number()),
+									z.string(),
+									z.record(z.string(), z.number()),
+								]),
+							)
 							.describe(
-								'A list of vector embeddings.Zilliz Cloud searches for the most similar vector embeddings to the specified ones.',
+								'What to search for, one entry per question: a list of numbers, a sparse vector such as {"12":0.4}, or text when the collection has a BM25 or embedding function.',
 							),
 						annsField: z
 							.string()
@@ -463,10 +475,10 @@ export const zillizEndpointInputSchemas = {
 								'The name of the field that serve as the aggregation criteria.',
 							),
 						metricType: z
-							.enum(['L2', 'IP', 'COSINE'])
+							.string()
 							.optional()
 							.describe(
-								'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection.',
+								'The name of the metric type that applies to the current search. The value should be the same as the metric type of the target collection. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
 							),
 						limit: z
 							.number()
@@ -886,7 +898,7 @@ export const zillizEndpointInputSchemas = {
 				.array(z.record(z.string(), z.json()))
 				.optional()
 				.describe(
-					'An entity object or an array of entity objects. Note that the keys in an entity object should match the collection schema',
+					'The rows, as a list of objects. Note that the keys in an entity object should match the collection schema',
 				),
 			partitionName: z
 				.string()
@@ -971,7 +983,7 @@ export const zillizEndpointInputSchemas = {
 				.array(z.record(z.string(), z.json()))
 				.optional()
 				.describe(
-					'An entity object or an array of entity objects. Note that the keys in an entity object should match the collection schema',
+					'The rows, as a list of objects. Note that the keys in an entity object should match the collection schema',
 				),
 			partialUpdate: z
 				.boolean()
@@ -1154,9 +1166,11 @@ export const zillizEndpointInputSchemas = {
 							'The number of dimensions a vector value should have. This is required if **vectorFieldType** is set to **FloatVector** or **BinaryVector**.',
 						),
 					metricType: z
-						.enum(['L2', 'IP', 'COSINE', 'JACCARD', 'HAMMING'])
+						.string()
 						.optional()
-						.describe('The metric type applied to this operation.'),
+						.describe(
+							'The metric type applied to this operation. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
+						),
 					idType: z
 						.enum(['VarChar', 'Int64'])
 						.optional()
@@ -1198,13 +1212,6 @@ export const zillizEndpointInputSchemas = {
 								.boolean()
 								.optional()
 								.describe('Whether to enable the dynamic field feature.'),
-							shardsNum: z
-								.number()
-								.int()
-								.optional()
-								.describe(
-									'The number of shards to create along with the current collection.',
-								),
 							consistencyLevel: z
 								.enum(['Strong', 'Eventually', '', 'Bounded'])
 								.optional()
@@ -1356,12 +1363,6 @@ export const zillizEndpointInputSchemas = {
 												.describe(
 													'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 												),
-											isClusteringKey: z
-												.boolean()
-												.optional()
-												.describe(
-													'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-												),
 											elementTypeParams: z
 												.looseObject({
 													max_length: z
@@ -1429,12 +1430,6 @@ export const zillizEndpointInputSchemas = {
 															.optional()
 															.describe(
 																'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
-															),
-														isClusteringKey: z
-															.json()
-															.optional()
-															.describe(
-																'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
 															),
 														elementTypeParams: z
 															.json()
@@ -1646,12 +1641,6 @@ export const zillizEndpointInputSchemas = {
 															.describe(
 																'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 															),
-														isClusteringKey: z
-															.json()
-															.optional()
-															.describe(
-																'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-															),
 														elementTypeParams: z
 															.json()
 															.optional()
@@ -1746,10 +1735,10 @@ export const zillizEndpointInputSchemas = {
 						.array(
 							z.looseObject({
 								metricType: z
-									.enum(['L2', 'IP', 'COSINE', 'JACCARD', 'HAMMING'])
+									.string()
 									.optional()
 									.describe(
-										'The similarity metric type used to build the index. For more information, refer to Similarity Metrics Explained](/docs/search-metrics-explained).',
+										'The similarity metric type used to build the index. For more information, refer to Similarity Metrics Explained](/docs/search-metrics-explained). COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
 									),
 								fieldName: z
 									.string()
@@ -1771,27 +1760,6 @@ export const zillizEndpointInputSchemas = {
 										index_type: z
 											.string()
 											.describe('The type of the index to create'),
-										M: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'The maximum degree of the node. This applies only when **index_type** is set to __HNSW__.',
-											),
-										efConstruction: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'The search scope. This applies only when **index_type** is set to __HNSW__.',
-											),
-										nlist: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'The number of cluster units. This applies only when **index_type** is set to __IVF-related__ index types.',
-											),
 									})
 									.optional()
 									.describe(
@@ -1805,13 +1773,6 @@ export const zillizEndpointInputSchemas = {
 						),
 					params: z
 						.looseObject({
-							shardsNum: z
-								.number()
-								.int()
-								.optional()
-								.describe(
-									'The number of shards to create along with the current collection.',
-								),
 							consistencyLevel: z
 								.enum(['Strong', 'Eventually', '', 'Bounded'])
 								.optional()
@@ -1985,12 +1946,6 @@ export const zillizEndpointInputSchemas = {
 											.describe(
 												'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 											),
-										isClusteringKey: z
-											.boolean()
-											.optional()
-											.describe(
-												'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-											),
 										elementTypeParams: z
 											.looseObject({
 												max_length: z
@@ -2058,12 +2013,6 @@ export const zillizEndpointInputSchemas = {
 														.optional()
 														.describe(
 															'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
-														),
-													isClusteringKey: z
-														.json()
-														.optional()
-														.describe(
-															'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
 														),
 													elementTypeParams: z
 														.json()
@@ -2285,12 +2234,6 @@ export const zillizEndpointInputSchemas = {
 														.describe(
 															'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 														),
-													isClusteringKey: z
-														.json()
-														.optional()
-														.describe(
-															'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-														),
 													elementTypeParams: z
 														.json()
 														.optional()
@@ -2371,10 +2314,10 @@ export const zillizEndpointInputSchemas = {
 						.array(
 							z.looseObject({
 								metricType: z
-									.enum(['L2', 'IP', 'COSINE', 'JACCARD', 'HAMMING'])
+									.string()
 									.optional()
 									.describe(
-										'The similarity metric type used to build the index. For more information, refer to Similarity Metrics Explained](/docs/search-metrics-explained).',
+										'The similarity metric type used to build the index. For more information, refer to Similarity Metrics Explained](/docs/search-metrics-explained). COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
 									),
 								fieldName: z
 									.string()
@@ -2396,27 +2339,6 @@ export const zillizEndpointInputSchemas = {
 										index_type: z
 											.string()
 											.describe('The type of the index to create'),
-										M: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'The maximum degree of the node. This applies only when **index_type** is set to __HNSW__.',
-											),
-										efConstruction: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'The search scope. This applies only when **index_type** is set to __HNSW__.',
-											),
-										nlist: z
-											.number()
-											.int()
-											.optional()
-											.describe(
-												'The number of cluster units. This applies only when **index_type** is set to __IVF-related__ index types.',
-											),
 									})
 									.optional()
 									.describe(
@@ -2430,13 +2352,6 @@ export const zillizEndpointInputSchemas = {
 						),
 					params: z
 						.looseObject({
-							shardsNum: z
-								.number()
-								.int()
-								.optional()
-								.describe(
-									'The number of shards to create along with the current collection.',
-								),
 							consistencyLevel: z
 								.enum(['Strong', 'Eventually', '', 'Bounded'])
 								.optional()
@@ -2803,12 +2718,6 @@ export const zillizEndpointInputSchemas = {
 						.describe(
 							'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 						),
-					isClusteringKey: z
-						.boolean()
-						.optional()
-						.describe(
-							'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-						),
 					elementTypeParams: z
 						.looseObject({
 							max_length: z
@@ -2901,12 +2810,6 @@ export const zillizEndpointInputSchemas = {
 									.optional()
 									.describe(
 										'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
-									),
-								isClusteringKey: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
 									),
 								elementTypeParams: z
 									.looseObject({
@@ -3107,12 +3010,6 @@ export const zillizEndpointInputSchemas = {
 						.describe(
 							'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 						),
-					isClusteringKey: z
-						.boolean()
-						.optional()
-						.describe(
-							'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-						),
 					elementTypeParams: z
 						.looseObject({
 							max_length: z
@@ -3214,12 +3111,6 @@ export const zillizEndpointInputSchemas = {
 									.optional()
 									.describe(
 										'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
-									),
-								isClusteringKey: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
 									),
 								elementTypeParams: z
 									.looseObject({
@@ -3568,12 +3459,6 @@ export const zillizEndpointInputSchemas = {
 						.describe(
 							'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
 						),
-					isClusteringKey: z
-						.boolean()
-						.optional()
-						.describe(
-							'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
-						),
 					elementTypeParams: z
 						.looseObject({
 							max_length: z
@@ -3666,12 +3551,6 @@ export const zillizEndpointInputSchemas = {
 									.optional()
 									.describe(
 										'Whether the current field serves as the partition key. Setting this to True makes the current field serve as the partition key. In this case, Zilliz Cloud manages all partitions in the current collection.',
-									),
-								isClusteringKey: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether the current field serves as the clustering key. Setting this to True makes the current field serve as the clustering key. You can read more about the cluster key in <a href="https://milvus.io/docs/clustering-compaction.md">Clustering Compaction</a>.',
 									),
 								elementTypeParams: z
 									.looseObject({
@@ -4222,10 +4101,10 @@ export const zillizEndpointInputSchemas = {
 				.array(
 					z.looseObject({
 						metricType: z
-							.enum(['L2', 'IP', 'COSINE'])
+							.string()
 							.optional()
 							.describe(
-								'The similarity metric type used to build the index. For more information, refer to Similarity Metrics Explained.',
+								'The similarity metric type used to build the index. For more information, refer to Similarity Metrics Explained. COSINE, L2, IP, BM25 for sparse text vectors, HAMMING or JACCARD for binary ones.',
 							),
 						fieldName: z
 							.string()
@@ -4670,7 +4549,7 @@ export const zillizEndpointInputSchemas = {
 				clusterId: identifier
 					.optional()
 					.describe(
-						'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the [`/v2/clusters`](/reference/restful/list-clusters-v2) endpoint, or copy the cluster ID from the Zilliz Cloud console.',
+						'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the `/v2/clusters` endpoint, or copy the cluster ID from the Zilliz Cloud console.',
 					),
 				dbName: z
 					.string()
@@ -4693,7 +4572,7 @@ export const zillizEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to [Create Volume](/reference/restful/create-volume-v2)',
+						'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to Create Volume',
 					),
 				dataPaths: z
 					.array(z.array(z.string()))
@@ -4706,12 +4585,12 @@ export const zillizEndpointInputSchemas = {
 				projectId: identifier
 					.optional()
 					.describe(
-						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the [`/v2/projects`](/reference/restful/list-projects-v2) endpoint, or copy the project ID from the Zilliz Cloud console.',
+						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
 					),
 				regionId: identifier
 					.optional()
 					.describe(
-						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the [`/v2/regions`](/reference/restful/list-cloud-regions-v2) endpoint, or copy the region ID from the Zilliz Cloud console.',
+						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
 					),
 				dbName: z
 					.string()
@@ -4734,7 +4613,7 @@ export const zillizEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to [Create Volume](/reference/restful/create-volume-v2)',
+						'The name of the volume from which the data files will be uploaded. The volume must be created beforehand. For details, refer to Create Volume',
 					),
 				dataPaths: z
 					.array(z.array(z.string()))
@@ -4747,7 +4626,7 @@ export const zillizEndpointInputSchemas = {
 				clusterId: identifier
 					.optional()
 					.describe(
-						'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the [`/v2/clusters`](/reference/restful/list-clusters-v2) endpoint, or copy the cluster ID from the Zilliz Cloud console.',
+						'The ID of the serving cluster to which the collection belongs. Setting this to a non-existing cluster results in an error. You can get the cluster ID by calling the `/v2/clusters` endpoint, or copy the cluster ID from the Zilliz Cloud console.',
 					),
 				dbName: z
 					.string()
@@ -4805,12 +4684,12 @@ export const zillizEndpointInputSchemas = {
 				projectId: identifier
 					.optional()
 					.describe(
-						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the [`/v2/projects`](/reference/restful/list-projects-v2) endpoint, or copy the project ID from the Zilliz Cloud console.',
+						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
 					),
 				regionId: identifier
 					.optional()
 					.describe(
-						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the [`/v2/regions`](/reference/restful/list-cloud-regions-v2) endpoint, or copy the region ID from the Zilliz Cloud console.',
+						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
 					),
 				dbName: z
 					.string()
@@ -4864,35 +4743,14 @@ export const zillizEndpointInputSchemas = {
 					.optional()
 					.describe('Name of the stage to import from.'),
 			}),
-			z.looseObject({
-				dbName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the database to which the collection belongs. Setting this to a non-existing database results in an error.',
-					),
-				collectionName: z
-					.string()
-					.describe(
-						'The name of the target collection. Setting this to a non-existing collection results in an error.',
-					),
-				partitionName: z
-					.string()
-					.optional()
-					.describe(
-						'The name of the target partition. Setting this to a non-existing partition results in an error.',
-					),
-				files: z
-					.array(z.array(z.string()))
-					.describe(
-						'The files that contain the data to import. The files should reside within the Milvus bucket on the MinIO instance deployed along with your Milvus instance.',
-					),
-				options: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.optional()
-					.describe('Bulk-import options.'),
-			}),
 		]),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'imports.get': z.strictObject({
 		body: z.union([
@@ -4911,61 +4769,42 @@ export const zillizEndpointInputSchemas = {
 					.optional()
 					.describe('The ID of a region to which this operation applies.'),
 			}),
-			z.looseObject({
-				jobId: identifier.describe(
-					'The ID of the bulk-import job of your interest. The [Create Import Jobs](/reference/restful/create-import-jobs-v2) operation usually returns a job ID. You can also call [List Import Jobs](/reference/restful/list-import-jobs-v2) to get the IDs of all bulk-import jobs related to the specific cluster.',
-				),
-			}),
 		]),
 	}),
 	'imports.list': z.strictObject({
 		body: z
-			.union([
-				z.looseObject({
-					clusterId: identifier
-						.optional()
-						.describe(
-							'ID of a specific cluster on Zilliz Cloud. Specify either `clusterId` or both `projectId` and `regionId`.',
-						),
-					projectId: identifier
-						.optional()
-						.describe(
-							'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the [`/v2/projects`](/reference/restful/list-projects-v2) endpoint, or copy the project ID from the Zilliz Cloud console.',
-						),
-					regionId: identifier
-						.optional()
-						.describe(
-							'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the [`/v2/regions`](/reference/restful/list-cloud-regions-v2) endpoint, or copy the region ID from the Zilliz Cloud console.',
-						),
-					pageSize: z
-						.number()
-						.int()
-						.optional()
-						.describe('Number of records to return at each request.'),
-					currentPage: z
-						.number()
-						.int()
-						.optional()
-						.describe('Current page number.'),
-					dbName: z
-						.string()
-						.optional()
-						.describe('Name of the database to which the import job belongs.'),
-				}),
-				z.looseObject({
-					dbName: z
-						.string()
-						.optional()
-						.describe('Name of the database to which the import job belongs.'),
-					collectionName: z
-						.string()
-						.optional()
-						.describe(
-							'The name of the Collection to which the import job listing request applies.',
-						),
-				}),
-			])
-			.default({}),
+			.looseObject({
+				clusterId: identifier
+					.optional()
+					.describe(
+						'ID of a specific cluster on Zilliz Cloud. Specify either `clusterId` or both `projectId` and `regionId`.',
+					),
+				projectId: identifier
+					.optional()
+					.describe(
+						'The ID of the project to which the database and collection belongs. Setting this to a non-existing project results in an error. You can get the project ID by calling the `/v2/projects` endpoint, or copy the project ID from the Zilliz Cloud console.',
+					),
+				regionId: identifier
+					.optional()
+					.describe(
+						'The ID of the region to which the database and collection belongs. Setting this to a non-existing region results in an error. You can get the region ID by calling the `/v2/regions` endpoint, or copy the region ID from the Zilliz Cloud console.',
+					),
+				pageSize: z
+					.number()
+					.int()
+					.optional()
+					.describe('Number of records to return at each request.'),
+				currentPage: z
+					.number()
+					.int()
+					.optional()
+					.describe('Current page number.'),
+				dbName: z
+					.string()
+					.optional()
+					.describe('Name of the database to which the import job belongs.'),
+			})
+			.optional(),
 	}),
 	'externalCollections.refresh': z.strictObject({
 		body: z.looseObject({
@@ -5404,7 +5243,7 @@ export const zillizEndpointInputSchemas = {
 		cloudId: identifier
 			.optional()
 			.describe(
-				'ID of a cloud provider. You can list applicable cloud providers using [List Cloud Providers](/reference/restful/list-cloud-providers-v2)',
+				'ID of a cloud provider. You can list applicable cloud providers using List Cloud Providers',
 			),
 	}),
 	'clusters.list': z.strictObject({
@@ -6521,10 +6360,10 @@ export const zillizEndpointInputSchemas = {
 	}),
 	'onDemand.list': z.strictObject({
 		projectId: identifier.describe(
-			'The ID of the project to list clusters in. If not specified, the clusters in the default project will be listed.',
+			'The ID of the project to list clusters in.',
 		),
 		regionId: identifier.describe(
-			'The ID of the cloud region to list clusters in. If not specified, the clusters in all regions will be listed.',
+			'The ID of the cloud region to list clusters in.',
 		),
 	}),
 	'onDemand.get': z.strictObject({
@@ -6751,7 +6590,7 @@ export const zillizEndpointInputSchemas = {
 				'The ID of the project to which the volume belongs.',
 			),
 			regionId: identifier.describe(
-				'The ID of the region where the volume will be created. You can use [List Cloud Regions](/reference/list-cloud-regions-v2) to list available regions. The region should be bound to the specified project.',
+				'The ID of the region where the volume will be created. You can use List Cloud Regions to list available regions. The region should be bound to the specified project.',
 			),
 			volumeName: z.string().describe('The name of the volume to create.'),
 			description: z
@@ -7835,7 +7674,7 @@ export const zillizEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('Description. At most 255 characters.'),
-			orgRoleId: identifier
+			orgRoleId: anyId
 				.optional()
 				.describe(
 					'Predefined Billing Admin or Org Owner role ID (a nonblank string). Supply exactly one of orgRoleId and projectAssignments; omit the other field. Empty strings, arrays and null are rejected.',
@@ -8140,6 +7979,13 @@ export const zillizEndpointInputSchemas = {
 					'Which duplicate record to keep, as `<column>:min` or `<column>:max` (for example, `createdAt:max`).',
 				),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.dedupeByVector': z.strictObject({
 		projectId: segment.describe('The project ID.'),
@@ -8228,6 +8074,13 @@ export const zillizEndpointInputSchemas = {
 				),
 			targetDedupRate: z.number().optional().describe('The target dedup rate.'),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.cluster': z.strictObject({
 		projectId: segment.describe('The project ID.'),
@@ -8304,6 +8157,13 @@ export const zillizEndpointInputSchemas = {
 				.min(1)
 				.describe('The number of clusters. Must be a positive integer.'),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.exactSearch': z.strictObject({
 		projectId: segment.describe('Project containing every input and output.'),
@@ -8449,6 +8309,13 @@ export const zillizEndpointInputSchemas = {
 					'Job timeout in seconds, following the existing Batch lifecycle.',
 				),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.findAnomalies': z.strictObject({
 		projectId: segment.describe('The project ID.'),
@@ -8526,6 +8393,13 @@ export const zillizEndpointInputSchemas = {
 				.optional()
 				.describe('The number of top anomalies.'),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.precheckBackfill': z.strictObject({
 		projectId: segment.describe('The project ID.'),
@@ -8548,6 +8422,13 @@ export const zillizEndpointInputSchemas = {
 				.optional()
 				.describe('The timeout in seconds.'),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.backfill': z.strictObject({
 		projectId: segment.describe('The project ID.'),
@@ -8571,6 +8452,13 @@ export const zillizEndpointInputSchemas = {
 				.optional()
 				.describe('The timeout in seconds.'),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 	'batchJobs.runPyspark': z.strictObject({
 		projectId: segment.describe('Target project ID.'),
@@ -8645,6 +8533,13 @@ export const zillizEndpointInputSchemas = {
 				.optional()
 				.describe('Allowed Spark configuration overrides.'),
 		}),
+		idempotencyKey: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[ -~]+$/)
+			.optional()
+			.describe('The same key again does not start a second job.'),
 	}),
 };
 export const zillizEndpointOutputSchemas = {
@@ -8782,7 +8677,6 @@ export const zillizEndpointOutputSchemas = {
 						name: z.string().nullish(),
 						primaryKey: z.boolean().nullish(),
 						partitionKey: z.boolean().nullish(),
-						clusteringKey: z.boolean().nullish(),
 						autoId: z.boolean().nullish(),
 						description: z.string().nullish(),
 						nullable: z.boolean().nullish(),
@@ -8829,7 +8723,6 @@ export const zillizEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			shardsNum: z.union([z.number(), z.string()]).nullish(),
 			structFields: z
 				.array(
 					z.looseObject({
@@ -9334,7 +9227,6 @@ export const zillizEndpointOutputSchemas = {
 				object_type: z.string().nullish(),
 				privilege: z.string().nullish(),
 				object_name: z.string().nullish(),
-				db_name: z.string().nullish(),
 				grantor: z.string().nullish(),
 			}),
 		),
@@ -11374,24 +11266,28 @@ export const zillizEndpointOutputSchemas = {
 			createTime: z.string().nullish(),
 		}),
 	}),
-	'serviceAccounts.createKey': z.looseObject({
-		code: z.union([z.number(), z.string()]).nullish(),
-		data: z.looseObject({
-			apiKey: z
-				.looseObject({
-					apiKeyId: anyId.nullish(),
-					serviceAccountId: anyId.nullish(),
-					name: z.string().nullish(),
-					description: z.string().nullish(),
-					expireTime: z.string().nullish(),
-					createdBy: z.string().nullish(),
-					creatorName: z.string().nullish(),
-					createTime: z.string().nullish(),
-				})
-				.nullish(),
-			secret: z.string().nullish(),
+	'serviceAccounts.createKey': z
+		.looseObject({
+			code: z.union([z.number(), z.string()]).nullish(),
+			data: z.looseObject({
+				apiKey: z
+					.looseObject({
+						apiKeyId: anyId.nullish(),
+						serviceAccountId: anyId.nullish(),
+						name: z.string().nullish(),
+						description: z.string().nullish(),
+						expireTime: z.string().nullish(),
+						createdBy: z.string().nullish(),
+						creatorName: z.string().nullish(),
+						createTime: z.string().nullish(),
+					})
+					.nullish(),
+				secret: z.string().nullish(),
+			}),
+		})
+		.refine((reply) => Boolean(reply.data?.secret), {
+			message: 'No secret in the reply',
 		}),
-	}),
 	'serviceAccounts.updateKey': z.looseObject({
 		code: z.union([z.number(), z.string()]).nullish(),
 		data: z.looseObject({

@@ -517,58 +517,6 @@
         ],
         "load": "LoadStateLoaded",
         "partitionsNum": 1,
-        "properties": [],
-        "shardsNum": 1
-      }
-    }
-  },
-  {
-    "id": "collections.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "aliases": [],
-        "autoId": false,
-        "collectionID": 448707763883002000,
-        "collectionName": "test_collection",
-        "consistencyLevel": "Bounded",
-        "description": "",
-        "enableDynamicField": true,
-        "fields": [
-          {
-            "autoId": false,
-            "description": "",
-            "id": 100,
-            "name": "id",
-            "partitionKey": false,
-            "primaryKey": true,
-            "type": "Int64"
-          },
-          {
-            "autoId": false,
-            "description": "",
-            "id": 101,
-            "name": "vector",
-            "params": [
-              {
-                "key": "dim",
-                "value": "5"
-              }
-            ],
-            "partitionKey": false,
-            "primaryKey": false,
-            "type": "FloatVector"
-          }
-        ],
-        "indexes": [
-          {
-            "fieldName": "vector",
-            "indexName": "vector",
-            "metricType": "COSINE"
-          }
-        ],
-        "load": "LoadStateLoaded",
-        "partitionsNum": 1,
         "properties": []
       }
     }
@@ -623,49 +571,6 @@
         "load": "LoadStateLoaded",
         "partitionsNum": 1,
         "properties": []
-      }
-    }
-  },
-  {
-    "id": "collections.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "collectionName": "documents_with_chunks",
-        "fields": [
-          {
-            "id": 100,
-            "name": "document_id",
-            "primaryKey": true,
-            "type": "Int64"
-          },
-          {
-            "id": 101,
-            "name": "document_vector",
-            "primaryKey": false,
-            "type": "FloatVector"
-          }
-        ],
-        "structFields": [
-          {
-            "id": 102,
-            "name": "chunks",
-            "description": "Chunk-level scalar and vector values.",
-            "type": "ArrayOfStruct",
-            "fields": [
-              {
-                "id": 103,
-                "name": "positions",
-                "type": "Int32"
-              },
-              {
-                "id": 104,
-                "name": "vectors",
-                "type": "FloatVector"
-              }
-            ]
-          }
-        ]
       }
     }
   },
@@ -873,50 +778,6 @@
     "id": "collections.create",
     "args": {
       "body": {
-        "collectionName": "custom_setup_indexed",
-        "schema": {
-          "autoId": false,
-          "enableDynamicField": false,
-          "fields": [
-            {
-              "fieldName": "my_id",
-              "dataType": "Int64",
-              "isPrimary": true
-            },
-            {
-              "fieldName": "my_vector",
-              "dataType": "FloatVector",
-              "elementTypeParams": {
-                "dim": "5"
-              }
-            }
-          ]
-        },
-        "indexParams": [
-          {
-            "fieldName": "my_vector",
-            "metricType": "COSINE",
-            "indexName": "my_vector",
-            "params": {
-              "index_type": "IVF_FLAT",
-              "nlist": 1024
-            }
-          },
-          {
-            "fieldName": "my_id",
-            "indexName": "my_id",
-            "params": {
-              "index_type": "STL_SORT"
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "collections.create",
-    "args": {
-      "body": {
         "collectionName": "test_collection",
         "schema": {
           "externalSource": "volume://my_volume/path/to/a/folder",
@@ -945,100 +806,6 @@
             }
           ]
         }
-      }
-    }
-  },
-  {
-    "id": "collections.create",
-    "args": {
-      "body": {
-        "collectionName": "test_collection",
-        "schema": {
-          "externalSource": "s3://s3.<region-id>.amazonaws.com/<bucket>/",
-          "externalSpec": "{\"format\": \"parquet\", \"extfs\": {\"access_key_id\": \"AKIA...\", \"access_key_value\": \"u4Lh...\", \"region\": \"us-west-2\", \"cloud_provider\": \"aws\", \"use_ssl\": \"true\", \"use_virtual_host\": \"true\"}}",
-          "fields": [
-            {
-              "fieldName": "product_id",
-              "dataType": "Int64",
-              "externalField": "id"
-            },
-            {
-              "fieldName": "product_name",
-              "dataType": "VarChar",
-              "elementTypeParams": {
-                "max_length": "256"
-              },
-              "externalField": "name"
-            },
-            {
-              "fieldName": "embedding",
-              "dataType": "FloatVector",
-              "elementTypeParams": {
-                "dim": "768"
-              },
-              "externalField": "vector"
-            }
-          ]
-        }
-      }
-    }
-  },
-  {
-    "id": "collections.create",
-    "args": {
-      "body": {
-        "collectionName": "documents_with_chunks",
-        "schema": {
-          "autoId": false,
-          "fields": [
-            {
-              "fieldName": "document_id",
-              "dataType": "Int64",
-              "isPrimary": true
-            },
-            {
-              "fieldName": "document_vector",
-              "dataType": "FloatVector",
-              "elementTypeParams": {
-                "dim": 2
-              }
-            }
-          ],
-          "structFields": [
-            {
-              "fieldName": "chunks",
-              "description": "Chunk-level scalar and vector values.",
-              "typeParams": {
-                "max_capacity": 4
-              },
-              "fields": [
-                {
-                  "fieldName": "positions",
-                  "dataType": "Int32"
-                },
-                {
-                  "fieldName": "vectors",
-                  "dataType": "FloatVector",
-                  "elementTypeParams": {
-                    "dim": 2
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        "indexParams": [
-          {
-            "fieldName": "document_vector",
-            "indexName": "document_vector_idx",
-            "metricType": "L2"
-          },
-          {
-            "fieldName": "chunks[vectors]",
-            "indexName": "chunk_vectors_idx",
-            "metricType": "L2"
-          }
-        ]
       }
     }
   },
@@ -1579,44 +1346,6 @@
         {
           "indexName": "embedding_idx",
           "fieldName": "embedding",
-          "indexType": "IVF_FLAT",
-          "metricType": "COSINE",
-          "mmap.enabled": "false",
-          "indexoffsetcache.enabled": "false",
-          "warmup": "sync",
-          "totalRows": 10000,
-          "pendingRows": 0,
-          "indexedRows": 10000,
-          "indexState": "Finished",
-          "failReason": "",
-          "minIndexVersion": 0,
-          "maxIndexVersion": 0,
-          "indexParams": [
-            {
-              "key": "index_type",
-              "value": "IVF_FLAT"
-            },
-            {
-              "key": "metric_type",
-              "value": "L2"
-            },
-            {
-              "key": "params",
-              "value": "{\"nlist\":128}"
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "indexes.get",
-    "response": {
-      "code": 0,
-      "data": [
-        {
-          "indexName": "embedding_idx",
-          "fieldName": "embedding",
           "indexType": "AUTOINDEX",
           "metricType": "COSINE",
           "mmap.enabled": "false",
@@ -1924,23 +1653,6 @@
     "id": "imports.create",
     "args": {
       "body": {
-        "files": [
-          ["/d1782fa1-6b65-4ff3-b05a-43a436342445/1.json"],
-          [
-            "/2a12dea7-2eff-4b34-97b6-9554063fd791/1/id.npy",
-            "/2a12dea7-2eff-4b34-97b6-9554063fd791/1/vector.npy",
-            "/2a12dea7-2eff-4b34-97b6-9554063fd791/1/$meta.npy"
-          ],
-          ["/a6fb2d1c-7b1b-427c-a8a3-178944e3b66d/1.parquet"]
-        ],
-        "collectionName": "quick_setup"
-      }
-    }
-  },
-  {
-    "id": "imports.create",
-    "args": {
-      "body": {
         "clusterId": "inxx-xxxxxxxxxxxxxxx",
         "dbName": "default",
         "collectionName": "medium_articles",
@@ -1980,70 +1692,6 @@
         "objectUrls": [
           [
             "https://s3.<region>.amazonaws.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
-          ]
-        ],
-        "accessKey": "",
-        "secretKey": ""
-      }
-    }
-  },
-  {
-    "id": "imports.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "dbName": "default",
-        "collectionName": "medium_articles",
-        "partitionName": "",
-        "volumeName": "my_volume",
-        "dataPaths": [["json-folder/1.json"]]
-      }
-    }
-  },
-  {
-    "id": "imports.create",
-    "args": {
-      "body": {
-        "clusterId": "inxx-xxxxxxxxxxxxxxx",
-        "dbName": "default",
-        "collectionName": "medium_articles",
-        "partitionName": "",
-        "objectUrls": [
-          [
-            "https://oss.<region>.aliyuncs.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
-          ]
-        ],
-        "accessKey": "",
-        "secretKey": ""
-      }
-    }
-  },
-  {
-    "id": "imports.create",
-    "args": {
-      "body": {
-        "clusterId": "inxx-xxxxxxxxxxxxxxx",
-        "dbName": "default",
-        "collectionName": "medium_articles",
-        "partitionName": "",
-        "volumeName": "my_volume",
-        "dataPaths": [["json-folder/1.json"]]
-      }
-    }
-  },
-  {
-    "id": "imports.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "dbName": "default",
-        "collectionName": "medium_articles",
-        "partitionName": "",
-        "objectUrls": [
-          [
-            "https://oss.<region>.aliyuncs.com/publicdataset.zillizcloud.com/medium_articles_2020_dpr/medium_articles_2020_dpr.json"
           ]
         ],
         "accessKey": "",
@@ -2071,14 +1719,6 @@
       "code": 0,
       "data": {
         "jobId": "job-xxxxxxxxxxxxxxxxxxxxx"
-      }
-    }
-  },
-  {
-    "id": "imports.get",
-    "args": {
-      "body": {
-        "jobId": "job-xxxxxxxxxxxxxxxx"
       }
     }
   },
@@ -2175,15 +1815,6 @@
   },
   {
     "id": "externalCollections.refresh",
-    "args": {
-      "body": {
-        "dbName": "default",
-        "collectionName": "ext_books"
-      }
-    }
-  },
-  {
-    "id": "externalCollections.refresh",
     "response": {
       "code": 0,
       "data": {
@@ -2196,21 +1827,6 @@
     "args": {
       "body": {
         "jobId": 449503829274509300
-      }
-    }
-  },
-  {
-    "id": "externalCollections.getJob",
-    "response": {
-      "code": 0,
-      "data": {
-        "jobId": 449503829274509300,
-        "collectionName": "ext_books",
-        "state": "RefreshInProgress",
-        "progress": 42,
-        "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
-        "startTime": 1712832000000,
-        "endTime": 0
       }
     }
   },
@@ -2235,34 +1851,6 @@
       "body": {
         "dbName": "default",
         "collectionName": "ext_books"
-      }
-    }
-  },
-  {
-    "id": "externalCollections.listJobs",
-    "response": {
-      "code": 0,
-      "data": {
-        "records": [
-          {
-            "jobId": 449503829274509300,
-            "collectionName": "ext_books",
-            "state": "RefreshCompleted",
-            "progress": 100,
-            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/books/\"}",
-            "startTime": 1712832000000,
-            "endTime": 1712832600000
-          },
-          {
-            "jobId": 449503829274509300,
-            "collectionName": "ext_movies",
-            "state": "RefreshInProgress",
-            "progress": 42,
-            "externalSource": "{\"type\":\"s3\",\"path\":\"s3://my-bucket/movies/\"}",
-            "startTime": 1712833000000,
-            "endTime": 0
-          }
-        ]
       }
     }
   },
@@ -2400,13 +1988,6 @@
     "id": "databaseUsers.list",
     "response": {
       "code": 0,
-      "data": ["root"]
-    }
-  },
-  {
-    "id": "databaseUsers.list",
-    "response": {
-      "code": 0,
       "data": ["db_admin"]
     }
   },
@@ -2423,14 +2004,6 @@
     "response": {
       "code": 0,
       "data": ["db_admin"],
-      "description": "Read-only analyst account."
-    }
-  },
-  {
-    "id": "databaseUsers.get",
-    "response": {
-      "code": 0,
-      "data": ["public"],
       "description": "Read-only analyst account."
     }
   },
@@ -2491,15 +2064,6 @@
     "id": "databaseUsers.grantRole",
     "args": {
       "body": {
-        "roleName": "admin",
-        "userName": "milvusAdmin"
-      }
-    }
-  },
-  {
-    "id": "databaseUsers.grantRole",
-    "args": {
-      "body": {
         "roleName": "db_admin",
         "userName": "myUser"
       }
@@ -2510,15 +2074,6 @@
     "response": {
       "code": 0,
       "data": {}
-    }
-  },
-  {
-    "id": "databaseUsers.revokeRole",
-    "args": {
-      "body": {
-        "roleName": "admin",
-        "userName": "milvusAdmin"
-      }
     }
   },
   {
@@ -2562,22 +2117,7 @@
     "id": "databaseRoles.list",
     "response": {
       "code": 0,
-      "data": ["admin", "public"]
-    }
-  },
-  {
-    "id": "databaseRoles.list",
-    "response": {
-      "code": 0,
       "data": ["db_admin", "db_ro", "db_rw"]
-    }
-  },
-  {
-    "id": "databaseRoles.get",
-    "args": {
-      "body": {
-        "roleName": "root"
-      }
     }
   },
   {
@@ -2586,36 +2126,6 @@
       "body": {
         "roleName": "db_admin"
       }
-    }
-  },
-  {
-    "id": "databaseRoles.get",
-    "response": {
-      "code": 0,
-      "data": [
-        {
-          "db_name": "*",
-          "grantor": "root",
-          "object_name": "*",
-          "object_type": "Global",
-          "privilege": "ShowCollections"
-        },
-        {
-          "db_name": "*",
-          "grantor": "root",
-          "object_name": "*",
-          "object_type": "Global",
-          "privilege": "ShowCollections"
-        },
-        {
-          "db_name": "*",
-          "grantor": "root",
-          "object_name": "*",
-          "object_type": "Global",
-          "privilege": "ShowCollections"
-        }
-      ],
-      "description": "Grants read-only access to analytics collections."
     }
   },
   {
@@ -2832,24 +2342,6 @@
     }
   },
   {
-    "id": "projects.list",
-    "response": {
-      "code": 0,
-      "data": [
-        {
-          "projectName": "Default Project",
-          "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
-          "regionIds": ["ali-cn-hangzhou"],
-          "instanceCount": 2,
-          "createTime": "2023-08-16T07:34:06Z",
-          "plan": "Enterprise",
-          "orgType": "SAAS",
-          "description": "\u7528\u4e8e\u7ec4\u7ec7\u96c6\u7fa4\u548c\u8d44\u6e90\u7684\u9879\u76ee\u63cf\u8ff0\u3002"
-        }
-      ]
-    }
-  },
-  {
     "id": "projects.get",
     "response": {
       "code": 0,
@@ -2947,15 +2439,6 @@
   },
   {
     "id": "projects.addRegions",
-    "args": {
-      "projectId": "proj-0123456789abcdef01234",
-      "body": {
-        "regionIds": ["ali-cn-hangzhou"]
-      }
-    }
-  },
-  {
-    "id": "projects.addRegions",
     "response": {
       "code": 0,
       "data": {
@@ -2968,13 +2451,6 @@
     "response": {
       "code": 0,
       "data": ["aws-us-east-1"]
-    }
-  },
-  {
-    "id": "projects.removeRegion",
-    "response": {
-      "code": 0,
-      "data": ["ali-cn-hangzhou"]
     }
   },
   {
@@ -3005,22 +2481,6 @@
     }
   },
   {
-    "id": "regions.listClouds",
-    "response": {
-      "code": 0,
-      "data": [
-        {
-          "cloudId": "ali",
-          "description": "Alibaba Cloud"
-        },
-        {
-          "cloudId": "tc",
-          "description": "Tencent Cloud"
-        }
-      ]
-    }
-  },
-  {
     "id": "regions.list",
     "response": {
       "code": 0,
@@ -3044,24 +2504,6 @@
     }
   },
   {
-    "id": "regions.list",
-    "response": {
-      "code": 0,
-      "data": [
-        {
-          "cloudId": "ali",
-          "regionId": "ali-cn-hangzhou",
-          "domain": "api.cloud.zilliz.com.cn"
-        },
-        {
-          "cloudId": "tc",
-          "regionId": "tc-ap-beijing",
-          "domain": "api.cloud.zilliz.com.cn"
-        }
-      ]
-    }
-  },
-  {
     "id": "clusters.list",
     "response": {
       "code": 0,
@@ -3108,66 +2550,6 @@
             "cuSize": 1,
             "status": "RUNNING",
             "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.aws-us-west-2.vectordb.zillizcloud.com:19530",
-            "privateLinkAddress": "",
-            "createTime": "2024-06-30T16:49:50Z",
-            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-            "deploymentOption": "Dedicated",
-            "globalClusterMeta": {
-              "globalClusterId": "glo-xxxxxxxxxxxxxxx",
-              "role": "PRIMARY"
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "clusters.list",
-    "response": {
-      "code": 0,
-      "data": {
-        "count": 1,
-        "currentPage": 1,
-        "pageSize": 10,
-        "clusters": [
-          {
-            "clusterId": "inxx-xxxxxxxxxxxxxxx",
-            "clusterName": "dedicated-3",
-            "description": "",
-            "regionId": "ali-cn-hangzhou",
-            "plan": "Enterprise",
-            "cuType": "Performance-optimized",
-            "cuSize": 1,
-            "status": "RUNNING",
-            "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.ali-cn-hangzhou.vectordb.zilliz.com.cn:19530",
-            "privateLinkAddress": "",
-            "createTime": "2024-06-30T16:49:50Z",
-            "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-            "deploymentOption": "Dedicated"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "clusters.list",
-    "response": {
-      "code": 0,
-      "data": {
-        "count": 1,
-        "currentPage": 1,
-        "pageSize": 10,
-        "clusters": [
-          {
-            "clusterId": "inxx-xxxxxxxxxxxxxxx",
-            "clusterName": "dedicated-3",
-            "description": "",
-            "regionId": "ali-cn-hangzhou",
-            "plan": "Enterprise",
-            "cuType": "Performance-optimized",
-            "cuSize": 1,
-            "status": "RUNNING",
-            "connectAddress": "https://inxx-xxxxxxxxxxxxxxx.ali-cn-hangzhou.vectordb.zilliz.com.cn:19530",
             "privateLinkAddress": "",
             "createTime": "2024-06-30T16:49:50Z",
             "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
@@ -3285,109 +2667,6 @@
     }
   },
   {
-    "id": "clusters.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "in01-108240180a4faf8",
-        "clusterName": "dedicated-test",
-        "projectId": "proj-b44a39b0c51cf21791a841",
-        "description": "",
-        "regionId": "ali-cn-hangzhou",
-        "cuType": "Performance-optimized",
-        "plan": "Standard",
-        "status": "RUNNING",
-        "milvusVersion": "3.0.x",
-        "connectAddress": "https://in01-108240180a4faf8.ali-cn-hangzhou.vectordb.zilliz.com.cn:19539",
-        "privateLinkAddress": "",
-        "createTime": "2024-06-30T16:34:09Z",
-        "replica": 1,
-        "cuSize": 2,
-        "storageSize": 0,
-        "snapshotNumber": 0,
-        "createProgress": 100,
-        "deploymentOption": "Dedicated"
-      }
-    }
-  },
-  {
-    "id": "clusters.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "in05-991240180a4faf8",
-        "clusterName": "Serverless-01",
-        "projectId": "proj-b44a39b0c51cf21791a841",
-        "description": "",
-        "regionId": "ali-cn-hangzhou",
-        "cuType": "",
-        "plan": "Serverless",
-        "status": "RUNNING",
-        "connectAddress": "https://in05-991240180a4faf8.ali-cn-hangzhou.cloud.zilliz.com.cn",
-        "privateLinkAddress": "",
-        "createTime": "2024-06-29T16:35:09Z",
-        "replica": 1,
-        "cuSize": 0,
-        "storageSize": 0,
-        "snapshotNumber": 0,
-        "createProgress": 100
-      }
-    }
-  },
-  {
-    "id": "clusters.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "in03-112340180a4faf8",
-        "clusterName": "Free-01",
-        "projectId": "proj-b44a39b0c51cf21791a841",
-        "description": "",
-        "regionId": "ali-cn-hangzhou",
-        "cuType": "",
-        "plan": "Free",
-        "status": "RUNNING",
-        "connectAddress": "https://in03-112340180a4faf8.ali-cn-hangzhou.zilliz.com.cn",
-        "privateLinkAddress": "",
-        "createTime": "2024-06-24T12:35:09Z",
-        "replica": 1,
-        "cuSize": 0,
-        "storageSize": 0,
-        "snapshotNumber": 0,
-        "createProgress": 100
-      }
-    }
-  },
-  {
-    "id": "clusters.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "in01-108240180a4faf8",
-        "clusterName": "dedicated-test",
-        "projectId": "proj-b44a39b0c51cf21791a841",
-        "description": "",
-        "regionId": "ali-cn-hangzhou",
-        "cuType": "Performance-optimized",
-        "plan": "Standard",
-        "status": "RUNNING",
-        "connectAddress": "https://in01-108240180a4faf8.ali-cn-hangzhou.vectordb.zilliz.com.cn:19539",
-        "privateLinkAddress": "",
-        "createTime": "2024-06-30T16:34:09Z",
-        "replica": 1,
-        "cuSize": 2,
-        "storageSize": 0,
-        "snapshotNumber": 0,
-        "createProgress": 100,
-        "deploymentOption": "Dedicated",
-        "globalClusterMeta": {
-          "globalClusterId": "glo-xxxxxxxxxxxxxxx",
-          "role": "PRIMARY"
-        }
-      }
-    }
-  },
-  {
     "id": "clusters.listVersions",
     "response": {
       "code": 0,
@@ -3453,17 +2732,6 @@
   },
   {
     "id": "clusters.createFree",
-    "args": {
-      "body": {
-        "clusterName": "Free-01",
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
-      }
-    }
-  },
-  {
-    "id": "clusters.createFree",
     "response": {
       "code": 0,
       "data": {
@@ -3487,17 +2755,6 @@
   },
   {
     "id": "clusters.createServerless",
-    "args": {
-      "body": {
-        "clusterName": "Serverless-05",
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
-      }
-    }
-  },
-  {
-    "id": "clusters.createServerless",
     "response": {
       "code": 0,
       "data": {
@@ -3505,20 +2762,6 @@
         "username": "db_xxxxxxxx",
         "password": "***********",
         "prompt": "successfully submitted, cluster is being created. You can access data about the creation progress and status of your cluster by DescribeCluster API. Once the cluster status is RUNNING, you may access your vector database using the SDK with the admin account and the initial password you specified."
-      }
-    }
-  },
-  {
-    "id": "clusters.createDedicated",
-    "args": {
-      "body": {
-        "clusterName": "Cluster-05",
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-beijing",
-        "plan": "Standard",
-        "cuType": "Performance-optimized",
-        "cuSize": 1,
-        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
       }
     }
   },
@@ -3784,33 +3027,6 @@
     }
   },
   {
-    "id": "backups.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "inxx-xxxxxxxxxxxxxxx",
-        "clusterName": "Dedicated-01",
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
-        "backupId": "backupx-xxxxxxxxxxxxxx",
-        "backupName": "Dedicated-01_backup1",
-        "backupType": "CLUSTER",
-        "creationMethod": "MANUAL",
-        "status": "AVAILABLE",
-        "size": 112,
-        "regionId": "ali-cn-hangzhou",
-        "expireTime": "2024-08-30T16:49:50Z",
-        "collections": [
-          {
-            "collectionName": "medium_articles",
-            "description": "Sample collection",
-            "status": "LOADED"
-          }
-        ],
-        "createTime": "2024-07-30T16:49:50Z"
-      }
-    }
-  },
-  {
     "id": "backups.create",
     "args": {
       "clusterId": "in01-0123456789abcde",
@@ -3852,29 +3068,6 @@
           },
           {
             "regionId": "aws-us-east-1"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "backups.create",
-    "args": {
-      "clusterId": "in01-0123456789abcde",
-      "body": {
-        "backupType": "COLLECTION",
-        "dbCollections": [
-          {
-            "dbName": "my_database",
-            "collectionNames": ["collection_1", "collection_2"]
-          }
-        ],
-        "crossRegionCopies": [
-          {
-            "regionId": "ali-cn-hangzhou"
-          },
-          {
-            "regionId": "ali-cn-shanghai"
           }
         ]
       }
@@ -4003,31 +3196,6 @@
     }
   },
   {
-    "id": "backups.getPolicy",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "inxx-xxxxxxxxxxxxxxx",
-        "status": "ENABLED",
-        "startTime": "02:00-04:00",
-        "frequency": "1,2,3,5",
-        "retentionDays": 7,
-        "crossRegionCopies": [
-          {
-            "regionId": "ali-cn-hangzhou",
-            "retentionDays": 7,
-            "region": "cn-hangzhou"
-          },
-          {
-            "regionId": "ali-cn-shanghai",
-            "retentionDays": 7,
-            "region": "cn-shanghai"
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "backups.setPolicy",
     "args": {
       "clusterId": "in01-0123456789abcde",
@@ -4064,28 +3232,6 @@
           },
           {
             "regionId": "aws-us-east-1",
-            "retentionDays": 7
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "backups.setPolicy",
-    "args": {
-      "clusterId": "in01-0123456789abcde",
-      "body": {
-        "frequency": "1,2,3,5",
-        "startTime": "02:00-04:00",
-        "retentionDays": 7,
-        "enabled": true,
-        "crossRegionCopies": [
-          {
-            "regionId": "ali-cn-hangzhou",
-            "retentionDays": 7
-          },
-          {
-            "regionId": "ali-cn-shanghai",
             "retentionDays": 7
           }
         ]
@@ -4138,26 +3284,6 @@
     }
   },
   {
-    "id": "globalClusters.list",
-    "response": {
-      "count": 1,
-      "currentPage": 1,
-      "pageSize": 10,
-      "globalClusters": [
-        {
-          "globalClusterId": "glo-xxxxxxxxxxxxxxx",
-          "globalClusterName": "my-global-cluster",
-          "projectId": "proj-xxxxxxxxxxxxxxx",
-          "regionIds": ["ali-cn-hangzhou", "ali-cn-beijing"],
-          "cuType": "Performance-optimized",
-          "cuSize": 4,
-          "connectAddress": "https://glo-xxxxxxxx.global-cluster.vectordb.cloud.zilliz.com.cn",
-          "createTime": "2026-06-01T12:00:00Z"
-        }
-      ]
-    }
-  },
-  {
     "id": "globalClusters.get",
     "response": {
       "globalClusterId": "glo-xxxxxxxxxxxxxxx",
@@ -4187,49 +3313,11 @@
     }
   },
   {
-    "id": "globalClusters.get",
-    "response": {
-      "globalClusterId": "glo-xxxxxxxxxxxxxxx",
-      "globalClusterName": "my-global-cluster",
-      "projectId": "proj-xxxxxxxxxxxxxxx",
-      "regionIds": ["ali-cn-hangzhou", "ali-cn-beijing"],
-      "cuType": "Performance-optimized",
-      "cuSize": 4,
-      "connectAddress": "https://glo-xxxxxxxx.global-cluster.vectordb.cloud.zilliz.com.cn",
-      "createTime": "2026-06-04T10:00:00Z",
-      "clusters": [
-        {
-          "clusterId": "in01-primary",
-          "clusterName": "primary-cluster",
-          "regionId": "ali-cn-hangzhou",
-          "role": "PRIMARY",
-          "status": "RUNNING"
-        },
-        {
-          "clusterId": "in01-secondary",
-          "clusterName": "secondary-cluster",
-          "regionId": "ali-cn-beijing",
-          "role": "SECONDARY",
-          "status": "RUNNING"
-        }
-      ]
-    }
-  },
-  {
     "id": "globalClusters.listRegions",
     "response": {
       "regionGroups": [
         ["aws-us-west-2", "aws-us-east-1"],
         ["aws-eu-central-1", "aws-eu-west-1"]
-      ]
-    }
-  },
-  {
-    "id": "globalClusters.listRegions",
-    "response": {
-      "regionGroups": [
-        ["ali-cn-hangzhou", "ali-cn-beijing"],
-        ["ali-cn-shanghai", "ali-cn-shenzhen"]
       ]
     }
   },
@@ -4275,31 +3363,6 @@
   },
   {
     "id": "globalClusters.create",
-    "args": {
-      "body": {
-        "globalClusterName": "my-global-cluster",
-        "projectId": "proj-xxxxxxxxxxxxxxx",
-        "cuType": "Performance-optimized",
-        "cuSize": 4,
-        "primaryCluster": {
-          "clusterName": "my-primary-cluster",
-          "regionId": "ali-cn-hangzhou"
-        },
-        "secondaryClusters": [
-          {
-            "clusterName": "my-secondary-cluster-1",
-            "regionId": "ali-cn-beijing"
-          },
-          {
-            "clusterName": "my-secondary-cluster-2",
-            "regionId": "ali-cn-shanghai"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "globalClusters.create",
     "response": {
       "globalClusterId": "glo-xxxxxxxxxxxxxxx",
       "username": "db_admin",
@@ -4317,21 +3380,6 @@
           {
             "clusterName": "secondary-cluster-us-east",
             "regionId": "aws-us-east-1"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "globalClusters.convert",
-    "args": {
-      "body": {
-        "clusterId": "in01-xxxxxxxxxxxxxxx",
-        "globalClusterName": "my-global-cluster",
-        "secondaryClusters": [
-          {
-            "clusterName": "secondary-cluster",
-            "regionId": "ali-cn-hangzhou"
           }
         ]
       }
@@ -4502,45 +3550,6 @@
     }
   },
   {
-    "id": "onDemand.list",
-    "response": {
-      "code": 0,
-      "data": {
-        "count": 2,
-        "onDemandClusters": [
-          {
-            "projectId": "proj-xxxxxxxxxxxxxxx",
-            "clusterId": "inxx-xxxxxxxxxxxxxxx",
-            "clusterName": "Cluster-01",
-            "regionId": "ali-cn-beijing",
-            "cuSize": 8,
-            "status": "RUNNING",
-            "endpoint": "https://proj-xxxxxxxxxxxxxxx.ali-cn-beijing.api.cloud.zilliz.com.cn",
-            "privateLink": "",
-            "createdBy": "john.doe@zilliz.com",
-            "createTime": "2024-04-21T10:15:15Z",
-            "autoSuspend": 60,
-            "description": "\u7528\u4e8e\u6309\u9700\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
-          },
-          {
-            "projectId": "proj-xxxxxxxxxxxxxxx",
-            "clusterId": "inxx-xxxxxxxxxxxxxxx",
-            "clusterName": "Cluster-02",
-            "regionId": "ali-cn-beijing",
-            "status": "RUNNING",
-            "cuSize": 8,
-            "endpoint": "https://proj-xxxxxxxxxxxxxxx.ali-cn-beijing.api.cloud.zilliz.com.cn",
-            "privateLink": "",
-            "createdBy": "john.doe@zilliz.com",
-            "createTime": "2024-04-21T10:15:16Z",
-            "autoSuspend": 60,
-            "description": "\u7528\u4e8e\u6309\u9700\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "onDemand.get",
     "response": {
       "code": 0,
@@ -4560,25 +3569,6 @@
     }
   },
   {
-    "id": "onDemand.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxx",
-        "clusterId": "inxx-xxxxxxxxxxxxxxx",
-        "clusterName": "Cluster-01",
-        "regionId": "ali-cn-beijing",
-        "cuSize": 8,
-        "status": "RUNNING",
-        "endpoint": "https://proj-xxxxxxxxxxxxxxx.ali-cn-beijing.api.zilliz.com.cn",
-        "privateLink": "",
-        "createdBy": "john.doe@zilliz.com",
-        "createTime": "2024-04-21T10:15:15Z",
-        "autoSuspend": 60
-      }
-    }
-  },
-  {
     "id": "onDemand.getStatus",
     "response": {
       "code": 0,
@@ -4590,42 +3580,11 @@
     }
   },
   {
-    "id": "onDemand.getStatus",
-    "response": {
-      "code": 0,
-      "data": {
-        "projectId": "proj-xxx",
-        "regionId": "ali-cn-hangzhou",
-        "status": "enabled"
-      }
-    }
-  },
-  {
     "id": "onDemand.enable",
     "args": {
       "body": {
         "projectId": "proj-xxx",
         "regionId": "aws-us-west-2"
-      }
-    }
-  },
-  {
-    "id": "onDemand.enable",
-    "args": {
-      "body": {
-        "projectId": "proj-xxx",
-        "regionId": "ali-cn-hangzhou"
-      }
-    }
-  },
-  {
-    "id": "onDemand.enable",
-    "response": {
-      "code": 0,
-      "data": {
-        "projectId": "proj-xxx",
-        "regionId": "ali-cn-hangzhou",
-        "status": "enabled"
       }
     }
   },
@@ -4655,34 +3614,11 @@
   },
   {
     "id": "onDemand.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-beijing",
-        "clusterName": "my-on-demand",
-        "cuSize": 8,
-        "autoSuspend": 60,
-        "description": "\u7528\u4e8e\u5411\u91cf\u641c\u7d22\u5de5\u4f5c\u8d1f\u8f7d\u7684\u96c6\u7fa4\u63cf\u8ff0\u3002"
-      }
-    }
-  },
-  {
-    "id": "onDemand.create",
     "response": {
       "code": 0,
       "data": {
         "clusterId": "inxx-xxxxxxxxxxxxxxx",
         "prompt": "Successfully submitted. The Lake-Search cluster is being created. Use the Describe Lake-Search Cluster API to check its creation progress and status. Once the cluster status is RUNNING, use your API key to access the cluster."
-      }
-    }
-  },
-  {
-    "id": "onDemand.create",
-    "response": {
-      "code": 0,
-      "data": {
-        "clusterId": "inxx-xxxxxxxxxxxxxxx",
-        "prompt": "\u5df2\u6210\u529f\u63d0\u4ea4\uff0c\u6e56\u68c0\u7d22\u578b\u96c6\u7fa4\u6b63\u5728\u521b\u5efa\u4e2d\u3002\u60a8\u53ef\u4ee5\u4f7f\u7528 Describe Lake-Search Cluster API \u67e5\u770b\u521b\u5efa\u8fdb\u5ea6\u548c\u96c6\u7fa4\u72b6\u6001\u3002\u96c6\u7fa4\u72b6\u6001\u4e3a RUNNING \u540e\uff0c\u4f7f\u7528 API \u5bc6\u94a5\u8bbf\u95ee\u96c6\u7fa4\u3002"
       }
     }
   },
@@ -4803,36 +3739,6 @@
     }
   },
   {
-    "id": "volumes.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "volumeName": "my_volume",
-        "type": "MANAGED",
-        "regionId": "ali-cn-hangzhou",
-        "status": "RUNNING",
-        "createTime": "2026-05-06T03:50:35Z",
-        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
-      }
-    }
-  },
-  {
-    "id": "volumes.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "volumeName": "my_external_volume",
-        "type": "EXTERNAL",
-        "regionId": "ali-cn-hangzhou",
-        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-        "path": "data/",
-        "status": "RUNNING",
-        "createTime": "2026-05-06T03:50:35Z",
-        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
-      }
-    }
-  },
-  {
     "id": "volumes.listFiles",
     "response": {
       "code": 0,
@@ -4891,37 +3797,12 @@
     "args": {
       "body": {
         "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "volumeName": "my_volume",
-        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
-      }
-    }
-  },
-  {
-    "id": "volumes.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
         "regionId": "aws-us-west-2",
         "volumeName": "my_external_volume",
         "type": "EXTERNAL",
         "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
         "path": "data/",
         "description": "A volume for storing collection data."
-      }
-    }
-  },
-  {
-    "id": "volumes.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "volumeName": "my_external_volume",
-        "type": "EXTERNAL",
-        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-        "path": "data/",
-        "description": "\u7528\u4e8e\u5b58\u50a8\u96c6\u5408\u6570\u636e\u7684\u5377\u63cf\u8ff0\u3002"
       }
     }
   },
@@ -4972,34 +3853,6 @@
     }
   },
   {
-    "id": "volumes.update",
-    "response": {
-      "code": 0,
-      "data": {
-        "volumeName": "my_volume",
-        "type": "MANAGED",
-        "regionId": "ali-cn-hangzhou",
-        "status": "RUNNING",
-        "createTime": "2026-05-06T03:50:35Z"
-      }
-    }
-  },
-  {
-    "id": "volumes.update",
-    "response": {
-      "code": 0,
-      "data": {
-        "volumeName": "my_external_volume",
-        "type": "EXTERNAL",
-        "regionId": "ali-cn-hangzhou",
-        "storageIntegrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-        "path": "data/",
-        "status": "RUNNING",
-        "createTime": "2026-05-06T03:50:35Z"
-      }
-    }
-  },
-  {
     "id": "volumes.removeFiles",
     "response": {
       "code": 0,
@@ -5041,27 +3894,6 @@
     }
   },
   {
-    "id": "storageIntegrations.list",
-    "response": {
-      "code": 0,
-      "data": {
-        "storageIntegrations": [
-          {
-            "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-            "name": "analytics-oss",
-            "status": "ACTIVE",
-            "message": "",
-            "regionId": "ali-cn-hangzhou",
-            "bucketName": "my-oss-bucket"
-          }
-        ],
-        "count": 1,
-        "currentPage": 1,
-        "pageSize": 10
-      }
-    }
-  },
-  {
     "id": "storageIntegrations.get",
     "response": {
       "code": 0,
@@ -5075,26 +3907,6 @@
         "bucketName": "my-bucket",
         "externalCred": {
           "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
-          "externalId": "zilliz-external-AbCdEf12345678"
-        },
-        "createTime": "2024-07-30T16:49:50Z"
-      }
-    }
-  },
-  {
-    "id": "storageIntegrations.get",
-    "response": {
-      "code": 0,
-      "data": {
-        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-        "name": "analytics-oss",
-        "description": "OSS bucket for external tables",
-        "status": "ACTIVE",
-        "message": "",
-        "regionId": "ali-cn-hangzhou",
-        "bucketName": "my-oss-bucket",
-        "externalCred": {
-          "roleArn": "acs:ram::1234567890123456:role/zilliz-bucket-role",
           "externalId": "zilliz-external-AbCdEf12345678"
         },
         "createTime": "2024-07-30T16:49:50Z"
@@ -5150,52 +3962,11 @@
   },
   {
     "id": "storageIntegrations.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-        "name": "analytics-s3",
-        "description": "S3 bucket for external tables",
-        "regionId": "aws-cn-northwest-1",
-        "bucketName": "my-bucket",
-        "externalCred": {
-          "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
-          "externalId": "zilliz-external-AbCdEf12345678"
-        }
-      }
-    }
-  },
-  {
-    "id": "storageIntegrations.create",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-        "name": "analytics-oss",
-        "regionId": "ali-cn-hangzhou",
-        "bucketName": "my-oss-bucket",
-        "externalCred": {
-          "roleArn": "acs:ram::1234567890123456:role/zilliz-bucket-role",
-          "externalId": "zilliz-external-AbCdEf12345678"
-        }
-      }
-    }
-  },
-  {
-    "id": "storageIntegrations.create",
     "response": {
       "code": 0,
       "data": {
         "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
         "name": "analytics-s3"
-      }
-    }
-  },
-  {
-    "id": "storageIntegrations.create",
-    "response": {
-      "code": 0,
-      "data": {
-        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-        "name": "analytics-oss"
       }
     }
   },
@@ -5208,20 +3979,6 @@
         "bucketName": "my-bucket",
         "externalCred": {
           "roleArn": "arn:aws:iam::123456789012:role/zilliz-bucket-role",
-          "externalId": "zilliz-external-AbCdEf12345678"
-        }
-      }
-    }
-  },
-  {
-    "id": "storageIntegrations.validate",
-    "args": {
-      "body": {
-        "projectId": "proj-xxxxxxxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou",
-        "bucketName": "my-oss-bucket",
-        "externalCred": {
-          "roleArn": "acs:ram::1234567890123456:role/zilliz-bucket-role",
           "externalId": "zilliz-external-AbCdEf12345678"
         }
       }
@@ -5254,16 +4011,6 @@
       "data": {
         "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
         "name": "analytics-s3"
-      }
-    }
-  },
-  {
-    "id": "storageIntegrations.remove",
-    "response": {
-      "code": 0,
-      "data": {
-        "integrationId": "integ-xxxxxxxxxxxxxxxxxxx",
-        "name": "analytics-oss"
       }
     }
   },
@@ -6236,73 +4983,6 @@
     }
   },
   {
-    "id": "invoices.queryUsage",
-    "response": {
-      "code": 0,
-      "data": {
-        "results": [
-          {
-            "intervalStart": "2024-01-01T00:00:00Z",
-            "intervalEnd": "2024-01-02T00:00:00Z",
-            "total": 12345.12345678,
-            "currency": "USD",
-            "items": [
-              {
-                "costType": "compute",
-                "properties": {
-                  "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
-                  "regionId": "ali-cn-hangzhou",
-                  "cuType": "Performance-optimized",
-                  "plan": "Standard",
-                  "clusterId": "inxx-xxxxx"
-                },
-                "quantity": 55.6778,
-                "unit": "CU-hours",
-                "listPrice": {
-                  "unitPrice": 123
-                },
-                "price": {
-                  "unitPrice": 123
-                },
-                "amount": 12345.12345678
-              },
-              {
-                "costType": "storage",
-                "properties": {
-                  "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
-                  "regionId": "ali-cn-hangzhou",
-                  "cuType": "Performance-optimized",
-                  "plan": "Standard",
-                  "clusterId": "inxx-xxxxx"
-                },
-                "quantity": 55.6778,
-                "unit": "...",
-                "amount": 12345.12345678
-              },
-              {
-                "costType": "read_vcu",
-                "properties": {
-                  "projectId": "proj-xxxxxxxxxxxxxxxxxxxx",
-                  "regionId": "ali-cn-hangzhou",
-                  "clusterId": "inxx-xxxxx"
-                },
-                "quantity": 8123789132,
-                "unit": "...",
-                "amount": 12345.12345678,
-                "listPrice": {
-                  "unitPrice": 123
-                },
-                "price": {
-                  "unitPrice": 123
-                }
-              }
-            ]
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "privateEndpoints.listServices",
     "response": {
       "code": 0,
@@ -6313,25 +4993,6 @@
             "cloudId": "aws",
             "endpointService": "com.amazonaws.vpce.us-west-2.vpce-svc-xxxxxxxxxxxxxxxxx",
             "whitelistRequired": false
-          }
-        ],
-        "currentPage": 1,
-        "pageSize": 10,
-        "count": 1
-      }
-    }
-  },
-  {
-    "id": "privateEndpoints.listServices",
-    "response": {
-      "code": 0,
-      "data": {
-        "endpointServices": [
-          {
-            "regionId": "ali-cn-hangzhou",
-            "cloudId": "ali",
-            "endpointService": "com.aliyuncs.privatelink.cn-hangzhou.epsrv-xxxxxxxxxxxxxxxxx",
-            "whitelistRequired": true
           }
         ],
         "currentPage": 1,
@@ -6362,43 +5023,12 @@
     }
   },
   {
-    "id": "privateEndpoints.list",
-    "response": {
-      "code": 0,
-      "data": {
-        "endpoints": [
-          {
-            "regionId": "ali-cn-hangzhou",
-            "cloudId": "ali",
-            "endpointService": "com.aliyuncs.privatelink.cn-hangzhou.epsrv-xxxxxxxxxxxxxxxxx",
-            "endpointServiceStatus": "AVAILABLE",
-            "endpointId": "ep-xxxxxxxxxxxxxxxxx",
-            "endpointStatus": "AVAILABLE"
-          }
-        ],
-        "currentPage": 1,
-        "pageSize": 10,
-        "count": 1
-      }
-    }
-  },
-  {
     "id": "privateEndpoints.create",
     "args": {
       "projectId": "proj-0123456789abcdef01234",
       "body": {
         "regionId": "aws-us-west-2",
         "endpointId": "vpce-xxxxxxxxxxxxxxxxx"
-      }
-    }
-  },
-  {
-    "id": "privateEndpoints.create",
-    "args": {
-      "projectId": "proj-0123456789abcdef01234",
-      "body": {
-        "regionId": "ali-cn-hangzhou",
-        "endpointId": "ep-xxxxxxxxxxxxxxxxx"
       }
     }
   },
@@ -6413,32 +5043,12 @@
     }
   },
   {
-    "id": "privateEndpoints.create",
-    "response": {
-      "code": 0,
-      "data": {
-        "endpointId": "ep-xxxxxxxxxxxxxxxxx",
-        "regionId": "ali-cn-hangzhou"
-      }
-    }
-  },
-  {
     "id": "privateEndpoints.allowAccount",
     "args": {
       "projectId": "proj-0123456789abcdef01234",
       "body": {
         "regionId": "aws-us-west-2",
         "outerUserId": "123456789012"
-      }
-    }
-  },
-  {
-    "id": "privateEndpoints.allowAccount",
-    "args": {
-      "projectId": "proj-0123456789abcdef01234",
-      "body": {
-        "regionId": "ali-cn-hangzhou",
-        "outerUserId": "1234567890123456"
       }
     }
   },
@@ -6455,15 +5065,6 @@
       "code": 0,
       "data": {
         "endpointId": "vpce-xxxxxxxxxxxxxxxxx"
-      }
-    }
-  },
-  {
-    "id": "privateEndpoints.remove",
-    "response": {
-      "code": 0,
-      "data": {
-        "endpointId": "ep-xxxxxxxxxxxxxxxxx"
       }
     }
   },

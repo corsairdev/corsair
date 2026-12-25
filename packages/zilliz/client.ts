@@ -119,11 +119,13 @@ export async function send(
 	const { method } = route;
 	const { key, clusterEndpoint } = JSON.parse(saved);
 	const cluster = address(clusterEndpoint);
-	const base = route.path.startsWith('/v2/vectordb')
-		? cluster
-		: /\.cn(:\d+)?$/.test(cluster)
-			? 'https://api.cloud.zilliz.com.cn'
-			: 'https://api.cloud.zilliz.com';
+	const base =
+		route.path.startsWith('/v2/vectordb') &&
+		!route.path.includes('/jobs/import/')
+			? cluster
+			: /\.cn(:\d+)?$/.test(cluster)
+				? 'https://api.cloud.zilliz.com.cn'
+				: 'https://api.cloud.zilliz.com';
 	const target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
@@ -158,6 +160,8 @@ export async function send(
 		});
 		// Whole-number IDs can be larger than JavaScript counts exactly, so ask for them as text.
 		headers.set('Accept-Type-Allow-Int64', 'false');
+		if (typeof args.idempotencyKey === 'string')
+			headers.set('Idempotency-Key', args.idempotencyKey);
 		if (body !== undefined) headers.set('Content-Type', 'application/json');
 		try {
 			const res = await fetch(url, {
@@ -173,11 +177,12 @@ export async function send(
 				if (res.ok) throw error;
 				return '';
 			});
-			const data = text.trim()
-				? 'reply' in route && route.reply === 'text'
+			const data =
+				'reply' in route && route.reply === 'text'
 					? text
-					: parseJson(text)
-				: undefined;
+					: text.trim()
+						? parseJson(text)
+						: undefined;
 			const info = errorInfo(data);
 
 			if (!res.ok || info.failed) {
@@ -230,7 +235,7 @@ export async function send(
 				);
 			}
 			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
-			if (route.empty && !text.trim()) return null;
+			if (route.empty && !text.trim() && data === undefined) return null;
 			if (data === undefined) throw new Error();
 			if ('hide' in route && data && typeof data === 'object')
 				for (const path of route.hide) drop(data, path.split('.'));
@@ -270,13 +275,16 @@ export async function send(
 	return run();
 }
 // The transport reads untrusted response JSON before applying operation-specific schemas.
-// JavaScript rounds whole numbers above 2^53, so longer ones become text first. Quoted text is left alone.
+// JavaScript rounds whole numbers above 2^53, so those become text first. Smaller numbers and quoted text are left alone.
 function parseJson(text: string): unknown {
 	try {
 		return JSON.parse(
 			text.replace(
 				/"(?:[^"\\]|\\.)*"|(?<![\d.eE+-])-?\d{16,}(?![\d.eE])/g,
-				(part) => (part[0] === '"' ? part : '"' + part + '"'),
+				(part) =>
+					part[0] === '"' || Number.isSafeInteger(Number(part))
+						? part
+						: '"' + part + '"',
 			),
 		);
 	} catch {
@@ -285,6 +293,7 @@ function parseJson(text: string): unknown {
 }
 // Zilliz answers many failures with HTTP 200 and a code other than 0. A message can quote what was sent.
 const statuses: Record<number, number> = { 100: 404, 1800: 401, 21119: 401 };
+// The body of an error can be anything until it is read here.
 function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: number;

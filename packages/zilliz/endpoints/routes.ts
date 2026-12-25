@@ -489,7 +489,7 @@ export const routes = {
 		path: '/v2/vectordb/jobs/import/create',
 		query: [],
 		description:
-			"Load files from cloud storage or a volume into a collection. It doesn't check for primary keys that exist.",
+			"Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey so a repeated call can't start a second job.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -497,7 +497,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/vectordb/jobs/import/describe',
 		query: [],
-		description: 'See how far an import is and why it failed.',
+		description:
+			'See how far an import is and why it failed. Pass the clusterId it was started with.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -505,7 +506,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/vectordb/jobs/import/list',
 		query: [],
-		description: 'List import jobs.',
+		description:
+			'List the import jobs of a cluster. Pass clusterId, or projectId with regionId for on-demand clusters.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -930,7 +932,7 @@ export const routes = {
 		query: [],
 		description: "Read a cluster's current metrics as Prometheus text.",
 		riskLevel: 'read',
-		empty: true,
+		empty: false,
 		reply: 'text',
 	},
 	'backups.list': {
@@ -1496,7 +1498,8 @@ export const routes = {
 		method: 'GET',
 		path: '/v2/whoami',
 		query: [],
-		description: 'See which account the key belongs to and its roles.',
+		description:
+			'See which kind of key this is, and the organization and account it belongs to.',
 		riskLevel: 'read',
 		empty: false,
 	},

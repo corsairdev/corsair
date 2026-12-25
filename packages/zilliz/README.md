@@ -13,7 +13,7 @@ pnpm add @corsair-dev/zilliz
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `access.findMember` | `zilliz.api.access.findMember` | `read` | Find a member of the organization by email or user ID. |
-| `access.getIdentity` | `zilliz.api.access.getIdentity` | `read` | See which account the key belongs to and its roles. |
+| `access.getIdentity` | `zilliz.api.access.getIdentity` | `read` | See which kind of key this is, and the organization and account it belongs to. |
 | `access.grantGroupRole` | `zilliz.api.access.grantGroupRole` | `destructive` | Give everyone in a group a role. |
 | `access.grantMemberRole` | `zilliz.api.access.grantMemberRole` | `destructive` | Give a member a role. |
 | `access.listGroupMembers` | `zilliz.api.access.listGroupMembers` | `read` | List the members of a group. |
@@ -138,9 +138,9 @@ pnpm add @corsair-dev/zilliz
 | `globalClusters.removeMember` | `zilliz.api.globalClusters.removeMember` | `destructive` | Delete one member of a global cluster. |
 | `globalClusters.resize` | `zilliz.api.globalClusters.resize` | `destructive` | Change the size of a global cluster. This changes the bill. |
 | `globalClusters.switchover` | `zilliz.api.globalClusters.switchover` | `destructive` | Make another region the primary one, after it has caught up. |
-| `imports.create` | `zilliz.api.imports.create` | `destructive` | Load files from cloud storage or a volume into a collection. It doesn't check for primary keys that exist. |
-| `imports.get` | `zilliz.api.imports.get` | `read` | See how far an import is and why it failed. |
-| `imports.list` | `zilliz.api.imports.list` | `read` | List import jobs. |
+| `imports.create` | `zilliz.api.imports.create` | `destructive` | Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey so a repeated call can't start a second job. |
+| `imports.get` | `zilliz.api.imports.get` | `read` | See how far an import is and why it failed. Pass the clusterId it was started with. |
+| `imports.list` | `zilliz.api.imports.list` | `read` | List the import jobs of a cluster. Pass clusterId, or projectId with regionId for on-demand clusters. |
 | `indexes.create` | `zilliz.api.indexes.create` | `destructive` | Build an index on a field. It uses the cluster's compute. |
 | `indexes.get` | `zilliz.api.indexes.get` | `read` | Get one index with its type and progress. |
 | `indexes.list` | `zilliz.api.indexes.list` | `read` | List the indexes of a collection. |

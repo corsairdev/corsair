@@ -13,15 +13,17 @@ Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every opera
 
 `imports.create`
 
-Load files from cloud storage or a volume into a collection. It doesn't check for primary keys that exist.
+Load files from a volume or your own cloud storage into a collection of the cluster you name. It doesn't check for primary keys that exist. Send idempotencyKey so a repeated call can't start a second job.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.zilliz.api.imports.create({
 	body: {
+		clusterId: 'in01-0123456789abcde',
 		collectionName: 'products',
-		files: [['samples/products.parquet']],
+		volumeName: 'incoming',
+		dataPaths: [['samples/products.parquet']],
 	},
 });
 ```
@@ -31,6 +33,7 @@ await corsair.zilliz.api.imports.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | The same key again does not start a second job. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -76,12 +79,6 @@ await corsair.zilliz.api.imports.create({
   secretKey?: string,
   token?: string,
   stageName?: string
-} | {
-  dbName?: string,
-  collectionName: string,
-  partitionName?: string,
-  files: string[][],
-  options?: Record<string, Record<string, JsonValue>>
 }
 ```
 </Accordion>
@@ -115,13 +112,13 @@ await corsair.zilliz.api.imports.create({
 
 `imports.get`
 
-See how far an import is and why it failed.
+See how far an import is and why it failed. Pass the clusterId it was started with.
 
 **Risk:** `read`
 
 ```ts
 await corsair.zilliz.api.imports.get({
-	body: { jobId: 'job-xxxxxxxxxxxxxxxx' },
+	body: { jobId: 'job-0123456789abcdef', clusterId: 'in01-0123456789abcde' },
 });
 ```
 
@@ -142,8 +139,6 @@ await corsair.zilliz.api.imports.get({
   jobId: string | number,
   projectId?: string | number,
   regionId?: string | number
-} | {
-  jobId: string | number
 }
 ```
 </Accordion>
@@ -194,13 +189,13 @@ await corsair.zilliz.api.imports.get({
 
 `imports.list`
 
-List import jobs.
+List the import jobs of a cluster. Pass clusterId, or projectId with regionId for on-demand clusters.
 
 **Risk:** `read`
 
 ```ts
 await corsair.zilliz.api.imports.list({
-	body: { clusterId: 'inxx-xxxxxxxxxxxxxxx' },
+	body: { clusterId: 'in01-0123456789abcde', pageSize: 20, currentPage: 1 },
 });
 ```
 
@@ -208,7 +203,7 @@ await corsair.zilliz.api.imports.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object` | No | Defaults to &#123;&#125;. |
+| `body` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -221,9 +216,6 @@ await corsair.zilliz.api.imports.list({
   pageSize?: number,
   currentPage?: number,
   dbName?: string
-} | {
-  dbName?: string,
-  collectionName?: string
 }
 ```
 </Accordion>
