@@ -1,0 +1,5599 @@
+{
+  "id": "openobserve",
+  "displayName": "OpenObserve",
+  "description": "Search logs with SQL, query metrics with PromQL and look at traces in your OpenObserve, and manage its streams, alerts, dashboards, reports, pipelines, functions and members.",
+  "npmPackageName": "@corsair-dev/openobserve",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 112,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "base_url",
+        "organization",
+        "email"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://openobserve.example.org"
+      },
+      "organization": {
+        "required": true,
+        "label": "Organization identifier",
+        "placeholder": "default"
+      },
+      "email": {
+        "required": true,
+        "label": "Email of the user or service account",
+        "placeholder": "agent@example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Password, or token of the service account",
+        "placeholder": "The password you sign in with"
+      }
+    },
+    "check": {
+      "op": "organizations.getSummary"
+    }
+  },
+  "api": [
+    {
+      "path": "openobserve.api.alertDestinations.create",
+      "shortPath": "alertDestinations.create",
+      "description": "Makes a destination: a web address or people to mail. Alerts that use it send data there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, without spaces"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "http | email",
+            "description": "http calls an address, email sends a mail"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a request for each alert, over HTTPS"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "post | put | get",
+            "description": "HTTP method. Left out, post"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Headers to send along. Their values are never shown again"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "People to mail. They have to be members of the organization"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string",
+            "description": "Template of the message, from alertTemplates.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertDestinations.delete",
+      "shortPath": "alertDestinations.delete",
+      "description": "Deletes a destination for good. The server refuses it while an alert uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination_name",
+            "optional": false,
+            "type": "string",
+            "description": "Destination, from alertDestinations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertDestinations.get",
+      "shortPath": "alertDestinations.get",
+      "description": "Gives one destination, without its secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination_name",
+            "optional": false,
+            "type": "string",
+            "description": "Destination, from alertDestinations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "skip_tls_verify",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertDestinations.list",
+      "shortPath": "alertDestinations.list",
+      "description": "Lists the addresses and people that alerts can tell, without their secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, method?: string | number | null, skip_tls_verify?: boolean | number | string | null, template?: string | number | null, emails?: JsonValue[] | null, type?: string | number | null, url?: string | number | null, headers?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.alertDestinations.sendTest",
+      "shortPath": "alertDestinations.sendTest",
+      "description": "Sends a message with sample data to a destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination_name",
+            "optional": false,
+            "type": "string",
+            "description": "Destination, from alertDestinations.list"
+          },
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Template to fill with sample data, from alertTemplates.list. Only templates of kind content can be used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertDestinations.update",
+      "shortPath": "alertDestinations.update",
+      "description": "Changes a destination of type http or email and keeps what is left out. An address on another server is refused while headers, metadata or a certificate setting of the old one would go along. A change someone else makes at the same moment can be lost. Alerts that use it send to the new one at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination_name",
+            "optional": false,
+            "type": "string",
+            "description": "Destination, from alertDestinations.list"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a request for each alert, over HTTPS"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "post | put | get",
+            "description": "HTTP method. Left out, it stays as it is"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Headers to send along. Their values are never shown again"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "People to mail. They have to be members of the organization"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "Template of the message, from alertTemplates.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.acknowledge",
+      "shortPath": "alerts.acknowledge",
+      "description": "Says that someone looks at an alert that fires. It sends no more messages until it is over.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          },
+          {
+            "key": "all_groups",
+            "optional": false,
+            "type": "boolean",
+            "description": "true for every group that fires, false for the one alert without groups"
+          },
+          {
+            "key": "take_over",
+            "optional": true,
+            "type": "boolean",
+            "description": "true takes it over from someone who acknowledged it before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "acks",
+            "optional": true,
+            "type": "{ group_key?: string | number | null, firing_started_at?: number | string | null, acked_by?: string | number | null, acked_at?: number | string | null, ack_source?: string | number | null }[] | null"
+          },
+          {
+            "key": "other_groups_unacked",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.copy",
+      "shortPath": "alerts.copy",
+      "description": "Makes a copy of an alert. The copy is on when the alert is on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the copy, without spaces"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Folder to put it in, by its id. Left out, the one of the alert"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stream_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "destinations",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.create",
+      "shortPath": "alerts.create",
+      "description": "Makes an alert. When it is enabled, it sends messages to its destinations as soon as it fires.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Folder to put it in, by its id. Left out, default"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, without spaces"
+          },
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream it watches"
+          },
+          {
+            "key": "stream_type",
+            "optional": false,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream"
+          },
+          {
+            "key": "is_real_time",
+            "optional": false,
+            "type": "boolean",
+            "description": "true checks each record as it comes in and needs type custom, false checks on a schedule"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether it starts right away"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it watches, for people"
+          },
+          {
+            "key": "query_condition",
+            "optional": false,
+            "type": "{ type: sql | promql | custom, sql?: string, promql?: string, promql_condition?: { operator: = | != | > | >= | < | <=, value: number }, conditions?: ({ column: string, operator: = | != | > | >= | < | <= | contains | not_contains, value: string | number | boolean })[] }",
+            "description": "What it looks for"
+          },
+          {
+            "key": "trigger_condition",
+            "optional": false,
+            "type": "{ period: number, frequency?: number, cron?: string, timezone?: string, operator: >= | = | != | > | < | <=, threshold: number, silence: number }",
+            "description": "When it checks and when it fires"
+          },
+          {
+            "key": "destinations",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names of the destinations to tell, from alertDestinations.list"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "Template for all destinations, from alertTemplates.list. Left out, the one of each destination"
+          },
+          {
+            "key": "row_template",
+            "optional": true,
+            "type": "string",
+            "description": "Text for each row, with fields in braces"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags"
+          },
+          {
+            "key": "context_attributes",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "More text values for the template"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.delete",
+      "shortPath": "alerts.delete",
+      "description": "Deletes an alert for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Gives one alert with all its settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "org_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stream_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stream_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_real_time",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "query_condition",
+            "optional": true,
+            "type": "{ type?: string | number | null, sql?: string | number | null } | null"
+          },
+          {
+            "key": "trigger_condition",
+            "optional": true,
+            "type": "{ period?: number | string | null, operator?: string | number | null, threshold?: number | string | null, frequency?: number | string | null, cron?: string | number | null, frequency_type?: string | number | null, silence?: number | string | null, align_time?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "destinations",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "row_template",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "row_template_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "tz_offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_triggered_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_edited_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "creates_incident",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "workflows",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pending_period_sec",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "notify_on_recovery",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "recovery_destinations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "warning_destinations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "keep_firing_for",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "suppress_repeats",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "context_attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "Lists alerts with what they look for and when they last fired.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Only alerts in this folder, by its id"
+          },
+          {
+            "key": "stream_type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream"
+          },
+          {
+            "key": "stream_name",
+            "optional": true,
+            "type": "string",
+            "description": "Only alerts on this stream"
+          },
+          {
+            "key": "alert_name_substring",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the name"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "Only alerts of this person"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only alerts that are on, or off"
+          },
+          {
+            "key": "alert_type",
+            "optional": true,
+            "type": "all | scheduled | realtime | slo | composite",
+            "description": "Kind of alert. Left out, all"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "Only alerts with all these tags, with commas between them"
+          },
+          {
+            "key": "page_idx",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 0"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ alert_id?: string | number | null, folder_id?: string | number | null, folder_name?: string | number | null, name?: string | number | null, owner?: string | number | null, description?: string | number | null, alert_type?: string | number | null, stream_name?: string | number | null, stream_type?: string | number | null, condition?: { type?: string | number | null, conditions?: JsonValue | null, sql?: string | number | null, promql?: string | number | null, promql_condition?: { column?: string | number | null, operator?: string | number | null, value?: number | string | null, ignore_case?: boolean | number | string | null } | null } | null, trigger_condition?: { period?: number | string | null, operator?: string | number | null, threshold?: number | string | null, frequency?: number | string | null, cron?: string | number | null, frequency_type?: string | number | null, silence?: number | string | null, timezone?: string | number | null, align_time?: boolean | number | string | null } | null, enabled?: boolean | number | string | null, last_triggered_at?: number | string | null, is_real_time?: boolean | number | string | null, referenced_by_composite_count?: number | string | null, last_satisfied_at?: number | string | null, last_outcome?: string | number | null, last_outcome_at?: number | string | null, last_outcome_since?: number | string | null, level?: string | number | null, level_since?: number | string | null, firing_started_at?: number | string | null, tags?: (string | number)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.listAcknowledgements",
+      "shortPath": "alerts.listAcknowledgements",
+      "description": "Lists who acknowledged an alert that fires.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "acks",
+            "optional": false,
+            "type": "{ group_key?: string | number | null, firing_started_at?: number | string | null, acked_by?: string | number | null, acked_at?: number | string | null, ack_source?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.listHistory",
+      "shortPath": "alerts.listHistory",
+      "description": "Lists the times alerts fired or failed, with the outcome of their messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this alert, from alerts.list"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only after this time. Left out, 7 days ago"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this time. Left out, now"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 100"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Newest first or oldest first. Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.listTags",
+      "shortPath": "alerts.listTags",
+      "description": "Lists the tags that alerts have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tag?: string | number | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.move",
+      "shortPath": "alerts.move",
+      "description": "Moves alerts to another folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Alerts, from alerts.list"
+          },
+          {
+            "key": "dst_folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder to move them to, by its id, from folders.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.previewSql",
+      "shortPath": "alerts.previewSql",
+      "description": "Gives the SQL that simple conditions stand for, to try with search.run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "stream_type",
+            "optional": false,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream"
+          },
+          {
+            "key": "conditions",
+            "optional": false,
+            "type": "({ column: string, operator: = | != | > | >= | < | <= | contains | not_contains, value: string | number | boolean })[]",
+            "description": "Simple conditions that all have to hold, for type custom. They replace the ones it had"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.sendNow",
+      "shortPath": "alerts.sendNow",
+      "description": "Sends the message of an alert to its destinations now, whether it fires or not.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.setEnabled",
+      "shortPath": "alerts.setEnabled",
+      "description": "Switches an alert on or off. An alert that is off checks nothing and tells nobody.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on, false off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.unacknowledge",
+      "shortPath": "alerts.unacknowledge",
+      "description": "Takes the acknowledgement of an alert back. Messages go out again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ack",
+            "optional": true,
+            "type": "{ group_key?: string | number | null, firing_started_at?: number | string | null, acked_by?: string | number | null, acked_at?: number | string | null, ack_source?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alerts.update",
+      "shortPath": "alerts.update",
+      "description": "Changes an alert and keeps what is left out. A change made by someone else at the same moment is not overwritten.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert_id",
+            "optional": false,
+            "type": "string",
+            "description": "Alert, from alerts.list"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it watches, for people"
+          },
+          {
+            "key": "query_condition",
+            "optional": true,
+            "type": "{ type?: sql | promql | custom, sql?: string, promql?: string, promql_condition?: { operator: = | != | > | >= | < | <=, value: number }, conditions?: ({ column: string, operator: = | != | > | >= | < | <= | contains | not_contains, value: string | number | boolean })[] }",
+            "description": "What it looks for. Parts that are left out stay"
+          },
+          {
+            "key": "trigger_condition",
+            "optional": true,
+            "type": "{ period?: number, frequency?: number, cron?: string, timezone?: string, operator?: >= | = | != | > | < | <=, threshold?: number, silence?: number }",
+            "description": "When it checks and when it fires. Parts that are left out stay"
+          },
+          {
+            "key": "destinations",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of the destinations to tell, from alertDestinations.list"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "Template for all destinations, from alertTemplates.list. Left out, the one of each destination"
+          },
+          {
+            "key": "row_template",
+            "optional": true,
+            "type": "string",
+            "description": "Text for each row, with fields in braces"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags. They replace the ones it had"
+          },
+          {
+            "key": "context_attributes",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "More text values for the template"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertTemplates.create",
+      "shortPath": "alertTemplates.create",
+      "description": "Makes a template for messages.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, without spaces"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "http | email",
+            "description": "Kind of destination it is for"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "The message. Names such as {alert_name}, {stream_name}, {alert_count} and {rows} are filled in"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Subject of the mail, for type email"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertTemplates.delete",
+      "shortPath": "alertTemplates.delete",
+      "description": "Deletes a template for good. The server refuses it while something uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Template, from alertTemplates.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertTemplates.get",
+      "shortPath": "alertTemplates.get",
+      "description": "Gives one template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Template, from alertTemplates.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isPrebuilt",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "applies_to",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "used_by",
+            "optional": true,
+            "type": "{ destinations?: number | string | null, alerts?: number | string | null, anomaly?: number | string | null, synthetics?: number | string | null, on_call?: number | string | null, composites?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.alertTemplates.list",
+      "shortPath": "alertTemplates.list",
+      "description": "Lists the templates for messages, those that come with OpenObserve too.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, body?: string | number | null, isPrebuilt?: boolean | number | string | null, type?: string | number | null, title?: string | number | null, kind?: string | number | null, applies_to?: JsonValue[] | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.alertTemplates.update",
+      "shortPath": "alertTemplates.update",
+      "description": "Changes a template. Every alert that uses it sends the new text at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Template, from alertTemplates.list"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "The message. Names such as {alert_name}, {stream_name}, {alert_count} and {rows} are filled in"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Subject of the mail, for type email"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.addAnnotations",
+      "shortPath": "dashboards.addAnnotations",
+      "description": "Adds notes to the time axis of panels, such as a release.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "annotations",
+            "optional": false,
+            "type": "{ title: string, text?: string, start_time: string, end_time?: string, tags?: string[], panels: string[] }[]",
+            "description": "Notes on the time axis"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ annotation_id?: string | number | null, start_time?: number | string | null, title?: string | number | null, tags?: (string | number)[] | null, panels?: (string | number)[] | null, end_time?: number | string | null, text?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.addPanel",
+      "shortPath": "dashboards.addPanel",
+      "description": "Adds a panel with a chart, table, number or text to a dashboard.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "line | bar | area | table | metric | pie | donut | stacked | h-bar | scatter | markdown",
+            "description": "Kind of panel"
+          },
+          {
+            "key": "tab_id",
+            "optional": true,
+            "type": "string",
+            "description": "Tab to put it on, by its tabId. Left out, the first"
+          },
+          {
+            "key": "queries",
+            "optional": true,
+            "type": "{ query: string, stream: string, stream_type?: logs | metrics | traces, x?: string[], y?: string[], legend?: string }[]",
+            "description": "Queries of the panel"
+          },
+          {
+            "key": "query_type",
+            "optional": true,
+            "type": "sql | promql",
+            "description": "Language of the queries. Left out, sql"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string",
+            "description": "Text of a panel of type markdown"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tabId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.create",
+      "shortPath": "dashboards.create",
+      "description": "Makes a dashboard without panels. Add them with dashboards.addPanel.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Folder to put it in, by its id. Left out, default"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          },
+          {
+            "key": "tabs",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of the tabs. Left out, one tab named Default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tabs",
+            "optional": true,
+            "type": "{ tabId?: string | number | null, name?: string | number | null, panels?: JsonValue[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.delete",
+      "shortPath": "dashboards.delete",
+      "description": "Deletes a dashboard with its panels for good, takes back its public links, and deletes the reports that have no other dashboard. The answer names those reports.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted_reports",
+            "optional": true,
+            "type": "{ report_id?: string | number | null, name?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.deleteAnnotations",
+      "shortPath": "dashboards.deleteAnnotations",
+      "description": "Deletes notes from the time axis for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "annotation_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Annotations, from dashboards.listAnnotations"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.deletePanel",
+      "shortPath": "dashboards.deletePanel",
+      "description": "Deletes one panel for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "panel_id",
+            "optional": false,
+            "type": "string",
+            "description": "Panel, from dashboards.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.get",
+      "shortPath": "dashboards.get",
+      "description": "Gives one dashboard with its tabs, panels and queries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "defaultRefreshInterval",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tabs",
+            "optional": true,
+            "type": "{ tabId?: string | number | null, name?: string | number | null, panels?: { id?: string | number | null, type?: string | number | null, title?: string | number | null, description?: string | number | null, config?: JsonValue | null, queryType?: string | number | null, queries?: Record<string, JsonValue>[] | null, layout?: JsonValue | null, markdownContent?: string | number | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.list",
+      "shortPath": "dashboards.list",
+      "description": "Lists dashboards with their tabs and panels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Only dashboards in this folder, by its id. Left out, all, or default when there is no title either"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the title"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboards",
+            "optional": false,
+            "type": "{ dashboard_id?: string | number | null, folder_id?: string | number | null, folder_name?: string | number | null, title?: string | number | null, description?: string | number | null, owner?: string | number | null, created?: string | number | null, tabs?: { tabId?: string | number | null, name?: string | number | null, panels?: Record<string, JsonValue>[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.listAnnotations",
+      "shortPath": "dashboards.listAnnotations",
+      "description": "Lists the notes on the time axis of a dashboard in a time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look from this time"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look up to this time"
+          },
+          {
+            "key": "panels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only for these panels, by id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ annotation_id?: string | number | null, start_time?: number | string | null, title?: string | number | null, tags?: (string | number)[] | null, panels?: (string | number)[] | null, end_time?: number | string | null, text?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.move",
+      "shortPath": "dashboards.move",
+      "description": "Moves dashboards to another folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Dashboards, from dashboards.list"
+          },
+          {
+            "key": "dst_folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder to move them to, by its id, from folders.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.update",
+      "shortPath": "dashboards.update",
+      "description": "Changes the title, description or refresh of a dashboard and keeps the rest.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New title"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          },
+          {
+            "key": "refresh_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Load it again every so many seconds when it is opened. 0 for never"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "defaultRefreshInterval",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tabs",
+            "optional": true,
+            "type": "{ tabId?: string | number | null, name?: string | number | null, panels?: { id?: string | number | null, type?: string | number | null, title?: string | number | null, description?: string | number | null, config?: JsonValue | null, queryType?: string | number | null, queries?: Record<string, JsonValue>[] | null, layout?: JsonValue | null, markdownContent?: string | number | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.dashboards.updatePanel",
+      "shortPath": "dashboards.updatePanel",
+      "description": "Changes a panel and keeps what is left out. queries replaces all its queries and their settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dashboard, from dashboards.list"
+          },
+          {
+            "key": "panel_id",
+            "optional": false,
+            "type": "string",
+            "description": "Panel, from dashboards.get"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "line | bar | area | table | metric | pie | donut | stacked | h-bar | scatter | markdown",
+            "description": "Kind of panel"
+          },
+          {
+            "key": "queries",
+            "optional": true,
+            "type": "{ query: string, stream: string, stream_type?: logs | metrics | traces, x?: string[], y?: string[], legend?: string }[]",
+            "description": "Queries of the panel"
+          },
+          {
+            "key": "query_type",
+            "optional": true,
+            "type": "sql | promql",
+            "description": "Language of the queries. Left out, it stays as it is"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string",
+            "description": "Text of a panel of type markdown"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.enrichmentTables.importFromUrl",
+      "shortPath": "enrichmentTables.importFromUrl",
+      "description": "Loads a CSV file from an address into a lookup table, in the background. With append false it replaces the whole table.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the table"
+          },
+          {
+            "key": "append",
+            "optional": false,
+            "type": "boolean",
+            "description": "true adds the rows to the table, false replaces everything in it"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of a CSV file with a header line"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "org_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "table_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.enrichmentTables.listImports",
+      "shortPath": "enrichmentTables.listImports",
+      "description": "Lists the imports of lookup tables with their state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { id?: string | number | null, org_id?: string | number | null, table_name?: string | number | null, url?: string | number | null, status?: string | number | null, created_at?: number | string | null, updated_at?: number | string | null, total_bytes_fetched?: number | string | null, total_records_processed?: number | string | null, retry_count?: number | string | null, append_data?: boolean | number | string | null, last_byte_position?: number | string | null, supports_range?: boolean | number | string | null }[]>"
+      }
+    },
+    {
+      "path": "openobserve.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Makes a folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_type",
+            "optional": false,
+            "type": "dashboards | alerts | reports",
+            "description": "What the folder holds: dashboards, alerts or reports"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Deletes an empty folder. Refused while something is in it, and for the folder default.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_type",
+            "optional": false,
+            "type": "dashboards | alerts | reports",
+            "description": "What the folder holds: dashboards, alerts or reports"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder, from folders.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Gives one folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_type",
+            "optional": false,
+            "type": "dashboards | alerts | reports",
+            "description": "What the folder holds: dashboards, alerts or reports"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder, from folders.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "Lists the folders of dashboards, alerts or reports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_type",
+            "optional": false,
+            "type": "dashboards | alerts | reports",
+            "description": "What the folder holds: dashboards, alerts or reports"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ folderId?: string | number | null, name?: string | number | null, description?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Changes the name or description of a folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_type",
+            "optional": false,
+            "type": "dashboards | alerts | reports",
+            "description": "What the folder holds: dashboards, alerts or reports"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder, from folders.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.functions.create",
+      "shortPath": "functions.create",
+      "description": "Makes a function in VRL that a pipeline or query can use on each record.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "function",
+            "optional": false,
+            "type": "string",
+            "description": "Code in VRL. The record is ., and what the last line gives is stored"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.functions.delete",
+      "shortPath": "functions.delete",
+      "description": "Deletes a function for good. The server refuses it while a pipeline uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Function, from functions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.functions.list",
+      "shortPath": "functions.list",
+      "description": "Lists functions with their code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ function?: string | number | null, name?: string | number | null, params?: string | number | null, numArgs?: number | string | null, transType?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.functions.listPipelines",
+      "shortPath": "functions.listPipelines",
+      "description": "Lists the pipelines that use a function.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Function, from functions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.functions.test",
+      "shortPath": "functions.test",
+      "description": "Runs VRL code on sample records and gives the outcome. Nothing is saved.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "function",
+            "optional": false,
+            "type": "string",
+            "description": "Code in VRL. The record is ., and what the last line gives is stored"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Records to try it on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ message?: string | number | null, event?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.functions.update",
+      "shortPath": "functions.update",
+      "description": "Changes the code of a function. Pipelines that use it run the new code at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Function, from functions.list"
+          },
+          {
+            "key": "function",
+            "optional": false,
+            "type": "string",
+            "description": "Code in VRL. The record is ., and what the last line gives is stored"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.keyValues.delete",
+      "shortPath": "keyValues.delete",
+      "description": "Deletes a key with its value for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key, from keyValues.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.keyValues.get",
+      "shortPath": "keyValues.get",
+      "description": "Gives the value of a key. The value of a key that is called a password, token or the like comes back as [hidden].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key, from keyValues.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.keyValues.list",
+      "shortPath": "keyValues.list",
+      "description": "Lists the keys of the key-value store.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Only keys that start with this"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "openobserve.api.keyValues.set",
+      "shortPath": "keyValues.set",
+      "description": "Saves a value under a key. A value that was there is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Text to keep"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.logs.add",
+      "shortPath": "logs.add",
+      "description": "Adds records to a log stream. They cannot be changed or taken out one by one, and alerts and pipelines act on them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream to add to. A new name makes a new stream"
+          },
+          {
+            "key": "records",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "The records. _timestamp in microseconds may be left out, then it is now"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successful",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.add",
+      "shortPath": "metrics.add",
+      "description": "Adds values to metrics. They cannot be taken out one by one, and alerts act on them. A label cannot be called value, which is the number itself.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "points",
+            "optional": false,
+            "type": "{ name: string, type: counter | gauge | histogram | summary, value: number, time?: string, labels?: Record<string, string> }[]",
+            "description": "The values"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successful",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.getUsage",
+      "shortPath": "metrics.getUsage",
+      "description": "Counts for each metric the dashboards, alerts and pipelines that use it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.list",
+      "shortPath": "metrics.list",
+      "description": "Lists metrics with their type, unit and help text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metric",
+            "optional": true,
+            "type": "string",
+            "description": "Only this metric"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 10000. Left out, 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.listLabels",
+      "shortPath": "metrics.listLabels",
+      "description": "Lists the names of labels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "match",
+            "optional": true,
+            "type": "string",
+            "description": "Which series, as a PromQL selector"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "From this time"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Up to this time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.listLabelValues",
+      "shortPath": "metrics.listLabelValues",
+      "description": "Lists the values of one label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_name",
+            "optional": false,
+            "type": "string",
+            "description": "Label, from metrics.listLabels"
+          },
+          {
+            "key": "match",
+            "optional": false,
+            "type": "string",
+            "description": "Which series, as a PromQL selector"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "From this time. Left out, a day before end"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Up to this time. Left out, now"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.listSeries",
+      "shortPath": "metrics.listSeries",
+      "description": "Lists the series that match a selector.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "match",
+            "optional": false,
+            "type": "string",
+            "description": "Which series, as a PromQL selector"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "From this time. Left out, a day before end"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Up to this time. Left out, now"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.query",
+      "shortPath": "metrics.query",
+      "description": "Runs a PromQL query for one moment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Query in PromQL"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string",
+            "description": "Values at this time. Left out, now"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.metrics.queryRange",
+      "shortPath": "metrics.queryRange",
+      "description": "Runs a PromQL query over a time range, with a value for every step.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Query in PromQL"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "From this time"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "Up to this time"
+          },
+          {
+            "key": "step",
+            "optional": false,
+            "type": "string",
+            "description": "Time between the points, such as 60s or 5m"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.getOverview",
+      "shortPath": "organizations.getOverview",
+      "description": "Gives the largest streams, the alerts that fire and the state of pipelines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows in each list, up to 20. Left out, 5"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "streams",
+            "optional": true,
+            "type": "{ status?: string | number | null, data?: JsonValue | null } | null"
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "{ status?: string | number | null, data?: JsonValue | null } | null"
+          },
+          {
+            "key": "pipelines",
+            "optional": true,
+            "type": "{ status?: string | number | null, data?: JsonValue | null } | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ status?: string | number | null, reason?: string | number | null } | null"
+          },
+          {
+            "key": "generated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cached",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.getServerConfig",
+      "shortPath": "organizations.getServerConfig",
+      "description": "Gives the version and limits of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commit_hash",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "build_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "build_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_fts_keys",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "default_secondary_index_fields",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "telemetry_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "default_functions",
+            "optional": true,
+            "type": "{ name?: string | number | null, text?: string | number | null }[] | null"
+          },
+          {
+            "key": "timestamp_column",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data_retention_days",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "extended_data_retention_days",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "sso_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rbac_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ingestion_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "min_auto_refresh_interval",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_query_range",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "smtp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.getSettings",
+      "shortPath": "organizations.getSettings",
+      "description": "Gives the settings of the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "resolved_data_retention",
+            "optional": true,
+            "type": "{ default?: number | string | null, logs?: number | string | null, metrics?: number | string | null, traces?: number | string | null, profiles?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.getSummary",
+      "shortPath": "organizations.getSummary",
+      "description": "Counts streams, records, pipelines, alerts, functions and dashboards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "streams",
+            "optional": true,
+            "type": "{ num_streams?: number | string | null, num_user_streams?: number | string | null, total_records?: number | string | null, total_storage_size?: number | string | null, total_compressed_size?: number | string | null, total_index_size?: number | string | null, total_mindex_size?: number | string | null } | null"
+          },
+          {
+            "key": "pipelines",
+            "optional": true,
+            "type": "{ num_realtime?: number | string | null, num_scheduled?: number | string | null, trigger_status?: { healthy?: number | string | null, failed?: number | string | null, warning?: number | string | null } | null } | null"
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "{ num_realtime?: number | string | null, num_scheduled?: number | string | null, trigger_status?: { healthy?: number | string | null, failed?: number | string | null, warning?: number | string | null } | null } | null"
+          },
+          {
+            "key": "total_functions",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_dashboards",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "Lists the organizations this user can see. This connection works in one of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.rename",
+      "shortPath": "organizations.rename",
+      "description": "Changes the name of the organization. Its identifier stays. Only the root user can do this.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "new_name",
+            "optional": false,
+            "type": "string",
+            "description": "New name to show"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "org_type",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.organizations.updateSettings",
+      "shortPath": "organizations.updateSettings",
+      "description": "Changes settings of the organization and keeps the others.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scrape_interval",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds between the points of metrics that arrive"
+          },
+          {
+            "key": "trace_id_field_name",
+            "optional": true,
+            "type": "string",
+            "description": "Field of the logs that holds the trace id"
+          },
+          {
+            "key": "span_id_field_name",
+            "optional": true,
+            "type": "string",
+            "description": "Field of the logs that holds the span id"
+          },
+          {
+            "key": "max_series_per_query",
+            "optional": true,
+            "type": "number",
+            "description": "Most series a metrics query may read"
+          },
+          {
+            "key": "enable_streaming_search",
+            "optional": true,
+            "type": "boolean",
+            "description": "true shows results of a search in the pages as they come in"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successful",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.create",
+      "shortPath": "pipelines.create",
+      "description": "Makes a pipeline and starts it. New data of a realtime source then goes only where the pipeline sends it: without an output node for the source stream, that stream gets nothing any more. The name is saved in small letters.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ source_type: realtime | scheduled }",
+            "description": "Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query"
+          },
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "{ id: string, io_type: input | output | default, type?: input | output | default, position: { x: number, y: number }, data: { node_type: stream | query | function | condition }, is_disabled?: boolean }[]",
+            "description": "All the nodes. To keep the data in the source stream as well, one output has to be that stream"
+          },
+          {
+            "key": "edges",
+            "optional": false,
+            "type": "{ id: string, source: string, target: string }[]",
+            "description": "How data flows from node to node"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.delete",
+      "shortPath": "pipelines.delete",
+      "description": "Deletes a pipeline for good. Data it wrote stays, and new data goes to the source stream as it is, with nothing filtered or masked any more.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pipeline, from pipelines.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.get",
+      "shortPath": "pipelines.get",
+      "description": "Gives one pipeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pipeline, from pipelines.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "org",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ source_type?: string | number | null, org_id?: string | number | null, stream_name?: string | number | null, stream_type?: string | number | null } | null"
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id?: string | number | null, data?: JsonValue | null, position?: { x?: number | string | null, y?: number | string | null } | null, io_type?: string | number | null, is_disabled?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "edges",
+            "optional": true,
+            "type": "{ id?: string | number | null, source?: string | number | null, target?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.list",
+      "shortPath": "pipelines.list",
+      "description": "Lists pipelines with their nodes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ pipeline_id?: string | number | null, version?: number | string | null, enabled?: boolean | number | string | null, org?: string | number | null, name?: string | number | null, description?: string | number | null, source?: { source_type?: string | number | null, org_id?: string | number | null, stream_name?: string | number | null, stream_type?: string | number | null } | null, nodes?: { id?: string | number | null, data?: JsonValue | null, position?: { x?: number | string | null, y?: number | string | null } | null, io_type?: string | number | null, is_disabled?: boolean | number | string | null }[] | null, edges?: { id?: string | number | null, source?: string | number | null, target?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.listHistory",
+      "shortPath": "pipelines.listHistory",
+      "description": "Lists the runs of pipelines on a schedule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this pipeline, from pipelines.list"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only after this time. Left out, 7 days ago"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this time. Left out, now"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 100"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Newest first or oldest first. Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.listStreams",
+      "shortPath": "pipelines.listStreams",
+      "description": "Lists the streams that have a pipeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ org_id?: string | number | null, stream_name?: string | number | null, stream_type?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.setEnabled",
+      "shortPath": "pipelines.setEnabled",
+      "description": "Switches a pipeline on or off. While it is off, new data goes to the source stream as it is, with nothing filtered or masked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pipeline, from pipelines.list"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on, false off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.pipelines.update",
+      "shortPath": "pipelines.update",
+      "description": "Changes a pipeline and keeps what is left out. It works on new data at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pipeline, from pipelines.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ source_type: realtime | scheduled }",
+            "description": "Where the data comes from. For realtime: source_type, stream_name and stream_type. For scheduled: source_type, and a node of kind query"
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ id: string, io_type: input | output | default, type?: input | output | default, position: { x: number, y: number }, data: { node_type: stream | query | function | condition }, is_disabled?: boolean }[]",
+            "description": "All the nodes. To keep the data in the source stream as well, one output has to be that stream"
+          },
+          {
+            "key": "edges",
+            "optional": true,
+            "type": "{ id: string, source: string, target: string }[]",
+            "description": "How data flows from node to node"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.create",
+      "shortPath": "reports.create",
+      "description": "Makes a report that mails a dashboard as a PDF on a schedule. The server needs mail and a report server set up.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Folder to put it in, by its id. Left out, default"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, without spaces"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether it starts right away"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Subject of the mail"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the mail"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it, for people"
+          },
+          {
+            "key": "dashboards",
+            "optional": false,
+            "type": "{ dashboard: string, folder: string, tabs: string[], period: string }[]",
+            "description": "The dashboard to send"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "People to mail"
+          },
+          {
+            "key": "frequency",
+            "optional": false,
+            "type": "{ type: days | hours | weeks | months | cron, interval?: number, cron?: string }",
+            "description": "How often it goes out"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "First time it goes out"
+          },
+          {
+            "key": "timezone",
+            "optional": false,
+            "type": "string",
+            "description": "Timezone of the schedule, such as Europe/Paris"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.delete",
+      "shortPath": "reports.delete",
+      "description": "Deletes a report for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string",
+            "description": "Report, from reports.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Gives one report with its people and schedule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string",
+            "description": "Report, from reports.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "orgId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "{ interval?: number | string | null, cron?: string | number | null, type?: string | number | null, align_time?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dashboards",
+            "optional": true,
+            "type": "{ dashboard?: string | number | null, folder?: string | number | null, tabs?: (string | number)[] | null, variables?: JsonValue | null, timerange?: { type?: string | number | null, period?: string | number | null, from?: number | string | null, to?: number | string | null } | null, report_type?: string | number | null, email_attachment_type?: string | number | null }[] | null"
+          },
+          {
+            "key": "destinations",
+            "optional": true,
+            "type": "{ email?: string | number | null }[] | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "imagePreview",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezoneOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastEditedBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next_run_at",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "Lists the reports that mail dashboards on a schedule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Only reports in this folder, by its id"
+          },
+          {
+            "key": "dashboard_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only reports of this dashboard"
+          },
+          {
+            "key": "report_name_substring",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ report_id?: string | number | null, folder_id?: string | number | null, folder_name?: string | number | null, name?: string | number | null, owner?: string | number | null, created_at?: number | string | null, dashboards?: { dashboard?: string | number | null, folder?: string | number | null, tabs?: (string | number)[] | null, timerange?: { type?: string | number | null, period?: string | number | null, from?: number | string | null, to?: number | string | null } | null }[] | null, frequency?: { interval?: number | string | null, cron?: string | number | null, type?: string | number | null, align_time?: boolean | number | string | null } | null, enabled?: boolean | number | string | null, org_id?: string | number | null, is_cached?: boolean | number | string | null, last_triggered_at?: number | string | null, next_run_at?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.reports.listHistory",
+      "shortPath": "reports.listHistory",
+      "description": "Lists the times reports went out or failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this report, from reports.list"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only after this time. Left out, 7 days ago"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only before this time. Left out, now"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "succeeded | error | skipped",
+            "description": "How the run ended"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ succeeded?: number | string | null, cached?: number | string | null, error?: number | string | null, skipped?: number | string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.move",
+      "shortPath": "reports.move",
+      "description": "Moves reports to another folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Reports, from reports.list"
+          },
+          {
+            "key": "dst_folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "Folder to move them to, by its id, from folders.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.sendNow",
+      "shortPath": "reports.sendNow",
+      "description": "Mails a report to its people now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string",
+            "description": "Report, from reports.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ timestamp?: number | string | null, report_id?: string | number | null, report_name?: string | number | null, status?: string | number | null, is_cached?: boolean | number | string | null, trigger_source?: string | number | null, triggered_by?: string | number | null, finished_at?: number | string | null, duration_ms?: number | string | null, is_partial?: boolean | number | string | null, retries?: number | string | null, recipient_count?: number | string | null, delivery_attempted?: boolean | number | string | null, attachment_type?: string | number | null, dashboard_count?: number | string | null, source_node?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.setEnabled",
+      "shortPath": "reports.setEnabled",
+      "description": "Switches a report on or off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string",
+            "description": "Report, from reports.list"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on, false off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.reports.update",
+      "shortPath": "reports.update",
+      "description": "Changes a report and keeps what is left out. A change someone else makes at the same moment can be lost, so a person they took out can get the mail again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string",
+            "description": "Report, from reports.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Subject of the mail"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the mail"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "More about it, for people"
+          },
+          {
+            "key": "dashboards",
+            "optional": true,
+            "type": "{ dashboard: string, folder: string, tabs: string[], period: string }[]",
+            "description": "The dashboard to send"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "People to mail"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "{ type: days | hours | weeks | months | cron, interval?: number, cron?: string }",
+            "description": "How often it goes out"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "First time it goes out"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone of the schedule, such as Europe/Paris"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.search.around",
+      "shortPath": "search.around",
+      "description": "Gives the records right before and after one record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "number",
+            "description": "_timestamp of the record, in microseconds, from search.run"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 10"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "took",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scan_records",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_partial",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.search.describe",
+      "shortPath": "search.describe",
+      "description": "Gives the columns a query would have, split in groups, times and numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sql",
+            "optional": false,
+            "type": "string",
+            "description": "The query, a SELECT in SQL. The stream is the table; histogram(_timestamp, '5 minutes') groups by time"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look from this time"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look up to this time"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projections",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "timeseries_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "where_clause",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "where_by_stream",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.search.listFunctions",
+      "shortPath": "search.listFunctions",
+      "description": "Lists the SQL functions a query can use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ name?: string | number | null, signature?: string | number | null, doc?: string | number | null, kind?: string | number | null, deprecated?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.search.listHistory",
+      "shortPath": "search.listHistory",
+      "description": "Lists the queries this user ran in the pages of OpenObserve, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "(logs | traces | metrics)[]",
+            "description": "Which queries. Left out, logs, traces and metrics"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "ok | error",
+            "description": "How the query ended"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "string",
+            "description": "Stream it ran on"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the query"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for the starred ones only"
+          },
+          {
+            "key": "ran_from",
+            "optional": true,
+            "type": "string",
+            "description": "Last run after this time"
+          },
+          {
+            "key": "ran_to",
+            "optional": true,
+            "type": "string",
+            "description": "Last run before this time"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 200. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue[]"
+      }
+    },
+    {
+      "path": "openobserve.api.search.listValues",
+      "shortPath": "search.listValues",
+      "description": "Lists the most common values of fields in a time range, with how often they occur.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "Fields to list the values of"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look from this time"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look up to this time"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Only values with this text"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Only records that match, as field=value"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 10"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "took",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scan_records",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_partial",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.search.run",
+      "shortPath": "search.run",
+      "description": "Searches logs, metrics or traces with SQL in a time range. total counts the rows of this answer, not all that match: as many rows as size means there can be more. A stream can have a longest time range. The server then searches a shorter one, and says so in function_error, new_start_time and new_end_time. Passwords, tokens and the like in the rows come back as [hidden] where a name or a form gives them away. A query that gives such a field another name shows it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sql",
+            "optional": false,
+            "type": "string",
+            "description": "The query, a SELECT in SQL. The stream is the table; histogram(_timestamp, '5 minutes') groups by time"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look from this time"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look up to this time"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 10000. Left out, 100"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "track_total_hits",
+            "optional": true,
+            "type": "boolean",
+            "description": "true counts the records that match instead of giving them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "took",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": false,
+            "type": "JsonValue"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scan_records",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_partial",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "function_error",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "new_start_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "new_end_time",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.serviceAccounts.delete",
+      "shortPath": "serviceAccounts.delete",
+      "description": "Deletes a service account. What uses its token stops working at once. The one of this connection is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Service account, from serviceAccounts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.serviceAccounts.list",
+      "shortPath": "serviceAccounts.list",
+      "description": "Lists service accounts, without their tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.create",
+      "shortPath": "streams.create",
+      "description": "Makes an empty stream. Adding records to a new name does so as well.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the new stream"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ name: string, type: Utf8 | Int64 | UInt64 | Float64 | Boolean }[]",
+            "description": "Fields it starts with. _timestamp comes on its own"
+          },
+          {
+            "key": "data_retention",
+            "optional": true,
+            "type": "number",
+            "description": "Days to keep the data. Older data is deleted. 0 follows the organization, for as long as inherited_retention_days in streams.get says"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.delete",
+      "shortPath": "streams.delete",
+      "description": "Deletes a stream with all its data for good, and with delete_all also every alert and pipeline that uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "logs | metrics | traces | enrichment_tables",
+            "description": "Kind of stream"
+          },
+          {
+            "key": "delete_all",
+            "optional": false,
+            "type": "boolean",
+            "description": "true also deletes every alert and pipeline that uses the stream"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.deleteData",
+      "shortPath": "streams.deleteData",
+      "description": "Deletes all data of a stream in a time range for good. A range that covers everything is refused: that is what streams.delete is for. It works in the background: see streams.getDeletion.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "Delete from this time, on a full hour in UTC. Some streams keep whole days: then 00:00 UTC"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "Delete up to this time, on a full hour in UTC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.deleteFields",
+      "shortPath": "streams.deleteFields",
+      "description": "Takes fields out of a stream. Queries, alerts and dashboards that use them fail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]",
+            "description": "Fields to take out of the stream"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.get",
+      "shortPath": "streams.get",
+      "description": "Gives a stream with its fields and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces | enrichment_tables",
+            "description": "Kind of stream. Left out, logs"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Only fields with this text"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 10000. Left out, 1000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "storage_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stream_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, doc_time_min?: number | string | null, doc_time_max?: number | string | null, doc_num?: number | string | null, file_num?: number | string | null, storage_size?: number | string | null, compressed_size?: number | string | null, index_size?: number | string | null, mindex_size?: number | string | null } | null"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ name?: string | number | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ partition_keys?: Record<string, JsonValue> | null, full_text_search_keys?: (string | number)[] | null, index_fields?: JsonValue[] | null, bloom_filter_fields?: JsonValue[] | null, distinct_value_fields?: JsonValue[] | null, data_retention?: number | string | null, max_query_range?: number | string | null, store_original_data?: boolean | number | string | null, approx_partition?: boolean | number | string | null, partition_time_level?: { dynamic?: boolean | number | string | null } | null, index_updated_at?: number | string | null, index_fields_updated_at?: { message?: number | string | null } | null, extended_retention_days?: JsonValue[] | null, index_original_data?: boolean | number | string | null, index_all_values?: boolean | number | string | null, enable_distinct_fields?: boolean | number | string | null, enable_log_patterns_extraction?: boolean | number | string | null, is_llm_stream?: boolean | number | string | null, storage_type?: string | number | null } | null"
+          },
+          {
+            "key": "total_fields",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "inherited_retention_days",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.getDeletion",
+      "shortPath": "streams.getDeletion",
+      "description": "Tells how far a deletion of data is.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id from streams.deleteData"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.list",
+      "shortPath": "streams.list",
+      "description": "Lists streams with their size and number of records, without their fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces | enrichment_tables",
+            "description": "Kind of stream. Left out, logs, metrics and traces"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the name"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 100"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "name | doc_num | storage_size | compressed_size",
+            "description": "What to sort by. Left out, name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ name?: string | number | null, storage_type?: string | number | null, stream_type?: string | number | null, stats?: { created_at?: number | string | null, doc_time_min?: number | string | null, doc_time_max?: number | string | null, doc_num?: number | string | null, file_num?: number | string | null, storage_size?: number | string | null, compressed_size?: number | string | null, index_size?: number | string | null, mindex_size?: number | string | null } | null, schema?: JsonValue[] | null, settings?: { partition_keys?: Record<string, JsonValue> | null, full_text_search_keys?: JsonValue[] | null, index_fields?: (string | number)[] | null, bloom_filter_fields?: (string | number)[] | null, distinct_value_fields?: JsonValue[] | null, data_retention?: number | string | null, max_query_range?: number | string | null, store_original_data?: boolean | number | string | null, approx_partition?: boolean | number | string | null, partition_time_level?: { dynamic?: boolean | number | string | null } | null, index_updated_at?: number | string | null, extended_retention_days?: JsonValue[] | null, index_original_data?: boolean | number | string | null, index_all_values?: boolean | number | string | null, enable_distinct_fields?: boolean | number | string | null, enable_log_patterns_extraction?: boolean | number | string | null, is_llm_stream?: boolean | number | string | null, storage_type?: string | number | null } | null, total_fields?: number | string | null, metrics_meta?: { metric_type?: string | number | null, metric_family_name?: string | number | null, help?: string | number | null, unit?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.streams.updateSettings",
+      "shortPath": "streams.updateSettings",
+      "description": "Changes settings of a stream and keeps the others. A shorter data_retention deletes older data for good, and 0 can be shorter than what it was.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "logs | metrics | traces",
+            "description": "Kind of stream. Left out, logs"
+          },
+          {
+            "key": "data_retention",
+            "optional": true,
+            "type": "number",
+            "description": "Days to keep the data. Older data is deleted. 0 follows the organization, for as long as inherited_retention_days in streams.get says"
+          },
+          {
+            "key": "max_query_range",
+            "optional": true,
+            "type": "number",
+            "description": "Longest time range of a query in hours. 0 for no limit"
+          },
+          {
+            "key": "full_text_search_keys",
+            "optional": true,
+            "type": "{ add?: string[], remove?: string[] }",
+            "description": "Fields that a full text search looks in"
+          },
+          {
+            "key": "index_fields",
+            "optional": true,
+            "type": "{ add?: string[], remove?: string[] }",
+            "description": "Fields with an index for exact values"
+          },
+          {
+            "key": "bloom_filter_fields",
+            "optional": true,
+            "type": "{ add?: string[], remove?: string[] }",
+            "description": "Fields with a bloom filter"
+          },
+          {
+            "key": "defined_schema_fields",
+            "optional": true,
+            "type": "{ add?: string[], remove?: string[] }",
+            "description": "Fields that are columns of their own when a stream has very many"
+          },
+          {
+            "key": "store_original_data",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also keeps each record as it came in"
+          },
+          {
+            "key": "flatten_level",
+            "optional": true,
+            "type": "number",
+            "description": "How deep nested records are made flat"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.traces.get",
+      "shortPath": "traces.get",
+      "description": "Gives the spans of one trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trace, from traces.list"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look from this time"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look up to this time"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 5000. Left out, 200"
+          },
+          {
+            "key": "after_start_time",
+            "optional": true,
+            "type": "string",
+            "description": "start_time of the last span you have, for the next page"
+          },
+          {
+            "key": "after_span_id",
+            "optional": true,
+            "type": "string",
+            "description": "span_id of the last span you have, for the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "took",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scan_records",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_partial",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "new_start_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "new_end_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.traces.list",
+      "shortPath": "traces.list",
+      "description": "Lists traces in a time range with their services, length and errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_name",
+            "optional": false,
+            "type": "string",
+            "description": "Stream, from streams.list"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look from this time"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Look up to this time"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Only spans that match, as in the WHERE of SQL"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "How many to leave out from the start, for the next page"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Most to give, up to 1000. Left out, 20"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "start_time | duration",
+            "description": "What to sort by. Left out, start_time"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Newest first or oldest first. Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "took",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hits",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.users.addExisting",
+      "shortPath": "users.addExisting",
+      "description": "Gives a user of the server access to this organization. OpenObserve Cloud refuses this: people are invited there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the user"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "admin | editor | viewer | user",
+            "description": "What the person can do. It has to be one of users.listRoles; the open source edition has admin only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.users.create",
+      "shortPath": "users.create",
+      "description": "Makes a new user in the organization, who can sign in at once. It sends no mail. Someone who has a user on this server already keeps the old password. OpenObserve Cloud refuses this: people are invited there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "First password. A server usually wants a small letter, a capital, a digit and a special character. Give it to the person in a safe way"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "admin | editor | viewer | user",
+            "description": "What the person can do. It has to be one of users.listRoles; the open source edition has admin only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists the members of the organization with their role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.users.listRoles",
+      "shortPath": "users.listRoles",
+      "description": "Lists the roles a member can have on this server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ label?: string | number | null, value?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "openobserve.api.users.remove",
+      "shortPath": "users.remove",
+      "description": "Takes a member out of the organization. A user without another organization is deleted. The user of this connection is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Member, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openobserve.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes the name or role of a member, and checks the role afterwards. The role of the user of this connection is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Member, from users.list"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "admin | editor | viewer | user",
+            "description": "What the person can do. It has to be one of users.listRoles; the open source edition has admin only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
