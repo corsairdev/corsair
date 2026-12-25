@@ -160,6 +160,19 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v3/trips/{uuid}/itinerary',
 		body: 'json',
+		readOnly: [
+			'id',
+			'title',
+			'updated_at',
+			'organizer_id',
+			'allow_search_engine_indexing',
+		],
+		noNull: [
+			'sections',
+			'custom_brochure',
+			'hide_dated_sections',
+			'pdf_download_mode',
+		],
 		riskLevel: 'destructive',
 		description:
 			'Change the itinerary of a trip that uses the advanced editor. The trip is published again at once. sections replaces all sections, so read them with itineraries.get first and send all of them back.',
@@ -212,7 +225,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the payment plans of several orders. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
+			'Change the payment plans of several orders. An error may not name its order, so read each order with bookings.get before you try one again. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
 	},
 	'leads.get': {
 		method: 'GET',
@@ -290,6 +303,6 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Set another price for options of several orders. WeTravel does not say which unit the price has: read the order with bookings.get and use the unit its prices have. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
+			'Set another price for options of several orders. An error may not name its order, so read each order with bookings.get before you try one again. WeTravel does not say which unit the price has: read the order with bookings.get and use the unit its prices have. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
 	},
 } as const satisfies Record<string, Route>;

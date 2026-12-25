@@ -36,10 +36,20 @@ function operation<K extends Id>(
 				`Invalid WeTravel ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
-		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		// Every input schema is an object. An argument given as undefined counts as left out.
+		// A record that was read comes back whole: what only the read has, and its empty values, stay here.
+		const route: Route = routes[id];
+		const given = Object.fromEntries(
+			Object.entries(input.data as Record<string, unknown>).filter(
+				([name, value]) =>
+					value !== undefined &&
+					!route.readOnly?.includes(name) &&
+					!(value === null && route.noNull?.includes(name)),
+			),
+		);
+		const raw = await send(ctx.key, id, given);
 		const output = outputs[id].safeParse(raw);
-		const { empty, riskLevel }: Route = routes[id];
+		const { empty, riskLevel } = route;
 		// Nothing has to come back from this change, so any readable answer that reports no error means that it is done.
 		if (!output.success && empty && riskLevel !== 'read')
 			return null as Output<K>;

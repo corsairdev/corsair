@@ -8,6 +8,8 @@ const segment = z
 		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+// unknown: a value from the read, of any type, that is not sent.
+const readOnly = z.unknown().optional();
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -2406,169 +2408,177 @@ export const wetravelEndpointInputSchemas = {
 			.optional()
 			.describe('Direction of sorting'),
 	}),
-	'trips.create': z.strictObject({
-		title: z.string().describe('Title of the trip'),
-		description: z
-			.string()
-			.describe(
-				'Description of the trip. In v2, publishing required a first paragraph; in v3, this requirement is replaced by the description field.',
+	'trips.create': z
+		.strictObject({
+			title: z.string().describe('Title of the trip'),
+			description: z
+				.string()
+				.describe(
+					'Description of the trip. In v2, publishing required a first paragraph; in v3, this requirement is replaced by the description field.',
+				),
+			editor: z
+				.enum(['basic', 'advanced'])
+				.optional()
+				.describe(
+					'Set to advanced to author this trip in the itinerary editor. Only valid on multiday trips. Omit to create the trip with the classic (basic) editor.',
+				),
+			external_id: id
+				.optional()
+				.describe(
+					'Optional trip reference set by you. Not visible to participants; only visible in your WeTravel dashboard and reporting. In v2, this field was named trip_id.',
+				),
+			owner_id: id
+				.optional()
+				.describe(
+					'User ID of the team member account you want to assign ownership to.',
+				),
+			currency: z.string().describe('Currency code for the trip (ISO 4217).'),
+			start_date: day
+				.optional()
+				.describe(
+					'Trip start date (ISO 8601 YYYY-MM-DD). Required when recurring is false.',
+				),
+			end_date: day
+				.optional()
+				.describe(
+					'Trip end date (ISO 8601 YYYY-MM-DD). Required when recurring is false.',
+				),
+			length: z
+				.number()
+				.int()
+				.min(1)
+				.optional()
+				.describe('Trip duration in days. Required when recurring is true.'),
+			min_people: z
+				.number()
+				.int()
+				.min(1)
+				.max(9999)
+				.describe('Minimum number of participants required'),
+			max_people: z
+				.number()
+				.int()
+				.min(1)
+				.max(9999)
+				.describe('Maximum number of participants allowed'),
+			visibility: z
+				.enum(['public', 'private'])
+				.describe(
+					'Controls whether the trip is publicly accessible or only visible to the organizer.',
+				),
+			participants_visibility: z
+				.enum(['me', 'everyone', 'participants'])
+				.optional()
+				.describe(
+					'Controls who can see the list of booked participants on the trip page.',
+				),
+			welcome_message: z
+				.string()
+				.optional()
+				.describe(
+					'Optional message that appears in both the booking confirmation email and the payment confirmation page shown to participants.',
+				),
+			participant_fees: z
+				.enum(['none', 'credit_card', 'service', 'all'])
+				.describe(
+					'This setting allows you to choose how the payment fees are handled. The options are: "credit_card" - Bank account payments are free to the participant, but if they choose to pay by credit card, a card fee is added to the price "all" - all fees are paid by the participant "service" - Service fees are paid by the participant. Payment method fees are covered by the organizer. "none" - all fees are paid by the organizer',
+				),
+			recurring: z
+				.boolean()
+				.optional()
+				.describe(
+					'Indicates whether the trip repeats on multiple dates instead of fixed start/end dates.',
+				),
+			images: z
+				.array(createImageInput)
+				.describe('Publicly accessible images displayed on the trip page.'),
+			destination: createDestinationInput.describe(
+				'Trip destination information (e.g., city, country, coordinates).',
 			),
-		editor: z
-			.enum(['basic', 'advanced'])
-			.optional()
-			.describe(
-				'Set to advanced to author this trip in the itinerary editor. Only valid on multiday trips. Omit to create the trip with the classic (basic) editor.',
-			),
-		external_id: id
-			.optional()
-			.describe(
-				'Optional trip reference set by you. Not visible to participants; only visible in your WeTravel dashboard and reporting. In v2, this field was named trip_id.',
-			),
-		owner_id: id
-			.optional()
-			.describe(
-				'User ID of the team member account you want to assign ownership to.',
-			),
-		currency: z.string().describe('Currency code for the trip (ISO 4217).'),
-		start_date: day
-			.optional()
-			.describe(
-				'Trip start date (ISO 8601 YYYY-MM-DD). Required when recurring is false.',
-			),
-		end_date: day
-			.optional()
-			.describe(
-				'Trip end date (ISO 8601 YYYY-MM-DD). Required when recurring is false.',
-			),
-		length: z
-			.number()
-			.int()
-			.min(1)
-			.optional()
-			.describe('Trip duration in days. Required when recurring is true.'),
-		min_people: z
-			.number()
-			.int()
-			.min(1)
-			.max(9999)
-			.describe('Minimum number of participants required'),
-		max_people: z
-			.number()
-			.int()
-			.min(1)
-			.max(9999)
-			.describe('Maximum number of participants allowed'),
-		visibility: z
-			.enum(['public', 'private'])
-			.describe(
-				'Controls whether the trip is publicly accessible or only visible to the organizer.',
-			),
-		participants_visibility: z
-			.enum(['me', 'everyone', 'participants'])
-			.optional()
-			.describe(
-				'Controls who can see the list of booked participants on the trip page.',
-			),
-		welcome_message: z
-			.string()
-			.optional()
-			.describe(
-				'Optional message that appears in both the booking confirmation email and the payment confirmation page shown to participants.',
-			),
-		participant_fees: z
-			.enum(['none', 'credit_card', 'service', 'all'])
-			.describe(
-				'This setting allows you to choose how the payment fees are handled. The options are: "credit_card" - Bank account payments are free to the participant, but if they choose to pay by credit card, a card fee is added to the price "all" - all fees are paid by the participant "service" - Service fees are paid by the participant. Payment method fees are covered by the organizer. "none" - all fees are paid by the organizer',
-			),
-		recurring: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether the trip repeats on multiple dates instead of fixed start/end dates.',
-			),
-		images: z
-			.array(createImageInput)
-			.describe('Publicly accessible images displayed on the trip page.'),
-		destination: createDestinationInput.describe(
-			'Trip destination information (e.g., city, country, coordinates).',
+			trip_options: z
+				.array(createTripOptionInput)
+				.describe(
+					'List of bookable trip packages or add-ons. Must include at least one package.',
+				),
+			carbon_offset: createCarbonOffsetInput
+				.optional()
+				.describe(
+					'Configuration for offering a carbon offset contribution on a trip.',
+				),
+			contribution: createContributionInput
+				.optional()
+				.describe(
+					'Whether the participant is allowed to create a contribution / fundraising page after booking this trip.',
+				),
+			waitlist: createWaitListInput
+				.optional()
+				.describe(
+					'Whether the trip has a waitlist or not in case it’s sold out.',
+				),
+			custom_brochure: createCustomBrochureInput
+				.optional()
+				.describe(
+					'Controls whether the trip displays a custom brochure and which brochure asset should be used.',
+				),
+			esignature: createEsignatureInput
+				.optional()
+				.describe(
+					'Configuration for electronic signatures on a trip, including provider, signer requirements, and template settings.',
+				),
+			paragraphs: z
+				.array(createParagraphInput)
+				.optional()
+				.describe('List of paragraphs displayed on the trip page.'),
+			included_items: z
+				.array(createIncludedItemInput)
+				.optional()
+				.describe(
+					'Items or services included in the trip price (e.g., meals, activities).',
+				),
+			excluded_items: z
+				.array(createExcludedItemInput)
+				.optional()
+				.describe(
+					'Items or services excluded from the trip price (e.g., flights, insurance).',
+				),
+			overviews: z
+				.array(createOverviewInput)
+				.optional()
+				.describe(
+					'High-level daily or sectional itinerary elements (e.g., Day 1, Day 2).',
+				),
+			discounts: z
+				.array(createDiscountInput)
+				.optional()
+				.describe(
+					'Discount rules applied to the trip, such as early-bird or volume discounts.',
+				),
+			departures: z
+				.array(day)
+				.optional()
+				.describe(
+					'List of trip start dates (ISO 8601 YYYY-MM-DD) for recurring trips. Required when recurring is true. Ignored when recurring is false.',
+				),
+			price_adjustments: z
+				.array(createPriceAdjustmentInput)
+				.optional()
+				.describe(
+					'Price changes applied to the trip within a specific date range (increase or decrease).',
+				),
+			surveys: z
+				.array(createSurveyInput)
+				.optional()
+				.describe(
+					'Surveys participants may be required to complete (at checkout or after booking), with due/lock scheduling.',
+				),
+		})
+		.refine(
+			(value) =>
+				value.recurring
+					? value.length !== undefined && value.departures?.length
+					: value.start_date !== undefined && value.end_date !== undefined,
+			'Give start_date and end_date, or for a recurring trip length and departures',
 		),
-		trip_options: z
-			.array(createTripOptionInput)
-			.describe(
-				'List of bookable trip packages or add-ons. Must include at least one package.',
-			),
-		carbon_offset: createCarbonOffsetInput
-			.optional()
-			.describe(
-				'Configuration for offering a carbon offset contribution on a trip.',
-			),
-		contribution: createContributionInput
-			.optional()
-			.describe(
-				'Whether the participant is allowed to create a contribution / fundraising page after booking this trip.',
-			),
-		waitlist: createWaitListInput
-			.optional()
-			.describe(
-				'Whether the trip has a waitlist or not in case it’s sold out.',
-			),
-		custom_brochure: createCustomBrochureInput
-			.optional()
-			.describe(
-				'Controls whether the trip displays a custom brochure and which brochure asset should be used.',
-			),
-		esignature: createEsignatureInput
-			.optional()
-			.describe(
-				'Configuration for electronic signatures on a trip, including provider, signer requirements, and template settings.',
-			),
-		paragraphs: z
-			.array(createParagraphInput)
-			.optional()
-			.describe('List of paragraphs displayed on the trip page.'),
-		included_items: z
-			.array(createIncludedItemInput)
-			.optional()
-			.describe(
-				'Items or services included in the trip price (e.g., meals, activities).',
-			),
-		excluded_items: z
-			.array(createExcludedItemInput)
-			.optional()
-			.describe(
-				'Items or services excluded from the trip price (e.g., flights, insurance).',
-			),
-		overviews: z
-			.array(createOverviewInput)
-			.optional()
-			.describe(
-				'High-level daily or sectional itinerary elements (e.g., Day 1, Day 2).',
-			),
-		discounts: z
-			.array(createDiscountInput)
-			.optional()
-			.describe(
-				'Discount rules applied to the trip, such as early-bird or volume discounts.',
-			),
-		departures: z
-			.array(day)
-			.optional()
-			.describe(
-				'List of trip start dates (ISO 8601 YYYY-MM-DD) for recurring trips. Required when recurring is true. Ignored when recurring is false.',
-			),
-		price_adjustments: z
-			.array(createPriceAdjustmentInput)
-			.optional()
-			.describe(
-				'Price changes applied to the trip within a specific date range (increase or decrease).',
-			),
-		surveys: z
-			.array(createSurveyInput)
-			.optional()
-			.describe(
-				'Surveys participants may be required to complete (at checkout or after booking), with due/lock scheduling.',
-			),
-	}),
 	'library.get': z.strictObject({ id: segment.describe('Library entry id') }),
 	'library.update': z
 		.strictObject({
@@ -2862,24 +2872,24 @@ export const wetravelEndpointInputSchemas = {
 		uuid: segment.describe('Trip uuid'),
 		sections: z
 			.array(section)
-			.optional()
+			.nullish()
 			.describe('All sections. They replace the ones that are there'),
 		logo: fileRefInput
 			.nullable()
 			.optional()
 			.describe("Logo shown in the itinerary's header."),
 		custom_brochure: itineraryCustomBrochureInput
-			.optional()
+			.nullish()
 			.describe('Custom PDF brochure for this itinerary.'),
 		hide_dated_sections: z
 			.boolean()
-			.optional()
+			.nullish()
 			.describe(
 				"Whether Smart Dates' auto-generated dated sections are hidden from display. false enables Smart Dates for this itinerary.",
 			),
 		pdf_download_mode: z
 			.enum(['direct', 'disabled', 'email_required'])
-			.optional()
+			.nullish()
 			.describe(
 				'Whether and how participants can download a PDF of the itinerary.',
 			),
@@ -2887,6 +2897,13 @@ export const wetravelEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe('Portrait-layout banner overrides.'),
+		id: readOnly.describe('Read only: it is not sent'),
+		title: readOnly.describe('Read only: it is not sent'),
+		updated_at: readOnly.describe('Read only: it is not sent'),
+		organizer_id: readOnly.describe('Read only: it is not sent'),
+		allow_search_engine_indexing: readOnly.describe(
+			'Read only: it is not sent',
+		),
 	}),
 	'availability.list': z
 		.strictObject({

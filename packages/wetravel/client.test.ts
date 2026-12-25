@@ -263,3 +263,44 @@ test('gives order, buyer and participant fields their documented types', () => {
 		}).success,
 	).toBe(false);
 });
+
+test('wants the dates of a trip, fixed or recurring', async () => {
+	const { trips } = app();
+	const trip = {
+		title: 'Epic London Trip',
+		description: 'A week in London',
+		currency: 'USD',
+		min_people: 1,
+		max_people: 25,
+		visibility: 'public',
+		participant_fees: 'none',
+		destination: { title: 'London' },
+		images: [{ url: 'https://example.com/photo.jpg' }],
+		trip_options: [{ name: 'Standard Package', type: 'package' }],
+	} as const;
+	for (const dates of [
+		{},
+		{ start_date: '2027-05-07' },
+		{ recurring: true, length: 7 },
+		{ recurring: true, start_date: '2027-05-07', end_date: '2027-05-12' },
+	])
+		await expect(trips.create({ ...trip, ...dates } as never)).rejects.toThrow(
+			'Give start_date and end_date',
+		);
+	expect(mock).not.toHaveBeenCalled();
+	for (const dates of [
+		{ start_date: '2027-05-07', end_date: '2027-05-12' },
+		{ recurring: true, length: 7, departures: ['2027-05-07'] },
+	]) {
+		mock
+			.mockReset()
+			.mockImplementation(async (input) =>
+				String(input).endsWith('/access')
+					? granted('session-trip')
+					: Response.json({ uuid: '4255559840' }),
+			);
+		await expect(
+			trips.create({ ...trip, ...dates } as never),
+		).resolves.toMatchObject({ uuid: '4255559840' });
+	}
+});

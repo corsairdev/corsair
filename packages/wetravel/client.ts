@@ -32,6 +32,7 @@ const EXCHANGE: Route = {
 };
 
 async function exchange(key: string) {
+	// unknown: the reply comes from outside and has passed no schema. Its one field is checked below.
 	let reply: unknown;
 	try {
 		reply = await run(
