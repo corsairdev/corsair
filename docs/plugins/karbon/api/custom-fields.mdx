@@ -1,0 +1,247 @@
+---
+title: "Karbon API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Karbon API reference for Custom Fields: 5 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Add a custom field for contacts, organizations or both. It can't be edited later, only deleted.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.customFields.create({
+	body: {
+		Name: 'Industry Type',
+		Type: 'ListSingleSelect',
+		IsVisibleToContacts: false,
+		IsVisibleToOrganizations: true,
+		ListOptions: ['Agriculture', 'Manufacturing', 'Professional, Scientific and Technical Services'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Type: Text | Number | Date | Boolean | Colleague | ListSingleSelect | ListMultipleSelect,
+  IsVisibleToContacts?: boolean,
+  IsVisibleToOrganizations?: boolean,
+  ListOptions?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `IsVisibleToContacts` | `boolean \| null` | No | — |
+| `IsVisibleToOrganizations` | `boolean \| null` | No | — |
+| `ListOptions` | `(string \| null)[] \| null` | No | — |
+| `Key` | `string` | Yes | — |
+
+
+
+---
+
+## getValues
+
+`customFields.getValues`
+
+Get the custom field values of a contact or organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.customFields.getValues({ EntityKey: 'Lm4zGNmtYyZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityKey` | `string \| number` | Yes | The key to get custom field values for a Contact or Organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityKey` | `string \| null` | No | — |
+| `CustomFieldValues` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CustomFieldValues full type">
+
+```text
+{
+  Key?: string | null,
+  Name?: string | null,
+  Type?: string | null,
+  Value?: (string | null)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+List the custom fields of the account with their type, options and key.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.nextLink` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Name?: string | null,
+  Type?: string | null,
+  IsVisibleToContacts?: boolean | null,
+  IsVisibleToOrganizations?: boolean | null,
+  ListOptions?: (string | null)[] | null,
+  Key?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`customFields.remove`
+
+Delete a custom field and its values on every client, for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.customFields.remove({ CustomFieldDefinitionKey: 'ZGNmtYyLm4z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFieldDefinitionKey` | `string \| number` | Yes | The key of the custom field definition to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceValues
+
+`customFields.replaceValues`
+
+Replace all custom field values of a contact or organization. Read them with customFields.getValues first and send the full set, because every field you leave out is cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.customFields.replaceValues({
+	EntityKey: 'Lm4zGNmtYyZ',
+	body: {
+		EntityKey: 'Lm4zGNmtYyZ',
+		CustomFieldValues: [{
+			Key: 'ZGNmtYyLm4z',
+			Name: 'Industry Type',
+			Type: 'ListSingleSelect',
+			Value: ['Professional, Scientific and Technical Services'],
+		}, {
+			Key: '6wTqR3mJxN8p',
+			Name: 'Engagement Letter Signed',
+			Type: 'Date',
+			Value: ['2025-07-15'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityKey` | `string \| number` | Yes | The key to get custom field values for a Contact or Organization |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EntityKey?: string,
+  CustomFieldValues: {
+    Key: string,
+    Name?: string | null,
+    Type?: Text | Number | Date | Boolean | Colleague | ListSingleSelect | ListMultipleSelect | null,
+    Value: string[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

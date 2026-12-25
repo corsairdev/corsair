@@ -1,0 +1,279 @@
+---
+title: "ablefy API: Order Items"
+sidebarTitle: "Order Items"
+description: "ablefy API reference for Order Items: 4 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orderItems.get`
+
+Get one order item.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.orderItems.get({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Order item id |
+| `include` | `(sellable_items \| product)[]` | No | Related records to add. sellable_items are the delivered items, which orderItems.renewDownloadLinks needs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    order_id?: string | number | null,
+    product_id?: string | number | null,
+    sellable_type?: string | number | null,
+    sellable_id?: string | number | null,
+    product_upsell_id?: JsonValue | null,
+    category_key?: string | number | null,
+    hidden_by_payer?: boolean | number | string | null,
+    pricing_plan_id?: string | number | null,
+    pricing_plan_form?: string | number | null,
+    price_count?: number | string | null,
+    additional_fee_price?: string | number | null,
+    currency_id?: string | number | null,
+    plan_prefs?: Record<string, JsonValue> | null,
+    prices_data?: Record<string, JsonValue> | null,
+    vat_included?: boolean | number | string | null,
+    vat_setting_id?: JsonValue | null,
+    tax_code?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: {
+    sellable_items?: {
+      data?: {
+        type?: string | number | null,
+        id?: string | number | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    sellable_id?: string | number | null,
+    product_id?: string | number | null,
+    expires_at?: JsonValue | null,
+    tickets_count?: number | string | null,
+    ticket_id?: JsonValue | null,
+    ticket_date_id?: JsonValue | null,
+    tax_code?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDelivered
+
+`orderItems.getDelivered`
+
+Get one delivered item with the end of its download links or its event ticket. Find the id with orderItems.list and include sellable_items.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.orderItems.getDelivered({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the delivered item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    sellable_id?: string | number | null,
+    product_id?: string | number | null,
+    expires_at?: JsonValue | null,
+    tickets_count?: number | string | null,
+    ticket_id?: JsonValue | null,
+    ticket_date_id?: JsonValue | null,
+    tax_code?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orderItems.list`
+
+List the items of orders with their pricing plan and tax details, whatever the state of the order.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.orderItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `(string \| number)[]` | No | Orders whose items to list |
+| `include` | `(sellable_items \| product)[]` | No | Related records to add. sellable_items are the delivered items, which orderItems.renewDownloadLinks needs |
+| `total` | `count` | No | Give count to get the total in meta.stats |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    order_id?: string | number | null,
+    product_id?: string | number | null,
+    sellable_type?: string | number | null,
+    sellable_id?: string | number | null,
+    product_upsell_id?: JsonValue | null,
+    category_key?: string | number | null,
+    hidden_by_payer?: boolean | number | string | null,
+    pricing_plan_id?: string | number | null,
+    pricing_plan_form?: string | number | null,
+    price_count?: number | string | null,
+    additional_fee_price?: string | number | null,
+    currency_id?: string | number | null,
+    plan_prefs?: Record<string, JsonValue> | null,
+    prices_data?: Record<string, JsonValue> | null,
+    vat_included?: boolean | number | string | null,
+    vat_setting_id?: JsonValue | null,
+    tax_code?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: {
+    sellable_items?: {
+      data?: {
+        type?: JsonValue | null,
+        id?: JsonValue | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renewDownloadLinks
+
+`orderItems.renewDownloadLinks`
+
+Make the download links of a delivered item work for 24 to 72 hours from now. It replaces the old end, also a later one, and does not look at whether the order is paid. Every call emails the customer and the seller.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.orderItems.renewDownloadLinks({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the delivered item |
+| `extend_duration` | `number` | No | Hours the links work, counted from now. 24 when left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+
+
+
+---
+

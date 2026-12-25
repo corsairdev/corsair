@@ -1,0 +1,3472 @@
+{
+  "id": "hotmart",
+  "displayName": "Hotmart",
+  "description": "Look up Hotmart sales, commissions, subscribers and course progress. Refund sales, manage subscriptions, and create coupons and payment links.",
+  "npmPackageName": "@corsair-dev/hotmart",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 39,
+    "webhooks": 16,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "environment"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "Client ID"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Client Secret"
+      },
+      "environment": {
+        "optional": true,
+        "label": "Environment",
+        "example": "production"
+      }
+    },
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "hotmart.api.account.me",
+      "shortPath": "account.me",
+      "description": "Get your own Hotmart profile: name, email, phone, address, time zone and commission currency.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ address?: string | null, neighborhood?: string | null, country?: string | null, number?: string | null, state?: string | null, city?: string | null, zip_code?: string | null, complement?: string | null } | null"
+          },
+          {
+            "key": "currency_code_commission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "login",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ucode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ddd_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_photo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.coupons.create",
+      "shortPath": "coupons.create",
+      "description": "Create a coupon buyers can use. It doesn't work for subscription products. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "Coupon code (max length = 25)"
+          },
+          {
+            "key": "discount",
+            "optional": false,
+            "type": "number",
+            "description": "Share taken off, above 0 and below 0.99"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "End of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "affiliate",
+            "optional": true,
+            "type": "number",
+            "description": "ID of the affiliate to share it with"
+          },
+          {
+            "key": "offer_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Offers the coupon works on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hotmart.api.coupons.delete",
+      "shortPath": "coupons.delete",
+      "description": "Delete a coupon, so its code stops working. Find its ID with coupons.list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "coupon_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hotmart.api.coupons.list",
+      "shortPath": "coupons.list",
+      "description": "List a product's coupons, or find one by its code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string",
+            "description": "Text representing an operator parameter as a coupon code."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, start_date?: number | string | null, status?: string | null, time_zone?: { offset?: string | null, description?: string | null, id?: string | number | null, name?: string | null } | null, description?: string | null, name?: string | null, offset?: string | null, active?: boolean | null, coupon_code?: string | null, discount?: number | string | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ prev_page_token?: string | null, results_per_page?: number | string | null, next_page_token?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.installments.negotiate",
+      "shortPath": "installments.negotiate",
+      "description": "Create a Pix or bank slip a buyer can use to pay overdue instalments, with an optional discount. Hotmart returns the payment code; it doesn't say it contacts the buyer. Hotmart Club subscriptions allow only the latest instalment, others up to five.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Numeric subscription_id from subscriptions.list, not the subscriber_code"
+          },
+          {
+            "key": "recurrences",
+            "optional": false,
+            "type": "number[]",
+            "description": "Numbers of the instalments to renegotiate, 1 to 5 of them"
+          },
+          {
+            "key": "payment_type",
+            "optional": false,
+            "type": "string",
+            "description": "PIX, BILLET (bank slip) or CASH_PAYMENT"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "{ type?: string, value?: number }",
+            "description": "This is the information about the discount, in case you want to offer any."
+          },
+          {
+            "key": "document",
+            "optional": true,
+            "type": "string",
+            "description": "The buyer's CPF or CNPJ, needed for a bank slip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment",
+            "optional": true,
+            "type": "{ type?: string | null, expiration_date?: number | string | null, billet_url?: string | null, billet_barcode?: string | null, pix_code?: string | null, pix_qrcode?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.modules.list",
+      "shortPath": "modules.list",
+      "description": "List the modules of a members area.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "Subdomain of the members area, as set in its administration page"
+          },
+          {
+            "key": "is_extra",
+            "optional": true,
+            "type": "boolean",
+            "description": "Parameter to indicate if extra modules should be returned. The value true means that extra modules will be returned, false means that only main modules will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ module_id?: string | number | null, name?: string | null, sequence?: number | string | null, is_public?: boolean | null, is_extra?: boolean | null, is_extra_paid?: boolean | null, classes?: string[] | null, total_pages?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "hotmart.api.modules.listPages",
+      "shortPath": "modules.listPages",
+      "description": "List the pages of a module, with ratings, comments and release rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Module ID from modules.list"
+          },
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ page_id?: string | number | null, name?: string | null, page_order?: number | string | null, type?: string | null, published?: boolean | null, total_comments?: number | string | null, rates_average?: number | string | null, rates?: any | null, has_media?: boolean | null, driping_configs?: { liberation?: { type?: string | null, liberation_date?: string | null, liberation_days?: string | null, page_id?: string | number | null } | null, expiration?: { type?: string | null, duration_days?: string | null } | null, classes?: { id?: string | number | null, name?: string | null, default_class?: boolean | null }[] | null }[] | null, dripping_configs?: { liberation?: { type?: string | null, liberation_days?: number | string | null, liberation_date?: string | null, page_id?: string | number | null } | null, expiration?: { type?: string | null, duration_days?: number | string | null } | null, classes?: { id?: string | number | null, name?: string | null, default_class?: boolean | null }[] | null }[] | null, page_dd?: string | null }[]"
+      }
+    },
+    {
+      "path": "hotmart.api.paymentLinks.addOffer",
+      "shortPath": "paymentLinks.addOffer",
+      "description": "Add another price to a payment link. With is_main_offer true it becomes the price buyers see by default.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payment_link_ucode",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment link ucode from paymentLinks.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of your offer and how it will be displayed in your reports, checkout page and notifications. Choose a name that makes sense to you and your customers."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "Price in whole currency units, so 10.25 is 10.25"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Base currency, such as BRL, USD or EUR. The checkout converts it for the buyer"
+          },
+          {
+            "key": "is_main_offer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Make this the link's default price"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ucode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offer_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.paymentLinks.addPlan",
+      "shortPath": "paymentLinks.addPlan",
+      "description": "Add another subscription plan to a payment link, with an optional trial.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payment_link_ucode",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment link ucode from paymentLinks.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of your plan and how it will be displayed in your reports, checkout page and notifications. Choose a name that makes sense to you and your customers."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "Price in whole currency units, so 10.25 is 10.25"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Base currency, such as BRL, USD or EUR. The checkout converts it for the buyer"
+          },
+          {
+            "key": "periodicity",
+            "optional": false,
+            "type": "WEEKLY | MONTHLY | BIMONTHLY | QUARTERLY | SEMIANNUAL | ANNUAL",
+            "description": "Time between payments"
+          },
+          {
+            "key": "billing_configuration",
+            "optional": false,
+            "type": "{ billing_type: PREDETERMINATED_RECURRENCY | UNTIL_CUSTOMER_CANCELS, max_number_of_payments?: number }",
+            "description": "How often the subscriber is billed"
+          },
+          {
+            "key": "trial",
+            "optional": true,
+            "type": "{ trial_type?: FREE | TEST_DRIVE, trial_period?: number }",
+            "description": "A trial before the first payment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plan_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "plan_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ucode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.paymentLinks.chargeAmount",
+      "shortPath": "paymentLinks.chargeAmount",
+      "description": "Charge a customer's saved payment details for an amount. The payment runs in the background, so check it with sales.list or a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "Payment token Hotmart sent to your link_callback_url for this customer"
+          },
+          {
+            "key": "sck",
+            "optional": false,
+            "type": "string",
+            "description": "Your own label for this charge, such as recurrence2"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "Price in whole currency units, so 10.25 is 10.25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hotmart.api.paymentLinks.chargeOffer",
+      "shortPath": "paymentLinks.chargeOffer",
+      "description": "Charge a customer's saved payment details for an offer. The payment runs in the background, so check it with sales.list or a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "Payment token Hotmart sent to your link_callback_url for this customer"
+          },
+          {
+            "key": "sck",
+            "optional": false,
+            "type": "string",
+            "description": "Your own label for this charge, such as recurrence2"
+          },
+          {
+            "key": "offer_code",
+            "optional": false,
+            "type": "string",
+            "description": "The offer code used for billing is usually an 8-character string, such as 20q1tm6p."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hotmart.api.paymentLinks.create",
+      "shortPath": "paymentLinks.create",
+      "description": "Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers. For later charges with paymentLinks.chargeOffer or chargeAmount, set is_future_billing_allowed and link_callback_url: Hotmart sends the token there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of your link and how it will be displayed in your reports, checkout page and notifications. Choose a name that makes sense to you and your customers."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "Price in whole currency units, so 10.25 is 10.25"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Base currency, such as BRL, USD or EUR. The checkout converts it for the buyer"
+          },
+          {
+            "key": "checkout_configuration",
+            "optional": true,
+            "type": "{ is_offer_pix?: boolean, is_offer_paypal?: boolean, is_offer_balance?: boolean, is_hotmart_can_send_notification_for_buyer?: boolean, offer_billet?: { is_offer_billet?: boolean, weekdays?: string[] }, custom_thanks_page?: { purchase_approved_url?: string, purchase_waiting_payment_url?: string, purchase_under_analysis_url?: string }, is_show_coupon_option?: boolean, is_request_buyer_address?: boolean, is_request_phone_number?: boolean, is_request_id_number?: boolean }",
+            "description": "Where you define various checkout settings, such as available payment methods, thank you page redirect (coming soon), form fields (coming soon) etc."
+          },
+          {
+            "key": "link_configuration",
+            "optional": true,
+            "type": "{ link_callback_url?: string }",
+            "description": "Where you define the callback URLs to receive payment link notifications."
+          },
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ periodicity: WEEKLY | MONTHLY | BIMONTHLY | QUARTERLY | SEMIANNUAL | ANNUAL, billing_configuration: { billing_type: PREDETERMINATED_RECURRENCY | UNTIL_CUSTOMER_CANCELS, max_number_of_payments?: number }, trial?: { trial_type?: FREE | TEST_DRIVE, trial_period?: number } }",
+            "description": "Makes the link sell a subscription"
+          },
+          {
+            "key": "is_future_billing_allowed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends a payment token after the purchase, so you can charge this buyer again later. Default: false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ucode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.paymentLinks.list",
+      "shortPath": "paymentLinks.list",
+      "description": "List your payment links and their addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ ucode?: string | null, name?: string | null, url?: string | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.products.list",
+      "shortPath": "products.list",
+      "description": "List your products with their ID, ucode, status and format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique identifier (ID) of the product (7-digit number)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "DRAFT | ACTIVE | PAUSED | NOT_APPROVED | IN_REVIEW | DELETED | CHANGES_PENDING_ON_PRODUCT",
+            "description": "Product status"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "EBOOK | SOFTWARE | MOBILE_APPS | VIDEOS | AUDIOS | TEMPLATES | IMAGES | ONLINE_COURSE | SERIAL_CODES | ETICKET | ONLINE_SERVICE | ONLINE_EVENT | BUNDLE | COMMUNITY | AGENT",
+            "description": "Product format"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, ucode?: string | null, status?: string | null, created_at?: number | string | null, format?: string | null, is_subscription?: boolean | null, warranty_period?: number | string | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.products.listOffers",
+      "shortPath": "products.listOffers",
+      "description": "List a product's offers with price, code and checkout link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ucode",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ucode from products.list"
+          },
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ code?: string | null, name?: string | null, description?: string | null, price?: { value?: number | string | null, currency_code?: string | null } | null, payment_mode?: string | null, is_currency_conversion_enabled?: boolean | null, is_smart_recovery_enabled?: boolean | null, is_main_offer?: boolean | null, direct_offer_link_for_creator?: string | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.products.listPlans",
+      "shortPath": "products.listPlans",
+      "description": "List the subscription plans of a product with price and billing period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ucode",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ucode from products.list"
+          },
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ code?: string | null, name?: string | null, description?: string | null, value?: number | string | null, periodicity?: string | null, max_installments?: number | string | null, currency_code?: string | null, payment_mode?: string | null, trial_period?: number | string | null, is_subscription_recovery_enabled?: number | string | boolean | null, is_switch_plan_enabled?: number | string | boolean | null, price?: { currency_code?: string | null, value?: number | string | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.products.setBuyerEmails",
+      "shortPath": "products.setBuyerEmails",
+      "description": "Turn Hotmart's transactional emails to a product's buyers on or off. Off means buyers no longer get purchase and access emails from Hotmart.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "is_allowed_to_email_the_buyer",
+            "optional": false,
+            "type": "boolean",
+            "description": "false stops the emails"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_allowed_to_email_the_buyer",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.sales.createBankSlip",
+      "shortPath": "sales.createBankSlip",
+      "description": "Issue a new bank slip (boleto) for a sale and get its link. You must be the seller. Hotmart doesn't say what happens to the old slip.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sale code, such as HP17715690036014"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billet_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.sales.list",
+      "shortPath": "sales.list",
+      "description": "List your sales with buyer, product, price, payment and Hotmart's fee. Only APPROVED and COMPLETE sales are returned unless you filter by transaction or transaction_status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "End of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "sales_source",
+            "optional": true,
+            "type": "string",
+            "description": "SRC code used in the link on the product payment page to track the origin. E.g., pay.hotmart.com/B00000000T?src=campaignname"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "buyer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Buyer Name."
+          },
+          {
+            "key": "buyer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the buyer. You can use this information to search for specific purchases."
+          },
+          {
+            "key": "transaction_status",
+            "optional": true,
+            "type": "APPROVED | BLOCKED | CANCELLED | CHARGEBACK | COMPLETE | EXPIRED | NO_FUNDS | OVERDUE | PARTIALLY_REFUNDED | PRE_ORDER | PRINTED_BILLET | PROCESSING_TRANSACTION | PROTESTED | REFUNDED | STARTED | UNDER_ANALISYS | WAITING_PAYMENT",
+            "description": "Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "BILLET | CASH_PAYMENT | CREDIT_CARD | DIRECT_BANK_TRANSFER | DIRECT_DEBIT | FINANCED_BILLET | FINANCED_INSTALLMENT | GOOGLE_PAY | HOTCARD | HYBRID | MANUAL_TRANSFER | PAYPAL | PAYPAL_INTERNACIONAL | PICPAY | PIX | SAMSUNG_PAY | WALLET",
+            "description": "How the buyer paid"
+          },
+          {
+            "key": "offer_code",
+            "optional": true,
+            "type": "string",
+            "description": "Offer code of the product."
+          },
+          {
+            "key": "commission_as",
+            "optional": true,
+            "type": "PRODUCER | COPRODUCER | AFFILIATE",
+            "description": "The role you earned the commission in"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ product?: { name?: string | null, id?: string | number | null } | null, buyer?: { name?: string | null, ucode?: string | null, email?: string | null } | null, producer?: { name?: string | null, ucode?: string | null } | null, purchase?: { transaction?: string | null, order_date?: number | string | null, approved_date?: number | string | null, status?: string | null, recurrency_number?: number | string | null, is_subscription?: boolean | null, commission_as?: string | null, price?: { currency_code?: string | null, value?: number | string | null } | null, payment?: { method?: string | null, installments_number?: number | string | null, type?: string | null } | null, tracking?: { source?: string | null, source_sck?: string | null, external_code?: string | null } | null, warranty_expire_date?: number | string | null, offer?: { payment_mode?: string | null, code?: string | null } | null, hotmart_fee?: { fixed?: number | string | null, base?: number | string | null, percentage?: number | string | null, total?: number | string | null, currency_code?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.sales.listCommissions",
+      "shortPath": "sales.listCommissions",
+      "description": "List how each sale's commission was split between producer, co-producers and affiliates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "End of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "commission_as",
+            "optional": true,
+            "type": "PRODUCER | COPRODUCER | AFFILIATE",
+            "description": "The role you earned the commission in"
+          },
+          {
+            "key": "transaction_status",
+            "optional": true,
+            "type": "APPROVED | BLOCKED | CANCELLED | CHARGEBACK | COMPLETE | EXPIRED | NO_FUNDS | OVERDUE | PARTIALLY_REFUNDED | PRE_ORDER | PRINTED_BILLET | PROCESSING_TRANSACTION | PROTESTED | REFUNDED | STARTED | UNDER_ANALISYS | WAITING_PAYMENT",
+            "description": "Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ transaction?: string | null, product?: { name?: string | null, id?: string | number | null } | null, exchange_rate_currency_payout?: number | string | null, commissions?: { commission?: { currency_value?: string | null, value?: number | string | null } | null, user?: { ucode?: string | null, name?: string | null } | null, source?: string | null }[] | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.sales.listParticipants",
+      "shortPath": "sales.listParticipants",
+      "description": "List the people in each sale, such as buyer, producer and affiliate, with their contact details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "End of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "buyer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the buyer. You can use this data to search for purchases made by specific people."
+          },
+          {
+            "key": "sales_source",
+            "optional": true,
+            "type": "string",
+            "description": "SRC code used in the link of the product payment page to identify the origin. E.g., pay.hotmart.com/B00000000T?src=campaignname"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "buyer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Buyer Name."
+          },
+          {
+            "key": "affiliate_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the affiliate responsible for the sale (when the sale is made by an affiliate of your product)."
+          },
+          {
+            "key": "commission_as",
+            "optional": true,
+            "type": "PRODUCER | COPRODUCER | AFFILIATE",
+            "description": "The role you earned the commission in"
+          },
+          {
+            "key": "transaction_status",
+            "optional": true,
+            "type": "APPROVED | BLOCKED | CANCELLED | CHARGEBACK | COMPLETE | EXPIRED | NO_FUNDS | OVERDUE | PARTIALLY_REFUNDED | PRE_ORDER | PRINTED_BILLET | PROCESSING_TRANSACTION | PROTESTED | REFUNDED | STARTED | UNDER_ANALISYS | WAITING_PAYMENT",
+            "description": "Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ transaction?: string | null, product?: { name?: string | null, id?: string | number | null } | null, users?: { role?: string | null, user?: { ucode?: string | null, locale?: string | null, name?: string | null, trade_name?: string | null, cellphone?: string | null, phone?: string | null, email?: string | null, documents?: { value?: string | null, type?: string | null }[] | null, address?: { city?: string | null, state?: string | null, country?: string | null, zip_code?: string | null, address?: string | null, complement?: string | null, neighborhood?: string | null, number?: string | null } | null } | null }[] | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.sales.listPriceDetails",
+      "shortPath": "sales.listPriceDetails",
+      "description": "Break down what each buyer paid: base price, tax, instalment interest and coupon.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "End of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "transaction_status",
+            "optional": true,
+            "type": "STARTED | COMPLETE | PRINTED_BILLET | WAITING_PAYMENT | APPROVED | UNDER_ANALISYS | CANCELLED | PROTESTED | REFUNDED | CHARGEBACK | BLOCKED | OVERDUE | EXPIRED | PARTIALLY_REFUNDED",
+            "description": "Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "BILLET | CASH_PAYMENT | CREDIT_CARD | DIRECT_BANK_TRANSFER | DIRECT_DEBIT | FINANCED_BILLET | FINANCED_INSTALLMENT | GOOGLE_PAY | HOTCARD | HYBRID | MANUAL_TRANSFER | PAYPAL | PAYPAL_INTERNACIONAL | PICPAY | PIX | SAMSUNG_PAY | WALLET",
+            "description": "How the buyer paid"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ transaction?: string | null, product?: { name?: string | null, id?: string | number | null } | null, base?: { currency_code?: string | null, value?: number | string | null } | null, total?: { currency_code?: string | null, value?: number | string | null } | null, vat?: { currency_code?: string | null, value?: number | string | null } | null, fee?: { currency_code?: string | null, value?: number | string | null } | null, coupon?: { code?: string | null, value?: number | string | null } | null, real_conversion_rate?: number | string | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.sales.refund",
+      "shortPath": "sales.refund",
+      "description": "Refund a sale to the buyer. The sale must be approved or complete, out of any trial, and inside its refund period (30 days when an affiliate sold it). BACS and SEPA payments can't be refunded here.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sale code, such as HP17715690036014"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hotmart.api.sales.summarize",
+      "shortPath": "sales.summarize",
+      "description": "Add up commission per currency for the sales that match your filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "End of the period, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "sales_source",
+            "optional": true,
+            "type": "string",
+            "description": "SRC code used in the link of the product payment page to identify the origin. E.g., pay.hotmart.com/B00000000T?src=campaignname"
+          },
+          {
+            "key": "affiliate_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the affiliate responsible for the sale (when the sale is made by an affiliate of your product)."
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "BILLET | CASH_PAYMENT | CREDIT_CARD | DIRECT_BANK_TRANSFER | DIRECT_DEBIT | FINANCED_BILLET | FINANCED_INSTALLMENT | GOOGLE_PAY | HOTCARD | HYBRID | MANUAL_TRANSFER | PAYPAL | PAYPAL_INTERNACIONAL | PICPAY | PIX | SAMSUNG_PAY | WALLET",
+            "description": "How the buyer paid"
+          },
+          {
+            "key": "offer_code",
+            "optional": true,
+            "type": "string",
+            "description": "Offer code of the product being sold."
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "transaction_status",
+            "optional": true,
+            "type": "APPROVED | BLOCKED | CANCELLED | CHARGEBACK | COMPLETE | EXPIRED | NO_FUNDS | OVERDUE | PARTIALLY_REFUNDED | PRE_ORDER | PRINTED_BILLET | PROCESSING_TRANSACTION | PROTESTED | REFUNDED | STARTED | UNDER_ANALISYS | WAITING_PAYMENT",
+            "description": "Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ total_items?: number | string | null, total_value?: { currency_code?: string | null, value?: number | string | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.students.getProgress",
+      "shortPath": "students.getProgress",
+      "description": "List the lessons of one student and which ones they completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Student ID from students.list"
+          },
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "Subdomain of the members area, as set in its administration page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lessons",
+            "optional": false,
+            "type": "{ page_id?: string | number | null, page_name?: string | null, module_name?: string | null, is_module_extra?: boolean | null, is_completed?: boolean | null, completed_date?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.students.list",
+      "shortPath": "students.list",
+      "description": "List the students of a members area with their role, progress and last visit. Filter by all or part of an email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": false,
+            "type": "string",
+            "description": "Subdomain of the members area, as set in its administration page"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Parameter that can be sent in the request for the data of a specific student by email. The value can be the complete email or part of it."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ user_id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, last_access_date?: number | string | null, first_access_date?: number | string | null, locale?: string | null, plus_access?: string | null, progress?: { completed_percentage?: number | string | null, total?: number | string | null, completed?: number | string | null } | null, status?: string | null, purchase_date?: number | string | null, access_count?: number | string | null, is_deletable?: boolean | null, class_id?: string | number | null, type?: string | null, engagement?: string | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.cancel",
+      "shortPath": "subscriptions.cancel",
+      "description": "Cancel one subscription. Hotmart emails the subscriber unless send_mail is false.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string | number",
+            "description": "Subscriber code from subscriptions.list"
+          },
+          {
+            "key": "send_mail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email the subscriber about the cancellation. Hotmart sends it unless this is false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_recurrence",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "date_last_recurrence",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_next_charge",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "due_day",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "trial_period",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interval_type_between_charges",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "interval_between_charges",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_charge_cycles",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "activation_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shopper",
+            "optional": true,
+            "type": "{ email?: string | null, phone?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.cancelMany",
+      "shortPath": "subscriptions.cancelMany",
+      "description": "Cancel several subscriptions. Hotmart emails each subscriber unless send_mail is false. Read fail_subscriptions for any that weren't canceled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string[]",
+            "description": "Subscriber codes from subscriptions.list"
+          },
+          {
+            "key": "send_mail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email the subscriber about the cancellation. Hotmart sends it unless this is false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success_subscriptions",
+            "optional": true,
+            "type": "{ status?: string | null, subscriber_code?: string | null, creation_date?: string | null, current_recurrence?: number | string | null, date_last_recurrence?: string | null, date_next_charge?: string | null, due_day?: number | string | null, trial_period?: number | string | null, interval_type_between_charges?: string | null, interval_between_charges?: number | string | null, max_charge_cycles?: number | string | null, activation_date?: string | null, shopper?: { email?: string | null, phone?: string | null } | null }[] | null"
+          },
+          {
+            "key": "fail_subscriptions",
+            "optional": true,
+            "type": "{ status?: string | null, error?: string | null, subscriber_code?: string | null, creation_date?: string | null, current_recurrence?: number | string | null, date_last_recurrence?: string | null, date_next_charge?: string | null, due_day?: number | string | null, trial_period?: number | string | null, interval_type_between_charges?: string | null, interval_between_charges?: number | string | null, max_charge_cycles?: number | string | null, activation_date?: string | null, shopper?: { email?: string | null, phone?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.changeBillingDay",
+      "shortPath": "subscriptions.changeBillingDay",
+      "description": "Change the day of the month an active or overdue subscription is billed on. It takes effect after the next charge that is already scheduled, and isn't possible during a trial.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string | number",
+            "description": "Subscriber code from subscriptions.list"
+          },
+          {
+            "key": "due_day",
+            "optional": false,
+            "type": "number",
+            "description": "Day of the month, 1 to 31"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List subscriptions by product, plan, status, subscriber or date. Without dates, Hotmart looks at the last 30 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string[]",
+            "description": "Plan names"
+          },
+          {
+            "key": "plan_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique ID of the subscription plan."
+          },
+          {
+            "key": "accession_date",
+            "optional": true,
+            "type": "number",
+            "description": "Subscribed from this time, in milliseconds since 1970 UTC. Default: 30 days ago"
+          },
+          {
+            "key": "end_accession_date",
+            "optional": true,
+            "type": "number",
+            "description": "Subscribed until this time, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(ACTIVE | INACTIVE | DELAYED | CANCELLED_BY_CUSTOMER | CANCELLED_BY_SELLER | CANCELLED_BY_ADMIN | STARTED | OVERDUE)[]",
+            "description": "Any of these statuses"
+          },
+          {
+            "key": "subscriber_code",
+            "optional": true,
+            "type": "string",
+            "description": "Subscriber code from subscriptions.list"
+          },
+          {
+            "key": "subscriber_email",
+            "optional": true,
+            "type": "string",
+            "description": "Shows the subscriber's email."
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "trial",
+            "optional": true,
+            "type": "boolean",
+            "description": "Shows whether the subscription you are looking for has a trial period or not. Some subscriptions may have a trial period at the beginning."
+          },
+          {
+            "key": "cancelation_date",
+            "optional": true,
+            "type": "number",
+            "description": "Canceled from this time, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_cancelation_date",
+            "optional": true,
+            "type": "number",
+            "description": "Canceled until this time, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "date_next_charge",
+            "optional": true,
+            "type": "number",
+            "description": "Next charge from this time, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "end_date_next_charge",
+            "optional": true,
+            "type": "number",
+            "description": "Next charge until this time, in milliseconds since 1970 UTC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ subscriber_code?: number | string | string | null, subscription_id?: string | number | null, status?: string | null, accession_date?: number | string | null, end_accession_date?: number | string | null, request_date?: number | string | null, date_next_charge?: number | string | null, trial?: boolean | null, transaction?: string | null, plan?: { name?: string | null, id?: string | number | null, recurrency_period?: number | string | null, max_charge_cycles?: number | string | null } | null, product?: { id?: string | number | null, name?: string | null, ucode?: string | null } | null, price?: { value?: number | string | null, currency_code?: string | null } | null, subscriber?: { name?: string | null, email?: string | null, ucode?: string | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ total_results?: number | string | null, next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.listPlanOptions",
+      "shortPath": "subscriptions.listPlanOptions",
+      "description": "List the plans subscribers can be moved to. Pass subscriber codes, a product, or offer codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_codes",
+            "optional": true,
+            "type": "string[]",
+            "description": "List with subscribers' unique codes."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "offer_codes",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of product's offer codes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ subscriber_code?: string | null, status?: string | null, date_next_charge?: number | string | null, recurrency?: { number?: number | string | null } | null, product?: { name?: string | null } | null, subscriber?: { name?: string | null, email?: string | null } | null, plans?: { name?: string | null, frequency_recurrence_days?: string | null, max_charge_cycles?: string | number | string | null, offer?: { code?: string | null } | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.listPurchases",
+      "shortPath": "subscriptions.listPurchases",
+      "description": "List every payment one subscriber has made.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string | number",
+            "description": "Subscriber code from subscriptions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transaction?: string | null, approved_date?: number | string | null, payment_engine?: string | null, status?: string | null, price?: { value?: number | string | null, currency_code?: string | null } | null, payment_type?: string | null, payment_method?: string | null, recurrency_number?: number | string | null, under_warranty?: boolean | null, purchase_subscription?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.listTransactions",
+      "shortPath": "subscriptions.listTransactions",
+      "description": "List the recurring payments of your subscriptions, paid and unpaid, with offer, subscriber and next retry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string",
+            "description": "Sale code, such as HP17715690036014"
+          },
+          {
+            "key": "subscriber_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the buyer involved in the transaction."
+          },
+          {
+            "key": "subscriber_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the buyer involved in the transaction."
+          },
+          {
+            "key": "billing_type",
+            "optional": true,
+            "type": "string",
+            "description": "The type of transaction indicates whether the subscriber_code is SUBSCRIPTION, SMART_INSTALLMENT or SMART_RECOVERY. This is mutually exclusive, i.e. the same subscription_id can only be one of the options."
+          },
+          {
+            "key": "subscription_status",
+            "optional": true,
+            "type": "string",
+            "description": "Status of the subscription. STARTED: the first payment is charged but not confirmed. INACTIVE: that payment is overdue. ACTIVE: the latest payment is up to date"
+          },
+          {
+            "key": "recurrency_status",
+            "optional": true,
+            "type": "PAID | NOT_PAID | CLAIMED | REFUNDED | CHARGEBACK",
+            "description": "Describes the current payment status of a subscription"
+          },
+          {
+            "key": "purchase_status",
+            "optional": true,
+            "type": "string",
+            "description": "Describes the status of a transaction."
+          },
+          {
+            "key": "transaction_date",
+            "optional": true,
+            "type": "number",
+            "description": "Start date of the filtered period. The date must be in milliseconds, from 1970-01-01 00:00:00 UTC."
+          },
+          {
+            "key": "end_transaction_date",
+            "optional": true,
+            "type": "number",
+            "description": "End date of the filtered period. The date must be in milliseconds, from 1970-01-01 00:00:00 UTC."
+          },
+          {
+            "key": "offer_code",
+            "optional": true,
+            "type": "string",
+            "description": "The offer key is a subscription identifier. This can change if the subscription plan changes."
+          },
+          {
+            "key": "purchase_payment_type",
+            "optional": true,
+            "type": "BILLET | CASH_PAYMENT | CREDIT_CARD | DIRECT_BANK_TRANSFER | DIRECT_DEBIT | FINANCED_BILLET | FINANCED_INSTALLMENT | GOOGLE_PAY | HOTCARD | HYBRID | MANUAL_TRANSFER | PAYPAL | PAYPAL_INTERNACIONAL | PICPAY | PIX | SAMSUNG_PAY | WALLET",
+            "description": "Type of payment method chosen by the buyer during the purchase"
+          },
+          {
+            "key": "subscriber_code",
+            "optional": true,
+            "type": "string",
+            "description": "Subscriber code from subscriptions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ subscription_id?: string | number | null, last_update?: number | string | null, subscriber_code?: string | null, status?: string | null, billing_type?: string | null, adoption_date?: number | string | null, date_next_charge?: number | string | null, last_recurrency_start_date?: number | string | null, cancellation_date?: number | string | null, max_cycles?: number | string | null, last_recurrency_number?: number | string | null, has_unpaid_recurrency?: boolean | null, has_credit_card_change?: boolean | null, is_paid_anticipation?: boolean | null, is_paid_negotiation?: boolean | null, product?: { id?: string | number | null, name?: string | null } | null, trial_info?: { trial?: boolean | null, trial_period?: number | string | null, trial_end?: number | string | null } | null, plan?: { name?: string | null, recurrency_period?: number | string | null, recurrency_type?: string | null, coupon_code?: string | null, offer?: { key?: string | null, description?: string | null, code?: string | null } | null } | null, recurrency?: { status?: string | null, number?: number | string | null, start_datetime?: number | string | null, payment_delay_days?: number | string | null, transaction_type?: string | null, number_list?: number | string | string | null, transaction_sequence?: number | string | null, is_current_purchase?: boolean | null, has_retry?: boolean | null, scheduled_retry?: number | string | null, payment_delays_days?: number | string | null } | null, purchase?: { transaction?: string | null, order_date?: number | string | null, approved_date?: number | string | null, status?: string | null, payment?: { payment_type?: string | null, credit_card_flag?: string | null, refusal_message?: string | null, refund_chargeback_date?: number | string | null, pix_expiration_date?: number | string | null, billet_expiration_date?: number | string | null, billet_reprint_code?: string | null, billet_recovery_type?: string | null } | null, installment?: { installment_type?: string | null, installment_number?: number | string | null } | null, price?: { currency?: string | null, value?: number | string | null, total_value?: number | string | null } | null, commission?: { conversion_rate?: number | string | null, currency?: string | null, original_value?: number | string | null, original_paid_value?: number | string | null, producer_value?: number | string | null, producer_paid_value?: number | string | null } | null } | null, subscriber?: { id?: string | number | null, name?: string | null, email?: string | null, phone_ddd?: string | null, phone?: string | null } | null, producer?: { name?: string | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.reactivate",
+      "shortPath": "subscriptions.reactivate",
+      "description": "Email the subscriber a request to reactivate a canceled or overdue subscription. It resumes once they accept, and with charge true they are charged then.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string | number",
+            "description": "Subscriber code from subscriptions.list"
+          },
+          {
+            "key": "charge",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether to charge buyers again when reactivating subscriptions. It generates a new charge if you mark it as true, by default its value is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "interval_between_charges",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "shopper",
+            "optional": true,
+            "type": "{ email?: string | null, phone?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.reactivateMany",
+      "shortPath": "subscriptions.reactivateMany",
+      "description": "Email several subscribers a request to reactivate. Each subscription resumes once they accept, and with charge true they are charged then. Read fail_subscriptions for any that weren't reactivated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string[]",
+            "description": "Subscriber codes from subscriptions.list"
+          },
+          {
+            "key": "charge",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether to charge buyers again when reactivating subscriptions. It generates a new charge if you mark it as true, by default its value is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success_subscriptions",
+            "optional": true,
+            "type": "{ status?: string | null, subscriber_code?: string | null, creation_date?: string | null, interval_between_charges?: number | string | null, shopper?: { email?: string | null, phone?: string | null } | null }[] | null"
+          },
+          {
+            "key": "fail_subscriptions",
+            "optional": true,
+            "type": "{ status?: string | null, error?: string | null, subscriber_code?: string | null, creation_date?: string | null, interval_between_charges?: number | string | null, shopper?: { email?: string | null, phone?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.summarize",
+      "shortPath": "subscriptions.summarize",
+      "description": "List each subscription's lifetime, plan and latest recurring payment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Product ID from products.list"
+          },
+          {
+            "key": "subscriber_code",
+            "optional": true,
+            "type": "string",
+            "description": "Subscriber code from subscriptions.list"
+          },
+          {
+            "key": "accession_date",
+            "optional": true,
+            "type": "number",
+            "description": "Subscribed from this time, in milliseconds since 1970 UTC. Default: 30 days ago"
+          },
+          {
+            "key": "end_accession_date",
+            "optional": true,
+            "type": "number",
+            "description": "Subscribed until this time, in milliseconds since 1970 UTC"
+          },
+          {
+            "key": "date_next_charge",
+            "optional": true,
+            "type": "number",
+            "description": "Next charge from this time, in milliseconds since 1970 UTC"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ subscriber_code?: number | string | string | null, subscription_id?: string | number | null, status?: string | null, lifetime?: number | string | null, accession_date?: number | string | null, end_accession_date?: number | string | null, trial?: boolean | null, plan?: { name?: string | null, recurrency_period?: number | string | null } | null, product?: { id?: string | number | null, name?: string | null } | null, offer?: { code?: string | null } | null, last_recurrency?: { number?: number | string | null, request_date?: number | string | null, status?: string | null, transaction_number?: number | string | null, billing_type?: string | null } | null, unpaid_recurrencies?: { number?: number | string | null, charge_date?: number | string | null }[] | null, subscriber?: { name?: string | null, id?: string | number | null, email?: string | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ next_page_token?: string | null, prev_page_token?: string | null, results_per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.subscriptions.switchPlan",
+      "shortPath": "subscriptions.switchPlan",
+      "description": "Move a subscriber to another plan of the product, by its offer code from subscriptions.listPlanOptions. Check status in the reply: SUCCESS or ERROR.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": false,
+            "type": "string",
+            "description": "Subscriber code from subscriptions.list"
+          },
+          {
+            "key": "offer_code",
+            "optional": false,
+            "type": "string",
+            "description": "Code of the new plan you want to switch to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "offer_code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.tickets.getEvent",
+      "shortPath": "tickets.getEvent",
+      "description": "Get an event's name, dates and ticket batches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a product in the Event Ticket format"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | number | null } | null"
+          },
+          {
+            "key": "start_event_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_event_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lots",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hotmart.api.tickets.listParticipants",
+      "shortPath": "tickets.listParticipants",
+      "description": "List an event's tickets with buyer, participant and check-in status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a product in the Event Ticket format"
+          },
+          {
+            "key": "max_results",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return on one page"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "page_info.next_page_token or prev_page_token from the previous reply"
+          },
+          {
+            "key": "buyer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Buyer's email address."
+          },
+          {
+            "key": "participant_email",
+            "optional": true,
+            "type": "string",
+            "description": "Participant's email address."
+          },
+          {
+            "key": "last_update",
+            "optional": true,
+            "type": "number",
+            "description": "Date the ticket data was last updated. The date must be in milliseconds, from 1970-01-01 00:00:00 UTC."
+          },
+          {
+            "key": "id_lot",
+            "optional": true,
+            "type": "number",
+            "description": "Sequential ID representing the batch of the ticket. It may also represent a ticket's category as defined by the event creator."
+          },
+          {
+            "key": "ticket_status",
+            "optional": true,
+            "type": "SOLD | INVITE | INVITE_CANCELED | REFUNDED | CHARGEBACK | EXCLUDED | AVAILABLE | RESERVED",
+            "description": "RESERVED is awaiting payment, EXCLUDED is deleted, AVAILABLE has no participant yet"
+          },
+          {
+            "key": "ticket_type",
+            "optional": true,
+            "type": "PAID | FREE | ALL",
+            "description": "Paid tickets, free invitations, or both"
+          },
+          {
+            "key": "checkin_status",
+            "optional": true,
+            "type": "PENDING | PARTIAL | CONCLUDED | ALL",
+            "description": "Whether the participant checked in"
+          },
+          {
+            "key": "id_eticket",
+            "optional": true,
+            "type": "number",
+            "description": "Sequential ticket ID that can be used for internal control."
+          },
+          {
+            "key": "ticket_qr_code",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ticket code, which is randomly generated. It is represented by the QR Code displayed on the ticket and can be used for participant entry control at the event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ buyer?: { ucode?: string | null, name?: string | null, email?: string | null } | null, participant?: { id?: string | number | null, name?: string | null, email?: string | null, document?: string | null, phone?: string | number | string | null } | null, eticket?: { ticket_qr_code?: string | null, current_update?: number | string | null, checkin_status?: string | null, is_blocked?: boolean | null, ticket_status?: string | null, ticket_type?: string | null, id?: string | number | null, checkin_url?: string | null } | null, lot?: { id?: string | number | null, name?: string | null } | null, product?: { id?: string | number | null, name?: string | null } | null }[]"
+          },
+          {
+            "key": "page_info",
+            "optional": true,
+            "type": "{ results_per_page?: number | string | null, next_page_token?: string | null, total_results?: number | string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "hotmart.webhooks.club.firstAccess",
+      "shortPath": "club.firstAccess",
+      "description": "A student opened the members area for the first time.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CLUB_FIRST_ACCESS"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: CLUB_FIRST_ACCESS, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        club: {\n            firstAccess: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.club.moduleCompleted",
+      "shortPath": "club.moduleCompleted",
+      "description": "A student finished a module.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CLUB_MODULE_COMPLETED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: CLUB_MODULE_COMPLETED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        club: {\n            moduleCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.order.fulfillmentRequested",
+      "shortPath": "order.fulfillmentRequested",
+      "description": "An order with physical products is ready to be prepared and shipped.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ORDER_FULFILLMENT"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: ORDER_FULFILLMENT, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        order: {\n            fulfillmentRequested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.approved",
+      "shortPath": "purchase.approved",
+      "description": "A payment was approved.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_APPROVED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_APPROVED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            approved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.bankSlipCreated",
+      "shortPath": "purchase.bankSlipCreated",
+      "description": "A bank slip, Pix or similar is waiting for payment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_BILLET_PRINTED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_BILLET_PRINTED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            bankSlipCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.canceled",
+      "shortPath": "purchase.canceled",
+      "description": "A purchase was canceled, for example because the card was refused.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_CANCELED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_CANCELED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.cartAbandoned",
+      "shortPath": "purchase.cartAbandoned",
+      "description": "A visitor left the checkout without buying.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_OUT_OF_SHOPPING_CART"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_OUT_OF_SHOPPING_CART, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            cartAbandoned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.chargeback",
+      "shortPath": "purchase.chargeback",
+      "description": "The buyer disputed the charge with their bank.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_CHARGEBACK"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_CHARGEBACK, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            chargeback: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.completed",
+      "shortPath": "purchase.completed",
+      "description": "A purchase passed its guarantee period and can't be refunded any more.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_COMPLETE"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_COMPLETE, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.delayed",
+      "shortPath": "purchase.delayed",
+      "description": "A payment is overdue.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_DELAYED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_DELAYED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            delayed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.expired",
+      "shortPath": "purchase.expired",
+      "description": "A bank slip or Pix expired unpaid.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_EXPIRED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_EXPIRED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            expired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.refunded",
+      "shortPath": "purchase.refunded",
+      "description": "A purchase was refunded.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_REFUNDED"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_REFUNDED, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            refunded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.purchase.refundRequested",
+      "shortPath": "purchase.refundRequested",
+      "description": "The buyer asked for a refund.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "PURCHASE_PROTEST"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: PURCHASE_PROTEST, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        purchase: {\n            refundRequested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.subscription.canceled",
+      "shortPath": "subscription.canceled",
+      "description": "A subscription was canceled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "SUBSCRIPTION_CANCELLATION"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: SUBSCRIPTION_CANCELLATION, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        subscription: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.subscription.chargeDateChanged",
+      "shortPath": "subscription.chargeDateChanged",
+      "description": "A subscription's billing day changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "UPDATE_SUBSCRIPTION_CHARGE_DATE"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: UPDATE_SUBSCRIPTION_CHARGE_DATE, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        subscription: {\n            chargeDateChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "hotmart.webhooks.subscription.planSwitched",
+      "shortPath": "subscription.planSwitched",
+      "description": "A subscriber moved to another plan.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "SWITCH_PLAN"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "productIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriberCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "moduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: SWITCH_PLAN, eventId: string | number, createdAt?: number | string | null, transaction?: string | null, status?: string | null, productId?: string | number | null, productIds?: (string | number)[], offerCode?: string | null, subscriberCode?: string | null, subscriptionId?: string | number | null, planId?: string | number | null, moduleId?: string | number | null, recurrenceNumber?: number | string | null }",
+      "usageExample": "hotmart({\n    webhookHooks: {\n        subscription: {\n            planSwitched: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
