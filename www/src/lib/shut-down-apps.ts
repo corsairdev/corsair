@@ -66,7 +66,7 @@ const SHUT_DOWN_APPS: Readonly<Record<string, ShutDownApp>> = {
 				id: 'x-login',
 				question: 'I gave TwitterAPI.io my X login. What should I do?',
 				answer:
-					"Change your X password, log out of every session you don't recognize, and turn two-factor authentication off and on again to get a new secret.",
+					"Change your X password and log out of every session you don't recognize. Then turn two-factor authentication off and straight back on, so X gives you a new secret. Check that it shows as on before you leave the settings.",
 			},
 		],
 	},
