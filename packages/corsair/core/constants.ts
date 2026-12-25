@@ -788,6 +788,7 @@ export const BaseProviders = [
 	'inngest',
 	'invoiceninja',
 	'jobtread',
+	'jumpseller',
 	'kisi',
 	'karbon',
 	'krisp',
@@ -2704,6 +2705,7 @@ export const ProviderDisplayNames = {
 	inngest: 'Inngest',
 	invoiceninja: 'Invoice Ninja',
 	jobtread: 'JobTread',
+	jumpseller: 'Jumpseller',
 	kisi: 'Kisi',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
@@ -4627,6 +4629,7 @@ export type AllProviders =
 	| 'inngest'
 	| 'invoiceninja'
 	| 'jobtread'
+	| 'jumpseller'
 	| 'kisi'
 	| 'karbon'
 	| 'krisp'
