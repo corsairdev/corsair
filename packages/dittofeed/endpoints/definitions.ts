@@ -380,10 +380,12 @@ export const broadcastConfig = z.strictObject({
 	errorHandling: z.enum(['PauseOnError', 'SkipOnError']).optional(),
 });
 
+// Sent as text either way.
+const ownId = z.union([id, z.number()]);
 const who = {
-	userId: id.optional(),
-	anonymousId: id.optional(),
-	messageId: id.optional(),
+	userId: ownId.optional(),
+	anonymousId: ownId.optional(),
+	messageId: ownId.optional(),
 	timestamp: z.string().optional(),
 	// Traits, properties and context hold whatever the customer sends.
 	context: z.record(z.string(), z.unknown()).optional(),
@@ -406,12 +408,13 @@ export const batchItem = z
 		z.strictObject({
 			type: z.literal('group'),
 			...who,
-			groupId: id,
+			groupId: ownId,
 			assigned: z.boolean().optional(),
 			traits: own,
 		}),
 	])
 	.refine(
-		({ userId, anonymousId }) => Boolean(userId) !== Boolean(anonymousId),
+		({ userId, anonymousId }) =>
+			(userId === undefined) !== (anonymousId === undefined),
 		'Give userId or anonymousId',
 	);

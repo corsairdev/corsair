@@ -367,7 +367,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Send a template to users right away. With subscriptionGroupId, people who are not subscribed are skipped. Without it everyone gets the message, also who unsubscribed, so leave it out only for messages people need, such as receipts. Look at the type of each result.',
+			'Send a template to users right away. With subscriptionGroupId, people who are not subscribed are skipped. ignoreSubscriptions true sends to everyone, also who unsubscribed, so use it only for messages people need, such as receipts. Give one of the two. Look at the type of each result.',
 	},
 	'subscriptionGroups.list': {
 		method: 'GET',

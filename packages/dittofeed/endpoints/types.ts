@@ -242,7 +242,8 @@ export const dittofeedEndpointInputSchemas = {
 				.describe('More about the circumstances, such as the device.'),
 		})
 		.refine(
-			({ userId, anonymousId }) => Boolean(userId) !== Boolean(anonymousId),
+			({ userId, anonymousId }) =>
+				(userId === undefined) !== (anonymousId === undefined),
 			'Give userId or anonymousId',
 		),
 	'events.track': z
@@ -273,7 +274,8 @@ export const dittofeedEndpointInputSchemas = {
 				.describe('More about the circumstances, such as the device.'),
 		})
 		.refine(
-			({ userId, anonymousId }) => Boolean(userId) !== Boolean(anonymousId),
+			({ userId, anonymousId }) =>
+				(userId === undefined) !== (anonymousId === undefined),
 			'Give userId or anonymousId',
 		),
 	'events.group': z
@@ -302,7 +304,8 @@ export const dittofeedEndpointInputSchemas = {
 				.describe('More about the circumstances, such as the device.'),
 		})
 		.refine(
-			({ userId, anonymousId }) => Boolean(userId) !== Boolean(anonymousId),
+			({ userId, anonymousId }) =>
+				(userId === undefined) !== (anonymousId === undefined),
 			'Give userId or anonymousId',
 		),
 	'events.batch': z.strictObject({

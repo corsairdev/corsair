@@ -103,6 +103,24 @@ test('sends events with a write key and an id of their own', async () => {
 	const { batch } = body();
 	expect(batch[0].messageId).toBe('m1');
 	expect(batch[1].messageId).toHaveLength(36);
+	replies = { [KEYS]: json([key]), 'POST /api/public/apps/batch': none() };
+	await send(options, 'events.batch', {
+		batch: [{ type: 'group', userId: 7, groupId: 8, messageId: 9 }],
+	});
+	expect(body().batch).toEqual([
+		{ type: 'group', userId: '7', groupId: '8', messageId: '9' },
+	]);
+	replies = { [KEYS]: json([key]), 'POST /api/public/apps/identify': none() };
+	await send(options, 'events.identify', {
+		anonymousId: 0,
+		messageId: 'm',
+		traits: { userId: 5 },
+	});
+	expect(body()).toEqual({
+		anonymousId: '0',
+		messageId: 'm',
+		traits: { userId: 5 },
+	});
 });
 test.each([[[]], [[{ writeKeyName: 'web' }]]])(
 	'sends no event when the write keys are %j',
@@ -457,6 +475,10 @@ test('hides what a webhook was called with', async () => {
 			events[2],
 		],
 	});
+	replies = { [get('/events/')]: json({ events: {}, count: 3 }) };
+	await expect(send(options, 'events.list', {})).rejects.toThrow(
+		'the answer has no list of events',
+	);
 });
 test('keeps webhooks out of the file of messages', async () => {
 	const file = () =>

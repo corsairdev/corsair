@@ -201,12 +201,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'events.identify':
 		case 'events.track':
 		case 'events.group':
-			return event({ messageId: randomUUID(), ...given(args) });
+			return event({ messageId: randomUUID(), ...given(texts(args)) });
 		case 'events.batch':
 			return event({
 				batch: list(args.batch).map((one) => ({
 					messageId: randomUUID(),
-					...given(one),
+					...given(texts(one)),
 				})),
 			});
 		case 'userProperties.create':
@@ -346,6 +346,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		}
 		case 'events.list': {
 			const reply = Object(await call());
+			if (!Array.isArray(reply.events))
+				throw new Error(`Dittofeed ${id}: the answer has no list of events.`);
 			return { ...reply, events: list(reply.events).map(sent) };
 		}
 		case 'analysis.getChart':
@@ -370,6 +372,18 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return call();
 	}
 }
+
+/** Dittofeed takes ids as text. */
+const texts = (values: Loose) =>
+	Object.fromEntries(
+		Object.entries(values).map(([name, value]) => [
+			name,
+			/^(user|anonymous|message|group)Id$/.test(name) &&
+			typeof value === 'number'
+				? String(value)
+				: value,
+		]),
+	);
 
 /** Without the values that were left out, so they do not replace others. */
 const given = (values: Loose) =>
