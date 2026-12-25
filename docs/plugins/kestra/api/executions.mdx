@@ -1,0 +1,1437 @@
+---
+title: "Kestra API: Executions"
+sidebarTitle: "Executions"
+description: "Kestra API reference for Executions: 21 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelApproval
+
+`executions.cancelApproval`
+
+Withdraws an approval request without a decision.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.executions.cancelApproval({ execution_id: '3eg6pakJZDG3rBrVVEO25r', task_run_id: '15LfCIr3SRBoVLL8xmeKPu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_run_id` | `string` | Yes | Task run of the approval: the paused one in taskRunList of executions.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  duration?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeStatus
+
+`executions.changeStatus`
+
+Gives an execution that ended another end status. No task runs, but flows that wait for this one can start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.changeStatus({ execution_id: '3eg6pakJZDG3rBrVVEO25r', status: 'SUCCESS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `status` | `SUCCESS \| WARNING \| FAILED \| CANCELLED \| SKIPPED` | Yes | The new end status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  duration?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeTaskStatus
+
+`executions.changeTaskStatus`
+
+Gives a task of an execution that ended another status, and runs the tasks after it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.changeTaskStatus({ execution_id: '3eg6pakJZDG3rBrVVEO25r', task_run_id: '15LfCIr3SRBoVLL8xmeKPu', status: 'SUCCESS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_run_id` | `string` | Yes | Task run: the id of the task in taskRunList of executions.get |
+| `status` | `SUCCESS \| WARNING \| FAILED` | Yes | The new status of the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkInputs
+
+`executions.checkInputs`
+
+Checks inputs against a flow without starting it, and lists the inputs it takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.executions.checkInputs({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `revision` | `number` | No | Revision of the flow. Left out, the newest |
+| `inputs` | `Record<string, JsonValue>` | No | Values by name. Left out, only the list of inputs with their defaults |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputs` | `JsonValue \| null` | No | — |
+| `checks` | `JsonValue[] \| null` | No | — |
+| `unknown_inputs` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`executions.delete`
+
+Deletes an execution that ended, with its logs, metrics and files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.executions.delete({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## forceRun
+
+`executions.forceRun`
+
+Runs an execution now that is scheduled, queued or paused, past limits on how many may run at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.forceRun({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `scheduleDate` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null,
+  duration?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    endDate?: string | number | null,
+    startDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`executions.get`
+
+Gives one execution with the status of each task.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.executions.get({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  duration?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAverageDuration
+
+`executions.getAverageDuration`
+
+Tells how long the recent executions of a flow took on average, in milliseconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.executions.getAverageDuration({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avgDurationMs` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## interruptTask
+
+`executions.interruptTask`
+
+Stops one running task and ends it as failed or cancelled. The execution goes on from there as the flow says.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.interruptTask({ execution_id: '3eg6pakJZDG3rBrVVEO25r', task_run_id: '15LfCIr3SRBoVLL8xmeKPu', status: 'FAILED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_run_id` | `string` | Yes | The task run that runs now, from executions.get |
+| `status` | `FAILED \| CANCELLED` | Yes | How the task ends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## kill
+
+`executions.kill`
+
+Stops an execution for good, in the middle of its tasks. What the tasks did already stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.executions.kill({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `include_subflows` | `boolean` | No | Whether the executions it started are stopped too. Left out, true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+| `trigger` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  duration?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatest
+
+`executions.listLatest`
+
+Gives the last execution of each named flow. A flow that never ran is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.executions.listLatest({
+	flows: [{ namespace: 'shop.orders', flow_id: 'release' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flows` | `JsonValue[]` | Yes | The flows |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  flowId?: string | number | null,
+  namespace?: string | number | null,
+  startDate?: string | number | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`executions.pause`
+
+Pauses a running execution. The task that runs now still ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.pause({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  duration?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`executions.replay`
+
+Starts a new execution from an old one, from the first task or from a chosen one. The old one stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.replay({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_run_id` | `string` | No | Start from this task run, from executions.get. Tasks before it keep their result. Left out, from the first task |
+| `revision` | `number` | No | Revision of the flow to run. Left out, the one of the old execution |
+| `inputs` | `Record<string, JsonValue>` | No | New values by name. When this is given, every input that is left out takes the default of the flow and not its old value |
+| `files` | `JsonValue[]` | No | Files for inputs of type FILE |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reschedule
+
+`executions.reschedule`
+
+Moves an execution that waits for its start date to another date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.reschedule({ execution_id: '3eg6pakJZDG3rBrVVEO25r', schedule_date: '2027-01-15T08:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `schedule_date` | `string` | Yes | The new start, in the future |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `scheduleDate` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restart
+
+`executions.restart`
+
+Runs a failed execution again from the task that failed, as the same execution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.restart({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    startDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`executions.resume`
+
+Lets a paused execution go on, with the inputs its pause asks for. An approval is decided with executions.review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.resume({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `inputs` | `Record<string, JsonValue>` | No | Values by name for what the pause asks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null,
+  duration?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`executions.review`
+
+Approves or denies an approval task in the name of this user. After an approval the execution goes on right away.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.executions.review({ execution_id: '3eg6pakJZDG3rBrVVEO25r', task_run_id: '15LfCIr3SRBoVLL8xmeKPu', decision: 'approve' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_run_id` | `string` | Yes | Task run of the approval: the paused one in taskRunList of executions.get |
+| `decision` | `approve \| deny` | Yes | The decision |
+| `comment` | `string` | No | Comment that is kept with the decision |
+| `inputs` | `Record<string, JsonValue>` | No | Values by name for what the approval asks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    startDate?: string | number | null,
+    duration?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`executions.search`
+
+Lists executions, newest first, with their status and inputs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.executions.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Only this namespace |
+| `include_children` | `boolean` | No | true also looks in the namespaces below it |
+| `flow_id` | `string` | No | Only this flow |
+| `states` | `(CREATED \| SUBMITTED \| RUNNING \| PAUSING \| PAUSED \| QUEUED \| RESTARTED \| RETRYING \| KILLING \| BREAKPOINT \| SUCCESS \| WARNING \| FAILED \| KILLED \| CANCELLED \| SKIPPED \| RETRIED \| RESUBMITTED)[]` | No | Only executions in one of these states |
+| `labels` | `JsonValue[]` | No | Only executions with all of these labels |
+| `q` | `string` | No | Text in the id, namespace or flow |
+| `started_after` | `string` | No | Only executions that started at this time or later |
+| `started_before` | `string` | No | Only executions that started before this time |
+| `parent_execution_id` | `string` | No | Only executions that this one started |
+| `sort` | `newest \| oldest` | No | Left out, newest |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  namespace?: string | number | null,
+  flowId?: string | number | null,
+  flowRevision?: number | string | null,
+  lastTaskRun?: {
+    taskId?: string | number | null,
+    attempts?: number | string | null
+  } | null,
+  labels?: {
+    key?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  originalId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  inputs?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`executions.start`
+
+Starts a flow: all its tasks run with these inputs. Names of inputs are checked first. Follow it with executions.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.start({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `inputs` | `Record<string, JsonValue>` | No | Values by name. Inputs that are left out take their default |
+| `files` | `JsonValue[]` | No | Files for inputs of type FILE |
+| `labels` | `JsonValue[]` | No | Labels for this execution |
+| `revision` | `number` | No | Revision of the flow to run. Left out, the newest |
+| `schedule_date` | `string` | No | Start it at this time instead of now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null,
+  duration?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    startDate?: string | number | null,
+    duration?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unqueue
+
+`executions.unqueue`
+
+Takes an execution out of the queue and runs it, past the limit on how many may run at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.executions.unqueue({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  startDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLabels
+
+`executions.updateLabels`
+
+Adds, changes or takes off labels of an execution that ended. Other labels stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.kestra.api.executions.updateLabels({
+	execution_id: '3eg6pakJZDG3rBrVVEO25r',
+	set: [{ key: 'team', value: 'lyon' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `set` | `JsonValue[]` | No | Labels to add, or to give another value |
+| `remove` | `string[]` | No | Names of labels to take off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `flowRevision` | `number \| string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `originalId` | `string \| number \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `inputs` | `JsonValue \| null` | No | — |
+| `variables` | `JsonValue \| null` | No | — |
+| `taskRunList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  current?: string | number | null,
+  duration?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskRunList full type">
+
+```text
+{
+  id?: string | number | null,
+  taskId?: string | number | null,
+  state?: {
+    current?: string | number | null,
+    duration?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null
+  } | null,
+  attempts?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

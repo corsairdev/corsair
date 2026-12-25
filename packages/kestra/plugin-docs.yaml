@@ -1,0 +1,374 @@
+displayName: Kestra
+domain: kestra.io
+description: Start and follow flows in your Kestra, read their logs, outputs and metrics, decide approvals, and
+  manage flows, triggers, backfills, namespace files and key-value pairs.
+category: developer
+readmeAuthLine: 'In the open source edition, use the email and password you sign in to Kestra with. In the Enterprise
+  Edition and in Kestra Cloud, leave the user name empty and use an API token: make one for a service account under
+  Administration > IAM > Service Accounts, with only the rights the agent needs. The tenant is main in the open
+  source edition, and else the id that stands after /ui/ in the address bar. The server address is the one you open
+  Kestra at, such as https://kestra.example.org. It has to be reachable over HTTPS from the internet.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://kestra.example.org
+    tenant:
+      optional: true
+      label: Tenant, main when left empty
+      placeholder: main
+    username:
+      optional: true
+      label: User name, empty with an API token
+      placeholder: kim@example.org
+    api_key:
+      required: true
+      label: Password, or API token
+      placeholder: The password you sign in with
+  check:
+    op: flows.search
+    args:
+      size: 1
+overviewNote: 'In the open source edition, use the email and password you sign in to Kestra with. In the Enterprise
+  Edition and in Kestra Cloud, leave the user name empty and use an API token: make one for a service account under
+  Administration > IAM > Service Accounts, with only the rights the agent needs. The tenant is main in the open
+  source edition, and else the id that stands after /ui/ in the address bar. The server address is the one you open
+  Kestra at, such as https://kestra.example.org. It has to be reachable over HTTPS from the internet.
+
+
+  Tested with Kestra 2.1.2, open source edition. One connection works in one tenant. Lists give 25 rows at a time
+  unless size says more, and total counts them all. Values in inputs, outputs and variables whose name says password,
+  token, secret or API key are shown as [hidden], as are inputs of type SECRET. Webhook keys and passwords in the
+  source of a flow are shown as __hidden_1_1__, and flows.update puts the real value back.
+
+
+  [Kestra API reference](https://kestra.io/docs/api-reference/open-source)'
+examples:
+  read:
+    path: executions.search
+    title: List failed executions
+    args:
+      namespace: shop.orders
+      states:
+      - FAILED
+      started_after: '2026-12-24T08:00:00Z'
+  write:
+    path: executions.start
+    title: Start a flow
+    args:
+      namespace: shop.orders
+      flow_id: release
+      inputs:
+        city: Lyon
+apiExamples:
+  server.getInfo:
+    args: {}
+  expressions.listFilters:
+    args: {}
+  expressions.listFunctions:
+    args: {}
+  plugins.list:
+    args: {}
+  plugins.get:
+    args:
+      type: io.kestra.plugin.core.log.Log
+  concurrencyLimits.list:
+    args: {}
+  concurrencyLimits.get:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  executions.listLatest:
+    args:
+      flows:
+      - namespace: shop.orders
+        flow_id: release
+  executions.getAverageDuration:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  executions.search:
+    args: {}
+  executions.get:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.delete:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.cancelApproval:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      task_run_id: 15LfCIr3SRBoVLL8xmeKPu
+  executions.changeStatus:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      status: SUCCESS
+  executions.forceRun:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.interruptTask:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      task_run_id: 15LfCIr3SRBoVLL8xmeKPu
+      status: FAILED
+  executions.kill:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.updateLabels:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      set:
+      - key: team
+        value: lyon
+  executions.pause:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.replay:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.reschedule:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      schedule_date: '2027-01-15T08:00:00Z'
+  executions.restart:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.resume:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  executions.review:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      task_run_id: 15LfCIr3SRBoVLL8xmeKPu
+      decision: approve
+  executions.changeTaskStatus:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      task_run_id: 15LfCIr3SRBoVLL8xmeKPu
+      status: SUCCESS
+  executions.unqueue:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  outputs.downloadFile:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      path: kestra:///shop/orders/release/executions/3eg6pakJZDG3rBrVVEO25r/orders.csv
+  outputs.previewFile:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      path: kestra:///shop/orders/release/executions/3eg6pakJZDG3rBrVVEO25r/orders.csv
+  executions.start:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  executions.checkInputs:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  flows.create:
+    args:
+      source: "id: release\nnamespace: shop.orders\ntasks:\n  - id: tell\n    type: io.kestra.plugin.core.log.Log\n\
+        \    message: Shipped\n"
+  flows.listDeprecated:
+    args: {}
+  flows.setEnabled:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      enabled: false
+  flows.search:
+    args: {}
+  flows.searchSource:
+    args:
+      q: kv(
+  flows.validate:
+    args:
+      source: "id: release\nnamespace: shop.orders\ntasks:\n  - id: tell\n    type: io.kestra.plugin.core.log.Log\n\
+        \    message: Shipped\n"
+  flows.get:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  flows.update:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      revision: 2
+      source: "id: release\nnamespace: shop.orders\ntasks:\n  - id: tell\n    type: io.kestra.plugin.core.log.Log\n\
+        \    message: Shipped\n"
+  flows.restoreRevision:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      revision: 1
+  flows.delete:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  flows.listDependencies:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  flows.listRevisions:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  flows.deleteRevisions:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      revisions:
+      - 1
+  keyValues.list:
+    args: {}
+  logs.search:
+    args: {}
+  logs.listForExecution:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  logs.deleteForExecution:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  logs.deleteForFlow:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  metrics.aggregate:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      metric: orders
+  metrics.listNames:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  metrics.listForExecution:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  namespaces.search:
+    args: {}
+  flows.listNamespaceDependencies:
+    args:
+      namespace: shop.orders
+  files.read:
+    args:
+      namespace: shop.orders
+      path: /scripts/clean.py
+  files.write:
+    args:
+      namespace: shop.orders
+      path: /scripts/clean.py
+      text: 'print(''clean'')
+
+        '
+  files.move:
+    args:
+      namespace: shop.orders
+      from: /scripts/clean.py
+      to: /old/clean.py
+  files.delete:
+    args:
+      namespace: shop.orders
+      path: /scripts/clean.py
+  files.deleteFolder:
+    args:
+      namespace: shop.orders
+      path: /scripts
+  files.listFolder:
+    args:
+      namespace: shop.orders
+  files.createFolder:
+    args:
+      namespace: shop.orders
+      path: /reports
+  files.listRevisions:
+    args:
+      namespace: shop.orders
+      path: /scripts/clean.py
+  files.search:
+    args:
+      namespace: shop.orders
+      q: clean
+  files.getInfo:
+    args:
+      namespace: shop.orders
+      path: /scripts/clean.py
+  secrets.listInherited:
+    args:
+      namespace: shop.orders
+  keyValues.listInherited:
+    args:
+      namespace: shop.orders
+  keyValues.get:
+    args:
+      namespace: shop.orders
+      key: city
+  keyValues.set:
+    args:
+      namespace: shop.orders
+      key: city
+      value: Paris
+  keyValues.delete:
+    args:
+      namespace: shop.orders
+      key: city
+  outputs.get:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  outputs.listTasks:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+  outputs.getTask:
+    args:
+      execution_id: 3eg6pakJZDG3rBrVVEO25r
+      task_run_id: 15LfCIr3SRBoVLL8xmeKPu
+  secrets.list:
+    args: {}
+  triggers.createBackfill:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+      start: '2026-12-01T00:00:00Z'
+      end: '2026-12-08T00:00:00Z'
+  triggers.deleteBackfill:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+  triggers.pauseBackfill:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+  triggers.resumeBackfill:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+  triggers.search:
+    args: {}
+  triggers.setEnabled:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+      enabled: false
+  triggers.listForFlow:
+    args:
+      namespace: shop.orders
+      flow_id: release
+  triggers.restart:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+  triggers.unlock:
+    args:
+      namespace: shop.orders
+      flow_id: release
+      trigger_id: nightly
+  server.getUsage:
+    args: {}

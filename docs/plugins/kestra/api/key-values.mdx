@@ -1,0 +1,204 @@
+---
+title: "Kestra API: Key Values"
+sidebarTitle: "Key Values"
+description: "Kestra API reference for Key Values: 5 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`keyValues.delete`
+
+Deletes a key and its value.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.keyValues.delete({ namespace: 'shop.orders', key: 'city' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `key` | `string` | Yes | Key, from keyValues.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`keyValues.get`
+
+Gives the value of one key.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.keyValues.get({ namespace: 'shop.orders', key: 'city' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `key` | `string` | Yes | Key, from keyValues.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `value` | `JsonValue \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`keyValues.list`
+
+Lists the keys of the key-value store, without their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.keyValues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Only this namespace |
+| `include_children` | `boolean` | No | true also looks in the namespaces below it |
+| `q` | `string` | No | Text in the key |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  namespace?: string | number | null,
+  key?: string | number | null,
+  revision?: number | string | null,
+  creationDate?: string | number | null,
+  updateDate?: string | number | null,
+  description?: string | number | null,
+  expirationDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInherited
+
+`keyValues.listInherited`
+
+Lists the keys a namespace gets from the namespaces above it, without their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.keyValues.listInherited({ namespace: 'shop.orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  namespace?: string | number | null,
+  key?: string | number | null,
+  revision?: number | string | null,
+  description?: string | number | null,
+  creationDate?: string | number | null,
+  updateDate?: string | number | null,
+  expirationDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`keyValues.set`
+
+Saves a value under a key, for flows to read. A value that is there is replaced, with its description and end date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.keyValues.set({ namespace: 'shop.orders', key: 'city', value: 'Paris' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `key` | `string` | Yes | Key |
+| `value` | `string \| number \| boolean \| JsonValue[] \| Record<string, JsonValue>` | Yes | Text, number, true or false, or a list or object. Text stays text, also when it looks like a date or number |
+| `description` | `string` | No | What it is for. Left out, a description that was there is gone |
+| `expires_in` | `number` | No | Seconds until it goes away. Left out, it stays, also when the old value had an end |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

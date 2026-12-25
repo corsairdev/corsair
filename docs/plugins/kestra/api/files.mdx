@@ -1,0 +1,367 @@
+---
+title: "Kestra API: Files"
+sidebarTitle: "Files"
+description: "Kestra API reference for Files: 10 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`files.createFolder`
+
+Creates a folder in the files of a namespace.
+
+**Risk:** `write`
+
+```ts
+await corsair.kestra.api.files.createFolder({ namespace: 'shop.orders', path: '/reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | Folder to make, starting with / |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Deletes one file with its revisions. Folders that are empty after it go too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.files.delete({ namespace: 'shop.orders', path: '/scripts/clean.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | File, starting with / |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteFolder
+
+`files.deleteFolder`
+
+Deletes a folder with everything in it. Folders above it that are empty after it go too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kestra.api.files.deleteFolder({ namespace: 'shop.orders', path: '/scripts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | Folder, starting with / |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getInfo
+
+`files.getInfo`
+
+Gives the size and times of a file or folder of a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.files.getInfo({ namespace: 'shop.orders', path: '/scripts/clean.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | File or folder, starting with / |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+| `lastModifiedTime` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listFolder
+
+`files.listFolder`
+
+Lists what is in a folder of the files of a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.files.listFolder({ namespace: 'shop.orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `/ \| string` | No | Folder, starting with /. Left out, the top one |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | number | null,
+  size?: number | string | null,
+  fileName?: string | number | null,
+  lastModifiedTime?: number | string | null,
+  creationTime?: number | string | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRevisions
+
+`files.listRevisions`
+
+Lists the saved revisions of a file. files.read gives one of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.files.listRevisions({ namespace: 'shop.orders', path: '/scripts/clean.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | File, starting with / |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  revision?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`files.move`
+
+Moves or renames a file or folder. Flows that use the old path no longer find it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.files.move({ namespace: 'shop.orders', from: '/scripts/clean.py', to: '/old/clean.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `from` | `string` | Yes | File or folder to move |
+| `to` | `string` | Yes | Its new path. Nothing may be there yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## read
+
+`files.read`
+
+Reads a file of a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.files.read({ namespace: 'shop.orders', path: '/scripts/clean.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | File, starting with / |
+| `revision` | `number` | No | Revision, from files.listRevisions. Left out, the newest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## search
+
+`files.search`
+
+Finds files of a namespace by text in their path. / gives all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.files.search({ namespace: 'shop.orders', q: 'clean' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `q` | `string` | Yes | Text in the path |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## write
+
+`files.write`
+
+Writes a file of a namespace, with folders that are missing. Replaces what is in it, as a new revision, and flows use it from their next execution on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.files.write({ namespace: 'shop.orders', path: '/scripts/clean.py', text: 'print(\'clean\')\n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `path` | `string` | Yes | File, starting with / |
+| `text` | `string` | No | The text to put in the file |
+| `file` | `string \| object` | No | The file, in place of text. An archive is stored as it is |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+

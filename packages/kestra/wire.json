@@ -1,0 +1,1317 @@
+[
+  {
+    "id": "server.getInfo",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/configs",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "uuid": "1upt4vU6iBucQt5EymLDsh",
+      "version": "2.1.2",
+      "edition": "OSS",
+      "commitId": "1746798",
+      "chartDefaultDuration": "P30D",
+      "flowTemplate": "",
+      "commitDate": "2026-12-22T13:17:11Z",
+      "isCustomDashboardsEnabled": false,
+      "isAnonymousUsageEnabled": false,
+      "isUiAnonymousUsageEnabled": false,
+      "preview": { "initial": 100, "max": 5000 },
+      "systemNamespace": "system",
+      "hiddenLabelsPrefixes": ["system.", "internal."],
+      "isAiEnabled": true,
+      "isAiApiKeyConfigured": true,
+      "isBasicAuthInitialized": true,
+      "isBasicAuthManagedByConfig": true,
+      "pluginsHash": 0,
+      "isPluginAutoInstallEnabled": true,
+      "isPluginEndpointsEnabled": true,
+      "isMcpServerEnabled": false
+    },
+    "risk": "read",
+    "expected": {
+      "version": "2.1.2",
+      "edition": "OSS",
+      "commitDate": "2026-12-22T13:17:11Z",
+      "isCustomDashboardsEnabled": false,
+      "systemNamespace": "system",
+      "hiddenLabelsPrefixes": ["system.", "internal."],
+      "isPluginAutoInstallEnabled": true
+    }
+  },
+  {
+    "id": "expressions.listFilters",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/pebble/filters",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": ["abbreviate", "abs", "base64decode"],
+    "risk": "read"
+  },
+  {
+    "id": "expressions.listFunctions",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/pebble/functions",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [
+      {
+        "name": "dataURL",
+        "arguments": [
+          { "name": "path", "defaultValue": "'a/namespace/file'" },
+          { "name": "namespace", "defaultValue": "flow.namespace" },
+          { "name": "revision" }
+        ],
+        "deprecated": false
+      },
+      {
+        "name": "dayOfMonth",
+        "arguments": [{ "name": "date" }],
+        "deprecated": false
+      },
+      {
+        "name": "dayOfWeek",
+        "arguments": [{ "name": "date" }],
+        "deprecated": false
+      }
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "plugins.get",
+    "args": { "type": "io.kestra.plugin.core.log.Log" },
+    "method": "GET",
+    "path": "/api/v1/plugins/io.kestra.plugin.core.log.Log",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "markdown": "---\ntitle: Log\neditLink: false\ndescription: \"Emit log entries from a flow.\"\nicon: PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KCjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2lpXzBfMSkiPgoKPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjFfaV8wXzEpIj4KPHBhdGggZD0iTTAgMjBDMCA4Ljk1NDMxIDguOTU0MzEgMCAyMCAwSDYwQzcxLjA0NTcgMCA4MCA4Ljk1NDMxIDgwIDIwVjYwQz",
+      "schema": {
+        "properties": {
+          "$schema": "https://json-schema.org/draft/2019-09/schema",
+          "properties": {
+            "assets": {
+              "$ref": "#/$defs/io.kestra.core.models.assets.AssetsDeclaration",
+              "description": "Assets this task consumes as inputs or produces as outputs, for lineage tracking and the asset graph (Enterprise Edition). A flow declaring this property on a task is rejected in the open-source edition.",
+              "$dynamic": false,
+              "$group": "advanced",
+              "$required": false
+            },
+            "level": {
+              "type": "string",
+              "enum": ["ERROR", "WARN", "INFO"],
+              "title": "The level on which the message should be logged. Note that this is different from the core `logLevel` property which sets the minimum log level to be persisted in the backend database. The `level` property is used to determine the log level of the message emitted by the Log task, while `logLevel` is used to filter which logs should be stored in the backend. Both properties can be used together to ",
+              "default": "INFO",
+              "$dynamic": true,
+              "$required": false
+            },
+            "message": {
+              "title": "One or more message(s) to be sent to the backend as logs",
+              "description": "It can be a string or an array of strings.",
+              "$dynamic": true,
+              "anyOf": [
+                { "type": "string" },
+                { "type": "array", "items": { "type": "string" } }
+              ],
+              "$required": true
+            }
+          },
+          "required": ["message"],
+          "title": "Emit log entries from a flow.",
+          "description": "Render one or many messages (strings or arrays) and write them to the task log at a specified level.\n\nUses the same templating engine as other tasks, so you can interpolate variables or secrets. The `level` property sets the severity of the emitted entry; the flow-level `logLevel` setting still controls which entries are persisted, so align both when troubleshooting missing logs.",
+          "$examples": [
+            {
+              "full": true,
+              "code": "id: send_logs\nnamespace: company.team\n\ntasks:\n  - id: hello\n    type: io.kestra.plugin.core.log.Log\n    level: DEBUG\n    message: \"{{ task.id }} started at {{ taskrun.startDate }}\"\n",
+              "lang": "yaml",
+              "title": "Log a DEBUG level message containing expressions."
+            },
+            {
+              "full": true,
+              "code": "id: hello_world\nnamespace: company.team\n\ntasks:\n  - id: greeting\n    type: io.kestra.plugin.core.log.Log\n    message:\n      - Kestra team wishes you a great day 👋\n      - If you need some help, reach out via Slack",
+              "lang": "yaml",
+              "title": "Log one or more messages to the console."
+            }
+          ]
+        },
+        "outputs": {
+          "$schema": "https://json-schema.org/draft/2019-09/schema"
+        },
+        "definitions": {
+          "io.kestra.core.models.assets.Custom": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "anyOf": [
+                  { "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*" },
+                  { "pattern": ".*(\\{\\{.*\\}\\}|\\{%.*%\\}).*" }
+                ],
+                "$required": true
+              },
+              "type": {
+                "type": "string",
+                "title": "Custom asset type",
+                "markdownDescription": "Any type that no asset plugin provides: the asset is stored with this type as is.",
+                "minLength": 1,
+                "$required": true
+              },
+              "assetActions": {
+                "title": "The day-2 actions offered on this asset, each backing onto a flow.",
+                "description": "Assets and flows are decoupled, and actions edited from the UI or the API are not written back to the flow. When `assetActions` is declared in a flow, the actions stored on the asset are replaced by the declared ones on each execution, and edits made from the UI or the API are overwritten. When it is omitted, the stored actions are kept. It's up to you to manage the actions of an asset either as c",
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/io.kestra.core.models.flows.FlowAction"
+                },
+                "$required": false
+              },
+              "description": { "type": "string", "$required": false },
+              "displayName": { "type": "string", "$required": false },
+              "metadata": {
+                "type": "object",
+                "default": {},
+                "$required": false
+              },
+              "namespace": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "anyOf": [
+                  { "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*" },
+                  { "pattern": ".*(\\{\\{.*\\}\\}|\\{%.*%\\}).*" }
+                ],
+                "$required": false
+              },
+              "partOf": {
+                "$ref": "#/$defs/io.kestra.core.models.assets.AssetRelationRef",
+                "title": "The asset this one is part of.",
+                "description": "At most one parent. Parent depth is limited by the service layer, not by this model.",
+                "$required": false
+              },
+              "related": {
+                "title": "Assets related to this one.",
+                "description": "Declaration only: turned into RELATED relations when the asset is written, and not persisted on the asset by the platform.",
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/io.kestra.core.models.assets.AssetRelationRef"
+                },
+                "$required": false
+              }
+            },
+            "required": ["id", "type"]
+          },
+          "io.kestra.core.models.flows.FlowAction": {
+            "type": "object",
+            "properties": {
+              "flowId": {
+                "type": "string",
+                "title": "The id of the flow backing this action.",
+                "minLength": 1,
+                "$required": true
+              },
+              "namespace": {
+                "type": "string",
+                "title": "The namespace of the flow backing this action.",
+                "minLength": 1,
+                "$required": true
+              },
+              "label": {
+                "type": "string",
+                "title": "The label displayed on this action.",
+                "$required": false
+              },
+              "when": {
+                "title": "The conditions under which this action is offered.",
+                "description": "All conditions must hold, and an action without conditions is always offered. A field the resource does not have reads as null, so `NOT_EQUAL_TO`, `NOT_IN` and `NOT_CONTAINS` hold on it. A field is read as `status`, `namespace` or `metadata.<key>` on an asset.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/io.kestra.core.models.FieldCondition"
+                },
+                "$required": false
+              }
+            },
+            "required": ["flowId", "namespace"]
+          },
+          "io.kestra.core.models.assets.AssetRelationRef": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "The id of the referenced asset.",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*",
+                "$required": true
+              },
+              "namespace": {
+                "type": "string",
+                "title": "The namespace of the referenced asset, informational: asset ids are unique per tenant.",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*",
+                "$required": false
+              },
+              "role": {
+                "type": "string",
+                "title": "The role this asset plays in the relation, for example primary or backup.",
+                "maxLength": 100,
+                "$required": false
+              }
+            },
+            "required": ["id"],
+            "title": "A reference to another asset of the same tenant."
+          },
+          "io.kestra.core.models.assets.AssetsDeclaration": {
+            "type": "object",
+            "properties": {
+              "assetFailureBehavior": {
+                "type": "string",
+                "enum": ["IGNORE", "FAIL", "WARN"],
+                "title": "Asset failure behavior",
+                "description": "Behavior applied to the task state when a declared asset fails to render, emit, or be persisted (e.g. a lock conflict): FAIL escalates it to FAILED, WARN (default) warns it if it would otherwise succeed, IGNORE leaves the state untouched.",
+                "$dynamic": true,
+                "$required": false
+              },
+              "enableAuto": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.",
+                    "$dynamic": true
+                  },
+                  {
+                    "type": "string",
+                    "description": "Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.",
+                    "$dynamic": true
+                  }
+                ],
+                "description": "Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.",
+                "$required": false
+              },
+              "inputs": {
+                "description": "The assets consumed as inputs.",
+                "$dynamic": true,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/io.kestra.core.models.assets.AssetIdentifier",
+                  "$dynamic": true
+                },
+                "$required": false
+              },
+              "outputs": {
+                "description": "The assets produced as outputs.",
+                "$dynamic": true,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/io.kestra.core.models.assets.Custom",
+                  "$dynamic": true
+                },
+                "$required": false
+              }
+            }
+          },
+          "io.kestra.core.models.FieldCondition": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "title": "The field this condition reads.",
+                "minLength": 1,
+                "$required": true
+              },
+              "operator": {
+                "type": "string",
+                "enum": ["CONTAINS", "ENDS_WITH", "EQUAL_TO"],
+                "title": "How the field is compared to the value.",
+                "$required": true
+              },
+              "value": {
+                "title": "The value the field is compared to.",
+                "description": "A list for `IN` and `NOT_IN`, ignored by `IS_NULL` and `IS_NOT_NULL`.",
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ],
+                "$required": false
+              }
+            },
+            "required": ["field", "operator"],
+            "title": "A condition on one field of a resource."
+          },
+          "io.kestra.core.models.assets.AssetIdentifier": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "$required": true },
+              "type": { "type": "string", "$required": false }
+            },
+            "required": ["id"]
+          }
+        }
+      }
+    },
+    "risk": "read",
+    "expected": {
+      "properties": {
+        "$schema": "https://json-schema.org/draft/2019-09/schema",
+        "properties": {
+          "assets": {
+            "$ref": "#/$defs/io.kestra.core.models.assets.AssetsDeclaration",
+            "description": "Assets this task consumes as inputs or produces as outputs, for lineage tracking and the asset graph (Enterprise Edition). A flow declaring this property on a task is rejected in the open-source edition.",
+            "$dynamic": false,
+            "$group": "advanced",
+            "$required": false
+          },
+          "level": {
+            "type": "string",
+            "enum": ["ERROR", "WARN", "INFO"],
+            "title": "The level on which the message should be logged. Note that this is different from the core `logLevel` property which sets the minimum log level to be persisted in the backend database. The `level` property is used to determine the log level of the message emitted by the Log task, while `logLevel` is used to filter which logs should be stored in the backend. Both properties can be used together to ",
+            "default": "INFO",
+            "$dynamic": true,
+            "$required": false
+          },
+          "message": {
+            "title": "One or more message(s) to be sent to the backend as logs",
+            "description": "It can be a string or an array of strings.",
+            "$dynamic": true,
+            "anyOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" } }
+            ],
+            "$required": true
+          }
+        },
+        "required": ["message"],
+        "title": "Emit log entries from a flow.",
+        "description": "Render one or many messages (strings or arrays) and write them to the task log at a specified level.\n\nUses the same templating engine as other tasks, so you can interpolate variables or secrets. The `level` property sets the severity of the emitted entry; the flow-level `logLevel` setting still controls which entries are persisted, so align both when troubleshooting missing logs.",
+        "$examples": [
+          {
+            "full": true,
+            "code": "id: send_logs\nnamespace: company.team\n\ntasks:\n  - id: hello\n    type: io.kestra.plugin.core.log.Log\n    level: DEBUG\n    message: \"{{ task.id }} started at {{ taskrun.startDate }}\"\n",
+            "lang": "yaml",
+            "title": "Log a DEBUG level message containing expressions."
+          },
+          {
+            "full": true,
+            "code": "id: hello_world\nnamespace: company.team\n\ntasks:\n  - id: greeting\n    type: io.kestra.plugin.core.log.Log\n    message:\n      - Kestra team wishes you a great day 👋\n      - If you need some help, reach out via Slack",
+            "lang": "yaml",
+            "title": "Log one or more messages to the console."
+          }
+        ]
+      },
+      "outputs": { "$schema": "https://json-schema.org/draft/2019-09/schema" },
+      "definitions": {
+        "io.kestra.core.models.assets.Custom": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150,
+              "anyOf": [
+                { "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*" },
+                { "pattern": ".*(\\{\\{.*\\}\\}|\\{%.*%\\}).*" }
+              ],
+              "$required": true
+            },
+            "type": {
+              "type": "string",
+              "title": "Custom asset type",
+              "markdownDescription": "Any type that no asset plugin provides: the asset is stored with this type as is.",
+              "minLength": 1,
+              "$required": true
+            },
+            "assetActions": {
+              "title": "The day-2 actions offered on this asset, each backing onto a flow.",
+              "description": "Assets and flows are decoupled, and actions edited from the UI or the API are not written back to the flow. When `assetActions` is declared in a flow, the actions stored on the asset are replaced by the declared ones on each execution, and edits made from the UI or the API are overwritten. When it is omitted, the stored actions are kept. It's up to you to manage the actions of an asset either as c",
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/io.kestra.core.models.flows.FlowAction"
+              },
+              "$required": false
+            },
+            "description": { "type": "string", "$required": false },
+            "displayName": { "type": "string", "$required": false },
+            "metadata": { "type": "object", "default": {}, "$required": false },
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150,
+              "anyOf": [
+                { "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*" },
+                { "pattern": ".*(\\{\\{.*\\}\\}|\\{%.*%\\}).*" }
+              ],
+              "$required": false
+            },
+            "partOf": {
+              "$ref": "#/$defs/io.kestra.core.models.assets.AssetRelationRef",
+              "title": "The asset this one is part of.",
+              "description": "At most one parent. Parent depth is limited by the service layer, not by this model.",
+              "$required": false
+            },
+            "related": {
+              "title": "Assets related to this one.",
+              "description": "Declaration only: turned into RELATED relations when the asset is written, and not persisted on the asset by the platform.",
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/io.kestra.core.models.assets.AssetRelationRef"
+              },
+              "$required": false
+            }
+          },
+          "required": ["id", "type"]
+        },
+        "io.kestra.core.models.flows.FlowAction": {
+          "type": "object",
+          "properties": {
+            "flowId": {
+              "type": "string",
+              "title": "The id of the flow backing this action.",
+              "minLength": 1,
+              "$required": true
+            },
+            "namespace": {
+              "type": "string",
+              "title": "The namespace of the flow backing this action.",
+              "minLength": 1,
+              "$required": true
+            },
+            "label": {
+              "type": "string",
+              "title": "The label displayed on this action.",
+              "$required": false
+            },
+            "when": {
+              "title": "The conditions under which this action is offered.",
+              "description": "All conditions must hold, and an action without conditions is always offered. A field the resource does not have reads as null, so `NOT_EQUAL_TO`, `NOT_IN` and `NOT_CONTAINS` hold on it. A field is read as `status`, `namespace` or `metadata.<key>` on an asset.",
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/io.kestra.core.models.FieldCondition"
+              },
+              "$required": false
+            }
+          },
+          "required": ["flowId", "namespace"]
+        },
+        "io.kestra.core.models.assets.AssetRelationRef": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "The id of the referenced asset.",
+              "minLength": 1,
+              "maxLength": 150,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*",
+              "$required": true
+            },
+            "namespace": {
+              "type": "string",
+              "title": "The namespace of the referenced asset, informational: asset ids are unique per tenant.",
+              "minLength": 1,
+              "maxLength": 150,
+              "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*",
+              "$required": false
+            },
+            "role": {
+              "type": "string",
+              "title": "The role this asset plays in the relation, for example primary or backup.",
+              "maxLength": 100,
+              "$required": false
+            }
+          },
+          "required": ["id"],
+          "title": "A reference to another asset of the same tenant."
+        },
+        "io.kestra.core.models.assets.AssetsDeclaration": {
+          "type": "object",
+          "properties": {
+            "assetFailureBehavior": {
+              "type": "string",
+              "enum": ["IGNORE", "FAIL", "WARN"],
+              "title": "Asset failure behavior",
+              "description": "Behavior applied to the task state when a declared asset fails to render, emit, or be persisted (e.g. a lock conflict): FAIL escalates it to FAILED, WARN (default) warns it if it would otherwise succeed, IGNORE leaves the state untouched.",
+              "$dynamic": true,
+              "$required": false
+            },
+            "enableAuto": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "description": "Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.",
+                  "$dynamic": true
+                },
+                {
+                  "type": "string",
+                  "description": "Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.",
+                  "$dynamic": true
+                }
+              ],
+              "description": "Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.",
+              "$required": false
+            },
+            "inputs": {
+              "description": "The assets consumed as inputs.",
+              "$dynamic": true,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/io.kestra.core.models.assets.AssetIdentifier",
+                "$dynamic": true
+              },
+              "$required": false
+            },
+            "outputs": {
+              "description": "The assets produced as outputs.",
+              "$dynamic": true,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/io.kestra.core.models.assets.Custom",
+                "$dynamic": true
+              },
+              "$required": false
+            }
+          }
+        },
+        "io.kestra.core.models.FieldCondition": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "title": "The field this condition reads.",
+              "minLength": 1,
+              "$required": true
+            },
+            "operator": {
+              "type": "string",
+              "enum": ["CONTAINS", "ENDS_WITH", "EQUAL_TO"],
+              "title": "How the field is compared to the value.",
+              "$required": true
+            },
+            "value": {
+              "title": "The value the field is compared to.",
+              "description": "A list for `IN` and `NOT_IN`, ignored by `IS_NULL` and `IS_NOT_NULL`.",
+              "anyOf": [
+                { "type": "string" },
+                { "type": "number" },
+                { "type": "boolean" }
+              ],
+              "$required": false
+            }
+          },
+          "required": ["field", "operator"],
+          "title": "A condition on one field of a resource."
+        },
+        "io.kestra.core.models.assets.AssetIdentifier": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "$required": true },
+            "type": { "type": "string", "$required": false }
+          },
+          "required": ["id"]
+        }
+      }
+    }
+  },
+  {
+    "id": "concurrencyLimits.get",
+    "args": { "namespace": "shop.orders", "flow_id": "release" },
+    "method": "GET",
+    "path": "/api/v1/main/concurrency-limit/shop.orders/release",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "tenantId": "main",
+      "namespace": "shop.rmy2xhp8g",
+      "flowId": "release",
+      "running": 1
+    },
+    "risk": "read"
+  },
+  {
+    "id": "executions.getAverageDuration",
+    "args": { "namespace": "shop.orders", "flow_id": "release" },
+    "method": "GET",
+    "path": "/api/v1/main/executions/namespaces/shop.orders/flows/release/average-duration",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "avgDurationMs": 688, "count": 2 },
+    "risk": "read"
+  },
+  {
+    "id": "executions.get",
+    "args": { "execution_id": "3eg6pakJZDG3rBrVVEO25r" },
+    "method": "GET",
+    "path": "/api/v1/main/executions/3eg6pakJZDG3rBrVVEO25r",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "tenantId": "main",
+      "id": "1yj3LMteKW876IgSMx42pr",
+      "namespace": "shop.rmy2xhp8g",
+      "flowId": "release",
+      "flowRevision": 4,
+      "taskRunList": [
+        {
+          "id": "25B9ipdinP6Wu2zv3WGHHF",
+          "taskId": "ask",
+          "attempts": [
+            {
+              "state": {
+                "current": "RUNNING",
+                "histories": [
+                  { "state": "CREATED", "date": "2026-12-25T11:50:00.398024Z" },
+                  { "state": "RUNNING", "date": "2026-12-25T11:50:00.398029Z" }
+                ],
+                "startDate": "2026-12-25T11:50:00.398024Z"
+              }
+            }
+          ],
+          "state": {
+            "current": "PAUSED",
+            "histories": [
+              { "state": "CREATED", "date": "2026-12-25T11:50:00.352253Z" },
+              { "state": "RUNNING", "date": "2026-12-25T11:50:00.398042Z" },
+              { "state": "PAUSED", "date": "2026-12-25T11:50:00.451037Z" }
+            ],
+            "duration": "PT0.098784S",
+            "startDate": "2026-12-25T11:50:00.352253Z",
+            "endDate": "2026-12-25T11:50:00.451037Z"
+          }
+        }
+      ],
+      "inputs": {
+        "pin": {
+          "value": "AdlLOe9Rg0mRCc51ebd3HELLJRZKkTz5TX3GhSdstSM7cdT6PGM=",
+          "type": "io.kestra.datatype:aes_encrypted"
+        },
+        "city": "Lyon",
+        "count": 7,
+        "orders": "kestra:///shop/rmy2xhp8g/release/executions/1yj3LMteKW876IgSMx42pr/inputs/orders/orders.csv"
+      },
+      "labels": [
+        { "key": "team", "value": "lyon" },
+        { "key": "run", "value": "a:b" },
+        { "key": "system.from", "value": "api" }
+      ],
+      "variables": { "api_token": "varsecret1", "shop": 42 },
+      "state": {
+        "current": "PAUSED",
+        "histories": [
+          { "state": "CREATED", "date": "2026-12-25T11:50:00.324822Z" },
+          { "state": "RUNNING", "date": "2026-12-25T11:50:00.395628Z" },
+          { "state": "PAUSED", "date": "2026-12-25T11:50:00.454792Z" }
+        ],
+        "duration": "PT0.12997S",
+        "startDate": "2026-12-25T11:50:00.324822Z",
+        "endDate": "2026-12-25T11:50:00.454792Z"
+      },
+      "originalId": "1yj3LMteKW876IgSMx42pr",
+      "metadata": {
+        "attemptNumber": 1,
+        "originalCreatedDate": "2026-12-25T11:50:00.324827Z",
+        "concurrencyScopes": ["main|shop.rmy2xhp8g|release"]
+      }
+    },
+    "risk": "read",
+    "expected": {
+      "id": "1yj3LMteKW876IgSMx42pr",
+      "namespace": "shop.rmy2xhp8g",
+      "flowId": "release",
+      "flowRevision": 4,
+      "labels": [
+        { "key": "team", "value": "lyon" },
+        { "key": "run", "value": "a:b" },
+        { "key": "system.from", "value": "api" }
+      ],
+      "originalId": "1yj3LMteKW876IgSMx42pr",
+      "state": {
+        "current": "PAUSED",
+        "duration": "PT0.12997S",
+        "startDate": "2026-12-25T11:50:00.324822Z",
+        "endDate": "2026-12-25T11:50:00.454792Z"
+      },
+      "inputs": {
+        "pin": "[hidden]",
+        "city": "Lyon",
+        "count": 7,
+        "orders": "kestra:///shop/rmy2xhp8g/release/executions/1yj3LMteKW876IgSMx42pr/inputs/orders/orders.csv"
+      },
+      "variables": { "api_token": "[hidden]", "shop": 42 },
+      "taskRunList": [
+        {
+          "id": "25B9ipdinP6Wu2zv3WGHHF",
+          "taskId": "ask",
+          "state": {
+            "current": "PAUSED",
+            "duration": "PT0.098784S",
+            "startDate": "2026-12-25T11:50:00.352253Z",
+            "endDate": "2026-12-25T11:50:00.451037Z"
+          },
+          "attempts": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "executions.forceRun",
+    "args": { "execution_id": "3eg6pakJZDG3rBrVVEO25r" },
+    "method": "POST",
+    "path": "/api/v1/main/executions/3eg6pakJZDG3rBrVVEO25r/actions/force-run",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "id": "6w48JBOtpVtPhVjhWpBKgj",
+      "namespace": "shop.rmy2xhp8g",
+      "flowId": "hold",
+      "flowRevision": 1,
+      "taskRunList": [
+        {
+          "id": "5Pzij4683W9N2BDxG6aYu",
+          "executionId": "6w48JBOtpVtPhVjhWpBKgj",
+          "namespace": "shop.rmy2xhp8g",
+          "flowId": "hold",
+          "taskId": "wait",
+          "attempts": [
+            {
+              "state": {
+                "current": "RUNNING",
+                "histories": [
+                  { "state": "CREATED", "date": "2026-12-25T11:50:17.466513Z" },
+                  { "state": "RUNNING", "date": "2026-12-25T11:50:17.466515Z" }
+                ],
+                "startDate": "2026-12-25T11:50:17.466513Z"
+              }
+            }
+          ],
+          "state": {
+            "current": "PAUSED",
+            "histories": [
+              { "state": "CREATED", "date": "2026-12-25T11:50:17.465614Z" },
+              { "state": "RUNNING", "date": "2026-12-25T11:50:17.466519Z" },
+              { "state": "PAUSED", "date": "2026-12-25T11:50:17.469233Z" }
+            ],
+            "duration": "PT0.003619S",
+            "startDate": "2026-12-25T11:50:17.465614Z",
+            "endDate": "2026-12-25T11:50:17.469233Z"
+          }
+        }
+      ],
+      "inputs": { "n": 1 },
+      "labels": [
+        { "key": "system.from", "value": "api" },
+        { "key": "system.correlationId", "value": "6w48JBOtpVtPhVjhWpBKgj" }
+      ],
+      "state": {
+        "current": "PAUSED",
+        "histories": [
+          { "state": "CREATED", "date": "2026-12-25T11:50:17.350172Z" },
+          { "state": "RUNNING", "date": "2026-12-25T11:50:17.461916Z" },
+          { "state": "PAUSED", "date": "2026-12-25T11:50:17.469658Z" }
+        ],
+        "duration": "PT0.119486S",
+        "startDate": "2026-12-25T11:50:17.350172Z",
+        "endDate": "2026-12-25T11:50:17.469658Z"
+      },
+      "originalId": "6w48JBOtpVtPhVjhWpBKgj",
+      "deleted": false,
+      "metadata": {
+        "attemptNumber": 1,
+        "originalCreatedDate": "2026-12-25T11:50:17.350176Z"
+      },
+      "scheduleDate": "2027-04-01T08:00:00Z"
+    },
+    "risk": "destructive",
+    "expected": {
+      "id": "6w48JBOtpVtPhVjhWpBKgj",
+      "namespace": "shop.rmy2xhp8g",
+      "flowId": "hold",
+      "flowRevision": 1,
+      "labels": [
+        { "key": "system.from", "value": "api" },
+        { "key": "system.correlationId", "value": "6w48JBOtpVtPhVjhWpBKgj" }
+      ],
+      "originalId": "6w48JBOtpVtPhVjhWpBKgj",
+      "scheduleDate": "2027-04-01T08:00:00Z",
+      "state": {
+        "current": "PAUSED",
+        "startDate": "2026-12-25T11:50:17.350172Z",
+        "duration": "PT0.119486S",
+        "endDate": "2026-12-25T11:50:17.469658Z"
+      },
+      "inputs": { "n": 1 },
+      "taskRunList": [
+        {
+          "id": "5Pzij4683W9N2BDxG6aYu",
+          "taskId": "wait",
+          "state": {
+            "current": "PAUSED",
+            "duration": "PT0.003619S",
+            "endDate": "2026-12-25T11:50:17.469233Z",
+            "startDate": "2026-12-25T11:50:17.465614Z"
+          },
+          "attempts": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "flows.listDeprecated",
+    "args": {},
+    "method": "GET",
+    "path": "/api/v1/main/flows/deprecated",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [],
+    "risk": "read"
+  },
+  {
+    "id": "flows.delete",
+    "args": { "namespace": "shop.orders", "flow_id": "release" },
+    "method": "DELETE",
+    "path": "/api/v1/main/flows/shop.orders/release",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "message": "example" },
+    "risk": "destructive",
+    "unconfirmed": true,
+    "expected": { "message": "Deleted" }
+  },
+  {
+    "id": "flows.listRevisions",
+    "args": { "namespace": "shop.orders", "flow_id": "release" },
+    "method": "GET",
+    "path": "/api/v1/main/flows/shop.orders/release/revisions",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [
+      {
+        "id": "release",
+        "namespace": "shop.rmy2xhp8g",
+        "revision": 1,
+        "updated": "2026-12-25T11:49:56.809534Z",
+        "description": "Asks before it ships",
+        "inputs": [
+          {
+            "id": "city",
+            "type": "STRING",
+            "required": true,
+            "defaults": "Paris"
+          },
+          { "id": "count", "type": "INT", "required": false },
+          {
+            "id": "pin",
+            "type": "SECRET",
+            "required": true,
+            "defaults": "pinsecret1"
+          }
+        ],
+        "outputs": [
+          { "id": "file", "value": "{{ outputs.store.uri }}", "type": "STRING" }
+        ],
+        "disabled": false,
+        "deleted": false,
+        "draft": false,
+        "labels": [{ "key": "team", "value": "shop" }],
+        "variables": { "api_token": "varsecret1", "shop": 42 },
+        "tasks": [
+          {
+            "id": "ask",
+            "type": "io.kestra.plugin.core.flow.Approval",
+            "inputs": [{ "id": "reason", "type": "STRING", "required": false }]
+          },
+          {
+            "id": "store",
+            "type": "io.kestra.plugin.core.storage.Write",
+            "content": "id,city\n1,{{ inputs.city }}\n2,Nice\n",
+            "extension": ".csv"
+          },
+          {
+            "id": "count",
+            "type": "io.kestra.plugin.core.metric.Publish",
+            "metrics": "[{\"type\":\"counter\",\"name\":\"orders\",\"value\":3}]"
+          }
+        ],
+        "triggers": [
+          {
+            "id": "hook",
+            "type": "io.kestra.plugin.core.trigger.Webhook",
+            "key": "hooksecret1"
+          },
+          {
+            "id": "nightly",
+            "type": "io.kestra.plugin.core.trigger.Schedule",
+            "cron": "0 3 * * *"
+          }
+        ],
+        "concurrency": { "limit": 1, "behavior": "QUEUE" },
+        "source": "id: release\nnamespace: shop.rmy2xhp8g\ndescription: Asks before it ships\nlabels:\n  team: shop\nconcurrency:\n  limit: 1\n  behavior: QUEUE\ninputs:\n  - id: city\n    type: STRING\n    defaults: Paris\n  - id: count\n    type: INT\n    required: false\n  - id: pin\n    type: SECRET\n    defaults: pinsecret1\n  - id: orders\n    type: FILE\n    required: false\nvariables:\n  api_token: \"varsecret1\"\n  shop: 42\ntasks:\n"
+      },
+      {
+        "id": "release",
+        "namespace": "shop.rmy2xhp8g",
+        "revision": 2,
+        "updated": "2026-12-25T11:49:59.741765Z",
+        "description": "Waits before it ships",
+        "inputs": [
+          {
+            "id": "city",
+            "type": "STRING",
+            "required": true,
+            "defaults": "Paris"
+          },
+          { "id": "count", "type": "INT", "required": false },
+          {
+            "id": "pin",
+            "type": "SECRET",
+            "required": true,
+            "defaults": "pinsecret1"
+          }
+        ],
+        "outputs": [
+          { "id": "file", "value": "{{ outputs.store.uri }}", "type": "STRING" }
+        ],
+        "disabled": false,
+        "deleted": false,
+        "draft": false,
+        "labels": [{ "key": "team", "value": "shop" }],
+        "variables": { "api_token": "varsecret1", "shop": 42 },
+        "tasks": [
+          {
+            "id": "ask",
+            "type": "io.kestra.plugin.core.flow.Approval",
+            "inputs": [{ "id": "reason", "type": "STRING", "required": false }]
+          },
+          {
+            "id": "store",
+            "type": "io.kestra.plugin.core.storage.Write",
+            "content": "id,city\n1,{{ inputs.city }}\n2,Nice\n",
+            "extension": ".csv"
+          },
+          {
+            "id": "count",
+            "type": "io.kestra.plugin.core.metric.Publish",
+            "metrics": "[{\"type\":\"counter\",\"name\":\"orders\",\"value\":3}]"
+          }
+        ],
+        "triggers": [
+          {
+            "id": "hook",
+            "type": "io.kestra.plugin.core.trigger.Webhook",
+            "key": "hooksecret1"
+          },
+          {
+            "id": "nightly",
+            "type": "io.kestra.plugin.core.trigger.Schedule",
+            "cron": "0 3 * * *"
+          }
+        ],
+        "concurrency": { "limit": 1, "behavior": "QUEUE" },
+        "source": "id: release\nnamespace: shop.rmy2xhp8g\ndescription: Waits before it ships\nlabels:\n  team: shop\nconcurrency:\n  limit: 1\n  behavior: QUEUE\ninputs:\n  - id: city\n    type: STRING\n    defaults: Paris\n  - id: count\n    type: INT\n    required: false\n  - id: pin\n    type: SECRET\n    defaults: pinsecret1\n  - id: orders\n    type: FILE\n    required: false\nvariables:\n  api_token: \"varsecret1\"\n  shop: 42\ntasks:"
+      },
+      {
+        "id": "release",
+        "namespace": "shop.rmy2xhp8g",
+        "revision": 3,
+        "updated": "2026-12-25T11:49:59.816512Z",
+        "description": "Asks before it ships",
+        "inputs": [
+          {
+            "id": "city",
+            "type": "STRING",
+            "required": true,
+            "defaults": "Paris"
+          },
+          { "id": "count", "type": "INT", "required": false },
+          {
+            "id": "pin",
+            "type": "SECRET",
+            "required": true,
+            "defaults": "pinsecret1"
+          }
+        ],
+        "outputs": [
+          { "id": "file", "value": "{{ outputs.store.uri }}", "type": "STRING" }
+        ],
+        "disabled": false,
+        "deleted": false,
+        "draft": false,
+        "labels": [{ "key": "team", "value": "shop" }],
+        "variables": { "api_token": "varsecret1", "shop": 42 },
+        "tasks": [
+          {
+            "id": "ask",
+            "type": "io.kestra.plugin.core.flow.Approval",
+            "inputs": [{ "id": "reason", "type": "STRING", "required": false }]
+          },
+          {
+            "id": "store",
+            "type": "io.kestra.plugin.core.storage.Write",
+            "content": "id,city\n1,{{ inputs.city }}\n2,Nice\n",
+            "extension": ".csv"
+          },
+          {
+            "id": "count",
+            "type": "io.kestra.plugin.core.metric.Publish",
+            "metrics": "[{\"type\":\"counter\",\"name\":\"orders\",\"value\":3}]"
+          }
+        ],
+        "triggers": [
+          {
+            "id": "hook",
+            "type": "io.kestra.plugin.core.trigger.Webhook",
+            "key": "hooksecret1"
+          },
+          {
+            "id": "nightly",
+            "type": "io.kestra.plugin.core.trigger.Schedule",
+            "cron": "0 3 * * *"
+          }
+        ],
+        "concurrency": { "limit": 1, "behavior": "QUEUE" },
+        "source": "id: release\nnamespace: shop.rmy2xhp8g\ndescription: Asks before it ships\nlabels:\n  team: shop\nconcurrency:\n  limit: 1\n  behavior: QUEUE\ninputs:\n  - id: city\n    type: STRING\n    defaults: Paris\n  - id: count\n    type: INT\n    required: false\n  - id: pin\n    type: SECRET\n    defaults: pinsecret1\n  - id: orders\n    type: FILE\n    required: false\nvariables:\n  api_token: \"varsecret1\"\n  shop: 42\ntasks:\n"
+      }
+    ],
+    "risk": "read",
+    "expected": [
+      {
+        "revision": 1,
+        "updated": "2026-12-25T11:49:56.809534Z",
+        "description": "Asks before it ships",
+        "disabled": false,
+        "deleted": false,
+        "draft": false
+      },
+      {
+        "revision": 2,
+        "updated": "2026-12-25T11:49:59.741765Z",
+        "description": "Waits before it ships",
+        "disabled": false,
+        "deleted": false,
+        "draft": false
+      },
+      {
+        "revision": 3,
+        "updated": "2026-12-25T11:49:59.816512Z",
+        "description": "Asks before it ships",
+        "disabled": false,
+        "deleted": false,
+        "draft": false
+      }
+    ]
+  },
+  {
+    "id": "metrics.listNames",
+    "args": { "namespace": "shop.orders", "flow_id": "release" },
+    "method": "GET",
+    "path": "/api/v1/main/metrics/names/shop.orders/release",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": ["orders"],
+    "risk": "read"
+  },
+  {
+    "id": "secrets.listInherited",
+    "args": { "namespace": "shop.orders" },
+    "method": "GET",
+    "path": "/api/v1/main/namespaces/shop.orders/inherited-secrets",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "shop.rmy2xhp8g": ["DB_PASSWORD"] },
+    "risk": "read",
+    "expected": [{ "namespace": "shop.rmy2xhp8g", "names": ["DB_PASSWORD"] }]
+  },
+  {
+    "id": "keyValues.listInherited",
+    "args": { "namespace": "shop.orders" },
+    "method": "GET",
+    "path": "/api/v1/main/namespaces/shop.orders/kv/inheritance",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [
+      {
+        "namespace": "shop.rmy2xhp8g",
+        "key": "city",
+        "revision": 2,
+        "description": "City of the shop",
+        "creationDate": "2026-12-25T11:50:23.008362Z",
+        "updateDate": "2026-12-25T11:50:23.008561Z",
+        "expirationDate": "2026-12-25T12:50:23.007996Z"
+      },
+      {
+        "namespace": "shop.rmy2xhp8g",
+        "key": "date",
+        "revision": 1,
+        "creationDate": "2026-12-25T11:50:22.960472Z",
+        "updateDate": "2026-12-25T11:50:22.960624Z"
+      },
+      {
+        "namespace": "shop.rmy2xhp8g",
+        "key": "empty",
+        "revision": 1,
+        "creationDate": "2026-12-25T11:50:23.000567Z",
+        "updateDate": "2026-12-25T11:50:23.000706Z"
+      }
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "keyValues.get",
+    "args": { "namespace": "shop.orders", "key": "city" },
+    "method": "GET",
+    "path": "/api/v1/main/namespaces/shop.orders/kv/city",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "type": "STRING",
+      "value": "2026-01-01",
+      "revision": 1,
+      "updated": "2026-12-25T11:50:22.960624Z"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "outputs.get",
+    "args": { "execution_id": "3eg6pakJZDG3rBrVVEO25r" },
+    "method": "GET",
+    "path": "/api/v1/main/outputs/executions/3eg6pakJZDG3rBrVVEO25r",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "file": "kestra:///shop/rmy2xhp8g/release/executions/1yj3LMteKW876IgSMx42pr/tasks/store/4qXb3K1jDWtrv3bUvkRkIC/4539363561809717590.csv"
+    },
+    "risk": "read"
+  },
+  {
+    "id": "outputs.listTasks",
+    "args": { "execution_id": "3eg6pakJZDG3rBrVVEO25r" },
+    "method": "GET",
+    "path": "/api/v1/main/outputs/tasks/3eg6pakJZDG3rBrVVEO25r",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": [
+      {
+        "taskId": "ask",
+        "taskRunId": "25B9ipdinP6Wu2zv3WGHHF",
+        "inline": true
+      },
+      {
+        "taskId": "store",
+        "taskRunId": "4qXb3K1jDWtrv3bUvkRkIC",
+        "inline": true
+      },
+      {
+        "taskId": "values",
+        "taskRunId": "449NZ5zci7aNfEEOmKyvC6",
+        "inline": true
+      }
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "outputs.getTask",
+    "args": {
+      "execution_id": "3eg6pakJZDG3rBrVVEO25r",
+      "task_run_id": "15LfCIr3SRBoVLL8xmeKPu"
+    },
+    "method": "GET",
+    "path": "/api/v1/main/outputs/tasks/3eg6pakJZDG3rBrVVEO25r/15LfCIr3SRBoVLL8xmeKPu",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": { "values": { "city": "Lyon", "password": "outsecret1" } },
+    "risk": "read",
+    "expected": { "values": { "city": "Lyon", "password": "[hidden]" } }
+  },
+  {
+    "id": "triggers.unlock",
+    "args": {
+      "namespace": "shop.orders",
+      "flow_id": "release",
+      "trigger_id": "nightly"
+    },
+    "method": "POST",
+    "path": "/api/v1/main/triggers/shop.orders/release/nightly/unlock",
+    "query": [],
+    "body": null,
+    "encode": "",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "namespace": "shop.rmy2xhp8g",
+      "flowId": "hold",
+      "triggerId": "nightly",
+      "updatedAt": "2026-12-25T11:50:22Z",
+      "evaluatedAt": "2026-12-01T03:00:00Z",
+      "nextEvaluationDate": "2026-12-26T03:00:00Z",
+      "disabled": false,
+      "sourceDisabled": false,
+      "locked": false,
+      "lastTriggeredDate": "2026-12-25T11:50:19Z",
+      "kind": "SCHEDULE"
+    },
+    "risk": "destructive"
+  }
+]

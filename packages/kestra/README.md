@@ -1,0 +1,33 @@
+# Kestra for Corsair
+
+Start and follow flows in your Kestra, read their logs, outputs and metrics, decide approvals, and manage flows, triggers, backfills, namespace files and key-value pairs.
+
+## Connect
+
+In the open source edition, use the email and password you sign in to Kestra with. In the Enterprise Edition and in Kestra Cloud, leave the user name empty and use an API token: make one for a service account under Administration > IAM > Service Accounts, with only the rights the agent needs. The tenant is main in the open source edition, and else the id that stands after /ui/ in the address bar. The server address is the one you open Kestra at, such as https://kestra.example.org. It has to be reachable over HTTPS from the internet.
+
+Install `@corsair-dev/kestra` next to `corsair`. Keep credentials on your server.
+
+```ts
+import { createCorsair } from 'corsair';
+import { kestra } from '@corsair-dev/kestra';
+
+const corsair = createCorsair({
+  plugins: [
+    kestra({
+      baseUrl: process.env.KESTRA_BASE_URL,
+      tenant: process.env.KESTRA_TENANT,
+      username: process.env.KESTRA_USERNAME,
+      key: process.env.KESTRA_API_KEY,
+    }),
+  ],
+});
+
+const result = await corsair.kestra.api.executions.search({"namespace": "shop.orders", "states": ["FAILED"], "started_after": "2026-12-24T08:00:00Z"});
+```
+
+## Good to know
+
+Tested with Kestra 2.1.2, open source edition. One connection works in one tenant. Lists give 25 rows at a time unless size says more, and total counts them all. Values in inputs, outputs and variables whose name says password, token, secret or API key are shown as [hidden], as are inputs of type SECRET. Webhook keys and passwords in the source of a flow are shown as __hidden_1_1__, and flows.update puts the real value back.
+
+[Kestra API reference](https://kestra.io/docs/api-reference/open-source)

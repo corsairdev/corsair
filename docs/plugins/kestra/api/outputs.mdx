@@ -1,0 +1,198 @@
+---
+title: "Kestra API: Outputs"
+sidebarTitle: "Outputs"
+description: "Kestra API reference for Outputs: 5 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`outputs.downloadFile`
+
+Downloads a file an execution made.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.outputs.downloadFile({ execution_id: '3eg6pakJZDG3rBrVVEO25r', path: 'kestra:///shop/orders/release/executions/3eg6pakJZDG3rBrVVEO25r/orders.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `path` | `string` | Yes | Address of the file in the outputs, starting with kestra:/// |
+| `as_json_lines` | `boolean` | No | true turns a file of rows in the Ion format of Kestra into JSON lines |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`outputs.get`
+
+Gives the outputs of the flow for one execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.outputs.get({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getTask
+
+`outputs.getTask`
+
+Gives the outputs of one task of an execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.outputs.getTask({ execution_id: '3eg6pakJZDG3rBrVVEO25r', task_run_id: '15LfCIr3SRBoVLL8xmeKPu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_run_id` | `string` | Yes | Task run, from outputs.listTasks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  city?: string | number | null,
+  password?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`outputs.listTasks`
+
+Lists the tasks of an execution that gave outputs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.outputs.listTasks({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  taskId?: string | number | null,
+  taskRunId?: string | number | null,
+  inline?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewFile
+
+`outputs.previewFile`
+
+Shows the first rows or lines of a file an execution made.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.outputs.previewFile({ execution_id: '3eg6pakJZDG3rBrVVEO25r', path: 'kestra:///shop/orders/release/executions/3eg6pakJZDG3rBrVVEO25r/orders.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `path` | `string` | Yes | Address of the file in the outputs, starting with kestra:/// |
+| `max_rows` | `number` | No | Rows or lines to show, up to 5000. Left out, 100 |
+| `encoding` | `string` | No | Encoding of the text. Left out, UTF-8 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `content` | `JsonValue \| null` | No | — |
+| `truncated` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

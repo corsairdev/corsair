@@ -1,0 +1,509 @@
+---
+title: "Kestra API: Triggers"
+sidebarTitle: "Triggers"
+description: "Kestra API reference for Triggers: 9 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBackfill
+
+`triggers.createBackfill`
+
+Runs a schedule for past dates: one execution for every time it would have started. A long range starts many.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.createBackfill({
+	namespace: 'shop.orders',
+	flow_id: 'release',
+	trigger_id: 'nightly',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+| `start` | `string` | Yes | First time to run it for |
+| `end` | `string` | Yes | Last time to run it for |
+| `inputs` | `Record<string, JsonValue>` | No | Values by name for every execution |
+| `labels` | `JsonValue[]` | No | Labels for every execution |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `backfill` | `object \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `evaluatedAt` | `string \| number \| null` | No | — |
+| `lastTriggeredDate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfill full type">
+
+```text
+{
+  start?: string | number | null,
+  end?: string | number | null,
+  currentDate?: string | number | null,
+  paused?: boolean | number | string | null,
+  inputs?: JsonValue | null,
+  previousNextExecutionDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBackfill
+
+`triggers.deleteBackfill`
+
+Ends the backfill of a trigger before it is through. Executions it started stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.deleteBackfill({ namespace: 'shop.orders', flow_id: 'release', trigger_id: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `evaluatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lastTriggeredDate` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listForFlow
+
+`triggers.listForFlow`
+
+Gives the state of the triggers of one flow, with a backfill that runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.triggers.listForFlow({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  namespace?: string | number | null,
+  flowId?: string | number | null,
+  triggerId?: string | number | null,
+  updatedAt?: string | number | null,
+  disabled?: boolean | number | string | null,
+  sourceDisabled?: boolean | number | string | null,
+  locked?: boolean | number | string | null,
+  kind?: string | number | null,
+  nextEvaluationDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseBackfill
+
+`triggers.pauseBackfill`
+
+Pauses the backfill of a trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.pauseBackfill({ namespace: 'shop.orders', flow_id: 'release', trigger_id: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `backfill` | `object \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `evaluatedAt` | `string \| number \| null` | No | — |
+| `lastTriggeredDate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfill full type">
+
+```text
+{
+  start?: string | number | null,
+  end?: string | number | null,
+  currentDate?: string | number | null,
+  paused?: boolean | number | string | null,
+  inputs?: JsonValue | null,
+  previousNextExecutionDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restart
+
+`triggers.restart`
+
+Resets a trigger that hangs. What it does at the moment is stopped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.restart({ namespace: 'shop.orders', flow_id: 'release', trigger_id: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `evaluatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lastTriggeredDate` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## resumeBackfill
+
+`triggers.resumeBackfill`
+
+Lets a paused backfill go on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.resumeBackfill({ namespace: 'shop.orders', flow_id: 'release', trigger_id: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `backfill` | `object \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfill full type">
+
+```text
+{
+  start?: string | number | null,
+  end?: string | number | null,
+  currentDate?: string | number | null,
+  paused?: boolean | number | string | null,
+  inputs?: JsonValue | null,
+  labels?: {
+    key?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  previousNextExecutionDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`triggers.search`
+
+Lists the triggers of flows, with when each runs next and whether it is on.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.triggers.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Only this namespace |
+| `include_children` | `boolean` | No | true also looks in the namespaces below it |
+| `flow_id` | `string` | No | Only this flow |
+| `q` | `string` | No | Text in the id, namespace or flow |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  trigger?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    cron?: string | number | null
+  } | null,
+  state?: {
+    namespace?: string | number | null,
+    flowId?: string | number | null,
+    triggerId?: string | number | null,
+    updatedAt?: string | number | null,
+    disabled?: boolean | number | string | null,
+    sourceDisabled?: boolean | number | string | null,
+    locked?: boolean | number | string | null,
+    kind?: string | number | null,
+    nextEvaluationDate?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`triggers.setEnabled`
+
+Switches one trigger on or off, without a change to the flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.setEnabled({
+	namespace: 'shop.orders',
+	flow_id: 'release',
+	trigger_id: 'nightly',
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+| `enabled` | `boolean` | Yes | true switches it on, false off |
+| `recover_missed_schedules` | `boolean` | No | When it is switched on, true also starts the executions it missed, if the trigger is set up for that. Left out, false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `backfill` | `object \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfill full type">
+
+```text
+{
+  start?: string | number | null,
+  end?: string | number | null,
+  currentDate?: string | number | null,
+  paused?: boolean | number | string | null,
+  inputs?: JsonValue | null,
+  labels?: {
+    key?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  previousNextExecutionDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`triggers.unlock`
+
+Frees a trigger that still waits for an execution, so that it can start the next one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kestra.api.triggers.unlock({ namespace: 'shop.orders', flow_id: 'release', trigger_id: 'nightly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `trigger_id` | `string` | Yes | Trigger, from triggers.search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `triggerId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `evaluatedAt` | `string \| number \| null` | No | — |
+| `nextEvaluationDate` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `sourceDisabled` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lastTriggeredDate` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+
+
+
+---
+
