@@ -825,6 +825,7 @@ export const BaseProviders = [
 	'ontraport',
 	'ovhcloud',
 	'ownerrez',
+	'paperlessngx',
 	'partnerstack',
 	'pipefy',
 	'planday',
@@ -2769,6 +2770,7 @@ export const ProviderDisplayNames = {
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
 	ownerrez: 'OwnerRez',
+	paperlessngx: 'Paperless-ngx',
 	partnerstack: 'PartnerStack',
 	pipefy: 'Pipefy',
 	planday: 'Planday',
@@ -4720,6 +4722,7 @@ export type AllProviders =
 	| 'ontraport'
 	| 'ovhcloud'
 	| 'ownerrez'
+	| 'paperlessngx'
 	| 'partnerstack'
 	| 'pipefy'
 	| 'planday'

@@ -1,0 +1,777 @@
+---
+title: "Paperless-ngx API: Workflows"
+sidebarTitle: "Workflows"
+description: "Paperless-ngx API reference for Workflows: 5 `paperlessngx.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paperless-ngx API reference](/plugins/paperlessngx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Adds a workflow. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. A trigger without a filter takes every document, and a scheduled one also those already in the archive. Email and trash actions behind such a trigger are refused here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.workflows.create({
+	name: 'Mark invoices as unpaid',
+	enabled: false,
+	triggers: [{ type: 2, filter_filename: '*invoice*' }],
+	actions: [{
+		type: 1,
+		assign_tags: [999000004],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `order` | `number` | No | Lower numbers go first |
+| `enabled` | `boolean` | Yes | false keeps it without using it |
+| `triggers` | `object[]` | Yes | All triggers. Any one of them starts the workflow |
+| `actions` | `object[]` | Yes | All actions, in order |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: number | string | null,
+  sources?: (1 | 2 | 3 | 4)[],
+  type: 1 | 2 | 3 | 4 | 5,
+  filter_path?: string | null,
+  filter_filename?: string | null,
+  filter_mailrule?: number | string | null,
+  matching_algorithm?: 0 | 1 | 2 | 3 | 4 | 5,
+  match?: string,
+  is_insensitive?: boolean,
+  filter_has_tags?: (number | string)[],
+  filter_has_all_tags?: (number | string)[],
+  filter_has_not_tags?: (number | string)[],
+  filter_custom_field_query?: string | null,
+  filter_has_any_correspondents?: (number | string)[],
+  filter_has_not_correspondents?: (number | string)[],
+  filter_has_any_document_types?: (number | string)[],
+  filter_has_not_document_types?: (number | string)[],
+  filter_has_any_storage_paths?: (number | string)[],
+  filter_has_not_storage_paths?: (number | string)[],
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
+  schedule_offset_days?: number,
+  schedule_is_recurring?: boolean,
+  schedule_recurring_interval_days?: number,
+  schedule_date_field?: added | created | modified | custom_field,
+  schedule_date_custom_field?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
+  assign_title?: string | null,
+  assign_tags?: (number | string)[],
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[],
+  assign_view_groups?: (number | string)[],
+  assign_change_users?: (number | string)[],
+  assign_change_groups?: (number | string)[],
+  assign_custom_fields?: (number | string)[],
+  assign_custom_fields_values?: Record<string, JsonValue> | null,
+  remove_all_tags?: boolean,
+  remove_tags?: (number | string)[],
+  remove_all_correspondents?: boolean,
+  remove_correspondents?: (number | string)[],
+  remove_all_document_types?: boolean,
+  remove_document_types?: (number | string)[],
+  remove_all_storage_paths?: boolean,
+  remove_storage_paths?: (number | string)[],
+  remove_custom_fields?: (number | string)[],
+  remove_all_custom_fields?: boolean,
+  remove_all_owners?: boolean,
+  remove_owners?: (number | string)[],
+  remove_all_permissions?: boolean,
+  remove_view_users?: (number | string)[],
+  remove_view_groups?: (number | string)[],
+  remove_change_users?: (number | string)[],
+  remove_change_groups?: (number | string)[],
+  email?: {
+    id?: number | string | null,
+    subject: string,
+    body: string,
+    to: string,
+    include_document?: boolean
+  } | null,
+  webhook?: {
+    id?: number | string | null,
+    url: string,
+    use_params?: boolean,
+    as_json?: boolean,
+    params?: Record<string, string> | null,
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    include_document?: boolean
+  } | null,
+  passwords?: string[] | null,
+  ai_suggestion_fields?: (title | tags | correspondent | document_type | storage_path | created)[] | null,
+  ai_create_missing?: boolean,
+  ai_overwrite_existing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  sources?: (number | string)[] | null,
+  type?: number | string | null,
+  filter_path?: string | number | null,
+  filter_filename?: string | number | null,
+  filter_mailrule?: number | string | null,
+  matching_algorithm?: number | string | null,
+  match?: string | number | null,
+  is_insensitive?: boolean | number | string | null,
+  filter_has_tags?: (number | string)[] | null,
+  filter_has_all_tags?: (number | string)[] | null,
+  filter_has_not_tags?: (number | string)[] | null,
+  filter_custom_field_query?: string | number | null,
+  filter_has_any_correspondents?: (number | string)[] | null,
+  filter_has_not_correspondents?: (number | string)[] | null,
+  filter_has_any_document_types?: (number | string)[] | null,
+  filter_has_not_document_types?: (number | string)[] | null,
+  filter_has_any_storage_paths?: (number | string)[] | null,
+  filter_has_not_storage_paths?: (number | string)[] | null,
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
+  schedule_offset_days?: number | string | null,
+  schedule_is_recurring?: boolean | number | string | null,
+  schedule_recurring_interval_days?: number | string | null,
+  schedule_date_field?: string | number | null,
+  schedule_date_custom_field?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: number | string | null,
+  assign_title?: string | number | null,
+  assign_tags?: (number | string)[] | null,
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[] | null,
+  assign_view_groups?: (number | string)[] | null,
+  assign_change_users?: (number | string)[] | null,
+  assign_change_groups?: (number | string)[] | null,
+  assign_custom_fields?: (number | string)[] | null,
+  assign_custom_fields_values?: JsonValue | null,
+  remove_all_tags?: boolean | number | string | null,
+  remove_tags?: (number | string)[] | null,
+  remove_all_correspondents?: boolean | number | string | null,
+  remove_correspondents?: (number | string)[] | null,
+  remove_all_document_types?: boolean | number | string | null,
+  remove_document_types?: (number | string)[] | null,
+  remove_all_storage_paths?: boolean | number | string | null,
+  remove_storage_paths?: (number | string)[] | null,
+  remove_custom_fields?: (number | string)[] | null,
+  remove_all_custom_fields?: boolean | number | string | null,
+  remove_all_owners?: boolean | number | string | null,
+  remove_owners?: (number | string)[] | null,
+  remove_all_permissions?: boolean | number | string | null,
+  remove_view_users?: (number | string)[] | null,
+  remove_view_groups?: (number | string)[] | null,
+  remove_change_users?: (number | string)[] | null,
+  remove_change_groups?: (number | string)[] | null,
+  email?: {
+    id?: string | number | null,
+    subject?: string | number | null,
+    body?: string | number | null,
+    to?: string | number | null,
+    include_document?: boolean | number | string | null
+  } | null,
+  webhook?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    use_params?: boolean | number | string | null,
+    as_json?: boolean | number | string | null,
+    params?: Record<string, string | number> | null,
+    body?: string | number | null,
+    headers?: Record<string, string | number> | null,
+    include_document?: boolean | number | string | null
+  } | null,
+  passwords?: JsonValue | null,
+  ai_suggestion_fields?: JsonValue | null,
+  ai_create_missing?: boolean | number | string | null,
+  ai_overwrite_existing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Deletes a workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paperlessngx.api.workflows.delete({ id: 999000025 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the workflow |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`workflows.get`
+
+Gives one workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.workflows.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  sources?: (number | string)[] | null,
+  type?: number | string | null,
+  filter_path?: string | number | null,
+  filter_filename?: string | number | null,
+  filter_mailrule?: number | string | null,
+  matching_algorithm?: number | string | null,
+  match?: string | number | null,
+  is_insensitive?: boolean | number | string | null,
+  filter_has_tags?: (number | string)[] | null,
+  filter_has_all_tags?: (number | string)[] | null,
+  filter_has_not_tags?: (number | string)[] | null,
+  filter_custom_field_query?: string | number | null,
+  filter_has_any_correspondents?: (number | string)[] | null,
+  filter_has_not_correspondents?: (number | string)[] | null,
+  filter_has_any_document_types?: (number | string)[] | null,
+  filter_has_not_document_types?: (number | string)[] | null,
+  filter_has_any_storage_paths?: (number | string)[] | null,
+  filter_has_not_storage_paths?: (number | string)[] | null,
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
+  schedule_offset_days?: number | string | null,
+  schedule_is_recurring?: boolean | number | string | null,
+  schedule_recurring_interval_days?: number | string | null,
+  schedule_date_field?: string | number | null,
+  schedule_date_custom_field?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: number | string | null,
+  assign_title?: string | number | null,
+  assign_tags?: (number | string)[] | null,
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[] | null,
+  assign_view_groups?: (number | string)[] | null,
+  assign_change_users?: (number | string)[] | null,
+  assign_change_groups?: (number | string)[] | null,
+  assign_custom_fields?: (number | string)[] | null,
+  assign_custom_fields_values?: JsonValue | null,
+  remove_all_tags?: boolean | number | string | null,
+  remove_tags?: (number | string)[] | null,
+  remove_all_correspondents?: boolean | number | string | null,
+  remove_correspondents?: (number | string)[] | null,
+  remove_all_document_types?: boolean | number | string | null,
+  remove_document_types?: (number | string)[] | null,
+  remove_all_storage_paths?: boolean | number | string | null,
+  remove_storage_paths?: (number | string)[] | null,
+  remove_custom_fields?: (number | string)[] | null,
+  remove_all_custom_fields?: boolean | number | string | null,
+  remove_all_owners?: boolean | number | string | null,
+  remove_owners?: (number | string)[] | null,
+  remove_all_permissions?: boolean | number | string | null,
+  remove_view_users?: (number | string)[] | null,
+  remove_view_groups?: (number | string)[] | null,
+  remove_change_users?: (number | string)[] | null,
+  remove_change_groups?: (number | string)[] | null,
+  email?: {
+    id?: string | number | null,
+    subject?: string | number | null,
+    body?: string | number | null,
+    to?: string | number | null,
+    include_document?: boolean | number | string | null
+  } | null,
+  webhook?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    use_params?: boolean | number | string | null,
+    as_json?: boolean | number | string | null,
+    params?: Record<string, string | number> | null,
+    body?: string | number | null,
+    headers?: Record<string, string | number> | null,
+    include_document?: boolean | number | string | null
+  } | null,
+  passwords?: JsonValue | null,
+  ai_suggestion_fields?: JsonValue | null,
+  ai_create_missing?: boolean | number | string | null,
+  ai_overwrite_existing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Lists the workflows. Gives 25 at a time unless page_size says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.paperlessngx.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | true for the ones that are on |
+| `id__in` | `(number \| string)[]` | No | Only these ids |
+| `page` | `number` | No | Page number, from 1 |
+| `page_size` | `number` | No | Records on one page. Left out, 25 |
+| `trigger_type` | `number` | No | With a trigger of this kind: 1 consumption started, 2 document added, 3 document updated, 4 scheduled, 5 manual |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  order?: number | string | null,
+  enabled?: boolean | number | string | null,
+  triggers?: {
+    id?: string | number | null,
+    sources?: (number | string)[] | null,
+    type?: number | string | null,
+    filter_path?: string | number | null,
+    filter_filename?: string | number | null,
+    filter_mailrule?: number | string | null,
+    matching_algorithm?: number | string | null,
+    match?: string | number | null,
+    is_insensitive?: boolean | number | string | null,
+    filter_has_tags?: (number | string)[] | null,
+    filter_has_all_tags?: (number | string)[] | null,
+    filter_has_not_tags?: (number | string)[] | null,
+    filter_custom_field_query?: string | number | null,
+    filter_has_any_correspondents?: (number | string)[] | null,
+    filter_has_not_correspondents?: (number | string)[] | null,
+    filter_has_any_document_types?: (number | string)[] | null,
+    filter_has_not_document_types?: (number | string)[] | null,
+    filter_has_any_storage_paths?: (number | string)[] | null,
+    filter_has_not_storage_paths?: (number | string)[] | null,
+    filter_has_correspondent?: number | string | null,
+    filter_has_document_type?: number | string | null,
+    filter_has_storage_path?: number | string | null,
+    schedule_offset_days?: number | string | null,
+    schedule_is_recurring?: boolean | number | string | null,
+    schedule_recurring_interval_days?: number | string | null,
+    schedule_date_field?: string | number | null,
+    schedule_date_custom_field?: number | string | null
+  }[] | null,
+  actions?: {
+    id?: string | number | null,
+    type?: number | string | null,
+    assign_title?: string | number | null,
+    assign_tags?: (number | string)[] | null,
+    assign_correspondent?: number | string | null,
+    assign_document_type?: number | string | null,
+    assign_storage_path?: number | string | null,
+    assign_owner?: number | string | null,
+    assign_view_users?: (number | string)[] | null,
+    assign_view_groups?: (number | string)[] | null,
+    assign_change_users?: (number | string)[] | null,
+    assign_change_groups?: (number | string)[] | null,
+    assign_custom_fields?: (number | string)[] | null,
+    assign_custom_fields_values?: JsonValue | null,
+    remove_all_tags?: boolean | number | string | null,
+    remove_tags?: (number | string)[] | null,
+    remove_all_correspondents?: boolean | number | string | null,
+    remove_correspondents?: (number | string)[] | null,
+    remove_all_document_types?: boolean | number | string | null,
+    remove_document_types?: (number | string)[] | null,
+    remove_all_storage_paths?: boolean | number | string | null,
+    remove_storage_paths?: (number | string)[] | null,
+    remove_custom_fields?: (number | string)[] | null,
+    remove_all_custom_fields?: boolean | number | string | null,
+    remove_all_owners?: boolean | number | string | null,
+    remove_owners?: (number | string)[] | null,
+    remove_all_permissions?: boolean | number | string | null,
+    remove_view_users?: (number | string)[] | null,
+    remove_view_groups?: (number | string)[] | null,
+    remove_change_users?: (number | string)[] | null,
+    remove_change_groups?: (number | string)[] | null,
+    email?: {
+      id?: string | number | null,
+      subject?: string | number | null,
+      body?: string | number | null,
+      to?: string | number | null,
+      include_document?: boolean | number | string | null
+    } | null,
+    webhook?: {
+      id?: string | number | null,
+      url?: string | number | null,
+      use_params?: boolean | number | string | null,
+      as_json?: boolean | number | string | null,
+      params?: Record<string, string | number> | null,
+      body?: string | number | null,
+      headers?: Record<string, string | number> | null,
+      include_document?: boolean | number | string | null
+    } | null,
+    passwords?: JsonValue | null,
+    ai_suggestion_fields?: JsonValue | null,
+    ai_create_missing?: boolean | number | string | null,
+    ai_overwrite_existing?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Changes a workflow. Fields left out stay. A workflow that is on runs by itself. Its actions can change or delete documents, send email and call other addresses. A trigger without a filter takes every document, and a scheduled one also those already in the archive. Email and trash actions behind such a trigger are refused here. triggers and actions replace all the ones it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paperlessngx.api.workflows.update({ id: 999000005, order: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id of the workflow |
+| `name` | `string` | No | Name |
+| `order` | `number` | No | Lower numbers go first |
+| `enabled` | `boolean` | No | false keeps it without using it |
+| `triggers` | `object[]` | No | All triggers. Any one of them starts the workflow |
+| `actions` | `object[]` | No | All actions, in order |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: number | string | null,
+  sources?: (1 | 2 | 3 | 4)[],
+  type: 1 | 2 | 3 | 4 | 5,
+  filter_path?: string | null,
+  filter_filename?: string | null,
+  filter_mailrule?: number | string | null,
+  matching_algorithm?: 0 | 1 | 2 | 3 | 4 | 5,
+  match?: string,
+  is_insensitive?: boolean,
+  filter_has_tags?: (number | string)[],
+  filter_has_all_tags?: (number | string)[],
+  filter_has_not_tags?: (number | string)[],
+  filter_custom_field_query?: string | null,
+  filter_has_any_correspondents?: (number | string)[],
+  filter_has_not_correspondents?: (number | string)[],
+  filter_has_any_document_types?: (number | string)[],
+  filter_has_not_document_types?: (number | string)[],
+  filter_has_any_storage_paths?: (number | string)[],
+  filter_has_not_storage_paths?: (number | string)[],
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
+  schedule_offset_days?: number,
+  schedule_is_recurring?: boolean,
+  schedule_recurring_interval_days?: number,
+  schedule_date_field?: added | created | modified | custom_field,
+  schedule_date_custom_field?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
+  assign_title?: string | null,
+  assign_tags?: (number | string)[],
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[],
+  assign_view_groups?: (number | string)[],
+  assign_change_users?: (number | string)[],
+  assign_change_groups?: (number | string)[],
+  assign_custom_fields?: (number | string)[],
+  assign_custom_fields_values?: Record<string, JsonValue> | null,
+  remove_all_tags?: boolean,
+  remove_tags?: (number | string)[],
+  remove_all_correspondents?: boolean,
+  remove_correspondents?: (number | string)[],
+  remove_all_document_types?: boolean,
+  remove_document_types?: (number | string)[],
+  remove_all_storage_paths?: boolean,
+  remove_storage_paths?: (number | string)[],
+  remove_custom_fields?: (number | string)[],
+  remove_all_custom_fields?: boolean,
+  remove_all_owners?: boolean,
+  remove_owners?: (number | string)[],
+  remove_all_permissions?: boolean,
+  remove_view_users?: (number | string)[],
+  remove_view_groups?: (number | string)[],
+  remove_change_users?: (number | string)[],
+  remove_change_groups?: (number | string)[],
+  email?: {
+    id?: number | string | null,
+    subject: string,
+    body: string,
+    to: string,
+    include_document?: boolean
+  } | null,
+  webhook?: {
+    id?: number | string | null,
+    url: string,
+    use_params?: boolean,
+    as_json?: boolean,
+    params?: Record<string, string> | null,
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    include_document?: boolean
+  } | null,
+  passwords?: string[] | null,
+  ai_suggestion_fields?: (title | tags | correspondent | document_type | storage_path | created)[] | null,
+  ai_create_missing?: boolean,
+  ai_overwrite_existing?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `triggers` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: string | number | null,
+  sources?: (number | string)[] | null,
+  type?: number | string | null,
+  filter_path?: string | number | null,
+  filter_filename?: string | number | null,
+  filter_mailrule?: number | string | null,
+  matching_algorithm?: number | string | null,
+  match?: string | number | null,
+  is_insensitive?: boolean | number | string | null,
+  filter_has_tags?: (number | string)[] | null,
+  filter_has_all_tags?: (number | string)[] | null,
+  filter_has_not_tags?: (number | string)[] | null,
+  filter_custom_field_query?: string | number | null,
+  filter_has_any_correspondents?: (number | string)[] | null,
+  filter_has_not_correspondents?: (number | string)[] | null,
+  filter_has_any_document_types?: (number | string)[] | null,
+  filter_has_not_document_types?: (number | string)[] | null,
+  filter_has_any_storage_paths?: (number | string)[] | null,
+  filter_has_not_storage_paths?: (number | string)[] | null,
+  filter_has_correspondent?: number | string | null,
+  filter_has_document_type?: number | string | null,
+  filter_has_storage_path?: number | string | null,
+  schedule_offset_days?: number | string | null,
+  schedule_is_recurring?: boolean | number | string | null,
+  schedule_recurring_interval_days?: number | string | null,
+  schedule_date_field?: string | number | null,
+  schedule_date_custom_field?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: number | string | null,
+  assign_title?: string | number | null,
+  assign_tags?: (number | string)[] | null,
+  assign_correspondent?: number | string | null,
+  assign_document_type?: number | string | null,
+  assign_storage_path?: number | string | null,
+  assign_owner?: number | string | null,
+  assign_view_users?: (number | string)[] | null,
+  assign_view_groups?: (number | string)[] | null,
+  assign_change_users?: (number | string)[] | null,
+  assign_change_groups?: (number | string)[] | null,
+  assign_custom_fields?: (number | string)[] | null,
+  assign_custom_fields_values?: JsonValue | null,
+  remove_all_tags?: boolean | number | string | null,
+  remove_tags?: (number | string)[] | null,
+  remove_all_correspondents?: boolean | number | string | null,
+  remove_correspondents?: (number | string)[] | null,
+  remove_all_document_types?: boolean | number | string | null,
+  remove_document_types?: (number | string)[] | null,
+  remove_all_storage_paths?: boolean | number | string | null,
+  remove_storage_paths?: (number | string)[] | null,
+  remove_custom_fields?: (number | string)[] | null,
+  remove_all_custom_fields?: boolean | number | string | null,
+  remove_all_owners?: boolean | number | string | null,
+  remove_owners?: (number | string)[] | null,
+  remove_all_permissions?: boolean | number | string | null,
+  remove_view_users?: (number | string)[] | null,
+  remove_view_groups?: (number | string)[] | null,
+  remove_change_users?: (number | string)[] | null,
+  remove_change_groups?: (number | string)[] | null,
+  email?: {
+    id?: string | number | null,
+    subject?: string | number | null,
+    body?: string | number | null,
+    to?: string | number | null,
+    include_document?: boolean | number | string | null
+  } | null,
+  webhook?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    use_params?: boolean | number | string | null,
+    as_json?: boolean | number | string | null,
+    params?: Record<string, string | number> | null,
+    body?: string | number | null,
+    headers?: Record<string, string | number> | null,
+    include_document?: boolean | number | string | null
+  } | null,
+  passwords?: JsonValue | null,
+  ai_suggestion_fields?: JsonValue | null,
+  ai_create_missing?: boolean | number | string | null,
+  ai_overwrite_existing?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
