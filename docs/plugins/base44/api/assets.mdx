@@ -1,0 +1,316 @@
+---
+title: "Base44 API: Assets"
+sidebarTitle: "Assets"
+description: "Base44 API reference for Assets: 6 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Add a file that is already online to the media library.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.assets.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { file_name: 'Logo-dark.png', file_url: 'https://cdn.acme.com/brand/Logo-dark.png', file_type: 'png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file_name: string,
+  file_url: string,
+  source_type?: upload | generated,
+  file_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_url` | `string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `file_type` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+
+
+
+---
+
+## import
+
+`assets.import`
+
+Copy a file from a public link to the media library. Anyone with its new address can open it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.assets.import({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { url: 'https://cdn.acme.com/catalog/shoe-red.jpg', file_name: 'shoe-red.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_url` | `string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `file_type` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List the files in the media library of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.assets.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `search` | `string` | No | Text to match, ignoring case, anywhere in the file name. For example, `logo` matches `Logo-dark.png`. |
+| `sort` | `string` | No | Order of the list. Either `newest`, `oldest`, or `a-z` for file name order, where uppercase letters come before lowercase ones. Defaults to `newest`, and any other value also sorts newest first. |
+| `source_type` | `string` | No | Keep only files with this `source_type`, either `upload` or `generated`. |
+| `file_type` | `string` | No | Keep only files with this `file_type`, matched exactly. For example, `png`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  file_name?: string | null,
+  file_url?: string | null,
+  source_type?: string | null,
+  file_type?: string | null | null,
+  created_date?: string | null,
+  updated_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`assets.remove`
+
+Delete a file from the media library for good. Its address stops working, also inside the app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.assets.remove({ asset_id: '68b0e1f2a3c4d5e6f7a8b9c0', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string \| number` | Yes | ID of the asset to delete. Get it from `id` in List assets. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`assets.rename`
+
+Rename a file in the media library.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.assets.rename({
+	asset_id: '68b0e1f2a3c4d5e6f7a8b9c0',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { file_name: 'Logo-light.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string \| number` | Yes | ID of the asset to rename. Get it from `id` in List assets. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_url` | `string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `file_type` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`assets.upload`
+
+Upload a file to the media library. Anyone with its address can open it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.assets.upload({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		file: { base64: 'YSxiCjEsMg==', filename: 'data.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_url` | `string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `file_type` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+
+
+
+---
+

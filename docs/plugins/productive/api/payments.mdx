@@ -1,0 +1,403 @@
+---
+title: "Productive API: Payments"
+sidebarTitle: "Payments"
+description: "Productive API reference for Payments: 5 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Record a payment on an invoice. No money moves, but the invoice counts as paid by that amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.payments.create({
+	body: { amount: 50000, paid_on: '2026-03-20', invoice_id: '99' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  note?: string | null,
+  paid_on?: string | null,
+  written_off_on?: string | null,
+  invoice_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    external_id?: string | number | null | null,
+    note?: string | null | null,
+    paid_on?: string | null | null,
+    written_off_on?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Get a payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.payments.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    external_id?: string | number | null | null,
+    note?: string | null | null,
+    paid_on?: string | null | null,
+    written_off_on?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments on invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.payments.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: amount, budget_id, company_id, external_id, id, invoice_id, number, paid_after, paid_before, paid_on, project_id, query, subsidiary_id, written_off_on. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: amount, date, invoice_number, note, paid_on, written_off_on. |
+| `include` | `string[]` | No | Linked records to return in full: organization, invoice. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    external_id?: string | number | null | null,
+    note?: string | null | null,
+    paid_on?: string | null | null,
+    written_off_on?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`payments.remove`
+
+Delete a payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.payments.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`payments.update`
+
+Change a payment. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.payments.update({
+	id: '120',
+	body: { amount: 60 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  note?: string | null,
+  paid_on?: string | null,
+  written_off_on?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    amount?: number | string | null,
+    amount_default?: number | string | null,
+    amount_normalized?: number | string | null,
+    currency?: string | null,
+    currency_default?: string | null,
+    currency_normalized?: string | null,
+    external_id?: string | number | null | null,
+    note?: string | null | null,
+    paid_on?: string | null | null,
+    written_off_on?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
