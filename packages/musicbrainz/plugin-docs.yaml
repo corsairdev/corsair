@@ -8,6 +8,19 @@ recommendedAuth: api_key
 connect:
   fields:
     api_key: { label: MusicBrainz OAuth 2 access token, needed_for: account verification and private collections or submissions }
+  without_key: ready
+  needs_key:
+    - account.me
+    - collections.listMine
+    - collections.forEntity
+    - collections.getPrivate
+    - collections.listEntries
+    - collections.add
+    - collections.remove
+    - ratings.*
+    - tags.get
+    - tags.vote
+    - tags.withdraw
   check:
     op: account.me
 overviewNote: |
@@ -21,7 +34,7 @@ overviewNote: |
 
   Supply a user [OAuth 2 access token](https://musicbrainz.org/doc/Development/OAuth2) as `key` for authenticated actions. Request the `profile` scope for the connection check and add only the scopes needed for your use case. Use `collection` for private collection reads and membership changes, `rating` for personal ratings and `tag` for tag votes. Tokens expire according to `expires_in` (typically one hour). Your application must refresh or replace the access token. Public operations stay anonymous.
 
-  Pass the editor name from `account.me` (`result.sub`) to `collections.listMine`. Use `collections.getPrivate` to identify the collection type and `collections.listEntries` to page through members. Use `release-group` for a release group. An empty page can omit the member array. Collections must already exist and membership changes require owner or collaborator access.
+  Pass the editor name from `account.me` (`result.sub`) to `collections.listMine`. Use `collections.getPrivate` to identify the collection type and `collections.listEntries` to page through members. The `collection` filter on `browse` operations never sends the token, so it reads public collections only. Use `release-group` for a release group. An empty page can omit the member array. Collections must already exist and membership changes require owner or collaborator access.
 
   Every [submission](https://musicbrainz.org/doc/MusicBrainz_API#Submitting_data) needs your application's name and version as `client`, such as `ExamplePlayer-1.0`. Replace all sample values before use. Add or remove up to 400 MBIDs of the same type per request. The server acknowledges the request without reporting individual changes. Verify membership after an uncertain result. The plugin sends each submission once.
 
