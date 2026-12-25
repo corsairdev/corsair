@@ -1,0 +1,260 @@
+---
+title: "Bitrix24 API: Calls"
+sidebarTitle: "Calls"
+description: "Bitrix24 API reference for Calls: 6 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachTranscription
+
+`calls.attachTranscription`
+
+Adds a transcription of the conversation to a completed call.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.calls.attachTranscription({
+	CALL_ID: 'externalCall.716f1cb73def9700a23842adf9c4c568.1773130779',
+	MESSAGES: [{
+		SIDE: 'User',
+		START_TIME: 1,
+		STOP_TIME: 3,
+		MESSAGE: 'Good afternoon',
+	}, {
+		SIDE: 'Client',
+		START_TIME: 4,
+		STOP_TIME: 7,
+		MESSAGE: 'Hello',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CALL_ID` | `string \| number` | Yes | — |
+| `MESSAGES` | `JsonValue[]` | Yes | — |
+| `COST` | `JsonValue` | No | — |
+| `COST_CURRENCY` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## findCustomer
+
+`calls.findCustomer`
+
+Returns CRM entities based on the client's phone number and the details of the responsible employee. For leads, the method returns only an active lead available to the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.calls.findCustomer({ PHONE_NUMBER: '19062195047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PHONE_NUMBER` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## finish
+
+`calls.finish`
+
+Ends an external call, saves it in the statistics, and logs it in the CRM activity.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.calls.finish({
+	CALL_ID: 'externalCall.716f1cb73def9700a23842adf9c4c568.1773130779',
+	USER_ID: 1269,
+	DURATION: 95,
+	STATUS_CODE: '200',
+	VOTE: 5,
+	ADD_TO_CHAT: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CALL_ID` | `string \| number` | Yes | — |
+| `USER_ID` | `string \| number` | No | — |
+| `USER_PHONE_INNER` | `string \| number` | No | — |
+| `DURATION` | `string \| number` | No | — |
+| `COST` | `JsonValue` | No | — |
+| `COST_CURRENCY` | `string` | No | — |
+| `STATUS_CODE` | `string` | No | — |
+| `FAILED_REASON` | `string` | No | — |
+| `RECORD_URL` | `string` | No | — |
+| `VOTE` | `string \| number` | No | — |
+| `ADD_TO_CHAT` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## hide
+
+`calls.hide`
+
+Hides the call card for a user or a list of users.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.calls.hide({ CALL_ID: 'externalCall.716f1cb73def9700a23842adf9c4c568.1773130779', USER_ID: 1269 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CALL_ID` | `string \| number` | Yes | — |
+| `USER_ID` | `JsonValue` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## register
+
+`calls.register`
+
+Registers an external call in Bitrix24. To create a CRM activity for the call, you must also call calls.finish. It can open a call card for the employee and create a lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.calls.register({
+	USER_ID: 1269,
+	PHONE_NUMBER: '14155550123',
+	TYPE: 2,
+	CRM_ENTITY_TYPE: 'CONTACT',
+	CRM_ENTITY_ID: 797,
+	SHOW: 1,
+	LINE_NUMBER: '3',
+	EXTERNAL_CALL_ID: 'asterisk-1710140185.18441',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `USER_ID` | `string \| number` | No | — |
+| `USER_PHONE_INNER` | `string \| number` | No | — |
+| `PHONE_NUMBER` | `string` | Yes | — |
+| `TYPE` | `string \| number` | Yes | — |
+| `CALL_START_DATE` | `string` | No | — |
+| `CRM_CREATE` | `string \| number` | No | — |
+| `CRM_SOURCE` | `string` | No | — |
+| `CRM_ENTITY_TYPE` | `string` | No | — |
+| `CRM_ENTITY_ID` | `string \| number` | No | — |
+| `SHOW` | `string \| number` | No | — |
+| `ADD_TO_CHAT` | `string \| number` | No | — |
+| `CALL_LIST_ID` | `string \| number` | No | — |
+| `LINE_NUMBER` | `string` | No | — |
+| `EXTERNAL_CALL_ID` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## show
+
+`calls.show`
+
+Displays the call card to a user or a list of users. The card opens on their screen.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.calls.show({ CALL_ID: 'externalCall.716f1cb73def9700a23842adf9c4c568.1773130779', USER_ID: 1269 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CALL_ID` | `string \| number` | Yes | — |
+| `USER_ID` | `JsonValue` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

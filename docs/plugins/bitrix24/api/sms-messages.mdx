@@ -1,0 +1,278 @@
+---
+title: "Bitrix24 API: Sms Messages"
+sidebarTitle: "Sms Messages"
+description: "Bitrix24 API reference for Sms Messages: 5 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smsMessages.create`
+
+Saves as an activity of a CRM item an SMS that has already been sent by other means, for example, through an external messaging service. The method itself does not send the message.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.smsMessages.create({
+	entity: 'deal',
+	fields: {
+		ownerId: 741,
+		body: 'Your order #1075 is ready for pickup',
+		to: '+49300000011',
+		toEntityTypeId: 3,
+		toEntityId: 2297,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| quote \| smartdocument \| smartinvoice \| string` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`smsMessages.get`
+
+Returns an SMS bound to a CRM item: the text, recipient number, channel, sender, and delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.smsMessages.get({ entity: 'deal', id: 8715 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| quote \| smartdocument \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSendConfig
+
+`smsMessages.getSendConfig`
+
+Returns the SMS channels with their sender numbers, the recipients with phone numbers, and the channel used by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.smsMessages.getSendConfig({ entity: 'deal', ownerId: 741 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| quote \| smartdocument \| smartinvoice \| string` | Yes | — |
+| `ownerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`smsMessages.list`
+
+Returns SMS messages bound to a single CRM item, with the text, recipient number, channel, and delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.smsMessages.list({
+	entity: 'deal',
+	filter: [['ownerId', '=', 741], ['direction', '=', 'outgoing']],
+	select: ['id', 'body', 'to', 'deliveryStatus', 'createdTime'],
+	order: { id: 'desc' },
+	pagination: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| quote \| smartdocument \| smartinvoice \| string` | Yes | — |
+| `filter` | `JsonValue[]` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`smsMessages.send`
+
+Sends an SMS to a client from a CRM item and saves it as an activity of that item. Sends the message through the selected channel immediately and returns it in the same format as smsMessages.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.smsMessages.send({
+	entity: 'deal',
+	fields: {
+		ownerId: 741,
+		body: 'Your order #1075 is ready for pickup',
+		to: '+49300000011',
+		senderId: 'rest',
+		from: 'b4f8c2a19e7d4f0c8a6b3e5d1c9f2a7e|smsprovider',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| quote \| smartdocument \| smartinvoice \| string` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  ownerId: string | number,
+  body: string,
+  to: string,
+  senderId: string | number,
+  from: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -169,6 +169,7 @@ export const BaseProviders = [
 	'bird',
 	'bitbucket',
 	'bitly',
+	'bitrix24',
 	'bitwarden',
 	'blackbaud',
 	'blackforestlabs',
@@ -436,6 +437,7 @@ export const BaseProviders = [
 	'diffbot',
 	'dify',
 	'digicert',
+	'digistore24',
 	'digitalocean',
 	'digits',
 	'discord',
@@ -550,6 +552,7 @@ export const BaseProviders = [
 	'fastly',
 	'fathom',
 	'fathomai',
+	'fattureincloud',
 	'favro',
 	'feedbin',
 	'feathery',
@@ -604,6 +607,7 @@ export const BaseProviders = [
 	'formstackdocuments',
 	'fortnox',
 	'foursquare',
+	'fourthwall',
 	'frameio',
 	'fraudlabspro',
 	'fred',
@@ -618,6 +622,7 @@ export const BaseProviders = [
 	'fullstory',
 	'fundable',
 	'fundmomentum',
+	'fundraiseup',
 	'fuseai',
 	'gagelist',
 	'gamma',
@@ -729,6 +734,7 @@ export const BaseProviders = [
 	'headout',
 	'healthchecks',
 	'heap',
+	'heartbeat',
 	'helicone',
 	'helixdb',
 	'helpdesk',
@@ -740,10 +746,13 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'krisp',
 	'meraki',
 	'ovhcloud',
+	'samcart',
 	'signoz',
 	'strapi',
+	'systemeio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -907,6 +916,7 @@ export const BaseProviders = [
 	'leadocean',
 	'leadsforge',
 	'leapsome',
+	'learnworlds',
 	'leewou',
 	'leexi',
 	'leiga',
@@ -1299,6 +1309,7 @@ export const BaseProviders = [
 	'rapid7',
 	'rawg',
 	'razorpay',
+	'rdstation',
 	'readai',
 	'readwise',
 	'realphonevalidation',
@@ -1676,6 +1687,7 @@ export const BaseProviders = [
 	'verifiemail',
 	'veriphone',
 	'vestaboard',
+	'videoask',
 	'vidyard',
 	'vimeo',
 	'vincere',
@@ -1752,6 +1764,7 @@ export const BaseProviders = [
 	'youcom',
 	'youtrack',
 	'youtube',
+	'zeffy',
 	'zendesk',
 	'zendesksell',
 	'zenefits',
@@ -1954,6 +1967,7 @@ export const ProviderDisplayNames = {
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
 	bitly: 'Bitly',
+	bitrix24: 'Bitrix24',
 	bitwarden: 'Bitwarden',
 	blackbaud: 'Blackbaud',
 	blackforestlabs: 'Black Forest Labs',
@@ -2221,6 +2235,7 @@ export const ProviderDisplayNames = {
 	diffbot: 'Diffbot',
 	dify: 'Dify',
 	digicert: 'DigiCert',
+	digistore24: 'Digistore24',
 	digitalocean: 'DigitalOcean',
 	digits: 'Digits',
 	discord: 'Discord',
@@ -2335,6 +2350,7 @@ export const ProviderDisplayNames = {
 	fastly: 'Fastly',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
+	fattureincloud: 'Fatture in Cloud',
 	favro: 'Favro',
 	feedbin: 'Feedbin',
 	feathery: 'Feathery',
@@ -2389,6 +2405,7 @@ export const ProviderDisplayNames = {
 	formstackdocuments: 'Formstack Documents',
 	fortnox: 'Fortnox',
 	foursquare: 'Foursquare',
+	fourthwall: 'Fourthwall',
 	frameio: 'Frame.io',
 	fraudlabspro: 'FraudLabs Pro',
 	fred: 'FRED',
@@ -2403,6 +2420,7 @@ export const ProviderDisplayNames = {
 	fullstory: 'Fullstory',
 	fundable: 'Fundable',
 	fundmomentum: 'Fund Momentum',
+	fundraiseup: 'Fundraise Up',
 	fuseai: 'Fuse AI',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
@@ -2514,6 +2532,7 @@ export const ProviderDisplayNames = {
 	headout: 'Headout',
 	healthchecks: 'Healthchecks.io',
 	heap: 'Heap',
+	heartbeat: 'Heartbeat',
 	helicone: 'Helicone',
 	helixdb: 'HelixDB',
 	helpdesk: 'HelpDesk',
@@ -2525,10 +2544,13 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	krisp: 'Krisp',
 	meraki: 'Cisco Meraki',
 	ovhcloud: 'OVHcloud',
+	samcart: 'SamCart',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
+	systemeio: 'systeme.io',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -2692,6 +2714,7 @@ export const ProviderDisplayNames = {
 	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
 	leapsome: 'Leapsome',
+	learnworlds: 'LearnWorlds',
 	leewou: 'Leewou',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
@@ -3084,6 +3107,7 @@ export const ProviderDisplayNames = {
 	rapid7: 'Rapid7',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
+	rdstation: 'RD Station Marketing',
 	readai: 'Read AI',
 	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
@@ -3461,6 +3485,7 @@ export const ProviderDisplayNames = {
 	verifiemail: 'VerifiEmail',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
+	videoask: 'VideoAsk',
 	vidyard: 'Vidyard',
 	vimeo: 'Vimeo',
 	vincere: 'Vincere',
@@ -3537,6 +3562,7 @@ export const ProviderDisplayNames = {
 	youcom: 'You.com',
 	youtrack: 'YouTrack',
 	youtube: 'YouTube',
+	zeffy: 'Zeffy',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
 	zenefits: 'TriNet HR Platform',
@@ -3746,6 +3772,7 @@ export type AllProviders =
 	| 'bird'
 	| 'bitbucket'
 	| 'bitly'
+	| 'bitrix24'
 	| 'bitwarden'
 	| 'blackbaud'
 	| 'blackforestlabs'
@@ -4013,6 +4040,7 @@ export type AllProviders =
 	| 'diffbot'
 	| 'dify'
 	| 'digicert'
+	| 'digistore24'
 	| 'digitalocean'
 	| 'digits'
 	| 'discord'
@@ -4127,6 +4155,7 @@ export type AllProviders =
 	| 'fastly'
 	| 'fathom'
 	| 'fathomai'
+	| 'fattureincloud'
 	| 'favro'
 	| 'feedbin'
 	| 'feathery'
@@ -4181,6 +4210,7 @@ export type AllProviders =
 	| 'formstackdocuments'
 	| 'fortnox'
 	| 'foursquare'
+	| 'fourthwall'
 	| 'frameio'
 	| 'fraudlabspro'
 	| 'fred'
@@ -4195,6 +4225,7 @@ export type AllProviders =
 	| 'fullstory'
 	| 'fundable'
 	| 'fundmomentum'
+	| 'fundraiseup'
 	| 'fuseai'
 	| 'gagelist'
 	| 'gamma'
@@ -4306,6 +4337,7 @@ export type AllProviders =
 	| 'headout'
 	| 'healthchecks'
 	| 'heap'
+	| 'heartbeat'
 	| 'helicone'
 	| 'helixdb'
 	| 'helpdesk'
@@ -4317,10 +4349,13 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'krisp'
 	| 'meraki'
 	| 'ovhcloud'
+	| 'samcart'
 	| 'signoz'
 	| 'strapi'
+	| 'systemeio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
@@ -4484,6 +4519,7 @@ export type AllProviders =
 	| 'leadocean'
 	| 'leadsforge'
 	| 'leapsome'
+	| 'learnworlds'
 	| 'leewou'
 	| 'leexi'
 	| 'leiga'
@@ -4876,6 +4912,7 @@ export type AllProviders =
 	| 'rapid7'
 	| 'rawg'
 	| 'razorpay'
+	| 'rdstation'
 	| 'readai'
 	| 'readwise'
 	| 'realphonevalidation'
@@ -5253,6 +5290,7 @@ export type AllProviders =
 	| 'verifiemail'
 	| 'veriphone'
 	| 'vestaboard'
+	| 'videoask'
 	| 'vidyard'
 	| 'vimeo'
 	| 'vincere'
@@ -5329,6 +5367,7 @@ export type AllProviders =
 	| 'youcom'
 	| 'youtrack'
 	| 'youtube'
+	| 'zeffy'
 	| 'zendesk'
 	| 'zendesksell'
 	| 'zenefits'
