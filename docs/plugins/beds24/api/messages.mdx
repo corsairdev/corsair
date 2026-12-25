@@ -1,0 +1,298 @@
+---
+title: "Beds24 API: Messages"
+sidebarTitle: "Messages"
+description: "Beds24 API reference for Messages: 5 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`messages.addNote`
+
+Add an internal note to the messages of a booking.
+
+**Risk:** `write`
+
+```ts
+await corsair.beds24.api.messages.addNote({ bookingId: 25, message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `message` | `string` | Yes | Text of the note |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`messages.list`
+
+List messages with guests and channels, internal notes and system messages. source says who wrote it.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `(string \| number)[]` | No | Message ids |
+| `propertyId` | `(string \| number)[]` | No | — |
+| `roomId` | `(string \| number)[]` | No | — |
+| `bookingId` | `(string \| number)[]` | No | — |
+| `masterId` | `(string \| number)[]` | No | — |
+| `filter` | `read \| unread` | No | — |
+| `maxAge` | `number` | No | The maximum age (in days) of messages to return. If set to 3, messages from more than 3 days ago will not be included. |
+| `source` | `host \| guest \| internalNote \| system` | No | Returns only messages from one side of the conversation. E.g. if set to guest, only messages sent by a guest will be returned, messages sent by a host will be excluded. |
+| `page` | `number` | No | Page, from 1. pages.nextPageExists in the reply says whether there is another one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  bookingId?: string | number | null,
+  read?: boolean | number | string | null,
+  message?: string | number | null,
+  attachment?: string | number | null,
+  attachmentName?: string | number | null,
+  attachmentMimeType?: string | number | null,
+  source?: string | number | null,
+  roomId?: string | number | null,
+  propertyId?: string | number | null,
+  time?: string | number | null,
+  authorOwnerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message to the guest of a booking through its channel, such as Airbnb or Booking.com. It does not work for bookings made on your own booking page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.messages.send({ bookingId: 7777777, message: 'Your room is ready.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `message` | `string` | Yes | Text of the message |
+| `attachment` | `string \| object` | No | A picture, or a PDF for Vrbo. Booking.com takes JPEG and PNG, Airbnb also GIF. A request holds about 1 MB |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAllRead
+
+`messages.setAllRead`
+
+Mark all messages of the given bookings, rooms or properties as read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.beds24.api.messages.setAllRead({
+	read: true,
+	bookingId: [7777777],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `(string \| number)[]` | No | — |
+| `propertyId` | `(string \| number)[]` | No | — |
+| `roomId` | `(string \| number)[]` | No | — |
+| `bookingId` | `(string \| number)[]` | No | — |
+| `masterId` | `(string \| number)[]` | No | — |
+| `read` | `boolean` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRead
+
+`messages.setRead`
+
+Mark a message as read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.beds24.api.messages.setRead({ id: 25, read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Message id |
+| `read` | `boolean` | Yes | true marks it as read, false as unread |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

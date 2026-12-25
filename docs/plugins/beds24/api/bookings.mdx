@@ -1,0 +1,683 @@
+---
+title: "Beds24 API: Bookings"
+sidebarTitle: "Bookings"
+description: "Beds24 API reference for Bookings: 6 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeStay
+
+`bookings.changeStay`
+
+Change the status, dates, room, number of guests, price or invoice of bookings. status cancelled cancels a booking and opens its dates. An invoice line with only an id is deleted. actions.notifyGuest emails the guest. The auto actions of the account may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.bookings.changeStay({
+	bookings: [{ id: 7777777, departure: '2027-03-05', price: 520 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookings` | `object[]` | Yes | Bookings to change |
+
+<AccordionGroup>
+<Accordion title="bookings full type">
+
+```text
+{
+  masterId?: string | number,
+  roomId?: string | number,
+  unitId?: string | number,
+  roomQty?: number,
+  status?: confirmed | request | new | cancelled | black | inquiry,
+  arrival?: string,
+  departure?: string,
+  numAdult?: number,
+  numChild?: number,
+  price?: number,
+  deposit?: number,
+  tax?: number,
+  commission?: number,
+  rateDescription?: string,
+  invoiceeId?: string | number | null,
+  stripeToken?: string | null,
+  pcibookingToken?: string | null,
+  id: string | number,
+  invoiceItems?: {
+    id?: string | number,
+    type?: charge | payment,
+    invoiceeId?: string | number | null,
+    description?: string,
+    status?: string,
+    qty?: number,
+    amount?: number,
+    vatRate?: number
+  }[],
+  actions?: {
+    notifyGuest?: boolean,
+    assignInvoiceNumber?: boolean,
+    assignInvoiceNumberInvoicee?: number,
+    deleteInvoice?: boolean,
+    allowWebhooks?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`bookings.create`
+
+Make bookings and close the dates. Beds24 also books a room that is full, unless actions.checkAvailability is true. Give the price, because Beds24 does not calculate it. actions.notifyGuest emails a confirmation. The auto actions of the account may message the guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.bookings.create({
+	bookings: [{
+		roomId: 1234567,
+		arrival: '2027-03-01',
+		departure: '2027-03-04',
+		status: 'confirmed',
+		numAdult: 2,
+		firstName: 'John',
+		lastName: 'Doe',
+		email: 'john@example.com',
+		price: 450,
+		actions: { checkAvailability: true },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookings` | `object[]` | Yes | Bookings to make |
+
+<AccordionGroup>
+<Accordion title="bookings full type">
+
+```text
+{
+  masterId?: string | number,
+  roomId: string | number,
+  unitId?: string | number,
+  roomQty?: number,
+  status?: confirmed | request | new | cancelled | black | inquiry,
+  arrival: string,
+  departure: string,
+  numAdult?: number,
+  numChild?: number,
+  title?: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  phone?: string | number,
+  mobile?: string | number,
+  fax?: string | number,
+  company?: string,
+  address?: string,
+  city?: string,
+  state?: string,
+  postcode?: string | number,
+  country?: string,
+  country2?: string | null,
+  arrivalTime?: string,
+  voucher?: string,
+  comments?: string,
+  notes?: string,
+  message?: string,
+  groupNote?: string | null,
+  custom1?: string,
+  custom2?: string,
+  custom3?: string,
+  custom4?: string,
+  custom5?: string,
+  custom6?: string,
+  custom7?: string,
+  custom8?: string,
+  custom9?: string,
+  custom10?: string,
+  flagColor?: string,
+  flagText?: string,
+  lang?: string,
+  price?: number,
+  deposit?: number,
+  tax?: number,
+  commission?: number,
+  refererEditable?: string,
+  rateDescription?: string,
+  invoiceeId?: string | number | null,
+  stripeToken?: string | null,
+  pcibookingToken?: string | null,
+  apiMessage?: string,
+  invoiceItems?: {
+    type: charge | payment,
+    invoiceeId?: string | number | null,
+    description?: string,
+    status?: string,
+    qty?: number,
+    amount?: number,
+    vatRate?: number
+  }[],
+  infoItems?: {
+    code?: string,
+    text?: string
+  }[],
+  actions?: {
+    notifyGuest?: boolean,
+    notifyHost?: boolean,
+    assignBooking?: boolean,
+    checkAvailability?: boolean,
+    makeGroup?: boolean,
+    autoInvoiceItemCharge?: boolean,
+    allowWebhooks?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bookings.delete`
+
+Delete bookings for good. To cancel one and keep it, use bookings.changeStay with status cancelled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.bookings.delete({
+	id: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `(string \| number)[]` | Yes | The booking ID. Multiple ids can be included. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteInfoItem
+
+`bookings.deleteInfoItem`
+
+Delete an info item of a booking.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.bookings.deleteInfoItem({ bookingId: 25, infoItemId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `infoItemId` | `string \| number` | Yes | Info item id, from bookings.list with includeInfoItems |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bookings.list`
+
+List bookings, or filter by property, room, guest, channel, status or date. Only upcoming bookings come back unless you filter. Guest details need the scope bookings-personal, prices need bookings-financial.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.bookings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `arrivals \| departures \| new \| current` | No | arrivals - returns bookings arriving today departures - confirmed, new and request bookings departing today new - returns bookings created in the past 24 hours current - returns bookings with a check-in before or on today and a check out after or on today By default, filters will only return bookings with a status of of confirmed, new or request. All dates are in the property's time zone. |
+| `propertyId` | `(string \| number)[]` | No | Multiple propertyIds can be included |
+| `roomId` | `(string \| number)[]` | No | Multiple roomIds can be included |
+| `id` | `(string \| number)[]` | No | The booking ID. Multiple ids can be included. |
+| `masterId` | `(string \| number)[]` | No | Multiple masterIds can be included |
+| `apiReference` | `string[]` | No | Multiple apiReferences can be included |
+| `channel` | `agoda \| airbnb \| asiatravel \| atraveode \| booking \| bookingpage \| despegar \| direct \| edreamsodigeo \| expedia \| feratel \| goibibo \| hometogo \| hostelworld \| hotelbeds \| hrs \| jomres \| marriott \| ostrovokru \| ota \| tiket \| tomastravel \| traveloka \| travia \| traum \| trip \| tripadvisorrentals \| vacationstay \| vrbo \| airbnbical \| bedandbreakfasteu \| bedandbreakfastnl \| bookeasycomau \| bookitconz \| flipkey \| googlecal \| googleads \| guestlinkcouk \| holidaylettingscouk \| hostelinternational \| hostelsclub \| housetripcom \| icalimport1 \| icalimport2 \| icalimport3 \| lastminute \| nzaa \| reserva \| rezintelnet \| tablethotels \| traumferienwohnungen \| trivagocom \| visitscotlandcom \| vrboical \| webroomsconz` | No | The channel |
+| `arrival` | `string` | No | Gets bookings with an arrival date matching this. |
+| `arrivalFrom` | `string` | No | Gets bookings with an arrival date after this. |
+| `arrivalTo` | `string` | No | Gets bookings with an arrival date before this. |
+| `departure` | `string` | No | Gets bookings with an departure date matching this. |
+| `departureFrom` | `string` | No | Gets bookings with an departure date after this. |
+| `departureTo` | `string` | No | Gets bookings with an departure date before this. |
+| `bookingTimeFrom` | `string` | No | Gets bookings with a booking time after this. Such as 2027-01-15T08:00:00, in UTC |
+| `bookingTimeTo` | `string` | No | Gets bookings with a booking time before this. Such as 2027-01-15T08:00:00, in UTC |
+| `modifiedFrom` | `string` | No | Gets bookings with a modified datetime after this. When bookings are created their modified time will be set to their created time.. In UTC, such as 2027-01-15T08:00:00 |
+| `modifiedTo` | `string` | No | Gets bookings with a modified datetime before this. When bookings are created their modified time will be set to their created time.. In UTC, such as 2027-01-15T08:00:00 |
+| `searchString` | `string` | No | Gets bookings where the guest name, email, apiref or bookingId fields match this parameter. |
+| `includeInvoiceItems` | `boolean` | No | — |
+| `includeInfoItems` | `boolean` | No | — |
+| `includeGuests` | `boolean` | No | Guest data requires the bookings-personal scope |
+| `includeBookingGroup` | `boolean` | No | Returns the bookingGroup field, which contains IDs of other bookings in the booking group |
+| `status` | `(confirmed \| request \| new \| cancelled \| black \| inquiry)[]` | No | Will default to "confirmed", "request", "new", "black" and "inquiry" if not specified |
+| `page` | `number` | No | Page, from 1. pages.nextPageExists in the reply says whether there is another one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  propertyId?: string | number | null,
+  apiSourceId?: string | number | null,
+  apiSource?: string | number | null,
+  channel?: string | number | null,
+  bookingGroup?: {
+    master?: number | string | null,
+    ids?: (string | number)[] | null
+  } | null,
+  masterId?: string | number | null,
+  roomId?: string | number | null,
+  unitId?: string | number | null,
+  roomQty?: number | string | null,
+  status?: string | number | null,
+  arrival?: string | number | null,
+  departure?: string | number | null,
+  numAdult?: number | string | null,
+  numChild?: number | string | null,
+  title?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  mobile?: string | number | null,
+  fax?: string | number | null,
+  company?: string | number | null,
+  address?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postcode?: string | number | null,
+  country?: string | number | null,
+  country2?: string | number | null,
+  arrivalTime?: string | number | null,
+  voucher?: string | number | null,
+  comments?: string | number | null,
+  notes?: string | number | null,
+  message?: string | number | null,
+  groupNote?: string | number | null,
+  custom1?: string | number | null,
+  custom2?: string | number | null,
+  custom3?: string | number | null,
+  custom4?: string | number | null,
+  custom5?: string | number | null,
+  custom6?: string | number | null,
+  custom7?: string | number | null,
+  custom8?: string | number | null,
+  custom9?: string | number | null,
+  custom10?: string | number | null,
+  flagColor?: string | number | null,
+  flagText?: string | number | null,
+  lang?: string | number | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  tax?: number | string | null,
+  commission?: number | string | null,
+  refererEditable?: string | number | null,
+  rateDescription?: string | number | null,
+  invoiceeId?: string | number | null,
+  stripeToken?: string | number | null,
+  pcibookingToken?: string | number | null,
+  apiMessage?: string | number | null,
+  invoiceItems?: {
+    invoiceId?: string | number | null,
+    subType?: number | string | null
+  }[] | null,
+  infoItems?: {
+    id?: string | number | null,
+    createTime?: string | number | null
+  }[] | null,
+  subStatus?: string | number | null,
+  statusCode?: number | string | null,
+  offerId?: string | number | null,
+  referer?: string | number | null,
+  reference?: string | number | null,
+  apiReference?: string | number | null,
+  allowChannelUpdate?: string | number | null,
+  allowAutoAction?: string | number | null,
+  allowReview?: string | number | null,
+  allowCancellation?: {
+    type?: string | number | null,
+    daysBeforeArrivalValue?: number | string | null
+  } | null,
+  bookingTime?: string | number | null,
+  modifiedTime?: string | number | null,
+  cancelTime?: string | number | null,
+  guests?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    mobile?: string | number | null,
+    company?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postcode?: string | number | null,
+    country?: string | number | null,
+    country2?: string | number | null,
+    flagText?: string | number | null,
+    flagColor?: string | number | null,
+    note?: string | number | null,
+    custom1?: string | number | null,
+    custom2?: string | number | null,
+    custom3?: string | number | null,
+    custom4?: string | number | null,
+    custom5?: string | number | null,
+    custom6?: string | number | null,
+    custom7?: string | number | null,
+    custom8?: string | number | null,
+    custom9?: string | number | null,
+    custom10?: string | number | null
+  }[] | null,
+  actions?: {
+    notifyGuest?: boolean | number | string | null,
+    notifyHost?: boolean | number | string | null,
+    assignBooking?: boolean | number | string | null,
+    checkAvailability?: boolean | number | string | null,
+    makeGroup?: boolean | number | string | null,
+    assignInvoiceNumber?: boolean | number | string | null,
+    assignInvoiceNumberInvoicee?: number | string | null,
+    autoInvoiceItemCharge?: boolean | number | string | null,
+    deleteInvoice?: boolean | number | string | null,
+    allowWebhooks?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bookings.update`
+
+Change guest details, notes, flags or info items of bookings. Only what you send changes. For dates, room, status, number of guests, prices or the invoice use bookings.changeStay. The auto actions of the account may message the guest.
+
+**Risk:** `write`
+
+```ts
+await corsair.beds24.api.bookings.update({
+	bookings: [{
+		id: 7777777,
+		arrivalTime: '16:00',
+		notes: 'Late arrival',
+		infoItems: [{ code: 'PARKING', text: 'Bay 4' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookings` | `object[]` | Yes | Bookings to change |
+
+<AccordionGroup>
+<Accordion title="bookings full type">
+
+```text
+{
+  title?: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  phone?: string | number,
+  mobile?: string | number,
+  fax?: string | number,
+  company?: string,
+  address?: string,
+  city?: string,
+  state?: string,
+  postcode?: string | number,
+  country?: string,
+  country2?: string | null,
+  arrivalTime?: string,
+  voucher?: string,
+  comments?: string,
+  notes?: string,
+  message?: string,
+  groupNote?: string | null,
+  custom1?: string,
+  custom2?: string,
+  custom3?: string,
+  custom4?: string,
+  custom5?: string,
+  custom6?: string,
+  custom7?: string,
+  custom8?: string,
+  custom9?: string,
+  custom10?: string,
+  flagColor?: string,
+  flagText?: string,
+  lang?: string,
+  refererEditable?: string,
+  id: string | number,
+  infoItems?: {
+    id?: string | number,
+    code?: string,
+    text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,210 @@
+---
+title: "Beds24 API: Calendar"
+sidebarTitle: "Calendar"
+description: "Beds24 API reference for Calendar: 2 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`calendar.list`
+
+List prices, free units, minimum stay and closed days of rooms by day. Without any include option, prices, free units, minimum stay and overrides come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.calendar.list({ startDate: '2027-03-01', endDate: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `roomId` | `(string \| number)[]` | No | Multiple roomIds can be included |
+| `propertyId` | `(string \| number)[]` | No | Multiple propertyIds can be included |
+| `includeNumAvail` | `boolean` | No | Include the numAvail field in the response |
+| `includeMinStay` | `boolean` | No | Include the minStay field in the response |
+| `includeMaxStay` | `boolean` | No | Include the maxStay field in the response |
+| `includeMultiplier` | `boolean` | No | Include the multiplier field in the response |
+| `includeOverride` | `boolean` | No | Include the override fields in the response |
+| `includePrices` | `boolean` | No | Include the price fields in the response |
+| `includeLinkedPrices` | `boolean` | No | Include the linkedPrice fields in the response |
+| `includeChannels` | `boolean` | No | Includes channel specific information in the response |
+| `page` | `number` | No | Page, from 1. pages.nextPageExists in the reply says whether there is another one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  propertyId?: string | number | null,
+  roomId?: string | number | null,
+  calendar?: {
+    from?: string | number | null,
+    to?: string | number | null,
+    numAvail?: number | string | null,
+    minStay?: number | string | null,
+    maxStay?: number | string | null,
+    multiplier?: number | string | null,
+    override?: string | number | null,
+    price1?: number | string | null,
+    price2?: number | string | null,
+    price3?: number | string | null,
+    price4?: number | string | null,
+    price5?: number | string | null,
+    price6?: number | string | null,
+    price7?: number | string | null,
+    price8?: number | string | null,
+    price9?: number | string | null,
+    price10?: number | string | null,
+    price11?: number | string | null,
+    price12?: number | string | null,
+    price13?: number | string | null,
+    price14?: number | string | null,
+    price15?: number | string | null,
+    price16?: number | string | null,
+    channels?: Record<string, {
+      maxBookings?: JsonValue | null
+    }> | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calendar.update`
+
+Set prices, free units, minimum and maximum stay, closed days or limits per channel for ranges of days. It replaces these values and goes out to the connected channels. price null deletes a price. override blackout closes days, and none opens them again with as many free units as possible unless you send numAvail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.calendar.update({
+	rooms: [{
+		roomId: 1234567,
+		calendar: [{
+			from: '2027-03-01',
+			to: '2027-03-31',
+			minStay: 3,
+			price1: 450,
+			numAvail: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[]` | Yes | Rooms to change |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  roomId: string | number,
+  calendar: {
+    from: string,
+    to: string,
+    numAvail?: number,
+    minStay?: number,
+    maxStay?: number,
+    multiplier?: number,
+    override?: none | blackout | exception | noCheckIn | noCheckOut | noCheckInOrCheckOut,
+    price1?: number | null,
+    price2?: number | null,
+    price3?: number | null,
+    price4?: number | null,
+    price5?: number | null,
+    price6?: number | null,
+    price7?: number | null,
+    price8?: number | null,
+    price9?: number | null,
+    price10?: number | null,
+    price11?: number | null,
+    price12?: number | null,
+    price13?: number | null,
+    price14?: number | null,
+    price15?: number | null,
+    price16?: number | null,
+    channels?: Record<string, {
+      maxBookings?: JsonValue | null
+    }>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

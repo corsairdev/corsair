@@ -1,0 +1,161 @@
+---
+title: "Beds24 plugin"
+sidebarTitle: "Overview"
+description: "Run hotels and holiday rentals with Beds24: read and change bookings, message guests, get offers and availability, set prices and restrictions, manage properties and channels, and take Stripe payments."
+---
+
+Use **Beds24** through Corsair: one client, typed API calls.
+
+In Beds24, open Settings &gt; Marketplace &gt; API and generate an invite code with the scopes you need. Then open https://beds24.com/api/v2, run GET /authentication/setup with that code and copy the refreshToken from the reply. To give read access only, use a long life token from the same page instead.
+
+Scopes are chosen when the invite code is made and cannot be changed later. Guest names and messages need bookings-personal, prices and invoices need bookings-financial, and prices, availability and offers need inventory. Each scope is given for reading, writing or deleting. account.get lists what the token may do. An invite code works for 24 hours. A refresh token stays valid as long as it is used at least every 30 days.
+
+properties.list gives property and room ids. Prices and availability appear only for rooms that have a price. inventory.listOffers calculates the price of a stay, while inventory.listCalendar returns the raw values of each day. bookings.list returns upcoming bookings unless you filter by date or id.
+
+Lists take page, and pages.nextPageExists in the reply says whether there is another one. Changes take several records at once. The reply has one entry for each, in the same order: when success is false on one of them, its errors say what failed, and part of that record may still have changed. Beds24 counts credits, 100 in 5 minutes unless you buy more, and there is no test environment.
+
+Beds24 does not document a signature for its booking webhooks, so this plugin has no events.
+
+[Beds24 API reference](https://beds24.com/api/v2/)
+
+**What you get:**
+
+- 44 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/beds24 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/beds24 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/beds24 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/beds24 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { beds24 } from '@corsair-dev/beds24';
+
+export const corsair = createCorsair({
+	plugins: [
+		beds24({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Beds24 credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+beds24({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'beds24',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the price of a stay**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.beds24.api.inventory.listOffers({
+	propertyId: [12345],
+	arrival: '2027-03-01',
+	departure: '2027-03-04',
+	numAdults: 2,
+});
+```
+
+
+**Add a booking**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.beds24.api.bookings.create({
+	bookings: [{
+		roomId: 1234567,
+		status: 'confirmed',
+		arrival: '2027-03-01',
+		departure: '2027-03-04',
+		numAdult: 2,
+		firstName: 'John',
+		lastName: 'Doe',
+		email: 'john@example.com',
+		price: 450,
+		actions: { checkAvailability: true },
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/beds24/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/beds24/api">
+    Every `beds24.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,218 @@
+---
+title: "Beds24 API: Inventory"
+sidebarTitle: "Inventory"
+description: "Beds24 API reference for Inventory: 3 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAvailability
+
+`inventory.listAvailability`
+
+List on which days rooms can be booked.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.inventory.listAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `(string \| number)[]` | No | — |
+| `propertyId` | `(string \| number)[]` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | The last night to be booked (i.e. the day before check-out) |
+| `page` | `number` | No | Page, from 1. pages.nextPageExists in the reply says whether there is another one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  roomId?: string | number | null,
+  propertyId?: string | number | null,
+  name?: string | number | null,
+  availability?: Record<string, boolean | number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOffers
+
+`inventory.listOffers`
+
+Calculate the price of a stay for rooms or properties, with how many units are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.inventory.listOffers({
+	arrival: '2027-03-01',
+	departure: '2027-03-04',
+	numAdults: 2,
+	propertyId: [12345],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `(string \| number)[]` | No | — |
+| `roomId` | `(string \| number)[]` | No | — |
+| `offerId` | `(string \| number)[]` | No | — |
+| `arrival` | `string` | Yes | — |
+| `departure` | `string` | Yes | — |
+| `numAdults` | `number` | Yes | — |
+| `numChildren` | `number` | No | — |
+| `includeTexts` | `string[]` | No | includes descriptive texts in response for specified language. Use 2 character country code: ?includeTexts=en |
+| `agentCode` | `string` | No | — |
+| `page` | `number` | No | Page, from 1. pages.nextPageExists in the reply says whether there is another one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  roomId?: string | number | null,
+  propertyId?: string | number | null,
+  offers?: {
+    offerId?: string | number | null,
+    offerName?: string | number | null,
+    price?: number | string | null,
+    unitsAvailable?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnitBookings
+
+`inventory.listUnitBookings`
+
+List on which days each unit of a room has bookings. Beds24 marks this call as beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.inventory.listUnitBookings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `(string \| number)[]` | No | — |
+| `propertyId` | `(string \| number)[]` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | The last night to be booked (i.e. the day before check-out) |
+| `page` | `number` | No | Page, from 1. pages.nextPageExists in the reply says whether there is another one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  roomId?: string | number | null,
+  propertyId?: string | number | null,
+  name?: string | number | null,
+  qty?: number | string | null,
+  unitBookings?: {
+    2021-01-01?: {
+      1?: number | string | null,
+      2?: number | string | null,
+      unassigned?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
