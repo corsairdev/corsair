@@ -44,7 +44,7 @@ it('waits as told, then answers', async () => {
 		],
 	});
 	await expect(
-		app.plunk.api.emails.verify({ email: 'hello@useplunk.com' }),
+		app.plunk.api.emails.verify({ email: 'ana@example.org' }),
 	).rejects.toMatchObject({
 		status: 404,
 	});

@@ -580,6 +580,30 @@ test.each([
 			'This API key needs contacts: read.',
 			403,
 		),
+		'the API key needs the permission contacts: read, which is set under Settings > API Keys',
+	],
+	[
+		refusal(
+			'API_KEY_PERMISSION_DENIED',
+			'This API key needs contacts: read or emails: write.',
+			403,
+		),
+		'the permission contacts: read or emails: write,',
+	],
+	[
+		refusal(
+			'API_KEY_PERMISSION_DENIED',
+			'This API key needs private: read.',
+			403,
+		),
+		'does not have the permission for this',
+	],
+	[
+		refusal(
+			'API_KEY_PERMISSION_DENIED',
+			'This API key needs contacts: read or private text.',
+			403,
+		),
 		'does not have the permission for this',
 	],
 	[
@@ -703,4 +727,112 @@ test('refuses unclear input before any call', async () => {
 	];
 	for (const call of wrong) await expect(call()).rejects.toThrow();
 	expect(seen()).toEqual([]);
+});
+
+const open = () =>
+	createCorsair({
+		plugins: [plunk({ key: 'sk_long', permissions: { mode: 'open' } })],
+	}).plunk.api;
+const moment = '2026-12-25T06:25:17.534Z';
+const made = {
+	id: other,
+	type: 'DELAY',
+	name: 'Wait',
+	position: { x: 0, y: 0 },
+	config: { amount: 1, unit: 'days' },
+	workflowId: id,
+	templateId: null,
+	createdAt: moment,
+	updatedAt: moment,
+};
+const joined = {
+	id: project,
+	fromStepId: id,
+	toStepId: other,
+	condition: { branch: 'yes' },
+	priority: 0,
+	createdAt: moment,
+	updatedAt: moment,
+};
+
+test('changes the steps of a workflow that is off', async () => {
+	const { workflows } = open();
+	const delay = {
+		type: 'DELAY',
+		name: 'Wait',
+		config: { amount: 1, unit: 'days' },
+	} as const;
+	const join = {
+		fromStepId: id,
+		toStepId: other,
+		condition: { branch: 'yes' },
+	};
+	for (const [at, run, sent, reply] of [
+		[
+			`POST ${W}/transitions/${project}/insert-step`,
+			() => workflows.insertStep({ id, transitionId: project, ...delay }),
+			delay,
+			made,
+		],
+		[
+			`PATCH ${W}/steps/${other}`,
+			() => workflows.updateStep({ id, stepId: other, name: 'Wait' }),
+			{ name: 'Wait' },
+			made,
+		],
+		[
+			`POST ${W}/transitions`,
+			() => workflows.connectSteps({ id, ...join }),
+			join,
+			joined,
+		],
+	] as const) {
+		calls = [];
+		replies = { ...off(), [at]: json(reply) };
+		await expect(run()).resolves.toEqual(reply);
+		expect(seen()).toHaveLength(4);
+		expect(seen().at(-1)).toBe(at);
+		expect(body(at)).toEqual(sent);
+	}
+});
+
+test('unsubscribes those whose emails bounce, in the project of the key', async () => {
+	const at = `POST /projects/${project}/security/deliverability/unsubscribe-repeat-bounces`;
+	const done = { success: true, data: { updated: 2 } };
+	replies = {
+		[FIRST]: json({ data: [{ projectId: project }] }),
+		[at]: json(done),
+	};
+	await expect(open().project.unsubscribeBouncing({})).resolves.toEqual(done);
+	expect(seen()).toEqual([FIRST, at]);
+	expect(new Headers(calls[1]?.init.headers).get('Authorization')).toBe(
+		'Bearer sk_long',
+	);
+});
+
+test('a stored key without an address goes to the hosted service, except that of the default account', async () => {
+	const plugin = plunk({ baseUrl: 'https://mail.example.org', key: 'sk_own' });
+	const build = async (tenantId: string, hasExplicitAccount: boolean) =>
+		// Only what the key builder reads.
+		plugin.keyBuilder?.(
+			{
+				tenantId,
+				hasExplicitAccount,
+				authType: 'api_key',
+				keys: {
+					get_api_key: async () => 'sk_stored',
+					get_base_url: async () => null,
+				},
+			} as never,
+			'endpoint',
+		);
+	for (const [tenant, named] of [
+		['acme', false],
+		['default', true],
+	] as const)
+		expect(JSON.parse(String(await build(tenant, named)))).toEqual({
+			baseUrl: undefined,
+			key: 'sk_stored',
+		});
+	await expect(build('default', false)).rejects.toThrow('base_url');
 });

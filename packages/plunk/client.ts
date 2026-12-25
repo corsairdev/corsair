@@ -75,6 +75,17 @@ const SAID: [RegExp, string][] = [
 	[/File uploads are not enabled/, 'this server has no storage for files'],
 ];
 
+/** The text of the server, as "This API key needs contacts: read or emails: write." Only known names are repeated. */
+const NEEDS =
+	/ needs ((?:(?: or )?\b(?:emails|contacts|segments|campaigns|templates|workflows|events|domains|analytics): (?:read|write)\b)+)\.$/;
+// The code of a failed reply can be anything.
+const permission = (code: unknown, said: string) => {
+	const needed = code === 'API_KEY_PERMISSION_DENIED' && NEEDS.exec(said)?.[1];
+	return needed
+		? `the API key needs the permission ${needed}, which is set under Settings > API Keys`
+		: undefined;
+};
+
 // The body of a failed reply can be anything.
 function problem(status: number, body: unknown): Problem {
 	const { code, message, errors } = Object(Object(body).error);
@@ -82,6 +93,7 @@ function problem(status: number, body: unknown): Problem {
 	return {
 		code,
 		text:
+			permission(code, said) ??
 			(Object.hasOwn(CODES, String(code)) ? CODES[String(code)] : undefined) ??
 			(status === 401 ? 'the API key was not accepted' : undefined) ??
 			SAID.find(([words]) => words.test(said))?.[1],

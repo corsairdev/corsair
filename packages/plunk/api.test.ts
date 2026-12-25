@@ -13,7 +13,7 @@ if (!enabled)
 	async () => {
 		const app = createCorsair({ plugins: [plunk({ baseUrl, key })] });
 		expect(
-			await app.plunk.api.emails.verify({ email: 'hello@useplunk.com' }),
+			await app.plunk.api.emails.verify({ email: 'ana@example.org' }),
 		).toBeDefined();
 	},
 	65_000,

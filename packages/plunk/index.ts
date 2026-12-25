@@ -104,8 +104,8 @@ export function plunk<const T extends PlunkPluginOptions>(
 			// A key belongs to one server, so options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { baseUrl, key } = inline ? options : stored;
-			// A stored key without an address goes to the hosted service, so another address has to be stored with it.
-			if (stored.key && !stored.baseUrl && options.baseUrl)
+			// For the default account the options name the server. Its stored key must not go to the hosted service instead.
+			if (fallback && stored.key && !stored.baseUrl && options.baseUrl)
 				throw new AuthMissingError('plunk', 'base_url');
 			if (baseUrl && /[^!-~]/.test(baseUrl))
 				throw new AuthMissingError('plunk', 'base_url');

@@ -142,9 +142,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(plunkEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -437,27 +439,29 @@ const LISTS: readonly Id[] = [
 	'activity.listUpcoming',
 	'analytics.getTimeseries',
 ];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'contacts.create',
-	'contacts.subscribeMany',
-	'contacts.unsubscribeMany',
-	'contacts.deleteMany',
-	'templates.update',
-	'templates.deleteMany',
-	'campaigns.update',
-	'campaigns.deleteMany',
-	'emails.send',
-	'emails.reschedule',
-	'workflows.deleteMany',
-	'workflows.addStep',
-	'workflows.insertStep',
-	'workflows.updateStep',
-	'workflows.connectSteps',
-	'workflows.cancelExecution',
-	'domains.add',
-	'project.getSetup',
-	'project.getHealth',
-	'project.getDeliverability',
-	'project.unsubscribeBouncing',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'contacts.create': 'adds a contact that is not there yet',
+	'contacts.subscribeMany': 'names contacts by id or by filter',
+	'contacts.unsubscribeMany': 'names contacts by id or by filter',
+	'contacts.deleteMany': 'names contacts by id or by filter',
+	'templates.update': 'changes a template nobody uses',
+	'templates.deleteMany': 'deletes many %s with the flag the server asks for',
+	'campaigns.update': 'changes a draft',
+	'campaigns.deleteMany': 'deletes many %s with the flag the server asks for',
+	'emails.send': 'sends an email with files and its own key',
+	'emails.reschedule': 'moves an email',
+	'workflows.deleteMany': 'deletes many %s with the flag the server asks for',
+	'workflows.addStep':
+		'adds a step to a workflow that is off, and hides what its webhook knows',
+	'workflows.insertStep': 'changes the steps of a workflow that is off',
+	'workflows.updateStep': 'changes the steps of a workflow that is off',
+	'workflows.connectSteps': 'changes the steps of a workflow that is off',
+	'workflows.cancelExecution': 'stops a run that is %s',
+	'domains.add': 'adds a domain to the project of the key',
+	'project.getSetup': '%s asks for the project of the key',
+	'project.getHealth': 'finds the project by a contact, or else by a domain',
+	'project.getDeliverability': '%s asks for the project of the key',
+	'project.unsubscribeBouncing':
+		'unsubscribes those whose emails bounce, in the project of the key',
+};
