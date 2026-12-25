@@ -30,10 +30,6 @@ const span = z
 	.string()
 	.regex(/^[1-9]\d*(s|m|h|d|w|mo)$/, 'Write it as 30m, 24h, 7d or 1mo');
 
-const applyGuardrailResponseReply = z.looseObject({
-	response_text: text.nullish(),
-});
-
 export const litellmEndpointInputSchemas = {
 	'models.list': z.strictObject({
 		team_id: z
@@ -877,7 +873,7 @@ export const litellmEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Most the customer can spend, in US dollars, until the budget starts again. null means no limit, 0 means nothing at all',
+					'Most the customer can spend, in US dollars, until the budget starts again. Left out, no limit. 0 means nothing at all',
 				),
 			budget_duration: span
 				.optional()
@@ -989,9 +985,26 @@ export const litellmEndpointInputSchemas = {
 			.optional()
 			.describe('Only these teams, from teams.list'),
 	}),
-	'budgets.list': z.strictObject({}),
+	'budgets.list': z.strictObject({
+		page: z.number().int().min(1).optional().describe('Page to give, from 1'),
+		page_size: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Records on one page, up to 100. Left out, 50'),
+	}),
 	'teams.listMembers': z.strictObject({
 		team_id: segment.describe('Team, from teams.list'),
+		page: z.number().int().min(1).optional().describe('Page to give, from 1'),
+		page_size: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('Records on one page, up to 100. Left out, 50'),
 	}),
 	'spend.listRequests': z.strictObject({
 		api_key: keyId
@@ -2998,15 +3011,14 @@ export const litellmEndpointOutputSchemas = {
 							api_keys: map.nullish(),
 							entities: map.nullish(),
 							teams: z
-								.looseObject({
-									'3f465977-6aca-4d58-9ce1-8058ab5091d2': z
-										.looseObject({
-											metrics: map.nullish(),
-											metadata: map.nullish(),
-											api_key_breakdown: map.nullish(),
-										})
-										.nullish(),
-								})
+								.record(
+									z.string(),
+									z.looseObject({
+										metrics: map.nullish(),
+										metadata: map.nullish(),
+										api_key_breakdown: map.nullish(),
+									}),
+								)
 								.nullish(),
 							guardrails: map.nullish(),
 						})
@@ -3435,11 +3447,10 @@ export const litellmEndpointOutputSchemas = {
 			.nullish(),
 		guardrail_id: text.nullish(),
 	}),
-	'guardrails.test': z.union([
-		applyGuardrailResponseReply,
-		z.record(z.string(), open),
-		z.array(open),
-	]),
+	'guardrails.test': z.looseObject({
+		blocked: flag.nullish(),
+		text: text.nullish(),
+	}),
 	'guardrails.getUsage': z.looseObject({
 		chart: z
 			.array(

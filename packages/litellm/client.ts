@@ -176,7 +176,8 @@ function clean(value: unknown, name = ''): unknown {
 		return value && secret ? HIDDEN : value;
 	}
 	if (typeof value !== 'object' || value === null) return value;
-	if (SEALED.test(name)) return Object.keys(value).length ? HIDDEN : value;
+	if (SEALED.test(name))
+		return Object.fromEntries(Object.keys(value).map((key) => [key, HIDDEN]));
 	return Object.fromEntries(
 		Object.entries(name === 'litellm_params' ? pick(value, PARAMS) : value).map(
 			([key, item]) => [key, clean(item, key)],
@@ -200,9 +201,11 @@ function show(id: Id, reply: unknown): unknown {
 	const { data, credentials } = Object(reply);
 	switch (id) {
 		case 'spend.listRequests':
-			return Array.isArray(data)
-				? { ...(reply as Loose), data: data.map(entry) }
-				: reply;
+			return clean(
+				Array.isArray(data)
+					? { ...(reply as Loose), data: data.map(entry) }
+					: reply,
+			);
 		case 'models.create':
 		case 'models.update':
 			// The server gives the saved form back, with every setting encrypted.

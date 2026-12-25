@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { litellmEndpointInputSchemas as inputs } from './index';
+import {
+	litellmEndpointInputSchemas as inputs,
+	litellmEndpointSchemas,
+} from './index';
 
 const options = JSON.stringify({
 	baseUrl: 'https://litellm.example.org',
@@ -276,6 +279,50 @@ test('a text the guardrail stops is an answer, not a failure', async () => {
 	).resolves.toMatchObject({ status: 404 });
 });
 
+test('makes a key for a service account of a team, once', async () => {
+	const args = {
+		team_id: 't1',
+		key: 'sk-made-up-value-0123456789abcdef',
+		key_alias: 'ci',
+	};
+	replies = [
+		missing(),
+		json({ token: HASH, key: args.key }),
+		json({ info: {} }),
+	];
+	expect(await send(options, 'keys.createServiceAccount', args)).toEqual({
+		token: HASH,
+		key: '[hidden]',
+	});
+	expect(calls[1]).toMatchObject({
+		method: 'POST',
+		url: expect.stringContaining('key/service-account/generate'),
+		body: args,
+	});
+	expect(
+		(await failure(send(options, 'keys.createServiceAccount', args))).message,
+	).toContain('none was made');
+	expect(calls).toHaveLength(3);
+});
+
+test('a key with stored settings can still be read', async () => {
+	replies = [json({ info: { token: HASH, config: { a: 'private' } } })];
+	const reply = await send(options, 'keys.get', { key: HASH });
+	expect(reply).toEqual({ info: { token: HASH, config: { a: '[hidden]' } } });
+	expect(
+		litellmEndpointSchemas['keys.get'].output.safeParse(reply).success,
+	).toBe(true);
+});
+
+test('gives the next page of budgets and members', async () => {
+	await send(options, 'budgets.list', { page: 2, page_size: 100 });
+	await send(options, 'teams.listMembers', { team_id: 't1', page: 2 });
+	expect(calls.map(({ url }) => url)).toEqual([
+		expect.stringMatching(/budgets\?page=2&page_size=100$/),
+		expect.stringMatching(/teams\/t1\/members\?page=2$/),
+	]);
+});
+
 test('keeps secrets out of replies', async () => {
 	replies = [
 		json({
@@ -293,7 +340,7 @@ test('keeps secrets out of replies', async () => {
 		info: {
 			token: HASH,
 			key_name: 'sk-...0001',
-			metadata: { app: 'a', logging: ['[hidden]'] },
+			metadata: { app: 'a', logging: [{ callback_vars: '[hidden]' }] },
 		},
 	});
 	replies = [
@@ -358,6 +405,7 @@ test('the request log leaves the texts out and reads the time in UTC', async () 
 					request_id: 'r1',
 					messages: 'private',
 					response: 'private',
+					api_key: 'sk-not-a-hash-0123456789',
 					metadata: {
 						user_api_key_alias: 'reports',
 						error_information: { error_code: '429', error_message: 'private' },
@@ -373,7 +421,14 @@ test('the request log leaves the texts out and reads the time in UTC', async () 
 		}),
 	).toEqual({
 		total: 1,
-		data: [{ request_id: 'r1', key_alias: 'reports', error_code: '429' }],
+		data: [
+			{
+				request_id: 'r1',
+				api_key: '[hidden]',
+				key_alias: 'reports',
+				error_code: '429',
+			},
+		],
 	});
 	const sent = new URLSearchParams(calls[0]?.url.split('?')[1]);
 	expect(sent.get('start_date')).toBe('2026-12-01 00:00:00');

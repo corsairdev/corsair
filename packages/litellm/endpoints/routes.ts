@@ -424,6 +424,7 @@ export const routes = {
 	'budgets.list': {
 		method: 'GET',
 		path: '/management/v1/budgets',
+		query: ['page', 'page_size'],
 		riskLevel: 'read',
 		description:
 			'Lists the budgets, those the server made for one key, person or team among them.',
@@ -431,6 +432,7 @@ export const routes = {
 	'teams.listMembers': {
 		method: 'GET',
 		path: '/management/v1/teams/{team_id}/members',
+		query: ['page', 'page_size'],
 		riskLevel: 'read',
 		description:
 			'Lists the members of a team with their role, spend and budget there.',
