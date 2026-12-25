@@ -1,0 +1,240 @@
+---
+title: "Kisi API: Team Members"
+sidebarTitle: "Team Members"
+description: "Kisi API reference for Team Members: 4 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamMembers.create`
+
+Add a person or guest to a team. They get the access of the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.teamMembers.create({ team_id: 25, member_id: 25, member_type: 'User' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number` | Yes | The team ID of the team membership |
+| `member_id` | `string \| number` | Yes | The member ID of the team membership |
+| `member_type` | `User \| Guest` | Yes | The member type of the team membership |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `team` | `object \| null` | No | — |
+| `member_type` | `string \| number \| null` | No | — |
+| `member_id` | `string \| number \| null` | No | — |
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teamMembers.delete`
+
+Take someone out of a team. They lose the access they had through it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.teamMembers.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`teamMembers.get`
+
+Get one team membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.teamMembers.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `team` | `object \| null` | No | — |
+| `member_type` | `string \| number \| null` | No | — |
+| `member_id` | `string \| number \| null` | No | — |
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teamMembers.list`
+
+List who is in which team.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.teamMembers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `member_type` | `User \| Guest` | No | Filter by member type |
+| `member_id` | `string \| number` | No | Filter by member ID. Must be used with member_type |
+| `team_id` | `string \| number` | No | Filter by team ID |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
+| `offset` | `number` | No | The number of objects to offset |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  team_id?: string | number | null,
+  team?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    name?: string | number | null
+  } | null,
+  member_type?: string | number | null,
+  member_id?: string | number | null,
+  member?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    email?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone_number?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
