@@ -33,8 +33,9 @@ overviewNote: 'In the Jumpseller Admin Panel, open Account > Preferences. The ca
   ask for the next page until one is not full.
 
 
-  What customers see at once needs approval: prices, stock, visibility, categories, menus, published pages, promotions.
-  products.createHidden and pages.createDraft make something nobody sees yet.
+  What customers see at once is marked as destructive: prices, stock, visibility, categories, menus, published pages,
+  promotions. These wait for approval when permissions are set, such as permissions: { mode: ''cautious'' }. products.createHidden
+  and pages.createDraft make something nobody sees yet.
 
 
   A new order emails the customer, and so does a new order status. orders.getLinks gives the checkout and cart recovery
@@ -46,7 +47,9 @@ overviewNote: 'In the Jumpseller Admin Panel, open Account > Preferences. The ca
 
   Events are signed. Corsair sets up one webhook for each of 19 events. Events carry ids: read the record for the
   rest. Only a contact message comes whole, because the API cannot read it later. Jumpseller can deliver an event
-  more than once, each time with another deliveryId, so tell repeats by event, id and status.
+  more than once, each time with another deliveryId, and two changes of one record can look the same. So a handler
+  has to cope with repeats. The signature does not cover the name of the event: read the record before you act on
+  it.
 
 
   [Jumpseller API reference](https://jumpseller.com/support/api/)'
@@ -297,6 +300,7 @@ apiExamples:
     args:
       product_id: 25
       url: https://example.com/ebook.pdf
+      filename: ebook.pdf
   digitalFiles.count:
     args:
       product_id: 25

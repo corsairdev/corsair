@@ -75,7 +75,7 @@ const record = z.looseObject({
 const incoming = z.record(z.string(), z.json());
 const normalized = z.object({
 	event: z.enum(Object.keys(events) as [Event, ...Event[]]),
-	/** Differs on each attempt, so tell repeats by event, id and status. */
+	/** Differs on each attempt, so it does not tell a repeat from a new change. */
 	deliveryId: z.string(),
 	/** The code of the store. */
 	store: z.string().optional(),

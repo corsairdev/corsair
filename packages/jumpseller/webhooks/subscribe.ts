@@ -127,8 +127,9 @@ export const subscriber = (events: readonly string[]) => ({
 				await Promise.allSettled(made.map((id) => remove(ctx, id)));
 			throw error;
 		}
-		// A second one for the same event would deliver it twice.
-		for (const { id } of found) if (!kept.has(id)) await remove(ctx, id);
+		// A second one for the same event delivers it twice. The setup works by now, so one that cannot be removed waits for the next setup.
+		for (const { id } of found)
+			if (!kept.has(id)) await remove(ctx, id).catch(() => undefined);
 		return { vendorId: target, secret };
 	},
 	async unsubscribe(ctx: Context, { vendorId }: { vendorId: string }) {

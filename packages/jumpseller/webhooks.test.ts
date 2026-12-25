@@ -336,6 +336,20 @@ describe('setup', () => {
 		await expect(subscribe()).rejects.toMatchObject({ status: 429 });
 		expect(hooks.map(({ id }) => id)).toEqual([1]);
 	});
+	test('keeps a working setup when a double cannot be removed', async () => {
+		hooks = [
+			{ id: 1, event: 'order_paid', url: target },
+			{ id: 2, event: 'order_paid', url: target },
+		];
+		const answer = mock.getMockImplementation()!;
+		mock.mockImplementation(async (address, init) =>
+			init?.method === 'DELETE'
+				? Response.json({ message: 'fault' }, { status: 500 })
+				: answer(address, init),
+		);
+		expect(await subscribe()).toEqual({ vendorId: target, secret });
+		expect(new Set(hooks.map(({ event }) => event)).size).toBe(19);
+	});
 	test('removes only the webhooks at its own address', async () => {
 		hooks = [
 			{ id: 1, event: 'order_paid', url: target },

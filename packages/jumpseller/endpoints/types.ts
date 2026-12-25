@@ -38,11 +38,13 @@ function runs(value: string) {
 		)
 		.replace(/&(tab|newline);/gi, ' ')
 		.replace(/&colon;/gi, ':');
+	const tag = plain.search(/<[a-z!/]/i);
 	return (
 		/<\s*(script|iframe|frame|object|embed|applet|svg|math|base|meta|link|form)\b/i.test(
 			plain,
 		) ||
-		/<[^>]*[\s/"']on[a-z]+\s*=/i.test(plain) ||
+		// Anywhere after the first tag, because quotes, comments and styles can hide where a tag ends.
+		(tag >= 0 && /[\s/"']on[a-z]+\s*=/i.test(plain.slice(tag))) ||
 		/=["']?(java|vb)script:|=["']?data:text\/html/i.test(
 			plain.replace(/[\s\u0000-\u001f]/g, ''),
 		)
@@ -3145,9 +3147,7 @@ export const jumpsellerEndpointInputSchemas = {
 	'orders.listByStatus': z.strictObject({
 		status: z
 			.enum(['abandoned', 'canceled', 'pending_payment', 'paid'])
-			.describe(
-				'Status of the Order used as filter. Titleized values (e.g. Pending Payment) are also accepted.',
-			),
+			.describe('The status, in small letters and with underscores.'),
 		fields: z
 			.string()
 			.optional()
@@ -4083,9 +4083,7 @@ export const jumpsellerEndpointInputSchemas = {
 		customer_id: segment.describe('ID of the Customer'),
 		status: z
 			.enum(['Abandoned', 'Canceled', 'Pending Payment', 'Paid'])
-			.describe(
-				'Status of the Order used as filter (case insensitive, spaces or underscores).',
-			),
+			.describe('The status, such as Paid or Pending Payment.'),
 		fields: z
 			.string()
 			.optional()
@@ -4518,19 +4516,19 @@ export const jumpsellerEndpointInputSchemas = {
 					country: z
 						.string()
 						.describe(
-							'ISO 3166-1 alpha-2 country code, or * for all countries (then region and municipality are * too).',
+							'ISO 3166-1 alpha-2 country code, or `*` for all countries (then region and municipality are `*` too).',
 						),
 					region: z
 						.string()
 						.optional()
 						.describe(
-							"ISO 3166-2 region code without the country prefix (e.g. RM for Chile's Región Metropolitana), or * for all regions of the country. Left out, empty or null is *.",
+							"ISO 3166-2 region code without the country prefix (e.g. RM for Chile's Región Metropolitana), or `*` for all regions of the country. Left out, empty or null is `*`.",
 						),
 					municipality: z
 						.string()
 						.optional()
 						.describe(
-							'Code of a municipality of the region, or * for all of them. Left out, empty or null is *. Countries without municipalities only take *.',
+							'Code of a municipality of the region, or `*` for all of them. Left out, empty or null is `*`. Countries without municipalities only take `*`.',
 						),
 				}),
 			)
@@ -4671,19 +4669,19 @@ export const jumpsellerEndpointInputSchemas = {
 					country: z
 						.string()
 						.describe(
-							'ISO 3166-1 alpha-2 country code, or * for all countries (then region and municipality are * too).',
+							'ISO 3166-1 alpha-2 country code, or `*` for all countries (then region and municipality are `*` too).',
 						),
 					region: z
 						.string()
 						.optional()
 						.describe(
-							"ISO 3166-2 region code without the country prefix (e.g. RM for Chile's Región Metropolitana), or * for all regions of the country. Left out, empty or null is *.",
+							"ISO 3166-2 region code without the country prefix (e.g. RM for Chile's Región Metropolitana), or `*` for all regions of the country. Left out, empty or null is `*`.",
 						),
 					municipality: z
 						.string()
 						.optional()
 						.describe(
-							'Code of a municipality of the region, or * for all of them. Left out, empty or null is *. Countries without municipalities only take *.',
+							'Code of a municipality of the region, or `*` for all of them. Left out, empty or null is `*`. Countries without municipalities only take `*`.',
 						),
 				}),
 			)
@@ -4871,18 +4869,18 @@ export const jumpsellerEndpointInputSchemas = {
 										.string()
 										.optional()
 										.describe(
-											'FIPS region code (* for all). Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent.',
+											'FIPS region code (`*` for all). Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (`*`). Ignored when region_iso is sent.',
 										),
 									region_iso: z
 										.string()
 										.optional()
 										.describe(
-											'ISO 3166-2 region code, without the country prefix (* for all).',
+											'ISO 3166-2 region code, without the country prefix (`*` for all).',
 										),
 									municipality: z
 										.string()
 										.optional()
-										.describe('Municipality code (* for all)'),
+										.describe('Municipality code (`*` for all)'),
 									postal_code_range_start: z
 										.string()
 										.optional()
@@ -4898,9 +4896,7 @@ export const jumpsellerEndpointInputSchemas = {
 					}),
 				)
 				.optional()
-				.describe(
-					'Shipping tables. Required on create; on update, replaces all tables.',
-				),
+				.describe('The rates. Needed when type is tables.'),
 		})
 		.refine(
 			(value) =>
@@ -5003,18 +4999,18 @@ export const jumpsellerEndpointInputSchemas = {
 										.string()
 										.optional()
 										.describe(
-											'FIPS region code (* for all). Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent.',
+											'FIPS region code (`*` for all). Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (`*`). Ignored when region_iso is sent.',
 										),
 									region_iso: z
 										.string()
 										.optional()
 										.describe(
-											'ISO 3166-2 region code, without the country prefix (* for all).',
+											'ISO 3166-2 region code, without the country prefix (`*` for all).',
 										),
 									municipality: z
 										.string()
 										.optional()
-										.describe('Municipality code (* for all)'),
+										.describe('Municipality code (`*` for all)'),
 									postal_code_range_start: z
 										.string()
 										.optional()
@@ -5031,7 +5027,7 @@ export const jumpsellerEndpointInputSchemas = {
 				)
 				.optional()
 				.describe(
-					'Shipping tables. Required on create; on update, replaces all tables.',
+					'The whole new list of rates, for a method of the type tables.',
 				),
 		})
 		.refine(
@@ -5330,13 +5326,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'FIPS region code where the Tax applies, or * for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent. A new tax needs region_iso or region.',
+					'FIPS region code where the Tax applies, or `*` for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (`*`). Ignored when region_iso is sent. A new tax needs region_iso or region.',
 				),
 			region_iso: z
 				.string()
 				.optional()
 				.describe(
-					'ISO 3166-2 region code where the Tax applies, without the country prefix, or * for every region. A new tax needs region_iso or region.',
+					'ISO 3166-2 region code where the Tax applies, without the country prefix, or `*` for every region. A new tax needs region_iso or region.',
 				),
 			category_id: id
 				.optional()
@@ -5372,7 +5368,7 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Municipality code where the Tax applies, or * for every municipality. Left out, Jumpseller uses *.',
+					'Municipality code where the Tax applies, or `*` for every municipality. Left out, Jumpseller uses *.',
 				),
 		})
 		.refine(
@@ -5392,13 +5388,13 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'FIPS region code where the Tax applies, or * for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (*). Ignored when region_iso is sent.',
+					'FIPS region code where the Tax applies, or `*` for every region. Deprecated: send region_iso. A FIPS code is converted and stored as its ISO code, so FIPS regions that share an ISO code become the same region, and a region of a country without ISO codes becomes the whole country (`*`). Ignored when region_iso is sent.',
 				),
 			region_iso: z
 				.string()
 				.optional()
 				.describe(
-					'ISO 3166-2 region code where the Tax applies, without the country prefix, or * for every region.',
+					'ISO 3166-2 region code where the Tax applies, without the country prefix, or `*` for every region.',
 				),
 			category_id: id
 				.optional()
@@ -5435,7 +5431,7 @@ export const jumpsellerEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Municipality code where the Tax applies, or * for every municipality. The reference names * as the default, but does not say whether a change uses it.',
+					'Municipality code where the Tax applies, or `*` for every municipality. The reference names * as the default, but does not say whether a change uses it.',
 				),
 		})
 		.refine(

@@ -239,6 +239,36 @@ describe('customerCategories.delete', () => {
 		answer({ message: 'OK' });
 		expect(await remove()).toEqual({ message: 'OK' });
 	});
+	it('deletes only when each record says what it is for', async () => {
+		answer([list(1, null)]);
+		answer([
+			{ promotion: { id: 2, customers: 'all' } },
+			{
+				promotion: {
+					id: 3,
+					customers: 'categories',
+					customer_categories: [{ id: 8 }],
+				},
+			},
+		]);
+		answer({ message: 'OK' });
+		expect(await remove()).toEqual({ message: 'OK' });
+		mock.mockClear();
+		answer([{ price_list: { id: 1 } }]);
+		await expect(remove()).rejects.toThrow('nothing was deleted');
+		for (const promotion of [
+			{ id: 2 },
+			{ id: 2, customers: 'categories' },
+			{ id: 2, customers: 'not_in_categories', customer_categories: null },
+			{ id: 2, customers: 'categories', customer_categories: 'vip' },
+			{ id: 2, customer_categories: [{ name: 'vip' }] },
+		]) {
+			answer([]);
+			answer([{ promotion }]);
+			await expect(remove()).rejects.toThrow('nothing was deleted');
+		}
+		expect(sent()).not.toContain('DELETE');
+	});
 	it('stops when it cannot tell', async () => {
 		answer({ message: 'Missing permissions.' }, 403);
 		await expect(remove()).rejects.toThrow('nothing was deleted');
@@ -318,6 +348,9 @@ const markup = [
 	'<a href="java&#115;cript&colon;x()">a</a>',
 	'<a href="java&#x0a;script:x()">a</a>',
 	'<iframe src="https://evil.example"></iframe>',
+	'<a title=">" onclick="x()">a</a>',
+	'<!-- <a title="--><img src=x onerror=x()>',
+	'<style><a title="</style><img src=x onerror=x()>',
 ];
 it.each(markup)('refuses %s in an ordinary edit', async (text) => {
 	for (const run of [
@@ -328,6 +361,16 @@ it.each(markup)('refuses %s in an ordinary edit', async (text) => {
 	])
 		await expect(run()).rejects.toThrow('are not accepted here');
 	expect(mock).not.toHaveBeenCalled();
+});
+it('checks a long text at once', async () => {
+	answer({ category: { id: 1 } });
+	const start = performance.now();
+	for (const part of ['<', '<a ', ' on', '<a on', '< '])
+		await api.categories
+			.update({ id: 1, description: part.repeat(100_000) })
+			.catch(() => undefined);
+	// Before, 100,000 of the first one took more than ten seconds.
+	expect(performance.now() - start).toBeLessThan(2000);
 });
 it('takes ordinary text and formatting', async () => {
 	const description =

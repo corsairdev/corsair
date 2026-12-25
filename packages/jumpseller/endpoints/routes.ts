@@ -198,7 +198,7 @@ export const routes = {
 		wrap: 'product',
 		riskLevel: 'write',
 		description:
-			'Change the texts, codes, size, weight or cost of a product. They change in the store at once. Scripts and frames are refused in them. For prices, stock, status, categories, variants and the web address use products.setSelling. The status the product has is read first and sent along. Jumpseller does not say what happens to other fields you leave out. Its reference names defaults for some, such as stock 100, weight 1 and shipping_required true, though its own example sends only a few: check the reply.',
+			'Change the texts, codes, size, weight or cost of a product. They change in the store at once. Scripts and frames are refused in them. For prices, stock, status, categories, variants and the web address use products.setSelling. The status the product has is read first and sent along, so a change of it at the same moment can be undone. Jumpseller does not say what happens to other fields you leave out. Its reference names defaults for some, such as stock 100, weight 1 and shipping_required true, though its own example sends only a few: check the reply.',
 	},
 	'products.setSelling': {
 		method: 'PUT',
@@ -207,7 +207,7 @@ export const routes = {
 		wrap: 'product',
 		riskLevel: 'destructive',
 		description:
-			'Change the price, stock, status, categories, variants, type or web address of a product. Customers see it at once. categories replaces the whole list. New stock can email customers who asked for it. Without a status the one the product has is sent along. Jumpseller does not say what happens to other fields you leave out. Its reference names defaults for some, such as stock 100 and shipping_required true: check the reply.',
+			'Change the price, stock, status, categories, variants, type or web address of a product. Customers see it at once. categories replaces the whole list. New stock can email customers who asked for it. Without a status the one the product has is read first and sent along, so give it when others work on the product too. Jumpseller does not say what happens to other fields you leave out. Its reference names defaults for some, such as stock 100 and shipping_required true: check the reply.',
 	},
 	'products.delete': {
 		method: 'DELETE',
@@ -878,7 +878,7 @@ export const routes = {
 		wrap: 'page',
 		riskLevel: 'destructive',
 		description:
-			'Change the title, text or search engine texts of a page. On a public page they change at once, and a script in the text runs in the browser of every visitor. The status the page has is read first and sent along.',
+			'Change the title, text or search engine texts of a page. On a public page they change at once, and a script in the text runs in the browser of every visitor. The status the page has is read first and sent along, so a change of it at the same moment can be undone.',
 	},
 	'pages.setDisplay': {
 		method: 'PUT',
@@ -887,7 +887,7 @@ export const routes = {
 		wrap: 'page',
 		riskLevel: 'destructive',
 		description:
-			'Publish or hide a page, or change its web address, template or categories. categories replaces the whole list. Without a status the one the page has is sent along.',
+			'Publish or hide a page, or change its web address, template or categories. categories replaces the whole list. Without a status the one the page has is read first and sent along, so give it when others work on the page too.',
 	},
 	'pages.delete': {
 		method: 'DELETE',
@@ -1110,7 +1110,7 @@ export const routes = {
 		wrap: 'price_list',
 		riskLevel: 'destructive',
 		description:
-			'Change the name, status or customer category of a price list. It decides who pays which prices. Without a status the one the list has is sent along, because Jumpseller names public as the default.',
+			'Change the name, status or customer category of a price list. It decides who pays which prices. Without a status the one the list has is read first and sent along, because Jumpseller names public as the default.',
 	},
 	'priceLists.delete': {
 		method: 'DELETE',
@@ -1250,7 +1250,7 @@ export const routes = {
 		wrap: 'shipping_method',
 		riskLevel: 'destructive',
 		description:
-			'Add a shipping method to the checkout: external asks your address for rates, tables uses the rates you give.',
+			'Add a shipping method to the checkout. external asks your address for rates, and needs callback_url, fetch_services_url, state and city. tables uses the rates you give in tables.',
 	},
 	'shippingMethods.get': {
 		method: 'GET',

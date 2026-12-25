@@ -146,14 +146,29 @@ async function refuseUsed(resolved: string, category: unknown) {
 			for (const row of rows) {
 				const found = Object(row)[name];
 				if (typeof found !== 'object' || found === null) throw unclear();
-				const { id, customer_category_id, customer_categories } = found;
-				const used = [
-					customer_category_id,
-					...[customer_categories ?? []].flat(),
-				];
+				const { id, customers, customer_category_id, customer_categories } =
+					found;
+				// null says that a price list has none. A field that is missing says nothing.
+				const used =
+					name === 'price_list'
+						? [customer_category_id]
+						: (customer_categories ??
+							(['all', 'loggedin', 'nopurchases', 'guests'].includes(customers)
+								? []
+								: undefined));
+				if (!Array.isArray(used)) throw unclear();
+				const ids = used.map((one) =>
+					one === null ? null : (Object(one).id ?? one),
+				);
 				if (
-					used.some((one) => String(Object(one).id ?? one) === String(category))
+					!ids.every(
+						(one) =>
+							['string', 'number'].includes(typeof one) ||
+							(one === null && name === 'price_list'),
+					)
 				)
+					throw unclear();
+				if (ids.some((one) => String(one) === String(category)))
 					throw new Error(
 						`Jumpseller customerCategories.delete: ${name === 'promotion' ? 'promotion' : 'price list'} ${id} uses this category, so it was not deleted. Without the category it could apply to everyone. Change or delete it first.`,
 					);
