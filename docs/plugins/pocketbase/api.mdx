@@ -1,0 +1,1754 @@
+---
+title: "PocketBase API reference"
+sidebarTitle: "API"
+description: "API reference for the PocketBase plugin in Corsair: every `pocketbase.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### create
+
+`accounts.create`
+
+Create an account that can sign in. In _superusers it is an administrator of the whole server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.accounts.create({
+	collection: 'users',
+	password: 'a-long-new-password',
+	email: 'ana@example.org',
+	data: { name: 'Ana' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `email` | `string` | No | Email address to sign in with. |
+| `password` | `string` | Yes | New password, at least 8 characters unless the collection says otherwise. |
+| `verified` | `boolean` | No | Whether the email address counts as confirmed. |
+| `emailVisibility` | `boolean` | No | Whether others who may read the account see its email address. |
+| `data` | `Record<string, JsonValue>` | No | Values by field name. collections.get shows the fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collectionId` | `string \| number \| null` | No | — |
+| `collectionName` | `string \| number \| null` | No | — |
+| `expand` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### createToken
+
+`accounts.createToken`
+
+Create a token that acts as an account. It can not be renewed, and works until it runs out or the password changes. For _superusers it opens the whole server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.accounts.createToken({ collection: 'users', id: 'nz88e6jfba1enbm', duration: 3600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+| `id` | `string \| number` | Yes | Id of the account, from records.list. |
+| `duration` | `number` | No | Seconds the token works. The time set in the collection counts without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| number` | Yes | — |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | number | null,
+  collectionId?: string | number | null,
+  collectionName?: string | number | null,
+  expand?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSignInMethods
+
+`accounts.getSignInMethods`
+
+Show how people can sign in to an auth collection: password, one-time code, second step and providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.accounts.getSignInMethods({ collection: 'users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `object` | Yes | — |
+| `oauth2` | `object \| null` | No | — |
+| `mfa` | `object \| null` | No | — |
+| `otp` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  identityFields?: (string | number)[] | null
+}
+```
+</Accordion>
+
+<Accordion title="oauth2 full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  providers?: {
+    name?: string | number | null,
+    displayName?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  duration?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="otp full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  duration?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendCode
+
+`accounts.sendCode`
+
+Email a one-time code to sign in with, where the collection allows codes. The answer has an id also when no account has the address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.accounts.sendCode({ collection: 'users', email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+| `email` | `string` | Yes | Email address of the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otpId` | `string \| number` | Yes | — |
+
+
+
+---
+
+### sendPasswordReset
+
+`accounts.sendPasswordReset`
+
+Email a link to choose a new password. The answer is the same when no account has the address, or one was sent in the last two minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.accounts.sendPasswordReset({ collection: 'users', email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+| `email` | `string` | Yes | Email address of the account. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### sendVerification
+
+`accounts.sendVerification`
+
+Email a link to confirm the address of an account. The answer is the same when no account has the address, or one was sent in the last two minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.accounts.sendVerification({ collection: 'users', email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+| `email` | `string` | Yes | Email address of the account. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`accounts.update`
+
+Change how an account signs in. A new password or email address signs it out everywhere, and ends its tokens. For _superusers that includes the token this connection uses, when it belongs to that account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.accounts.update({ collection: 'users', id: 'nz88e6jfba1enbm', verified: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of an auth collection, such as users. |
+| `id` | `string \| number` | Yes | Id of the account, from records.list. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `email` | `string` | No | Email address to sign in with. |
+| `password` | `string` | No | New password, at least 8 characters unless the collection says otherwise. |
+| `verified` | `boolean` | No | Whether the email address counts as confirmed. |
+| `emailVisibility` | `boolean` | No | Whether others who may read the account see its email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collectionId` | `string \| number \| null` | No | — |
+| `collectionName` | `string \| number \| null` | No | — |
+| `expand` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## Backups
+
+### create
+
+`backups.create`
+
+Make a backup of all data and files. Changes wait until it is ready, which takes a while on a large server.
+
+**Risk:** `write`
+
+```ts
+await corsair.pocketbase.api.backups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | File name in lowercase letters, digits, - and _, ending in .zip. The server makes one up without it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`backups.delete`
+
+Delete a backup.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.backups.delete({ key: 'before-import.zip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | File name of the backup, from backups.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`backups.list`
+
+List the backups on the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.backups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | null,
+  modified?: string | number | null,
+  size?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### restore
+
+`backups.restore`
+
+Put a backup in place of all data and files, and restart the server. What changed after the backup is lost. The answer comes before the work is done, so check with server.getHealth and a read.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.backups.restore({ key: 'before-import.zip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | File name of the backup, from backups.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### upload
+
+`backups.upload`
+
+Store a backup file on the server. Nothing is restored.
+
+**Risk:** `write`
+
+```ts
+await corsair.pocketbase.api.backups.upload({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A .zip backup of PocketBase, up to 100 MB. Its name has to be new and in lowercase letters, digits, - and _. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## Collections
+
+### create
+
+`collections.create`
+
+Create a collection. Only superusers can read and change it until collections.update sets its access rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.pocketbase.api.collections.create({
+	name: 'clients',
+	type: 'base',
+	fields: [{ name: 'name', type: 'text', required: true }, { name: 'created', type: 'autodate', onCreate: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Letters, digits and underscores. |
+| `type` | `base \| auth \| view` | Yes | base holds records, auth holds accounts that sign in, view shows the result of a query. |
+| `fields` | `Record<string, JsonValue>[]` | No | Fields, each with name, type (text, number, bool, email, url, editor, date, autodate, select, file, relation, json, geoPoint) and its settings. An id field is added. created and updated are not, so add two autodate fields for them. |
+| `indexes` | `string[]` | No | CREATE INDEX statements. |
+| `viewQuery` | `string` | No | SELECT statement of a view. It has to give an id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `system` | `boolean \| number \| string \| null` | No | — |
+| `listRule` | `string \| number \| null` | No | — |
+| `viewRule` | `string \| number \| null` | No | — |
+| `createRule` | `string \| number \| null` | No | — |
+| `updateRule` | `string \| number \| null` | No | — |
+| `deleteRule` | `string \| number \| null` | No | — |
+| `authRule` | `string \| number \| null` | No | — |
+| `manageRule` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `viewQuery` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `indexes` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  system?: boolean | number | string | null,
+  required?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  presentable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`collections.delete`
+
+Delete a collection with all its records and files.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.collections.delete({ collection: 'clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`collections.get`
+
+Get a collection with its fields, indexes and access rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.collections.get({ collection: 'clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `system` | `boolean \| number \| string \| null` | No | — |
+| `listRule` | `string \| number \| null` | No | — |
+| `viewRule` | `string \| number \| null` | No | — |
+| `createRule` | `string \| number \| null` | No | — |
+| `updateRule` | `string \| number \| null` | No | — |
+| `deleteRule` | `string \| number \| null` | No | — |
+| `authRule` | `string \| number \| null` | No | — |
+| `manageRule` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `viewQuery` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `indexes` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  system?: boolean | number | string | null,
+  required?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  presentable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getTemplates
+
+`collections.getTemplates`
+
+Get an empty base, auth and view collection with the fields and settings a new one starts with.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.collections.getTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `object` | Yes | — |
+| `auth` | `object` | Yes | — |
+| `view` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="base full type">
+
+```text
+{
+  type?: string | number | null,
+  listRule?: string | number | null,
+  viewRule?: string | number | null,
+  createRule?: string | number | null,
+  updateRule?: string | number | null,
+  deleteRule?: string | number | null,
+  fields?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+
+<Accordion title="auth full type">
+
+```text
+{
+  type?: string | number | null,
+  listRule?: string | number | null,
+  viewRule?: string | number | null,
+  createRule?: string | number | null,
+  updateRule?: string | number | null,
+  deleteRule?: string | number | null,
+  fields?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+
+<Accordion title="view full type">
+
+```text
+{
+  type?: string | number | null,
+  listRule?: string | number | null,
+  viewRule?: string | number | null,
+  createRule?: string | number | null,
+  updateRule?: string | number | null,
+  deleteRule?: string | number | null,
+  fields?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### import
+
+`collections.import`
+
+Create and change many collections at once, from definitions as collections.list gives them. With deleteMissing true, collections and fields that are not in the list are deleted with their data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.collections.import({
+	collections: [{
+		name: 'clients',
+		type: 'base',
+		fields: [{ name: 'name', type: 'text' }],
+	}],
+	deleteMissing: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `Record<string, JsonValue>[]` | Yes | The collections, each with name, type and fields. |
+| `deleteMissing` | `boolean` | Yes | Delete what is not in the list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`collections.list`
+
+List the collections with their fields and access rules. A rule is null when only superusers may, empty when everyone may.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `perPage` | `number` | No | Rows on a page, at most 1000. The server gives 30 without it. |
+| `sort` | `string` | No | Fields to sort by, such as name or -created. |
+| `filter` | `string` | No | What to match, such as type = "auth" or name ~ "client". |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `skipTotal` | `boolean` | No | Skip counting. It is faster, and totalItems and totalPages come back as -1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `perPage` | `number \| string \| null` | No | — |
+| `totalItems` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  system?: boolean | number | string | null,
+  listRule?: string | number | null,
+  viewRule?: string | number | null,
+  createRule?: string | number | null,
+  updateRule?: string | number | null,
+  deleteRule?: string | number | null,
+  authRule?: string | number | null,
+  manageRule?: string | number | null,
+  fields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    system?: boolean | number | string | null,
+    required?: boolean | number | string | null,
+    hidden?: boolean | number | string | null,
+    presentable?: boolean | number | string | null
+  }[] | null,
+  viewQuery?: string | number | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  indexes?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProviders
+
+`collections.listProviders`
+
+List the sign-in providers an auth collection can use. Needs PocketBase 0.37.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.collections.listProviders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  displayName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### truncate
+
+`collections.truncate`
+
+Delete all records of a collection with their files. Records in other collections that need them go too, where cascade delete is on.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.collections.truncate({ collection: 'clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`collections.update`
+
+Change a collection. fields and indexes are complete lists: a field that is left out is deleted with everything stored in it. Read the collection first and send its fields back with their ids. Rules decide who can read and change the records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.collections.update({ collection: 'clients', listRule: '@request.auth.id != \'\'' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `name` | `string` | No | — |
+| `fields` | `Record<string, JsonValue>[]` | No | All fields the collection should have, as collections.get shows them. |
+| `indexes` | `string[]` | No | All CREATE INDEX statements it should have. |
+| `listRule` | `string \| null` | No | Who can list records. null means only superusers, an empty text means everyone. |
+| `viewRule` | `string \| null` | No | Who can read one record. null means only superusers, an empty text means everyone. |
+| `createRule` | `string \| null` | No | Who can create records. null means only superusers, an empty text means everyone. |
+| `updateRule` | `string \| null` | No | Who can change records. null means only superusers, an empty text means everyone. |
+| `deleteRule` | `string \| null` | No | Who can delete records. null means only superusers, an empty text means everyone. |
+| `viewQuery` | `string` | No | SELECT statement of a view. |
+| `options` | `Record<string, JsonValue>` | No | Other settings by name. For an auth collection: authRule, manageRule, authAlert, passwordAuth, oauth2, mfa, otp, the tokens and the email templates. A client secret that is left out stays. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `system` | `boolean \| number \| string \| null` | No | — |
+| `listRule` | `string \| number \| null` | No | — |
+| `viewRule` | `string \| number \| null` | No | — |
+| `createRule` | `string \| number \| null` | No | — |
+| `updateRule` | `string \| number \| null` | No | — |
+| `deleteRule` | `string \| number \| null` | No | — |
+| `authRule` | `string \| number \| null` | No | — |
+| `manageRule` | `string \| number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `viewQuery` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updated` | `string \| number \| null` | No | — |
+| `indexes` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  system?: boolean | number | string | null,
+  required?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  presentable?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Crons
+
+### list
+
+`crons.list`
+
+List the scheduled jobs. Needs PocketBase 0.24.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.crons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  expression?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### run
+
+`crons.run`
+
+Run a scheduled job now. The answer comes before it is done. Needs PocketBase 0.24.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.crons.run({ id: '__pbLogsCleanup__' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the job, from crons.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Files
+
+### download
+
+`files.download`
+
+Download a file of a record, also from a protected field.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.files.download({ collection: 'clients', recordId: 'zfhh2ojvlq7okqc', filename: 'offer_2k9x1m.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection. |
+| `recordId` | `string \| number` | Yes | Id of the record. |
+| `filename` | `string \| number` | Yes | Name of the file, as the field of the record gives it. |
+| `thumb` | `string` | No | A smaller picture: 100x100 cuts to the size, 100x100f fits it, 0x300 keeps the ratio. The field has to list the size, or the whole picture comes back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## Logs
+
+### clear
+
+`logs.clear`
+
+Delete all log entries. Needs PocketBase 0.40.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.logs.clear({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+### count
+
+`logs.count`
+
+Count log entries by hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.logs.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | What to match, such as level &gt; 0 or data.status &gt;= 400. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | number | null,
+  total?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`logs.get`
+
+Get one log entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.logs.get({ id: '5jvg0eihivdzl47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the entry, from logs.list. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `level` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### list
+
+`logs.list`
+
+List what the server logged, requests included. Entries appear after a few seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.logs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `perPage` | `number` | No | Rows on a page, at most 1000. The server gives 30 without it. |
+| `sort` | `string` | No | Fields to sort by, such as -created or level. |
+| `filter` | `string` | No | What to match, such as level &gt; 0 or data.status &gt;= 400. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `skipTotal` | `boolean` | No | Skip counting. It is faster, and totalItems and totalPages come back as -1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `perPage` | `number \| string \| null` | No | — |
+| `totalItems` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  message?: string | number | null,
+  level?: number | string | null,
+  data?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Records
+
+### batch
+
+`records.batch`
+
+Create, update and delete records in many collections in one go. When one fails, nothing is changed. The settings of the server have to allow batch requests, see batch in settings.get. Unknown fields are ignored by the server.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.records.batch({
+	requests: [{
+		method: 'POST',
+		url: '/api/collections/clients/records',
+		body: { name: 'Acme' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | The calls, in order. The server takes 50 unless its settings say otherwise. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  method: POST | PUT | PATCH | DELETE,
+  url: string,
+  body?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | string | null,
+  body?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`records.create`
+
+Create a record, also with files. A field the collection does not have is refused, and accounts are made with accounts.create. Where the rules of the collection let everyone read, the record is public at once. Hooks on the server may run, and could message someone.
+
+**Risk:** `write`
+
+```ts
+await corsair.pocketbase.api.records.create({
+	collection: 'clients',
+	data: { name: 'Acme', email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `expand` | `string` | No | Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `data` | `Record<string, JsonValue>` | Yes | Values by field name. collections.get shows the fields. |
+| `files` | `object` | No | Files by file field, one file or a list. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+Record<string, string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | (string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collectionId` | `string \| number \| null` | No | — |
+| `collectionName` | `string \| number \| null` | No | — |
+| `expand` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`records.delete`
+
+Delete a record and its files. Records that point to it with cascade delete go too, and other relations lose the link. On an auth collection the account is gone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.records.delete({ collection: 'clients', id: 'zfhh2ojvlq7okqc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `id` | `string \| number` | Yes | Id of the record, from records.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`records.get`
+
+Get one record. File fields hold names, which files.download takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.records.get({ collection: 'clients', id: 'zfhh2ojvlq7okqc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `id` | `string \| number` | Yes | Id of the record, from records.list. |
+| `expand` | `string` | No | Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collectionId` | `string \| number \| null` | No | — |
+| `collectionName` | `string \| number \| null` | No | — |
+| `expand` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### list
+
+`records.list`
+
+List records of a collection, with a filter, sorting and paging. A new page has the same filter and sort.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.records.list({ collection: 'clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `page` | `number` | No | Page number, from 1. |
+| `perPage` | `number` | No | Rows on a page, at most 1000. The server gives 30 without it. |
+| `sort` | `string` | No | Fields to sort by, such as -created,name. A minus sorts downwards, @random mixes them. |
+| `filter` | `string` | No | What to match, such as status = 'open' && created &gt;= '2026-12-01'. ~ means contains, ?= means any of a list, && and \|\| combine. |
+| `expand` | `string` | No | Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `skipTotal` | `boolean` | No | Skip counting. It is faster, and totalItems and totalPages come back as -1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `perPage` | `number \| string \| null` | No | — |
+| `totalItems` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  collectionId?: string | number | null,
+  collectionName?: string | number | null,
+  expand?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`records.update`
+
+Change fields of a record. The rest stays. name+ and name- add to and take from a number or a list. Files go through records.updateFiles and sign-in fields through accounts.update. Hooks on the server may run, and could message someone.
+
+**Risk:** `write`
+
+```ts
+await corsair.pocketbase.api.records.update({
+	collection: 'clients',
+	id: 'zfhh2ojvlq7okqc',
+	data: { name: 'Acme Ltd' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `id` | `string \| number` | Yes | Id of the record, from records.list. |
+| `expand` | `string` | No | Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `data` | `Record<string, JsonValue>` | Yes | Values by field name. collections.get shows the fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collectionId` | `string \| number \| null` | No | — |
+| `collectionName` | `string \| number \| null` | No | — |
+| `expand` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+### updateFiles
+
+`records.updateFiles`
+
+Add, replace or remove files of a record. A file that is replaced or removed is deleted from the server.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.records.updateFiles({
+	collection: 'clients',
+	id: 'zfhh2ojvlq7okqc',
+	remove: {
+		docs: ['offer_2k9x1m.pdf'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| number` | Yes | Name or id of the collection, from collections.list. |
+| `id` | `string \| number` | Yes | Id of the record, from records.list. |
+| `expand` | `string` | No | Comma-separated relation fields to fetch with the record, up to 6 levels deep, such as client,items.product. They come back under expand. |
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+| `add` | `object` | No | Files by file field. In a field for one file the new one takes the place of the old one, and in a field for more it is added. |
+| `remove` | `Record<string, string[]>` | No | Names of files to delete, by file field. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+Record<string, string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | (string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collectionId` | `string \| number \| null` | No | — |
+| `collectionName` | `string \| number \| null` | No | — |
+| `expand` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## Server
+
+### getHealth
+
+`server.getHealth`
+
+Check that the server is up, and whether a backup or restore is running.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.server.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## Settings
+
+### get
+
+`settings.get`
+
+Get the settings of the server. The mail and S3 passwords are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.pocketbase.api.settings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated fields to return, such as id,name or ,expand.client.name. All of them without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+| `smtp` | `Record<string, JsonValue> \| null` | No | — |
+| `s3` | `Record<string, JsonValue> \| null` | No | — |
+| `backups` | `Record<string, JsonValue> \| null` | No | — |
+| `logs` | `Record<string, JsonValue> \| null` | No | — |
+| `batch` | `Record<string, JsonValue> \| null` | No | — |
+| `rateLimits` | `Record<string, JsonValue> \| null` | No | — |
+| `trustedProxy` | `Record<string, JsonValue> \| null` | No | — |
+| `superuserIPs` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+### sendTestEmail
+
+`settings.sendTestEmail`
+
+Send a test email with one of the templates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.settings.sendTestEmail({ email: 'sam@example.org', template: 'verification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Who gets it. |
+| `template` | `verification \| password-reset \| email-change \| otp \| login-alert` | Yes | — |
+| `collection` | `string` | No | Auth collection whose template it is, _superusers without it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### testStorage
+
+`settings.testStorage`
+
+Check the S3 settings by writing a small test file and deleting it.
+
+**Risk:** `write`
+
+```ts
+await corsair.pocketbase.api.settings.testStorage({ filesystem: 'storage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filesystem` | `storage \| backups` | Yes | storage for files of records, backups for backups. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`settings.update`
+
+Change settings of the server. Settings that are left out stay, but a list such as rateLimits.rules is replaced. Wrong mail or storage settings stop emails and files.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pocketbase.api.settings.update({
+	batch: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `Record<string, JsonValue>` | No | appName, appURL, senderName, senderAddress, hideControls. |
+| `smtp` | `Record<string, JsonValue>` | No | enabled, host, port, username, password, tls, authMethod, localName. |
+| `s3` | `Record<string, JsonValue>` | No | Storage of files: enabled, bucket, region, endpoint, accessKey, secret, forcePathStyle. |
+| `backups` | `Record<string, JsonValue>` | No | cron, cronMaxKeep and s3. |
+| `logs` | `Record<string, JsonValue>` | No | maxDays, minLevel, logIP, logAuthId. |
+| `batch` | `Record<string, JsonValue>` | No | enabled, maxRequests, timeout, maxBodySize. |
+| `rateLimits` | `Record<string, JsonValue>` | No | enabled and rules. |
+| `trustedProxy` | `Record<string, JsonValue>` | No | headers and useLeftmostIP. |
+| `superuserIPs` | `string[]` | No | Addresses superusers may come from. A list without the address of this connection shuts it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+| `smtp` | `Record<string, JsonValue> \| null` | No | — |
+| `s3` | `Record<string, JsonValue> \| null` | No | — |
+| `backups` | `Record<string, JsonValue> \| null` | No | — |
+| `logs` | `Record<string, JsonValue> \| null` | No | — |
+| `batch` | `Record<string, JsonValue> \| null` | No | — |
+| `rateLimits` | `Record<string, JsonValue> \| null` | No | — |
+| `trustedProxy` | `Record<string, JsonValue> \| null` | No | — |
+| `superuserIPs` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## Sql
+
+### run
+
+`sql.run`
+
+Run SQL on the database of the server. It can change or delete anything, also after a SELECT, and it reads tables with password hashes and token keys. Rows are cut at 1000, values come back as text, and only the last statement gives rows. Use records.list for ordinary reads. Needs PocketBase 0.39.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pocketbase.api.sql.run({ query: 'SELECT count(*) FROM clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | SQLite statement, at most 5000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execTime` | `number \| string \| null` | No | — |
+| `affectedRows` | `number \| string \| null` | No | — |
+| `columns` | `object[]` | Yes | — |
+| `rows` | `(string \| number)[][]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  nullable?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

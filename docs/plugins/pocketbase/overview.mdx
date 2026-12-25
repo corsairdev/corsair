@@ -1,0 +1,140 @@
+---
+title: "PocketBase plugin"
+sidebarTitle: "Overview"
+description: "Read and change the records, files, accounts and collections of your own PocketBase server."
+---
+
+Use **PocketBase** through Corsair: one client, typed API calls.
+
+In the PocketBase dashboard, open the _superusers collection, click a superuser, open the menu at the top and choose Impersonate. Set how long the token should work and copy it. Make a separate superuser for this, so that you can end the token by changing its password. Enter the address of your server, such as https://pocketbase.example.org. Corsair has to be able to reach it over HTTPS.
+
+Made for PocketBase 0.40, and works from 0.23. An operation that needs a newer version says so. The token of a superuser can read and change everything on the server, and it can not be renewed: make a new one before it runs out. PocketBase answers a token that has ended with an empty list, so the plugin checks the token when a list is empty. It reads the collection before it creates or changes a record, because PocketBase ignores field names it does not know. PocketBase has no webhooks, so this plugin has no triggers.
+
+[PocketBase API reference](https://pocketbase.io/docs/api-records/)
+
+**What you get:**
+
+- 41 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pocketbase better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pocketbase better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pocketbase better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pocketbase better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pocketbase } from '@corsair-dev/pocketbase';
+
+export const corsair = createCorsair({
+	plugins: [
+		pocketbase({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the PocketBase credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+pocketbase({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pocketbase',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find records**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pocketbase.api.records.list({ collection: 'clients', filter: 'name = \'Acme\'', sort: '-id' });
+```
+
+
+**Create a record**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pocketbase.api.records.create({
+	collection: 'clients',
+	data: { name: 'Acme', email: 'sam@example.org' },
+});
+```
+
+
+See the full list on the [API](/plugins/pocketbase/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pocketbase/api">
+    Every `pocketbase.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

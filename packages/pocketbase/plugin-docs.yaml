@@ -1,0 +1,215 @@
+displayName: PocketBase
+domain: pocketbase.io
+description: Read and change the records, files, accounts and collections of your own PocketBase server.
+category: databases
+readmeAuthLine: In the PocketBase dashboard, open the _superusers collection, click a superuser, open the menu at
+  the top and choose Impersonate. Set how long the token should work and copy it. Make a separate superuser for
+  this, so that you can end the token by changing its password. Enter the address of your server, such as https://pocketbase.example.org.
+  Corsair has to be able to reach it over HTTPS.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://pocketbase.example.org
+    api_key:
+      required: true
+      label: Superuser token
+      placeholder: From _superusers > Impersonate
+  check:
+    op: collections.list
+    args:
+      perPage: 1
+overviewNote: 'In the PocketBase dashboard, open the _superusers collection, click a superuser, open the menu at
+  the top and choose Impersonate. Set how long the token should work and copy it. Make a separate superuser for
+  this, so that you can end the token by changing its password. Enter the address of your server, such as https://pocketbase.example.org.
+  Corsair has to be able to reach it over HTTPS.
+
+
+  Made for PocketBase 0.40, and works from 0.23. An operation that needs a newer version says so. The token of a
+  superuser can read and change everything on the server, and it can not be renewed: make a new one before it runs
+  out. PocketBase answers a token that has ended with an empty list, so the plugin checks the token when a list
+  is empty. It reads the collection before it creates or changes a record, because PocketBase ignores field names
+  it does not know. PocketBase has no webhooks, so this plugin has no triggers.
+
+
+  [PocketBase API reference](https://pocketbase.io/docs/api-records/)'
+examples:
+  read:
+    path: records.list
+    title: Find records
+    args:
+      collection: clients
+      filter: name = 'Acme'
+      sort: -id
+  write:
+    path: records.create
+    title: Create a record
+    args:
+      collection: clients
+      data:
+        name: Acme
+        email: sam@example.org
+apiExamples:
+  records.list:
+    args:
+      collection: clients
+  records.create:
+    args:
+      collection: clients
+      data:
+        name: Acme
+        email: sam@example.org
+  accounts.create:
+    args:
+      collection: users
+      password: a-long-new-password
+      email: ana@example.org
+      data:
+        name: Ana
+  records.get:
+    args:
+      collection: clients
+      id: zfhh2ojvlq7okqc
+  records.update:
+    args:
+      collection: clients
+      id: zfhh2ojvlq7okqc
+      data:
+        name: Acme Ltd
+  records.updateFiles:
+    args:
+      collection: clients
+      id: zfhh2ojvlq7okqc
+      remove:
+        docs:
+        - offer_2k9x1m.pdf
+  accounts.update:
+    args:
+      collection: users
+      id: nz88e6jfba1enbm
+      verified: true
+  records.delete:
+    args:
+      collection: clients
+      id: zfhh2ojvlq7okqc
+  records.batch:
+    args:
+      requests:
+      - method: POST
+        url: /api/collections/clients/records
+        body:
+          name: Acme
+  files.download:
+    args:
+      collection: clients
+      recordId: zfhh2ojvlq7okqc
+      filename: offer_2k9x1m.pdf
+  accounts.getSignInMethods:
+    args:
+      collection: users
+  accounts.createToken:
+    args:
+      collection: users
+      id: nz88e6jfba1enbm
+      duration: 3600
+  accounts.sendPasswordReset:
+    args:
+      collection: users
+      email: sam@example.org
+  accounts.sendVerification:
+    args:
+      collection: users
+      email: sam@example.org
+  accounts.sendCode:
+    args:
+      collection: users
+      email: sam@example.org
+  collections.list:
+    args: {}
+  collections.create:
+    args:
+      name: clients
+      type: base
+      fields:
+      - name: name
+        type: text
+        required: true
+      - name: created
+        type: autodate
+        onCreate: true
+  collections.get:
+    args:
+      collection: clients
+  collections.update:
+    args:
+      collection: clients
+      listRule: '@request.auth.id != '''''
+  collections.delete:
+    args:
+      collection: clients
+  collections.truncate:
+    args:
+      collection: clients
+  collections.import:
+    args:
+      collections:
+      - name: clients
+        type: base
+        fields:
+        - name: name
+          type: text
+      deleteMissing: false
+  collections.getTemplates:
+    args: {}
+  collections.listProviders:
+    args: {}
+  settings.get:
+    args: {}
+  settings.update:
+    args:
+      batch:
+        enabled: true
+  settings.testStorage:
+    args:
+      filesystem: storage
+  settings.sendTestEmail:
+    args:
+      email: sam@example.org
+      template: verification
+  backups.list:
+    args: {}
+  backups.create:
+    args: {}
+  backups.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  backups.delete:
+    args:
+      key: before-import.zip
+  backups.restore:
+    args:
+      key: before-import.zip
+  crons.list:
+    args: {}
+  crons.run:
+    args:
+      id: __pbLogsCleanup__
+  logs.list:
+    args: {}
+  logs.clear:
+    args: {}
+  logs.get:
+    args:
+      id: 5jvg0eihivdzl47
+  logs.count:
+    args: {}
+  sql.run:
+    args:
+      query: SELECT count(*) FROM clients
+  server.getHealth:
+    args: {}

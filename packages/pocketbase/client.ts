@@ -1,0 +1,289 @@
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+import type { Problem, Route, Target } from './transport';
+import { run } from './transport';
+
+/** Accepts the address as people copy it, and returns it without the dashboard or /api. */
+export function server(raw: string) {
+	let url: URL;
+	try {
+		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+	} catch {
+		throw new Error('Invalid server URL');
+	}
+	const local =
+		url.protocol === 'http:' &&
+		['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (
+		url.username ||
+		url.password ||
+		raw.includes('\\') ||
+		(url.protocol !== 'https:' && !local)
+	)
+		throw new Error('Invalid server URL');
+	return (
+		url.origin +
+		url.pathname
+			.replace(/\/_(\/.*)?$/, '')
+			.replace(/\/+$/, '')
+			.replace(/\/api$/, '')
+	);
+}
+
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+
+/** Field errors are nested: { requests: { 0: { response: { data: { name: { code } } } } } }. */
+// The body of a failed reply can be anything.
+function fieldErrors(data: unknown, path: string[] = []): string[] {
+	return Object.entries(Object(data)).flatMap(([name, value]) => {
+		const { code, response } = Object(value);
+		const place = [...path, name];
+		if (response) return fieldErrors(response.data, place);
+		return typeof code === 'string'
+			? [`${place.join('.')}:${code}`]
+			: typeof value === 'object'
+				? fieldErrors(value, place)
+				: [];
+	});
+}
+
+const MISSING =
+	/no such (table|column|function): ([\w.]{1,64})|near "([\w.]{1,32})": syntax error/;
+
+// https://github.com/pocketbase/pocketbase/blob/v0.40.6/tools/router/error.go
+// The body of a failed reply can be anything.
+function problem(status: number, body: unknown, id: string): Problem {
+	const { data, message } = Object(body);
+	const [, kind, name, near] = MISSING.exec(String(message)) ?? [];
+	const said = String(message);
+	return {
+		text: near
+			? `the statement has a syntax error near ${near}`
+			: kind
+				? `there is no ${kind} ${name}`
+				: status === 401
+					? 'the superuser token was not accepted, it may have run out'
+					: said === 'Batch requests are not allowed.'
+						? 'batch requests are off, turn them on under batch in the settings'
+						: said.includes('not configured to allow OTP')
+							? 'one-time codes are off for this collection'
+							: status === 403
+								? 'this needs the token of a superuser, used from an allowed address'
+								: said.includes('S3 storage filesystem is not enabled')
+									? 'S3 storage is off in the settings'
+									: said.includes('another backup/restore')
+										? 'a backup or restore is running, try again later'
+										: said.includes('existing reference')
+											? 'other collections still point to it'
+											: status === 400 &&
+													/^(records|logs)\.(list|count)$/.test(id)
+												? 'the filter, sort or expand names something that is not there'
+												: undefined,
+		fields: fieldErrors(data),
+	};
+}
+
+export async function send(
+	resolved: string,
+	id: keyof typeof routes,
+	args: Loose,
+) {
+	const { baseUrl, key } = JSON.parse(resolved);
+	const target: Target = {
+		base: `${server(baseUrl)}/api`,
+		headers: { Authorization: key },
+		secrets: [key],
+	};
+	const call = (values: Loose, route: Route = routes[id]) =>
+		run(id, route, target, values, problem);
+	if (id === 'files.download') return download(target, args);
+	if (
+		/^(records\.(create|update|updateFiles)|accounts\.(create|update))$/.test(
+			id,
+		)
+	)
+		return save(id, target, args);
+	if (id === 'collections.update') {
+		const { options, ...rest } = args;
+		return call({ ...Object(options), ...rest });
+	}
+	if (id === 'records.batch') {
+		// The server reads these paths from its own root.
+		const requests = args.requests as Loose[];
+		return call({ requests: requests.map((one) => ({ body: {}, ...one })) });
+	}
+	if (id === 'records.list' || id === 'records.get')
+		return read(id, target, args);
+	const reply = await call(args);
+	// The logos are drawings of many kilobytes.
+	if (id === 'collections.listProviders' && Array.isArray(reply))
+		return reply.map((one) => {
+			const { logo: _, ...provider } = Object(one);
+			return provider;
+		});
+	return reply;
+}
+
+/** Reads a route only superusers may read, so a token that has ended is found out. */
+const checkToken = (id: string, target: Target, collection: string | number) =>
+	run(
+		id,
+		{ ...routes['collections.get'], description: '' },
+		target,
+		{ collection },
+		problem,
+	);
+
+/**
+ * PocketBase serves a token it does not accept as a visitor without one. Records then
+ * look as if they were gone, so the token is checked before that is reported.
+ */
+async function read(
+	id: 'records.list' | 'records.get',
+	target: Target,
+	args: Loose,
+) {
+	const check = () => checkToken(id, target, args.collection as string);
+	let reply: unknown;
+	try {
+		reply = await run(id, routes[id], target, args, problem);
+	} catch (error) {
+		if (error instanceof ApiError && [403, 404].includes(error.status))
+			await check();
+		throw error;
+	}
+	const { items } = Object(reply);
+	if (Array.isArray(items) && !items.length) await check();
+	return reply;
+}
+
+const ACCESS = [
+	'email',
+	'emailVisibility',
+	'verified',
+	'password',
+	'passwordConfirm',
+	'oldPassword',
+	'tokenKey',
+];
+/** The field behind a key such as tags+, +tags, tags- or slug:autogenerate. */
+const plain = (name: string) => name.replace(/^\+|[+-]$|:autogenerate$/g, '');
+
+async function save(id: keyof typeof routes, target: Target, args: Loose) {
+	const { collection, data, files, add, remove, ...rest } = args;
+	const { type, system, name, fields } = Object(
+		await checkToken(id, target, collection as string),
+	);
+	const refuse = (text: string): never => {
+		throw new Error(`PocketBase ${id}: ${text} Nothing was changed.`);
+	};
+	if (!Array.isArray(fields) || typeof type !== 'string')
+		return refuse('the fields of the collection could not be read.');
+	const accounts = id.startsWith('accounts.');
+	if (accounts && type !== 'auth')
+		refuse('this collection has no accounts. Use an auth collection.');
+	if (!accounts && (id === 'records.create' ? type === 'auth' : false))
+		refuse('this collection holds accounts. Use accounts.create.');
+	if (!accounts && system && type !== 'auth')
+		refuse('this collection is kept by the server itself.');
+	const known = new Map<string, string>(
+		fields.map((field) => [Object(field).name, Object(field).type]),
+	);
+	const values = Object(data) as Loose;
+	for (const key of Object.keys({
+		...values,
+		...Object(files),
+		...Object(add),
+		...Object(remove),
+	}))
+		if (!known.has(plain(key)))
+			refuse(
+				`${name} has no field ${JSON.stringify(key)}. Its fields are ${[...known.keys()].join(', ')}.`,
+			);
+	for (const key of Object.keys(values)) {
+		if (type === 'auth' && ACCESS.includes(plain(key)))
+			refuse(
+				`${key} decides who can sign in. Use ${accounts ? 'the field of that name beside data' : 'accounts.update'}.`,
+			);
+		if (id === 'records.update' && known.get(plain(key)) === 'file')
+			refuse(`${key} is a file field. Use records.updateFiles.`);
+	}
+	const uploads: Loose = {};
+	for (const [key, file] of Object.entries({
+		...Object(files),
+		...Object(add),
+	})) {
+		if (known.get(plain(key)) !== 'file') refuse(`${key} is not a file field.`);
+		// These names carry the place of the record and what to return.
+		if (key in args) refuse(`a file field named ${key} can't be set here.`);
+		// With a plus the files that are there stay, where the field holds more than one.
+		uploads[id === 'records.updateFiles' ? `${plain(key)}+` : key] = file;
+	}
+	const body: Loose = { ...values };
+	for (const [key, names] of Object.entries(Object(remove))) {
+		if (known.get(key) !== 'file') refuse(`${key} is not a file field.`);
+		body[`${key}-`] = names;
+	}
+	for (const key of ACCESS)
+		if (accounts && rest[key] !== undefined) {
+			body[key] = rest[key];
+			delete rest[key];
+		}
+	if (body.password !== undefined && accounts)
+		body.passwordConfirm = body.password;
+	const route: Route = routes[id];
+	const { password } = body;
+	const guarded = {
+		...target,
+		secrets: [...target.secrets, typeof password === 'string' ? password : ''],
+	};
+	if (!Object.keys(uploads).length)
+		return run(id, route, guarded, { ...rest, collection, body }, problem);
+	// Beside files, the other values travel as one JSON text.
+	// https://github.com/pocketbase/pocketbase/blob/v0.40.6/core/event_request.go
+	return run(
+		id,
+		{
+			...route,
+			whole: false,
+			body: 'multipart',
+			files: Object.keys(uploads),
+		},
+		guarded,
+		{
+			...rest,
+			collection,
+			'@jsonPayload': JSON.stringify(body),
+			...uploads,
+		},
+		problem,
+	);
+}
+
+async function download(target: Target, args: Loose) {
+	// A protected field needs a token of two minutes, which only this request makes.
+	const { token } = Object(
+		await run(
+			'files.download',
+			{
+				method: 'POST',
+				path: '/files/token',
+				riskLevel: 'read',
+				description: '',
+			},
+			target,
+			{},
+			problem,
+		),
+	);
+	if (typeof token !== 'string' || !token)
+		throw new Error('PocketBase files.download: no file token came back.');
+	return run(
+		'files.download',
+		routes['files.download'],
+		{ ...target, query: { token }, secrets: [...target.secrets, token] },
+		args,
+		problem,
+	);
+}
