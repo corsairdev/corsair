@@ -1,0 +1,1425 @@
+---
+title: "Sakari API: Meeting Events"
+sidebarTitle: "Meeting Events"
+description: "Sakari API reference for Meeting Events: 8 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingEvents.create`
+
+Create an event type that is switched off. meetingEvents.enable opens it for bookings.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.meetingEvents.create({
+	name: 'Demo',
+	durations: [30],
+	calendar: {
+		connection: { id: 'abc123' },
+	},
+	hosts: [{ id: 'u1' }],
+	availability: {
+		timezone: 'Europe/Amsterdam',
+		times: {},
+	},
+	slug: 'demo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name people see |
+| `description` | `string` | No | — |
+| `durations` | `number[]` | Yes | Lengths people can choose |
+| `calendar` | `object` | Yes | Connected calendar it books in |
+| `hosts` | `object[]` | Yes | Users who host it |
+| `availability` | `object` | Yes | Hours it can be booked, for each day of the week |
+| `allowAdditionalAttendees` | `boolean` | No | Let people add guests |
+| `bufferTime` | `number` | No | Time to keep free around a meeting. Sakari does not name the unit |
+| `minimumNotice` | `number` | No | How long before a meeting it can still be booked. Sakari does not name the unit |
+| `slug` | `string` | Yes | Last part of the address of the booking page |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  connection: {
+    id: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="hosts full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  firstName?: string,
+  lastName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="availability full type">
+
+```text
+{
+  timezone: string,
+  times: {
+    sun?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    mon?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    tue?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    wed?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    thu?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    fri?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    sat?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`meetingEvents.delete`
+
+Delete an event type and its booking page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.meetingEvents.delete({ meetingEventId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingEventId` | `string \| number` | Yes | Id of the event type, from meetingEvents.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## disable
+
+`meetingEvents.disable`
+
+Close an event type, so nobody can book it any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.meetingEvents.disable({ meetingEventId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingEventId` | `string \| number` | Yes | Id of the event type, from meetingEvents.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`meetingEvents.duplicate`
+
+Copy an event type under another address. Sakari does not say whether the copy of an open one is open too, so look at enabled in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.meetingEvents.duplicate({ meetingEventId: 'abc123', slug: 'demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingEventId` | `string \| number` | Yes | Id of the event type, from meetingEvents.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `slug` | `string` | Yes | Last part of the address of the booking page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`meetingEvents.enable`
+
+Open an event type, so people can book it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.meetingEvents.enable({ meetingEventId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingEventId` | `string \| number` | Yes | Id of the event type, from meetingEvents.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`meetingEvents.get`
+
+Get one event type with its hours, hosts and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.meetingEvents.get({ meetingEventId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingEventId` | `string \| number` | Yes | Id of the event type, from meetingEvents.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetingEvents.list`
+
+List the event types people can book, each with its own booking page.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.meetingEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meetingEvents.update`
+
+Change an event type. People see the new settings on an open booking page. The rest is read first and sent along unchanged, as Sakari asks for the whole event type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.meetingEvents.update({ meetingEventId: 'abc123', name: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingEventId` | `string \| number` | Yes | Id of the event type, from meetingEvents.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | No | Name people see |
+| `description` | `string` | No | — |
+| `durations` | `number[]` | No | Lengths people can choose |
+| `calendar` | `object` | No | Connected calendar it books in |
+| `hosts` | `object[]` | No | Users who host it |
+| `availability` | `object` | No | Hours it can be booked, for each day of the week |
+| `allowAdditionalAttendees` | `boolean` | No | Let people add guests |
+| `bufferTime` | `number` | No | Time to keep free around a meeting. Sakari does not name the unit |
+| `minimumNotice` | `number` | No | How long before a meeting it can still be booked. Sakari does not name the unit |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  connection: {
+    id: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="hosts full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  firstName?: string,
+  lastName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="availability full type">
+
+```text
+{
+  timezone: string,
+  times: {
+    sun?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    mon?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    tue?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    wed?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    thu?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    fri?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[],
+    sat?: {
+      start: {
+        hour: number,
+        minute: number
+      },
+      end: {
+        hour: number,
+        minute: number
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  durations?: (number | string)[] | null,
+  calendar?: {
+    connection?: {
+      id?: string | number | null,
+      connectedAt?: string | number | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | null,
+  allowAdditionalAttendees?: boolean | number | string | null,
+  availability?: {
+    timezone?: string | number | null,
+    times?: {
+      sun?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      mon?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      tue?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      wed?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      thu?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      fri?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null,
+      sat?: {
+        start?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null,
+        end?: {
+          hour?: number | string | null,
+          minute?: number | string | null
+        } | null
+      }[] | null
+    } | null
+  } | null,
+  bufferTime?: number | string | null,
+  minimumNotice?: number | string | null,
+  enabled?: boolean | number | string | null,
+  notifications?: {
+    host?: {
+      sms?: number | string | null
+    } | null,
+    attendee?: {
+      sms?: number | string | null
+    } | null
+  } | null,
+  styling?: {
+    logo?: string | number | null,
+    cover?: string | number | null
+  } | null,
+  hosts?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    mobile?: {
+      country?: string | number | null,
+      number?: string | number | null,
+      verified?: string | number | null,
+      valid?: boolean | number | string | null,
+      lineType?: string | number | null
+    } | null
+  }[] | null,
+  slug?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

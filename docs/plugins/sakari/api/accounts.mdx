@@ -1,0 +1,918 @@
+---
+title: "Sakari API: Accounts"
+sidebarTitle: "Accounts"
+description: "Sakari API reference for Accounts: 11 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changePlan
+
+`accounts.changePlan`
+
+Move the account to another plan. This changes what it is charged. Check accounts.listPlans and ask before you do it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.accounts.changePlan({ name: 'standard', commitment: 100, frequency: 'monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the plan, from accounts.listPlans |
+| `commitment` | `number` | Yes | Amount to commit to, between minCommitment and maxCommitment of the plan |
+| `frequency` | `monthly \| annual` | Yes | How often it is billed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  commitment?: number | string | null,
+  credit?: number | string | null,
+  maxCommitment?: number | string | null,
+  minCommitment?: number | string | null,
+  passThroughPlanEligible?: boolean | number | string | null,
+  billingFrequency?: string | number | null,
+  pricing?: Record<string, Record<string, {
+    outbound?: number | string | null
+  }>> | null,
+  includedPhoneNumberCountries?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCheckout
+
+`accounts.createCheckout`
+
+Create a payment page that moves a trial account to a paid plan. The reply has its address; the account is charged when someone pays there.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.accounts.createCheckout({ plan: 'standard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `success_url` | `string` | No | Page to open after the payment |
+| `cancel_url` | `string` | No | Page to open when it is cancelled |
+| `plan` | `string` | Yes | Name of the plan, from accounts.listPlans |
+| `commitment` | `number` | No | Amount to commit to |
+| `frequency` | `monthly \| annual` | No | — |
+| `name` | `string` | No | Name on the invoice |
+| `email` | `string` | No | Address that gets the invoices |
+| `address` | `object` | No | Billing address |
+| `tax` | `object` | No | Tax number and its type, such as eu_vat |
+| `segmentUnderstanding` | `boolean` | No | Confirms that long messages count as several segments. Set it only when the user said so |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  state?: string,
+  postalCode?: string,
+  country?: {
+    code: string,
+    name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+
+
+---
+
+## disableAutoTopup
+
+`accounts.disableAutoTopup`
+
+Turn off automatic top-ups. Nothing is added to the balance any more, so messages can stop when it is used up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.accounts.disableAutoTopup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get an account with its plan, balance, defaults, options and billing details. API credentials are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.accounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  apiCredentials?: {
+    id?: string | number | null,
+    secret?: string | number | null
+  } | null,
+  name?: string | number | null,
+  plan?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    price?: number | string | null,
+    commitment?: number | string | null,
+    credit?: number | string | null,
+    maxCommitment?: number | string | null,
+    minCommitment?: number | string | null,
+    passThroughPlanEligible?: boolean | number | string | null,
+    billingFrequency?: string | number | null,
+    pricing?: Record<string, Record<string, {
+      outbound?: number | string | null
+    }>> | null,
+    includedPhoneNumberCountries?: (string | number)[] | null
+  } | null,
+  balance?: number | string | null,
+  defaults?: {
+    country?: {
+      code?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  promoCode?: string | number | null,
+  subscription?: {
+    activeUntil?: string | number | null
+  } | null,
+  nextBillingDate?: string | number | null,
+  trialExpiry?: string | number | null,
+  questionare?: Record<string, JsonValue> | null,
+  referrer?: string | number | null,
+  externalName?: string | number | null,
+  legalName?: string | number | null,
+  info?: {
+    website?: string | number | null,
+    phone?: string | number | null,
+    email?: string | number | null,
+    address?: {
+      line1?: string | number | null,
+      line2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      country?: {
+        code?: string | number | null,
+        flag?: string | number | null,
+        dialing?: string | number | null,
+        name?: string | number | null,
+        aliass?: (string | number)[] | null,
+        continent?: string | number | null,
+        supported?: boolean | number | string | null,
+        alphaNumericSenderId?: boolean | number | string | null,
+        taxTypes?: {
+          type?: string | number | null,
+          name?: string | number | null,
+          example?: string | number | null
+        }[] | null
+      } | null,
+      postalCode?: string | number | null
+    } | null
+  } | null,
+  options?: {
+    universalMMS?: boolean | number | string | null,
+    verifyNumberType?: boolean | number | string | null,
+    autoLinkShorten?: boolean | number | string | null,
+    autotopup?: {
+      amount?: number | string | null,
+      below?: number | string | null,
+      lastTopup?: string | number | null
+    } | null,
+    autoEnroll?: {
+      domain?: string | number | null,
+      role?: string | number | null,
+      notifyEmail?: string | number | null
+    } | null,
+    customDomain?: {
+      id?: string | number | null,
+      domain?: string | number | null,
+      renewAt?: string | number | null,
+      verified?: string | number | null,
+      created?: {
+        at?: string | number | null,
+        by?: {
+          id?: string | number | null,
+          name?: string | number | null,
+          firstName?: string | number | null,
+          lastName?: string | number | null,
+          email?: string | number | null,
+          source?: string | number | null,
+          subSource?: string | number | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  integrations?: Record<string, JsonValue> | null,
+  partner?: {
+    paypalEmail?: string | number | null,
+    submitted?: string | number | null,
+    approved?: string | number | null,
+    rejected?: string | number | null,
+    contact?: string | number | null
+  } | null,
+  referralCode?: string | number | null,
+  questionnaire?: Record<string, JsonValue> | null,
+  billing?: {
+    name?: string | number | null,
+    email?: string | number | null,
+    address?: {
+      line1?: string | number | null,
+      line2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      country?: {
+        code?: string | number | null,
+        flag?: string | number | null,
+        dialing?: string | number | null,
+        name?: string | number | null,
+        aliass?: (string | number)[] | null,
+        continent?: string | number | null,
+        supported?: boolean | number | string | null,
+        alphaNumericSenderId?: boolean | number | string | null,
+        taxTypes?: {
+          type?: string | number | null,
+          name?: string | number | null,
+          example?: string | number | null
+        }[] | null
+      } | null,
+      postalCode?: string | number | null
+    } | null,
+    tax?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null
+  } | null,
+  created?: {
+    at?: string | number | null
+  } | null,
+  suspended?: {
+    at?: string | number | null
+  } | null,
+  user?: {
+    role?: string | number | null,
+    segmentUnderstanding?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalance
+
+`accounts.getBalance`
+
+See the balance of the account and how many message segments it covers.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.accounts.getBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: number | string | null,
+  country?: string | number | null,
+  segments?: number | string | null,
+  segmentPrice?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlan
+
+`accounts.getPlan`
+
+Get the plan of the account with its price, credit and commitment.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.accounts.getPlan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  commitment?: number | string | null,
+  credit?: number | string | null,
+  maxCommitment?: number | string | null,
+  minCommitment?: number | string | null,
+  passThroughPlanEligible?: boolean | number | string | null,
+  billingFrequency?: string | number | null,
+  pricing?: Record<string, Record<string, {
+    outbound?: number | string | null
+  }>> | null,
+  includedPhoneNumberCountries?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the Sakari accounts this sign-in can use, with their ids. API credentials of an account are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  apiCredentials?: {
+    id?: string | number | null,
+    secret?: string | number | null
+  } | null,
+  name?: string | number | null,
+  plan?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    price?: number | string | null,
+    commitment?: number | string | null,
+    credit?: number | string | null,
+    maxCommitment?: number | string | null,
+    minCommitment?: number | string | null,
+    passThroughPlanEligible?: boolean | number | string | null,
+    billingFrequency?: string | number | null,
+    pricing?: Record<string, Record<string, {
+      outbound?: number | string | null
+    }>> | null,
+    includedPhoneNumberCountries?: (string | number)[] | null
+  } | null,
+  balance?: number | string | null,
+  defaults?: {
+    country?: {
+      code?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  promoCode?: string | number | null,
+  subscription?: {
+    activeUntil?: string | number | null
+  } | null,
+  nextBillingDate?: string | number | null,
+  trialExpiry?: string | number | null,
+  questionare?: Record<string, JsonValue> | null,
+  referrer?: string | number | null,
+  externalName?: string | number | null,
+  legalName?: string | number | null,
+  info?: {
+    website?: string | number | null,
+    phone?: string | number | null,
+    email?: string | number | null,
+    address?: {
+      line1?: string | number | null,
+      line2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      country?: {
+        code?: string | number | null,
+        flag?: string | number | null,
+        dialing?: string | number | null,
+        name?: string | number | null,
+        aliass?: (string | number)[] | null,
+        continent?: string | number | null,
+        supported?: boolean | number | string | null,
+        alphaNumericSenderId?: boolean | number | string | null,
+        taxTypes?: {
+          type?: string | number | null,
+          name?: string | number | null,
+          example?: string | number | null
+        }[] | null
+      } | null,
+      postalCode?: string | number | null
+    } | null
+  } | null,
+  options?: {
+    universalMMS?: boolean | number | string | null,
+    verifyNumberType?: boolean | number | string | null,
+    autoLinkShorten?: boolean | number | string | null,
+    autotopup?: {
+      amount?: number | string | null,
+      below?: number | string | null,
+      lastTopup?: string | number | null
+    } | null,
+    autoEnroll?: {
+      domain?: string | number | null,
+      role?: string | number | null,
+      notifyEmail?: string | number | null
+    } | null,
+    customDomain?: {
+      id?: string | number | null,
+      domain?: string | number | null,
+      renewAt?: string | number | null,
+      verified?: string | number | null,
+      created?: {
+        at?: string | number | null,
+        by?: {
+          id?: string | number | null,
+          name?: string | number | null,
+          firstName?: string | number | null,
+          lastName?: string | number | null,
+          email?: string | number | null,
+          source?: string | number | null,
+          subSource?: string | number | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  integrations?: Record<string, JsonValue> | null,
+  partner?: {
+    paypalEmail?: string | number | null,
+    submitted?: string | number | null,
+    approved?: string | number | null,
+    rejected?: string | number | null,
+    contact?: string | number | null
+  } | null,
+  referralCode?: string | number | null,
+  questionnaire?: Record<string, JsonValue> | null,
+  billing?: {
+    name?: string | number | null,
+    email?: string | number | null,
+    address?: {
+      line1?: string | number | null,
+      line2?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      country?: {
+        code?: string | number | null,
+        flag?: string | number | null,
+        dialing?: string | number | null,
+        name?: string | number | null,
+        aliass?: (string | number)[] | null,
+        continent?: string | number | null,
+        supported?: boolean | number | string | null,
+        alphaNumericSenderId?: boolean | number | string | null,
+        taxTypes?: {
+          type?: string | number | null,
+          name?: string | number | null,
+          example?: string | number | null
+        }[] | null
+      } | null,
+      postalCode?: string | number | null
+    } | null,
+    tax?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null
+  } | null,
+  created?: {
+    at?: string | number | null
+  } | null,
+  suspended?: {
+    at?: string | number | null
+  } | null,
+  user?: {
+    role?: string | number | null,
+    segmentUnderstanding?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlans
+
+`accounts.listPlans`
+
+List the plans the account can choose, with prices and the smallest and largest commitment.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.accounts.listPlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  commitment?: number | string | null,
+  credit?: number | string | null,
+  maxCommitment?: number | string | null,
+  minCommitment?: number | string | null,
+  passThroughPlanEligible?: boolean | number | string | null,
+  billingFrequency?: string | number | null,
+  pricing?: Record<string, Record<string, {
+    outbound?: number | string | null
+  }>> | null,
+  includedPhoneNumberCountries?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestEnterprisePlan
+
+`accounts.requestEnterprisePlan`
+
+Send Sakari a request for a larger commitment than the plans allow. Their sales team gets it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.accounts.requestEnterprisePlan({ volume: '500000 a month', message: 'We would like a larger commitment.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `volume` | `string` | Yes | How many messages you expect |
+| `message` | `string` | Yes | What you need |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  requested?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoTopup
+
+`accounts.setAutoTopup`
+
+Turn on automatic top-ups: whenever the balance falls below a level, Sakari charges the account for an amount. The operation fails when Sakari answers with other values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.accounts.setAutoTopup({ amount: 50, below: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `amount` | `number` | Yes | How much each top-up adds |
+| `below` | `number` | Yes | Balance under which it happens |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | string | null,
+  below?: number | string | null,
+  lastTopup?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBilling
+
+`accounts.updateBilling`
+
+Change the name, email, address or tax number on the invoices of the account. Give every value, as Sakari does not say whether left-out ones stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.accounts.updateBilling({ name: 'Acme Inc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | No | Name on the invoice |
+| `email` | `string` | No | Address that gets the invoices |
+| `address` | `object` | No | Billing address |
+| `tax` | `object` | No | Tax number and its type, such as eu_vat |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  state?: string,
+  postalCode?: string,
+  country?: {
+    code: string,
+    name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  email?: string | number | null,
+  address?: {
+    line1?: string | number | null,
+    line2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    country?: {
+      code?: string | number | null,
+      flag?: string | number | null,
+      dialing?: string | number | null,
+      name?: string | number | null,
+      aliass?: (string | number)[] | null,
+      continent?: string | number | null,
+      supported?: boolean | number | string | null,
+      alphaNumericSenderId?: boolean | number | string | null,
+      taxTypes?: {
+        type?: string | number | null,
+        name?: string | number | null,
+        example?: string | number | null
+      }[] | null
+    } | null,
+    postalCode?: string | number | null
+  } | null,
+  tax?: {
+    type?: string | number | null,
+    id?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

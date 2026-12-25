@@ -1,0 +1,270 @@
+import { createHash } from 'node:crypto';
+import { ApiError } from 'corsair/http';
+import { hidden, refuseHidden } from './address';
+import { routes } from './endpoints/routes';
+import type { Problem, Route } from './transport';
+import { run } from './transport';
+
+type Id = keyof typeof routes;
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
+
+const API = 'https://api.sakari.io';
+
+// The reference shows these two; other descriptions could quote a customer, so
+// only their code is told.
+const CODES: Record<string, string> = {
+	'CONT-001': 'the mobile number is not valid',
+	'CONT-010': 'this contact asked not to be texted any more',
+};
+// The body of a refusal can be anything.
+function problem(_status: number, body: unknown): Problem {
+	const { code } = Object(Object(body).error);
+	return { code, text: CODES[code] };
+}
+
+function failed(status: number, text: string) {
+	return new ApiError(
+		{ method: 'POST', url: 'sign-in' },
+		{
+			url: 'sign-in',
+			ok: false,
+			status,
+			statusText: 'Request failed',
+			body: undefined,
+		},
+		`Sakari sign-in failed (${status}): ${text}.`,
+	);
+}
+
+type Grant = { token: string; until: number };
+const grants = new Map<string, Promise<Grant>>();
+
+/** A JWT says itself when it ends. */
+function ends(token: string) {
+	try {
+		const { exp } = Object(
+			JSON.parse(
+				Buffer.from(token.split('.')[1] ?? '', 'base64url').toString(),
+			),
+		);
+		return typeof exp === 'number' ? exp * 1000 : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+async function exchange(
+	clientId: string,
+	clientSecret: string,
+): Promise<Grant> {
+	const response = await fetch(`${API}/oauth2/token`, {
+		method: 'POST',
+		headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+		body: JSON.stringify({
+			grant_type: 'client_credentials',
+			client_id: clientId,
+			client_secret: clientSecret,
+		}),
+		redirect: 'error',
+		signal: AbortSignal.timeout(30_000),
+	}).catch(() => {
+		// The cause can hold the request, so it is not passed on.
+		throw new Error('Sakari sign-in: no answer from the server.');
+	});
+	if (!response.ok)
+		throw [400, 401, 403].includes(response.status)
+			? failed(
+					401,
+					'the credentials were not accepted, so check the Client ID and Client Secret',
+				)
+			: failed(
+					response.status,
+					response.status === 429
+						? 'too many requests, so wait before you try again'
+						: 'the server had a fault',
+				);
+	const { access_token } = Object(await response.json().catch(() => undefined));
+	if (typeof access_token !== 'string' || !/^[!-~]+$/.test(access_token))
+		throw new Error('Sakari sign-in: the answer held no token.');
+	// Sakari does not say how long a token lasts, so none is kept for longer than
+	// ten minutes.
+	const soon = Date.now() + 600_000;
+	return {
+		token: access_token,
+		until: Math.min(soon, (ends(access_token) ?? soon) - 30_000),
+	};
+}
+
+/** One token per sign-in, shared by calls that arrive together. */
+async function grant(clientId: string, clientSecret: string, refused?: string) {
+	const id = createHash('sha256')
+		.update(`${clientId}\n${clientSecret}`)
+		.digest('hex');
+	const held = grants.get(id);
+	const known = await held?.catch(() => undefined);
+	if (known && known.token !== refused && known.until > Date.now())
+		return { token: known.token, held: true };
+	const newer = grants.get(id);
+	const pending =
+		newer && newer !== held ? newer : exchange(clientId, clientSecret);
+	if (grants.size >= 500 && !grants.has(id))
+		grants.delete(grants.keys().next().value!);
+	grants.set(id, pending);
+	try {
+		return { token: (await pending).token, held: false };
+	} catch (error) {
+		if (grants.get(id) === pending) grants.delete(id);
+		throw error;
+	}
+}
+
+/** An account record holds its API credentials and the settings of connected apps. */
+function closed(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(closed);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => !['apiCredentials', 'integrations'].includes(name))
+			.map(([name, inner]) => [name, closed(inner)]),
+	);
+}
+
+/** The address of a webhook can carry a password or a token. */
+function masked(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(masked);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, inner]) => [
+			name,
+			['destination', 'url'].includes(name) ? hidden(inner) : masked(inner),
+		]),
+	);
+}
+
+/** Sakari takes these records whole, so what is not given is read and sent along. */
+const WHOLE = {
+	'meetings.update': {
+		read: 'meetings.get',
+		fields: [
+			'id',
+			'name',
+			'start',
+			'end',
+			'calendar',
+			'cancelled',
+			'hosts',
+			'attendees',
+			'notes',
+			'conferencing',
+		],
+	},
+	'meetingEvents.update': {
+		read: 'meetingEvents.get',
+		fields: [
+			'name',
+			'description',
+			'durations',
+			'calendar',
+			'allowAdditionalAttendees',
+			'availability',
+			'bufferTime',
+			'minimumNotice',
+			'enabled',
+			'notifications',
+			'styling',
+			'hosts',
+		],
+	},
+} as const;
+const isWhole = (id: Id): id is keyof typeof WHOLE => id in WHOLE;
+
+export async function send(resolved: string, id: Id, given: Loose) {
+	const { key: clientSecret, clientId, accountId } = JSON.parse(resolved);
+	const call = async (name: Id, route: Route, args: Loose) => {
+		const ask = (token: string) =>
+			run(
+				name,
+				route,
+				{
+					base: API,
+					headers: { Authorization: `Bearer ${token}` },
+					secrets: [clientSecret, clientId, token],
+				},
+				args,
+				problem,
+			);
+		const first = await grant(clientId, clientSecret);
+		return ask(first.token).catch(async (error) => {
+			// A held token may have ended early. Status 401 means that nothing ran.
+			if (!first.held || !(error instanceof ApiError) || error.status !== 401)
+				throw error;
+			return ask((await grant(clientId, clientSecret, first.token)).token);
+		});
+	};
+
+	let route: Route = routes[id];
+	let args = given;
+	if (route.path.includes('{accountId}') && args.accountId === undefined)
+		args = { ...args, accountId: accountId ?? (await only(id, call)) };
+
+	if (id === 'webhooks.subscribe') refuseHidden(args.url);
+	if (id === 'webhooks.unsubscribe') {
+		refuseHidden(args.url);
+		// The one place where a path part is an address, slashes included.
+		const address = encodeURIComponent(String(args.url));
+		route = { ...route, path: route.path.replace('{url}', () => address) };
+	}
+	if (id === 'contacts.import') {
+		const file =
+			typeof args.body === 'string' ? { url: args.body } : Object(args.body);
+		args = { ...args, body: { ...file, contentType: 'text/csv' } };
+	}
+	// Starting either of these is an operation of its own.
+	if (id === 'dripCampaigns.create') args = { ...args, activate: false };
+	if (id === 'meetingEvents.create') args = { ...args, enabled: false };
+	if (isWhole(id)) {
+		const { read, fields } = WHOLE[id];
+		const record = Object(await call(read, routes[read], args)).data;
+		if (!record || typeof record !== 'object')
+			throw new Error(
+				`Sakari ${id}: the record could not be read, so nothing was changed.`,
+			);
+		const kept = Object.fromEntries(
+			fields
+				.filter((name) => Object(record)[name] != null)
+				.map((name) => [name, Object(record)[name]]),
+		);
+		args = { ...kept, ...args };
+	}
+
+	const reply = await call(id, route, args);
+	if (id.startsWith('accounts.')) {
+		const { amount, below } = Object(Object(reply).data);
+		if (
+			id === 'accounts.setAutoTopup' &&
+			(Number(amount) !== args.amount || Number(below) !== args.below)
+		)
+			throw new Error(
+				'Sakari accounts.setAutoTopup: Sakari did not confirm these values, and automatic top-ups may be on with others. Check them in Sakari, or turn them off with accounts.disableAutoTopup.',
+			);
+		return closed(reply);
+	}
+	return id.startsWith('webhooks.') ? masked(reply) : reply;
+}
+
+/** The account of a sign-in that reaches one account only. */
+async function only(
+	id: Id,
+	call: (name: Id, route: Route, args: Loose) => Promise<unknown>,
+) {
+	const { data, pagination } = Object(
+		await call('accounts.list', routes['accounts.list'], {}),
+	);
+	const account = Array.isArray(data) ? data[0]?.id : undefined;
+	if (!account || data.length > 1 || Object(pagination).hasNext)
+		throw new Error(
+			`Sakari ${id}: ${account ? 'these credentials reach several accounts' : 'no account was found'}, so give accountId, from ${account ? 'accounts.list' : 'Account Details in Sakari'}.`,
+		);
+	return account;
+}

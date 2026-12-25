@@ -1,0 +1,553 @@
+displayName: Sakari
+domain: sakari.io
+description: 'Text customers with Sakari: contacts, messages, campaigns, automatic replies, drip campaigns, workflows,
+  forms, meetings and calls.'
+category: chat
+readmeAuthLine: In Sakari Hub (hub.sakari.io), click the cog at the top right to open Account Details and go to
+  API Credentials. If there are none yet, click Request Credentials. Copy the account id, the Client ID and the
+  Client Secret.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: From Account Details > API Credentials
+    api_key:
+      required: true
+      label: Client Secret
+      placeholder: Shown with the Client ID
+    account_id:
+      optional: true
+      label: Account ID
+      placeholder: Shown with the credentials
+  check:
+    op: accounts.getBalance
+overviewNote: 'In Sakari Hub (hub.sakari.io), click the cog at the top right to open Account Details and go to API
+  Credentials. If there are none yet, click Request Credentials. Copy the account id, the Client ID and the Client
+  Secret.
+
+
+  Give the account id with the credentials, or leave it out when they reach one account only; accounts.list shows
+  the ids. Write mobile numbers in the international form, such as +13125550123. Lists return a part at a time:
+  go on with offset while pagination.hasNext is true. A contact is texted with messages.send, everyone with a tag
+  with messages.sendToTags, and everyone on a list with campaigns.createAndSend. Lists and groups are made in Sakari;
+  the ids are in the contacts, conversations and campaigns that use them. Drip campaigns and event types are created
+  switched off, and each has an operation that starts it. A workflow starts with workflows.publish. Sending uses
+  the balance, which accounts.getBalance shows.
+
+
+  [Sakari API reference](https://developer.sakari.io)'
+examples:
+  read:
+    path: contacts.list
+    title: Find a contact by name
+    args:
+      firstName: Chris
+      limit: 25
+  write:
+    path: templates.create
+    title: Save a message template
+    args:
+      name: Welcome
+      template: Hi {{{firstName}}}, welcome to Acme.
+      type: SMS
+apiExamples:
+  accounts.list:
+    args: {}
+  accounts.get:
+    args: {}
+  accounts.getBalance:
+    args: {}
+  accounts.getPlan:
+    args: {}
+  accounts.changePlan:
+    args:
+      name: standard
+      commitment: 100
+      frequency: monthly
+  accounts.listPlans:
+    args: {}
+  accounts.createCheckout:
+    args:
+      plan: standard
+  accounts.requestEnterprisePlan:
+    args:
+      volume: 500000 a month
+      message: We would like a larger commitment.
+  accounts.setAutoTopup:
+    args:
+      amount: 50
+      below: 10
+  accounts.disableAutoTopup:
+    args: {}
+  accounts.updateBilling:
+    args:
+      name: Acme Inc
+  attributes.listAll:
+    args: {}
+  attributes.list:
+    args:
+      attributeType: contacts
+  attributes.create:
+    args:
+      attributeType: contacts
+      name: favoriteColor
+      label: Favorite color
+      dataType: text
+  attributes.get:
+    args:
+      attributeId: abc123
+      attributeType: contacts
+  attributes.update:
+    args:
+      attributeId: abc123
+      attributeType: contacts
+      name: favoriteColor
+      label: Favorite color
+      dataType: text
+  attributes.delete:
+    args:
+      attributeId: abc123
+      attributeType: contacts
+  autoresponders.list:
+    args: {}
+  autoresponders.create:
+    args:
+      match: HOURS
+      response: We are open 9 to 5.
+  autoresponders.get:
+    args:
+      autoresponderId: abc123
+  autoresponders.update:
+    args:
+      autoresponderId: abc123
+      match: HOURS
+      response: We are open 9 to 5.
+  autoresponders.delete:
+    args:
+      autoresponderId: abc123
+  phoneNumbers.listAvailable:
+    args: {}
+  calls.list:
+    args: {}
+  calls.get:
+    args:
+      callId: abc123
+  calls.getRecording:
+    args:
+      recordingId: abc123
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      mobile:
+        number: '+13125550123'
+        country: US
+  contacts.createInLists:
+    args:
+      mobile:
+        number: '+13125550123'
+        country: US
+      lists:
+      - id: abc123
+  contacts.import:
+    args:
+      body:
+        base64: bW9iaWxlLGNvdW50cnkKKzEzMTI1NTUwMTIzLFVT
+        filename: contacts.csv
+  contacts.get:
+    args:
+      contactId: abc123
+  contacts.update:
+    args:
+      contactId: abc123
+      firstName: Chris
+  contacts.setMobileNumber:
+    args:
+      contactId: abc123
+      mobile:
+        number: '+13125550123'
+        country: US
+  contacts.delete:
+    args:
+      contactId: abc123
+  conversations.list:
+    args: {}
+  conversations.get:
+    args:
+      conversationId: abc123
+  conversations.close:
+    args:
+      conversationId: abc123
+  messages.list:
+    args: {}
+  messages.send:
+    args:
+      template: Hi {{{firstName}}}, your order is ready.
+      contacts:
+      - mobile:
+          number: '+13125550123'
+          country: US
+        firstName: Chris
+  messages.sendToTags:
+    args:
+      filters:
+        tags:
+        - example
+      template: Hi {{{firstName}}}, your order is ready.
+  messages.get:
+    args:
+      messageId: abc123
+  campaigns.list:
+    args: {}
+  campaigns.createManual:
+    args:
+      name: Spring sale
+      template: Hi {{{contact.firstName}}}, 20% off today.
+      filters:
+        contacts:
+        - example
+        tags:
+        - example
+  campaigns.get:
+    args:
+      campaignId: abc123
+  campaigns.update:
+    args:
+      campaignId: abc123
+      name: Spring sale
+      template: Hi {{{contact.firstName}}}, 20% off today.
+  campaigns.delete:
+    args:
+      campaignId: abc123
+  campaigns.createAndSend:
+    args:
+      name: Spring sale
+      listId: abc123
+      groupId: abc456
+      message:
+        message: 20% off today.
+        media:
+        - url: https://example.org/sale.png
+  templates.list:
+    args: {}
+  templates.create:
+    args:
+      name: Welcome
+      template: Hi {{{firstName}}}, welcome to Acme.
+      type: SMS
+  templates.get:
+    args:
+      templateId: abc123
+  templates.update:
+    args:
+      templateId: abc123
+      name: Welcome
+      template: Hi {{{firstName}}}, welcome to Acme.
+      type: SMS
+  templates.delete:
+    args:
+      templateId: abc123
+  dripCampaigns.list:
+    args: {}
+  dripCampaigns.create:
+    args:
+      name: Welcome series
+      trigger:
+        type: example
+        message: example
+        groups:
+        - id: abc123
+        list:
+          id: abc123
+        group:
+          id: abc123
+        delay:
+          days: 25
+          hours: 25
+          minutes: 25
+      messages:
+      - message: Welcome to Acme.
+        delay:
+          days: 0
+          hours: 0
+          minutes: 0
+  dripCampaigns.get:
+    args:
+      dripCampaignId: abc123
+  dripCampaigns.update:
+    args:
+      dripCampaignId: abc123
+      name: Welcome series
+      trigger:
+        type: example
+        message: example
+        groups:
+        - id: abc123
+        list:
+          id: abc123
+        group:
+          id: abc123
+        delay:
+          days: 25
+          hours: 25
+          minutes: 25
+      messages:
+      - message: Welcome to Acme.
+        delay:
+          days: 0
+          hours: 0
+          minutes: 0
+  dripCampaigns.delete:
+    args:
+      dripCampaignId: abc123
+  dripCampaigns.activate:
+    args:
+      dripCampaignId: abc123
+  dripCampaigns.deactivate:
+    args:
+      dripCampaignId: abc123
+  dripCampaigns.duplicate:
+    args:
+      dripCampaignId: abc123
+  dripCampaigns.migrateToWorkflow:
+    args:
+      dripCampaignId: abc123
+  dripCampaigns.listExecutions:
+    args:
+      dripCampaignId: abc123
+  forms.list:
+    args: {}
+  forms.create:
+    args:
+      name: Newsletter
+  forms.listTemplates:
+    args: {}
+  forms.get:
+    args:
+      formId: abc123
+  forms.rename:
+    args:
+      formId: abc123
+      name: Newsletter
+  forms.delete:
+    args:
+      formId: abc123
+  forms.activate:
+    args:
+      formId: abc123
+  forms.deactivate:
+    args:
+      formId: abc123
+  forms.getAnalytics:
+    args:
+      formId: abc123
+  forms.listConversions:
+    args:
+      formId: abc123
+  links.list:
+    args: {}
+  links.get:
+    args:
+      linkId: abc123
+  links.delete:
+    args:
+      linkId: abc123
+  links.listSources:
+    args:
+      linkId: abc123
+  links.getSource:
+    args:
+      linkId: abc123
+      sourceId: abc123
+  links.getSourceStats:
+    args:
+      linkId: abc123
+      sourceId: abc123
+  meetings.list:
+    args: {}
+  meetings.get:
+    args:
+      meetingId: abc123
+  meetings.update:
+    args:
+      meetingId: abc123
+      name: Demo
+  meetings.cancel:
+    args:
+      meetingId: abc123
+  meetingEvents.list:
+    args: {}
+  meetingEvents.create:
+    args:
+      name: Demo
+      durations:
+      - 30
+      calendar:
+        connection:
+          id: abc123
+      hosts:
+      - id: u1
+      availability:
+        timezone: Europe/Amsterdam
+        times: {}
+      slug: demo
+  meetingEvents.get:
+    args:
+      meetingEventId: abc123
+  meetingEvents.update:
+    args:
+      meetingEventId: abc123
+      name: Demo
+  meetingEvents.delete:
+    args:
+      meetingEventId: abc123
+  meetingEvents.enable:
+    args:
+      meetingEventId: abc123
+  meetingEvents.disable:
+    args:
+      meetingEventId: abc123
+  meetingEvents.duplicate:
+    args:
+      meetingEventId: abc123
+      slug: demo
+  workflows.list:
+    args: {}
+  workflows.create:
+    args:
+      name: Welcome
+      definition:
+        nodes:
+        - id: n1
+          type:
+            id: delay
+            type: action
+            name: delay
+          config:
+            delay:
+              days: 1
+        edges:
+        - id: e1
+          type: standard
+          source: n0
+          target: n1
+  workflows.get:
+    args:
+      workflowId: abc123
+  workflows.rename:
+    args:
+      workflowId: abc123
+      name: Welcome
+  workflows.delete:
+    args:
+      workflowId: abc123
+  workflows.duplicate:
+    args:
+      workflowId: abc123
+  workflows.publish:
+    args:
+      workflowId: abc123
+  workflows.deactivate:
+    args:
+      workflowId: abc123
+  workflows.listVersions:
+    args:
+      workflowId: abc123
+  workflows.getVersion:
+    args:
+      workflowId: abc123
+      versionId: abc123
+  workflows.updateVersion:
+    args:
+      workflowId: abc123
+      versionId: abc123
+      nodes:
+      - id: n1
+        type:
+          id: delay
+          type: action
+          name: delay
+        config:
+          delay:
+            days: 1
+      edges:
+      - id: e1
+        type: standard
+        source: n0
+        target: n1
+  workflows.deleteVersion:
+    args:
+      workflowId: abc123
+      versionId: abc123
+  workflows.listProperties:
+    args:
+      workflowId: abc123
+      versionId: abc123
+  workflows.createProperty:
+    args:
+      workflowId: abc123
+      versionId: abc123
+      name: visits
+      dataType: string
+  workflows.getMetrics:
+    args:
+      workflowId: abc123
+      versionId: abc123
+  workflows.addNode:
+    args:
+      workflowId: abc123
+      id: n1
+      type:
+        id: delay
+        type: action
+        name: delay
+      config:
+        delay:
+          days: 1
+  workflows.updateNode:
+    args:
+      workflowId: abc123
+      nodeId: abc123
+      config:
+        delay:
+          days: 2
+  workflows.removeNode:
+    args:
+      workflowId: abc123
+      nodeId: abc123
+  workflows.removeEdge:
+    args:
+      workflowId: abc123
+      edgeId: abc123
+  workflows.listExecutions:
+    args:
+      workflowId: abc123
+  workflows.getExecution:
+    args:
+      workflowId: abc123
+      executionId: abc123
+  workflowTemplates.list:
+    args: {}
+  workflowTemplates.get:
+    args:
+      workflowTemplateId: abc123
+  webhooks.list:
+    args: {}
+  webhooks.subscribe:
+    args:
+      url: https://example.org/page
+      eventTypes:
+      - message-received
+  webhooks.unsubscribe:
+    args:
+      url: https://example.org/hook
+  files.share:
+    args:
+      media:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  prices.get:
+    args: {}

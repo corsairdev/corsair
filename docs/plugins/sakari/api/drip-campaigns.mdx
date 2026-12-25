@@ -1,0 +1,3439 @@
+---
+title: "Sakari API: Drip Campaigns"
+sidebarTitle: "Drip Campaigns"
+description: "Sakari API reference for Drip Campaigns: 10 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`dripCampaigns.activate`
+
+Switch a drip campaign on. From then on it texts everyone who meets its trigger, which uses the balance. Check it with dripCampaigns.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.dripCampaigns.activate({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`dripCampaigns.create`
+
+Create a drip campaign that is switched off. dripCampaigns.activate starts it.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.dripCampaigns.create({
+	name: 'Welcome series',
+	trigger: {
+		type: 'example',
+		message: 'example',
+		groups: [{ id: 'abc123' }],
+		list: { id: 'abc123' },
+		group: { id: 'abc123' },
+		delay: { days: 25, hours: 25, minutes: 25 },
+	},
+	messages: [{
+		message: 'Welcome to Acme.',
+		delay: { days: 0, hours: 0, minutes: 0 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the drip campaign |
+| `description` | `string` | No | — |
+| `trigger` | `object` | Yes | What starts it for a contact |
+| `messages` | `object[]` | Yes | The texts, in order |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: string,
+  message?: string,
+  groups?: {
+    id: string | number,
+    name?: string
+  }[],
+  list?: {
+    id: string | number,
+    name?: string
+  },
+  group?: {
+    id: string | number,
+    name?: string
+  },
+  delay: {
+    days: number,
+    hours: number,
+    minutes: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  message: string,
+  media?: {
+    url: string,
+    type?: string,
+    name?: string,
+    filename?: string
+  }[],
+  delay: {
+    days: number,
+    hours: number,
+    minutes: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  trigger?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    }[] | null,
+    list?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      source?: {
+        id?: string | number | null,
+        integration?: string | number | null,
+        lastSynced?: string | number | null
+      } | null,
+      keyword?: string | number | null,
+      doubleOptIn?: {
+        enabled?: boolean | number | string | null,
+        prompt?: string | number | null
+      } | null,
+      filter?: {
+        q?: string | number | null,
+        attributes?: {
+          attribute?: string | number | null,
+          comparator?: string | number | null,
+          value?: (string | number)[] | (number | string)[] | string | number | number | string | null
+        }[] | null,
+        list?: string | number | null,
+        valid?: boolean | number | string | null,
+        invalid?: boolean | number | string | null,
+        blocked?: boolean | number | string | null,
+        unblocked?: boolean | number | string | null,
+        optIn?: boolean | number | string | null
+      } | null,
+      optInConfirmation?: string | number | null
+    } | null,
+    group?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    } | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null
+  } | null,
+  messages?: {
+    id?: string | number | null,
+    message?: string | number | null,
+    media?: {
+      url?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    stats?: {
+      entered?: number | string | null,
+      active?: number | string | null,
+      errored?: number | string | null,
+      noAction?: number | string | null,
+      optOut?: number | string | null,
+      engaged?: number | string | null
+    } | null
+  }[] | null,
+  active?: boolean | number | string | null,
+  maxDuration?: number | string | null,
+  stats?: {
+    entered?: number | string | null,
+    active?: number | string | null,
+    errored?: number | string | null,
+    noAction?: number | string | null,
+    optOut?: number | string | null,
+    engaged?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`dripCampaigns.deactivate`
+
+Switch a drip campaign off. Contacts in the middle of it may not get the remaining messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.dripCampaigns.deactivate({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dripCampaigns.delete`
+
+Delete a drip campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.dripCampaigns.delete({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`dripCampaigns.duplicate`
+
+Copy a drip campaign. Sakari does not say whether the copy of an active one is active too, so look at active in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.dripCampaigns.duplicate({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  trigger?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    }[] | null,
+    list?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      source?: {
+        id?: string | number | null,
+        integration?: string | number | null,
+        lastSynced?: string | number | null
+      } | null,
+      keyword?: string | number | null,
+      doubleOptIn?: {
+        enabled?: boolean | number | string | null,
+        prompt?: string | number | null
+      } | null,
+      filter?: {
+        q?: string | number | null,
+        attributes?: {
+          attribute?: string | number | null,
+          comparator?: string | number | null,
+          value?: (string | number)[] | (number | string)[] | string | number | number | string | null
+        }[] | null,
+        list?: string | number | null,
+        valid?: boolean | number | string | null,
+        invalid?: boolean | number | string | null,
+        blocked?: boolean | number | string | null,
+        unblocked?: boolean | number | string | null,
+        optIn?: boolean | number | string | null
+      } | null,
+      optInConfirmation?: string | number | null
+    } | null,
+    group?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    } | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null
+  } | null,
+  messages?: {
+    id?: string | number | null,
+    message?: string | number | null,
+    media?: {
+      url?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    stats?: {
+      entered?: number | string | null,
+      active?: number | string | null,
+      errored?: number | string | null,
+      noAction?: number | string | null,
+      optOut?: number | string | null,
+      engaged?: number | string | null
+    } | null
+  }[] | null,
+  active?: boolean | number | string | null,
+  maxDuration?: number | string | null,
+  stats?: {
+    entered?: number | string | null,
+    active?: number | string | null,
+    errored?: number | string | null,
+    noAction?: number | string | null,
+    optOut?: number | string | null,
+    engaged?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dripCampaigns.get`
+
+Get one drip campaign with its trigger, messages and numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.dripCampaigns.get({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  trigger?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    }[] | null,
+    list?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      source?: {
+        id?: string | number | null,
+        integration?: string | number | null,
+        lastSynced?: string | number | null
+      } | null,
+      keyword?: string | number | null,
+      doubleOptIn?: {
+        enabled?: boolean | number | string | null,
+        prompt?: string | number | null
+      } | null,
+      filter?: {
+        q?: string | number | null,
+        attributes?: {
+          attribute?: string | number | null,
+          comparator?: string | number | null,
+          value?: (string | number)[] | (number | string)[] | string | number | number | string | null
+        }[] | null,
+        list?: string | number | null,
+        valid?: boolean | number | string | null,
+        invalid?: boolean | number | string | null,
+        blocked?: boolean | number | string | null,
+        unblocked?: boolean | number | string | null,
+        optIn?: boolean | number | string | null
+      } | null,
+      optInConfirmation?: string | number | null
+    } | null,
+    group?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    } | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null
+  } | null,
+  messages?: {
+    id?: string | number | null,
+    message?: string | number | null,
+    media?: {
+      url?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    stats?: {
+      entered?: number | string | null,
+      active?: number | string | null,
+      errored?: number | string | null,
+      noAction?: number | string | null,
+      optOut?: number | string | null,
+      engaged?: number | string | null
+    } | null
+  }[] | null,
+  active?: boolean | number | string | null,
+  maxDuration?: number | string | null,
+  stats?: {
+    entered?: number | string | null,
+    active?: number | string | null,
+    errored?: number | string | null,
+    noAction?: number | string | null,
+    optOut?: number | string | null,
+    engaged?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dripCampaigns.list`
+
+List drip campaigns, which text contacts a series of messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.dripCampaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  trigger?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    }[] | null,
+    list?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      source?: {
+        id?: string | number | null,
+        integration?: string | number | null,
+        lastSynced?: string | number | null
+      } | null,
+      keyword?: string | number | null,
+      doubleOptIn?: {
+        enabled?: boolean | number | string | null,
+        prompt?: string | number | null
+      } | null,
+      filter?: {
+        q?: string | number | null,
+        attributes?: {
+          attribute?: string | number | null,
+          comparator?: string | number | null,
+          value?: (string | number)[] | (number | string)[] | string | number | number | string | null
+        }[] | null,
+        list?: string | number | null,
+        valid?: boolean | number | string | null,
+        invalid?: boolean | number | string | null,
+        blocked?: boolean | number | string | null,
+        unblocked?: boolean | number | string | null,
+        optIn?: boolean | number | string | null
+      } | null,
+      optInConfirmation?: string | number | null
+    } | null,
+    group?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    } | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null
+  } | null,
+  messages?: {
+    id?: string | number | null,
+    message?: string | number | null,
+    media?: {
+      url?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    stats?: {
+      entered?: number | string | null,
+      active?: number | string | null,
+      errored?: number | string | null,
+      noAction?: number | string | null,
+      optOut?: number | string | null,
+      engaged?: number | string | null
+    } | null
+  }[] | null,
+  active?: boolean | number | string | null,
+  maxDuration?: number | string | null,
+  stats?: {
+    entered?: number | string | null,
+    active?: number | string | null,
+    errored?: number | string | null,
+    noAction?: number | string | null,
+    optOut?: number | string | null,
+    engaged?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecutions
+
+`dripCampaigns.listExecutions`
+
+See which contacts went into a drip campaign and how far they are.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.dripCampaigns.listExecutions({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `versionId` | `string \| number` | No | Only of this version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  contact?: Record<string, JsonValue> | null,
+  entered?: string | null
+} | {
+  id?: string | number | null,
+  status?: string | null,
+  contact?: Record<string, JsonValue> | null,
+  entered?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrateToWorkflow
+
+`dripCampaigns.migrateToWorkflow`
+
+Turn a drip campaign into a workflow. There is no operation that turns it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.dripCampaigns.migrateToWorkflow({ dripCampaignId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  versions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    definition?: {
+      nodes?: {
+        id?: string | number | null,
+        type?: {
+          id?: string | number | null,
+          type?: string | number | null,
+          group?: {
+            id?: string | number | null,
+            label?: string | number | null
+          } | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          icon?: string | number | null,
+          properties?: {
+            label?: string | number | null,
+            helperText?: string | number | null,
+            link?: string | number | null,
+            type?: string | number | null,
+            mandatory?: boolean | number | string | null,
+            args?: (string | number)[] | null,
+            options?: {
+              value?: string | number | null,
+              label?: string | number | null
+            }[] | null,
+            min?: number | string | null,
+            max?: number | string | null,
+            defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+            name?: string | number | null,
+            conditions?: {
+              property?: string | number | null,
+              comparator?: string | number | null,
+              value?: string | number | null
+            }[] | null
+          }[] | null,
+          outputs?: {
+            default?: boolean | number | string | null,
+            path?: string | number | null,
+            name?: string | number | null,
+            dataType?: string | number | null
+          }[] | null,
+          validation?: {
+            numEdgeCondition?: string | number | null,
+            numEdges?: number | string | null,
+            edges?: {
+              type?: string | number | null,
+              value?: {
+                mandatory?: boolean | number | string | null,
+                editable?: boolean | number | string | null,
+                value?: string | number | number | string | boolean | number | string | null,
+                default?: string | number | number | string | boolean | number | string | null
+              } | null,
+              multiple?: boolean | number | string | null,
+              defaultEdge?: boolean | number | string | null
+            }[] | null
+          } | null,
+          supportsReenrollment?: boolean | number | string | null,
+          color?: string | number | null,
+          status?: string | number | null,
+          supportLink?: string | number | null
+        } | null,
+        config?: Record<string, JsonValue> | null
+      }[] | null,
+      edges?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        source?: string | number | null,
+        target?: string | number | null,
+        value?: string | number | boolean | number | string | number | string | null
+      }[] | null,
+      properties?: {
+        name?: string | number | null,
+        dataType?: string | number | null,
+        created?: {
+          at?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    readonly?: boolean | number | string | null,
+    active?: string | number | null,
+    lastActive?: string | number | null,
+    created?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null,
+    updated?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dripCampaigns.update`
+
+Replace the trigger and messages of a drip campaign. An active one texts people with the new messages, which uses the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.dripCampaigns.update({
+	dripCampaignId: 'abc123',
+	name: 'Welcome series',
+	trigger: {
+		type: 'example',
+		message: 'example',
+		groups: [{ id: 'abc123' }],
+		list: { id: 'abc123' },
+		group: { id: 'abc123' },
+		delay: { days: 25, hours: 25, minutes: 25 },
+	},
+	messages: [{
+		message: 'Welcome to Acme.',
+		delay: { days: 0, hours: 0, minutes: 0 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dripCampaignId` | `string \| number` | Yes | Id of the drip campaign, from dripCampaigns.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the drip campaign |
+| `description` | `string` | No | — |
+| `trigger` | `object` | Yes | What starts it for a contact |
+| `messages` | `object[]` | Yes | The texts, in order |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  type: string,
+  message?: string,
+  groups?: {
+    id: string | number,
+    name?: string
+  }[],
+  list?: {
+    id: string | number,
+    name?: string
+  },
+  group?: {
+    id: string | number,
+    name?: string
+  },
+  delay: {
+    days: number,
+    hours: number,
+    minutes: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  message: string,
+  media?: {
+    url: string,
+    type?: string,
+    name?: string,
+    filename?: string
+  }[],
+  delay: {
+    days: number,
+    hours: number,
+    minutes: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  trigger?: {
+    type?: string | number | null,
+    message?: string | number | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    }[] | null,
+    list?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      source?: {
+        id?: string | number | null,
+        integration?: string | number | null,
+        lastSynced?: string | number | null
+      } | null,
+      keyword?: string | number | null,
+      doubleOptIn?: {
+        enabled?: boolean | number | string | null,
+        prompt?: string | number | null
+      } | null,
+      filter?: {
+        q?: string | number | null,
+        attributes?: {
+          attribute?: string | number | null,
+          comparator?: string | number | null,
+          value?: (string | number)[] | (number | string)[] | string | number | number | string | null
+        }[] | null,
+        list?: string | number | null,
+        valid?: boolean | number | string | null,
+        invalid?: boolean | number | string | null,
+        blocked?: boolean | number | string | null,
+        unblocked?: boolean | number | string | null,
+        optIn?: boolean | number | string | null
+      } | null,
+      optInConfirmation?: string | number | null
+    } | null,
+    group?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      phoneNumbers??: {
+        id?: string | number | null,
+        name?: string | number | null,
+        status?: string | number | null,
+        number?: string | number | null,
+        country?: string | number | null,
+        type?: string | number | null,
+        verified?: boolean | number | string | null,
+        provider?: string | number | null,
+        supportedDestinations?: (string | number)[] | null,
+        forwardTo?: Record<string, JsonValue> | null,
+        universalReply?: boolean | number | string | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        hosted?: boolean | number | string | null
+      }[] | null,
+      notifications?: {
+        destination?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        integration?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null
+      }[] | null,
+      tags?: (string | number)[] | null,
+      users?: {
+        id?: string | number | null,
+        email?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        mobile?: {
+          country?: string | number | null,
+          number?: string | number | null,
+          verified?: string | number | null,
+          valid?: boolean | number | string | null,
+          lineType?: string | number | null
+        } | null,
+        role?: string | number | null,
+        tacAccepted?: string | number | null
+      }[] | null,
+      senders?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        subType?: string | number | null,
+        status?: string | number | null,
+        identifier?: string | number | null,
+        channels?: {
+          sms?: {
+            active?: boolean | number | string | null,
+            universalReply?: boolean | number | string | null,
+            supportedDestinations?: Record<string, boolean | number | string> | null,
+            regulatory?: {
+              brandStatus?: string | number | null,
+              campaign?: {
+                id?: string | number | null,
+                campaignId?: string | number | null,
+                useCase?: string | number | null
+              } | null,
+              pft?: boolean | number | string | null,
+              submitted?: string | number | null,
+              approved?: string | number | null,
+              rejected?: string | number | null
+            } | null
+          } | null,
+          voice?: {
+            active?: boolean | number | string | null,
+            incoming?: {
+              action?: string | number | null,
+              forwardTo?: string | number | null,
+              message?: string | number | null,
+              transcribe?: boolean | number | string | null
+            } | null,
+            features?: (string | number)[] | null
+          } | null,
+          whatsapp?: {
+            active?: boolean | number | string | null
+          } | null
+        } | null,
+        groups?: {
+          id?: string | number | null,
+          name?: string | number | null
+        }[] | null,
+        created?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null,
+        updated?: {
+          at?: string | number | null,
+          by?: {
+            id?: string | number | null,
+            name?: string | number | null,
+            firstName?: string | number | null,
+            lastName?: string | number | null,
+            email?: string | number | null,
+            source?: string | number | null,
+            subSource?: string | number | null
+          } | null
+        } | null
+      }[] | null,
+      officeHours?: {
+        active?: boolean | number | string | null,
+        timezone?: string | number | null,
+        times?: {
+          sun?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          mon?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          tue?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          wed?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          thu?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          fri?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null,
+          sat?: {
+            start?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null,
+            end?: {
+              hour?: number | string | null,
+              minute?: number | string | null
+            } | null
+          }[] | null
+        } | null
+      } | null,
+      isDefault?: boolean | number | string | null,
+      useSharedPool?: boolean | number | string | null
+    } | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null
+  } | null,
+  messages?: {
+    id?: string | number | null,
+    message?: string | number | null,
+    media?: {
+      url?: string | number | null,
+      type?: string | number | null,
+      name?: string | number | null,
+      filename?: string | number | null
+    }[] | null,
+    delay?: {
+      days?: number | string | null,
+      hours?: number | string | null,
+      minutes?: number | string | null
+    } | null,
+    stats?: {
+      entered?: number | string | null,
+      active?: number | string | null,
+      errored?: number | string | null,
+      noAction?: number | string | null,
+      optOut?: number | string | null,
+      engaged?: number | string | null
+    } | null
+  }[] | null,
+  active?: boolean | number | string | null,
+  maxDuration?: number | string | null,
+  stats?: {
+    entered?: number | string | null,
+    active?: number | string | null,
+    errored?: number | string | null,
+    noAction?: number | string | null,
+    optOut?: number | string | null,
+    engaged?: number | string | null
+  } | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
