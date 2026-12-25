@@ -17,9 +17,7 @@ type Wire = {
 };
 // Replies in the form that EIA's documentation and two open source clients show. `unknown` because each one has its operation's own shape.
 const wire: Record<Operation, Wire> = require('./wire.json');
-const docs: {
-	apiExamples: Record<string, { args: object }>;
-} = require('./plugin-docs.yaml');
+const docs: { apiExamples: Record<string, { args: object }> } = require('./plugin-docs.yaml');
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = eia({ key: 'fixture-key', permissions: { mode: 'open' } });
@@ -64,9 +62,7 @@ describe.each(operations)('%s', (id) => {
 		expect(init?.body && JSON.parse(String(init.body))).toEqual(body);
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
-		expect(headers.get('user-agent')).toBe(
-			'Corsair-EIA/0.1.0 (+https://corsair.dev)',
-		);
+		expect(headers.get('user-agent')).toBe('Corsair-EIA/0.1.0 (+https://corsair.dev)');
 	});
 	it('takes its documented example and refuses unknown inputs', () => {
 		const { input } = eiaEndpointSchemas[id];
@@ -95,10 +91,7 @@ describe('failures', () => {
 		const error = (seconds: string) => {
 			reply('', { status: 429, headers: { 'Retry-After': seconds } });
 			const [group = '', action = ''] = id.split('.');
-			const run = Reflect.get(
-				Reflect.get(plugin.endpoints ?? {}, group),
-				action,
-			);
+			const run = Reflect.get(Reflect.get(plugin.endpoints ?? {}, group), action);
 			return run({ key: 'fixture-key' }, args).catch((e: Error) => e);
 		};
 		const { handler, match } = errorHandlers.RATE_LIMIT_ERROR;
@@ -114,9 +107,12 @@ describe('failures', () => {
 		reply('<html>');
 		await expect(call(id, args)).rejects.toThrow('not valid JSON');
 		jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('secret'));
-		await expect(call(id, args)).rejects.toThrow(
-			'Could not reach EIA Open Data',
-		);
+		await expect(call(id, args)).rejects.toThrow('Could not reach EIA Open Data');
+	});
+	it('says when the service takes too long', async () => {
+		jest.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+		jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('aborted'));
+		await expect(call(id, args)).rejects.toThrow('within 60 seconds');
 	});
 	it('stops reading a reply that is too large', async () => {
 		const chunk = new Uint8Array(8 * 1024 * 1024).fill(32);

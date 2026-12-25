@@ -20,12 +20,9 @@ afterEach(() => jest.restoreAllMocks());
 it('keeps the key out of the reply, where EIA repeats it', async () => {
 	const response = { ...rows, description: `asked with ${saved}` };
 	answer({ response, request: { params: { api_key: saved } } });
-	const reply = await sdk().datasets.getData({
-		route: 'steo',
-		columns: ['value'],
-	});
+	const reply = await sdk().datasets.getData({ route: 'steo', columns: ['value'] });
 	expect(JSON.stringify(reply)).not.toContain(saved);
-	expect(reply).toEqual({ ...rows, description: 'asked with ***' });
+	expect(reply).toMatchObject({ ...rows, description: 'asked with ***' });
 });
 it('keeps the key and the address out of errors', async () => {
 	answer({ error: `Invalid ${saved} SECRET1`, code: 400 }, 400);

@@ -49,6 +49,7 @@ export async function request(
 	// EIA reads the key only here, not in a header. The address never leaves this function.
 	url.searchParams.set('api_key', key);
 	const method = 'GET';
+	const signal = AbortSignal.timeout(60_000);
 	let response: Response;
 	let text: string;
 	try {
@@ -60,12 +61,14 @@ export async function request(
 			},
 			credentials: 'omit',
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal,
 		});
 		// EIA repeats the key in its replies.
 		text = (await read(response)).toString('utf8').replaceAll(key, '***');
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
+		if (signal.aborted)
+			throw new Error('EIA Open Data did not answer within 60 seconds. Add facets, a shorter time or a lower limit.');
 		throw new Error('Could not reach EIA Open Data. Try again in a moment.');
 	}
 	if (!response.ok) {
@@ -78,12 +81,15 @@ export async function request(
 			{ retryAfter: retryDelay(response.headers.get('retry-after')) },
 		);
 	}
-	let reply: { response?: object; apiVersion?: string };
+	let reply: { response?: object; warnings?: unknown; apiVersion?: string };
 	try {
 		reply = JSON.parse(text);
 	} catch {
 		throw new Error('EIA Open Data sent a reply that is not valid JSON.');
 	}
 	// The rest of the reply repeats the request.
-	return reply?.response && { ...reply.response, apiVersion: reply.apiVersion };
+	if (!reply?.response) return undefined;
+	const { response, warnings, apiVersion } = reply;
+	// Older versions of the API put the warnings inside.
+	return { ...(warnings !== undefined && { warnings }), ...response, apiVersion };
 }
