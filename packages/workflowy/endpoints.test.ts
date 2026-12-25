@@ -28,7 +28,8 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
-const examples: { replies: [string, Value][] } = load('examples.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
 const key = 'mock-access';
 const reply = (body: Value, init?: ResponseInit) =>
 	body === null
@@ -80,7 +81,7 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
@@ -89,6 +90,12 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	);
 });
 
+it('takes the request examples in the reference', () => {
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
+});
 it('takes the reply examples in the reference', () => {
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
@@ -217,10 +224,47 @@ it.each(['nodes.delete', 'nodes.deleteMirror'] as const)(
 	},
 );
 it.each<[string, Json, string]>([
-	['nodes.mirror', { id: '1', body: { parent_id: 'inbox' } }, 'body.parent_id'],
-	['nodes.update', { id: '1', body: {} }, 'body'],
+	['nodes.delete', { id: 'today' }, 'id'],
+	['nodes.move', { id: 'today', body: { parent_id: 'inbox' } }, 'id'],
+	['nodes.update', { id: 'today', body: { name: 'a' } }, 'id'],
+	['nodes.complete', { id: 'today' }, 'id'],
+	['nodes.deleteMirror', { id: 'today' }, 'id'],
+	['nodes.delete', { id: 'calendar' }, 'id'],
+	['nodes.move', { id: 'calendar', body: { parent_id: 'inbox' } }, 'id'],
+	['nodes.update', { id: 'calendar', body: { name: 'a' } }, 'id'],
+	['nodes.complete', { id: 'calendar' }, 'id'],
+	['nodes.deleteMirror', { id: 'calendar' }, 'id'],
+	['nodes.delete', { id: 'None' }, 'id'],
+	['nodes.move', { id: 'None', body: { parent_id: 'inbox' } }, 'id'],
+	['nodes.update', { id: 'None', body: { name: 'a' } }, 'id'],
+	['nodes.complete', { id: 'None' }, 'id'],
+	['nodes.deleteMirror', { id: 'None' }, 'id'],
+	['nodes.delete', { id: '2026' }, 'id'],
+	['nodes.move', { id: '2026', body: { parent_id: 'inbox' } }, 'id'],
+	['nodes.update', { id: '2026', body: { name: 'a' } }, 'id'],
+	['nodes.complete', { id: '2026' }, 'id'],
+	['nodes.deleteMirror', { id: '2026' }, 'id'],
+	['nodes.delete', { id: 'https://workflowy.com/#/today' }, 'id'],
+	[
+		'nodes.move',
+		{ id: 'https://workflowy.com/#/today', body: { parent_id: 'inbox' } },
+		'id',
+	],
+	[
+		'nodes.update',
+		{ id: 'https://workflowy.com/#/today', body: { name: 'a' } },
+		'id',
+	],
+	['nodes.complete', { id: 'https://workflowy.com/#/today' }, 'id'],
+	['nodes.deleteMirror', { id: 'https://workflowy.com/#/today' }, 'id'],
+	[
+		'nodes.mirror',
+		{ id: 'd8754237b505', body: { parent_id: 'inbox' } },
+		'body.parent_id',
+	],
+	['nodes.update', { id: 'd8754237b505', body: {} }, 'body'],
 	['nodes.create', { body: { name: 'a', position: -1 } }, 'body.position'],
-	['nodes.move', { id: '1', body: {} }, 'body.parent_id'],
+	['nodes.move', { id: 'd8754237b505', body: {} }, 'body.parent_id'],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -252,7 +296,7 @@ it('takes the pasted address of a node wherever an ID goes', async () => {
 	);
 	// Workflowy reads whole addresses itself in these places.
 	const parent_id = 'https://workflowy.com/#/d8754237b505';
-	await call('nodes.move', { id: 'today', body: { parent_id } });
+	await call('nodes.move', { id: 'd8754237b505', body: { parent_id } });
 	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual({
 		parent_id,
 	});
@@ -278,7 +322,10 @@ it('returns text exactly as it was written, and saves it unchanged', async () =>
 		.mockResolvedValueOnce(Response.json({ status: 'ok' }));
 	const { node } = (await call('nodes.get', { id: '1' })) as { node: Json };
 	expect(node).toEqual({ id: '1', name, note: 'secret: a' });
-	await call('nodes.update', { id: '1', body: { name: node.name! } });
+	await call('nodes.update', {
+		id: 'd8754237b505',
+		body: { name: node.name! },
+	});
 	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual({ name });
 });
 it('keeps the sentence of an older error shape out of the message', async () => {
@@ -292,4 +339,14 @@ it('keeps the sentence of an older error shape out of the message', async () => 
 it('reads an empty outline', async () => {
 	mock().mockResolvedValueOnce(Response.json({ nodes: [] }));
 	expect(await call('nodes.list', {})).toEqual({ nodes: [] });
+});
+it('takes a word for what it reads, and only ok for a finished change', async () => {
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({ node: { id: '1' } }))
+		.mockResolvedValueOnce(Response.json({ status: 'failed' }));
+	await call('nodes.get', { id: 'today' });
+	expect(String(spy.mock.calls[0]![0])).toMatch(/nodes\/today$/);
+	await expect(call('nodes.complete', { id: 'd8754237b505' })).rejects.toThrow(
+		'accepted nodes.complete, but its reply was unexpected',
+	);
 });

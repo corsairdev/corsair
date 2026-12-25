@@ -1,16 +1,5 @@
 import { z } from 'zod';
 
-// IDs appear as numbers in some replies and as text in others. Take either.
-const identifier = z.union([z.number(), z.string().min(1)]);
-// The same in replies, where an empty text means that there is none.
-const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
-const segment = identifier.refine(
-	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
-);
-// Amounts and counts come back as numbers or as decimal text.
-const numeric = z.union([z.number(), z.string()]);
 // Below, z.json() and open records stand where the reference gives no fixed shape,
 // or where the keys are the customer's own.
 // A pasted address of a node, such as https://workflowy.com/#/d8754237b505, names
@@ -27,6 +16,12 @@ const nodeId = z
 			.min(1)
 			.refine((v) => !/^\.{1,2}$|[\\/\x00-\x1f\x7f]/.test(v)),
 	);
+// What gets changed is named by its own ID only. Workflowy documents words such as
+// today or None for reading and for places, not for the bullet to change.
+const exactId = nodeId.refine(
+	(v) => /^([\da-f]{12}|[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12})$/i.test(v),
+	'Send the ID of the bullet, or its address',
+);
 const target = z
 	.string()
 	.min(1)
@@ -62,7 +57,7 @@ const node = z.looseObject({
 	modifiedAt: z.number().nullish(),
 	completedAt: z.number().nullish(),
 });
-const done = z.looseObject({ status: z.string() });
+const done = z.looseObject({ status: z.literal('ok') });
 
 export const workflowyEndpointInputSchemas = {
 	'nodes.list': z.strictObject({ parent_id: target.optional() }),
@@ -78,7 +73,7 @@ export const workflowyEndpointInputSchemas = {
 		}),
 	}),
 	'nodes.update': z.strictObject({
-		id: nodeId,
+		id: exactId,
 		body: z
 			.strictObject({
 				name: z.string().optional(),
@@ -91,13 +86,13 @@ export const workflowyEndpointInputSchemas = {
 			),
 	}),
 	'nodes.move': z.strictObject({
-		id: nodeId,
+		id: exactId,
 		body: z.strictObject({ parent_id: target, position }),
 	}),
-	'nodes.complete': z.strictObject({ id: nodeId }),
-	'nodes.uncomplete': z.strictObject({ id: nodeId }),
+	'nodes.complete': z.strictObject({ id: exactId }),
+	'nodes.uncomplete': z.strictObject({ id: exactId }),
 	'nodes.mirror': z.strictObject({
-		id: nodeId,
+		id: exactId,
 		body: z.strictObject({
 			parent_id: z
 				.guid()
@@ -107,8 +102,8 @@ export const workflowyEndpointInputSchemas = {
 			position: z.enum(['top', 'bottom']).optional(),
 		}),
 	}),
-	'nodes.deleteMirror': z.strictObject({ id: nodeId }),
-	'nodes.delete': z.strictObject({ id: nodeId }),
+	'nodes.deleteMirror': z.strictObject({ id: exactId }),
+	'nodes.delete': z.strictObject({ id: exactId }),
 	'targets.list': z.strictObject({}),
 };
 export const workflowyEndpointOutputSchemas = {

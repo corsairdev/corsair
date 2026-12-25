@@ -54,7 +54,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a bullet. An empty line in the name starts a child bullet under the first one. Markdown works: **bold**, [text](address), # heading, - [ ] to-do, [2027-01-15] for a date. A calendar day is made if it is not there yet.',
+			'Add a bullet. An empty line in the name starts a child bullet under the first one. Markdown works: **bold**, [text](address), # heading, - [ ] to-do, [2027-01-15] for a date. A calendar day is made if it is not there yet. If the place is shared, everyone it is shared with sees it.',
 	},
 	'nodes.update': {
 		method: 'POST',
@@ -70,7 +70,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Move a bullet with everything under it. It cannot go under itself.',
+			'Move a bullet with everything under it. Without position it goes to the top. It cannot go under itself, and under a mirror it goes under the original. If the new place is shared, everyone it is shared with sees the bullet and all that is under it.',
 	},
 	'nodes.complete': {
 		method: 'POST',
@@ -93,7 +93,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Put a live copy of a bullet in another place. Editing one changes all of them.',
+			'Put a live copy of a bullet in another place. Editing one changes all of them. If the new place is shared, everyone it is shared with sees the bullet and all that is under it.',
 	},
 	'nodes.deleteMirror': {
 		method: 'DELETE',
@@ -108,7 +108,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Permanently delete a bullet with everything under it. This cannot be undone. If it is a mirror, the original stays. A bullet that still has mirrors is refused.',
+			'Permanently delete a bullet with everything under it. This cannot be undone. If it is a mirror, the original stays. It is refused as long as it, or any bullet under it, still has mirrors: delete those first.',
 	},
 	'targets.list': {
 		method: 'GET',
