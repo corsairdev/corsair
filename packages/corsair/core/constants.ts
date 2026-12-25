@@ -798,6 +798,7 @@ export const BaseProviders = [
 	'kisi',
 	'karbon',
 	'krisp',
+	'langflow',
 	'learndash',
 	'lessannoyingcrm',
 	'litellm',
@@ -2729,6 +2730,7 @@ export const ProviderDisplayNames = {
 	kisi: 'Kisi',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
+	langflow: 'Langflow',
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
 	litellm: 'LiteLLM',
@@ -4667,6 +4669,7 @@ export type AllProviders =
 	| 'kisi'
 	| 'karbon'
 	| 'krisp'
+	| 'langflow'
 	| 'learndash'
 	| 'lessannoyingcrm'
 	| 'litellm'
