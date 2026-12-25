@@ -72,6 +72,7 @@ function graphError(body: unknown): { message?: unknown } {
 }
 
 /** The same error in plain words when the account has no OneDrive, and unchanged otherwise. */
+// unknown: it takes what a catch clause caught, which can be any value, and hands it back.
 function explained(error: unknown): unknown {
 	if (!(error instanceof ApiError)) return error;
 	const detail = graphError(error.body);

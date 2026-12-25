@@ -944,6 +944,7 @@ describe('errors from Graph', () => {
 		).rejects.toMatchObject({ status: 404 });
 	});
 
+	// unknown in the catch callbacks below: a rejected promise can hold any value.
 	const refuse = (status: number, code: string, message: string) =>
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
 			respond(status, {
