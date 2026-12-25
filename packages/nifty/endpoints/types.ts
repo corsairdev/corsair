@@ -16,6 +16,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open: settings, custom field values and the answers to a request.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // The API reference leaves these open: settings, custom field values and the answers to a request.
 const map = z.record(z.string(), z.json());
 
@@ -2591,7 +2597,7 @@ export const niftyEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The first text of the document, as Markdown with headings, lists, tables and code blocks. Change it later with documents.append and documents.editText, and read it with documents.getContent.',
+				'The first text of the document, as Markdown with headings, lists, tables, code blocks and the mention syntax of Nifty. Change it later with documents.append and documents.editText, and read it with documents.getContent.',
 			),
 		locked: z
 			.boolean()
@@ -3437,106 +3443,111 @@ export const niftyEndpointInputSchemas = {
 		createdAtFrom: instant.optional().describe('At or after this.'),
 		createdAtTo: instant.optional().describe('At or before this.'),
 	}),
-	'goals.create': z.strictObject({
-		name: z.string().min(1).describe('Goal name'),
-		description: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Optional longer description'),
-		accessType: z
-			.enum(['public', 'limited', 'private'])
-			.optional()
-			.describe(
-				'Who can see this goal: public (the whole team), limited (the team members listed in members), private (the owner only).',
+	'goals.create': z
+		.strictObject({
+			name: z.string().min(1).describe('Goal name'),
+			description: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Optional longer description'),
+			accessType: z
+				.enum(['public', 'limited', 'private'])
+				.describe(
+					'Who can see this goal: public (the whole team), limited (the team members listed in members), private (the owner only).',
+				),
+			endAt: instant.describe(
+				'Target completion date (ISO 8601). Required on create; a goal always has a date it is aiming at.',
 			),
-		endAt: instant.describe(
-			'Target completion date (ISO 8601). Required on create; a goal always has a date it is aiming at.',
+			goalGroupId: id
+				.nullable()
+				.optional()
+				.describe(
+					'Goal group this goal is filed under (nullable: ON DELETE SET NULL). Writable: an id files the goal under that group; explicit null unlinks; omitted leaves it unchanged.',
+				),
+			members: z
+				.array(z.string().min(1))
+				.optional()
+				.describe(
+					'Team members this goal is shared with (this is who accessType: limited means). Set when the goal is created; ignored on update. Read them back with expand members.',
+				),
+			goalSourceType: z
+				.enum(['customField', 'manual', 'label', 'assigneeLabel', 'assignee'])
+				.optional()
+				.describe(
+					"What feeds the goal's task set: customField, manual, label, assigneeLabel, assignee.",
+				),
+			goalSourceValue: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'The id goalSourceType points at: for label a label id; for customField a custom-field id; for assignee and assigneeLabel a team-member id. Not used when goalSourceType is manual (send the task ids in tasks instead).',
+				),
+			goalSourceOption: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Narrows goalSourceValue when goalSourceType is customField: the id of the dropdown option to match. Ignored for every other source type.',
+				),
+			tasks: z
+				.array(z.string().min(1))
+				.optional()
+				.describe(
+					'Tasks linked to this goal, for goals whose goalSourceType is manual. Set when the goal is created; ignored on update. Read them back with expand tasks.',
+				),
+			lists: z
+				.array(z.string().min(1))
+				.optional()
+				.describe(
+					'Lists whose tasks feed this goal. Set when the goal is created; ignored on update. Read them back with expand lists.',
+				),
+			trackMetricType: z
+				.enum(['taskCount', 'trackedTime', 'customFieldValue', 'storyPoints'])
+				.optional()
+				.describe(
+					'How progress is measured: taskCount, trackedTime, customFieldValue, storyPoints.',
+				),
+			trackMetricValue: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'The id trackMetricType points at: for customFieldValue, the custom-field id whose values are summed. Not used by the other metric types.',
+				),
+			targetType: z
+				.enum(['dynamic', 'static'])
+				.optional()
+				.describe(
+					'Target mode: dynamic (the target tracks the live total of the goal task set) or static (a fixed targetValue).',
+				),
+			targetValue: z
+				.number()
+				.optional()
+				.describe(
+					'The fixed numeric target. Used only when targetType is static; when targetType is dynamic it is recomputed by the server from the goal task set and anything you send is overwritten.',
+				),
+			ownerId: id
+				.nullable()
+				.optional()
+				.describe(
+					'The team member who owns this goal: for a private goal, the only member who can see it. Defaults to the caller on create; send another team member id to hand it over.',
+				),
+			idempotencyKey: z
+				.string()
+				.min(1)
+				.max(250)
+				.optional()
+				.describe(
+					'Repeats of a call with the same key within 10 minutes do the work once.',
+				),
+		})
+		.refine(
+			({ accessType, members }) =>
+				accessType !== 'limited' || Boolean(members?.length),
+			'Give members, the people who can see a limited goal',
 		),
-		goalGroupId: id
-			.nullable()
-			.optional()
-			.describe(
-				'Goal group this goal is filed under (nullable: ON DELETE SET NULL). Writable: an id files the goal under that group; explicit null unlinks; omitted leaves it unchanged.',
-			),
-		members: z
-			.array(z.string().min(1))
-			.optional()
-			.describe(
-				'Team members this goal is shared with (this is who accessType: limited means). Set when the goal is created; ignored on update. Read them back with expand members.',
-			),
-		goalSourceType: z
-			.enum(['customField', 'manual', 'label', 'assigneeLabel', 'assignee'])
-			.optional()
-			.describe(
-				"What feeds the goal's task set: customField, manual, label, assigneeLabel, assignee.",
-			),
-		goalSourceValue: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'The id goalSourceType points at: for label a label id; for customField a custom-field id; for assignee and assigneeLabel a team-member id. Not used when goalSourceType is manual (send the task ids in tasks instead).',
-			),
-		goalSourceOption: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Narrows goalSourceValue when goalSourceType is customField: the id of the dropdown option to match. Ignored for every other source type.',
-			),
-		tasks: z
-			.array(z.string().min(1))
-			.optional()
-			.describe(
-				'Tasks linked to this goal, for goals whose goalSourceType is manual. Set when the goal is created; ignored on update. Read them back with expand tasks.',
-			),
-		lists: z
-			.array(z.string().min(1))
-			.optional()
-			.describe(
-				'Lists whose tasks feed this goal. Set when the goal is created; ignored on update. Read them back with expand lists.',
-			),
-		trackMetricType: z
-			.enum(['taskCount', 'trackedTime', 'customFieldValue', 'storyPoints'])
-			.optional()
-			.describe(
-				'How progress is measured: taskCount, trackedTime, customFieldValue, storyPoints.',
-			),
-		trackMetricValue: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'The id trackMetricType points at: for customFieldValue, the custom-field id whose values are summed. Not used by the other metric types.',
-			),
-		targetType: z
-			.enum(['dynamic', 'static'])
-			.optional()
-			.describe(
-				'Target mode: dynamic (the target tracks the live total of the goal task set) or static (a fixed targetValue).',
-			),
-		targetValue: z
-			.number()
-			.optional()
-			.describe(
-				'The fixed numeric target. Used only when targetType is static; when targetType is dynamic it is recomputed by the server from the goal task set and anything you send is overwritten.',
-			),
-		ownerId: id
-			.nullable()
-			.optional()
-			.describe(
-				'The team member who owns this goal: for a private goal, the only member who can see it. Defaults to the caller on create; send another team member id to hand it over.',
-			),
-		idempotencyKey: z
-			.string()
-			.min(1)
-			.max(250)
-			.optional()
-			.describe(
-				'Repeats of a call with the same key within 10 minutes do the work once.',
-			),
-	}),
 	'goals.get': z.strictObject({
 		id: segment.describe('Id of the Goal.'),
 		expand: z
@@ -5956,7 +5967,7 @@ export const niftyEndpointInputSchemas = {
 			)
 			.optional()
 			.describe(
-				'Feature tabs the project exposes. Omitting the field enables all eight. Options: tasks (the task board), milestones (dated roadmap of lists), calendar (calendar of dated items), documents (collaborative docs), files (file storage), discussion (threaded project discussions), forms (intake/survey forms), home (project overview). e.g.',
+				'Feature tabs the project exposes. Omitting the field enables all eight. Options: tasks (the task board), milestones (dated roadmap of lists), calendar (calendar of dated items), documents (collaborative docs), files (file storage), discussion (threaded project discussions), forms (intake/survey forms), home (project overview).',
 			),
 		defaultTasksView: z
 			.enum(['table', 'calendar', 'swimlane', 'kanban', 'timeline', 'report'])
@@ -6137,12 +6148,6 @@ export const niftyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('List-level custom-field ids in display order.'),
-			autoMilestones: z
-				.boolean()
-				.optional()
-				.describe(
-					'When true, monthly lists are created automatically for this project. Applied at create time.',
-				),
 			estimationUnit: z
 				.enum(['points', 'hours', 'none'])
 				.nullable()
@@ -6156,7 +6161,7 @@ export const niftyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Template for the branch name the task Development panel suggests, e.g. feature/{key}-{title}. Tokens: {key} (the task key, lower-cased), {number} (the task number) and {title} (the title as a slug). null means the default - . At most 100 characters.',
+					'Template for the branch name the task Development panel suggests, e.g. feature/{key}-{title}. Tokens: {key} (the task key, lower-cased), {number} (the task number) and {title} (the title as a slug). null means the default {key}-{title}. At most 100 characters.',
 				),
 			subtaskStatusEnabled: z
 				.boolean()
@@ -8001,7 +8006,7 @@ export const niftyEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'A single reminder time for this task. Recurring or multiple reminders are separate objects on the reminder resource (reminders.list',
+				'A single reminder time for this task. Recurring or multiple reminders are separate objects on the reminder resource (reminders.list).',
 			),
 		storyPoints: z
 			.number()
@@ -8170,7 +8175,7 @@ export const niftyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'A single reminder time for this task. Recurring or multiple reminders are separate objects on the reminder resource (reminders.list',
+					'A single reminder time for this task. Recurring or multiple reminders are separate objects on the reminder resource (reminders.list).',
 				),
 			storyPoints: z
 				.number()
@@ -8846,7 +8851,7 @@ export const niftyEndpointInputSchemas = {
 				z.strictObject({ schema: z.string() }).catchall(z.json()),
 			])
 			.describe(
-				'Working context for whoever picks this task up next: a person or an agent. JSON at most 20,000 UTF-8 bytes, no string over 10,000 characters. body.schema names the kind: nifty.checkpoint/1 is validated, any other . / is stored as-is (the nifty. namespace is reserved). Newest of a kind wins; never edit an old one. Put decisions WITH their reasons, checks WITH their result, and one concrete next action.',
+				'Working context for whoever picks this task up next: a person or an agent. JSON at most 20,000 UTF-8 bytes, no string over 10,000 characters. body.schema names the kind: nifty.checkpoint/1 is validated, any other {vendor}.{kind}/{version} is stored as-is (the nifty. namespace is reserved). Newest of a kind wins; never edit an old one.',
 			),
 		idempotencyKey: z
 			.string()
@@ -8954,199 +8959,226 @@ export const niftyEndpointInputSchemas = {
 			.optional()
 			.describe('Related records to return inline instead of only their ids.'),
 	}),
-	'taskRequests.ask': z.strictObject({
-		parentTaskId: id
-			.optional()
-			.describe('Ask on this task: the request becomes its subtask.'),
-		projectId: id
-			.optional()
-			.describe('Ask without a parent task, in this project.'),
-		subjectTaskId: id
-			.optional()
-			.describe(
-				'A subtask the request is about; the people asked must be able to read it.',
-			),
-		kind: z
-			.enum(['approve', 'answer', 'provide', 'acknowledge'])
-			.describe(
-				'approve (a verdict), answer (typed fields), provide (files) or acknowledge (one tap).',
-			),
-		ask: z
-			.string()
-			.min(1)
-			.max(200)
-			.describe(
-				"The ask: it becomes the request subtask's name. 1 to 200 characters.",
-			),
-		detail: z
-			.string()
-			.optional()
-			.describe(
-				'Markdown context for the person asked, at most 4096 UTF-8 bytes.',
-			),
-		requestedSchema: z
-			.strictObject({
-				fields: z
-					.array(
-						z.union([
-							z.strictObject({
-								key: z.string(),
-								label: z.string().min(1).max(200),
-								description: z.string().max(1000).optional(),
-								required: z.boolean().optional(),
-								type: z.enum(['text', 'textarea', 'number', 'date']),
-							}),
-							z.strictObject({
-								key: z.string(),
-								label: z.string().min(1).max(200),
-								description: z.string().max(1000).optional(),
-								required: z.boolean().optional(),
-								type: z.enum(['file']),
-								slots: z
-									.array(
-										z.strictObject({
-											key: open,
-											label: open,
-											maxFiles: open,
-											accept: open,
-										}),
-									)
-									.min(1)
-									.max(10),
-							}),
-							z.strictObject({
-								key: z.string(),
-								label: z.string().min(1).max(200),
-								description: z.string().max(1000).optional(),
-								required: z.boolean().optional(),
-								type: z.enum(['verdict']),
-							}),
-							z.strictObject({
-								key: z.string(),
-								label: z.string().min(1).max(200),
-								description: z.string().max(1000).optional(),
-								required: z.boolean().optional(),
-								type: z.enum(['acknowledge']),
-							}),
-						]),
-					)
-					.min(1)
-					.max(20)
-					.optional(),
-				amount: z
-					.strictObject({ value: z.number(), currency: z.string() })
-					.optional(),
-				card: z
-					.strictObject({
-						category: z.enum(['scope', 'access', 'othersWork']).optional(),
-						facts: z.array(z.string().min(1).max(60)).min(1).max(4).optional(),
-						whatWillHappen: z
-							.array(z.string().min(1).max(300))
-							.min(1)
-							.max(5)
-							.optional(),
-						whyNow: z.string().min(1).max(600).optional(),
-						preview: z
-							.strictObject({
-								label: z.string().min(1).max(80).optional(),
-								text: z.string().min(1).max(2000),
-								byline: z.string().min(1).max(200).optional(),
-							})
-							.optional(),
-						resource: z
-							.strictObject({
-								path: z.string().min(1).max(200),
-								items: z
-									.array(z.string().min(1).max(200))
-									.min(1)
-									.max(10)
-									.optional(),
-							})
-							.optional(),
-						diff: z
-							.strictObject({
-								label: z.string().min(1).max(80).optional(),
-								lines: z
-									.array(
-										z.strictObject({
-											before: z.string().min(1).max(1000).optional(),
-											after: z.string().min(1).max(1000).optional(),
-										}),
-									)
-									.min(1)
-									.max(20),
-								limit: z.number().int().max(100000).optional(),
-							})
-							.optional(),
-						changes: z
-							.array(
+	'taskRequests.ask': z
+		.strictObject({
+			parentTaskId: id
+				.optional()
+				.describe('Ask on this task: the request becomes its subtask.'),
+			projectId: id
+				.optional()
+				.describe('Ask without a parent task, in this project.'),
+			subjectTaskId: id
+				.optional()
+				.describe(
+					'A subtask the request is about; the people asked must be able to read it.',
+				),
+			kind: z
+				.enum(['approve', 'answer', 'provide', 'acknowledge'])
+				.describe(
+					'approve (a verdict), answer (typed fields), provide (files) or acknowledge (one tap).',
+				),
+			ask: z
+				.string()
+				.min(1)
+				.max(200)
+				.describe(
+					"The ask: it becomes the request subtask's name. 1 to 200 characters.",
+				),
+			detail: z
+				.string()
+				.optional()
+				.describe(
+					'Markdown context for the person asked, at most 4096 UTF-8 bytes.',
+				),
+			requestedSchema: z
+				.strictObject({
+					fields: z
+						.array(
+							z.union([
 								z.strictObject({
-									title: z.string().min(1).max(200),
-									reason: z.string().min(1).max(600).optional(),
-									source: z.string().min(1).max(200).optional(),
+									key: z.string(),
+									label: z.string().min(1).max(200),
+									description: z.string().max(1000).optional(),
+									required: z.boolean().optional(),
+									type: z.enum(['text', 'textarea', 'number', 'date']),
 								}),
-							)
-							.min(1)
-							.max(10)
-							.optional(),
-					})
-					.optional(),
-			})
-			.optional()
-			.describe(
-				'The answer shape. Omit for the kind default; provide needs a file field.',
-			),
-		subject: z
-			.strictObject({
-				type: z.enum(['file', 'doc', 'handoff', 'task', 'hostedRunStep']),
-				id: id,
-				version: z.string().min(1).max(255).optional(),
-			})
-			.optional()
-			.describe(
-				'What the request is about: a file, doc, hand-off or task, optionally at a version.',
-			),
-		onApproveStatusId: id
-			.optional()
-			.describe(
-				'Approve only: move the parent task to this status when approved.',
-			),
-		dueAt: instant.optional(),
-		askeeMemberIds: z
-			.array(id)
-			.min(1)
-			.max(10)
-			.optional()
-			.describe('Members to ask, 1 to 10; the first answer wins.'),
-		askeeContact: z
-			.strictObject({
-				email: z.string().max(254).describe('Their email address.'),
-				name: z
-					.string()
-					.min(1)
-					.max(100)
-					.optional()
-					.describe('Their name, 1 to 100 characters.'),
-			})
-			.optional()
-			.describe(
-				'Ask one external contact by email instead of teammates; they answer in the client portal.',
-			),
-		includeDescription: z
-			.boolean()
-			.optional()
-			.describe(
-				"With askeeContact only: true shows the subject task's description to the contact and the task's other clients, false hides it; omitted leaves it as it is.",
-			),
-		idempotencyKey: z
-			.string()
-			.min(1)
-			.max(250)
-			.optional()
-			.describe(
-				'Repeats of a call with the same key within 10 minutes do the work once.',
-			),
-	}),
+								z.strictObject({
+									key: z.string(),
+									label: z.string().min(1).max(200),
+									description: z.string().max(1000).optional(),
+									required: z.boolean().optional(),
+									type: z.enum(['file']),
+									slots: z
+										.array(
+											z.strictObject({
+												key: open,
+												label: open,
+												maxFiles: open,
+												accept: open,
+											}),
+										)
+										.min(1)
+										.max(10),
+								}),
+								z.strictObject({
+									key: z.string(),
+									label: z.string().min(1).max(200),
+									description: z.string().max(1000).optional(),
+									required: z.boolean().optional(),
+									type: z.enum(['verdict']),
+								}),
+								z.strictObject({
+									key: z.string(),
+									label: z.string().min(1).max(200),
+									description: z.string().max(1000).optional(),
+									required: z.boolean().optional(),
+									type: z.enum(['acknowledge']),
+								}),
+							]),
+						)
+						.min(1)
+						.max(20)
+						.optional(),
+					amount: z
+						.strictObject({
+							value: z.number(),
+							currency: z.string().describe('ISO 4217 code, e.g. USD.'),
+						})
+						.optional(),
+					card: z
+						.strictObject({
+							category: z
+								.enum(['scope', 'access', 'othersWork'])
+								.optional()
+								.describe(
+									'The Inbox group beyond what risk derives: a change of scope, an access grant, or an edit of someone else’s work.',
+								),
+							facts: z
+								.array(z.string().min(1).max(60))
+								.min(1)
+								.max(4)
+								.optional()
+								.describe(
+									'Short pills under the title ("+3 tasks", "Read only").',
+								),
+							whatWillHappen: z
+								.array(z.string().min(1).max(300))
+								.min(1)
+								.max(5)
+								.optional()
+								.describe('Numbered steps the answer sets off.'),
+							whyNow: z.string().min(1).max(600).optional(),
+							preview: z
+								.strictObject({
+									label: z.string().min(1).max(80).optional(),
+									text: z.string().min(1).max(2000),
+									byline: z.string().min(1).max(200).optional(),
+								})
+								.optional(),
+							resource: z
+								.strictObject({
+									path: z.string().min(1).max(200),
+									items: z
+										.array(z.string().min(1).max(200))
+										.min(1)
+										.max(10)
+										.optional(),
+								})
+								.optional(),
+							diff: z
+								.strictObject({
+									label: z.string().min(1).max(80).optional(),
+									lines: z
+										.array(
+											z.strictObject({
+												before: z.string().min(1).max(1000).optional(),
+												after: z.string().min(1).max(1000).optional(),
+											}),
+										)
+										.min(1)
+										.max(20),
+									limit: z.number().int().max(100000).optional(),
+								})
+								.optional(),
+							changes: z
+								.array(
+									z.strictObject({
+										title: z.string().min(1).max(200),
+										reason: z.string().min(1).max(600).optional(),
+										source: z.string().min(1).max(200).optional(),
+									}),
+								)
+								.min(1)
+								.max(10)
+								.optional(),
+						})
+						.optional(),
+				})
+				.optional()
+				.describe(
+					'The answer shape. Omit for the kind default; provide needs a file field.',
+				),
+			subject: z
+				.strictObject({
+					type: z.enum(['file', 'doc', 'handoff', 'task', 'hostedRunStep']),
+					id: id,
+					version: z.string().min(1).max(255).optional(),
+				})
+				.optional()
+				.describe(
+					'What the request is about: a file, doc, hand-off or task, optionally at a version.',
+				),
+			onApproveStatusId: id
+				.optional()
+				.describe(
+					'Approve only: move the parent task to this status when approved.',
+				),
+			dueAt: instant.optional(),
+			askeeMemberIds: z
+				.array(id)
+				.min(1)
+				.max(10)
+				.optional()
+				.describe('Members to ask, 1 to 10; the first answer wins.'),
+			askeeContact: z
+				.strictObject({
+					email: z.string().max(254).describe('Their email address.'),
+					name: z
+						.string()
+						.min(1)
+						.max(100)
+						.optional()
+						.describe('Their name, 1 to 100 characters.'),
+				})
+				.optional()
+				.describe(
+					'Ask one external contact by email instead of teammates; they answer in the client portal.',
+				),
+			includeDescription: z
+				.boolean()
+				.optional()
+				.describe(
+					"With askeeContact only: true shows the subject task's description to the contact and the task's other clients, false hides it; omitted leaves it as it is.",
+				),
+			idempotencyKey: z
+				.string()
+				.min(1)
+				.max(250)
+				.optional()
+				.describe(
+					'Repeats of a call with the same key within 10 minutes do the work once.',
+				),
+		})
+		.refine(
+			({ parentTaskId, projectId }) =>
+				parentTaskId !== undefined || projectId !== undefined,
+			'Give parentTaskId or projectId',
+		)
+		.refine(
+			({ askeeMemberIds, askeeContact }) =>
+				(askeeMemberIds === undefined) !== (askeeContact === undefined),
+			'Give askeeMemberIds or askeeContact, not both',
+		),
 	'taskRequests.edit': z.strictObject({
 		id: segment.describe('Id of the Request.'),
 		revision: z
@@ -9221,17 +9253,33 @@ export const niftyEndpointInputSchemas = {
 					.max(20)
 					.optional(),
 				amount: z
-					.strictObject({ value: z.number(), currency: z.string() })
+					.strictObject({
+						value: z.number(),
+						currency: z.string().describe('ISO 4217 code, e.g. USD.'),
+					})
 					.optional(),
 				card: z
 					.strictObject({
-						category: z.enum(['scope', 'access', 'othersWork']).optional(),
-						facts: z.array(z.string().min(1).max(60)).min(1).max(4).optional(),
+						category: z
+							.enum(['scope', 'access', 'othersWork'])
+							.optional()
+							.describe(
+								'The Inbox group beyond what risk derives: a change of scope, an access grant, or an edit of someone else’s work.',
+							),
+						facts: z
+							.array(z.string().min(1).max(60))
+							.min(1)
+							.max(4)
+							.optional()
+							.describe(
+								'Short pills under the title ("+3 tasks", "Read only").',
+							),
 						whatWillHappen: z
 							.array(z.string().min(1).max(300))
 							.min(1)
 							.max(5)
-							.optional(),
+							.optional()
+							.describe('Numbered steps the answer sets off.'),
 						whyNow: z.string().min(1).max(600).optional(),
 						preview: z
 							.strictObject({

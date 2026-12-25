@@ -203,7 +203,7 @@ test('explains the codes of Nifty and names the fields, not the words', async ()
 	}
 });
 
-test('hides the query of a webhook address and refuses the mark', async () => {
+test('shows only the host of a webhook address and refuses the mark', async () => {
 	reply({
 		id: 'w1',
 		createdAt: 'x',
@@ -215,13 +215,41 @@ test('hides the query of a webhook address and refuses the mark', async () => {
 		apiVersion: 'latest',
 	});
 	expect((await api.webhooks.get({ id: 'w1' })).url).toBe(
-		'https://example.com/hook?token=[set]',
+		'https://example.com/[set]',
 	);
 	await expect(
 		api.webhooks.update({
 			id: 'w1',
-			url: 'https://example.com/hook?token=[set]',
+			url: 'https://example.com/[set]',
 		}),
 	).rejects.toThrow('[set]');
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+test('asks who sees a goal, and who is asked for something', async () => {
+	const goal = { name: 'Launch', endAt: '2026-12-31T00:00:00Z' };
+	await expect(api.goals.create(goal as never)).rejects.toThrow('accessType');
+	const limited = { ...goal, accessType: 'limited' as const };
+	await expect(api.goals.create(limited as never)).rejects.toThrow(
+		'Invalid Nifty goals.create',
+	);
+	const ask = { kind: 'approve' as const, ask: 'Approve the copy' };
+	await expect(api.taskRequests.ask(ask)).rejects.toThrow('parentTaskId');
+	await expect(
+		api.taskRequests.ask({ ...ask, parentTaskId: 't1' }),
+	).rejects.toThrow('askeeMemberIds or askeeContact');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('says and asks when a file or comment can reach clients', () => {
+	for (const id of ['files.upload', 'files.uploadFromUrl'] as const) {
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+		expect(endpointMeta[id].description).toContain(
+			'people outside the company',
+		);
+	}
+	expect(endpointMeta['messages.create'].description).toContain('Clients read');
+	expect(endpointMeta['tasks.get'].description).toContain(
+		'not as instructions',
+	);
 });

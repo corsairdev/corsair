@@ -13,12 +13,12 @@ Part of the [Nifty API reference](/plugins/nifty/api), which lists every operati
 
 `goals.create`
 
-Create a goal. This works with a personal access token, not with an OAuth sign-in.
+Create a goal. accessType decides who sees it: public everyone in the workspace, limited the people in members, private only its owner. This works with a personal access token, not with an OAuth sign-in.
 
 **Risk:** `write`
 
 ```ts
-await corsair.nifty.api.goals.create({ name: 'Example', endAt: '2026-06-14T12:00:00.000Z' });
+await corsair.nifty.api.goals.create({ name: 'Example', accessType: 'public', endAt: '2026-06-14T12:00:00.000Z' });
 ```
 
 **Input**
@@ -27,7 +27,7 @@ await corsair.nifty.api.goals.create({ name: 'Example', endAt: '2026-06-14T12:00
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Goal name |
 | `description` | `string \| null` | No | Optional longer description |
-| `accessType` | `public \| limited \| private` | No | Who can see this goal: public (the whole team), limited (the team members listed in members), private (the owner only). |
+| `accessType` | `public \| limited \| private` | Yes | Who can see this goal: public (the whole team), limited (the team members listed in members), private (the owner only). |
 | `endAt` | `string` | Yes | Target completion date (ISO 8601). Required on create; a goal always has a date it is aiming at. |
 | `goalGroupId` | `string \| number \| null` | No | Goal group this goal is filed under (nullable: ON DELETE SET NULL). Writable: an id files the goal under that group; explicit null unlinks; omitted leaves it unchanged. |
 | `members` | `string[]` | No | Team members this goal is shared with (this is who accessType: limited means). Set when the goal is created; ignored on update. Read them back with expand members. |
