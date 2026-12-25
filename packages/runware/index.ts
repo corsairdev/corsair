@@ -96,11 +96,8 @@ export function runware<const T extends RunwarePluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			if (!key || /[^!-~]/.test(key))
-				throw new AuthMissingError('runware', 'api_key');
+			const key = (await storedValue(() => ctx.keys?.get_api_key?.())) ?? (fallback ? options.key : undefined);
+			if (!key || /[^!-~]/.test(key)) throw new AuthMissingError('runware', 'api_key');
 			return JSON.stringify({ key });
 		},
 	};

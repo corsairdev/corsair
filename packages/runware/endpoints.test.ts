@@ -38,8 +38,7 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 const options = { key: 'fixture' };
 const plugin = runware({ ...options, permissions: { mode: 'open' } });
 // The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).runware
-	.api as unknown as Record<
+const api = createCorsair({ plugins: [plugin] }).runware.api as unknown as Record<
 	string,
 	Record<string, (args: unknown) => Promise<unknown>>
 >;
@@ -78,11 +77,7 @@ function form(name: string, value: unknown): unknown[] {
 	if (value === null || value === undefined) return [];
 	if (Array.isArray(value)) return value.flatMap((v) => form(`${name}[]`, v));
 	if (typeof value !== 'object') return [[name, String(value)]];
-	const file = value as {
-		base64?: string;
-		filename: string;
-		contentType: string;
-	};
+	const file = value as { base64?: string; filename: string; contentType: string };
 	if (file.base64)
 		return [
 			[
@@ -98,8 +93,7 @@ function form(name: string, value: unknown): unknown[] {
 }
 
 it.each(wire)('$id sends $method $path', async (c) => {
-	const plain =
-		typeof c.response === 'string' && c.accept !== 'application/json';
+	const plain = typeof c.response === 'string' && c.accept !== 'application/json';
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.response === null
@@ -115,13 +109,13 @@ it.each(wire)('$id sends $method $path', async (c) => {
 	const [address, init] = mock.mock.calls[0]!;
 	const url = new URL(String(address));
 	expect(url.origin + url.pathname).toBe(`${c.path}`);
-	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
+	expect([...url.searchParams].sort()).toEqual(
+		[...[], ...c.query].sort(),
+	);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('error');
 	const headers = new Headers(init?.headers);
-	for (const [name, value] of Object.entries({
-		Authorization: 'Bearer fixture',
-	}))
+	for (const [name, value] of Object.entries({ Authorization: 'Bearer fixture' }))
 		expect(headers.get(name)).toBe(value);
 	expect(headers.get('Accept')).toBe(c.accept);
 	expect(headers.get('Content-Type')).toBe(
@@ -140,9 +134,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
-		Object.keys(runwareEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
-			.sort(),
+		Object.keys(runwareEndpointSchemas).filter((id) => !UNSENT.includes(id)).sort(),
 	);
 });
 
@@ -176,7 +168,9 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 });
 
 it('refuses a list reply without its list', async () => {
-	const lists = wire.filter((c) => (LISTS as readonly string[]).includes(c.id));
+	const lists = wire.filter((c) =>
+		(LISTS as readonly string[]).includes(c.id),
+	);
 	for (const c of lists) {
 		mock.mockResolvedValueOnce(Response.json({}));
 		await expect(call(c.id, c.args)).rejects.toThrow('shape');
@@ -290,88 +284,7 @@ it('uses options only for the default account and refuses a broken key', async (
 	expect(mock).not.toHaveBeenCalled();
 });
 
-const PATHS: Partial<Record<Id, readonly string[]>> = {
-	'models.getSchema': ['model'],
-	'apps.get': ['appId'],
-	'apps.update': ['appId'],
-	'apps.delete': ['appId'],
-	'apps.deploy': ['appId'],
-	'apps.stop': ['appId'],
-	'apps.resume': ['appId'],
-	'apps.favorite': ['appId'],
-	'apps.unfavorite': ['appId'],
-	'apps.listEvents': ['appId'],
-	'apps.listErrors': ['appId'],
-	'endpoints.list': ['appId'],
-	'endpoints.get': ['appId', 'endpointId'],
-	'versions.list': ['appId'],
-	'versions.get': ['appId', 'versionNumber'],
-	'versions.delete': ['appId', 'versionNumber'],
-	'builds.list': ['appId'],
-	'builds.get': ['appId', 'buildId'],
-	'builds.delete': ['appId', 'buildId'],
-	'workers.list': ['appId'],
-	'workers.get': ['appId', 'workerId'],
-	'appTasks.start': ['appId'],
-	'appTasks.get': ['appId', 'taskId'],
-	'appTasks.list': ['appId'],
-	'appTasks.cancel': ['appId', 'taskId'],
-	'appTasks.cancelAll': ['appId'],
-	'environmentVariables.list': ['appId'],
-	'environmentVariables.set': ['appId', 'variableName'],
-	'environmentVariables.delete': ['appId', 'variableName'],
-	'environments.get': ['environmentName'],
-	'environments.update': ['environmentName'],
-	'environments.delete': ['environmentName'],
-	'environments.setUnauthenticatedAccess': ['environmentName'],
-	'gpuTypes.get': ['gpuTypeId'],
-	'metrics.getSeries': ['queryId'],
-	'logs.listEntries': ['queryId'],
-	'secrets.listApps': ['secretName'],
-	'secrets.listByApp': ['appId'],
-	'secrets.attach': ['appId'],
-	'secrets.detach': ['appId', 'secretName'],
-	'secrets.copy': ['secretName'],
-	'secrets.delete': ['secretName'],
-	'connectors.get': ['connectorName'],
-	'connectors.update': ['connectorName'],
-	'connectors.delete': ['connectorName'],
-	'connectors.listByApp': ['appId'],
-	'connectors.attach': ['appId'],
-	'connectors.detach': ['appId', 'connectorName'],
-	'connectors.test': ['appId', 'connectorName'],
-	'connectors.getTest': ['appId', 'connectorName', 'testId'],
-	'sources.get': ['sourceId'],
-	'volumes.get': ['volumeName'],
-	'volumes.update': ['volumeName'],
-	'volumes.delete': ['volumeName'],
-	'volumes.listReferences': ['volumeName'],
-	'volumes.listFiles': ['volumeName'],
-	'volumes.removeFiles': ['volumeName'],
-};
-const LISTS: readonly Id[] = [
-	'apps.get',
-	'apps.listErrors',
-	'versions.list',
-	'builds.list',
-	'environments.list',
-	'environments.get',
-	'gpuTypes.list',
-	'gpuTypes.get',
-	'regions.list',
-	'secrets.listApps',
-	'connectors.listByApp',
-	'usage.listReservedCapacity',
-	'auditLogs.list',
-	'volumes.list',
-	'volumes.listFiles',
-];
+const PATHS: Partial<Record<Id, readonly string[]>> = {"models.getSchema": ["model"], "apps.get": ["appId"], "apps.update": ["appId"], "apps.delete": ["appId"], "apps.deploy": ["appId"], "apps.stop": ["appId"], "apps.resume": ["appId"], "apps.favorite": ["appId"], "apps.unfavorite": ["appId"], "apps.listEvents": ["appId"], "apps.listErrors": ["appId"], "endpoints.list": ["appId"], "endpoints.get": ["appId", "endpointId"], "versions.list": ["appId"], "versions.get": ["appId", "versionNumber"], "versions.delete": ["appId", "versionNumber"], "builds.list": ["appId"], "builds.get": ["appId", "buildId"], "builds.delete": ["appId", "buildId"], "workers.list": ["appId"], "workers.get": ["appId", "workerId"], "appTasks.start": ["appId"], "appTasks.get": ["appId", "taskId"], "appTasks.list": ["appId"], "appTasks.cancel": ["appId", "taskId"], "appTasks.cancelAll": ["appId"], "environmentVariables.list": ["appId"], "environmentVariables.set": ["appId", "variableName"], "environmentVariables.delete": ["appId", "variableName"], "environments.get": ["environmentName"], "environments.update": ["environmentName"], "environments.delete": ["environmentName"], "environments.setUnauthenticatedAccess": ["environmentName"], "gpuTypes.get": ["gpuTypeId"], "metrics.getSeries": ["queryId"], "logs.listEntries": ["queryId"], "secrets.listApps": ["secretName"], "secrets.listByApp": ["appId"], "secrets.attach": ["appId"], "secrets.detach": ["appId", "secretName"], "secrets.copy": ["secretName"], "secrets.delete": ["secretName"], "connectors.get": ["connectorName"], "connectors.update": ["connectorName"], "connectors.delete": ["connectorName"], "connectors.listByApp": ["appId"], "connectors.attach": ["appId"], "connectors.detach": ["appId", "connectorName"], "connectors.test": ["appId", "connectorName"], "connectors.getTest": ["appId", "connectorName", "testId"], "sources.get": ["sourceId"], "volumes.get": ["volumeName"], "volumes.update": ["volumeName"], "volumes.delete": ["volumeName"], "volumes.listReferences": ["volumeName"], "volumes.listFiles": ["volumeName"], "volumes.removeFiles": ["volumeName"]};
+const LISTS: readonly Id[] = ["apps.get", "apps.listErrors", "versions.list", "builds.list", "environments.list", "environments.get", "gpuTypes.list", "gpuTypes.get", "regions.list", "secrets.listApps", "connectors.listByApp", "usage.listReservedCapacity", "auditLogs.list", "volumes.list", "volumes.listFiles"];
 // Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'models.getSchema',
-	'media.upload',
-	'appTasks.start',
-	'environmentDefaults.update',
-	'environmentDefaults.setUnauthenticatedAccess',
-	'connectors.update',
-];
+const UNSENT: readonly string[] = ["models.getSchema", "media.upload", "appTasks.start", "environmentDefaults.update", "environmentDefaults.setUnauthenticatedAccess", "connectors.update"];
