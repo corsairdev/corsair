@@ -260,6 +260,7 @@ export const BaseProviders = [
 	'canva',
 	'canvas',
 	'capsulecrm',
+	'captivate',
 	'capturekit',
 	'carbone',
 	'cardly',
@@ -2122,6 +2123,7 @@ export const ProviderDisplayNames = {
 	canva: 'Canva',
 	canvas: 'Canvas LMS',
 	capsulecrm: 'Capsule CRM',
+	captivate: 'Captivate',
 	capturekit: 'CaptureKit',
 	carbone: 'Carbone',
 	cardly: 'Cardly',
@@ -3991,6 +3993,7 @@ export type AllProviders =
 	| 'canva'
 	| 'canvas'
 	| 'capsulecrm'
+	| 'captivate'
 	| 'capturekit'
 	| 'carbone'
 	| 'cardly'

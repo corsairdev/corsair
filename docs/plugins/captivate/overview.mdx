@@ -1,0 +1,151 @@
+---
+title: "Captivate plugin"
+sidebarTitle: "Overview"
+description: "Publish and schedule podcast episodes on Captivate, upload audio, edit your shows and read download numbers."
+---
+
+Use **Captivate** through Corsair: one client, typed API calls.
+
+In Captivate, open your account settings and go to the API section. It shows your user ID and your API token, and you need both.
+
+To publish an episode, upload the audio with `media.upload`, then call `episodes.publish` or `episodes.schedule` with its ID. `episodes.saveDraft` prepares one without publishing it.
+
+Dates of episodes are in the time zone of the show, which `shows.get` returns as `time_zone`. A read shows them with a `Z` at the end, such as `2026-12-31T09:00:00.000Z`, but the clock time is still that of the show, as Captivate's own WordPress plugin treats it. Copy the clock time without the `Z` and don't convert it. Podcast apps read the feed on their own schedule, so a change can take some hours to show there.
+
+Captivate doesn't say what happens to fields you leave out of an update. Read the show or episode first and send everything you want to keep.
+
+Analytics count downloads as `hits`.
+
+[API reference](https://docs.captivate.fm/)
+
+**What you get:**
+
+- 29 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/captivate better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/captivate better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/captivate better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/captivate better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { captivate } from '@corsair-dev/captivate';
+
+export const corsair = createCorsair({
+	plugins: [
+		captivate({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Captivate credentials for the selected tenant and account. Supply `api_key`, `user_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+captivate({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'captivate',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.captivate.api.users.me({});
+```
+
+
+**`episodes.publish`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.captivate.api.episodes.publish({
+	show_id: '8a7b6c5d-1111-4222-8333-444455556666',
+	title: 'My Demo Episode',
+	media_id: '9c8d7e6f-1111-4222-8333-444455556666',
+	date: '2026-12-01T09:00:00',
+	shownotes: 'In this episode',
+	episode_type: 'full',
+	episode_season: 1,
+});
+```
+
+
+See the full list on the [API](/plugins/captivate/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/captivate/api">
+    Every `captivate.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
