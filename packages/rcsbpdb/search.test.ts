@@ -79,3 +79,14 @@ it.each([
 	expect(String(error)).toContain(advice);
 	expect(String(error)).not.toContain('secret');
 });
+it('returns the reason when a GraphQL query has a mistake', async () => {
+	const errors = [{ message: "Field 'nope' in type 'Query' is undefined" }];
+	reply(JSON.stringify({ errors }));
+	await expect(api.data.query({ query: '{ nope }' })).resolves.toEqual({
+		errors,
+	});
+	reply('{}');
+	await expect(api.data.query({ query: '{ nope }' })).rejects.toThrow(
+		'unexpected reply',
+	);
+});

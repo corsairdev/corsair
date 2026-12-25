@@ -15,9 +15,9 @@ pnpm add @corsair-dev/rcsbpdb
 | `assemblies.get` | `rcsbpdb.api.assemblies.get` | `read` | Read one biological assembly: how the chains come together, symmetry, size and buried surface. |
 | `assemblies.getInterface` | `rcsbpdb.api.assemblies.getInterface` | `read` | Read one contact surface between two chains of an assembly. |
 | `chains.get` | `rcsbpdb.api.chains.get` | `read` | Read one chain of a protein, DNA or RNA molecule: its place in the entry, annotations and ligands close to it. |
-| `data.query` | `rcsbpdb.api.data.query` | `read` | Read many records in one call with GraphQL, and only the fields you name. Good for the IDs a search returned. The API only reads. |
+| `data.query` | `rcsbpdb.api.data.query` | `read` | Read many records in one call with GraphQL, and only the fields you name. A mistake in the query comes back in errors. Good for the IDs a search returned. The API only reads. |
 | `data.schema` | `rcsbpdb.api.data.schema` | `read` | Read the JSON schema of one kind of record, with a description of every field. |
-| `entries.get` | `rcsbpdb.api.entries.get` | `read` | Read one structure: title, method, resolution, dates, citation, authors and the IDs of its proteins, ligands, chains and assemblies. |
+| `entries.get` | `rcsbpdb.api.entries.get` | `read` | Read one structure: title, method, resolution, dates, citation, authors and the numbers of its proteins, ligands and assemblies. proteins.get has the chains. |
 | `entries.getCitation` | `rcsbpdb.api.entries.getCitation` | `read` | Read the PubMed record of the main paper of a structure, with its abstract. |
 | `files.getLigand` | `rcsbpdb.api.files.getLigand` | `read` | Download a small molecule as an SDF or CIF file. |
 | `files.getSequences` | `rcsbpdb.api.files.getSequences` | `read` | Download the sequences of a structure as a FASTA file. |

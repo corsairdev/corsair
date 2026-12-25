@@ -651,7 +651,7 @@ const operations = {
 		}),
 	),
 	'entries.get': operation(
-		'Read one structure: title, method, resolution, dates, citation, authors and the IDs of its proteins, ligands, chains and assemblies.',
+		'Read one structure: title, method, resolution, dates, citation, authors and the numbers of its proteins, ligands and assemblies. proteins.get has the chains.',
 		z.strictObject({
 			entry_id: entryId.describe(
 				'PDB ID such as 4HHB, or the ID of a computed model such as AF_AFP69905F1.',
@@ -923,7 +923,7 @@ const operations = {
 		({ record }) => ({ path: `/schema/${segment(record)}` }),
 	),
 	'data.query': operation(
-		'Read many records in one call with GraphQL, and only the fields you name. Good for the IDs a search returned. The API only reads.',
+		'Read many records in one call with GraphQL, and only the fields you name. A mistake in the query comes back in errors. Good for the IDs a search returned. The API only reads.',
 		z.strictObject({
 			query: words.describe(
 				'A GraphQL query, such as { entries(entry_ids: ["4HHB"]) { rcsb_id struct { title } } }.',

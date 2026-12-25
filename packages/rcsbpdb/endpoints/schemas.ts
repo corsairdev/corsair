@@ -1148,7 +1148,14 @@ export const JsonSchema = z.looseObject({
 	description: z.string().nullish(),
 	properties: z.record(z.string(), open),
 });
-export const GraphResult = z.looseObject({
-	data: z.record(z.string(), open).nullable(),
-});
+// A query with a mistake has errors and no data.
+export const GraphResult = z
+	.looseObject({
+		data: z.record(z.string(), open).nullish(),
+		errors: z.looseObject({ message: z.string() }).array().nullish(),
+	})
+	.refine(
+		(reply) => reply.data !== undefined || reply.errors,
+		'neither data nor errors',
+	);
 export const IdList = z.string().array();
