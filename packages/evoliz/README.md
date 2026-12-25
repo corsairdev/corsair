@@ -12,22 +12,22 @@ pnpm add @corsair-dev/evoliz
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accounts.create` | `evoliz.api.accounts.create` | `write` | Create a accounting account. |
-| `accounts.delete` | `evoliz.api.accounts.delete` | `destructive` | Delete a accounting account. |
+| `accounts.create` | `evoliz.api.accounts.create` | `write` | Create an accounting account. |
+| `accounts.delete` | `evoliz.api.accounts.delete` | `destructive` | Delete an accounting account. |
 | `accounts.get` | `evoliz.api.accounts.get` | `read` | Get one accounting account. |
 | `accounts.list` | `evoliz.api.accounts.list` | `read` | List accounting accounts. |
-| `accounts.update` | `evoliz.api.accounts.update` | `write` | Change a accounting account. |
+| `accounts.update` | `evoliz.api.accounts.update` | `write` | Change an accounting account. |
 | `advances.addPayment` | `evoliz.api.advances.addPayment` | `write` | Record a payment you received on an advance. |
-| `advances.credit` | `evoliz.api.advances.credit` | `destructive` | Cancel a whole advance with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. |
+| `advances.credit` | `evoliz.api.advances.credit` | `destructive` | Cancel a whole advance with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Evoliz refuses when there are payments on it. A full credit note also marks the advance as deleted. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not credit again. |
 | `advances.get` | `evoliz.api.advances.get` | `read` | Get one advance with its lines. |
-| `advances.list` | `evoliz.api.advances.list` | `read` | List advances. Without period, only those of the default period of the account may be shown. |
+| `advances.list` | `evoliz.api.advances.list` | `read` | List advances. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `advances.listElectronicAddresses` | `evoliz.api.advances.listElectronicAddresses` | `read` | List the electronic addresses the buyer of a definitive advance can receive it at. skip true means that none is needed. |
 | `advances.listPayments` | `evoliz.api.advances.listPayments` | `read` | List the payments on an advance. |
-| `advances.setElectronicAddress` | `evoliz.api.advances.setElectronicAddress` | `write` | Choose the electronic address a advance goes to. advances.transmit sends it. |
+| `advances.setElectronicAddress` | `evoliz.api.advances.setElectronicAddress` | `write` | Choose the electronic address an advance goes to. advances.transmit sends it. |
 | `advances.transmit` | `evoliz.api.advances.transmit` | `destructive` | Send a definitive advance to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. |
 | `analyticAxes.get` | `evoliz.api.analyticAxes.get` | `read` | Get one analytic axis. |
 | `analyticAxes.list` | `evoliz.api.analyticAxes.list` | `read` | List analytic axes. |
-| `articles.create` | `evoliz.api.articles.create` | `write` | Create a article. |
+| `articles.create` | `evoliz.api.articles.create` | `write` | Create an article. |
 | `articles.createMany` | `evoliz.api.articles.createMany` | `write` | Create up to 100 articles at once, each on its own. results in the reply says which were created and which were refused; do not send the created ones again. |
 | `articles.get` | `evoliz.api.articles.get` | `read` | Get one article. |
 | `articles.list` | `evoliz.api.articles.list` | `read` | List articles. |
@@ -36,18 +36,18 @@ pnpm add @corsair-dev/evoliz
 | `banks.get` | `evoliz.api.banks.get` | `read` | Get one bank account of the company. |
 | `banks.getItem` | `evoliz.api.banks.getItem` | `read` | Get one line of a bank statement. |
 | `banks.list` | `evoliz.api.banks.list` | `read` | List the bank accounts of the company. |
-| `banks.listItems` | `evoliz.api.banks.listItems` | `read` | List the lines of bank statements. |
+| `banks.listItems` | `evoliz.api.banks.listItems` | `read` | List the lines of bank statements. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `banks.setItemLocked` | `evoliz.api.banks.setItemLocked` | `destructive` | Lock a line of a bank statement in the books, or unlock it. |
 | `banks.update` | `evoliz.api.banks.update` | `destructive` | Change a bank account of the company. Clients can see its details on documents and pay to it. |
 | `cashRegisters.addEntry` | `evoliz.api.cashRegisters.addEntry` | `destructive` | Add the entry of a day to a cash register. Evoliz has no call to change or delete it. |
 | `cashRegisters.get` | `evoliz.api.cashRegisters.get` | `read` | Get one cash register. |
 | `cashRegisters.getEntry` | `evoliz.api.cashRegisters.getEntry` | `read` | Get one entry of a cash register. |
 | `cashRegisters.list` | `evoliz.api.cashRegisters.list` | `read` | List cash registers. |
-| `cashRegisters.listEntries` | `evoliz.api.cashRegisters.listEntries` | `read` | List the entries of a cash register. |
-| `clientAddresses.create` | `evoliz.api.clientAddresses.create` | `write` | Create a address of a client. |
+| `cashRegisters.listEntries` | `evoliz.api.cashRegisters.listEntries` | `read` | List the entries of a cash register. Without period you only get the default period of the account. |
+| `clientAddresses.create` | `evoliz.api.clientAddresses.create` | `write` | Create an address of a client. |
 | `clientAddresses.get` | `evoliz.api.clientAddresses.get` | `read` | Get one address of a client. |
 | `clientAddresses.list` | `evoliz.api.clientAddresses.list` | `read` | List the addresses of clients. |
-| `clientAddresses.update` | `evoliz.api.clientAddresses.update` | `write` | Change a address of a client. |
+| `clientAddresses.update` | `evoliz.api.clientAddresses.update` | `write` | Change an address of a client. |
 | `clientContacts.create` | `evoliz.api.clientContacts.create` | `write` | Create a contact for a client. The consent to marketing is recorded as "without"; clientContacts.setConsent changes it. |
 | `clientContacts.get` | `evoliz.api.clientContacts.get` | `read` | Get one contact of a client. |
 | `clientContacts.list` | `evoliz.api.clientContacts.list` | `read` | List the contacts of clients. |
@@ -63,12 +63,12 @@ pnpm add @corsair-dev/evoliz
 | `companies.list` | `evoliz.api.companies.list` | `read` | List the companies you can work on. |
 | `credits.create` | `evoliz.api.credits.create` | `write` | Create a draft credit note. Give amounts above 0, Evoliz turns them around. |
 | `credits.delete` | `evoliz.api.credits.delete` | `destructive` | Delete a draft credit note. |
-| `credits.finalize` | `evoliz.api.credits.finalize` | `destructive` | Make a draft credit note definitive. It gets its number and can no longer be changed. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. |
+| `credits.finalize` | `evoliz.api.credits.finalize` | `destructive` | Make a draft credit note definitive. It gets its number and can no longer be changed. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not finalize again. |
 | `credits.get` | `evoliz.api.credits.get` | `read` | Get one credit note with its lines. |
-| `credits.list` | `evoliz.api.credits.list` | `read` | List credit notes. Without period, only those of the default period of the account may be shown. |
+| `credits.list` | `evoliz.api.credits.list` | `read` | List credit notes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `credits.listElectronicAddresses` | `evoliz.api.credits.listElectronicAddresses` | `read` | List the electronic addresses the buyer of a definitive credit note can receive it at. skip true means that none is needed. |
-| `credits.replace` | `evoliz.api.credits.replace` | `destructive` | Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. |
-| `credits.sendByEmail` | `evoliz.api.credits.sendByEmail` | `destructive` | Email a link to the credit note to people. |
+| `credits.replace` | `evoliz.api.credits.replace` | `destructive` | Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again. |
+| `credits.sendByEmail` | `evoliz.api.credits.sendByEmail` | `destructive` | Email a link to the credit note to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links. |
 | `credits.setElectronicAddress` | `evoliz.api.credits.setElectronicAddress` | `write` | Choose the electronic address a credit note goes to. credits.transmit sends it. |
 | `credits.setTemplate` | `evoliz.api.credits.setTemplate` | `write` | Change the layout template of a credit note. Nothing else is changed. |
 | `credits.transmit` | `evoliz.api.credits.transmit` | `destructive` | Send a definitive credit note to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. |
@@ -76,14 +76,14 @@ pnpm add @corsair-dev/evoliz
 | `deliveries.delete` | `evoliz.api.deliveries.delete` | `destructive` | Delete a draft delivery note. |
 | `deliveries.get` | `evoliz.api.deliveries.get` | `read` | Get one delivery note with its lines. |
 | `deliveries.invoice` | `evoliz.api.deliveries.invoice` | `write` | Make a draft invoice of a delivery note. |
-| `deliveries.list` | `evoliz.api.deliveries.list` | `read` | List delivery notes. Without period, only those of the default period of the account may be shown. |
-| `deliveries.replace` | `evoliz.api.deliveries.replace` | `destructive` | Replace a delivery note. Send every value you want to keep: what you send takes the place of the whole document, lines included. |
-| `deliveries.sendByEmail` | `evoliz.api.deliveries.sendByEmail` | `destructive` | Email a link to the delivery note to people. |
+| `deliveries.list` | `evoliz.api.deliveries.list` | `read` | List delivery notes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
+| `deliveries.replace` | `evoliz.api.deliveries.replace` | `destructive` | Replace a delivery note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid, delivery_addressid, number_packages or shipping_info: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is. |
+| `deliveries.sendByEmail` | `evoliz.api.deliveries.sendByEmail` | `destructive` | Email a link to the delivery note to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links. |
 | `deliveries.setTemplate` | `evoliz.api.deliveries.setTemplate` | `write` | Change the layout template of a delivery note. Nothing else is changed. Nothing is sent, although the address of this call ends in send. |
 | `documentTemplates.get` | `evoliz.api.documentTemplates.get` | `read` | Get one layout template. |
 | `documentTemplates.list` | `evoliz.api.documentTemplates.list` | `read` | List layout templates. |
 | `events.get` | `evoliz.api.events.get` | `read` | Get one event of a document. |
-| `events.list` | `evoliz.api.events.list` | `read` | List what happened to documents. |
+| `events.list` | `evoliz.api.events.list` | `read` | List what happened to documents. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `files.addAttachment` | `evoliz.api.files.addAttachment` | `write` | Attach a file to a purchase, quote, invoice or client. |
 | `files.getAttachment` | `evoliz.api.files.getAttachment` | `read` | Get one attachment. |
 | `files.getDocument` | `evoliz.api.files.getDocument` | `read` | Get the accounting file of a document. |
@@ -98,20 +98,20 @@ pnpm add @corsair-dev/evoliz
 | `invoices.addItems` | `evoliz.api.invoices.addItems` | `write` | Add lines to a draft progress invoice. |
 | `invoices.addPayment` | `evoliz.api.invoices.addPayment` | `write` | Record a payment you received on an invoice, or settle it with a credit note: paytypeid 13 with creditid and no amount. |
 | `invoices.create` | `evoliz.api.invoices.create` | `write` | Create a draft invoice. invoices.finalize makes it definitive. |
-| `invoices.credit` | `evoliz.api.invoices.credit` | `destructive` | Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. |
+| `invoices.credit` | `evoliz.api.invoices.credit` | `destructive` | Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Evoliz refuses when there are payments on it. A full credit note also marks the invoice as deleted. For a paid invoice use credits.create with invoice_ref and invoice_ref_date. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not credit again. |
 | `invoices.creditPart` | `evoliz.api.invoices.creditPart` | `write` | Make a draft credit note for a part of an invoice. Give amounts above 0, Evoliz turns them around. |
 | `invoices.delete` | `evoliz.api.invoices.delete` | `destructive` | Delete a draft invoice. |
 | `invoices.deleteItem` | `evoliz.api.invoices.deleteItem` | `destructive` | Delete a line that was added to a draft progress invoice. |
-| `invoices.finalize` | `evoliz.api.invoices.finalize` | `destructive` | Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself. |
+| `invoices.finalize` | `evoliz.api.invoices.finalize` | `destructive` | Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself. Read transmission in the reply: when it failed, the document is final all the same. Use invoices.transmit then, and do not finalize again. |
 | `invoices.get` | `evoliz.api.invoices.get` | `read` | Get one invoice with its lines. |
-| `invoices.list` | `evoliz.api.invoices.list` | `read` | List invoices. Without period, only those of the default period of the account may be shown. |
+| `invoices.list` | `evoliz.api.invoices.list` | `read` | List invoices. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `invoices.listBonusPayments` | `evoliz.api.invoices.listBonusPayments` | `read` | List the payments of bonuses (primes) on an invoice. |
 | `invoices.listElectronicAddresses` | `evoliz.api.invoices.listElectronicAddresses` | `read` | List the electronic addresses the buyer of a definitive invoice can receive it at. skip true means that none is needed. |
 | `invoices.listPayments` | `evoliz.api.invoices.listPayments` | `read` | List the payments on an invoice. |
-| `invoices.replace` | `evoliz.api.invoices.replace` | `destructive` | Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address. |
-| `invoices.sendByEmail` | `evoliz.api.invoices.sendByEmail` | `destructive` | Email a link to the invoice to people. |
-| `invoices.setElectronicAddress` | `evoliz.api.invoices.setElectronicAddress` | `write` | Choose the electronic address a invoice goes to. invoices.transmit sends it. |
-| `invoices.setTemplate` | `evoliz.api.invoices.setTemplate` | `write` | Change the layout template of a invoice. Nothing else is changed. |
+| `invoices.replace` | `evoliz.api.invoices.replace` | `destructive` | Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again. |
+| `invoices.sendByEmail` | `evoliz.api.invoices.sendByEmail` | `destructive` | Email a link to the invoice to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links. |
+| `invoices.setElectronicAddress` | `evoliz.api.invoices.setElectronicAddress` | `write` | Choose the electronic address an invoice goes to. invoices.transmit sends it. |
+| `invoices.setTemplate` | `evoliz.api.invoices.setTemplate` | `write` | Change the layout template of an invoice. Nothing else is changed. |
 | `invoices.transmit` | `evoliz.api.invoices.transmit` | `destructive` | Send a definitive invoice to the approved platform (Plateforme Agréée), which passes it to the buyer. already_emitted means that this was done before. |
 | `invoices.updateProgress` | `evoliz.api.invoices.updateProgress` | `destructive` | Change a draft progress invoice: how far each line is, bonuses and texts. |
 | `journals.getBanks` | `evoliz.api.journals.getBanks` | `read` | Get the journal of the banks for a period. |
@@ -125,7 +125,7 @@ pnpm add @corsair-dev/evoliz
 | `journals.getTrialBalance` | `evoliz.api.journals.getTrialBalance` | `read` | Get the trial balance for a period. |
 | `payments.delete` | `evoliz.api.payments.delete` | `destructive` | Delete a payment. What is left to pay on its document goes up again. |
 | `payments.get` | `evoliz.api.payments.get` | `read` | Get one payment. |
-| `payments.list` | `evoliz.api.payments.list` | `read` | List payments. |
+| `payments.list` | `evoliz.api.payments.list` | `read` | List payments. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. Look here before you record a payment. |
 | `payments.notifyPlatform` | `evoliz.api.payments.notifyPlatform` | `destructive` | Tell the approved platform (Plateforme Agréée) that a payment on a transmitted invoice was received. |
 | `prospectContacts.create` | `evoliz.api.prospectContacts.create` | `write` | Create a contact for a prospect. The consent to marketing is recorded as "without". |
 | `prospectContacts.get` | `evoliz.api.prospectContacts.get` | `read` | Get one contact of a prospect. |
@@ -134,19 +134,19 @@ pnpm add @corsair-dev/evoliz
 | `prospects.get` | `evoliz.api.prospects.get` | `read` | Get one prospect. |
 | `prospects.list` | `evoliz.api.prospects.list` | `read` | List prospects. |
 | `prospects.makeClient` | `evoliz.api.prospects.makeClient` | `destructive` | Turn a prospect into a client. Their contacts and documents move along. |
-| `purchaseAllocations.create` | `evoliz.api.purchaseAllocations.create` | `write` | Create a allocation (affectation) of purchases. |
-| `purchaseAllocations.delete` | `evoliz.api.purchaseAllocations.delete` | `destructive` | Delete a allocation (affectation) of purchases. |
+| `purchaseAllocations.create` | `evoliz.api.purchaseAllocations.create` | `write` | Create an allocation (affectation) of purchases. |
+| `purchaseAllocations.delete` | `evoliz.api.purchaseAllocations.delete` | `destructive` | Delete an allocation (affectation) of purchases. |
 | `purchaseAllocations.get` | `evoliz.api.purchaseAllocations.get` | `read` | Get one allocation (affectation) of purchases. |
 | `purchaseAllocations.list` | `evoliz.api.purchaseAllocations.list` | `read` | List allocations (affectations) of purchases. |
-| `purchaseAllocations.update` | `evoliz.api.purchaseAllocations.update` | `write` | Change a allocation (affectation) of purchases. |
+| `purchaseAllocations.update` | `evoliz.api.purchaseAllocations.update` | `write` | Change an allocation (affectation) of purchases. |
 | `purchaseClassifications.create` | `evoliz.api.purchaseClassifications.create` | `write` | Create a purchase classification. |
 | `purchaseClassifications.delete` | `evoliz.api.purchaseClassifications.delete` | `destructive` | Delete a purchase classification. |
 | `purchaseClassifications.get` | `evoliz.api.purchaseClassifications.get` | `read` | Get one purchase classification. |
 | `purchaseClassifications.list` | `evoliz.api.purchaseClassifications.list` | `read` | List purchase classifications. |
 | `purchaseClassifications.update` | `evoliz.api.purchaseClassifications.update` | `write` | Change a purchase classification. |
-| `purchases.create` | `evoliz.api.purchases.create` | `write` | Record a purchase from a supplier. |
+| `purchases.create` | `evoliz.api.purchases.create` | `write` | Record a purchase from a supplier. Evoliz has no call to change or delete a purchase, so look for it first. |
 | `purchases.get` | `evoliz.api.purchases.get` | `read` | Get one purchase with its lines. |
-| `purchases.list` | `evoliz.api.purchases.list` | `read` | List purchases. |
+| `purchases.list` | `evoliz.api.purchases.list` | `read` | List purchases. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `purchases.refuse` | `evoliz.api.purchases.refuse` | `destructive` | Refuse a purchase that came through the approved platform (Plateforme Agréée). The supplier is told, and it cannot be taken back. |
 | `purchases.setLocked` | `evoliz.api.purchases.setLocked` | `destructive` | Lock a purchase in the books, or unlock it. |
 | `quotes.create` | `evoliz.api.quotes.create` | `write` | Create a quote for a client or a prospect. |
@@ -155,25 +155,25 @@ pnpm add @corsair-dev/evoliz
 | `quotes.get` | `evoliz.api.quotes.get` | `read` | Get one quote with its lines. |
 | `quotes.invoice` | `evoliz.api.quotes.invoice` | `write` | Make a draft invoice of a quote. |
 | `quotes.invoiceProgress` | `evoliz.api.quotes.invoiceProgress` | `write` | Make a draft progress invoice for a part of a quote. |
-| `quotes.list` | `evoliz.api.quotes.list` | `read` | List quotes. Without period, only those of the default period of the account may be shown. |
-| `quotes.replace` | `evoliz.api.quotes.replace` | `destructive` | Replace a quote. Send every value you want to keep: what you send takes the place of the whole document, lines included. |
-| `quotes.sendByEmail` | `evoliz.api.quotes.sendByEmail` | `destructive` | Email a link to the quote to people. |
+| `quotes.list` | `evoliz.api.quotes.list` | `read` | List quotes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
+| `quotes.replace` | `evoliz.api.quotes.replace` | `destructive` | Replace a quote. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is. |
+| `quotes.sendByEmail` | `evoliz.api.quotes.sendByEmail` | `destructive` | Email a link to the quote to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links. |
 | `quotes.setTemplate` | `evoliz.api.quotes.setTemplate` | `write` | Change the layout template of a quote. Nothing else is changed. |
 | `receipts.create` | `evoliz.api.receipts.create` | `destructive` | Create a goods receipt. It gets its number at once, Evoliz has no call to delete it, and articles go into stock when the account counts stock here. |
 | `receipts.get` | `evoliz.api.receipts.get` | `read` | Get one goods receipt with its lines. |
-| `receipts.list` | `evoliz.api.receipts.list` | `read` | List goods receipts. |
-| `receipts.replace` | `evoliz.api.receipts.replace` | `destructive` | Replace a goods receipt. Send every value you want to keep: what you send takes the place of the whole document, lines included. |
+| `receipts.list` | `evoliz.api.receipts.list` | `read` | List goods receipts. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
+| `receipts.replace` | `evoliz.api.receipts.replace` | `destructive` | Replace a goods receipt. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, and the text and subtotal lines too. The get does not show contactid or global_rebate. |
 | `receipts.setTemplate` | `evoliz.api.receipts.setTemplate` | `write` | Change the layout template of a goods receipt. Nothing else is changed. |
 | `reminders.create` | `evoliz.api.reminders.create` | `write` | Write a payment reminder for an invoice. reminders.sendByEmail sends it. |
 | `reminders.sendByEmail` | `evoliz.api.reminders.sendByEmail` | `destructive` | Email a payment reminder with the invoice to people. |
 | `reports.getTurnover` | `evoliz.api.reports.getTurnover` | `read` | Get the turnover, of one client if you like. |
 | `reports.listOverdueBills` | `evoliz.api.reports.listOverdueBills` | `read` | List what the company still has to pay to suppliers. |
 | `reports.listOverdueInvoices` | `evoliz.api.reports.listOverdueInvoices` | `read` | List what clients still have to pay. |
-| `saleAllocations.create` | `evoliz.api.saleAllocations.create` | `write` | Create a allocation (affectation) of sales. |
-| `saleAllocations.delete` | `evoliz.api.saleAllocations.delete` | `destructive` | Delete a allocation (affectation) of sales. |
+| `saleAllocations.create` | `evoliz.api.saleAllocations.create` | `write` | Create an allocation (affectation) of sales. |
+| `saleAllocations.delete` | `evoliz.api.saleAllocations.delete` | `destructive` | Delete an allocation (affectation) of sales. |
 | `saleAllocations.get` | `evoliz.api.saleAllocations.get` | `read` | Get one allocation (affectation) of sales. |
 | `saleAllocations.list` | `evoliz.api.saleAllocations.list` | `read` | List allocations (affectations) of sales. |
-| `saleAllocations.update` | `evoliz.api.saleAllocations.update` | `write` | Change a allocation (affectation) of sales. |
+| `saleAllocations.update` | `evoliz.api.saleAllocations.update` | `write` | Change an allocation (affectation) of sales. |
 | `saleClassifications.create` | `evoliz.api.saleClassifications.create` | `write` | Create a sale classification. |
 | `saleClassifications.delete` | `evoliz.api.saleClassifications.delete` | `destructive` | Delete a sale classification. |
 | `saleClassifications.get` | `evoliz.api.saleClassifications.get` | `read` | Get one sale classification. |
@@ -184,8 +184,8 @@ pnpm add @corsair-dev/evoliz
 | `saleOrders.get` | `evoliz.api.saleOrders.get` | `read` | Get one sale order with its lines. |
 | `saleOrders.invoice` | `evoliz.api.saleOrders.invoice` | `write` | Make a draft invoice of a sale order. |
 | `saleOrders.invoiceProgress` | `evoliz.api.saleOrders.invoiceProgress` | `write` | Make a draft progress invoice for a part of a sale order. |
-| `saleOrders.list` | `evoliz.api.saleOrders.list` | `read` | List sale orders. Without period, only those of the default period of the account may be shown. |
-| `saleOrders.replace` | `evoliz.api.saleOrders.replace` | `destructive` | Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included. |
+| `saleOrders.list` | `evoliz.api.saleOrders.list` | `read` | List sale orders. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
+| `saleOrders.replace` | `evoliz.api.saleOrders.replace` | `destructive` | Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is. |
 | `saleOrders.setTemplate` | `evoliz.api.saleOrders.setTemplate` | `write` | Change the layout template of a sale order. Nothing else is changed. |
 | `settings.addSaleConditions` | `evoliz.api.settings.addSaleConditions` | `write` | Add a PDF with general conditions of sale (CGV). settings.updateSaleConditions makes it the preferred one. |
 | `settings.deleteSaleConditions` | `evoliz.api.settings.deleteSaleConditions` | `destructive` | Delete general conditions of sale (CGV). |
@@ -213,14 +213,14 @@ pnpm add @corsair-dev/evoliz
 | `supplierContacts.setConsent` | `evoliz.api.supplierContacts.setConsent` | `destructive` | Record whether a contact of a supplier agreed to marketing. Record only what the person said. |
 | `supplierContacts.update` | `evoliz.api.supplierContacts.update` | `write` | Change a contact of a supplier. |
 | `supplierCredits.get` | `evoliz.api.supplierCredits.get` | `read` | Get one credit note of a supplier. |
-| `supplierCredits.list` | `evoliz.api.supplierCredits.list` | `read` | List credit notes of suppliers. |
+| `supplierCredits.list` | `evoliz.api.supplierCredits.list` | `read` | List credit notes of suppliers. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
 | `supplierCredits.refuse` | `evoliz.api.supplierCredits.refuse` | `destructive` | Refuse a credit note that came through the approved platform (Plateforme Agréée). The supplier is told, and it cannot be taken back. |
 | `supplierCredits.setLocked` | `evoliz.api.supplierCredits.setLocked` | `destructive` | Lock a credit note of a supplier in the books, or unlock it. |
-| `supplierOrders.create` | `evoliz.api.supplierOrders.create` | `destructive` | Create a order to a supplier. It gets its number at once, Evoliz has no call to delete it, and articles go into stock when the account counts stock here. |
+| `supplierOrders.create` | `evoliz.api.supplierOrders.create` | `destructive` | Create an order to a supplier. It gets its number at once, Evoliz has no call to delete it, and articles go into stock when the account counts stock here. |
 | `supplierOrders.get` | `evoliz.api.supplierOrders.get` | `read` | Get one order to a supplier with its lines. |
-| `supplierOrders.list` | `evoliz.api.supplierOrders.list` | `read` | List orders to a supplier. |
-| `supplierOrders.replace` | `evoliz.api.supplierOrders.replace` | `destructive` | Replace a order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included. |
-| `supplierOrders.setTemplate` | `evoliz.api.supplierOrders.setTemplate` | `write` | Change the layout template of a order to a supplier. Nothing else is changed. |
+| `supplierOrders.list` | `evoliz.api.supplierOrders.list` | `read` | List orders to a supplier. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. |
+| `supplierOrders.replace` | `evoliz.api.supplierOrders.replace` | `destructive` | Replace an order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, and the text and subtotal lines too. The get does not show contactid or global_rebate. |
+| `supplierOrders.setTemplate` | `evoliz.api.supplierOrders.setTemplate` | `write` | Change the layout template of an order to a supplier. Nothing else is changed. |
 | `suppliers.create` | `evoliz.api.suppliers.create` | `write` | Create a supplier. |
 | `suppliers.get` | `evoliz.api.suppliers.get` | `read` | Get one supplier. |
 | `suppliers.list` | `evoliz.api.suppliers.list` | `read` | List suppliers. |

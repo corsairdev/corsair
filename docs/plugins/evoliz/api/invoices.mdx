@@ -744,13 +744,13 @@ await corsair.evoliz.api.invoices.create({
 | `term` | `object` | Yes | Invoice condition information |
 | `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
 | `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
-| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `prices_include_vat` | `boolean` | No | true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Retention information (requires retention to be enabled in company settings) |
 | `bonuses` | `object[]` | No | Post-VAT deductions (bonuses) applied to the invoice. Maximum 3 bonuses per invoice. The total sum of all bonuses amounts cannot exceed the invoice's net to pay amount (before bonuses are applied). |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if invoice is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Invoice items |
 
@@ -1188,7 +1188,7 @@ await corsair.evoliz.api.invoices.create({
 
 `invoices.credit`
 
-Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.
+Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Evoliz refuses when there are payments on it. A full credit note also marks the invoice as deleted. For a paid invoice use credits.create with invoice_ref and invoice_ref_date. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not credit again.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1590,7 +1590,7 @@ await corsair.evoliz.api.invoices.creditPart({
 		unit: 'U',
 		unit_price: 100,
 		vat_rate: 20,
-		rebate: 25,
+		rebate: '10%',
 		sale_classificationid: 25,
 		purchase_unit_price_vat_exclude: 25,
 	}],
@@ -1617,11 +1617,11 @@ await corsair.evoliz.api.invoices.creditPart({
 | `term` | `object` | Yes | Credit condition information |
 | `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
 | `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Credit retention information |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Credit items with partial quantities/amounts. Important: User provides positive amounts, system automatically inverts to negative. |
 
@@ -2420,7 +2420,7 @@ await corsair.evoliz.api.invoices.deleteItem({ invoiceid: 24459, itemid: 25 });
 
 `invoices.finalize`
 
-Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself.
+Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself. Read transmission in the reply: when it failed, the document is final all the same. Use invoices.transmit then, and do not finalize again.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2808,7 +2808,7 @@ Get one invoice with its lines.
 **Risk:** `read`
 
 ```ts
-await corsair.evoliz.api.invoices.get({ invoiceid: 24459 });
+await corsair.evoliz.api.invoices.get({ invoiceid: 24459, show_items_extended: true });
 ```
 
 **Input**
@@ -2816,7 +2816,7 @@ await corsair.evoliz.api.invoices.get({ invoiceid: 24459 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `invoiceid` | `string \| number` | Yes | Invoice Id |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `show_items_extended` | `boolean` | No | true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false. |
 
 
 
@@ -3172,7 +3172,7 @@ await corsair.evoliz.api.invoices.get({ invoiceid: 24459 });
 
 `invoices.list`
 
-List invoices. Without period, only those of the default period of the account may be shown.
+List invoices. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
 
 **Risk:** `read`
 
@@ -3191,20 +3191,20 @@ await corsair.evoliz.api.invoices.list({ period: 'custom', date_min: '2027-01-01
 | `enabled` | `boolean` | No | Filter active / inactive invoices. |
 | `typedoc` | `invoice \| retention \| situation \| benefit` | No | Invoice's type. |
 | `status` | `filled \| create \| sent \| inpayment \| paid \| match \| nopaid \| unpaid \| all \| locked \| vat \| directdebit` | No | Invoice's status. |
-| `amount_min` | `number` | No | Minimun amount (require amount_max parameter). |
-| `amount_max` | `number` | No | Maximum amount (require amount_min parameter). |
-| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
+| `amount_min` | `number` | No | Lowest total. Without VAT, unless amount_type is vat_include. |
+| `amount_max` | `number` | No | Highest total. Without VAT, unless amount_type is vat_include. |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude. |
 | `search` | `string` | No | Search param. |
-| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Invoices period. |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
 | `date_min` | `string` | No | First day. It needs date_max and period custom. |
 | `date_max` | `string` | No | Last day. It needs date_min and period custom. |
 | `paytypeid` | `number` | No | Payment method id. |
 | `analyticid` | `number` | No | Analytic axis id. |
 | `direct_debit` | `boolean` | No | Direct debit initialized on invoices or not. |
 | `sort_by` | `invoiceid` | No | Sort the response by the given field, if not given the collection is sorted by document_date and document_number descendantly. |
-| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
 | `document_number` | `string` | No | Filter the response by document_number, this filter performs strict comparison. |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `show_items_extended` | `boolean` | No | true also gives text and subtotal lines. Left out, Evoliz leaves them out. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -3786,7 +3786,7 @@ await corsair.evoliz.api.invoices.listPayments({ invoiceid: 24459 });
 
 `invoices.replace`
 
-Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address.
+Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.
 
 **Risk:** `destructive`
 
@@ -3856,13 +3856,13 @@ await corsair.evoliz.api.invoices.replace({
 | `term` | `object` | Yes | Invoice condition information |
 | `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
 | `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
-| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `prices_include_vat` | `boolean` | No | true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Invoice retention information |
 | `bonuses` | `object[]` | No | Post-VAT deductions (bonuses) applied to the invoice. Maximum 3 bonuses per invoice. The total sum of all bonuses amounts cannot exceed the invoice's net to pay amount (before bonuses are applied). |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if invoice is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Invoice items |
 
@@ -4300,7 +4300,7 @@ await corsair.evoliz.api.invoices.replace({
 
 `invoices.sendByEmail`
 
-Email a link to the invoice to people.
+Email a link to the invoice to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links.
 
 **Risk:** `destructive`
 
@@ -4322,7 +4322,7 @@ await corsair.evoliz.api.invoices.sendByEmail({
 | `from` | `string` | No | You can select any email from your configured SMTP servers. The default sender's email is your favored SMTP address. If not set, it defaults to notification@evoliz.com |
 | `copy` | `boolean` | No | Send copy to your user email address |
 | `attachment` | `boolean` | No | Add the PDF document as an attachment. When parameter is not set, the parameter in Evoliz app email setting is used. |
-| `signature` | `boolean` | No | Send signature of your company in the email |
+| `signature` | `boolean` | No | Send signature of your company in the email. Left out, Evoliz uses true. |
 | `contact` | `object` | No | — |
 | `subject` | `string` | No | Subject of the email. See dynamic fields |
 | `body` | `string` | No | Body of the email in txt or Html. See dynamic fields |
@@ -4351,7 +4351,7 @@ await corsair.evoliz.api.invoices.sendByEmail({
 
 `invoices.setElectronicAddress`
 
-Choose the electronic address a invoice goes to. invoices.transmit sends it.
+Choose the electronic address an invoice goes to. invoices.transmit sends it.
 
 **Risk:** `write`
 
@@ -4397,7 +4397,7 @@ await corsair.evoliz.api.invoices.setElectronicAddress({ invoiceid: 24459, addre
 
 `invoices.setTemplate`
 
-Change the layout template of a invoice. Nothing else is changed.
+Change the layout template of an invoice. Nothing else is changed.
 
 **Risk:** `write`
 
@@ -4819,7 +4819,7 @@ await corsair.evoliz.api.invoices.updateProgress({ invoiceid: 24459 });
 | `object` | `string \| null` | No | Object on the document |
 | `comment` | `string \| null` | No | Comments on the invoice with html |
 | `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitted keeps the stored value, null clears it |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object \| null` | No | Retention information (requires retention to be enabled in company settings) |
 | `bonus_ids` | `(string \| number)[]` | No | Array of bonus IDs from the source document to apply to this progress invoice. - If omitted (field not present in request): existing bonuses on the invoice are preserved - If empty array ([]): all bonuses are removed from the invoice - If array with IDs ([1, 2]): replaces existing bonuses with the specified ones Note: Do not send bonus_ids: null - the field must be either omitted entirely or contain an array. |
 | `progress` | `object \| null` | No | Progress information for situation invoices (progress invoices) |

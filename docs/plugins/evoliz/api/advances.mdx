@@ -152,7 +152,7 @@ await corsair.evoliz.api.advances.addPayment({
 
 `advances.credit`
 
-Cancel a whole advance with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.
+Cancel a whole advance with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Evoliz refuses when there are payments on it. A full credit note also marks the advance as deleted. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not credit again.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -528,7 +528,7 @@ Get one advance with its lines.
 **Risk:** `read`
 
 ```ts
-await corsair.evoliz.api.advances.get({ advanceid: 24461 });
+await corsair.evoliz.api.advances.get({ advanceid: 24461, show_items_extended: true });
 ```
 
 **Input**
@@ -536,7 +536,7 @@ await corsair.evoliz.api.advances.get({ advanceid: 24461 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `advanceid` | `string \| number` | Yes | Advance Id |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `show_items_extended` | `boolean` | No | true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false. |
 
 
 
@@ -850,7 +850,7 @@ await corsair.evoliz.api.advances.get({ advanceid: 24461 });
 
 `advances.list`
 
-List advances. Without period, only those of the default period of the account may be shown.
+List advances. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
 
 **Risk:** `read`
 
@@ -867,11 +867,11 @@ await corsair.evoliz.api.advances.list({ period: 'custom', date_min: '2027-01-01
 | `currency` | `string` | No | ISO currency code |
 | `enabled` | `boolean` | No | Filter active / inactive advances |
 | `status` | `filled \| create \| sent \| inpayment \| paid \| match \| nopaid \| unpaid \| all \| locked \| vat \| directdebit` | No | Advance's status |
-| `amount_min` | `number` | No | Minimun amount (require amount_max parameter) |
-| `amount_max` | `number` | No | Maximum amount (require amount_min parameter) |
-| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
+| `amount_min` | `number` | No | Lowest total. Without VAT, unless amount_type is vat_include. |
+| `amount_max` | `number` | No | Highest total. Without VAT, unless amount_type is vat_include. |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude. |
 | `search` | `string` | No | Search param |
-| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Advances period |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
 | `date_min` | `string` | No | First day. It needs date_max and period custom. |
 | `date_max` | `string` | No | Last day. It needs date_min and period custom. |
 | `paytypeid` | `number` | No | Payment method id |
@@ -879,8 +879,8 @@ await corsair.evoliz.api.advances.list({ period: 'custom', date_min: '2027-01-01
 | `direct_debit` | `boolean` | No | Direct debit initialized on advances or not. |
 | `clientid` | `number` | No | Client id |
 | `sort_by` | `advanceid` | No | Sort the response by the given field, if not given the collection is sorted by document_date and document_number descendantly. |
-| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
+| `show_items_extended` | `boolean` | No | true also gives text and subtotal lines. Left out, Evoliz leaves them out. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -1316,7 +1316,7 @@ await corsair.evoliz.api.advances.listPayments({ advanceid: 24461 });
 
 `advances.setElectronicAddress`
 
-Choose the electronic address a advance goes to. advances.transmit sends it.
+Choose the electronic address an advance goes to. advances.transmit sends it.
 
 **Risk:** `write`
 

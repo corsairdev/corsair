@@ -83,12 +83,12 @@ await corsair.evoliz.api.credits.create({
 | `term` | `object` | Yes | Credit condition information |
 | `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
 | `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
-| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `prices_include_vat` | `boolean` | No | true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Credit retention information |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Credit items |
 
@@ -529,7 +529,7 @@ await corsair.evoliz.api.credits.delete({ creditid: 24460 });
 
 `credits.finalize`
 
-Make a draft credit note definitive. It gets its number and can no longer be changed. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.
+Make a draft credit note definitive. It gets its number and can no longer be changed. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not finalize again.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -904,7 +904,7 @@ Get one credit note with its lines.
 **Risk:** `read`
 
 ```ts
-await corsair.evoliz.api.credits.get({ creditid: 24460 });
+await corsair.evoliz.api.credits.get({ creditid: 24460, show_items_extended: true });
 ```
 
 **Input**
@@ -912,7 +912,7 @@ await corsair.evoliz.api.credits.get({ creditid: 24460 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `creditid` | `string \| number` | Yes | Credit Id |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `show_items_extended` | `boolean` | No | true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false. |
 
 
 
@@ -1256,7 +1256,7 @@ await corsair.evoliz.api.credits.get({ creditid: 24460 });
 
 `credits.list`
 
-List credit notes. Without period, only those of the default period of the account may be shown.
+List credit notes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
 
 **Risk:** `read`
 
@@ -1273,19 +1273,19 @@ await corsair.evoliz.api.credits.list({ period: 'custom', date_min: '2027-01-01'
 | `currency` | `string` | No | ISO currency code |
 | `enabled` | `boolean` | No | Filter active / inactive credits |
 | `status` | `filled \| create \| sent \| inpayment \| paid \| match \| nopaid \| unpaid \| all \| locked \| vat` | No | Credit's status |
-| `amount_min` | `number` | No | Minimun amount (require amount_max parameter) |
-| `amount_max` | `number` | No | Maximum amount (require amount_min parameter) |
-| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
+| `amount_min` | `number` | No | Lowest total. Without VAT, unless amount_type is vat_include. |
+| `amount_max` | `number` | No | Highest total. Without VAT, unless amount_type is vat_include. |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude. |
 | `search` | `string` | No | Search param |
-| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Credits period |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
 | `date_min` | `string` | No | First day. It needs date_max and period custom. |
 | `date_max` | `string` | No | Last day. It needs date_min and period custom. |
 | `paytypeid` | `number` | No | Payment method id |
 | `analyticid` | `number` | No | Analytic axis id |
 | `clientid` | `number` | No | Client id |
 | `sort_by` | `invoiceid` | No | Sort the response by the given field, if not given the collection is sorted by document_date and document_number descendantly. |
-| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
+| `show_items_extended` | `boolean` | No | true also gives text and subtotal lines. Left out, Evoliz leaves them out. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -1612,7 +1612,7 @@ await corsair.evoliz.api.credits.listElectronicAddresses({ creditid: 24460 });
 
 `credits.replace`
 
-Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included.
+Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.
 
 **Risk:** `destructive`
 
@@ -1666,12 +1666,12 @@ await corsair.evoliz.api.credits.replace({
 | `term` | `object` | Yes | Credit condition information |
 | `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
 | `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
-| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `prices_include_vat` | `boolean` | No | true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Credit retention information |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if credit is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). Mandatory for invoices and credits only when the company has enabled electronic invoicing (Evoliz: Paramètres &gt; Comptabilité &gt; Facturation électronique). For such a company the request is rejected (400) when it would result in a document without a business process. A company that has not enabled the feature keeps the field optional and may leave it null. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Credit items |
 
@@ -2081,7 +2081,7 @@ await corsair.evoliz.api.credits.replace({
 
 `credits.sendByEmail`
 
-Email a link to the credit note to people.
+Email a link to the credit note to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links.
 
 **Risk:** `destructive`
 
@@ -2103,7 +2103,7 @@ await corsair.evoliz.api.credits.sendByEmail({
 | `from` | `string` | No | You can select any email from your configured SMTP servers. The default sender's email is your favored SMTP address. If not set, it defaults to notification@evoliz.com |
 | `copy` | `boolean` | No | Send copy to your user email address |
 | `attachment` | `boolean` | No | Add the PDF document as an attachment. When parameter is not set, the parameter in Evoliz app email setting is used. |
-| `signature` | `boolean` | No | Send signature of your company in the email |
+| `signature` | `boolean` | No | Send signature of your company in the email. Left out, Evoliz uses true. |
 | `contact` | `object` | No | — |
 | `subject` | `string` | No | Subject of the email. See dynamic fields |
 | `body` | `string` | No | Body of the email in txt or Html. See dynamic fields |

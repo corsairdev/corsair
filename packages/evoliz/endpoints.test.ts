@@ -34,9 +34,8 @@ const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
 );
 // Request and reply bodies differ per operation.
-const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
-	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
-);
+const examples: { id: Id; input?: unknown; output?: unknown; vendor?: true }[] =
+	JSON.parse(readFileSync(join(__dirname, 'examples.json'), 'utf8'));
 const options = { publicKey: 'fixture-public', secretKey: 'fixture-secret' };
 const plugin = evoliz({ ...options, permissions: { mode: 'open' } });
 // The cases name operations as text, so the typed tree is read by name.
@@ -163,6 +162,10 @@ it('covers every operation', () => {
 });
 
 it('accepts every example in the API reference', () => {
+	// The vendor's own requests are in the list, not only the ones from our docs.
+	expect(
+		examples.filter((e) => e.vendor && 'input' in e).length,
+	).toBeGreaterThanOrEqual(22);
 	const refused: string[] = [];
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
@@ -188,7 +191,20 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'a b',
+				'a?b',
+				'a#b',
+				'%2e%2e',
+				'a%2Fb',
+				'a%252Fb',
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -211,7 +227,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of ['', ' \n', '{}', '{"id":1}', '[]', 'true', '"done"']) {
+		for (const body of ['', ' \n', '{}', '[]', 'true', '{"success":true}']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -219,6 +235,8 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
+			['{"status":"error"}', 'a shape this operation does not know'],
+			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
@@ -230,6 +248,23 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			expect(error.message).not.toContain('private');
 		}
 	}
+});
+
+it('does not take a bare false, 0 or word for a finished change', async () => {
+	const changes = wire.filter(
+		(c) =>
+			c.risk !== 'read' &&
+			c.accept === 'application/json' &&
+			!SCALAR.includes(c.id),
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of ['false', '0', '"Failed"']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
+		}
 });
 
 it('says what went wrong without repeating the reply', async () => {
@@ -489,5 +524,7 @@ const LISTS: readonly Id[] = [
 	'cashRegisters.list',
 	'cashRegisters.listEntries',
 ];
+// Changes whose documented reply is a word or a number.
+const SCALAR: readonly string[] = [];
 // Checked in their own test file.
 const UNSENT: readonly string[] = [];

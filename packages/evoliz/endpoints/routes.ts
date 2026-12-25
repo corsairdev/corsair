@@ -195,7 +195,7 @@ export const routes = {
 		path: '/client-addresses',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a address of a client.',
+		description: 'Create an address of a client.',
 	},
 	'clientAddresses.get': {
 		method: 'GET',
@@ -208,7 +208,7 @@ export const routes = {
 		path: '/client-addresses/{addressid}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change a address of a client.',
+		description: 'Change an address of a client.',
 	},
 	'prospectContacts.list': {
 		method: 'GET',
@@ -256,7 +256,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List delivery notes. Without period, only those of the default period of the account may be shown.',
+			'List delivery notes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'deliveries.create': {
 		method: 'POST',
@@ -285,7 +285,8 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List payments.',
+		description:
+			'List payments. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else. Look here before you record a payment.',
 	},
 	'payments.get': {
 		method: 'GET',
@@ -349,7 +350,7 @@ export const routes = {
 		path: '/purchase-affectations',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a allocation (affectation) of purchases.',
+		description: 'Create an allocation (affectation) of purchases.',
 	},
 	'purchaseAllocations.get': {
 		method: 'GET',
@@ -362,7 +363,7 @@ export const routes = {
 		path: '/purchase-affectations/{affectationid}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change a allocation (affectation) of purchases.',
+		description: 'Change an allocation (affectation) of purchases.',
 	},
 	'purchaseAllocations.delete': {
 		method: 'DELETE',
@@ -370,7 +371,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a allocation (affectation) of purchases.',
+		description: 'Delete an allocation (affectation) of purchases.',
 	},
 	'invoices.list': {
 		method: 'GET',
@@ -401,7 +402,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List invoices. Without period, only those of the default period of the account may be shown.',
+			'List invoices. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'invoices.create': {
 		method: 'POST',
@@ -418,7 +419,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself.',
+			'Make a draft invoice definitive. It gets its number and can no longer be changed or deleted, only corrected with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. auto_recovery_enabled true lets Evoliz send reminders to the client by itself. Read transmission in the reply: when it failed, the document is final all the same. Use invoices.transmit then, and do not finalize again.',
 	},
 	'invoices.credit': {
 		method: 'POST',
@@ -427,7 +428,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.',
+			'Cancel a whole invoice with a definitive credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Evoliz refuses when there are payments on it. A full credit note also marks the invoice as deleted. For a paid invoice use credits.create with invoice_ref and invoice_ref_date. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not credit again.',
 	},
 	'invoices.creditPart': {
 		method: 'POST',
@@ -464,7 +465,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List advances. Without period, only those of the default period of the account may be shown.',
+			'List advances. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'advances.listPayments': {
 		method: 'GET',
@@ -506,7 +507,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List credit notes. Without period, only those of the default period of the account may be shown.',
+			'List credit notes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'credits.create': {
 		method: 'POST',
@@ -547,14 +548,16 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List purchases.',
+		description:
+			'List purchases. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'purchases.create': {
 		method: 'POST',
 		path: '/buys',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Record a purchase from a supplier.',
+		description:
+			'Record a purchase from a supplier. Evoliz has no call to change or delete a purchase, so look for it first.',
 	},
 	'saleClassifications.list': {
 		method: 'GET',
@@ -603,7 +606,7 @@ export const routes = {
 		path: '/sale-affectations',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a allocation (affectation) of sales.',
+		description: 'Create an allocation (affectation) of sales.',
 	},
 	'saleAllocations.get': {
 		method: 'GET',
@@ -616,7 +619,7 @@ export const routes = {
 		path: '/sale-affectations/{affectationid}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change a allocation (affectation) of sales.',
+		description: 'Change an allocation (affectation) of sales.',
 	},
 	'saleAllocations.delete': {
 		method: 'DELETE',
@@ -624,7 +627,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a allocation (affectation) of sales.',
+		description: 'Delete an allocation (affectation) of sales.',
 	},
 	'supplierCredits.list': {
 		method: 'GET',
@@ -651,7 +654,8 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List credit notes of suppliers.',
+		description:
+			'List credit notes of suppliers. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'purchases.get': {
 		method: 'GET',
@@ -748,7 +752,8 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List orders to a supplier.',
+		description:
+			'List orders to a supplier. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'supplierOrders.create': {
 		method: 'POST',
@@ -756,7 +761,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a order to a supplier. It gets its number at once, Evoliz has no call to delete it, and articles go into stock when the account counts stock here.',
+			'Create an order to a supplier. It gets its number at once, Evoliz has no call to delete it, and articles go into stock when the account counts stock here.',
 	},
 	'supplierOrders.get': {
 		method: 'GET',
@@ -771,7 +776,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included.',
+			'Replace an order to a supplier. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, and the text and subtotal lines too. The get does not show contactid or global_rebate.',
 	},
 	'supplierOrders.setTemplate': {
 		method: 'PATCH',
@@ -779,7 +784,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the layout template of a order to a supplier. Nothing else is changed.',
+			'Change the layout template of an order to a supplier. Nothing else is changed.',
 	},
 	'receipts.list': {
 		method: 'GET',
@@ -806,7 +811,8 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List goods receipts.',
+		description:
+			'List goods receipts. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'receipts.create': {
 		method: 'POST',
@@ -829,7 +835,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a goods receipt. Send every value you want to keep: what you send takes the place of the whole document, lines included.',
+			'Replace a goods receipt. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, and the text and subtotal lines too. The get does not show contactid or global_rebate.',
 	},
 	'receipts.setTemplate': {
 		method: 'PATCH',
@@ -964,7 +970,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address.',
+			'Replace a draft invoice. Send every value you want to keep: what you send takes the place of the whole document, lines included. Another client also changes the electronic address. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.',
 	},
 	'invoices.setTemplate': {
 		method: 'PATCH',
@@ -972,7 +978,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the layout template of a invoice. Nothing else is changed.',
+			'Change the layout template of an invoice. Nothing else is changed.',
 	},
 	'invoices.delete': {
 		method: 'DELETE',
@@ -1017,7 +1023,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Email a link to the invoice to people.',
+		description:
+			'Email a link to the invoice to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links.',
 	},
 	'invoices.listPayments': {
 		method: 'GET',
@@ -1061,7 +1068,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included.',
+			'Replace a draft credit note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show include_sale_general_conditions, contactid, delivery_addressid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. With electronic invoicing on, business_process has to be sent again.',
 	},
 	'credits.setTemplate': {
 		method: 'PATCH',
@@ -1086,7 +1093,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Make a draft credit note definitive. It gets its number and can no longer be changed. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.',
+			'Make a draft credit note definitive. It gets its number and can no longer be changed. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not finalize again.',
 	},
 	'credits.sendByEmail': {
 		method: 'POST',
@@ -1094,7 +1101,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Email a link to the credit note to people.',
+		description:
+			'Email a link to the credit note to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links.',
 	},
 	'advances.get': {
 		method: 'GET',
@@ -1110,7 +1118,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Cancel a whole advance with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer.',
+			'Cancel a whole advance with a credit note. transmit true sends it to the approved platform (Plateforme Agréée) and so to the buyer. Evoliz refuses when there are payments on it. A full credit note also marks the advance as deleted. Read transmission in the reply: when it failed, the document is final all the same. Use credits.transmit then, and do not credit again.',
 	},
 	'banks.list': {
 		method: 'GET',
@@ -1160,7 +1168,8 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List the lines of bank statements.',
+		description:
+			'List the lines of bank statements. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'banks.getItem': {
 		method: 'GET',
@@ -1241,7 +1250,7 @@ export const routes = {
 		path: '/articles',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a article.',
+		description: 'Create an article.',
 	},
 	'articles.createMany': {
 		method: 'POST',
@@ -1349,7 +1358,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List sale orders. Without period, only those of the default period of the account may be shown.',
+			'List sale orders. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'saleOrders.create': {
 		method: 'POST',
@@ -1372,7 +1381,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included.',
+			'Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.',
 	},
 	'saleOrders.setTemplate': {
 		method: 'PATCH',
@@ -1433,7 +1442,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List quotes. Without period, only those of the default period of the account may be shown.',
+			'List quotes. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'quotes.create': {
 		method: 'POST',
@@ -1455,7 +1464,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a quote. Send every value you want to keep: what you send takes the place of the whole document, lines included.',
+			'Replace a quote. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.',
 	},
 	'quotes.setTemplate': {
 		method: 'PATCH',
@@ -1501,7 +1510,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Email a link to the quote to people.',
+		description:
+			'Email a link to the quote to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links.',
 	},
 	'deliveries.get': {
 		method: 'GET',
@@ -1516,7 +1526,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace a delivery note. Send every value you want to keep: what you send takes the place of the whole document, lines included.',
+			'Replace a delivery note. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid, delivery_addressid, number_packages or shipping_info: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.',
 	},
 	'deliveries.delete': {
 		method: 'DELETE',
@@ -1538,7 +1548,8 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Email a link to the delivery note to people.',
+		description:
+			'Email a link to the delivery note to people. Without attachment, the PDF is attached or not as the email settings of Evoliz say, and the same goes for its view and download links.',
 	},
 	'deliveries.setTemplate': {
 		method: 'PATCH',
@@ -1560,7 +1571,7 @@ export const routes = {
 		path: '/accounts',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a accounting account.',
+		description: 'Create an accounting account.',
 	},
 	'accounts.get': {
 		method: 'GET',
@@ -1573,7 +1584,7 @@ export const routes = {
 		path: '/accounts/{accountid}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change a accounting account.',
+		description: 'Change an accounting account.',
 	},
 	'accounts.delete': {
 		method: 'DELETE',
@@ -1581,7 +1592,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a accounting account.',
+		description: 'Delete an accounting account.',
 	},
 	'integrations.getInqom': {
 		method: 'GET',
@@ -1678,7 +1689,8 @@ export const routes = {
 			'page',
 		],
 		riskLevel: 'read',
-		description: 'List what happened to documents.',
+		description:
+			'List what happened to documents. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.',
 	},
 	'events.get': {
 		method: 'GET',
@@ -1805,7 +1817,8 @@ export const routes = {
 		path: '/cashes/{cashid}/entries',
 		query: ['per_page', 'period', 'page'],
 		riskLevel: 'read',
-		description: 'List the entries of a cash register.',
+		description:
+			'List the entries of a cash register. Without period you only get the default period of the account.',
 	},
 	'cashRegisters.addEntry': {
 		method: 'POST',
@@ -1850,7 +1863,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Choose the electronic address a invoice goes to. invoices.transmit sends it.',
+			'Choose the electronic address an invoice goes to. invoices.transmit sends it.',
 	},
 	'credits.setElectronicAddress': {
 		method: 'PATCH',
@@ -1866,7 +1879,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Choose the electronic address a advance goes to. advances.transmit sends it.',
+			'Choose the electronic address an advance goes to. advances.transmit sends it.',
 	},
 	'invoices.transmit': {
 		method: 'POST',

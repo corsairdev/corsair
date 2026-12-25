@@ -347,6 +347,7 @@ test('names refused fields and codes without their reasons', async () => {
 	const error = await api.articles
 		.create({ reference: 'A', designation: 'B' })
 		.catch((e: Error) => e);
+	expect(String(error)).toContain('settings.listVatRates');
 	expect(String(error)).toContain('Check items.0.vat_rate.');
 	expect(String(error)).not.toContain('private');
 	serve(() => Response.json({ error: 'already_emitted' }, { status: 409 }));
@@ -364,10 +365,107 @@ test('dates of your own need both ends, where a route has them', () => {
 	expect(list(dates)).toBe(false);
 	expect(list({ period: 'custom' })).toBe(false);
 	expect(list({ period: 'custom', date_min: '2027-01-01' })).toBe(false);
+	expect(inputs['reports.getTurnover'].safeParse({}).success).toBe(false);
+	expect(inputs['journals.getFec'].safeParse({}).success).toBe(false);
 	expect(
 		inputs['reports.getTurnover'].safeParse({ period: 'custom' }).success,
 	).toBe(false);
 	expect(
 		inputs['reports.getTurnover'].safeParse({ period: 'lastyear' }).success,
 	).toBe(true);
+});
+
+test('takes the custom fields of any company', async () => {
+	const api = connect();
+	serve(() =>
+		Response.json({
+			clientid: 1,
+			custom_fields: { '9f8e7d': { label: 'Couleur', value: true } },
+		}),
+	);
+	const custom_fields = {
+		'9f8e7d': 'rouge',
+		'1a2b3c': true,
+		'4d5e6f': 12.5,
+		c1: null,
+	};
+	const address = {
+		addr: '1 rue',
+		postcode: '75001',
+		town: 'Paris',
+		iso2: 'FR',
+	};
+	const client = await api.clients.create({
+		name: 'A',
+		type: 'Particulier',
+		address,
+		custom_fields,
+	});
+	expect(sent().custom_fields).toEqual(custom_fields);
+	expect(client.custom_fields).toEqual({
+		'9f8e7d': { label: 'Couleur', value: true },
+	});
+	await api.articles.create({
+		reference: 'A',
+		designation: 'B',
+		custom_fields,
+	});
+	expect(sent().custom_fields).toEqual(custom_fields);
+});
+
+test('a line says what its rebate and VAT rate are', () => {
+	const document = {
+		documentdate: '2027-06-01',
+		clientid: 1,
+		term: { paytermid: 1 },
+	};
+	const line = { designation: 'Banana mug', quantity: 1, unit_price: 14.9 };
+	const ok = (item: object, more: object = {}) =>
+		inputs['invoices.create'].safeParse({
+			...document,
+			items: [{ ...line, ...item }],
+			...more,
+		}).success;
+	for (const rebate of [0, 10, '10%', '5.25%', '100%'])
+		expect([rebate, ok({ rebate }, { global_rebate: rebate })]).toEqual([
+			rebate,
+			true,
+		]);
+	for (const rebate of [-1, 'abc', '10', '101%', '-5%', ''])
+		expect([rebate, ok({ rebate }), ok({}, { global_rebate: rebate })]).toEqual(
+			[rebate, false, false],
+		);
+	expect(ok({ vat_rate: 5.5 })).toBe(true);
+	expect(ok({ vat_rate: 0 })).toBe(false);
+	expect(ok({})).toBe(true);
+});
+
+test('a document comes with its text lines and without its public link', async () => {
+	const api = connect();
+	const saved = {
+		invoiceid: 1,
+		webdoc: 'https://www.evoliz.io/modules/webdoc/1-9ccce0',
+		items: [{ type: 'text', designation: 'webdoc' }],
+	};
+	serve(() => Response.json(saved));
+	await expect(api.invoices.get({ invoiceid: 1 })).resolves.toEqual({
+		...saved,
+		webdoc: '[set]',
+	});
+	expect(urls().at(-1)).toContain('show_items_extended=1');
+	await api.invoices.get({ invoiceid: 1, show_items_extended: false });
+	expect(urls().at(-1)).toContain('show_items_extended=0');
+	serve(() => Response.json({ data: [saved, { ...saved, webdoc: null }] }));
+	await expect(api.invoices.list({})).resolves.toEqual({
+		data: [
+			{ ...saved, webdoc: '[set]' },
+			{ ...saved, webdoc: null },
+		],
+	});
+});
+
+test('an email needs someone to go to', () => {
+	expect(
+		inputs['invoices.sendByEmail'].safeParse({ invoiceid: 1, to: [] }).success,
+	).toBe(false);
 });

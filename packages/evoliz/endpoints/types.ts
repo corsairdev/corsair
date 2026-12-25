@@ -1,11 +1,11 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -23,11 +23,21 @@ const map = z.record(z.string(), z.json());
 const instant = z.iso.datetime({ offset: true, local: true });
 const day = z.iso.date();
 const email = z.email();
+/** An amount, or a percentage from 0% to 100% such as 10%. */
+const rebate = z.union([
+	z.number().min(0),
+	z
+		.string()
+		.regex(
+			/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)%$/,
+			'Give an amount as a number, or a percentage such as 10%',
+		),
+]);
+/** Evoliz refuses 0: a line without VAT has no rate. */
+const vatRate = z
+	.number()
+	.positive('Leave vat_rate out for a line without VAT');
 
-const customFieldsPostInput = z.strictObject({
-	custom_field_api: open.optional().describe('Custom field value'),
-	custom_field_api2: open.optional().describe('Custom field value'),
-});
 const textItemInput = z.strictObject({
 	type: z.enum(['text']).describe('Item type, must be "text"'),
 	designation: z.string().describe('Text item designation'),
@@ -58,7 +68,10 @@ const subTotalItemInput = z.strictObject({
 		),
 });
 const supplierOrderItemInput = z.strictObject({
-	type: z.enum(['article']).optional().describe('Item type'),
+	type: z
+		.enum(['article'])
+		.optional()
+		.describe('Item type. Left out, Evoliz uses article.'),
 	articleid: z.number().int().optional().describe('Article unique identifier'),
 	reference: z.string().max(25).optional().describe('Item reference with html'),
 	designation: z
@@ -76,12 +89,17 @@ const supplierOrderItemInput = z.strictObject({
 		.number()
 		.min(0)
 		.describe('Item unit price excluding vat, never taken from the article'),
-	vat_rate: z
-		.number()
+	vat_rate: vatRate
 		.nullable()
 		.optional()
-		.describe('Item VAT rate, must be one of the company VAT rates'),
-	rebate: z.union([z.number(), z.string()]).optional().describe('Item rebate'),
+		.describe(
+			'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+		),
+	rebate: rebate
+		.optional()
+		.describe(
+			'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+		),
 });
 const itemWithoutArticleIdInput = z.strictObject({
 	type: z.enum(['article']).optional().describe('Item type'),
@@ -92,11 +110,18 @@ const itemWithoutArticleIdInput = z.strictObject({
 	unit_price: z
 		.number()
 		.min(0)
+		.describe('Price of one. Without VAT, unless prices_include_vat is true.'),
+	vat_rate: vatRate
+		.nullable()
+		.optional()
 		.describe(
-			'Item unit price including or excluding vat (according to prices_include_vat)',
+			'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
 		),
-	vat_rate: z.number().nullable().optional().describe('Item VAT rate'),
-	rebate: z.union([z.number(), z.string()]).optional().describe('Item rebate'),
+	rebate: rebate
+		.optional()
+		.describe(
+			'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+		),
 	sale_classificationid: z
 		.number()
 		.int()
@@ -126,17 +151,19 @@ const itemWithArticleIdInput = z.strictObject({
 		.min(0)
 		.optional()
 		.describe(
-			'Override article unit price including or excluding vat (according to prices_include_vat)',
+			"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
 		),
-	vat_rate: z
-		.number()
+	vat_rate: vatRate
 		.nullable()
 		.optional()
-		.describe('Override article VAT rate'),
-	rebate: z
-		.union([z.number(), z.string()])
+		.describe(
+			"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+		),
+	rebate: rebate
 		.optional()
-		.describe('Override item rebate'),
+		.describe(
+			'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+		),
 	sale_classificationid: z
 		.number()
 		.int()
@@ -200,10 +227,10 @@ const articleCreateRequestInput = z.strictObject({
 		.optional()
 		.describe('Stock management for the article'),
 	stocked_quantity: z.number().optional().describe('Article stocked quantity'),
-	custom_fields: customFieldsPostInput
+	custom_fields: map
 		.optional()
 		.describe(
-			'Client custom fields. Fields will be validated according to your custom fields settings : - Only exportable custom fields are allowed - Fields that are not required are nullable - Fields are required if you have checked the required option - Dates must be given in Y-m-d format - For list type the value must be one of the values specified in your custom field settings - Checkboxes must be boolean type - Integer must be integer - Decimal…',
+			"Your own custom fields: each name is the hash of the field's id, as it stands in the custom field settings of Evoliz and in the custom_fields of a get. Fields marked as required there are required here. Dates as 2027-06-01, yes or no as true or false.",
 		),
 });
 const supplierBankInformationInput = z.strictObject({
@@ -262,14 +289,6 @@ const analyticReply = z.looseObject({
 	label: text.nullish(),
 	enabled: flag.nullish(),
 });
-const customFieldReply = z.looseObject({
-	custom_field_api: z
-		.looseObject({ label: text.nullish(), value: text.nullish() })
-		.nullish(),
-	custom_field_api2: z
-		.looseObject({ label: text.nullish(), value: text.nullish() })
-		.nullish(),
-});
 const clientReplySchema = z.looseObject({
 	clientid: count.nullish(),
 	userid: count.nullish(),
@@ -322,7 +341,14 @@ const clientReplySchema = z.looseObject({
 	comment: text.nullish(),
 	stampdate: text.nullish(),
 	enabled: flag.nullish(),
-	custom_fields: customFieldReply.nullish(),
+	custom_fields: z
+		.record(
+			z.string(),
+			z
+				.looseObject({ label: text.nullish(), value: open.nullish() })
+				.nullable(),
+		)
+		.nullish(),
 });
 export interface ClientReply extends z.infer<typeof clientReplySchema> {}
 const clientReply: z.ZodType<ClientReply> = clientReplySchema;
@@ -482,7 +508,14 @@ const contactClientReplySchema = z.looseObject({
 	enabled: flag.nullish(),
 	consent: text.nullish(),
 	favorite: flag.nullish(),
-	custom_fields: customFieldReply.nullish(),
+	custom_fields: z
+		.record(
+			z.string(),
+			z
+				.looseObject({ label: text.nullish(), value: open.nullish() })
+				.nullable(),
+		)
+		.nullish(),
 });
 export interface ContactClientReply
 	extends z.infer<typeof contactClientReplySchema> {}
@@ -539,7 +572,14 @@ const contactProspectReplySchema = z.looseObject({
 	label_tel_tertiary: text.nullish(),
 	tel_tertiary: text.nullish(),
 	consent: text.nullish(),
-	custom_fields: customFieldReply.nullish(),
+	custom_fields: z
+		.record(
+			z.string(),
+			z
+				.looseObject({ label: text.nullish(), value: open.nullish() })
+				.nullable(),
+		)
+		.nullish(),
 });
 export interface ContactProspectReply
 	extends z.infer<typeof contactProspectReplySchema> {}
@@ -1945,7 +1985,14 @@ const articleReplySchema = z.looseObject({
 	stocked_quantity: count.nullish(),
 	enabled: flag.nullish(),
 	picture_link: text.nullish(),
-	custom_fields: customFieldReply.nullish(),
+	custom_fields: z
+		.record(
+			z.string(),
+			z
+				.looseObject({ label: text.nullish(), value: open.nullish() })
+				.nullable(),
+		)
+		.nullish(),
 });
 export interface ArticleReply extends z.infer<typeof articleReplySchema> {}
 const articleReply: z.ZodType<ArticleReply> = articleReplySchema;
@@ -1986,7 +2033,14 @@ const prospectReplySchema = z.looseObject({
 	website: text.nullish(),
 	comment: text.nullish(),
 	enabled: flag.nullish(),
-	custom_fields: customFieldReply.nullish(),
+	custom_fields: z
+		.record(
+			z.string(),
+			z
+				.looseObject({ label: text.nullish(), value: open.nullish() })
+				.nullable(),
+		)
+		.nullish(),
 });
 export interface ProspectReply extends z.infer<typeof prospectReplySchema> {}
 const prospectReply: z.ZodType<ProspectReply> = prospectReplySchema;
@@ -2259,7 +2313,14 @@ const supplierReplySchema = z.looseObject({
 	website: text.nullish(),
 	comment: text.nullish(),
 	enabled: flag.nullish(),
-	custom_fields: customFieldReply.nullish(),
+	custom_fields: z
+		.record(
+			z.string(),
+			z
+				.looseObject({ label: text.nullish(), value: open.nullish() })
+				.nullable(),
+		)
+		.nullish(),
 	default_values: z
 		.looseObject({
 			payterm: paytermReply.nullish(),
@@ -2453,7 +2514,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -2602,69 +2663,166 @@ export const evolizEndpointInputSchemas = {
 			.describe(
 				"Client intra-community VAT number Set the 'N/C' if Not Concerned, Not Known or Not Communicated, if current user is located in FR-DOM-TOM this field can be required.",
 			),
-		custom_fields: customFieldsPostInput
+		custom_fields: map
 			.optional()
 			.describe(
-				'Client custom fields. Fields will be validated according to your custom fields settings : - Only exportable custom fields are allowed - Fields that are not required are nullable - Fields are required if you have checked the required option - Dates must be given in Y-m-d format - For list type the value must be one of the values specified in your custom field settings - Checkboxes must be boolean type - Integer must be integer - Decimal…',
+				"Your own custom fields: each name is the hash of the field's id, as it stands in the custom field settings of Evoliz and in the custom_fields of a get. Fields marked as required there are required here. Dates as 2027-06-01, yes or no as true or false.",
 			),
 	}),
 	'clients.createMany': z.strictObject({
 		items: z
 			.array(
 				z.strictObject({
-					code: z.string().optional(),
-					name: z.string(),
-					civility: z.string().optional(),
-					type: z.enum([
-						'Particulier',
-						'Professionnel',
-						'Administration publique',
-					]),
-					legalform: z.string().optional(),
-					activity_number: z.string().optional(),
-					immat_number: z.string().optional(),
-					address: z.strictObject({
-						addr: z.string().optional(),
-						addr2: z.string().optional(),
-						addr3: z.string().optional(),
-						postcode: z.string(),
-						town: z.string(),
-						iso2: z.string().min(2).max(2),
-					}),
-					phone: z.string().optional(),
-					mobile: z.string().optional(),
-					fax: z.string().optional(),
-					website: z.string().optional(),
-					safe_amount: z.number().optional(),
+					code: z
+						.string()
+						.optional()
+						.describe(
+							'Client code, if not filled it will be automatically generated',
+						),
+					name: z.string().describe('Client name'),
+					civility: z.string().optional().describe('Client civility'),
+					type: z
+						.enum(['Particulier', 'Professionnel', 'Administration publique'])
+						.describe('Client type'),
+					legalform: z.string().optional().describe('Client legal form'),
+					activity_number: z
+						.string()
+						.optional()
+						.describe('Client activity number'),
+					immat_number: z
+						.string()
+						.optional()
+						.describe('Client immatriculation number'),
+					address: z
+						.strictObject({
+							addr: z.string().optional().describe('Address line 1'),
+							addr2: z.string().optional().describe('Address line 2'),
+							addr3: z.string().optional().describe('Address line 3'),
+							postcode: z.string().describe('Postcode'),
+							town: z.string().describe('Town'),
+							iso2: z.string().min(2).max(2).describe('Country (ISO2 format)'),
+						})
+						.describe('Client address information'),
+					phone: z.string().optional().describe('Client phone number'),
+					mobile: z.string().optional().describe('Client mobile number'),
+					fax: z.string().optional().describe('Client fax number'),
+					website: z.string().optional().describe('Client website URL'),
+					safe_amount: z
+						.number()
+						.optional()
+						.describe('Amount of outstanding guarantee'),
 					term: z
 						.strictObject({
-							recovery_indemnity: z.boolean().optional(),
-							validity: z.number().int().optional(),
-							penalty: z.number().optional(),
-							nopenalty: z.boolean().optional(),
-							discount_term: z.number().optional(),
-							no_discount_term: z.boolean().optional(),
-							paytermid: z.number().int().optional(),
-							paytypeid: z.number().int().optional(),
-							vat_rate: z.number().optional(),
+							recovery_indemnity: z
+								.boolean()
+								.optional()
+								.describe('Use legal collection cost'),
+							validity: z
+								.number()
+								.int()
+								.optional()
+								.describe("Client's quote period of validity (in days)"),
+							penalty: z
+								.number()
+								.optional()
+								.describe('Penalty rate, prohibited if nopenalty is true'),
+							nopenalty: z
+								.boolean()
+								.optional()
+								.describe('Use legal mention about penalty rate'),
+							discount_term: z
+								.number()
+								.optional()
+								.describe(
+									'Discount rate, prohibited if no_discount_term is true',
+								),
+							no_discount_term: z
+								.boolean()
+								.optional()
+								.describe(
+									'Define the display of the "no discount applicable" legal mention (prohibited if a discount_term is given)',
+								),
+							paytermid: z
+								.number()
+								.int()
+								.optional()
+								.describe('Payment term identifier'),
+							paytypeid: z
+								.number()
+								.int()
+								.optional()
+								.describe('Payment type identifier'),
+							vat_rate: z
+								.number()
+								.optional()
+								.describe("Client's default vat rate"),
 							vat_exoneration: z
 								.union([z.number().int(), z.string()])
-								.optional(),
+								.optional()
+								.describe(
+									"Client's default vat exoneration reason, only accepted when vat exoneration option is enabled, must be one of the vat exoneration reasons codes",
+								),
 							vat_exoneration_other_reason: z
 								.string()
 								.max(250)
 								.nullable()
-								.optional(),
-							analyticid: z.number().int().optional(),
-							rebate_percent: z.number().optional(),
+								.optional()
+								.describe(
+									"Client's default custom vat exoneration reason, only accepted when the selected vat_exoneration is other",
+								),
+							analyticid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Analytic axis id, this field is accepted only when analytic option is enabled',
+								),
+							rebate_percent: z
+								.number()
+								.optional()
+								.describe(
+									"Client's default rebate in percent, must be between 0 and 100",
+								),
 						})
-						.optional(),
-					ttc: z.boolean().nullable().optional(),
-					comment: z.string().optional(),
-					business_number: z.string().min(14).max(14).optional(),
-					business_identification_number: z.string().min(9).max(9).optional(),
-					vat_number: z.string().optional(),
-					custom_fields: customFieldsPostInput.optional(),
+						.optional()
+						.describe(
+							'Specific document conditions for the current client. A key that is not listed below is ignored',
+						),
+					ttc: z
+						.boolean()
+						.nullable()
+						.optional()
+						.describe(
+							'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',
+						),
+					comment: z.string().optional().describe('Comments on this client'),
+					business_number: z
+						.string()
+						.min(14)
+						.max(14)
+						.optional()
+						.describe(
+							'Client business Number (SIRET). Required (14 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. For public administrations the SIRET is required in every case.',
+						),
+					business_identification_number: z
+						.string()
+						.min(9)
+						.max(9)
+						.optional()
+						.describe(
+							'Client business identification Number (SIREN). Required (9 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients.',
+						),
+					vat_number: z
+						.string()
+						.optional()
+						.describe(
+							"Client intra-community VAT number Set the 'N/C' if Not Concerned, Not Known or Not Communicated, if current user is located in FR-DOM-TOM this field can be required.",
+						),
+					custom_fields: map
+						.optional()
+						.describe(
+							"Your own custom fields: each name is the hash of the field's id, as it stands in the custom field settings of Evoliz and in the custom_fields of a get. Fields marked as required there are required here. Dates as 2027-06-01, yes or no as true or false.",
+						),
 				}),
 			)
 			.min(1)
@@ -2724,43 +2882,88 @@ export const evolizEndpointInputSchemas = {
 				.strictObject({
 					recovery_indemnity: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.boolean().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the recovery_indemnity field'),
+							value: z
+								.boolean()
+								.optional()
+								.describe(
+									'Use legal collection cost, only accepted if term.recovery_indemnity.enabled is true',
+								),
 						})
 						.optional()
 						.describe('Legal collection cost'),
 					validity: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().int().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the validity field'),
+							value: z
+								.number()
+								.int()
+								.optional()
+								.describe("Client's quote period of validity (in days)"),
 						})
 						.optional()
 						.describe("Client's quote period of validity (in days)"),
 					penalty: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the penalty field'),
+							value: z
+								.number()
+								.optional()
+								.describe(
+									"Penalty rate, prohibited if term.nopenalty.value or client's nopenalty is true",
+								),
 						})
 						.optional()
 						.describe('Penalty rate'),
 					nopenalty: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.boolean().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the nopenalty field'),
+							value: z
+								.boolean()
+								.optional()
+								.describe('Use legal mention about penalty rate'),
 						})
 						.optional()
 						.describe('Legal mention about penalty rate'),
 					discount_term: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the discount_term field'),
+							value: z
+								.number()
+								.optional()
+								.describe(
+									"Discount rate, prohibited if term.no_discount_term.value or client's no_discount_term is true",
+								),
 						})
 						.optional()
 						.describe('Discount rate'),
 					no_discount_term: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.boolean().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the no_discount_term field'),
+							value: z
+								.boolean()
+								.optional()
+								.describe(
+									'Define the display of the "no discount applicable" legal mention (prohibited if a discount_term is given)',
+								),
 						})
 						.optional()
 						.describe(
@@ -2768,29 +2971,57 @@ export const evolizEndpointInputSchemas = {
 						),
 					paytermid: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().int().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the paytermid field'),
+							value: z
+								.number()
+								.int()
+								.optional()
+								.describe('Payment term identifier'),
 						})
 						.optional()
 						.describe('Payment term identifier'),
 					paytypeid: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().int().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the paytypeid field'),
+							value: z
+								.number()
+								.int()
+								.optional()
+								.describe('Payment type identifier'),
 						})
 						.optional()
 						.describe('Payment type identifier'),
 					vat_rate: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the vat_rate field'),
+							value: z
+								.number()
+								.optional()
+								.describe("Client's default vat rate"),
 						})
 						.optional()
 						.describe("Client's default vat rate"),
 					vat_exoneration: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.union([z.number().int(), z.string()]).optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the vat_exoneration field'),
+							value: z
+								.union([z.number().int(), z.string()])
+								.optional()
+								.describe(
+									"Client's default vat exoneration reason, only accepted when vat exoneration option is enabled, must be one of the vat exoneration reasons codes",
+								),
 						})
 						.optional()
 						.describe("Client's default vat exoneration reason"),
@@ -2802,15 +3033,32 @@ export const evolizEndpointInputSchemas = {
 						.describe("Client's default custom vat exoneration reason"),
 					analyticid: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().int().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the analyticid field'),
+							value: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Analytic axis id, this field is accepted only when analytic option is enabled',
+								),
 						})
 						.optional()
 						.describe('Analytic axis id'),
 					rebate_percent: z
 						.strictObject({
-							enabled: z.boolean().optional(),
-							value: z.number().optional(),
+							enabled: z
+								.boolean()
+								.optional()
+								.describe('Enable or disable the rebate_percent field'),
+							value: z
+								.number()
+								.optional()
+								.describe(
+									"Client's default rebate in percent, must be between 0 and 100",
+								),
 						})
 						.optional()
 						.describe("Client's default rebate in percent"),
@@ -2990,7 +3238,9 @@ export const evolizEndpointInputSchemas = {
 		resize: z
 			.boolean()
 			.optional()
-			.describe('Resize logo to recommended dimensions'),
+			.describe(
+				'Resize logo to recommended dimensions. Left out, Evoliz uses true.',
+			),
 	}),
 	'clientContacts.list': z.strictObject({
 		per_page: z
@@ -3023,7 +3273,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -3212,7 +3462,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -3404,16 +3654,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			search: z.string().optional().describe('Search parameter'),
 			period: z
@@ -3430,7 +3684,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Deliveries period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -3445,13 +3701,13 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			show_items_extended: z
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -3570,7 +3826,7 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price.',
+				'true when unit_price includes VAT, false when not. Left out, Evoliz uses false.',
 			),
 		analyticid: z
 			.number()
@@ -3590,7 +3846,7 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		number_packages: z
@@ -3609,22 +3865,54 @@ export const evolizEndpointInputSchemas = {
 				z.union([
 					z.strictObject({
 						type: z.enum(['article']),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						weight: z.number().nullable().optional(),
+						reference: z.string().optional().describe('Article reference'),
+						designation: z.string().optional().describe('Article designation'),
+						quantity: z.number().describe('Quantity'),
+						unit: z.string().optional().describe('Unit code'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						weight: z
+							.number()
+							.nullable()
+							.optional()
+							.describe('Weight per unit (optional)'),
 					}),
 					z.strictObject({
 						type: z.enum(['article']),
-						articleid: z.number().int(),
-						quantity: z.number(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						weight: z.number().nullable().optional(),
+						articleid: z.number().int().describe('Article ID to link to'),
+						quantity: z.number().describe('Quantity'),
+						reference: z
+							.string()
+							.optional()
+							.describe(
+								'Article reference (optional, overrides article reference)',
+							),
+						designation: z
+							.string()
+							.optional()
+							.describe(
+								'Article designation (optional, overrides article designation)',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Unit code (optional, overrides article unit)'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						weight: z
+							.number()
+							.nullable()
+							.optional()
+							.describe('Weight per unit (optional, overrides article weight)'),
 					}),
 					textItemInput,
 				]),
@@ -3666,7 +3954,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Period of payments'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -3689,7 +3979,7 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			page: z
 				.number()
@@ -3902,16 +4192,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter).'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter).'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			search: z.string().optional().describe('Search param.'),
 			period: z
@@ -3928,7 +4222,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Invoices period.'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -3951,7 +4247,7 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			document_number: z
 				.string()
@@ -3963,7 +4259,7 @@ export const evolizEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -4127,13 +4423,12 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: retentionBodyInput
 			.optional()
@@ -4143,8 +4438,8 @@ export const evolizEndpointInputSchemas = {
 		bonuses: z
 			.array(
 				z.strictObject({
-					label: z.string().max(80),
-					amount: z.number().min(0),
+					label: z.string().max(80).describe('Bonus label/description'),
+					amount: z.number().min(0).describe('Bonus amount'),
 				}),
 			)
 			.max(3)
@@ -4170,44 +4465,114 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Override article purchase unit price, must be less than unit price vat excluded',
+							),
 					}),
 					subTotalItemInput,
 					textItemInput,
@@ -4384,11 +4749,10 @@ export const evolizEndpointInputSchemas = {
 			.describe(
 				'Custom vat exoneration reason, only accepted when vat_exoneration is other',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: z
 			.strictObject({
@@ -4424,39 +4788,86 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z.string().optional().describe('Item reference'),
+						designation: z.string().describe('Item designation'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one, above 0. With or without VAT as on the invoice: its prices_include_vat tells.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						articleid: z.number().int(),
-						quantity: z.number().optional(),
-						unit_price: z.number().min(0).optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						articleid: z
+							.number()
+							.int()
+							.describe('Article ID to create item from'),
+						quantity: z
+							.number()
+							.optional()
+							.describe('Item quantity (overrides article default)'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one, above 0. With or without VAT as on the invoice: its prices_include_vat tells. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe('Item sale classification id'),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe('Item purchase unit price vat excluded'),
 					}),
 				]),
 			)
@@ -4501,16 +4912,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			search: z.string().optional().describe('Search param'),
 			period: z
@@ -4527,7 +4942,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Advances period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -4551,13 +4968,13 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			show_items_extended: z
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -4660,16 +5077,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			search: z.string().optional().describe('Search param'),
 			period: z
@@ -4686,7 +5107,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Credits period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -4706,13 +5129,13 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			show_items_extended: z
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -4890,13 +5313,12 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: z
 			.strictObject({
@@ -4932,44 +5354,114 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Override article purchase unit price, must be less than unit price vat excluded',
+							),
 					}),
 					subTotalItemInput,
 					textItemInput,
@@ -5017,16 +5509,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			search: z.string().optional().describe('Search param'),
 			period: z
@@ -5043,7 +5539,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Buys period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -5066,7 +5564,7 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			document_type: z
 				.enum(['buy', 'expense_report'])
@@ -5178,8 +5676,12 @@ export const evolizEndpointInputSchemas = {
 		items: z
 			.array(
 				z.strictObject({
-					classificationid: z.number().int().optional(),
-					total_vat_exclude: z.number(),
+					classificationid: z
+						.number()
+						.int()
+						.optional()
+						.describe('Purchase classification id.'),
+					total_vat_exclude: z.number().describe('Item total excluding vat.'),
 				}),
 			)
 			.describe(
@@ -5373,16 +5875,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			search: z.string().optional().describe('Search param'),
 			period: z
@@ -5399,7 +5905,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Supplier credit period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -5498,7 +6006,7 @@ export const evolizEndpointInputSchemas = {
 		document_type: z
 			.enum(['buy', 'expense_report'])
 			.optional()
-			.describe('Submitted document type'),
+			.describe('Submitted document type. Left out, Evoliz uses buy.'),
 		purchase_classificationid: z
 			.number()
 			.int()
@@ -5596,16 +6104,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			period: z
 				.enum([
@@ -5621,7 +6133,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Orders period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -5646,13 +6160,13 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			show_items_extended: z
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -5746,11 +6260,10 @@ export const evolizEndpointInputSchemas = {
 					.describe('Payment type identifier'),
 			})
 			.describe('Supplier order condition information, bankid is prohibited'),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		analyticid: z
 			.number()
@@ -5778,9 +6291,9 @@ export const evolizEndpointInputSchemas = {
 		orderid: segment.describe('Order id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'supplierOrders.replace': z.strictObject({
@@ -5860,11 +6373,10 @@ export const evolizEndpointInputSchemas = {
 					.describe('Payment type identifier'),
 			})
 			.describe('Supplier order condition information, bankid is prohibited'),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		analyticid: z
 			.number()
@@ -5920,16 +6432,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			period: z
 				.enum([
@@ -5945,7 +6461,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Receipts period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -5970,13 +6488,13 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			show_items_extended: z
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -6066,11 +6584,10 @@ export const evolizEndpointInputSchemas = {
 					.describe('Payment type identifier'),
 			})
 			.describe('Receipt condition information, bankid is prohibited'),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		analyticid: z
 			.number()
@@ -6098,9 +6615,9 @@ export const evolizEndpointInputSchemas = {
 		receiptid: segment.describe('Receipt id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'receipts.replace': z.strictObject({
@@ -6176,11 +6693,10 @@ export const evolizEndpointInputSchemas = {
 					.describe('Payment type identifier'),
 			})
 			.describe('Receipt condition information, bankid is prohibited'),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		analyticid: z
 			.number()
@@ -6299,8 +6815,7 @@ export const evolizEndpointInputSchemas = {
 				'lastfiscalyear',
 				'vatperiod',
 			])
-			.optional()
-			.describe('Period of turnover'),
+			.describe('Which period to report on.'),
 		page: z
 			.number()
 			.int()
@@ -6325,8 +6840,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Trial balance entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6336,11 +6850,15 @@ export const evolizEndpointInputSchemas = {
 			include_locked: z
 				.boolean()
 				.optional()
-				.describe('Include locked journal entries or not.'),
+				.describe(
+					'Include locked journal entries or not. Left out, Evoliz uses false.',
+				),
 			include_unmatched: z
 				.boolean()
 				.optional()
-				.describe('Include unmatched bank items to the trial balance or not.'),
+				.describe(
+					'Include unmatched bank items to the trial balance or not. Left out, Evoliz uses false.',
+				),
 			journal: z
 				.enum([
 					'sales',
@@ -6397,8 +6915,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Trial balance entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6408,11 +6925,15 @@ export const evolizEndpointInputSchemas = {
 			include_locked: z
 				.boolean()
 				.optional()
-				.describe('Include locked journal entries or not.'),
+				.describe(
+					'Include locked journal entries or not. Left out, Evoliz uses false.',
+				),
 			include_unmatched: z
 				.boolean()
 				.optional()
-				.describe('Include unmatched bank items to the trial balance or not.'),
+				.describe(
+					'Include unmatched bank items to the trial balance or not. Left out, Evoliz uses false.',
+				),
 			journal: z
 				.enum([
 					'sales',
@@ -6469,8 +6990,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6512,8 +7032,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6555,8 +7074,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6598,8 +7116,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6646,8 +7163,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6689,8 +7205,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6737,8 +7252,7 @@ export const evolizEndpointInputSchemas = {
 					'vatperiod',
 					'custom',
 				])
-				.optional()
-				.describe('Journal entries period'),
+				.describe('Which period to report on.'),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -6765,9 +7279,9 @@ export const evolizEndpointInputSchemas = {
 		invoiceid: segment.describe('Invoice Id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'invoices.replace': z.strictObject({
@@ -6917,13 +7431,12 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: z
 			.strictObject({
@@ -6945,8 +7458,8 @@ export const evolizEndpointInputSchemas = {
 		bonuses: z
 			.array(
 				z.strictObject({
-					label: z.string().max(80),
-					amount: z.number().min(0),
+					label: z.string().max(80).describe('Bonus label/description'),
+					amount: z.number().min(0).describe('Bonus amount'),
 				}),
 			)
 			.max(3)
@@ -6972,44 +7485,114 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Override article purchase unit price, must be less than unit price vat excluded',
+							),
 					}),
 					subTotalItemInput,
 					textItemInput,
@@ -7046,11 +7629,10 @@ export const evolizEndpointInputSchemas = {
 			.describe(
 				'Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitted keeps the stored value, null clears it',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: retentionBodyInput
 			.nullable()
@@ -7103,15 +7685,42 @@ export const evolizEndpointInputSchemas = {
 			.array(
 				z.union([
 					z.strictObject({
-						itemid: z.number().int(),
+						itemid: z
+							.number()
+							.int()
+							.describe(
+								'The id of the existing item to update (must be linked to the quote), unique within the request (400 when repeated)',
+							),
 						progress: z
 							.strictObject({
-								overall: z.number().min(0).max(100).optional(),
-								current: z.number().min(0).max(100).optional(),
+								overall: z
+									.number()
+									.min(0)
+									.max(100)
+									.optional()
+									.describe(
+										'Cumulative progress percentage from all situation invoices of the same quote',
+									),
+								current: z
+									.number()
+									.min(0)
+									.max(100)
+									.optional()
+									.describe(
+										'Progress percentage for this specific invoice or item',
+									),
 							})
 							.nullable()
-							.optional(),
-						quantity: z.number().optional(),
+							.optional()
+							.describe(
+								'Progress information for situation invoices (progress invoices)',
+							),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'The quantity of the item to invoice, up to 4 decimals. Rejected (400) when it exceeds the remaining quantity of the item (origin quantity minus the quantities invoiced on the other situation invoices).',
+							),
 					}),
 					itemWithoutArticleIdInput,
 					itemWithArticleIdInput,
@@ -7134,37 +7743,107 @@ export const evolizEndpointInputSchemas = {
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Override article purchase unit price, must be less than unit price vat excluded',
+							),
 					}),
 					subTotalItemInput,
 					textItemInput,
@@ -7181,6 +7860,7 @@ export const evolizEndpointInputSchemas = {
 		invoiceid: segment.describe('Invoice Id'),
 		to: z
 			.array(email)
+			.min(1)
 			.max(15)
 			.describe(
 				'Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company.',
@@ -7218,7 +7898,9 @@ export const evolizEndpointInputSchemas = {
 		signature: z
 			.boolean()
 			.optional()
-			.describe('Send signature of your company in the email'),
+			.describe(
+				'Send signature of your company in the email. Left out, Evoliz uses true.',
+			),
 		contact: z
 			.strictObject({
 				civility: z.string().optional().describe('Contact client civility'),
@@ -7329,9 +8011,9 @@ export const evolizEndpointInputSchemas = {
 		creditid: segment.describe('Credit Id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'credits.replace': z.strictObject({
@@ -7495,13 +8177,12 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: z
 			.strictObject({
@@ -7537,44 +8218,114 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled, required if invoice is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 				]),
 			)
@@ -7602,6 +8353,7 @@ export const evolizEndpointInputSchemas = {
 		creditid: segment.describe('Credit Id'),
 		to: z
 			.array(email)
+			.min(1)
 			.max(15)
 			.describe(
 				'Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company.',
@@ -7639,7 +8391,9 @@ export const evolizEndpointInputSchemas = {
 		signature: z
 			.boolean()
 			.optional()
-			.describe('Send signature of your company in the email'),
+			.describe(
+				'Send signature of your company in the email. Left out, Evoliz uses true.',
+			),
 		contact: z
 			.strictObject({
 				civility: z.string().optional().describe('Contact client civility'),
@@ -7660,9 +8414,9 @@ export const evolizEndpointInputSchemas = {
 		advanceid: segment.describe('Advance Id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'advances.credit': z.strictObject({
@@ -7833,7 +8587,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Period of bank items'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -7857,7 +8613,7 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			page: z
 				.number()
@@ -7978,7 +8734,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -8047,10 +8803,10 @@ export const evolizEndpointInputSchemas = {
 			.number()
 			.optional()
 			.describe('Article stocked quantity'),
-		custom_fields: customFieldsPostInput
+		custom_fields: map
 			.optional()
 			.describe(
-				'Client custom fields. Fields will be validated according to your custom fields settings : - Only exportable custom fields are allowed - Fields that are not required are nullable - Fields are required if you have checked the required option - Dates must be given in Y-m-d format - For list type the value must be one of the values specified in your custom field settings - Checkboxes must be boolean type - Integer must be integer - Decimal…',
+				"Your own custom fields: each name is the hash of the field's id, as it stands in the custom field settings of Evoliz and in the custom_fields of a get. Fields marked as required there are required here. Dates as 2027-06-01, yes or no as true or false.",
 			),
 	}),
 	'articles.createMany': z.strictObject({
@@ -8298,16 +9054,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			period: z
 				.enum([
@@ -8323,7 +9083,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Orders period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -8349,13 +9111,13 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			show_items_extended: z
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -8491,13 +9253,12 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: retentionBodyInput
 			.optional()
@@ -8507,8 +9268,8 @@ export const evolizEndpointInputSchemas = {
 		bonuses: z
 			.array(
 				z.strictObject({
-					label: z.string().max(80),
-					amount: z.number().min(0),
+					label: z.string().max(80).describe('Bonus label/description'),
+					amount: z.number().min(0).describe('Bonus amount'),
 				}),
 			)
 			.max(3)
@@ -8534,44 +9295,114 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled, required if sale order is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled, required if sale order is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Override article purchase unit price, must be less than unit price vat excluded',
+							),
 					}),
 					subTotalItemInput,
 					textItemInput,
@@ -8583,9 +9414,9 @@ export const evolizEndpointInputSchemas = {
 		orderid: segment.describe('Order id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'saleOrders.replace': z.strictObject({
@@ -8693,13 +9524,12 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+				'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 			),
-		global_rebate: z
-			.union([z.number(), z.string()])
+		global_rebate: rebate
 			.optional()
 			.describe(
-				'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+				'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 			),
 		retention: retentionBodyInput
 			.optional()
@@ -8709,8 +9539,8 @@ export const evolizEndpointInputSchemas = {
 		bonuses: z
 			.array(
 				z.strictObject({
-					label: z.string().max(80),
-					amount: z.number().min(0),
+					label: z.string().max(80).describe('Bonus label/description'),
+					amount: z.number().min(0).describe('Bonus amount'),
 				}),
 			)
 			.max(3)
@@ -8736,44 +9566,114 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		items: z
 			.array(
 				z.union([
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						reference: z.string().optional(),
-						designation: z.string(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Item reference with html'),
+						designation: z.string().describe('Item designation with html'),
+						quantity: z.number().describe('Item quantity'),
+						unit: z.string().optional().describe('Quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Item sale classification id, only accepted when sale classification are enabled, required if sale order is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+							),
 					}),
 					z.strictObject({
-						type: z.enum(['article']).optional(),
-						articleid: z.number().int(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						vat_rate: z.number().nullable().optional(),
-						rebate: z.union([z.number(), z.string()]).optional(),
-						sale_classificationid: z.number().int().optional(),
+						type: z
+							.enum(['article'])
+							.optional()
+							.describe('Item type. Left out, Evoliz uses article.'),
+						articleid: z.number().int().describe('Article unique identifier'),
+						reference: z
+							.string()
+							.optional()
+							.describe('Override article reference with html'),
+						designation: z
+							.string()
+							.optional()
+							.describe('Override article designation with html'),
+						quantity: z
+							.number()
+							.optional()
+							.describe(
+								'Override article quantity, required when no articleid is given',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Override article quantity unit'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						vat_rate: vatRate
+							.nullable()
+							.optional()
+							.describe(
+								"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+							),
+						rebate: rebate
+							.optional()
+							.describe(
+								'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+							),
+						sale_classificationid: z
+							.number()
+							.int()
+							.optional()
+							.describe(
+								'Override article sale classification id, only accepted when sale classification are enabled, required if sale order is checked in classifications configuration.',
+							),
 						purchase_unit_price_vat_exclude: z
 							.number()
 							.min(0.0)
 							.nullable()
-							.optional(),
+							.optional()
+							.describe(
+								'Override article purchase unit price, must be less than unit price vat excluded',
+							),
 					}),
 					subTotalItemInput,
 					textItemInput,
@@ -8805,8 +9705,22 @@ export const evolizEndpointInputSchemas = {
 					),
 				progress: z
 					.strictObject({
-						overall: z.number().min(0).max(100).optional(),
-						current: z.number().min(0).max(100).optional(),
+						overall: z
+							.number()
+							.min(0)
+							.max(100)
+							.optional()
+							.describe(
+								'Cumulative progress percentage from all situation invoices of the same quote',
+							),
+						current: z
+							.number()
+							.min(0)
+							.max(100)
+							.optional()
+							.describe(
+								'Progress percentage for this specific invoice or item',
+							),
 					})
 					.nullable()
 					.describe(
@@ -8829,15 +9743,42 @@ export const evolizEndpointInputSchemas = {
 				items: z
 					.array(
 						z.strictObject({
-							itemid: z.number().int(),
+							itemid: z
+								.number()
+								.int()
+								.describe(
+									'The item to progress id, unique within the request (400 when repeated).',
+								),
 							progress: z
 								.strictObject({
-									overall: z.number().min(0).max(100).optional(),
-									current: z.number().min(0).max(100).optional(),
+									overall: z
+										.number()
+										.min(0)
+										.max(100)
+										.optional()
+										.describe(
+											'Cumulative progress percentage from all situation invoices of the same quote',
+										),
+									current: z
+										.number()
+										.min(0)
+										.max(100)
+										.optional()
+										.describe(
+											'Progress percentage for this specific invoice or item',
+										),
 								})
 								.nullable()
-								.optional(),
-							quantity: z.number().optional(),
+								.optional()
+								.describe(
+									'Progress information for situation invoices (progress invoices)',
+								),
+							quantity: z
+								.number()
+								.optional()
+								.describe(
+									'The quantity of the item to invoice, up to 4 decimals. Rejected (400) when it exceeds the remaining quantity of the item (origin quantity minus the quantities already invoiced).',
+								),
 						}),
 					)
 					.describe(
@@ -8918,7 +9859,12 @@ export const evolizEndpointInputSchemas = {
 			.describe(
 				'Business process type. Inherited from the source sale order when omitted, or overridden with an explicit value. When the sale order carries no business process, the default nature configured in the company settings (Evoliz: Paramètres) is applied instead.',
 			),
-		designation: z.string().optional().describe('Advance item designation'),
+		designation: z
+			.string()
+			.optional()
+			.describe(
+				'Advance item designation. Left out, Evoliz uses Acompte sur Commande n°{numéro de document}.',
+			),
 		amount: z
 			.number()
 			.describe(
@@ -8979,16 +9925,20 @@ export const evolizEndpointInputSchemas = {
 			amount_min: z
 				.number()
 				.optional()
-				.describe('Minimun amount (require amount_max parameter)'),
+				.describe(
+					'Lowest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_max: z
 				.number()
 				.optional()
-				.describe('Maximum amount (require amount_min parameter)'),
+				.describe(
+					'Highest total. Without VAT, unless amount_type is vat_include.',
+				),
 			amount_type: z
 				.enum(['vat_include', 'vat_exclude'])
 				.optional()
 				.describe(
-					'Set vat type to filter with amount_min and amount_max parameter.',
+					'Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude.',
 				),
 			enabled: z
 				.boolean()
@@ -9009,7 +9959,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Quotes period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: day
 				.optional()
 				.describe('First day. It needs date_max and period custom.'),
@@ -9026,7 +9978,7 @@ export const evolizEndpointInputSchemas = {
 				.enum(['asc', 'desc'])
 				.optional()
 				.describe(
-					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+					'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 				),
 			document_number: z
 				.string()
@@ -9038,7 +9990,7 @@ export const evolizEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include items of types text and sub_total in the items field.',
+					'true also gives text and subtotal lines. Left out, Evoliz leaves them out.',
 				),
 			page: z
 				.number()
@@ -9195,13 +10147,12 @@ export const evolizEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+					'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 				),
-			global_rebate: z
-				.union([z.number(), z.string()])
+			global_rebate: rebate
 				.optional()
 				.describe(
-					'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+					'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 				),
 			retention: retentionBodyInput
 				.optional()
@@ -9211,8 +10162,8 @@ export const evolizEndpointInputSchemas = {
 			bonuses: z
 				.array(
 					z.strictObject({
-						label: z.string().max(80),
-						amount: z.number().min(0),
+						label: z.string().max(80).describe('Bonus label/description'),
+						amount: z.number().min(0).describe('Bonus amount'),
 					}),
 				)
 				.max(3)
@@ -9238,44 +10189,114 @@ export const evolizEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include sale general conditions in the document PDF or not',
+					'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 				),
 			templateid: z.number().int().optional().describe('Template ID'),
 			items: z
 				.array(
 					z.union([
 						z.strictObject({
-							type: z.enum(['article']).optional(),
-							reference: z.string().optional(),
-							designation: z.string(),
-							quantity: z.number(),
-							unit: z.string().optional(),
-							unit_price: z.number().min(0),
-							vat_rate: z.number().nullable().optional(),
-							rebate: z.union([z.number(), z.string()]).optional(),
-							sale_classificationid: z.number().int().optional(),
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Item reference with html'),
+							designation: z.string().describe('Item designation with html'),
+							quantity: z.number().describe('Item quantity'),
+							unit: z.string().optional().describe('Quantity unit'),
+							unit_price: z
+								.number()
+								.min(0)
+								.describe(
+									'Price of one. Without VAT, unless prices_include_vat is true.',
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+								),
+							rebate: rebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Item sale classification id, only accepted when sale classification are enabled, required if quote is checked in classifications configuration.',
+								),
 							purchase_unit_price_vat_exclude: z
 								.number()
 								.min(0.0)
 								.nullable()
-								.optional(),
+								.optional()
+								.describe(
+									'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+								),
 						}),
 						z.strictObject({
-							type: z.enum(['article']).optional(),
-							articleid: z.number().int(),
-							reference: z.string().optional(),
-							designation: z.string().optional(),
-							quantity: z.number().optional(),
-							unit: z.string().optional(),
-							unit_price: z.number().min(0).optional(),
-							vat_rate: z.number().nullable().optional(),
-							rebate: z.union([z.number(), z.string()]).optional(),
-							sale_classificationid: z.number().int().optional(),
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							articleid: z.number().int().describe('Article unique identifier'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Override article reference with html'),
+							designation: z
+								.string()
+								.optional()
+								.describe('Override article designation with html'),
+							quantity: z
+								.number()
+								.optional()
+								.describe(
+									'Override article quantity, required when no articleid is given',
+								),
+							unit: z
+								.string()
+								.optional()
+								.describe('Override article quantity unit'),
+							unit_price: z
+								.number()
+								.min(0)
+								.optional()
+								.describe(
+									"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+								),
+							rebate: rebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Override article sale classification id, only accepted when sale classification are enabled, required if quote is checked in classifications configuration.',
+								),
 							purchase_unit_price_vat_exclude: z
 								.number()
 								.min(0.0)
 								.nullable()
-								.optional(),
+								.optional()
+								.describe(
+									'Override article purchase unit price, must be less than unit price vat excluded',
+								),
 						}),
 						subTotalItemInput,
 						textItemInput,
@@ -9291,9 +10312,9 @@ export const evolizEndpointInputSchemas = {
 		quoteid: segment.describe('Quote id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'quotes.replace': z
@@ -9419,13 +10440,12 @@ export const evolizEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate.',
+					'true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false.',
 				),
-			global_rebate: z
-				.union([z.number(), z.string()])
+			global_rebate: rebate
 				.optional()
 				.describe(
-					'Global rebate to apply on the document total. Can be a fixed amount or a percentage.',
+					'Rebate on the whole document: the number 10 is an amount, "10%" is a percentage.',
 				),
 			retention: retentionBodyInput
 				.optional()
@@ -9435,8 +10455,8 @@ export const evolizEndpointInputSchemas = {
 			bonuses: z
 				.array(
 					z.strictObject({
-						label: z.string().max(80),
-						amount: z.number().min(0),
+						label: z.string().max(80).describe('Bonus label/description'),
+						amount: z.number().min(0).describe('Bonus amount'),
 					}),
 				)
 				.max(3)
@@ -9462,44 +10482,114 @@ export const evolizEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Indicate whether to include sale general conditions in the document PDF or not',
+					'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 				),
 			templateid: z.number().int().optional().describe('Template ID'),
 			items: z
 				.array(
 					z.union([
 						z.strictObject({
-							type: z.enum(['article']).optional(),
-							reference: z.string().optional(),
-							designation: z.string(),
-							quantity: z.number(),
-							unit: z.string().optional(),
-							unit_price: z.number().min(0),
-							vat_rate: z.number().nullable().optional(),
-							rebate: z.union([z.number(), z.string()]).optional(),
-							sale_classificationid: z.number().int().optional(),
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Item reference with html'),
+							designation: z.string().describe('Item designation with html'),
+							quantity: z.number().describe('Item quantity'),
+							unit: z.string().optional().describe('Quantity unit'),
+							unit_price: z
+								.number()
+								.min(0)
+								.describe(
+									'Price of one. Without VAT, unless prices_include_vat is true.',
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									'VAT rate in percent, one of settings.listVatRates. Leave it out for a line without VAT, 0 is refused.',
+								),
+							rebate: rebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Item sale classification id, only accepted when sale classification are enabled, required if quote is checked in classifications configuration.',
+								),
 							purchase_unit_price_vat_exclude: z
 								.number()
 								.min(0.0)
 								.nullable()
-								.optional(),
+								.optional()
+								.describe(
+									'Item purchase unit price vat excluded, must be less than unit price vat excluded',
+								),
 						}),
 						z.strictObject({
-							type: z.enum(['article']).optional(),
-							articleid: z.number().int(),
-							reference: z.string().optional(),
-							designation: z.string().optional(),
-							quantity: z.number().optional(),
-							unit: z.string().optional(),
-							unit_price: z.number().min(0).optional(),
-							vat_rate: z.number().nullable().optional(),
-							rebate: z.union([z.number(), z.string()]).optional(),
-							sale_classificationid: z.number().int().optional(),
+							type: z
+								.enum(['article'])
+								.optional()
+								.describe('Item type. Left out, Evoliz uses article.'),
+							articleid: z.number().int().describe('Article unique identifier'),
+							reference: z
+								.string()
+								.optional()
+								.describe('Override article reference with html'),
+							designation: z
+								.string()
+								.optional()
+								.describe('Override article designation with html'),
+							quantity: z
+								.number()
+								.optional()
+								.describe(
+									'Override article quantity, required when no articleid is given',
+								),
+							unit: z
+								.string()
+								.optional()
+								.describe('Override article quantity unit'),
+							unit_price: z
+								.number()
+								.min(0)
+								.optional()
+								.describe(
+									"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+								),
+							vat_rate: vatRate
+								.nullable()
+								.optional()
+								.describe(
+									"VAT rate in percent, one of settings.listVatRates. Left out, the article's own counts.",
+								),
+							rebate: rebate
+								.optional()
+								.describe(
+									'Rebate on the line: the number 10 is an amount, "10%" is a percentage.',
+								),
+							sale_classificationid: z
+								.number()
+								.int()
+								.optional()
+								.describe(
+									'Override article sale classification id, only accepted when sale classification are enabled, required if quote is checked in classifications configuration.',
+								),
 							purchase_unit_price_vat_exclude: z
 								.number()
 								.min(0.0)
 								.nullable()
-								.optional(),
+								.optional()
+								.describe(
+									'Override article purchase unit price, must be less than unit price vat excluded',
+								),
 						}),
 						subTotalItemInput,
 						textItemInput,
@@ -9534,8 +10624,22 @@ export const evolizEndpointInputSchemas = {
 					),
 				progress: z
 					.strictObject({
-						overall: z.number().min(0).max(100).optional(),
-						current: z.number().min(0).max(100).optional(),
+						overall: z
+							.number()
+							.min(0)
+							.max(100)
+							.optional()
+							.describe(
+								'Cumulative progress percentage from all situation invoices of the same quote',
+							),
+						current: z
+							.number()
+							.min(0)
+							.max(100)
+							.optional()
+							.describe(
+								'Progress percentage for this specific invoice or item',
+							),
 					})
 					.nullable()
 					.describe(
@@ -9558,15 +10662,42 @@ export const evolizEndpointInputSchemas = {
 				items: z
 					.array(
 						z.strictObject({
-							itemid: z.number().int(),
+							itemid: z
+								.number()
+								.int()
+								.describe(
+									'The item to progress id, unique within the request (400 when repeated).',
+								),
 							progress: z
 								.strictObject({
-									overall: z.number().min(0).max(100).optional(),
-									current: z.number().min(0).max(100).optional(),
+									overall: z
+										.number()
+										.min(0)
+										.max(100)
+										.optional()
+										.describe(
+											'Cumulative progress percentage from all situation invoices of the same quote',
+										),
+									current: z
+										.number()
+										.min(0)
+										.max(100)
+										.optional()
+										.describe(
+											'Progress percentage for this specific invoice or item',
+										),
 								})
 								.nullable()
-								.optional(),
-							quantity: z.number().optional(),
+								.optional()
+								.describe(
+									'Progress information for situation invoices (progress invoices)',
+								),
+							quantity: z
+								.number()
+								.optional()
+								.describe(
+									'The quantity of the item to invoice, up to 4 decimals. Rejected (400) when it exceeds the remaining quantity of the item (origin quantity minus the quantities already invoiced).',
+								),
 						}),
 					)
 					.describe(
@@ -9647,7 +10778,12 @@ export const evolizEndpointInputSchemas = {
 			.describe(
 				'Business process type. Inherited from the source quote when omitted, or overridden with an explicit value. When the quote carries no business process, the default nature configured in the company settings (Evoliz: Paramètres) is applied instead.',
 			),
-		designation: z.string().optional().describe('Advance item designation'),
+		designation: z
+			.string()
+			.optional()
+			.describe(
+				'Advance item designation. Left out, Evoliz uses Acompte sur Devis n°{numéro de devis}.',
+			),
 		amount: z
 			.number()
 			.describe(
@@ -9658,6 +10794,7 @@ export const evolizEndpointInputSchemas = {
 		quoteid: segment.describe('Quote Id'),
 		to: z
 			.array(email)
+			.min(1)
 			.max(15)
 			.describe(
 				'Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company.',
@@ -9695,7 +10832,9 @@ export const evolizEndpointInputSchemas = {
 		signature: z
 			.boolean()
 			.optional()
-			.describe('Send signature of your company in the email'),
+			.describe(
+				'Send signature of your company in the email. Left out, Evoliz uses true.',
+			),
 		contact: z
 			.strictObject({
 				civility: z.string().optional().describe('Contact client civility'),
@@ -9716,9 +10855,9 @@ export const evolizEndpointInputSchemas = {
 		deliveryid: segment.describe('Delivery id'),
 		show_items_extended: z
 			.boolean()
-			.optional()
+			.default(true)
 			.describe(
-				'Indicate whether to include items of types text and sub_total in the items field.',
+				'true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false.',
 			),
 	}),
 	'deliveries.replace': z.strictObject({
@@ -9809,7 +10948,7 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether the prices includes vat or not. When true, VAT is computed per VAT rate from the amounts including VAT (base excluding VAT = total including VAT / (1 + vat_rate / 100), rounded once; VAT = total including VAT - base), the rounding cent being spread over the lines, so a line amount excluding VAT may differ by 0.01 from its own ratio and its unit price excluding VAT is derived from it.',
+				'true when unit_price includes VAT, false when not. Left out, Evoliz uses false.',
 			),
 		analyticid: z
 			.number()
@@ -9829,7 +10968,7 @@ export const evolizEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Indicate whether to include sale general conditions in the document PDF or not',
+				'Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false.',
 			),
 		templateid: z.number().int().optional().describe('Template ID'),
 		number_packages: z
@@ -9848,22 +10987,54 @@ export const evolizEndpointInputSchemas = {
 				z.union([
 					z.strictObject({
 						type: z.enum(['article']),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						quantity: z.number(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0),
-						weight: z.number().nullable().optional(),
+						reference: z.string().optional().describe('Article reference'),
+						designation: z.string().optional().describe('Article designation'),
+						quantity: z.number().describe('Quantity'),
+						unit: z.string().optional().describe('Unit code'),
+						unit_price: z
+							.number()
+							.min(0)
+							.describe(
+								'Price of one. Without VAT, unless prices_include_vat is true.',
+							),
+						weight: z
+							.number()
+							.nullable()
+							.optional()
+							.describe('Weight per unit (optional)'),
 					}),
 					z.strictObject({
 						type: z.enum(['article']),
-						articleid: z.number().int(),
-						quantity: z.number(),
-						reference: z.string().optional(),
-						designation: z.string().optional(),
-						unit: z.string().optional(),
-						unit_price: z.number().min(0).optional(),
-						weight: z.number().nullable().optional(),
+						articleid: z.number().int().describe('Article ID to link to'),
+						quantity: z.number().describe('Quantity'),
+						reference: z
+							.string()
+							.optional()
+							.describe(
+								'Article reference (optional, overrides article reference)',
+							),
+						designation: z
+							.string()
+							.optional()
+							.describe(
+								'Article designation (optional, overrides article designation)',
+							),
+						unit: z
+							.string()
+							.optional()
+							.describe('Unit code (optional, overrides article unit)'),
+						unit_price: z
+							.number()
+							.min(0)
+							.optional()
+							.describe(
+								"Price of one. Without VAT, unless prices_include_vat is true. Left out, the article's own counts.",
+							),
+						weight: z
+							.number()
+							.nullable()
+							.optional()
+							.describe('Weight per unit (optional, overrides article weight)'),
 					}),
 					textItemInput,
 				]),
@@ -9880,6 +11051,7 @@ export const evolizEndpointInputSchemas = {
 		deliveryid: segment.describe('Delivery Id'),
 		to: z
 			.array(email)
+			.min(1)
 			.max(15)
 			.describe(
 				'Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company.',
@@ -9917,7 +11089,9 @@ export const evolizEndpointInputSchemas = {
 		signature: z
 			.boolean()
 			.optional()
-			.describe('Send signature of your company in the email'),
+			.describe(
+				'Send signature of your company in the email. Left out, Evoliz uses true.',
+			),
 		contact: z
 			.strictObject({
 				civility: z.string().optional().describe('Contact client civility'),
@@ -9962,7 +11136,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -10172,7 +11346,9 @@ export const evolizEndpointInputSchemas = {
 					'custom',
 				])
 				.optional()
-				.describe('Events period'),
+				.describe(
+					'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+				),
 			date_min: z
 				.string()
 				.optional()
@@ -10207,46 +11383,51 @@ export const evolizEndpointInputSchemas = {
 	'settings.getDocumentNumbers': z.strictObject({
 		documentType: segment.describe('Document type'),
 	}),
-	'settings.setDocumentNumbers': z.strictObject({
-		documentType: segment.describe('Document type'),
-		prefix: z
-			.string()
-			.max(3)
-			.optional()
-			.describe(
-				'The prefix for the document number. Only letters, numbers, hyphens (-), plus signs (+), and underscores (_) are allowed.',
-			),
-		year_separator: z
-			.enum(['-', '_', '+'])
-			.optional()
-			.describe(
-				'The separator for the year in the document number. Only hyphen (-), underscore (_) and plus sign (+) are allowed.',
-			),
-		month_separator: z
-			.enum(['-', '_', '+'])
-			.optional()
-			.describe(
-				'The separator for the month in the document number. Only hyphen (-), underscore (_) and plus sign (+) are allowed.',
-			),
-		counter: z
-			.number()
-			.int()
-			.optional()
-			.describe('The starting counter for the document number.'),
-		length: z
-			.number()
-			.int()
-			.min(1)
-			.max(30)
-			.optional()
-			.describe('The total length of the document number.'),
-		mode: z
-			.enum(['a', 'r', 'n'])
-			.optional()
-			.describe(
-				'The mode of the document number generation (monthly, yearly..). See Document numbers modes list for details',
-			),
-	}),
+	'settings.setDocumentNumbers': z
+		.strictObject({
+			documentType: segment.describe('Document type'),
+			prefix: z
+				.string()
+				.max(3)
+				.optional()
+				.describe(
+					'The prefix for the document number. Only letters, numbers, hyphens (-), plus signs (+), and underscores (_) are allowed.',
+				),
+			year_separator: z
+				.enum(['-', '_', '+'])
+				.optional()
+				.describe(
+					'The separator for the year in the document number. Only hyphen (-), underscore (_) and plus sign (+) are allowed.',
+				),
+			month_separator: z
+				.enum(['-', '_', '+'])
+				.optional()
+				.describe(
+					'The separator for the month in the document number. Only hyphen (-), underscore (_) and plus sign (+) are allowed.',
+				),
+			counter: z
+				.number()
+				.int()
+				.optional()
+				.describe('The starting counter for the document number.'),
+			length: z
+				.number()
+				.int()
+				.min(1)
+				.max(30)
+				.optional()
+				.describe('The total length of the document number.'),
+			mode: z
+				.enum(['a', 'r', 'n'])
+				.optional()
+				.describe(
+					'The mode of the document number generation (monthly, yearly..). See Document numbers modes list for details',
+				),
+		})
+		.refine(
+			(value) => Object.keys(value).length > 1,
+			'Give at least one value to change',
+		),
 	'documentTemplates.list': z.strictObject({
 		per_page: z
 			.number()
@@ -10314,7 +11495,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -10426,7 +11607,7 @@ export const evolizEndpointInputSchemas = {
 			.enum(['asc', 'desc'])
 			.optional()
 			.describe(
-				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending',
+				'Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc.',
 			),
 		page: z
 			.number()
@@ -10603,7 +11784,9 @@ export const evolizEndpointInputSchemas = {
 				'vatperiod',
 			])
 			.optional()
-			.describe('Cash entries period'),
+			.describe(
+				'Which dates to look at. Left out, Evoliz takes the default period of the account.',
+			),
 		page: z
 			.number()
 			.int()
@@ -10625,22 +11808,61 @@ export const evolizEndpointInputSchemas = {
 						classifications: z
 							.array(
 								z.strictObject({
-									sale_classificationid: z.number().int().optional(),
-									vat_rate: z.number().optional(),
-									total_vat_include: z.number().optional(),
+									sale_classificationid: z
+										.number()
+										.int()
+										.optional()
+										.describe('Sale classification Id'),
+									vat_rate: z.number().optional().describe('Vat rate'),
+									total_vat_include: z
+										.number()
+										.optional()
+										.describe('Total amount of the entry including vat'),
 								}),
 							)
-							.optional(),
+							.optional()
+							.describe(
+								'Sale classification entries, the sale_classificationid, vat_rate and total_vat_include fields must be present together',
+							),
 						payments: z
 							.strictObject({
 								invoices: z
-									.array(z.strictObject({ id: id, amount: z.number() }))
-									.optional(),
+									.array(
+										z.strictObject({
+											id: id.describe(
+												'The invoice to pay Id, the invoice should not be already paid.',
+											),
+											amount: z
+												.number()
+												.describe(
+													'Payment amount (cannot be greater than invoice left to pay)',
+												),
+										}),
+									)
+									.optional()
+									.describe(
+										'Payments on invoices, you need the sale_invoice scope in order to create payments on invoices.',
+									),
 								advances: z
-									.array(z.strictObject({ id: id, amount: z.number() }))
-									.optional(),
+									.array(
+										z.strictObject({
+											id: id.describe(
+												'The advance to pay Id, the advance should not be already paid.',
+											),
+											amount: z
+												.number()
+												.describe(
+													'Payment amount (partiel payment is not allowed on advance)',
+												),
+										}),
+									)
+									.optional()
+									.describe(
+										'Payments on advances, you need the sale_advance scope in order to create payments on advances.',
+									),
 							})
-							.optional(),
+							.optional()
+							.describe('Payments entries.'),
 					})
 					.optional()
 					.describe(
@@ -10649,8 +11871,13 @@ export const evolizEndpointInputSchemas = {
 				paytypes: z
 					.array(
 						z.strictObject({
-							id: id.optional(),
-							amount: z.number().optional(),
+							id: id
+								.optional()
+								.describe('Paytype Id, it must be unique in the array'),
+							amount: z
+								.number()
+								.optional()
+								.describe('The paytype entry amount'),
 						}),
 					)
 					.optional()
@@ -10663,16 +11890,40 @@ export const evolizEndpointInputSchemas = {
 		buys: z
 			.array(
 				z.strictObject({
-					supplierid: z.number().int(),
-					total_vat_include: z.number(),
-					external_document_number: z.string().optional(),
-					analyticid: z.number().int().optional(),
-					items: z.array(
-						z.strictObject({
-							classificationid: z.number().int().optional(),
-							total_vat_exclude: z.number(),
-						}),
-					),
+					supplierid: z
+						.number()
+						.int()
+						.describe("The supplier's id to attach the buy to."),
+					total_vat_include: z
+						.number()
+						.describe('The buy total including vat.'),
+					external_document_number: z
+						.string()
+						.optional()
+						.describe('External document number written on the document.'),
+					analyticid: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'Analytic axis id, this field is accepted only when analytic option is enabled, required if buy is checked in analytic configuration. Multiple analytics are not supported yet from the API.',
+						),
+					items: z
+						.array(
+							z.strictObject({
+								classificationid: z
+									.number()
+									.int()
+									.optional()
+									.describe('Purchase classification id.'),
+								total_vat_exclude: z
+									.number()
+									.describe('Item total excluding vat.'),
+							}),
+						)
+						.describe(
+							'Buy items, the total of all total_vat_exclude must be less than or equal total_vat_include, both totals being rounded to two decimals before the comparison. It must also be higher than 0, except when total_vat_include, limited to two decimals, is equal to 0: a buy totalling 0 including vat is accepted whatever its items, and the vat rate check is disabled.',
+						),
 				}),
 			)
 			.optional()
@@ -10680,10 +11931,27 @@ export const evolizEndpointInputSchemas = {
 		paytypes_deposits: z
 			.array(
 				z.strictObject({
-					id: id.optional(),
-					amount: z.number().optional(),
-					cost: z.number().optional(),
-					cost_vat: z.number().optional(),
+					id: id
+						.optional()
+						.describe('Paytype Id, it must be unique in the array'),
+					amount: z
+						.number()
+						.optional()
+						.describe(
+							'The paytype deposit amount, the amount must be less than or equal the paytype balance + the entered amount for the same paytype in the sales.paytypes array.',
+						),
+					cost: z
+						.number()
+						.optional()
+						.describe(
+							'The paytype deposit cost, required if the paytype has fees',
+						),
+					cost_vat: z
+						.number()
+						.optional()
+						.describe(
+							'The paytype deposit cost vat, required if the paytype has fees',
+						),
 				}),
 			)
 			.optional()
@@ -10692,8 +11960,11 @@ export const evolizEndpointInputSchemas = {
 			.strictObject({
 				cash_contribution: z
 					.strictObject({
-						amount: z.number().optional(),
-						comment: z.string().optional(),
+						amount: z.number().optional().describe('Cash contribution amount'),
+						comment: z
+							.string()
+							.optional()
+							.describe('Cash contribution comment'),
 					})
 					.optional()
 					.describe(
@@ -10706,7 +11977,9 @@ export const evolizEndpointInputSchemas = {
 						'Cash difference (difference between the theoretical cash sale and the actual cash sale)',
 					),
 				cash_disbursement: z
-					.strictObject({ amount: z.number().optional() })
+					.strictObject({
+						amount: z.number().optional().describe('Cash disbursement amount'),
+					})
 					.optional()
 					.describe('Cash disbursement (cash output apart buys)'),
 			})
@@ -10734,7 +12007,9 @@ export const evolizEndpointInputSchemas = {
 		signature: z
 			.boolean()
 			.optional()
-			.describe('Add signature of your company in the recovery body'),
+			.describe(
+				'Add signature of your company in the recovery body. Left out, Evoliz uses true.',
+			),
 		comment: z
 			.string()
 			.optional()
@@ -10744,6 +12019,7 @@ export const evolizEndpointInputSchemas = {
 		recoveryid: segment.describe('Recovery ID'),
 		to: z
 			.array(email)
+			.min(1)
 			.max(15)
 			.describe(
 				'Array of email recipients address (maximum 15), when in demo mode you are only allowed to send email to the email address of the authenticated company.',

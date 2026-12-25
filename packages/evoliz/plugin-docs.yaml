@@ -31,8 +31,9 @@ overviewNote: 'In Evoliz, open Applications, then Available Connectors, and enab
 
 
   Lists have 15 rows on a page, or up to 100 with per_page. Read the next one with page; meta.last_page says how
-  many there are. Invoices, credit notes and sale orders are listed for the default period of the account unless
-  you give period, so a missing one can be outside it.
+  many there are. Lists of documents, payments, purchases, bank lines and events cover only the default period of
+  the account unless you give period, so a missing one can be outside it. The journals and the turnover always ask
+  for a period.
 
 
   An invoice starts as a draft. invoices.finalize gives it its number, and after that it can only be corrected with
@@ -43,6 +44,11 @@ overviewNote: 'In Evoliz, open Applications, then Available Connectors, and enab
 
   Amounts and prices are in euros unless a document has another currency. VAT rates, payment types and payment terms
   differ per account: read them with settings.listVatRates, settings.listPaymentTypes and settings.listPaymentTerms.
+
+
+  Replies hold the IBAN and BIC of the company, its clients and its suppliers where Evoliz shows them. With the
+  webdoc link of a document its client can view and pay it, so replies show only that there is one: sendByEmail
+  brings it to the client.
 
 
   Evoliz allows 100 calls a minute. It has no webhooks, so this plugin has no events.
@@ -346,7 +352,7 @@ apiExamples:
         unit: U
         unit_price: 100.0
         vat_rate: 20.0
-        rebate: 25
+        rebate: 10%
         sale_classificationid: 25
         purchase_unit_price_vat_exclude: 25
   advances.list:
@@ -531,6 +537,7 @@ apiExamples:
   supplierOrders.get:
     args:
       orderid: 9002
+      show_items_extended: true
   supplierOrders.replace:
     args:
       orderid: 9002
@@ -596,6 +603,7 @@ apiExamples:
   receipts.get:
     args:
       receiptid: 807
+      show_items_extended: true
   receipts.replace:
     args:
       receiptid: 807
@@ -636,7 +644,8 @@ apiExamples:
   reports.listOverdueBills:
     args: {}
   reports.getTurnover:
-    args: {}
+    args:
+      period: lastmonth
   journals.getTrialBalance:
     args:
       period: custom
@@ -685,6 +694,7 @@ apiExamples:
   invoices.get:
     args:
       invoiceid: 24459
+      show_items_extended: true
   invoices.replace:
     args:
       invoiceid: 24459
@@ -795,6 +805,7 @@ apiExamples:
   credits.get:
     args:
       creditid: 24460
+      show_items_extended: true
   credits.replace:
     args:
       creditid: 24460
@@ -837,6 +848,7 @@ apiExamples:
   advances.get:
     args:
       advanceid: 24461
+      show_items_extended: true
   advances.credit:
     args:
       advanceid: 24461
@@ -1002,6 +1014,7 @@ apiExamples:
   saleOrders.get:
     args:
       orderid: 9002
+      show_items_extended: true
   saleOrders.replace:
     args:
       orderid: 9002
@@ -1123,6 +1136,7 @@ apiExamples:
   quotes.get:
     args:
       quoteid: 9001
+      show_items_extended: true
   quotes.replace:
     args:
       quoteid: 9001
@@ -1200,6 +1214,7 @@ apiExamples:
   deliveries.get:
     args:
       deliveryid: 9003
+      show_items_extended: true
   deliveries.replace:
     args:
       deliveryid: 9003
@@ -1303,6 +1318,7 @@ apiExamples:
   settings.setDocumentNumbers:
     args:
       documentType: invoice
+      prefix: F
   documentTemplates.list:
     args: {}
   documentTemplates.get:

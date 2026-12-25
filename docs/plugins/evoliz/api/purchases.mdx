@@ -13,7 +13,7 @@ Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every opera
 
 `purchases.create`
 
-Record a purchase from a supplier.
+Record a purchase from a supplier. Evoliz has no call to change or delete a purchase, so look for it first.
 
 **Risk:** `write`
 
@@ -463,7 +463,7 @@ await corsair.evoliz.api.purchases.get({ buyid: 805 });
 
 `purchases.list`
 
-List purchases.
+List purchases. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
 
 **Risk:** `read`
 
@@ -484,18 +484,18 @@ await corsair.evoliz.api.purchases.list({ period: 'custom', date_min: '2027-01-0
 | `billable` | `boolean` | No | Buy is billable or not |
 | `classificationid` | `number` | No | Buy classification id |
 | `status` | `create \| inpayment \| prepare \| voucher \| paid \| match \| nopaid \| unpaid \| locked \| vat` | No | Buy's status |
-| `amount_min` | `number` | No | Minimun amount (require amount_max parameter) |
-| `amount_max` | `number` | No | Maximum amount (require amount_min parameter) |
-| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
+| `amount_min` | `number` | No | Lowest total. Without VAT, unless amount_type is vat_include. |
+| `amount_max` | `number` | No | Highest total. Without VAT, unless amount_type is vat_include. |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude. |
 | `search` | `string` | No | Search param |
-| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Buys period |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
 | `date_min` | `string` | No | First day. It needs date_max and period custom. |
 | `date_max` | `string` | No | Last day. It needs date_min and period custom. |
 | `paytypeid` | `number` | No | Payment method id |
 | `analyticid` | `number` | No | Analytic axis id |
 | `supplier_pay` | `boolean` | No | Supplier Pay initialized on buys or not. |
 | `sort_by` | `buyid \| e_invoicing_status` | No | Sort the response by the given field, if not given the collection is sorted by documentdate descendantly. Sorting by e_invoicing_status orders the buys without e-invoicing status first, then received, refused and cashed. |
-| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
 | `document_type` | `buy \| expense_report` | No | Document type |
 | `source` | `web \| email \| scan \| portal \| mobile \| api \| ext \| pa` | No | Keep only the documents ingested through the given channel, read from the reception box document they were created from. Use pa to keep only the electronic invoices received from the Plateforme Agréée. |
 | `e_invoicing_status` | `received \| refused \| cashed` | No | Keep only the documents carrying the given e-invoicing status. Documents that were not received from the Plateforme Agréée never match. |

@@ -54,7 +54,7 @@ await corsair.evoliz.api.clients.create({
 | `business_number` | `string` | No | Client business Number (SIRET). Required (14 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. For public administrations the SIRET is required in every case. |
 | `business_identification_number` | `string` | No | Client business identification Number (SIREN). Required (9 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. |
 | `vat_number` | `string` | No | Client intra-community VAT number Set the 'N/C' if Not Concerned, Not Known or Not Communicated, if current user is located in FR-DOM-TOM this field can be required. |
-| `custom_fields` | `object` | No | Client custom fields. Fields will be validated according to your custom fields settings : - Only exportable custom fields are allowed - Fields that are not required are nullable - Fields are required if you have checked the required option - Dates must be given in Y-m-d format - For list type the value must be one of the values specified in your custom field settings - Checkboxes must be boolean type - Integer must be integer - Decimal… |
+| `custom_fields` | `Record<string, JsonValue>` | No | Your own custom fields: each name is the hash of the field's id, as it stands in the custom field settings of Evoliz and in the custom_fields of a get. Fields marked as required there are required here. Dates as 2027-06-01, yes or no as true or false. |
 
 <AccordionGroup>
 <Accordion title="address full type">
@@ -88,16 +88,6 @@ await corsair.evoliz.api.clients.create({
   vat_exoneration_other_reason?: string | null,
   analyticid?: number,
   rebate_percent?: number
-}
-```
-</Accordion>
-
-<Accordion title="custom_fields full type">
-
-```text
-{
-  custom_field_api?: JsonValue,
-  custom_field_api2?: JsonValue
 }
 ```
 </Accordion>
@@ -241,16 +231,10 @@ await corsair.evoliz.api.clients.create({
 <Accordion title="custom_fields full type">
 
 ```text
-{
-  custom_field_api?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null,
-  custom_field_api2?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null
-} | null
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -344,10 +328,7 @@ await corsair.evoliz.api.clients.createMany({
   business_number?: string,
   business_identification_number?: string,
   vat_number?: string,
-  custom_fields?: {
-    custom_field_api?: JsonValue,
-    custom_field_api2?: JsonValue
-  }
+  custom_fields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -473,16 +454,10 @@ await corsair.evoliz.api.clients.createMany({
     comment?: string | number | null,
     stampdate?: string | number | null,
     enabled?: boolean | number | string | null,
-    custom_fields?: {
-      custom_field_api?: {
-        label?: string | number | null,
-        value?: string | number | null
-      } | null,
-      custom_field_api2?: {
-        label?: string | number | null,
-        value?: string | number | null
-      } | null
-    } | null
+    custom_fields?: Record<string, {
+      label?: string | number | null,
+      value?: JsonValue | null
+    } | null> | null
   } | null,
   error?: string | number | null,
   message?: Record<string, (string | number)[]> | null
@@ -651,16 +626,10 @@ await corsair.evoliz.api.clients.get({ clientid: 311 });
 <Accordion title="custom_fields full type">
 
 ```text
-{
-  custom_field_api?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null,
-  custom_field_api2?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null
-} | null
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -694,7 +663,7 @@ await corsair.evoliz.api.clients.list({});
 | `code` | `string` | No | Filter clients with client code identifier |
 | `type` | `part \| pro \| gov` | No | Filter clients by their type |
 | `sort_by` | `clientid` | No | Sort the response by the given field, if not given the collection is sorted by name ascendantly. |
-| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -830,16 +799,10 @@ await corsair.evoliz.api.clients.list({});
   comment?: string | number | null,
   stampdate?: string | number | null,
   enabled?: boolean | number | string | null,
-  custom_fields?: {
-    custom_field_api?: {
-      label?: string | number | null,
-      value?: string | number | null
-    } | null,
-    custom_field_api2?: {
-      label?: string | number | null,
-      value?: string | number | null
-    } | null
-  } | null
+  custom_fields?: Record<string, {
+    label?: string | number | null,
+    value?: JsonValue | null
+  } | null> | null
 }[]
 ```
 </Accordion>
@@ -1021,16 +984,10 @@ await corsair.evoliz.api.clients.setBilling({ clientid: 311, default_addressing_
 <Accordion title="custom_fields full type">
 
 ```text
-{
-  custom_field_api?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null,
-  custom_field_api2?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null
-} | null
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1298,16 +1255,10 @@ await corsair.evoliz.api.clients.update({ clientid: 311, phone: '+33612345678' }
 <Accordion title="custom_fields full type">
 
 ```text
-{
-  custom_field_api?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null,
-  custom_field_api2?: {
-    label?: string | number | null,
-    value?: string | number | null
-  } | null
-} | null
+Record<string, {
+  label?: string | number | null,
+  value?: JsonValue | null
+} | null> | null
 ```
 </Accordion>
 </AccordionGroup>

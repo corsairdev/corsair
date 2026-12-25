@@ -79,13 +79,13 @@ await corsair.evoliz.api.saleOrders.create({
 | `term` | `object` | Yes | Sale order condition information |
 | `vat_exoneration` | `number \| string` | No | VAT exoneration reason code, only accepted when vat exoneration option is enabled on the company, must be one of the vat exoneration reasons codes. If not provided, defaults to the company's setting. On a company that enabled electronic invoicing, an invoice or a credit carrying at least one article line without vat_rate must carry this reason, otherwise the request is rejected with a 400. |
 | `vat_exoneration_other_reason` | `string \| null` | No | Custom vat exoneration reason, only accepted when vat_exoneration is other |
-| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `prices_include_vat` | `boolean` | No | true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Retention information (requires retention to be enabled in company settings) |
 | `bonuses` | `object[]` | No | Post-VAT deductions (bonuses) applied to the sale order. Maximum 3 bonuses per sale order. The total sum of all bonuses amounts cannot exceed the sale order's net to pay amount (before bonuses are applied). |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if sale order is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Sale order items |
 
@@ -496,7 +496,7 @@ await corsair.evoliz.api.saleOrders.createAdvance({ orderid: 9002, documentdate:
 | `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X |
 | `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not, when not given the sale order value is used |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type. Inherited from the source sale order when omitted, or overridden with an explicit value. When the sale order carries no business process, the default nature configured in the company settings (Evoliz: Paramètres) is applied instead. |
-| `designation` | `string` | No | Advance item designation |
+| `designation` | `string` | No | Advance item designation. Left out, Evoliz uses Acompte sur Commande n°&#123;numéro de document&#125;. |
 | `amount` | `number` | Yes | Advance item amount including VAT, less than the sale order left to pay amount and greater than 0. It is split by VAT rate of the sale order lines, one advance line per rate: the amount excluding VAT of each line, which is also its unit price, is rounded to the cent and its VAT is the difference. |
 
 
@@ -816,7 +816,7 @@ Get one sale order with its lines.
 **Risk:** `read`
 
 ```ts
-await corsair.evoliz.api.saleOrders.get({ orderid: 9002 });
+await corsair.evoliz.api.saleOrders.get({ orderid: 9002, show_items_extended: true });
 ```
 
 **Input**
@@ -824,7 +824,7 @@ await corsair.evoliz.api.saleOrders.get({ orderid: 9002 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orderid` | `string \| number` | Yes | Order id |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `show_items_extended` | `boolean` | No | true (the default here) also gives text and subtotal lines. Evoliz leaves them out when false. |
 
 
 
@@ -1898,7 +1898,7 @@ await corsair.evoliz.api.saleOrders.invoiceProgress({
 
 `saleOrders.list`
 
-List sale orders. Without period, only those of the default period of the account may be shown.
+List sale orders. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
 
 **Risk:** `read`
 
@@ -1917,18 +1917,18 @@ await corsair.evoliz.api.saleOrders.list({ period: 'custom', date_min: '2027-01-
 | `paytypeid` | `number` | No | Payment method id |
 | `analyticid` | `number` | No | Analytic axis id |
 | `status` | `filled \| create \| sent \| reject \| accept \| wait \| delivery \| invoice \| close \| noinvoice \| nopack \| recovery \| all` | No | Order's status |
-| `amount_min` | `number` | No | Minimun amount (require amount_max parameter) |
-| `amount_max` | `number` | No | Maximum amount (require amount_min parameter) |
-| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. |
-| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Orders period |
+| `amount_min` | `number` | No | Lowest total. Without VAT, unless amount_type is vat_include. |
+| `amount_max` | `number` | No | Highest total. Without VAT, unless amount_type is vat_include. |
+| `amount_type` | `vat_include \| vat_exclude` | No | Set vat type to filter with amount_min and amount_max parameter. Left out, Evoliz uses vat_exclude. |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
 | `date_min` | `string` | No | First day. It needs date_max and period custom. |
 | `date_max` | `string` | No | Last day. It needs date_min and period custom. |
 | `search` | `string` | No | Search parameter |
 | `enabled` | `boolean` | No | Filter active / inactive client orders |
 | `document_number` | `string` | No | Filter the response by document_number, this filter performs strict comparison. |
 | `sort_by` | `orderid` | No | Sort the response by the given field. |
-| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending |
-| `show_items_extended` | `boolean` | No | Indicate whether to include items of types text and sub_total in the items field. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
+| `show_items_extended` | `boolean` | No | true also gives text and subtotal lines. Left out, Evoliz leaves them out. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -2188,7 +2188,7 @@ await corsair.evoliz.api.saleOrders.list({ period: 'custom', date_min: '2027-01-
 
 `saleOrders.replace`
 
-Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included.
+Replace a sale order. Send every value you want to keep: what you send takes the place of the whole document, lines included. From the get, send unit_price_vat_exclude of a line as its unit_price, with prices_include_vat false, and send the text and subtotal lines too. The get does not show prices_include_vat, business_process, include_sale_general_conditions, contactid or global_rebate: without include_sale_general_conditions the general conditions (CGV) drop off the PDF. Left out, business_process stays as it is.
 
 **Risk:** `destructive`
 
@@ -2253,13 +2253,13 @@ await corsair.evoliz.api.saleOrders.replace({
 | `comment` | `string \| null` | No | Comments on the sale order with html |
 | `additional_information` | `string \| null` | No | Additional information printed at the top right of the document PDF, html allowed, never included in the Factur-X; omitting it clears the stored value |
 | `term` | `object` | Yes | Sale order condition information |
-| `prices_include_vat` | `boolean` | No | Indicate whether the prices includes vat or not, this applies to fields items..unit_price, items..rebate and global_rebate. |
-| `global_rebate` | `number \| string` | No | Global rebate to apply on the document total. Can be a fixed amount or a percentage. |
+| `prices_include_vat` | `boolean` | No | true when unit_price, rebate and an amount in global_rebate include VAT, false when not. Left out, Evoliz uses false. |
+| `global_rebate` | `number \| string` | No | Rebate on the whole document: the number 10 is an amount, "10%" is a percentage. |
 | `retention` | `object` | No | Retention information (requires retention to be enabled in company settings) |
 | `bonuses` | `object[]` | No | Post-VAT deductions (bonuses) applied to the sale order. Maximum 3 bonuses per sale order. The total sum of all bonuses amounts cannot exceed the sale order's net to pay amount (before bonuses are applied). |
 | `analyticid` | `number` | No | Analytic axis id, this field is accepted only when analytic option is enabled, required if sale order is checked in analytic configuration. Multiple analytics are not supported yet from the API. |
 | `business_process` | `goods \| services \| mixed \| null` | No | Business process type associated with the document (FR: nature des opérations). On creation, when the field is omitted, the default nature configured in the company settings (Evoliz: Paramètres) is applied, taking the professional or the private individual default according to the client (or, on a quote, the prospect) type. |
-| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not |
+| `include_sale_general_conditions` | `boolean` | No | Indicate whether to include sale general conditions in the document PDF or not. Left out, Evoliz uses false. |
 | `templateid` | `number` | No | Template ID |
 | `items` | `object[]` | Yes | Sale order items |
 
