@@ -1,0 +1,180 @@
+---
+title: "Digistore24 API: Service Proofs"
+sidebarTitle: "Service Proofs"
+description: "Digistore24 API reference for Service Proofs: 3 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`serviceProofs.answer`
+
+Answer a proof request: send proof that the service was delivered, or accept the refund with exec_refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.serviceProofs.answer({
+	service_proof_id: 77,
+	data: { request_status: 'proof_provided', message: 'Session held on 4 November' },
+	files: [{ url: 'https://example.org/proof.pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_proof_id` | `string \| number` | Yes | The ID of the service proof request to update |
+| `data` | `object` | Yes | — |
+| `files` | `object[]` | No | Array of files that serve as proof of service delivery |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request_status: proof_provided | exec_refund,
+  message?: string
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  url: string,
+  filename?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`serviceProofs.get`
+
+Get one request to prove a delivered service.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.serviceProofs.get({ service_proof_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_proof_id` | `string \| number` | Yes | Numeric ID of the service proof request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_proof_request` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_proof_request full type">
+
+```text
+{
+  id?: string | number | null,
+  purchase_id?: string | number | null,
+  status?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  due_date?: string | number | boolean | null,
+  notes?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`serviceProofs.list`
+
+List requests to prove that a service was delivered.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.serviceProofs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Search criteria for filtering requests |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  purchase_id?: string | number,
+  product_id?: string | number,
+  delivery_type?: digital | shipping | service | event | download,
+  approval_status?: new | pending | approved | rejected,
+  request_status?: pending | proof_provided | exec_refund
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  purchase_id?: string | number | null,
+  product_id?: string | number | null,
+  delivery_type?: string | number | boolean | null,
+  approval_status?: string | number | boolean | null,
+  request_status?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  modified_at?: string | number | boolean | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
