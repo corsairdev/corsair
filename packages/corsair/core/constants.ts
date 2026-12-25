@@ -795,6 +795,7 @@ export const BaseProviders = [
 	'meraki',
 	'metricool',
 	'nifty',
+	'officernd',
 	'novu',
 	'onepagecrm',
 	'onfleet',
@@ -2693,6 +2694,7 @@ export const ProviderDisplayNames = {
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
 	nifty: 'Nifty',
+	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
 	onfleet: 'Onfleet',
@@ -4598,6 +4600,7 @@ export type AllProviders =
 	| 'meraki'
 	| 'metricool'
 	| 'nifty'
+	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
 	| 'onfleet'

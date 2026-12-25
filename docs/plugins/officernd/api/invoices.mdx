@@ -1,0 +1,1479 @@
+---
+title: "OfficeRnD Flex API: Invoices"
+sidebarTitle: "Invoices"
+description: "OfficeRnD Flex API reference for Invoices: 10 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allocateCredit
+
+`invoices.allocateCredit`
+
+Use a credit note or overpayment to pay an invoice. paymentId is the credit, target the invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.invoices.allocateCredit({ paymentId: 'abc123', target: '6780f1ba3a4b5c6d7e8f9a0b', amount: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string \| number` | Yes | overpayment/credit note id |
+| `target` | `string` | Yes | If payment is an invoice, a reference to the credit note, sourcing the credit. If payment is a credit note, a reference to the invoice the credit is allocated to. |
+| `amount` | `number` | Yes | The allocated amount. |
+| `accounting` | `object` | No | The accounting data for the allocation. |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string,
+  providerId?: string | number,
+  externalOrgId?: string | number,
+  deepLink?: string,
+  lastSync?: string,
+  error?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `taxType` | `string \| number \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `processingFeeLine` | `object \| null` | No | — |
+| `taxAmounts` | `object[] \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `payableAmount` | `number \| string \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `paidAmount` | `number \| string \| null` | No | — |
+| `pendingAmount` | `number \| string \| null` | No | — |
+| `allocatedAmount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencyConversionRate` | `number \| string \| null` | No | — |
+| `isFailed` | `boolean \| number \| string \| null` | No | — |
+| `isPaid` | `boolean \| number \| string \| null` | No | — |
+| `isSent` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `chargeMethod` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  _id?: string | number | null,
+  target?: string | number | null,
+  amount?: number | string | null,
+  documentType?: string | number | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingFeeLine full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAmounts full type">
+
+```text
+{
+  percent?: number | string | null,
+  total?: number | string | null,
+  taxRate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`invoices.count`
+
+Count invoices, credit notes and overpayments.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.invoices.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOverpayment
+
+`invoices.createOverpayment`
+
+Record an overpayment of a member or company. It counts as money they have with you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.invoices.createOverpayment({
+	date: '2027-06-01T00:00:00Z',
+	location: '603dfbc260f4054084125d36',
+	lines: [{ unitPrice: 100, quantity: 1, description: 'Paid twice' }],
+	member: '603dfbc260f4054084125d33',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The issue date of the overpayment. |
+| `location` | `string \| number` | Yes | A reference to the location the overpayment is issued for. |
+| `lines` | `object[]` | Yes | The line items of the overpayment. |
+| `member` | `string \| number` | No | A reference to the member the payment is issued for. |
+| `company` | `string \| number` | No | A reference to the company the overpayment is issued for. |
+| `currency` | `string` | No | The currency of the overpayment. |
+| `currencyConversionRate` | `number` | No | The conversion rate for the currency of the payment. If the payment's currency is different from the default currency, this rate will be used to convert the payment amount to the default currency. |
+| `chargeMethod` | `string` | No | The charge method of the overpayment. |
+| `number` | `string` | No | The payment number of the overpayment. |
+| `accounting` | `object` | No | The accounting data of the overpayment. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  unitPrice: number,
+  quantity: number,
+  description: string,
+  location?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string,
+  providerId?: string | number,
+  externalOrgId?: string | number,
+  deepLink?: string,
+  lastSync?: string,
+  error?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `taxType` | `string \| number \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `processingFeeLine` | `object \| null` | No | — |
+| `taxAmounts` | `object[] \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `payableAmount` | `number \| string \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `paidAmount` | `number \| string \| null` | No | — |
+| `pendingAmount` | `number \| string \| null` | No | — |
+| `allocatedAmount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencyConversionRate` | `number \| string \| null` | No | — |
+| `isFailed` | `boolean \| number \| string \| null` | No | — |
+| `isPaid` | `boolean \| number \| string \| null` | No | — |
+| `isSent` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `chargeMethod` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  _id?: string | number | null,
+  target?: string | number | null,
+  amount?: number | string | null,
+  documentType?: string | number | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingFeeLine full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAmounts full type">
+
+```text
+{
+  percent?: number | string | null,
+  total?: number | string | null,
+  taxRate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get one invoice, credit note or overpayment.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.invoices.get({ paymentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string \| number` | Yes | invoice/overpayment/credit note id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `taxType` | `string \| number \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `processingFeeLine` | `object \| null` | No | — |
+| `taxAmounts` | `object[] \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `payableAmount` | `number \| string \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `paidAmount` | `number \| string \| null` | No | — |
+| `pendingAmount` | `number \| string \| null` | No | — |
+| `allocatedAmount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencyConversionRate` | `number \| string \| null` | No | — |
+| `isFailed` | `boolean \| number \| string \| null` | No | — |
+| `isPaid` | `boolean \| number \| string \| null` | No | — |
+| `isSent` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `chargeMethod` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  _id?: string | number | null,
+  target?: string | number | null,
+  amount?: number | string | null,
+  documentType?: string | number | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingFeeLine full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAmounts full type">
+
+```text
+{
+  percent?: number | string | null,
+  total?: number | string | null,
+  taxRate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices, credit notes and overpayments.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by a list of payment ids |
+| `member` | `string \| number` | No | Filter by member id of the payment. |
+| `company` | `string \| number` | No | Filter by company id of the payment. |
+| `dateFrom` | `string` | No | At or after this. |
+| `dateBefore` | `string` | No | Before this. |
+| `dueDateFrom` | `string` | No | At or after this. |
+| `dueDateBefore` | `string` | No | Before this. |
+| `number` | `string` | No | Filter by the document number for the payment. |
+| `location` | `string \| number` | No | Filter by location id of the payment. |
+| `documentType` | `creditNote \| invoice \| overpayment \| paymentCharge` | No | Filter by the type of the document. It could be either invoice, creditNote, or overpayment. If omitted, invoice is assumed. |
+| `status` | `string` | No | Filter by status of the invoice, credit note, or overpayment. |
+| `statusIn` | `string[]` | No | One or more of these. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+| `sort` | `string` | No | Field and direction, such as createdAt:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  number?: string | number | null,
+  documentType?: string | number | null,
+  date?: string | number | null,
+  dueDate?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  location?: string | number | null,
+  reference?: string | number | null,
+  taxType?: string | number | null,
+  allocations?: {
+    _id?: string | number | null,
+    target?: string | number | null,
+    amount?: number | string | null,
+    documentType?: string | number | null,
+    accounting?: {
+      provider?: string | number | null,
+      providerId?: string | number | null,
+      externalOrgId?: string | number | null,
+      deepLink?: string | number | null,
+      lastSync?: string | number | null,
+      error?: string | number | null
+    } | null
+  }[] | null,
+  lines?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  }[] | null,
+  processingFeeLine?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null,
+    convertedAmounts?: {
+      taxPercent?: number | string | null,
+      taxAmount?: number | string | null,
+      price?: number | string | null,
+      discountAmount?: number | string | null,
+      unitPrice?: number | string | null,
+      baseUnitPrice?: number | string | null,
+      subTotal?: number | string | null,
+      baseTotal?: number | string | null,
+      total?: number | string | null
+    } | null,
+    description?: string | number | null,
+    account?: string | number | null,
+    plan?: string | number | null,
+    fee?: string | number | null,
+    location?: string | number | null,
+    membership?: string | number | null,
+    taxRate?: string | number | null,
+    discount?: number | string | null,
+    unitDiscount?: number | string | null,
+    quantity?: number | string | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    addOns?: {
+      name?: string | number | null,
+      unitPrice?: number | string | null,
+      description?: string | number | null
+    } | null,
+    fees?: (string | number)[] | null,
+    memberships?: (string | number)[] | null
+  } | null,
+  taxAmounts?: {
+    percent?: number | string | null,
+    total?: number | string | null,
+    taxRate?: string | number | null
+  }[] | null,
+  subTotal?: number | string | null,
+  amount?: number | string | null,
+  payableAmount?: number | string | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  paidAmount?: number | string | null,
+  pendingAmount?: number | string | null,
+  allocatedAmount?: number | string | null,
+  currency?: string | number | null,
+  currencyConversionRate?: number | string | null,
+  isFailed?: boolean | number | string | null,
+  isPaid?: boolean | number | string | null,
+  isSent?: boolean | number | string | null,
+  status?: string | number | null,
+  chargeMethod?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`invoices.listDocuments`
+
+Get the documents of an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.invoices.listDocuments({ paymentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string \| number` | Yes | invoice/overpayment/credit note id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `templateName` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listEInvoices
+
+`invoices.listEInvoices`
+
+Get the electronic invoices of invoices and credit notes. Give payment for one, or paymentIn for up to ten, not both.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.invoices.listEInvoices({ payment: '603dfbc260f4054084125d36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `string \| number` | No | The id of the invoice or credit note. Use paymentIn for several. |
+| `paymentIn` | `string[]` | No | One or more of these. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number \| null` | No | — |
+| `expiresAt` | `string \| number \| null` | No | — |
+| `included` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  payment?: string | number | null,
+  fileName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`invoices.listPaymentMethods`
+
+List payment methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.invoices.listPaymentMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `(string \| number)[]` | No | Filter by location ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethods` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## setAllocationAccounting
+
+`invoices.setAllocationAccounting`
+
+Replace the accounting details of an allocation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.invoices.setAllocationAccounting({
+	allocationId: 'abc123',
+	paymentId: 'abc123',
+	provider: 'quickbooks',
+	externalOrgId: '456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocationId` | `string \| number` | Yes | Id of the allocated payment |
+| `paymentId` | `string \| number` | Yes | invoice/overpayment/credit note id |
+| `provider` | `string` | Yes | The name of the accounting provider. |
+| `providerId` | `string \| number` | No | The id of the payment in the accounting provider. |
+| `externalOrgId` | `string \| number` | Yes | The organization id in the accounting provider. |
+| `deepLink` | `string` | No | A deep link to the payment in the accounting provider. |
+| `lastSync` | `string` | No | The date of the last sync of the payment with the accounting integration. |
+| `error` | `string` | No | An error message with more details about the reason of the failure. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `taxType` | `string \| number \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `processingFeeLine` | `object \| null` | No | — |
+| `taxAmounts` | `object[] \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `payableAmount` | `number \| string \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `paidAmount` | `number \| string \| null` | No | — |
+| `pendingAmount` | `number \| string \| null` | No | — |
+| `allocatedAmount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencyConversionRate` | `number \| string \| null` | No | — |
+| `isFailed` | `boolean \| number \| string \| null` | No | — |
+| `isPaid` | `boolean \| number \| string \| null` | No | — |
+| `isSent` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `chargeMethod` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  _id?: string | number | null,
+  target?: string | number | null,
+  amount?: number | string | null,
+  documentType?: string | number | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingFeeLine full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAmounts full type">
+
+```text
+{
+  percent?: number | string | null,
+  total?: number | string | null,
+  taxRate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Change the number, accounting details or sent mark of an invoice, credit note or overpayment. Send accounting whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.invoices.update({ paymentId: 'abc123', number: 'INV-0042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string \| number` | Yes | invoice/overpayment/credit note id |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `number` | `string` | No | The new document number of the payment. |
+| `accounting` | `object \| null` | No | The new accounting details, all of them. null disconnects the record from the accounting app. |
+| `isSent` | `boolean` | No | Indicates whether the payment has been sent to the customer. |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string,
+  providerId?: string | number,
+  externalOrgId?: string | number,
+  deepLink?: string,
+  lastSync?: string,
+  error?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `documentType` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `taxType` | `string \| number \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `processingFeeLine` | `object \| null` | No | — |
+| `taxAmounts` | `object[] \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `payableAmount` | `number \| string \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `baseTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `paidAmount` | `number \| string \| null` | No | — |
+| `pendingAmount` | `number \| string \| null` | No | — |
+| `allocatedAmount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencyConversionRate` | `number \| string \| null` | No | — |
+| `isFailed` | `boolean \| number \| string \| null` | No | — |
+| `isPaid` | `boolean \| number \| string \| null` | No | — |
+| `isSent` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `chargeMethod` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  _id?: string | number | null,
+  target?: string | number | null,
+  amount?: number | string | null,
+  documentType?: string | number | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingFeeLine full type">
+
+```text
+{
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  price?: number | string | null,
+  discountAmount?: number | string | null,
+  unitPrice?: number | string | null,
+  baseUnitPrice?: number | string | null,
+  subTotal?: number | string | null,
+  baseTotal?: number | string | null,
+  total?: number | string | null,
+  convertedAmounts?: {
+    taxPercent?: number | string | null,
+    taxAmount?: number | string | null,
+    price?: number | string | null,
+    discountAmount?: number | string | null,
+    unitPrice?: number | string | null,
+    baseUnitPrice?: number | string | null,
+    subTotal?: number | string | null,
+    baseTotal?: number | string | null,
+    total?: number | string | null
+  } | null,
+  description?: string | number | null,
+  account?: string | number | null,
+  plan?: string | number | null,
+  fee?: string | number | null,
+  location?: string | number | null,
+  membership?: string | number | null,
+  taxRate?: string | number | null,
+  discount?: number | string | null,
+  unitDiscount?: number | string | null,
+  quantity?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  addOns?: {
+    name?: string | number | null,
+    unitPrice?: number | string | null,
+    description?: string | number | null
+  } | null,
+  fees?: (string | number)[] | null,
+  memberships?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAmounts full type">
+
+```text
+{
+  percent?: number | string | null,
+  total?: number | string | null,
+  taxRate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
