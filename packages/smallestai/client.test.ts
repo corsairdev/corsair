@@ -1114,6 +1114,11 @@ test.each<[Id, string, object, number]>([
 test('tries again after a short limit, and not when the plan is used up', async () => {
 	for (const [said, maxRetries] of [
 		[{ errors: ['Monthly quota exceeded'] }, 0],
+		[
+			{ error_type: 'rate_limit_exceeded', errors: ['Monthly quota exceeded'] },
+			0,
+		],
+		[{ message: 'Rate limit reached: 500 requests per day' }, 0],
 		[{}, 3],
 		[
 			{

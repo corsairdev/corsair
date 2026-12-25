@@ -9,7 +9,12 @@ type Id = keyof typeof routes;
 
 // What Smallest AI says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
-	// A short wait helps here, unlike with the limits of a plan below.
+	// First, as its error_type can say rate limit as well.
+	[
+		/(daily|monthly|per (day|month))[^.]{0,40}(quota|limit)|(quota|limit)[^.]{0,40}(daily|monthly|per (day|month))/i,
+		'your credits or the limits of your plan are used up',
+	],
+	// A short wait helps here, unlike with the limits of a plan.
 	[
 		/rate.?limit|too many requests|per (second|minute)/i,
 		'too many requests, wait before the next one',
