@@ -439,7 +439,7 @@ export const wikijsEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content',
+					'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content',
 				),
 		})
 		.refine(
@@ -1103,7 +1103,7 @@ export const wikijsEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content',
+				'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content',
 			),
 		description: z
 			.string()
@@ -1280,7 +1280,7 @@ export const wikijsEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content',
+					'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content',
 				),
 			description: z
 				.string()
@@ -1343,7 +1343,7 @@ export const wikijsEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content',
+					'The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content',
 				),
 			description: z
 				.string()
@@ -2319,6 +2319,7 @@ export const wikijsEndpointOutputSchemas = {
 		message: text.nullish(),
 		page: pageReply,
 		rendering: text.nullish(),
+		warning: text.nullish(),
 	}),
 	'pages.publish': z.looseObject({
 		ok: z.literal(true),

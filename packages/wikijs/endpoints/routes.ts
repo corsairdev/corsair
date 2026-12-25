@@ -328,7 +328,7 @@ export const routes = {
 		query: ['path', 'locale'],
 		riskLevel: 'read',
 		description:
-			'Gives the title and HTML of the page at a path. pages.search with this path gives its id.',
+			'Gives the title and HTML of the page at a path. For its id, take the result of pages.search with this exact path and locale, because its path filter also gives the pages that begin with it. A page kept out of the search is in folders.listContents.',
 	},
 	'pages.listTranslations': {
 		method: 'GET',
@@ -359,7 +359,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the text and settings of a page that is a draft. A page in another state is refused. Its title can show in a menu, so only pages.update changes that. Fields left out stay.',
+			'Changes the text and settings of a page that is a draft. A page in another state is refused, and warning tells when someone published it at the same moment. Its title can show in a menu, so only pages.update changes that. Fields left out stay.',
 	},
 	'pages.publish': {
 		method: 'PATCH',
@@ -430,7 +430,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Brings back a deleted page in the state it had, so one that was published is open to readers again. Wiki.js makes its HTML anew, without embeds and styles; when rendering says failed, readers get an empty page until pages.update gives html.',
+			'Brings back a deleted page in the state it had, so one that was published is open to readers again. Wiki.js makes its HTML anew, without embeds and styles; when rendering says failed, readers get an empty page until pages.update gives content and html together.',
 	},
 	'pages.listVersions': {
 		method: 'GET',

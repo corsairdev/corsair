@@ -179,7 +179,16 @@ export async function send(
 	}
 	const { page } = Object(reply);
 	if (!page) return reply;
-	const saved = { ...Object(reply), page: safe(page) };
+	const saved = {
+		...Object(reply),
+		page: safe(page),
+		// Wiki.js takes no condition with a change, so this can only be told.
+		...(id === 'pages.updateDraft' &&
+			page.publishState !== 'draft' && {
+				warning:
+					'This page was published at the same moment, so its readers can see the change. pages.listVersions has the version before.',
+			}),
+	};
 	if (args.content === undefined && id !== 'pages.restore') return saved;
 	if (args.html !== undefined) return { ...saved, rendering: 'given' };
 	// Without this, readers would keep the HTML of the text before. The text is saved already, so a refusal here is told and not thrown.
@@ -187,7 +196,7 @@ export async function send(
 		siteId: args.siteId,
 		pageId: page.id,
 	}).then(
-		() => 'queued',
+		(answer) => (Object(answer).ok === true ? 'queued' : 'failed'),
 		() => 'failed',
 	);
 	return { ...saved, rendering };

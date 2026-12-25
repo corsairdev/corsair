@@ -35,7 +35,7 @@ await corsair.wikijs.api.pages.create({
 | `title` | `string` | Yes | Title |
 | `content` | `string` | Yes | The text, as the editor writes it |
 | `editor` | `markdown \| visual \| asciidoc` | No | How the text is written. Left out, markdown. visual is Markdown as well, opened in the visual editor |
-| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content |
 | `description` | `string` | No | Short text shown under the title |
 | `tags` | `string[]` | No | Tags, which need the right to set them |
 | `locale` | `string` | No | Language of the site, such as en. Left out, its main one |
@@ -1697,7 +1697,7 @@ await corsair.wikijs.api.pages.rate({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575b2
 
 `pages.readByPath`
 
-Gives the title and HTML of the page at a path. pages.search with this path gives its id.
+Gives the title and HTML of the page at a path. For its id, take the result of pages.search with this exact path and locale, because its path filter also gives the pages that begin with it. A page kept out of the search is in folders.listContents.
 
 **Risk:** `read`
 
@@ -1813,7 +1813,7 @@ await corsair.wikijs.api.pages.render({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 `pages.restore`
 
-Brings back a deleted page in the state it had, so one that was published is open to readers again. Wiki.js makes its HTML anew, without embeds and styles; when rendering says failed, readers get an empty page until pages.update gives html.
+Brings back a deleted page in the state it had, so one that was published is open to readers again. Wiki.js makes its HTML anew, without embeds and styles; when rendering says failed, readers get an empty page until pages.update gives content and html together.
 
 **Risk:** `destructive`
 
@@ -2429,7 +2429,7 @@ await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 | `pageId` | `string` | Yes | Id of the page |
 | `title` | `string` | No | Title |
 | `content` | `string` | No | The whole new text, as the editor of the page writes it. It replaces the old one |
-| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content |
 | `description` | `string` | No | Short text shown under the title. Empty text removes it |
 | `tags` | `string[]` | No | All tags the page should have. An empty list removes them all |
 | `alias` | `string` | No | Short name for a link. Empty text removes it |
@@ -2634,7 +2634,7 @@ await corsair.wikijs.api.pages.update({ siteId: '41a34e9a-7c9a-4ac1-aa75-7540575
 
 `pages.updateDraft`
 
-Changes the text and settings of a page that is a draft. A page in another state is refused. Its title can show in a menu, so only pages.update changes that. Fields left out stay.
+Changes the text and settings of a page that is a draft. A page in another state is refused, and warning tells when someone published it at the same moment. Its title can show in a menu, so only pages.update changes that. Fields left out stay.
 
 **Risk:** `write`
 
@@ -2649,7 +2649,7 @@ await corsair.wikijs.api.pages.updateDraft({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 | `siteId` | `string` | Yes | Id of the site, from sites.getCurrent |
 | `pageId` | `string` | Yes | Id of the page |
 | `content` | `string` | No | The whole new text, as the editor of the page writes it. It replaces the old one |
-| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content |
+| `html` | `string` | No | The same text as HTML, which is what readers see. Left out, Wiki.js makes it from content. It is only taken together with content |
 | `description` | `string` | No | Short text shown under the title. Empty text removes it |
 | `tags` | `string[]` | No | All tags the page should have. An empty list removes them all |
 | `alias` | `string` | No | Short name for a link. Empty text removes it |
@@ -2668,6 +2668,7 @@ await corsair.wikijs.api.pages.updateDraft({ siteId: '41a34e9a-7c9a-4ac1-aa75-75
 | `message` | `string \| number \| null` | No | — |
 | `page` | `object` | Yes | — |
 | `rendering` | `string \| number \| null` | No | — |
+| `warning` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="page full type">

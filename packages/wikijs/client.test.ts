@@ -146,6 +146,8 @@ test('a change that is saved is never reported as failed', async () => {
 	for (const reply of [
 		refused(503, 'Puppeteer is missing'),
 		refused(429, 'slow'),
+		json({}),
+		json({ ok: false }),
 	]) {
 		replies = [saved(), reply];
 		await expect(send(options, 'pages.update', text)).resolves.toMatchObject({
@@ -189,14 +191,35 @@ test('locks and unlocks a page', async () => {
 });
 
 test('changes a draft', async () => {
-	replies = [json({ id: pageId, publishState: 'draft' }), saved()];
-	await send(options, 'pages.updateDraft', text);
+	replies = [
+		json({ id: pageId, publishState: 'draft' }),
+		saved({ publishState: 'draft' }),
+	];
+	const reply = await send(options, 'pages.updateDraft', text);
+	expect(reply).not.toHaveProperty('warning');
 	expect(calls.map(({ call }) => call)).toEqual([
 		`GET pages/${pageId}`,
 		`PATCH pages/${pageId}`,
 		`POST pages/${pageId}/render`,
 	]);
 });
+
+test.each([
+	[{ publishState: 'published' }],
+	[{ publishState: 'scheduled' }],
+	[{}],
+])(
+	'tells when a draft was open to readers once it was saved: %j',
+	async (page) => {
+		replies = [json({ id: pageId, publishState: 'draft' }), saved(page)];
+		await expect(
+			send(options, 'pages.updateDraft', text),
+		).resolves.toMatchObject({
+			page: { id: pageId },
+			warning: expect.stringContaining('its readers can see the change'),
+		});
+	},
+);
 
 test.each([
 	[{ publishState: 'published' }],
