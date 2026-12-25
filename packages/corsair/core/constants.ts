@@ -756,17 +756,21 @@ export const BaseProviders = [
 	'jobtread',
 	'krisp',
 	'learndash',
+	'lessannoyingcrm',
 	'lofty',
 	'memberful',
 	'memberpress',
 	'meraki',
 	'metricool',
 	'onepagecrm',
+	'onfleet',
 	'ontraport',
 	'ovhcloud',
 	'pipefy',
 	'plugandpay',
+	'rocketchat',
 	'samcart',
+	'sendblue',
 	'sierrainteractive',
 	'signoz',
 	'strapi',
@@ -2577,17 +2581,21 @@ export const ProviderDisplayNames = {
 	jobtread: 'JobTread',
 	krisp: 'Krisp',
 	learndash: 'LearnDash',
+	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
 	onepagecrm: 'OnePageCRM',
+	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
+	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
+	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
@@ -4405,17 +4413,21 @@ export type AllProviders =
 	| 'jobtread'
 	| 'krisp'
 	| 'learndash'
+	| 'lessannoyingcrm'
 	| 'lofty'
 	| 'memberful'
 	| 'memberpress'
 	| 'meraki'
 	| 'metricool'
 	| 'onepagecrm'
+	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
 	| 'pipefy'
 	| 'plugandpay'
+	| 'rocketchat'
 	| 'samcart'
+	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
