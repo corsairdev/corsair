@@ -96,6 +96,9 @@ test('hides what a callback address can hold and refuses the mark', async () => 
 			webhook: '41',
 			name: 'Form',
 			business_id: '77',
+			enabled: true,
+			update_duplicates: false,
+			reattach_duplicates: false,
 			callback_url: 'https://crm.example/[set]',
 		}),
 	).rejects.toThrow('Give the whole value');
@@ -141,4 +144,91 @@ test('a text needs something to send, a reachable person and a real time', () =>
 	).toBe(true);
 	for (const send_at of ['2027-02-30T09:00:00Z', '2027-06-01T09:00:00', ''])
 		expect(mail.safeParse({ ...base, send_at }).success).toBe(false);
+});
+
+test('a lead webhook says what happens to people who are there already', async () => {
+	const base = { name: 'Form', business_id: '77', sequence_id: 9 };
+	const choices = {
+		enabled: true,
+		update_duplicates: true,
+		reattach_duplicates: false,
+	};
+	for (const [id, more] of [
+		['leadWebhooks.create', {}],
+		['leadWebhooks.getOrCreate', {}],
+		['leadWebhooks.update', { webhook: '41' }],
+	] as const) {
+		expect(inputs[id].safeParse({ ...base, ...more, ...choices }).success).toBe(
+			true,
+		);
+		for (const name of Object.keys(choices))
+			expect([
+				id,
+				name,
+				inputs[id].safeParse({
+					...base,
+					...more,
+					...choices,
+					[name]: undefined,
+				}).success,
+			]).toEqual([id, name, false]);
+	}
+	mock.mockResolvedValueOnce(Response.json({ data: { id: 41 } }));
+	await api.leadWebhooks.create({ ...base, ...choices });
+	expect(sent()).toEqual({
+		...base,
+		...choices,
+		run_enrichment: false,
+		run_scrubber: false,
+	});
+});
+
+test('optional parts of a path take one record only', () => {
+	const send = (conversation: unknown) =>
+		inputs['conversations.sendToGroup'].safeParse({
+			prospect: 1042,
+			conversation,
+			message: 'Hi',
+		}).success;
+	const person = { first_name: 'Ana', phone: '+14155550100' };
+	expect(send(640) && send('640')).toBe(true);
+	for (const wrong of [0, -1, 1.5, '0', 'null', '', null]) {
+		expect([wrong, send(wrong)]).toEqual([wrong, false]);
+		expect(
+			inputs['prospects.createInCampaign'].safeParse({
+				...person,
+				campaign: wrong,
+			}).success,
+		).toBe(false);
+		expect(
+			inputs['prospects.createInPipelineStage'].safeParse({
+				...person,
+				pipelineStage: wrong,
+			}).success,
+		).toBe(false);
+	}
+	expect(
+		inputs['compliance.approve'].safeParse({ type: 'campaigns', id: 1 })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['compliance.approve'].safeParse({ type: 'campaign', id: 1 }).success,
+	).toBe(true);
+});
+
+test('a refused purchase is not a bought number', async () => {
+	for (const body of [
+		'false',
+		'0',
+		'"Failed"',
+		'{"message":"Not allowed"}',
+		'{"status":"error"}',
+	]) {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(
+			api.phoneNumbers.buy({ number: '+14155550100' } as never),
+		).rejects.toThrow();
+	}
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(api.team.deleteMember({ user: 12 })).resolves.toBeNull();
 });

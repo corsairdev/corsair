@@ -342,7 +342,7 @@ await corsair.bonzo.api.prospects.createInCampaign({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `campaign` | `string \| number` | Yes | — |
+| `campaign` | `number \| string` | Yes | — |
 | `first_name` | `string` | Yes | — |
 | `last_name` | `string \| null` | No | — |
 | `alias` | `string \| null` | No | — |
@@ -635,7 +635,7 @@ await corsair.bonzo.api.prospects.createInPipelineStage({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pipelineStage` | `string \| number` | Yes | — |
+| `pipelineStage` | `number \| string` | Yes | — |
 | `first_name` | `string` | Yes | — |
 | `last_name` | `string \| null` | No | — |
 | `alias` | `string \| null` | No | — |
@@ -915,7 +915,7 @@ await corsair.bonzo.api.prospects.createInPipelineStage({
 
 `prospects.delete`
 
-Delete a prospect.
+Delete a prospect. Bonzo does not say whether an opt-out survives when the same person is created again: check do-not-contact afterwards.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -945,7 +945,7 @@ await corsair.bonzo.api.prospects.delete({ prospect: 1042 });
 
 `prospects.enrich`
 
-Look up more details about a prospect and add them. This may use paid credits of the account.
+Look up more details about a prospect and add them. This costs Bonzo tokens of the account, 15 for each prospect.
 
 **Risk:** `destructive`
 
@@ -1242,7 +1242,7 @@ await corsair.bonzo.api.prospects.getCommunication({ prospect: 1042 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `prospect` | `string \| number` | Yes | The prospect ID |
-| `only_activity` | `boolean` | No | — |
+| `only_activity` | `boolean` | No | Left out, Bonzo uses false. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -1374,7 +1374,7 @@ await corsair.bonzo.api.prospects.linkIntegration({ prospect: 1042, integration_
 
 
 
-**Output:** `JsonValue \| null`
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| true \| null`
 
 
 ---
@@ -1395,7 +1395,7 @@ await corsair.bonzo.api.prospects.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `order` | `string` | No | — |
+| `order` | `string` | No | Left out, Bonzo uses desc. |
 | `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
 
 
@@ -1900,7 +1900,7 @@ await corsair.bonzo.api.prospects.moveToCampaign({ prospect: 1042, campaign: 55 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `prospect` | `string \| number` | Yes | The prospect ID |
-| `campaign` | `string \| number` | Yes | — |
+| `campaign` | `number \| string` | Yes | — |
 
 
 
@@ -2155,7 +2155,7 @@ await corsair.bonzo.api.prospects.moveToPipelineStage({ prospect: 1042, pipeline
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `prospect` | `string \| number` | Yes | The prospect ID |
-| `pipelineStage` | `string \| number` | Yes | The pipeline stage ID |
+| `pipelineStage` | `number \| string` | Yes | The pipeline stage ID |
 
 
 
@@ -2185,7 +2185,7 @@ await corsair.bonzo.api.prospects.removeFromPipelineStage({ pipelineStage: 9, pr
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pipelineStage` | `string \| number` | Yes | The pipeline stage ID |
+| `pipelineStage` | `number \| string` | Yes | The pipeline stage ID |
 | `prospect` | `string \| number` | Yes | The prospect ID |
 
 
@@ -2712,7 +2712,7 @@ await corsair.bonzo.api.prospects.setStatus({ prospect: 1042, status: 'active' }
 
 `prospects.update`
 
-Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person.
+Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person. Tags cannot be sent here: look at them afterwards. Bonzo does not say whether an opt-out survives a new phone number or email: check do-not-contact afterwards.
 
 **Risk:** `destructive`
 

@@ -1,11 +1,11 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -16,6 +16,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference types these as plain text or not at all, also where a record or list comes back, so any JSON is taken.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // Named values the API reference does not list.
 const map = z.record(z.string(), z.json());
 
@@ -27,6 +33,11 @@ const instant = z.iso.datetime({
 const day = z.iso.date();
 const email = z.email();
 const address = z.url({ protocol: /^https$/ });
+/** Bonzo calls these parts of the path optional, so 0 or "null" could mean something else than one record. */
+const record = z.union([
+	z.number().int().positive(),
+	z.string().regex(/^[1-9]\d*$/, 'Give the id of one record'),
+]);
 
 const apiProspectSimpleResourceReply = z.looseObject({
 	id: text.nullish(),
@@ -1114,7 +1125,7 @@ const apiVideoResourceReply: z.ZodType<ApiVideoResourceReply> =
 
 export const bonzoEndpointInputSchemas = {
 	'compliance.list': z.strictObject({
-		type: segment,
+		type: z.enum(['campaign', 'pipeline', 'broadcast']).describe('Which kind.'),
 		page: z
 			.number()
 			.int()
@@ -1125,12 +1136,16 @@ export const bonzoEndpointInputSchemas = {
 			),
 	}),
 	'compliance.approve': z.strictObject({
-		type: segment,
+		type: z
+			.enum(['campaign', 'pipeline', 'broadcast'])
+			.describe('What the id belongs to.'),
 		id: segment,
 		send_at: instant.optional().describe('When it may start sending.'),
 	}),
 	'compliance.reject': z.strictObject({
-		type: segment,
+		type: z
+			.enum(['campaign', 'pipeline', 'broadcast'])
+			.describe('What the id belongs to.'),
 		id: segment,
 		reason: z.string().nullable().optional(),
 	}),
@@ -1160,7 +1175,7 @@ export const bonzoEndpointInputSchemas = {
 			),
 	}),
 	'campaigns.get': z.strictObject({
-		campaign: segment.describe('The campaign ID'),
+		campaign: record.describe('The campaign ID'),
 	}),
 	'campaigns.getNextEvent': z.strictObject({
 		prospect: segment.describe('The prospect ID'),
@@ -1257,7 +1272,7 @@ export const bonzoEndpointInputSchemas = {
 			.literal([1, 2, 3, 4])
 			.optional()
 			.describe(
-				'The reference gives numbers without names: read an existing record to see which one you need.',
+				'The reference gives numbers without names: read an existing record to see which one you need. Left out, Bonzo uses 1.',
 			),
 		name: z.string(),
 		isReadOnly: z
@@ -1347,8 +1362,18 @@ export const bonzoEndpointInputSchemas = {
 		entityList: segment.describe('The entity list ID'),
 		value: z.boolean(),
 	}),
-	'favorites.add': z.strictObject({ type: segment, id: segment }),
-	'favorites.remove': z.strictObject({ type: segment, id: segment }),
+	'favorites.add': z.strictObject({
+		type: z
+			.enum(['sequence', 'prospect', 'prospect_list', 'template_event'])
+			.describe('What the id belongs to.'),
+		id: segment,
+	}),
+	'favorites.remove': z.strictObject({
+		type: z
+			.enum(['sequence', 'prospect', 'prospect_list', 'template_event'])
+			.describe('What the id belongs to.'),
+		id: segment,
+	}),
 	'fields.listGroups': z.strictObject({}),
 	'fields.createGroup': z.strictObject({
 		name: z.string(),
@@ -1357,7 +1382,10 @@ export const bonzoEndpointInputSchemas = {
 		roles: z.array(z.string()).optional(),
 		template_tag: z.number().int().nullable().optional(),
 		parent_id: id.nullable().optional(),
-		hide_if_empty: z.boolean().optional(),
+		hide_if_empty: z
+			.boolean()
+			.optional()
+			.describe('Left out, Bonzo uses false.'),
 		webhook_id: id.nullable().optional(),
 	}),
 	'fields.getGroup': z.strictObject({
@@ -1371,7 +1399,10 @@ export const bonzoEndpointInputSchemas = {
 		roles: z.array(z.string()).optional(),
 		template_tag: z.number().int().nullable().optional(),
 		parent_id: id.nullable().optional(),
-		hide_if_empty: z.boolean().optional(),
+		hide_if_empty: z
+			.boolean()
+			.optional()
+			.describe('Left out, Bonzo uses false.'),
 		webhook_id: id.nullable().optional(),
 	}),
 	'fields.deleteGroup': z.strictObject({
@@ -1460,7 +1491,7 @@ export const bonzoEndpointInputSchemas = {
 	}),
 	'conversations.sendToGroup': z.strictObject({
 		prospect: segment.describe('The prospect ID'),
-		conversation: segment,
+		conversation: record,
 		send_at: instant
 			.optional()
 			.describe('When to send it. Without it the text goes out at once.'),
@@ -1503,7 +1534,7 @@ export const bonzoEndpointInputSchemas = {
 		call_disposition: z.string().nullable().optional(),
 	}),
 	'notifications.list': z.strictObject({
-		paginate: z.string().optional(),
+		paginate: z.string().optional().describe('Left out, Bonzo uses 10.'),
 		page: z
 			.number()
 			.int()
@@ -1536,14 +1567,14 @@ export const bonzoEndpointInputSchemas = {
 	}),
 	'prospects.moveToPipelineStage': z.strictObject({
 		prospect: segment.describe('The prospect ID'),
-		pipelineStage: segment.describe('The pipeline stage ID'),
+		pipelineStage: record.describe('The pipeline stage ID'),
 	}),
 	'prospects.removeFromPipelineStage': z.strictObject({
-		pipelineStage: segment.describe('The pipeline stage ID'),
+		pipelineStage: record.describe('The pipeline stage ID'),
 		prospect: segment.describe('The prospect ID'),
 	}),
 	'pipelines.listStageProspects': z.strictObject({
-		pipelineStage: segment.describe('The pipeline stage ID'),
+		pipelineStage: record.describe('The pipeline stage ID'),
 		page: z
 			.number()
 			.int()
@@ -1562,7 +1593,10 @@ export const bonzoEndpointInputSchemas = {
 	}),
 	'prospects.getCommunication': z.strictObject({
 		prospect: segment.describe('The prospect ID'),
-		only_activity: z.boolean().optional(),
+		only_activity: z
+			.boolean()
+			.optional()
+			.describe('Left out, Bonzo uses false.'),
 		page: z
 			.number()
 			.int()
@@ -1576,9 +1610,11 @@ export const bonzoEndpointInputSchemas = {
 		businessEntity: segment.describe('The business entity ID'),
 	}),
 	'fields.listAll': z.strictObject({}),
-	'consent.listOptOutPreferences': z.strictObject({ type: segment }),
+	'consent.listOptOutPreferences': z.strictObject({
+		type: z.enum(['dnc', 'unsubscribed']).describe('Which kind.'),
+	}),
 	'prospects.list': z.strictObject({
-		order: z.string().optional(),
+		order: z.string().optional().describe('Left out, Bonzo uses desc.'),
 		page: z
 			.number()
 			.int()
@@ -1721,10 +1757,10 @@ export const bonzoEndpointInputSchemas = {
 	}),
 	'prospects.moveToCampaign': z.strictObject({
 		prospect: segment.describe('The prospect ID'),
-		campaign: segment,
+		campaign: record,
 	}),
 	'prospects.createInCampaign': z.strictObject({
-		campaign: segment,
+		campaign: record,
 		first_name: z.string().max(50),
 		last_name: z.string().max(50).nullable().optional(),
 		alias: z.string().max(50).nullable().optional(),
@@ -1780,7 +1816,7 @@ export const bonzoEndpointInputSchemas = {
 			.describe('A second person on the same loan.'),
 	}),
 	'prospects.createInPipelineStage': z.strictObject({
-		pipelineStage: segment,
+		pipelineStage: record,
 		first_name: z.string().max(50),
 		last_name: z.string().max(50).nullable().optional(),
 		alias: z.string().max(50).nullable().optional(),
@@ -1932,9 +1968,11 @@ export const bonzoEndpointInputSchemas = {
 	}),
 	'prospects.listTags': z.strictObject({}),
 	'fields.listForBusiness': z.strictObject({ businessEntity: segment }),
-	'fields.listRules': z.strictObject({ type: segment }),
+	'fields.listRules': z.strictObject({
+		type: z.enum(['prospects', 'loan']).describe('Which kind.'),
+	}),
 	'fields.createRule': z.strictObject({
-		type: segment,
+		type: z.enum(['prospects', 'loan']).describe('Which kind.'),
 		name: z.string(),
 		is_required: z.boolean(),
 		is_readonly: z.boolean(),
@@ -1965,8 +2003,14 @@ export const bonzoEndpointInputSchemas = {
 				.describe(
 					'Show the note in the conversation with the prospect in Bonzo. Default: false.',
 				),
-			send_to_listing_agent: z.boolean().optional(),
-			send_to_buyer_agent: z.boolean().optional(),
+			send_to_listing_agent: z
+				.boolean()
+				.optional()
+				.describe('Left out, Bonzo uses false.'),
+			send_to_buyer_agent: z
+				.boolean()
+				.optional()
+				.describe('Left out, Bonzo uses false.'),
 		})
 		.refine(
 			(value) => value.send_to_listing_agent || value.send_to_buyer_agent,
@@ -1976,8 +2020,11 @@ export const bonzoEndpointInputSchemas = {
 		prospect: segment.describe('The prospect ID'),
 		note: segment.describe('The note ID'),
 		content: z.string(),
-		is_pinned: z.boolean().optional(),
-		include_in_conversation: z.boolean().optional(),
+		is_pinned: z.boolean().optional().describe('Left out, Bonzo uses false.'),
+		include_in_conversation: z
+			.boolean()
+			.optional()
+			.describe('Left out, Bonzo uses false.'),
 	}),
 	'prospectNotes.delete': z.strictObject({
 		prospect: segment.describe('The prospect ID'),
@@ -2466,7 +2513,7 @@ export const bonzoEndpointInputSchemas = {
 		template: segment.describe('The template ID'),
 	}),
 	'companies.listNames': z.strictObject({
-		only_active: z.boolean().optional(),
+		only_active: z.boolean().optional().describe('Left out, Bonzo uses false.'),
 	}),
 	'team.listMembers': z.strictObject({
 		search: z.string().optional(),
@@ -2500,14 +2547,20 @@ export const bonzoEndpointInputSchemas = {
 			.describe(
 				'Email the new user how to sign in. Bonzo does this unless you say false.',
 			),
-		skip_onboarding: z.boolean().optional(),
+		skip_onboarding: z
+			.boolean()
+			.optional()
+			.describe('Left out, Bonzo uses false.'),
 		purchase_number: z
 			.boolean()
 			.optional()
 			.describe('Buy a phone number for them. Default: false.'),
 	}),
 	'templates.listFolders': z.strictObject({
-		visibility: z.literal([0, 1, 2]).optional(),
+		visibility: z
+			.literal([0, 1, 2])
+			.optional()
+			.describe('Left out, Bonzo uses 0.'),
 	}),
 	'templates.createFolder': z.strictObject({
 		name: z.string().max(255),
@@ -2597,7 +2650,7 @@ export const bonzoEndpointInputSchemas = {
 		templateVoicemail: segment.describe('The template voicemail ID'),
 	}),
 	'pipelines.listStageEvents': z.strictObject({
-		pipelineStage: segment.describe('The pipeline stage ID'),
+		pipelineStage: record.describe('The pipeline stage ID'),
 	}),
 	'pipelines.updateStageEvent': z.strictObject({
 		templateEvent: segment.describe('The template event ID'),
@@ -2745,7 +2798,7 @@ export const bonzoEndpointInputSchemas = {
 	}),
 	'videos.delete': z.strictObject({
 		video: segment.describe('The video UUID'),
-		archive: z.boolean().optional(),
+		archive: z.boolean().optional().describe('Left out, Bonzo uses false.'),
 	}),
 	'videos.list': z.strictObject({}),
 	'videos.listFolders': z.strictObject({ search: z.string().optional() }),
@@ -2773,7 +2826,7 @@ export const bonzoEndpointInputSchemas = {
 		business_id: id.describe(
 			'Id of the company. account.get and companies.list have it.',
 		),
-		enabled: z.boolean().optional(),
+		enabled: z.boolean().describe('true takes in leads, false does not.'),
 		integration: z
 			.enum([
 				'bonzo',
@@ -2807,23 +2860,27 @@ export const bonzoEndpointInputSchemas = {
 			.optional(),
 		update_duplicates: z
 			.boolean()
-			.optional()
-			.describe('Change a prospect that exists already.'),
+			.describe('true lets a lead change the prospect that exists already.'),
 		reattach_duplicates: z
 			.boolean()
-			.optional()
-			.describe('Put a prospect that exists already in the campaign again.'),
+			.describe(
+				'true puts a prospect that exists already in the campaign again, so they get its messages from the start.',
+			),
 		callback_url: address
 			.nullable()
 			.optional()
 			.describe('Address Bonzo calls back.'),
-		run_scrubber: z.boolean().nullable().optional(),
+		run_scrubber: z
+			.boolean()
+			.default(false)
+			.describe(
+				'Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Off unless you say true.',
+			),
 		run_enrichment: z
 			.boolean()
-			.nullable()
-			.optional()
+			.default(false)
 			.describe(
-				'Look up more details of each lead. This may use paid credits.',
+				'Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Off unless you say true.',
 			),
 		fields: z.array(z.string().max(32)).nullable().optional(),
 	}),
@@ -2846,7 +2903,7 @@ export const bonzoEndpointInputSchemas = {
 		business_id: id.describe(
 			'Id of the company. account.get and companies.list have it.',
 		),
-		enabled: z.boolean().optional(),
+		enabled: z.boolean().describe('true takes in leads, false does not.'),
 		integration: z
 			.enum([
 				'bonzo',
@@ -2880,23 +2937,27 @@ export const bonzoEndpointInputSchemas = {
 			.optional(),
 		update_duplicates: z
 			.boolean()
-			.optional()
-			.describe('Change a prospect that exists already.'),
+			.describe('true lets a lead change the prospect that exists already.'),
 		reattach_duplicates: z
 			.boolean()
-			.optional()
-			.describe('Put a prospect that exists already in the campaign again.'),
+			.describe(
+				'true puts a prospect that exists already in the campaign again, so they get its messages from the start.',
+			),
 		callback_url: address
 			.nullable()
 			.optional()
 			.describe('Address Bonzo calls back.'),
-		run_scrubber: z.boolean().nullable().optional(),
+		run_scrubber: z
+			.boolean()
+			.default(false)
+			.describe(
+				'Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Off unless you say true.',
+			),
 		run_enrichment: z
 			.boolean()
-			.nullable()
-			.optional()
+			.default(false)
 			.describe(
-				'Look up more details of each lead. This may use paid credits.',
+				'Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Off unless you say true.',
 			),
 		fields: z.array(z.string().max(32)).nullable().optional(),
 	}),
@@ -2918,7 +2979,7 @@ export const bonzoEndpointInputSchemas = {
 		business_id: id.describe(
 			'Id of the company. account.get and companies.list have it.',
 		),
-		enabled: z.boolean().optional(),
+		enabled: z.boolean().describe('true takes in leads, false does not.'),
 		integration: z
 			.enum([
 				'bonzo',
@@ -2952,23 +3013,27 @@ export const bonzoEndpointInputSchemas = {
 			.optional(),
 		update_duplicates: z
 			.boolean()
-			.optional()
-			.describe('Change a prospect that exists already.'),
+			.describe('true lets a lead change the prospect that exists already.'),
 		reattach_duplicates: z
 			.boolean()
-			.optional()
-			.describe('Put a prospect that exists already in the campaign again.'),
+			.describe(
+				'true puts a prospect that exists already in the campaign again, so they get its messages from the start.',
+			),
 		callback_url: address
 			.nullable()
 			.optional()
 			.describe('Address Bonzo calls back.'),
-		run_scrubber: z.boolean().nullable().optional(),
+		run_scrubber: z
+			.boolean()
+			.default(false)
+			.describe(
+				'Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Off unless you say true.',
+			),
 		run_enrichment: z
 			.boolean()
-			.nullable()
-			.optional()
+			.default(false)
 			.describe(
-				'Look up more details of each lead. This may use paid credits.',
+				'Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Off unless you say true.',
 			),
 		fields: z.array(z.string().max(32)).nullable().optional(),
 	}),
@@ -3511,7 +3576,7 @@ export const bonzoEndpointOutputSchemas = {
 	'messages.createProspectAndSend': z.looseObject({
 		data: apiMessageResourceReply,
 	}),
-	'prospects.linkIntegration': open.nullable(),
+	'prospects.linkIntegration': done.nullable(),
 	'prospects.listSharedUsers': z.looseObject({
 		data: z.array(apiUserSimpleResourceReply),
 	}),
@@ -3547,7 +3612,7 @@ export const bonzoEndpointOutputSchemas = {
 	'account.getNotificationPreferences': z.looseObject({
 		notification_preferences: open,
 	}),
-	'account.setNotificationPreferences': open.nullable(),
+	'account.setNotificationPreferences': done.nullable(),
 	'phoneNumbers.listAvailable': z.looseObject({
 		data: z.array(availableNumberReply),
 	}),

@@ -20,8 +20,8 @@ pnpm add @corsair-dev/bonzo
 | `account.listTimezones` | `bonzo.api.account.listTimezones` | `read` | List the time zones Bonzo knows. |
 | `account.setNotificationPreferences` | `bonzo.api.account.setNotificationPreferences` | `write` | Set the channels for one kind of notification to you. The channels you send take the place of those there. |
 | `account.setTimezone` | `bonzo.api.account.setTimezone` | `destructive` | Change the time zone your sequences run in, and so the hours at which they send. |
-| `account.updateSettings` | `bonzo.api.account.updateSettings` | `destructive` | Change your own settings. phone_forward and email_forward send calls and mail elsewhere. Send every value you want to keep, because Bonzo does not say what happens to those left out. |
-| `campaigns.cancelNextEvent` | `bonzo.api.campaigns.cancelNextEvent` | `destructive` | Cancel the next campaign message to a prospect. |
+| `account.updateSettings` | `bonzo.api.account.updateSettings` | `destructive` | Change your own settings. phone_forward and email_forward send calls and mail elsewhere. Send every value you want to keep, because Bonzo does not say what happens to those left out. enable_realtor_automation switches an automation for agents on or off, which Bonzo does not explain further. |
+| `campaigns.cancelNextEvent` | `bonzo.api.campaigns.cancelNextEvent` | `destructive` | Cancel the next campaign message to a prospect. Later messages of the campaign still go out. |
 | `campaigns.get` | `bonzo.api.campaigns.get` | `read` | Get one campaign with its sequence. |
 | `campaigns.getNextEvent` | `bonzo.api.campaigns.getNextEvent` | `read` | Get what the campaign sends to a prospect next. |
 | `campaigns.list` | `bonzo.api.campaigns.list` | `read` | List campaigns. |
@@ -42,7 +42,7 @@ pnpm add @corsair-dev/bonzo
 | `chat.search` | `bonzo.api.chat.search` | `read` | Search the messages of a chat room. |
 | `chat.send` | `bonzo.api.chat.send` | `destructive` | Send a message to everyone in a chat room. |
 | `chat.sendGif` | `bonzo.api.chat.sendGif` | `destructive` | Send a GIF from an address to everyone in a chat room. |
-| `chat.updateRoom` | `bonzo.api.chat.updateRoom` | `write` | Change the name, description or topic of a chat room. |
+| `chat.updateRoom` | `bonzo.api.chat.updateRoom` | `write` | Change the name, description or topic of a chat room. Send every value you want to keep, because Bonzo does not say what happens to those left out. |
 | `companies.create` | `bonzo.api.companies.create` | `destructive` | Create a company with its first user, who can then sign in. addons are paid parts of the plan. For superusers of an enterprise. |
 | `companies.createUser` | `bonzo.api.companies.createUser` | `destructive` | Create a user in a company, who can then sign in. For superusers of an enterprise. |
 | `companies.delete` | `bonzo.api.companies.delete` | `destructive` | Delete a company. For superusers of an enterprise. |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/bonzo
 | `companies.list` | `bonzo.api.companies.list` | `read` | List all companies. For superusers of an enterprise. |
 | `companies.listNames` | `bonzo.api.companies.listNames` | `read` | List the names of all companies. For superusers of an enterprise. |
 | `companies.update` | `bonzo.api.companies.update` | `destructive` | Change a company. permissions and addons change what it can do and pays for. Send every value you want to keep, because Bonzo does not say what happens to those left out. For superusers of an enterprise. |
-| `compliance.approve` | `bonzo.api.compliance.approve` | `destructive` | Approve a campaign, pipeline or broadcast, which lets it send to prospects, from send_at when given. |
+| `compliance.approve` | `bonzo.api.compliance.approve` | `destructive` | Approve a campaign, pipeline or broadcast, which lets it send to prospects, from send_at when given. Once approved it can text, email or call everyone in it. |
 | `compliance.list` | `bonzo.api.compliance.list` | `read` | List campaigns, pipelines or broadcasts that wait for a compliance decision. |
 | `compliance.reject` | `bonzo.api.compliance.reject` | `destructive` | Reject a campaign, pipeline or broadcast, with a reason for its author. |
 | `consent.listOptOutPreferences` | `bonzo.api.consent.listOptOutPreferences` | `read` | List the opt-out choices for dnc or unsubscribed. |
@@ -91,14 +91,14 @@ pnpm add @corsair-dev/bonzo
 | `leadWebhooks.get` | `bonzo.api.leadWebhooks.get` | `read` | Get one webhook that takes in leads. |
 | `leadWebhooks.getOrCreate` | `bonzo.api.leadWebhooks.getOrCreate` | `destructive` | Get the webhook that takes in leads for an integration, or create it when there is none. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
 | `leadWebhooks.list` | `bonzo.api.leadWebhooks.list` | `read` | List the webhooks that take in leads from other systems. |
-| `leadWebhooks.update` | `bonzo.api.leadWebhooks.update` | `destructive` | Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
+| `leadWebhooks.update` | `bonzo.api.leadWebhooks.update` | `destructive` | Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber are switched off unless you send true. |
 | `lists.delete` | `bonzo.api.lists.delete` | `destructive` | Delete a saved list. |
 | `lists.list` | `bonzo.api.lists.list` | `read` | List saved lists. For type the reference gives numbers without names: read an existing record to see which one you need. |
 | `lists.setPinned` | `bonzo.api.lists.setPinned` | `write` | Pin a saved list, or unpin it. |
 | `messages.call` | `bonzo.api.messages.call` | `destructive` | Call the prospect with this phone number. |
 | `messages.createProspectAndSend` | `bonzo.api.messages.createProspectAndSend` | `destructive` | Create a prospect, or change the one that matches, and text them the message at once. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
 | `messages.get` | `bonzo.api.messages.get` | `read` | Get one message. |
-| `messages.log` | `bonzo.api.messages.log` | `write` | Add a message or call that happened outside Bonzo to the history of a prospect. |
+| `messages.log` | `bonzo.api.messages.log` | `write` | Add a message or call that happened outside Bonzo to the history of a prospect. A message logged as incoming may count as a reply of the prospect, which pauses their campaign. |
 | `messages.sendEmail` | `bonzo.api.messages.sendEmail` | `destructive` | Send an email to a prospect. |
 | `messages.sendSms` | `bonzo.api.messages.sendSms` | `destructive` | Send a text to a prospect, with a picture when attachment_url is given. |
 | `messages.sendVoicemail` | `bonzo.api.messages.sendVoicemail` | `destructive` | Send a recorded voicemail to a prospect, at once or at send_at. |
@@ -128,8 +128,8 @@ pnpm add @corsair-dev/bonzo
 | `prospects.create` | `bonzo.api.prospects.create` | `destructive` | Create a prospect. Bonzo files it in a campaign. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
 | `prospects.createInCampaign` | `bonzo.api.prospects.createInCampaign` | `destructive` | Create a prospect in the campaign you name, which starts sending to them. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
 | `prospects.createInPipelineStage` | `bonzo.api.prospects.createInPipelineStage` | `destructive` | Create a prospect in a pipeline stage. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
-| `prospects.delete` | `bonzo.api.prospects.delete` | `destructive` | Delete a prospect. |
-| `prospects.enrich` | `bonzo.api.prospects.enrich` | `destructive` | Look up more details about a prospect and add them. This may use paid credits of the account. |
+| `prospects.delete` | `bonzo.api.prospects.delete` | `destructive` | Delete a prospect. Bonzo does not say whether an opt-out survives when the same person is created again: check do-not-contact afterwards. |
+| `prospects.enrich` | `bonzo.api.prospects.enrich` | `destructive` | Look up more details about a prospect and add them. This costs Bonzo tokens of the account, 15 for each prospect. |
 | `prospects.get` | `bonzo.api.prospects.get` | `read` | Get one prospect with contact details, campaigns, pipeline stage, tags, opt-outs and custom fields. |
 | `prospects.getCommunication` | `bonzo.api.prospects.getCommunication` | `read` | Get the messages, calls and activity of a prospect, page by page. |
 | `prospects.getFieldGroup` | `bonzo.api.prospects.getFieldGroup` | `read` | Get the values of one field group for a prospect. |
@@ -144,19 +144,19 @@ pnpm add @corsair-dev/bonzo
 | `prospects.removeFromPipelineStage` | `bonzo.api.prospects.removeFromPipelineStage` | `destructive` | Take a prospect out of a pipeline stage. Putting them back runs the messages of that stage again. |
 | `prospects.setDoNotCall` | `bonzo.api.prospects.setDoNotCall` | `destructive` | Turn do-not-contact on or off for a prospect. Turning it off lets Bonzo contact them again: do that only when they agreed. |
 | `prospects.setStatus` | `bonzo.api.prospects.setStatus` | `destructive` | Set the campaign status of a prospect: active, responded or non-active. active lets the campaign go on sending. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. |
-| `prospects.update` | `bonzo.api.prospects.update` | `destructive` | Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person. |
+| `prospects.update` | `bonzo.api.prospects.update` | `destructive` | Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person. Tags cannot be sent here: look at them afterwards. Bonzo does not say whether an opt-out survives a new phone number or email: check do-not-contact afterwards. |
 | `prospectStatuses.create` | `bonzo.api.prospectStatuses.create` | `write` | Create a status for prospects, with sub-statuses if you like. |
 | `prospectStatuses.createSubStatus` | `bonzo.api.prospectStatuses.createSubStatus` | `write` | Add a sub-status to a status. |
 | `prospectStatuses.delete` | `bonzo.api.prospectStatuses.delete` | `destructive` | Delete a status for prospects. |
 | `prospectStatuses.deleteSubStatus` | `bonzo.api.prospectStatuses.deleteSubStatus` | `destructive` | Delete a sub-status. |
 | `prospectStatuses.list` | `bonzo.api.prospectStatuses.list` | `read` | List the statuses of prospects with their sub-statuses. |
-| `prospectStatuses.update` | `bonzo.api.prospectStatuses.update` | `write` | Rename a status for prospects. |
+| `prospectStatuses.update` | `bonzo.api.prospectStatuses.update` | `write` | Rename a status for prospects. Send every value you want to keep, because Bonzo does not say what happens to those left out. business_tag is one of them. |
 | `prospectStatuses.updateSubStatus` | `bonzo.api.prospectStatuses.updateSubStatus` | `write` | Rename a sub-status. |
 | `signatures.create` | `bonzo.api.signatures.create` | `write` | Create an email signature. is_primary makes it the one your emails use. |
 | `signatures.delete` | `bonzo.api.signatures.delete` | `destructive` | Delete an email signature. |
 | `signatures.get` | `bonzo.api.signatures.get` | `read` | Get one email signature. |
 | `signatures.list` | `bonzo.api.signatures.list` | `read` | List your email signatures. |
-| `signatures.update` | `bonzo.api.signatures.update` | `write` | Replace the content of an email signature. is_primary makes it the one your emails use. |
+| `signatures.update` | `bonzo.api.signatures.update` | `write` | Replace the content of an email signature. is_primary makes it the one your emails use. Send every value you want to keep, because Bonzo does not say what happens to those left out. name is one of them. |
 | `tasks.addDisposition` | `bonzo.api.tasks.addDisposition` | `write` | Give a task an outcome. |
 | `tasks.count` | `bonzo.api.tasks.count` | `read` | Count tasks, of one prospect or some people if you like. |
 | `tasks.create` | `bonzo.api.tasks.create` | `write` | Create a task, for a prospect or on its own. remind_before and notification_channels set its reminders. |
@@ -177,7 +177,7 @@ pnpm add @corsair-dev/bonzo
 | `team.getSettings` | `bonzo.api.team.getSettings` | `read` | Get the settings of a company. |
 | `team.listMembers` | `bonzo.api.team.listMembers` | `read` | List or search the people of the team. |
 | `team.updateMember` | `bonzo.api.team.updateMember` | `destructive` | Change a user of the team. role, permissions and password change what they can do and how they sign in. Send every value you want to keep, because Bonzo does not say what happens to those left out. |
-| `team.updateSettings` | `bonzo.api.team.updateSettings` | `destructive` | Change the settings of a company, among them the disclaimers in every email and text, who messages come from and call recording. Send every value you want to keep, because Bonzo does not say what happens to those left out. |
+| `team.updateSettings` | `bonzo.api.team.updateSettings` | `destructive` | Change the settings of a company, among them the disclaimers in every email and text, who messages come from and call recording. Send every value you want to keep, because Bonzo does not say what happens to those left out. enable_email_unsubscribe_header decides whether emails carry the unsubscribe header. |
 | `templates.addSmsAttachment` | `bonzo.api.templates.addSmsAttachment` | `destructive` | Add a file to a text template. Later texts made from it carry the file. |
 | `templates.copyVoicemail` | `bonzo.api.templates.copyVoicemail` | `destructive` | Put the recording of one voicemail template in another. It takes the place of the recording there. |
 | `templates.create` | `bonzo.api.templates.create` | `write` | Create a template that is not public. templates.update can share it. For target_type the reference gives numbers without names: read an existing record to see which one you need. |
@@ -190,7 +190,7 @@ pnpm add @corsair-dev/bonzo
 | `templates.listVoicemails` | `bonzo.api.templates.listVoicemails` | `read` | List the voicemail templates. |
 | `templates.removeSmsAttachment` | `bonzo.api.templates.removeSmsAttachment` | `destructive` | Remove a file from a text template. |
 | `templates.removeVoicemailRecording` | `bonzo.api.templates.removeVoicemailRecording` | `destructive` | Remove the recording from a voicemail template. |
-| `templates.renameFolder` | `bonzo.api.templates.renameFolder` | `write` | Rename a folder of templates. |
+| `templates.renameFolder` | `bonzo.api.templates.renameFolder` | `write` | Rename a folder of templates. Send every value you want to keep, because Bonzo does not say what happens to those left out. user is one of them. |
 | `templates.update` | `bonzo.api.templates.update` | `destructive` | Change a template. is_public shows it to others in Bonzo. Send every value you want to keep, because Bonzo does not say what happens to those left out. The reference gives numbers without names: read an existing record to see which one you need. |
 | `verification.buyVetting` | `bonzo.api.verification.buyVetting` | `destructive` | Buy an extra check of a company by the phone carriers. The account pays for it. |
 | `verification.listSubmissions` | `bonzo.api.verification.listSubmissions` | `read` | List what was sent to the phone carriers to verify a company. |
@@ -205,8 +205,8 @@ pnpm add @corsair-dev/bonzo
 | `voicemails.delete` | `bonzo.api.voicemails.delete` | `destructive` | Delete a recorded voicemail. |
 | `voicemails.deleteBroadcast` | `bonzo.api.voicemails.deleteBroadcast` | `destructive` | Delete a voicemail made for a broadcast. |
 | `voicemails.list` | `bonzo.api.voicemails.list` | `read` | List your recorded voicemails. |
-| `voicemails.update` | `bonzo.api.voicemails.update` | `write` | Rename a recorded voicemail. |
-| `voicemails.updateBroadcast` | `bonzo.api.voicemails.updateBroadcast` | `write` | Rename a voicemail made for a broadcast. |
+| `voicemails.update` | `bonzo.api.voicemails.update` | `write` | Rename a recorded voicemail. Whether it is shown (is_visible) cannot be sent here: look at it afterwards. |
+| `voicemails.updateBroadcast` | `bonzo.api.voicemails.updateBroadcast` | `write` | Rename a voicemail made for a broadcast. Whether it is shown (is_visible) cannot be sent here: look at it afterwards. |
 
 ## Auth
 

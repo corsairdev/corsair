@@ -17,7 +17,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Approve a campaign, pipeline or broadcast, which lets it send to prospects, from send_at when given.',
+			'Approve a campaign, pipeline or broadcast, which lets it send to prospects, from send_at when given. Once approved it can text, email or call everyone in it.',
 	},
 	'compliance.reject': {
 		method: 'POST',
@@ -72,7 +72,8 @@ export const routes = {
 		query: ['next_event_id'],
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Cancel the next campaign message to a prospect.',
+		description:
+			'Cancel the next campaign message to a prospect. Later messages of the campaign still go out.',
 	},
 	'campaigns.listSequenceDays': {
 		method: 'GET',
@@ -139,7 +140,8 @@ export const routes = {
 		path: '/v3/chat/{chatRoom}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change the name, description or topic of a chat room.',
+		description:
+			'Change the name, description or topic of a chat room. Send every value you want to keep, because Bonzo does not say what happens to those left out.',
 	},
 	'chat.search': {
 		method: 'POST',
@@ -267,7 +269,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Replace the content of an email signature. is_primary makes it the one your emails use.',
+			'Replace the content of an email signature. is_primary makes it the one your emails use. Send every value you want to keep, because Bonzo does not say what happens to those left out. name is one of them.',
 	},
 	'signatures.delete': {
 		method: 'DELETE',
@@ -414,7 +416,8 @@ export const routes = {
 		path: '/v3/broadcast-voicemails/{voicemail}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Rename a voicemail made for a broadcast.',
+		description:
+			'Rename a voicemail made for a broadcast. Whether it is shown (is_visible) cannot be sent here: look at it afterwards.',
 	},
 	'voicemails.deleteBroadcast': {
 		method: 'DELETE',
@@ -434,7 +437,8 @@ export const routes = {
 		path: '/v3/prerecorded-voicemails/{voicemail}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Rename a recorded voicemail.',
+		description:
+			'Rename a recorded voicemail. Whether it is shown (is_visible) cannot be sent here: look at it afterwards.',
 	},
 	'voicemails.delete': {
 		method: 'DELETE',
@@ -489,7 +493,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add a message or call that happened outside Bonzo to the history of a prospect.',
+			'Add a message or call that happened outside Bonzo to the history of a prospect. A message logged as incoming may count as a reply of the prospect, which pauses their campaign.',
 	},
 	'notifications.list': {
 		method: 'GET',
@@ -569,7 +573,7 @@ export const routes = {
 		path: '/v3/prospects/{prospect}/enrich',
 		riskLevel: 'destructive',
 		description:
-			'Look up more details about a prospect and add them. This may use paid credits of the account.',
+			'Look up more details about a prospect and add them. This costs Bonzo tokens of the account, 15 for each prospect.',
 	},
 	'messages.call': {
 		method: 'POST',
@@ -634,14 +638,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person.',
+			'Change the details of a prospect. Send every value you want to keep, because Bonzo does not say what happens to those left out. assigned_to gives the prospect to another person. Tags cannot be sent here: look at them afterwards. Bonzo does not say whether an opt-out survives a new phone number or email: check do-not-contact afterwards.',
 	},
 	'prospects.delete': {
 		method: 'DELETE',
 		path: '/v3/prospects/{prospect}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a prospect.',
+		description:
+			'Delete a prospect. Bonzo does not say whether an opt-out survives when the same person is created again: check do-not-contact afterwards.',
 	},
 	'prospects.setDoNotCall': {
 		method: 'POST',
@@ -819,7 +824,8 @@ export const routes = {
 		path: '/v3/prospects/custom-status/{status}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Rename a status for prospects.',
+		description:
+			'Rename a status for prospects. Send every value you want to keep, because Bonzo does not say what happens to those left out. business_tag is one of them.',
 	},
 	'prospectStatuses.delete': {
 		method: 'DELETE',
@@ -918,7 +924,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the settings of a company, among them the disclaimers in every email and text, who messages come from and call recording. Send every value you want to keep, because Bonzo does not say what happens to those left out.',
+			'Change the settings of a company, among them the disclaimers in every email and text, who messages come from and call recording. Send every value you want to keep, because Bonzo does not say what happens to those left out. enable_email_unsubscribe_header decides whether emails carry the unsubscribe header.',
 	},
 	'account.getSettings': {
 		method: 'GET',
@@ -933,7 +939,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change your own settings. phone_forward and email_forward send calls and mail elsewhere. Send every value you want to keep, because Bonzo does not say what happens to those left out.',
+			'Change your own settings. phone_forward and email_forward send calls and mail elsewhere. Send every value you want to keep, because Bonzo does not say what happens to those left out. enable_realtor_automation switches an automation for agents on or off, which Bonzo does not explain further.',
 	},
 	'account.setTimezone': {
 		method: 'POST',
@@ -1141,7 +1147,8 @@ export const routes = {
 		path: '/v3/template-event/folders/{templateFolder}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Rename a folder of templates.',
+		description:
+			'Rename a folder of templates. Send every value you want to keep, because Bonzo does not say what happens to those left out. user is one of them.',
 	},
 	'templates.deleteFolder': {
 		method: 'DELETE',
@@ -1393,7 +1400,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves.',
+			'Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber are switched off unless you send true.',
 	},
 	'leadWebhooks.delete': {
 		method: 'DELETE',
