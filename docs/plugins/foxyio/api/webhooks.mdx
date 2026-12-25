@@ -1,0 +1,258 @@
+---
+title: "Foxy API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Foxy API reference for Webhooks: 5 `foxyio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send the events of the store to an address of yours. Customer data goes to it from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.webhooks.create({
+	store_id: 123,
+	body: {
+		name: 'Orders',
+		url: 'https://example.org/foxy',
+		event_resource: 'transaction',
+		encryption_key: 'choose-a-long-secret',
+		format: 'json',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  url: string,
+  event_resource: transaction | subscription | customer | cart | transaction_log | changelog | subscription_log | subscription_mrr_snapshot,
+  encryption_key: string,
+  query?: string,
+  format: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.webhooks.delete({ webhook_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook. Its encryption key is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.webhooks.get({ webhook_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `event_resource` | `string \| null` | No | — |
+| `is_active` | `boolean \| number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks of a store. Their encryption keys are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.webhooks.list({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  format?: string | null,
+  version?: number | string | null,
+  url?: string | null,
+  query?: string | null,
+  event_resource?: string | null,
+  is_active?: boolean | number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change where a webhook sends its events, or turn it on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.webhooks.update({
+	webhook_id: 123,
+	body: { is_active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  query?: string,
+  is_active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `query` | `string \| null` | No | — |
+| `event_resource` | `string \| null` | No | — |
+| `is_active` | `boolean \| number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+

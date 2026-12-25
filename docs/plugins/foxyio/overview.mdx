@@ -1,0 +1,176 @@
+---
+title: "Foxy plugin"
+sidebarTitle: "Overview"
+description: "Manage a Foxy store: customers, transactions, refunds, subscriptions, carts, coupons and gift cards."
+---
+
+Use **Foxy** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In the Foxy admin, open **Integrations** and choose **Get Token**. Foxy shows a client ID, a client secret, a refresh token and an access token once. Paste the first three here. The access token runs out after two hours, so Corsair gets new ones with the refresh token.
+
+Start with account.get. Its `related.store` is the `store_id` that lists need. Replies hold plain IDs: `id` for the record, and `related` for its customer, store, subscription and so on.
+
+A subscription keeps its products in a cart, its `related.transaction_template`. To change what a customer pays, change the items of that cart. To charge a saved card once, create a cart with the customer, add items, and call carts.charge.
+
+Corsair can set up Foxy webhooks for transactions, subscriptions and customers by itself. Foxy signs each delivery but adds no time or delivery ID. Use the event, the ID and `modifiedAt` to spot repeats.
+
+**What you get:**
+
+- 112 typed API operations
+- 13 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/foxyio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/foxyio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/foxyio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/foxyio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { foxyio } from '@corsair-dev/foxyio';
+
+export const corsair = createCorsair({
+	plugins: [
+		foxyio({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Foxy credentials for the selected tenant and account. Supply `api_key`, `client_id`, `client_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+foxyio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for foxyio. Until both are enabled, use your own OAuth app.
+
+```ts
+foxyio({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Use a Foxy OAuth client of your own whose redirect URI is the one shown here. Clients are made by a POST to https://api.foxycart.com/clients. Copy its client ID and client secret.
+
+```ts
+foxyio()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'foxyio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read which store this connection works with**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.foxyio.api.account.get({});
+```
+
+
+**Add a customer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.foxyio.api.customers.create({
+	store_id: 123,
+	body: { first_name: 'Sam', last_name: 'Rivera', email: 'sam@example.org' },
+});
+```
+
+
+See the full list on the [API](/plugins/foxyio/api) page.
+
+## Webhooks
+
+This plugin registers **13** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/foxyio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/foxyio/api">
+    Every `foxyio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/foxyio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

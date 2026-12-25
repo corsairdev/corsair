@@ -1,0 +1,912 @@
+---
+title: "Foxy webhooks"
+sidebarTitle: "Webhooks"
+description: "Foxy incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Foxy plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/foxyio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `customers`
+  - `created` (`customers.created`)
+  - `modified` (`customers.modified`)
+  - `refeed` (`customers.refeed`)
+- `subscriptions`
+  - `cancelled` (`subscriptions.cancelled`)
+  - `created` (`subscriptions.created`)
+  - `modified` (`subscriptions.modified`)
+  - `refeed` (`subscriptions.refeed`)
+- `transactions`
+  - `captured` (`transactions.captured`)
+  - `created` (`transactions.created`)
+  - `modified` (`transactions.modified`)
+  - `refeed` (`transactions.refeed`)
+  - `refunded` (`transactions.refunded`)
+  - `voided` (`transactions.voided`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Customers
+
+### Created
+
+`customers.created`
+
+Foxy sends this for customer/created. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        customers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Modified
+
+`customers.modified`
+
+Foxy sends this for customer/modified. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        customers: {
+            modified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refeed
+
+`customers.refeed`
+
+Foxy sends this for customer/refeed. Read the record with its ID for the details. Someone sent it again by hand, so it is not new.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        customers: {
+            refeed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Cancelled
+
+`subscriptions.cancelled`
+
+Foxy sends this for subscription/cancelled. Read the record with its ID for the details. It comes on the day the subscription ends, not when the customer cancels.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        subscriptions: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscriptions.created`
+
+Foxy sends this for subscription/created. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        subscriptions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Modified
+
+`subscriptions.modified`
+
+Foxy sends this for subscription/modified. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        subscriptions: {
+            modified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refeed
+
+`subscriptions.refeed`
+
+Foxy sends this for subscription/refeed. Read the record with its ID for the details. Someone sent it again by hand, so it is not new.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        subscriptions: {
+            refeed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Transactions
+
+### Captured
+
+`transactions.captured`
+
+Foxy sends this for transaction/captured. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        transactions: {
+            captured: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`transactions.created`
+
+Foxy sends this for transaction/created. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        transactions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Modified
+
+`transactions.modified`
+
+Foxy sends this for transaction/modified. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        transactions: {
+            modified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refeed
+
+`transactions.refeed`
+
+Foxy sends this for transaction/refeed. Read the record with its ID for the details. Someone sent it again by hand, so it is not new.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        transactions: {
+            refeed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`transactions.refunded`
+
+Foxy sends this for transaction/refunded. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        transactions: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Voided
+
+`transactions.voided`
+
+Foxy sends this for transaction/voided. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  storeId?: string,
+  modifiedAt?: string,
+  resent: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+foxyio({
+    webhookHooks: {
+        transactions: {
+            voided: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

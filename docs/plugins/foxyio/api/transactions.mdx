@@ -1,0 +1,856 @@
+---
+title: "Foxy API: Transactions"
+sidebarTitle: "Transactions"
+description: "Foxy API reference for Transactions: 15 `foxyio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`transactions.capture`
+
+Capture a transaction that was only authorized. The customer is charged. transactions.get shows the new status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.transactions.capture({ transaction_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Read one transaction. zoom adds related records, such as items,payments,shipments.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.get({ transaction_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `display_id` | `number \| string \| null` | No | — |
+| `is_test` | `boolean \| number \| null` | No | — |
+| `hide_transaction` | `boolean \| number \| null` | No | — |
+| `data_is_fed` | `boolean \| number \| null` | No | — |
+| `transaction_date` | `string \| null` | No | — |
+| `locale_code` | `string \| null` | No | — |
+| `customer_first_name` | `string \| null` | No | — |
+| `customer_last_name` | `string \| null` | No | — |
+| `customer_tax_id` | `string \| null` | No | — |
+| `customer_email` | `string \| null` | No | — |
+| `customer_ip` | `string \| null` | No | — |
+| `ip_country` | `string \| null` | No | — |
+| `user_agent` | `string \| null` | No | — |
+| `total_item_price` | `number \| string \| null` | No | — |
+| `total_tax` | `number \| string \| null` | No | — |
+| `total_shipping` | `number \| string \| null` | No | — |
+| `total_future_shipping` | `number \| string \| null` | No | — |
+| `total_order` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `currency_symbol` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `folder_uri` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+| `receipt_url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List the transactions of a store. Filter by customer_id or subscription_id, or by date with transaction_date.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.list({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  display_id?: number | string | null,
+  is_test?: boolean | number | null,
+  hide_transaction?: boolean | number | null,
+  data_is_fed?: boolean | number | null,
+  transaction_date?: string | null,
+  locale_code?: string | null,
+  customer_first_name?: string | null,
+  customer_last_name?: string | null,
+  customer_tax_id?: string | null,
+  customer_email?: string | null,
+  customer_ip?: string | null,
+  ip_country?: string | null,
+  user_agent?: string | null,
+  total_item_price?: number | string | null,
+  total_tax?: number | string | null,
+  total_shipping?: number | string | null,
+  total_future_shipping?: number | string | null,
+  total_order?: number | string | null,
+  status?: string | null,
+  type?: string | null,
+  source?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  folder_id?: number | string | null,
+  folder_uri?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null,
+  receipt_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBillingAddresses
+
+`transactions.listBillingAddresses`
+
+List the billing addresses of a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listBillingAddresses({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  address_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  is_default_billing?: boolean | number | null,
+  is_default_shipping?: boolean | number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`transactions.listCustomFields`
+
+List what the customer filled in at checkout.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listCustomFields({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDiscounts
+
+`transactions.listDiscounts`
+
+List the discounts of a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listDiscounts({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  amount?: number | string | null,
+  name?: string | null,
+  display?: string | null,
+  is_taxable?: boolean | number | null,
+  is_future_discount?: boolean | number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`transactions.listItems`
+
+List the products bought in a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listItems({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  item_category_uri?: string | null,
+  name?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  quantity_min?: number | string | null,
+  quantity_max?: number | string | null,
+  weight?: number | string | null,
+  code?: string | null,
+  parent_code?: string | null,
+  discount_name?: string | null,
+  discount_type?: string | null,
+  discount_details?: string | null,
+  subscription_frequency?: string | null,
+  subscription_start_date?: string | null,
+  subscription_next_transaction_date?: string | null,
+  subscription_end_date?: string | null,
+  is_future_line_item?: boolean | number | null,
+  shipto?: string | null,
+  url?: string | null,
+  image?: string | null,
+  length?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  expires?: number | string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`transactions.listLogs`
+
+List the history of a transaction, such as refunds and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listLogs({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  request_type?: string | null,
+  reference?: string | null,
+  log?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`transactions.listPayments`
+
+List the payments of a transaction with the card type and last digits.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listPayments({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  gateway_type?: string | null,
+  processor_response?: string | null,
+  processor_response_details?: string | null,
+  purchase_order?: string | null,
+  cc_number_masked?: string | null,
+  cc_type?: string | null,
+  cc_exp_month?: string | null,
+  cc_exp_year?: string | null,
+  fraud_protection_score?: number | string | null,
+  paypal_payer_id?: string | null,
+  third_party_id?: string | null,
+  amount?: number | string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipments
+
+`transactions.listShipments`
+
+List the shipments of a transaction with their addresses and shipping cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listShipments({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  address_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  shipping_service_id?: number | string | null,
+  shipping_service_description?: string | null,
+  total_item_price?: number | string | null,
+  total_tax?: number | string | null,
+  total_shipping?: number | string | null,
+  total_price?: number | string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxes
+
+`transactions.listTaxes`
+
+List the taxes of a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.transactions.listTaxes({ transaction_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  rate?: number | string | null,
+  name?: string | null,
+  amount?: number | string | null,
+  apply_to_handling?: boolean | number | null,
+  apply_to_shipping?: boolean | number | null,
+  is_future_tax?: boolean | number | null,
+  shipto?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`transactions.refund`
+
+Refund a transaction in full through the payment gateway. The money goes back to the customer. The API has no partial refund. transactions.get shows the new status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.transactions.refund({ transaction_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sendEmails
+
+`transactions.sendEmails`
+
+Send the emails of a transaction again, such as the receipt to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.transactions.sendEmails({ transaction_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`transactions.update`
+
+Archive a transaction in the Foxy admin, or bring it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.foxyio.api.transactions.update({
+	transaction_id: 123,
+	body: { hide_transaction: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hide_transaction: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `display_id` | `number \| string \| null` | No | — |
+| `is_test` | `boolean \| number \| null` | No | — |
+| `hide_transaction` | `boolean \| number \| null` | No | — |
+| `data_is_fed` | `boolean \| number \| null` | No | — |
+| `transaction_date` | `string \| null` | No | — |
+| `locale_code` | `string \| null` | No | — |
+| `customer_first_name` | `string \| null` | No | — |
+| `customer_last_name` | `string \| null` | No | — |
+| `customer_tax_id` | `string \| null` | No | — |
+| `customer_email` | `string \| null` | No | — |
+| `customer_ip` | `string \| null` | No | — |
+| `ip_country` | `string \| null` | No | — |
+| `user_agent` | `string \| null` | No | — |
+| `total_item_price` | `number \| string \| null` | No | — |
+| `total_tax` | `number \| string \| null` | No | — |
+| `total_shipping` | `number \| string \| null` | No | — |
+| `total_future_shipping` | `number \| string \| null` | No | — |
+| `total_order` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `currency_symbol` | `string \| null` | No | — |
+| `folder_id` | `number \| string \| null` | No | — |
+| `folder_uri` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+| `receipt_url` | `string \| null` | No | — |
+
+
+
+---
+
+## void
+
+`transactions.void`
+
+Void a recent transaction, usually on the day it was made and before the gateway settles it. The customer is not charged. transactions.get shows the new status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.transactions.void({ transaction_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
