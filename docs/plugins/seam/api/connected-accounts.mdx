@@ -1,0 +1,301 @@
+---
+title: "Seam API: Connected Accounts"
+sidebarTitle: "Connected Accounts"
+description: "Seam API reference for Connected Accounts: 5 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`connectedAccounts.delete`
+
+Delete a connected account with its devices, events and door codes in Seam. Nothing is deleted at the maker, so codes that are on a lock can keep working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.connectedAccounts.delete({ connected_account_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| number` | Yes | ID of the connected account that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`connectedAccounts.get`
+
+Get one connected account by its id or email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.connectedAccounts.get({ connected_account_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| number` | No | ID of the connected account that you want to get. |
+| `email` | `string` | No | Email address associated with the connected account that you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connected_account full type">
+
+```text
+{
+  accepted_capabilities?: (string | number)[] | null,
+  account_type?: string | number | null,
+  account_type_display_name?: string | number | null,
+  automatically_manage_new_devices?: boolean | number | string | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  custom_metadata?: Record<string, string | number | boolean | number | string> | null,
+  customer_key?: string | number | null,
+  default_checkin_time?: string | number | null,
+  default_checkout_time?: string | number | null,
+  display_name?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_bridge_error?: boolean | number | string | null,
+    is_connected_account_error?: boolean | number | string | null,
+    message?: string | number | null,
+    salto_ks_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  ical_feed_origin?: string | number | null,
+  image_url?: string | number | null,
+  time_zone?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    salto_ks_metadata?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connectedAccounts.list`
+
+List connected accounts, the sign-ins at makers of devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.connectedAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_identifier_key` | `string` | No | Your user ID for the user by which you want to filter connected accounts. |
+| `customer_key` | `string` | No | Customer key by which you want to filter connected accounts. |
+| `space_id` | `string \| number` | No | ID of the space by which you want to filter connected accounts. |
+| `search` | `string` | No | String for which to search. Filters returned connected accounts to include all records that satisfy a partial match using connected_account_id, account_type, customer_key, custom_metadata, user_identifier.username, user_identifier.email or user_identifier.phone. |
+| `limit` | `number` | No | Records per page. Default: 11000. |
+| `page_cursor` | `string` | No | pagination.next_page_cursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_accounts` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connected_accounts full type">
+
+```text
+{
+  accepted_capabilities?: (string | number)[] | null,
+  account_type?: string | number | null,
+  account_type_display_name?: string | number | null,
+  automatically_manage_new_devices?: boolean | number | string | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  custom_metadata?: Record<string, string | number | boolean | number | string> | null,
+  customer_key?: string | number | null,
+  default_checkin_time?: string | number | null,
+  default_checkout_time?: string | number | null,
+  display_name?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_bridge_error?: boolean | number | string | null,
+    is_connected_account_error?: boolean | number | string | null,
+    message?: string | number | null,
+    salto_ks_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  ical_feed_origin?: string | number | null,
+  image_url?: string | number | null,
+  time_zone?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    salto_ks_metadata?: Record<string, JsonValue> | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | number | string | null,
+  next_page_cursor?: string | number | null,
+  next_page_url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`connectedAccounts.sync`
+
+Ask Seam to read an account at the maker again.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.connectedAccounts.sync({ connected_account_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| number` | Yes | ID of the connected account that you want to sync. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`connectedAccounts.update`
+
+Change a connected account: its name, metadata, customer, or whether new devices are managed, which Seam bills for. custom_metadata replaces all of it, and customer_key moves everything in the account to that customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.connectedAccounts.update({ connected_account_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', display_name: 'Lake houses' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted_capabilities` | `(lock \| thermostat \| noise_sensor \| access_control \| camera \| speaker \| pool)[]` | No | List of accepted device capabilities that restrict the types of devices that can be connected through this connected account. Valid values are lock, thermostat, noise_sensor, and access_control. |
+| `automatically_manage_new_devices` | `boolean` | No | Indicates whether newly-added devices should appear as managed devices. |
+| `connected_account_id` | `string \| number` | Yes | ID of the connected account that you want to update. |
+| `custom_metadata` | `Record<string, string \| boolean \| null>` | No | Custom metadata that you want to associate with the connected account. Entirely replaces the existing custom metadata object. If a new Connect Webview contains custom metadata and is used to reconnect a connected account, the custom metadata from the Connect Webview will entirely replace the entire custom metadata object on the connected account. Supports up to 50 JSON key:value pairs, with key names up to 40 characters long that cannot contain a period (.). |
+| `customer_key` | `string` | No | The customer key to associate with this connected account. If provided, the connected account and all resources under the connected account will be moved to this customer. May only be provided if the connected account is not already associated with a customer. |
+| `display_name` | `string` | No | Human-readable name for the connected account, shown in the dashboard. For example, Booking from Airbnb House 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connected_account full type">
+
+```text
+{
+  accepted_capabilities?: (string | number)[] | null,
+  account_type?: string | number | null,
+  account_type_display_name?: string | number | null,
+  automatically_manage_new_devices?: boolean | number | string | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  custom_metadata?: Record<string, string | number | boolean | number | string> | null,
+  customer_key?: string | number | null,
+  default_checkin_time?: string | number | null,
+  default_checkout_time?: string | number | null,
+  display_name?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_bridge_error?: boolean | number | string | null,
+    is_connected_account_error?: boolean | number | string | null,
+    message?: string | number | null,
+    salto_ks_metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  ical_feed_origin?: string | number | null,
+  image_url?: string | number | null,
+  time_zone?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    salto_ks_metadata?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

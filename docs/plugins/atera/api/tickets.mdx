@@ -1,0 +1,1295 @@
+---
+title: "Atera API: Tickets"
+sidebarTitle: "Tickets"
+description: "Atera API reference for Tickets: 26 `atera.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Atera API reference](/plugins/atera/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContactComment
+
+`tickets.addContactComment`
+
+Add a comment in the name of a contact. The account's automation rules may message the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.tickets.addContactComment({ ticketId: 8841, CommentText: 'It works, thank you.', EnduserId: 5520 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `CommentText` | `string` | Yes | Text of the comment |
+| `CommentTimestampUTC` | `string` | No | When it was written, in UTC. Now when it is left out |
+| `EnduserId` | `string \| number` | Yes | Id of the contact who wrote it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## addInternalNote
+
+`tickets.addInternalNote`
+
+Add an internal comment of a technician to a ticket. The contact does not see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.tickets.addInternalNote({ ticketId: 8841, CommentText: 'Replaced the power supply.', TechnicianEmail: 'tech@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `CommentText` | `string` | Yes | Text of the comment |
+| `CommentTimestampUTC` | `string` | No | When it was written, in UTC. Now when it is left out |
+| `TechnicianId` | `string \| number` | No | Id of the technician who writes it |
+| `TechnicianEmail` | `string` | No | Email of the technician, instead of the id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## addRelation
+
+`tickets.addRelation`
+
+Link a ticket to another one as parent or child.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.tickets.addRelation({ ticketId: 8841, RelatedTicketId: 8842, RelationType: 'Child' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `RelatedTicketId` | `string \| number` | Yes | Id of the other ticket |
+| `RelationType` | `Parent \| Child` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## addWorkHours
+
+`tickets.addWorkHours`
+
+Record work on a ticket. With Billiable true it counts towards what the customer is billed, at the rate of RateID. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.tickets.addWorkHours({
+	ticketId: 8841,
+	StartWorkHour: '2027-01-15T09:00:00Z',
+	EndWorkHour: '2027-01-15T10:30:00Z',
+	Billiable: true,
+	OnCustomerSite: false,
+	TechnicianEmail: 'tech@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `StartWorkHour` | `string` | Yes | — |
+| `EndWorkHour` | `string` | Yes | — |
+| `TechnicianContactID` | `string \| number \| null` | No | Id of a technician, as in the tickets they work on. Or give TechnicianEmail |
+| `TechnicianEmail` | `string \| null` | No | Email of a technician, instead of the id |
+| `Billiable` | `boolean` | Yes | true counts the time towards what the customer is billed. Atera spells it this way |
+| `OnCustomerSite` | `boolean` | Yes | true for work at the customer |
+| `Description` | `string \| null` | No | — |
+| `RateID` | `string \| number \| null` | No | Id of the rate the time is billed at. Atera does not document which rates it takes here. In its app, a ticket needs a contract with rates before time is billable, so give the RateID of a rate in that contract, from contracts.get, and check RateAmount with tickets.listWorkHours. Time without a rate counts as not billable in its reports |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Create a ticket for a contact. Atera has a preset rule that emails the contact about a new ticket. With EndUserEmail and a name instead of EndUserID, a new contact is made. TechnicianContactID -1 hands the ticket to Autopilot, which then answers the contact by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.tickets.create({
+	TicketTitle: 'Printer does not print',
+	Description: 'The printer at the front desk shows error 50.',
+	EndUserID: 5520,
+	TicketPriority: 'Medium',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TicketTitle` | `string` | Yes | — |
+| `Description` | `string` | Yes | — |
+| `TicketPriority` | `Low \| Medium \| High \| Critical` | No | — |
+| `TicketImpact` | `NoImpact \| SiteDown \| ServerIssue \| Minor \| Major \| Crisis` | No | — |
+| `TicketStatus` | `string \| null` | No | Name of a status, from tickets.listStatuses |
+| `TicketType` | `Incident \| Problem \| Request \| Change` | No | — |
+| `EndUserID` | `string \| number \| null` | No | Contact id, from contacts.list |
+| `EndUserFirstName` | `string \| null` | No | — |
+| `EndUserLastName` | `string \| null` | No | — |
+| `EndUserEmail` | `string \| null` | No | Email of a new contact, with first and last name |
+| `EndUserPhone` | `string \| null` | No | — |
+| `TechnicianContactID` | `string \| number \| null` | No | Id of a technician, as in the tickets they work on. Or give TechnicianEmail |
+| `TechnicianEmail` | `string \| null` | No | Email of a technician, instead of the id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tickets.delete`
+
+Delete a ticket.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.atera.api.tickets.delete({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get one ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.get({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `includeRelations` | `boolean` | No | Include RelationType and RelatedTicketId fields (default is false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TicketID` | `string \| number \| null` | No | — |
+| `TicketTitle` | `string \| number \| null` | No | — |
+| `TicketNumber` | `string \| number \| null` | No | — |
+| `TicketPriority` | `string \| number \| null` | No | — |
+| `TicketImpact` | `string \| number \| null` | No | — |
+| `TicketStatus` | `string \| number \| null` | No | — |
+| `TicketSource` | `string \| number \| null` | No | — |
+| `TicketType` | `string \| number \| null` | No | — |
+| `EndUserID` | `string \| number \| null` | No | — |
+| `EndUserEmail` | `string \| number \| null` | No | — |
+| `EndUserFirstName` | `string \| number \| null` | No | — |
+| `EndUserLastName` | `string \| number \| null` | No | — |
+| `EndUserPhone` | `string \| number \| null` | No | — |
+| `TicketResolvedDate` | `string \| number \| null` | No | — |
+| `TicketCreatedDate` | `string \| number \| null` | No | — |
+| `TechnicianFirstCommentDate` | `string \| number \| null` | No | — |
+| `FirstResponseDueDate` | `string \| number \| null` | No | — |
+| `ClosedTicketDueDate` | `string \| number \| null` | No | — |
+| `FirstResponseFinalDueDate` | `string \| number \| null` | No | — |
+| `ClosedTicketFinalDueDate` | `string \| number \| null` | No | — |
+| `SlaPassed` | `boolean \| number \| string \| null` | No | — |
+| `FirstComment` | `string \| number \| null` | No | — |
+| `LastEndUserComment` | `string \| number \| null` | No | — |
+| `LastEndUserCommentTimestamp` | `string \| number \| null` | No | — |
+| `LastTechnicianComment` | `string \| number \| null` | No | — |
+| `LastTechnicianCommentTimestamp` | `string \| number \| null` | No | — |
+| `OnSiteDurationSeconds` | `number \| string \| null` | No | — |
+| `OnSiteDurationMinutes` | `number \| string \| null` | No | — |
+| `OffSiteDurationSeconds` | `number \| string \| null` | No | — |
+| `OffSiteDurationMinutes` | `number \| string \| null` | No | — |
+| `OnSLADurationSeconds` | `number \| string \| null` | No | — |
+| `OnSLADurationMinutes` | `number \| string \| null` | No | — |
+| `OffSLADurationSeconds` | `number \| string \| null` | No | — |
+| `OffSLADurationMinutes` | `number \| string \| null` | No | — |
+| `TotalDurationSeconds` | `number \| string \| null` | No | — |
+| `TotalDurationMinutes` | `number \| string \| null` | No | — |
+| `CustomerID` | `string \| number \| null` | No | — |
+| `CustomerName` | `string \| number \| null` | No | — |
+| `CustomerBusinessNumber` | `string \| number \| null` | No | — |
+| `TechnicianContactID` | `string \| number \| null` | No | — |
+| `TechnicianFullName` | `string \| number \| null` | No | — |
+| `TechnicianEmail` | `string \| number \| null` | No | — |
+| `ContractID` | `string \| number \| null` | No | — |
+| `RelationType` | `string \| number \| null` | No | — |
+| `RelatedTicketId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getBillableDuration
+
+`tickets.getBillableDuration`
+
+Get the billable time of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.getBillableDuration({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OffSLADurationHours` | `number \| string \| null` | No | — |
+| `OffSiteDurationHours` | `number \| string \| null` | No | — |
+| `OnSLADurationHours` | `number \| string \| null` | No | — |
+| `OnSiteDurationHours` | `number \| string \| null` | No | — |
+| `TotalDurationHours` | `number \| string \| null` | No | — |
+| `ticketId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getNonBillableDuration
+
+`tickets.getNonBillableDuration`
+
+Get the time of a ticket that is not billed.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.getNonBillableDuration({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OffSLADurationHours` | `number \| string \| null` | No | — |
+| `OffSiteDurationHours` | `number \| string \| null` | No | — |
+| `OnSLADurationHours` | `number \| string \| null` | No | — |
+| `OnSiteDurationHours` | `number \| string \| null` | No | — |
+| `TotalDurationHours` | `number \| string \| null` | No | — |
+| `ticketId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getWorkHours
+
+`tickets.getWorkHours`
+
+Get the billable and other work hours of a ticket in total.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.getWorkHours({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TicketID` | `string \| number \| null` | No | — |
+| `Billable` | `object \| null` | No | — |
+| `NonBillable` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Billable full type">
+
+```text
+{
+  OffSLADurationHours?: number | string | null,
+  OffSiteDurationHours?: number | string | null,
+  OnSLADurationHours?: number | string | null,
+  OnSiteDurationHours?: number | string | null,
+  TotalDurationHours?: number | string | null,
+  ticketId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="NonBillable full type">
+
+```text
+{
+  OffSLADurationHours?: number | string | null,
+  OffSiteDurationHours?: number | string | null,
+  OnSLADurationHours?: number | string | null,
+  OnSiteDurationHours?: number | string | null,
+  TotalDurationHours?: number | string | null,
+  ticketId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List tickets, or filter by customer and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `customerId` | `string \| number` | No | Filter by customer ID |
+| `ticketStatus` | `string` | No | Filter by ticket status |
+| `includeRelations` | `boolean` | No | Include RelationType and RelatedTicketId fields (default is false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  TicketID?: string | number | null,
+  TicketTitle?: string | number | null,
+  TicketNumber?: string | number | null,
+  TicketPriority?: string | number | null,
+  TicketImpact?: string | number | null,
+  TicketStatus?: string | number | null,
+  TicketSource?: string | number | null,
+  TicketType?: string | number | null,
+  EndUserID?: string | number | null,
+  EndUserEmail?: string | number | null,
+  EndUserFirstName?: string | number | null,
+  EndUserLastName?: string | number | null,
+  EndUserPhone?: string | number | null,
+  TicketResolvedDate?: string | number | null,
+  TicketCreatedDate?: string | number | null,
+  TechnicianFirstCommentDate?: string | number | null,
+  FirstResponseDueDate?: string | number | null,
+  ClosedTicketDueDate?: string | number | null,
+  FirstResponseFinalDueDate?: string | number | null,
+  ClosedTicketFinalDueDate?: string | number | null,
+  SlaPassed?: boolean | number | string | null,
+  FirstComment?: string | number | null,
+  LastEndUserComment?: string | number | null,
+  LastEndUserCommentTimestamp?: string | number | null,
+  LastTechnicianComment?: string | number | null,
+  LastTechnicianCommentTimestamp?: string | number | null,
+  OnSiteDurationSeconds?: number | string | null,
+  OnSiteDurationMinutes?: number | string | null,
+  OffSiteDurationSeconds?: number | string | null,
+  OffSiteDurationMinutes?: number | string | null,
+  OnSLADurationSeconds?: number | string | null,
+  OnSLADurationMinutes?: number | string | null,
+  OffSLADurationSeconds?: number | string | null,
+  OffSLADurationMinutes?: number | string | null,
+  TotalDurationSeconds?: number | string | null,
+  TotalDurationMinutes?: number | string | null,
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  CustomerBusinessNumber?: string | number | null,
+  TechnicianContactID?: string | number | null,
+  TechnicianFullName?: string | number | null,
+  TechnicianEmail?: string | number | null,
+  ContractID?: string | number | null,
+  RelationType?: string | number | null,
+  RelatedTicketId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`tickets.listAttachments`
+
+List the files of a ticket as links.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listAttachments({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## listBillableDurations
+
+`tickets.listBillableDurations`
+
+Get the billable time of several tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listBillableDurations({
+	ticketIds: [8841, 8842],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketIds` | `(string \| number)[]` | Yes | Ticket ids |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  OffSLADurationHours?: number | string | null,
+  OffSiteDurationHours?: number | string | null,
+  OnSLADurationHours?: number | string | null,
+  OnSiteDurationHours?: number | string | null,
+  TotalDurationHours?: number | string | null,
+  ticketId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listComments
+
+`tickets.listComments`
+
+List the comments of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listComments({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  Date?: string | number | null,
+  Comment?: string | number | null,
+  CommentHtml?: string | number | null,
+  EndUserID?: string | number | null,
+  TechnicianContactID?: string | number | null,
+  CommentID?: string | number | null,
+  Email?: string | number | null,
+  FirstName?: string | number | null,
+  LastName?: string | number | null,
+  IsInternal?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModified
+
+`tickets.listModified`
+
+List tickets that changed since a time in UTC, oldest change first. Without date it starts today.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listModified({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `date` | `string` | No | Ticket's last modified date in UTC (default is today. Recommended format ISO 8601) |
+| `includeComments` | `boolean` | No | Include the ticket's last comments (default is false) |
+| `includeRelations` | `boolean` | No | Include RelationType and RelatedTicketId fields (default is false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  TicketID?: string | number | null,
+  TicketTitle?: string | number | null,
+  TicketNumber?: string | number | null,
+  TicketPriority?: string | number | null,
+  TicketImpact?: string | number | null,
+  TicketStatus?: string | number | null,
+  TicketSource?: string | number | null,
+  TicketType?: string | number | null,
+  EndUserID?: string | number | null,
+  EndUserEmail?: string | number | null,
+  EndUserFirstName?: string | number | null,
+  EndUserLastName?: string | number | null,
+  EndUserPhone?: string | number | null,
+  TicketResolvedDate?: string | number | null,
+  TicketCreatedDate?: string | number | null,
+  TechnicianFirstCommentDate?: string | number | null,
+  FirstResponseDueDate?: string | number | null,
+  ClosedTicketDueDate?: string | number | null,
+  FirstResponseFinalDueDate?: string | number | null,
+  ClosedTicketFinalDueDate?: string | number | null,
+  SlaPassed?: boolean | number | string | null,
+  FirstComment?: string | number | null,
+  LastEndUserComment?: string | number | null,
+  LastEndUserCommentTimestamp?: string | number | null,
+  LastTechnicianComment?: string | number | null,
+  LastTechnicianCommentTimestamp?: string | number | null,
+  OnSiteDurationSeconds?: number | string | null,
+  OnSiteDurationMinutes?: number | string | null,
+  OffSiteDurationSeconds?: number | string | null,
+  OffSiteDurationMinutes?: number | string | null,
+  OnSLADurationSeconds?: number | string | null,
+  OnSLADurationMinutes?: number | string | null,
+  OffSLADurationSeconds?: number | string | null,
+  OffSLADurationMinutes?: number | string | null,
+  TotalDurationSeconds?: number | string | null,
+  TotalDurationMinutes?: number | string | null,
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  CustomerBusinessNumber?: string | number | null,
+  TechnicianContactID?: string | number | null,
+  TechnicianFullName?: string | number | null,
+  TechnicianEmail?: string | number | null,
+  ContractID?: string | number | null,
+  RelationType?: string | number | null,
+  RelatedTicketId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResolved
+
+`tickets.listResolved`
+
+List resolved and closed tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listResolved({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `includeComments` | `boolean` | No | Include FirstComment, LastEndUserComment, LastTechnicianComment (default is true) |
+| `includeRelations` | `boolean` | No | Include RelationType and RelatedTicketId fields (default is false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  TicketID?: string | number | null,
+  TicketTitle?: string | number | null,
+  TicketNumber?: string | number | null,
+  TicketPriority?: string | number | null,
+  TicketImpact?: string | number | null,
+  TicketStatus?: string | number | null,
+  TicketSource?: string | number | null,
+  TicketType?: string | number | null,
+  EndUserID?: string | number | null,
+  EndUserEmail?: string | number | null,
+  EndUserFirstName?: string | number | null,
+  EndUserLastName?: string | number | null,
+  EndUserPhone?: string | number | null,
+  TicketResolvedDate?: string | number | null,
+  TicketCreatedDate?: string | number | null,
+  TechnicianFirstCommentDate?: string | number | null,
+  FirstResponseDueDate?: string | number | null,
+  ClosedTicketDueDate?: string | number | null,
+  FirstResponseFinalDueDate?: string | number | null,
+  ClosedTicketFinalDueDate?: string | number | null,
+  SlaPassed?: boolean | number | string | null,
+  FirstComment?: string | number | null,
+  LastEndUserComment?: string | number | null,
+  LastEndUserCommentTimestamp?: string | number | null,
+  LastTechnicianComment?: string | number | null,
+  LastTechnicianCommentTimestamp?: string | number | null,
+  OnSiteDurationSeconds?: number | string | null,
+  OnSiteDurationMinutes?: number | string | null,
+  OffSiteDurationSeconds?: number | string | null,
+  OffSiteDurationMinutes?: number | string | null,
+  OnSLADurationSeconds?: number | string | null,
+  OnSLADurationMinutes?: number | string | null,
+  OffSLADurationSeconds?: number | string | null,
+  OffSLADurationMinutes?: number | string | null,
+  TotalDurationSeconds?: number | string | null,
+  TotalDurationMinutes?: number | string | null,
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  CustomerBusinessNumber?: string | number | null,
+  TechnicianContactID?: string | number | null,
+  TechnicianFullName?: string | number | null,
+  TechnicianEmail?: string | number | null,
+  ContractID?: string | number | null,
+  RelationType?: string | number | null,
+  RelatedTicketId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatusBehaviors
+
+`tickets.listStatusBehaviors`
+
+List how Atera treats tickets in each kind of status.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listStatusBehaviors({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  BehaviorID?: string | number | null,
+  BehaviorName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatuses
+
+`tickets.listStatuses`
+
+List the ticket statuses of the account, also those it made itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 500. Atera gives 20 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  StatusID?: string | number | null,
+  StatusName?: string | number | null,
+  BehaviorID?: string | number | null,
+  BehaviorName?: string | number | null,
+  Position?: number | string | null,
+  ShowInPortal?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`tickets.listTags`
+
+List the tags of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listTags({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  TagID?: string | number | null,
+  TicketID?: string | number | null,
+  TagName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithoutComments
+
+`tickets.listWithoutComments`
+
+List tickets that nobody has commented on.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listWithoutComments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+| `customerId` | `string \| number` | No | Filter by customer ID |
+| `ticketStatus` | `string` | No | Filter by ticket status |
+| `includeRelations` | `boolean` | No | Include RelationType and RelatedTicketId fields (default is false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  TicketID?: string | number | null,
+  TicketTitle?: string | number | null,
+  TicketNumber?: string | number | null,
+  TicketPriority?: string | number | null,
+  TicketImpact?: string | number | null,
+  TicketStatus?: string | number | null,
+  TicketSource?: string | number | null,
+  TicketType?: string | number | null,
+  EndUserID?: string | number | null,
+  EndUserEmail?: string | number | null,
+  EndUserFirstName?: string | number | null,
+  EndUserLastName?: string | number | null,
+  EndUserPhone?: string | number | null,
+  TicketResolvedDate?: string | number | null,
+  TicketCreatedDate?: string | number | null,
+  TechnicianFirstCommentDate?: string | number | null,
+  FirstResponseDueDate?: string | number | null,
+  ClosedTicketDueDate?: string | number | null,
+  FirstResponseFinalDueDate?: string | number | null,
+  ClosedTicketFinalDueDate?: string | number | null,
+  SlaPassed?: boolean | number | string | null,
+  FirstComment?: string | number | null,
+  LastEndUserComment?: string | number | null,
+  LastEndUserCommentTimestamp?: string | number | null,
+  LastTechnicianComment?: string | number | null,
+  LastTechnicianCommentTimestamp?: string | number | null,
+  OnSiteDurationSeconds?: number | string | null,
+  OnSiteDurationMinutes?: number | string | null,
+  OffSiteDurationSeconds?: number | string | null,
+  OffSiteDurationMinutes?: number | string | null,
+  OnSLADurationSeconds?: number | string | null,
+  OnSLADurationMinutes?: number | string | null,
+  OffSLADurationSeconds?: number | string | null,
+  OffSLADurationMinutes?: number | string | null,
+  TotalDurationSeconds?: number | string | null,
+  TotalDurationMinutes?: number | string | null,
+  CustomerID?: string | number | null,
+  CustomerName?: string | number | null,
+  CustomerBusinessNumber?: string | number | null,
+  TechnicianContactID?: string | number | null,
+  TechnicianFullName?: string | number | null,
+  TechnicianEmail?: string | number | null,
+  ContractID?: string | number | null,
+  RelationType?: string | number | null,
+  RelatedTicketId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkHours
+
+`tickets.listWorkHours`
+
+List the work hour records of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.listWorkHours({ ticketId: 8841 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `page` | `number` | No | Page, from 1. totalPages in the reply says how many there are |
+| `itemsInPage` | `number` | No | Items per page, up to 50. Atera gives 20 when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `itemsInPage` | `number \| string \| null` | No | — |
+| `totalItemCount` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `prevLink` | `string \| number \| null` | No | — |
+| `nextLink` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  TicketID?: string | number | null,
+  WorkHoursID?: string | number | null,
+  StartWorkHour?: string | number | null,
+  EndWorkHour?: string | number | null,
+  TechnicianContactID?: string | number | null,
+  Billiable?: boolean | number | string | null,
+  OnCustomerSite?: boolean | number | string | null,
+  Description?: string | number | null,
+  TechnicianFullName?: string | number | null,
+  TechnicianEmail?: string | number | null,
+  RateID?: string | number | null,
+  RateAmount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRelation
+
+`tickets.removeRelation`
+
+Take the parent or child link off a ticket. Both tickets stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.tickets.removeRelation({ ticketId: 8841, relationType: 'Parent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `relationType` | `Parent \| Child` | Yes | Required - Relation type to remove (Parent or Child) |
+
+
+
+**Output:** `null`
+
+
+---
+
+## reply
+
+`tickets.reply`
+
+Add a comment of a technician that the contact can see. The account's automation rules may message the contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.atera.api.tickets.reply({ ticketId: 8841, CommentText: 'We replaced the power supply. Does it work now?', TechnicianEmail: 'tech@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | — |
+| `CommentText` | `string` | Yes | Text of the comment |
+| `CommentTimestampUTC` | `string` | No | When it was written, in UTC. Now when it is left out |
+| `TechnicianId` | `string \| number` | No | Id of the technician who writes it |
+| `TechnicianEmail` | `string` | No | Email of the technician, instead of the id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## setStatus
+
+`tickets.setStatus`
+
+Set the status of a ticket, by a name from tickets.listStatuses. Atera may email the contact about it. Deleted and Merged are refused: to delete a ticket, use tickets.delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.atera.api.tickets.setStatus({ ticketId: 8841, TicketStatus: 'Resolved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `TicketStatus` | `string` | Yes | Name of a status, from tickets.listStatuses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## summarizeSiteDurations
+
+`tickets.summarizeSiteDurations`
+
+Add up the billable hours of several tickets, on site and off site.
+
+**Risk:** `read`
+
+```ts
+await corsair.atera.api.tickets.summarizeSiteDurations({
+	ticketIds: [8841, 8842],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketIds` | `(string \| number)[]` | Yes | Ticket ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TicketsWorkHoursSiteDurationSummaries` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="TicketsWorkHoursSiteDurationSummaries full type">
+
+```text
+{
+  TicketID?: string | number | null,
+  TotalDurationSeconds?: number | string | null,
+  OnSiteDurationSeconds?: number | string | null,
+  OffSiteDurationSeconds?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Change the title, type, priority, impact or technician of a ticket. Atera may email the contact about the change. For the status use tickets.setStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.atera.api.tickets.update({ ticketId: 8841, TicketPriority: 'High' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Required - System Ticket ID |
+| `TicketTitle` | `string \| null` | No | — |
+| `TicketType` | `Incident \| Problem \| Request \| Change` | No | — |
+| `TicketPriority` | `Low \| Medium \| High \| Critical` | No | — |
+| `TicketImpact` | `NoImpact \| SiteDown \| ServerIssue \| Minor \| Major \| Crisis` | No | — |
+| `TechnicianContactID` | `string \| number` | No | Id of a technician, as in the tickets they work on. Or give TechnicianEmail |
+| `TechnicianEmail` | `string \| null` | No | Email of a technician, instead of the id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionID` | `string \| number \| null` | Yes | — |
+
+
+
+---
+

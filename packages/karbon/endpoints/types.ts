@@ -48,9 +48,6 @@ const ownIdentifier = z
 const fromRead = openValue
 	.optional()
 	.describe("From the read. It can't be changed here, so it is not sent.");
-// Some reads return a number or a yes or no as text. It is turned back before it is sent.
-const numberText = z.string().regex(/^-?\d+(\.\d+)?$/);
-const flagText = z.enum(['true', 'false']);
 export const karbonEndpointInputSchemas = {
 	'tenantSettings.get': z.strictObject({}),
 	'contacts.list': z.strictObject({

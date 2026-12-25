@@ -1,0 +1,1342 @@
+{
+  "id": "checkfront",
+  "displayName": "Checkfront",
+  "description": "Take bookings with Checkfront: check prices and availability, build and create bookings, change their status, check guests in, and look up customers, items and events.",
+  "npmPackageName": "@corsair-dev/checkfront",
+  "authTypes": ["oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 27,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "travel",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "host"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "checkfront.api.bookings.addNote",
+      "shortPath": "bookings.addNote",
+      "description": "Add a note to a booking in the name of the signed-in staff member. Checkfront does not say whether the note is private, so it may show on the invoice the customer sees. bookings.listNotes says so in private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the note, up to 3000 characters"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.checkIn",
+      "shortPath": "bookings.checkIn",
+      "description": "Check a booking in. Checkfront adds a note about it. Void and cancelled bookings cannot be checked in.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.checkOut",
+      "shortPath": "bookings.checkOut",
+      "description": "Check a booking out. Checkfront adds a note about it. Void and cancelled bookings cannot be checked out.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.create",
+      "shortPath": "bookings.create",
+      "description": "Create a booking from slips or a session, with the customer details. The company can have messages set up for new bookings. The reply can have a link where the customer pays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form",
+            "optional": false,
+            "type": "Record<string, string | number>",
+            "description": "Customer details by field name, such as customer_name and customer_email. bookings.getForm lists the fields and which are required"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Session that holds the items"
+          },
+          {
+            "key": "slip",
+            "optional": true,
+            "type": "string[]",
+            "description": "Slips from items.get or items.list, called with dates. A slip stands for one item with its dates and quantities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.get",
+      "shortPath": "bookings.get",
+      "description": "Get one booking with its customer, items and payments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.getForm",
+      "shortPath": "bookings.getForm",
+      "description": "Get the customer fields for a booking and which are required, for staff and for customers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null } | null"
+          },
+          {
+            "key": "booking_form_ui",
+            "optional": false,
+            "type": "{ msg?: JsonValue | null, errors?: number | string | null, mode?: string | number | null, _cnf?: JsonValue | null, customer_name?: { value?: string | number | null, define?: { required?: number | string | null, layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null } | null } | null } | null, booking_policy?: { body?: string | number | null, fields?: { customer_tos_agree?: { value?: number | string | null, define?: { required?: number | string | null, layout?: { staff?: JsonValue | null, customer?: JsonValue | null, lbl?: JsonValue | null, type?: JsonValue | null } | null } | null } | null } | null } | null, customer_email?: { value?: string | number | null, define?: { mask?: string | number | null, layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null } | null, required?: number | string | null } | null } | null, customer_phone?: { value?: string | number | null, define?: { mask?: string | number | null, layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null, customer_address?: boolean | number | string | null } | null, required?: number | string | null } | null } | null, customer_address?: { value?: string | number | null, define?: { layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null, customer_address?: boolean | number | string | null } | null, required?: number | string | null } | null } | null, customer_city?: { value?: string | number | null, define?: { layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null, customer_address?: boolean | number | string | null } | null, required?: number | string | null } | null } | null, customer_country?: { value?: string | number | null, define?: { layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null, customer_address?: boolean | number | string | null, options?: { AF?: string | number | null, AL?: string | number | null, DZ?: string | number | null, AS?: string | number | null, AD?: string | number | null, AO?: string | number | null, AG?: string | number | null, AR?: string | number | null, AM?: string | number | null, AU?: string | number | null, AT?: string | number | null, AZ?: string | number | null, BS?: string | number | null, BH?: string | number | null, BD?: string | number | null, BB?: string | number | null, BY?: string | number | null, BE?: string | number | null, BZ?: string | number | null, BJ?: string | number | null, BM?: string | number | null, BT?: string | number | null, BO?: string | number | null, BA?: string | number | null, BW?: string | number | null, BR?: string | number | null, BN?: string | number | null, BG?: string | number | null, BF?: string | number | null, BI?: string | number | null, KH?: string | number | null, CM?: string | number | null, CA?: string | number | null, CV?: string | number | null, KY?: string | number | null, CF?: string | number | null, TD?: string | number | null, CL?: string | number | null, CN?: string | number | null, CO?: string | number | null, KM?: string | number | null, CD?: string | number | null, CG?: string | number | null, CK?: string | number | null, CR?: string | number | null, HR?: string | number | null, CU?: string | number | null, CY?: string | number | null, CZ?: string | number | null, DK?: string | number | null, DJ?: string | number | null, DM?: string | number | null, DO?: string | number | null, TP?: string | number | null, EC?: string | number | null, EG?: string | number | null, SV?: string | number | null, GQ?: string | number | null, ER?: string | number | null, EE?: string | number | null, ET?: string | number | null, FK?: string | number | null, FO?: string | number | null, FJ?: string | number | null, FI?: string | number | null, FR?: string | number | null, PF?: string | number | null, GA?: string | number | null, GM?: string | number | null, GE?: string | number | null, DE?: string | number | null, GH?: string | number | null, GI?: string | number | null, GR?: string | number | null, GL?: string | number | null, GD?: string | number | null, GP?: string | number | null, GU?: string | number | null, GT?: string | number | null, GN?: string | number | null, GW?: string | number | null, HT?: string | number | null, VA?: string | number | null, HN?: string | number | null, HK?: string | number | null, HU?: string | number | null, IS?: string | number | null, IN?: string | number | null, ID?: string | number | null, IR?: string | number | null, IQ?: string | number | null, IE?: string | number | null, IL?: string | number | null, IT?: string | number | null, CI?: string | number | null, JM?: string | number | null, JP?: string | number | null, JO?: string | number | null, KZ?: string | number | null, KE?: string | number | null, KI?: string | number | null, KW?: string | number | null, KG?: string | number | null, LA?: string | number | null, LV?: string | number | null, LB?: string | number | null, LS?: string | number | null, LR?: string | number | null, LI?: string | number | null, LT?: string | number | null, LU?: string | number | null, LY?: string | number | null, MO?: string | number | null, MK?: string | number | null, MG?: string | number | null, MW?: string | number | null, MY?: string | number | null, MV?: string | number | null, ML?: string | number | null, MT?: string | number | null, MQ?: string | number | null, MR?: string | number | null, MU?: string | number | null, MX?: string | number | null, MD?: string | number | null, MC?: string | number | null, MN?: string | number | null, MS?: string | number | null, MA?: string | number | null, MZ?: string | number | null, MM?: string | number | null, NA?: string | number | null, NR?: string | number | null, NP?: string | number | null, NL?: string | number | null, AN?: string | number | null, NC?: string | number | null, NZ?: string | number | null, NI?: string | number | null, NE?: string | number | null, NG?: string | number | null, KP?: string | number | null, MP?: string | number | null, NO?: string | number | null, OM?: string | number | null, PK?: string | number | null, PW?: string | number | null, PS?: string | number | null, PA?: string | number | null, PG?: string | number | null, PY?: string | number | null, PE?: string | number | null, PH?: string | number | null, PL?: string | number | null, PT?: string | number | null, PR?: string | number | null, QA?: string | number | null, RE?: string | number | null, RO?: string | number | null, RU?: string | number | null, RW?: string | number | null, SPM?: string | number | null, WS?: string | number | null, SM?: string | number | null, ST?: string | number | null, SA?: string | number | null, SN?: string | number | null, YU?: string | number | null, SC?: string | number | null, SL?: string | number | null, SG?: string | number | null, SK?: string | number | null, SI?: string | number | null, SB?: string | number | null, SO?: string | number | null, ZA?: string | number | null, KR?: string | number | null, ES?: string | number | null, LK?: string | number | null, VC?: string | number | null, SD?: string | number | null, SR?: string | number | null, SZ?: string | number | null, SE?: string | number | null, CH?: string | number | null, SY?: string | number | null, TW?: string | number | null, TJ?: string | number | null, TZ?: string | number | null, TH?: string | number | null, TG?: string | number | null, TO?: string | number | null, TT?: string | number | null, TN?: string | number | null, TR?: string | number | null, TM?: string | number | null, TV?: string | number | null, UG?: string | number | null, UA?: string | number | null, AE?: string | number | null, GB?: string | number | null, US?: string | number | null, UY?: string | number | null, UZ?: string | number | null, VU?: string | number | null, VE?: string | number | null, VN?: string | number | null, VG?: string | number | null, VI?: string | number | null, YE?: string | number | null, ZM?: string | number | null, ZW?: string | number | null } | null } | null, required?: number | string | null } | null } | null, customer_region?: { value?: string | number | null, define?: { layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null, customer_address?: boolean | number | string | null, options?: { AB?: string | number | null, BC?: string | number | null, MB?: string | number | null, NB?: string | number | null, NF?: string | number | null, NWT?: string | number | null, NS?: string | number | null, NU?: string | number | null, ON?: string | number | null, PE?: string | number | null, QC?: string | number | null, SK?: string | number | null, YK?: string | number | null } | null } | null, required?: number | string | null } | null } | null, customer_postal_zip?: { value?: string | number | null, define?: { mask?: string | number | null, layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null, customer_address?: boolean | number | string | null } | null, required?: number | string | null } | null } | null, note?: { value?: string | number | null, define?: { layout?: { staff?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, customer?: { invoice?: number | string | null, form?: number | string | null, required?: number | string | null } | null, sys?: number | string | null, lbl?: string | number | null, type?: string | number | null } | null, required?: number | string | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.getInvoice",
+      "shortPath": "bookings.getInvoice",
+      "description": "Get the invoice of a booking, formatted by Checkfront to show to the customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.list",
+      "shortPath": "bookings.list",
+      "description": "List bookings, or filter by status, customer, item or date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Status, such as PAID or PEND"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Customer id"
+          },
+          {
+            "key": "customer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the customer"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the booking. A date such as 2027-01-15, a Unix time or a word such as today. Put < or > in front for before or after"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the booking. A date such as 2027-01-15, a Unix time or a word such as today. Put < or > in front for before or after"
+          },
+          {
+            "key": "created_date",
+            "optional": true,
+            "type": "string",
+            "description": "When it was made. A date such as 2027-01-15, a Unix time or a word such as today. Put < or > in front for before or after"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string",
+            "description": "Last change, for what is new since your last call. A date such as 2027-01-15, a Unix time or a word such as today. Put < or > in front for before or after"
+          },
+          {
+            "key": "partner_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Partner account the booking belongs to"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "An item in the booking"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Bookings on a page, 100 when left out"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ path?: (string | number)[] | null, id?: string | number | null, resource?: string | number | null, records?: number | string | null, total_records?: number | string | null, status?: string | number | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "booking/index",
+            "optional": false,
+            "type": "Record<string, { booking_id?: string | number | null, code?: string | number | null, status_id?: string | number | null, status_name?: string | number | null, created_date?: number | string | null, total?: string | number | null, tax_total?: string | number | null, paid_total?: string | number | null, customer_id?: string | number | null, customer_name?: string | number | null, customer_email?: string | number | null, summary?: string | number | null, date_desc?: string | number | null, tid?: string | number | null, token?: string | number | null }> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.listNotes",
+      "shortPath": "bookings.listNotes",
+      "description": "List the notes of all bookings from the past 30 days, or from one day or month. private true means the note is not on the invoice of the customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "A day such as 2027-01-15, or a month such as 2027-01. The past 30 days when left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, id?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, timestamp?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "{ note_id?: string | number | null, account_id?: string | number | null, date?: string | number | null, body?: string | number | null, private?: boolean | number | string | null, booking_id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.markPaid",
+      "shortPath": "bookings.markPaid",
+      "description": "Set an unpaid booking to PAID and record a point of sale payment for the rest of its price. It charges no card.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.setBookmark",
+      "shortPath": "bookings.setBookmark",
+      "description": "Add or remove the bookmark of the signed-in staff member on a booking.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          },
+          {
+            "key": "mark",
+            "optional": false,
+            "type": "boolean",
+            "description": "true adds the bookmark, false removes it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.bookings.setStatus",
+      "shortPath": "bookings.setStatus",
+      "description": "Change the status of a booking, which can also cancel it or make it void. With notify true, Checkfront sends the messages the company has set up for the change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking code, such as PVCA-050314"
+          },
+          {
+            "key": "status_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "New status. The usual ones are PEND, HOLD, PART, PAID, WAIT, STOP and VOID"
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends the messages the company has set up for this change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.company.get",
+      "shortPath": "company.get",
+      "description": "Get the company of this sign-in: contacts, currency, time zone and formats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "company",
+            "optional": false,
+            "type": "{ url?: string | number | null, name?: string | number | null, plan_id?: string | number | null, email?: string | number | null, address?: string | number | null, city?: string | number | null, postal_zip?: string | number | null, region?: string | number | null, country_id?: string | number | null, currency_id?: string | number | null, timezone?: string | number | null, locale_id?: string | number | null, lang_id?: string | number | null, date_format?: string | number | null, time_format?: string | number | null, phone?: string | number | null, utc_offset?: number | string | null, currency?: { symbol?: string | number | null, symbol_space?: number | string | null, symbol_precedes?: number | string | null, decimals?: number | string | null, decimal_separator?: string | number | null, thousands_separator?: string | number | null } | null }"
+          },
+          {
+            "key": "hours",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.company.listStaff",
+      "shortPath": "company.listStaff",
+      "description": "List staff accounts with their name, email and last sign-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "account",
+            "optional": false,
+            "type": "{ account_id?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, email?: string | number | null, mobile_phone?: string | number | null, nickname?: string | number | null, login_id?: string | number | null, enabled?: number | string | null, date_created?: number | string | null, date_last_login?: number | string | null, ip_last_login?: string | number | null, feed_token?: string | number | null, partner?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Get one customer with their bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Customer id or code"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null } | null"
+          },
+          {
+            "key": "customer",
+            "optional": false,
+            "type": "{ customer_id?: string | number | null, meta_id?: JsonValue | null, code?: string | number | null, status_id?: string | number | null, last_booking_date?: JsonValue | null, customer_name?: string | number | null, customer_email?: string | number | null, customer_email_optin?: JsonValue | null, customer_region?: string | number | null, customer_city?: string | number | null, customer_address?: string | number | null, customer_country?: string | number | null, customer_postal_zip?: string | number | null, customer_phone?: string | number | null, customer_crm_id?: JsonValue | null, notes?: JsonValue | null, meta?: { source?: boolean | number | string | null, diet?: boolean | number | string | null, diet_allergies?: boolean | number | string | null } | null, referer?: JsonValue | null, bookings?: Record<string, { created_date?: string | number | null }> | JsonValue[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List customers, or find them by the exact email, full name or phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Customer id or code"
+          },
+          {
+            "key": "customer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Exact email"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Exact full name"
+          },
+          {
+            "key": "customer_phone",
+            "optional": true,
+            "type": "string",
+            "description": "Exact phone number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1. request.pages in the reply says how many there are"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null } | null"
+          },
+          {
+            "key": "customer",
+            "optional": false,
+            "type": "{ customer_id?: string | number | null, meta_id?: JsonValue | null, code?: string | number | null, status_id?: string | number | null, last_booking_date?: JsonValue | null, customer_name?: string | number | null, customer_email?: string | number | null, customer_email_optin?: JsonValue | null, customer_region?: string | number | null, customer_city?: string | number | null, customer_address?: string | number | null, customer_country?: string | number | null, customer_postal_zip?: string | number | null, customer_phone?: string | number | null, customer_crm_id?: JsonValue | null, notes?: JsonValue | null, meta?: { source?: boolean | number | string | null, diet?: boolean | number | string | null, diet_allergies?: boolean | number | string | null } | null, referer?: JsonValue | null, bookings?: Record<string, { created_date?: string | number | null }> | JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event with its dates, price change and the items it applies to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event id, the rate_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events: the seasons, specials and discounts that change prices or availability.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1. request.pages in the reply says how many there are"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ path?: (string | number)[] | null, resource?: string | number | null, records?: number | string | null, total_records?: number | string | null, status?: string | number | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "Record<string, { rate_id?: string | number | null, name?: string | number | null, type?: string | number | null, start_date?: number | string | null, end_date?: number | string | null, span?: number | string | null, price_src?: string | number | null, dynamic_rate?: number | string | null, dynamic_type?: string | number | null, status?: string | number | null, repeat_id?: string | number | null, enabled?: number | string | null, rule_set_id?: string | number | null, details?: { level?: number | string | null, rate?: number | string | null }[] | null, repeat?: (string | number)[] | null, apply_to?: { item_id?: (string | number)[] | null, category_id?: (string | number)[] | null } | null }> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.items.get",
+      "shortPath": "items.get",
+      "description": "Get one item. With dates and param, the reply also has the price, how many are left and the slip for booking it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Item id"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "First day, such as 2027-01-15"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, such as 2027-01-15"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "The day, for a booking of one day, such as 2027-01-15"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Start time, for hourly items"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "End time, for hourly items"
+          },
+          {
+            "key": "discount_code",
+            "optional": true,
+            "type": "string",
+            "description": "Discount code for the price"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "soft | off",
+            "description": "soft leaves out the errors of date rules, off leaves out all rules"
+          },
+          {
+            "key": "param",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Quantities by the parameter ids of the company, such as adults 2 and children 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, id?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ start_date?: string | number | null, end_date?: string | number | null, param?: { qty?: string | number | null, rooms?: string | number | null, adults?: string | number | null, children?: string | number | null, guests?: string | number | null, familyticket2ad?: string | number | null, familyticket?: string | number | null } | null, local_end_date?: string | number | null, local_start_date?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ unit?: string | number | null, item_id?: string | number | null, sku?: string | number | null, url?: string | number | null, lock?: number | string | null, visibility?: string | number | null, name?: string | number | null, pos?: number | string | null, summary?: string | number | null, details?: string | number | null, meta?: { display_mode?: string | number | null, item_package_rate?: string | number | null, delay?: number | string | null, default_len?: number | string | null } | string | number | null, stock?: number | string | null, unlimited?: number | string | null, video?: { id?: string | number | null, start?: number | string | null } | null, image?: Record<string, { title?: string | number | null, src?: string | number | null, path?: string | number | null }> | JsonValue[] | null, category_id?: string | number | null, rated?: number | string | null, type?: string | number | null, status?: string | number | null, alias_id?: string | number | null, len?: number | string | null, rules?: string | number | null, category?: string | number | null, package?: { package_id?: string | number | null, optin?: string | number | null, select_package_params?: number | string | null }[] | null, param?: { adults?: { price?: number | string | null, lbl?: string | number | null, lock?: number | string | null, qty?: number | string | null, hide?: number | string | null, customer_hide?: number | string | null, req?: number | string | null, range?: number | string | null, def?: number | string | null, MIN?: number | string | null, MAX?: number | string | null } | null, children?: { price?: number | string | null, lbl?: string | number | null, lock?: number | string | null, qty?: number | string | null, hide?: number | string | null, customer_hide?: number | string | null, req?: number | string | null, range?: number | string | null, def?: number | string | null, MIN?: number | string | null, MAX?: number | string | null } | null } | null, qty?: number | string | null, rate?: { status?: string | number | null, available?: number | string | null, slip?: string | number | null, summary?: { title?: string | number | null, details?: string | number | null, price?: { total?: string | number | null, title?: string | number | null, unit?: string | number | null, param?: { adults?: string | number | null, children?: string | number | null } | null } | null, date?: string | number | null } | null, sub_total?: string | number | null, event?: { adults?: { amount?: number | string | null, days?: number | string | null, type?: string | number | null, range?: string | number | null } | null, adults~1-5?: { amount?: number | string | null, type?: string | number | null } | null, adults~6-15?: { amount?: number | string | null, type?: string | number | null } | null, children?: { amount?: number | string | null, days?: number | string | null, type?: string | number | null } | null, children~1-5?: { amount?: number | string | null, type?: string | number | null } | null, children~6-15?: { amount?: number | string | null, type?: string | number | null } | null }[] | null, start_date?: string | number | null, end_date?: string | number | null, dates?: Record<string, { status?: string | number | null, price?: { adults?: JsonValue | null, children?: JsonValue | null } | null, dow?: string | number | null, stock?: { T?: JsonValue | null, B?: JsonValue | null, A?: JsonValue | null, MinA?: JsonValue | null } | null, rates?: JsonValue | null, discount?: JsonValue | null, sub_total?: number | string | null }> | JsonValue[] | null } | null, days?: number | string | null, discount?: { amount?: number | string | null } | null, gprice?: { adults?: { 1-5?: string | number | null, 6-15?: string | number | null } | null, children?: { 1-5?: string | number | null, 6-15?: string | number | null } | null } | null, local_start_date?: string | number | null, local_end_date?: string | number | null }"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, { name?: string | number | null, start_date?: string | number | null, end_date?: string | number | null }> | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.items.getCalendar",
+      "shortPath": "items.getCalendar",
+      "description": "See how many of one item are left on each day.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Item id"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "First day, such as 2027-01-15"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, such as 2027-01-15"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.items.list",
+      "shortPath": "items.list",
+      "description": "List items. With dates and param, each item also has its price, how many are left and a slip for booking it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Category id"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Word in the name"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Item ids"
+          },
+          {
+            "key": "packages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Show package options"
+          },
+          {
+            "key": "available",
+            "optional": true,
+            "type": "number",
+            "description": "Only items with at least this many left. Needs dates"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "First day, such as 2027-01-15"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, such as 2027-01-15"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "The day, for a booking of one day, such as 2027-01-15"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Start time, for hourly items"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "End time, for hourly items"
+          },
+          {
+            "key": "discount_code",
+            "optional": true,
+            "type": "string",
+            "description": "Discount code for the price"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "soft | off",
+            "description": "soft leaves out the errors of date rules, off leaves out all rules"
+          },
+          {
+            "key": "param",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Quantities by the parameter ids of the company, such as adults 2 and children 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.items.listCalendar",
+      "shortPath": "items.listCalendar",
+      "description": "See how many of several items, or of a category, are left on each day.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Item ids"
+          },
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Category id"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "First day, such as 2027-01-15"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, such as 2027-01-15"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.items.listCategories",
+      "shortPath": "items.listCategories",
+      "description": "List item categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "Record<string, { category_id?: string | number | null, name?: string | number | null, description?: string | number | null, pos?: number | string | null, image?: string | number | null, image_url?: string | number | null, qty?: number | string | null }> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.sessions.clear",
+      "shortPath": "sessions.clear",
+      "description": "Take all items out of a session.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Session id, from an earlier reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.sessions.end",
+      "shortPath": "sessions.end",
+      "description": "Close a session and let its items go.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Session id, from an earlier reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "checkfront.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Get the items and price of a booking that is being put together.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Session id, from an earlier reply"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, id?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "{ session?: { id?: string | number | null, age?: number | string | null, summary?: string | number | null, start_date?: number | string | null, end_date?: number | string | null, date_desc?: string | number | null, time_desc?: string | number | null, account_id?: string | number | null, partner_id?: string | number | null, currency_id?: string | number | null, sub_total?: string | number | null, tax_total?: string | number | null, tax_inc_total?: string | number | null, discount?: string | number | null, total?: string | number | null, due?: string | number | null, paid_total?: string | number | null, flat_discount?: { total?: number | string | null, total_pretax?: number | string | null } | null, deposit?: JsonValue | null, tax?: JsonValue | null, qty?: number | string | null, item?: Record<string, { sku?: string | number | null, item_id?: string | number | null, name?: string | number | null, unit?: string | number | null, rate?: { total?: JsonValue | null, item_total?: JsonValue | null, qty?: JsonValue | null, summary?: JsonValue | null } | null, date?: { summary?: JsonValue | null, start_date?: JsonValue | null, end_date?: JsonValue | null } | null, slip?: string | number | null, available?: number | string | null }> | JsonValue[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "checkfront.api.sessions.update",
+      "shortPath": "sessions.update",
+      "description": "Start or change a session, the cart for a new booking. It adds slips, or with alter changes quantities, takes package add-ons in or out and removes lines. Checkfront keeps the items for the session, to stop them from being booked twice.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Session to add to or change. A new one is started when left out"
+          },
+          {
+            "key": "slip",
+            "optional": true,
+            "type": "string[]",
+            "description": "Slips from items.get or items.list, called with dates. A slip stands for one item with its dates and quantities"
+          },
+          {
+            "key": "alter",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "Changes by line id: a number sets the quantity, optin or optout is for package add-ons, remove takes the line out"
+          },
+          {
+            "key": "line_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Line that the new slip replaces"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "{ id?: string | number | null, lang?: string | number | null, currency?: string | number | null } | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ status?: string | number | null, resource?: string | number | null, id?: string | number | null, records?: number | string | null, limit?: number | string | null, page?: number | string | null, pages?: number | string | null, time?: number | string | null, method?: string | number | null } | null"
+          },
+          {
+            "key": "booking",
+            "optional": true,
+            "type": "{ session?: { id?: string | number | null, age?: number | string | null, summary?: string | number | null, start_date?: number | string | null, end_date?: number | string | null, date_desc?: string | number | null, time_desc?: string | number | null, account_id?: string | number | null, partner_id?: string | number | null, currency_id?: string | number | null, sub_total?: string | number | null, tax_total?: string | number | null, tax_inc_total?: string | number | null, discount?: string | number | null, total?: string | number | null, due?: string | number | null, paid_total?: string | number | null, flat_discount?: { total?: number | string | null, total_pretax?: number | string | null } | null, deposit?: JsonValue | null, tax?: JsonValue | null, qty?: number | string | null, item?: Record<string, { sku?: string | number | null, item_id?: string | number | null, name?: string | number | null, unit?: string | number | null, rate?: { total?: JsonValue | null, item_total?: JsonValue | null, qty?: JsonValue | null, summary?: JsonValue | null } | null, date?: { summary?: JsonValue | null, start_date?: JsonValue | null, end_date?: JsonValue | null } | null, slip?: string | number | null, available?: number | string | null }> | JsonValue[] | null } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

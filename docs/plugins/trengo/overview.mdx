@@ -1,0 +1,176 @@
+---
+title: "Trengo plugin"
+sidebarTitle: "Overview"
+description: "Work in the Trengo shared inbox: tickets, messages, internal notes, contacts, WhatsApp templates, sales boards, journeys and reports."
+---
+
+Use **Trengo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Trengo, open Settings &gt; Integrations &gt; Rest API and create an API key. A service account key (starts with trsa_) is best for an integration. A personal key (trpat_) acts as you, with your permissions. Older keys without such a start stop working after January 31, 2027.
+
+Trengo allows 120 requests a minute. Lists come in pages: give page, and stop when links.next is empty. reports.listTickets and reports.listAgents have no links: there the last page is reached when meta.current_page times meta.per_page is at least meta.total.
+
+A reply goes out through the channel of its ticket, for example email or WhatsApp. WhatsApp only takes an approved template once the customer has been silent for a day: use whatsapp.sendTemplate. Notes stay inside the team.
+
+Journeys and rules of the account may message a customer after a ticket is created, assigned or closed.
+
+### Events
+
+Create a webhook in Trengo under Settings &gt; Apps & Integrations &gt; Webhooks, one for each type you want, and save its signing secret with this connection. Trengo signs every delivery, but most deliveries don't say which type they are. So this plugin names an event by what is in it:
+
+Events carry IDs, types and times, not what someone wrote. Read the text of a message or note with messages.list.
+
+| Event | Trengo types |
+| --- | --- |
+| message.posted | INBOUND, OUTBOUND (userId is set when a person in the account sent it) |
+| message.noteAdded | NOTE |
+| message.readOnWhatsApp, message.failedOnWhatsApp | WHATSAPP_MESSAGE_READ, WHATSAPP_MESSAGE_DELIVERY_FAILED |
+| ticket.changed | TICKET_CREATED, TICKET_CLOSED, TICKET_MARKED_AS_SPAM, TICKET_UNMARKED_AS_SPAM |
+| ticket.assigned, ticket.merged, ticket.reopened | the type of the same name |
+| ticket.labelChanged | TICKET_LABEL_ADDED, TICKET_LABEL_DELETED |
+| ticket.firstReplyTimed | FIRST_HUMAN_REPLY_TIME_CALCULATED |
+| call.changed | VOICE_CALL_STARTED, VOICE_CALL_ENDED, VOICE_CALL_RECORDED |
+| call.missed, call.routed | VOICE_CALL_MISSED, VOICE_CALL_ROUTE_NUMBER |
+| contact.changed | CONTACT_CREATED, CONTACT_UPDATED, CONTACT_DELETED |
+
+To react to one type only, such as new incoming messages, create only that webhook in Trengo.
+
+Trengo posts forms, not JSON, so the general HTTP handler on the Webhooks page can't read them. If you receive the webhooks on your own server, check the raw body with webhookContract.verify first. If it holds, call processWebhook with the headers, the fields of the form, the query &#123; tenantId &#125; and the options &#123; plugin: 'trengo', hubVerified: true &#125;. tenantId is the tenant whose signing secret fitted. Without it the event runs for the default tenant. Never pass hubVerified for a body you did not check.
+
+Journeys take no API key: the ID of a journey is all it takes to start it. Treat these IDs like keys, and don't let users of your app pass in IDs of their own.
+
+[Trengo API reference](https://developers.trengo.com/reference/list-all-tickets)
+
+**What you get:**
+
+- 32 typed API operations
+- 14 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/trengo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/trengo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/trengo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/trengo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { trengo } from '@corsair-dev/trengo';
+
+export const corsair = createCorsair({
+	plugins: [
+		trengo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Trengo credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+trengo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'trengo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List open tickets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trengo.api.tickets.list({ status: 'OPEN' });
+```
+
+
+**Leave a note for the team**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trengo.api.messages.addNote({ ticket_id: 2501567, message: 'Customer called, wants a refund.' });
+```
+
+
+See the full list on the [API](/plugins/trengo/api) page.
+
+## Webhooks
+
+This plugin registers **14** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/trengo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/trengo/api">
+    Every `trengo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/trengo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
