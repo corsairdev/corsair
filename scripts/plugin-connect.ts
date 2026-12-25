@@ -13,6 +13,9 @@ import { parse as parseYaml } from 'yaml';
 //       webhook_id: { optional: true }  # only matches webhooks: kept out of the way
 //       deletion_key: { needed_for: deletion requests }  # part of the API needs it, the rest runs without
 //     instead_of_key: [client_id, client_secret]  # people have a key or this pair
+//     without_key: ready   # public data: the app is added as it is, and a key can come later
+//     without_key: choice  # runs without a key, but people mostly want their own things: the form offers both
+//     needs_key: [account.me, editing.*]  # beside without_key: the operations a key is for, by name or by group
 //     check:
 //       op: models.list              # a free read that needs the key
 //       refused: { status: 403, says: api key not found }  # only when a bad key isn't answered with 401
@@ -58,6 +61,14 @@ export type PluginConnect = {
 	fields?: Record<string, ConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: a person gives the key or all of these. */
 	instead_of_key?: string[];
+	/**
+	 * Reads run with nothing stored, no other field included. `ready`: they are what people come for (Wikipedia), so a
+	 * form isn't shown first. `choice`: people come for their own things too (Zotero), so the form is shown and can be
+	 * passed. A `required` field is then only needed beside a key.
+	 */
+	without_key?: 'ready' | 'choice';
+	/** Beside `without_key`: every operation that needs the key, by name or by group (`editing.*`). All others run without. */
+	needs_key?: string[];
 	/** `none` says why a key can't be tried. */
 	check?: ConnectCheck | { none: string };
 };
@@ -194,7 +205,15 @@ export function connectProblems(
 	if (!isMap(connect)) return ['connect must be a mapping'];
 	const problems: string[] = [];
 	for (const key of Object.keys(connect))
-		if (!['fields', 'instead_of_key', 'check'].includes(key))
+		if (
+			![
+				'fields',
+				'instead_of_key',
+				'without_key',
+				'needs_key',
+				'check',
+			].includes(key)
+		)
 			problems.push(`connect.${key} is not a known setting`);
 
 	const asked = new Set(
@@ -257,7 +276,46 @@ export function connectProblems(
 		problems.push(
 			"connect.instead_of_key must list fields this plugin's key sign-in stores",
 		);
+	const { without_key } = connect;
+	if (without_key !== undefined) {
+		if (without_key !== 'ready' && without_key !== 'choice')
+			problems.push('connect.without_key is ready or choice');
+		// A form says what the key is for beside the way to go on without one.
+		const key = isMap(connect.fields) ? connect.fields.api_key : undefined;
+		if (!isMap(key) || !(key.needed_for || key.optional))
+			problems.push(
+				'connect.without_key needs connect.fields.api_key to say what the key is needed_for, or that it is optional when no call reads it',
+			);
+	}
+	const { needs_key } = connect;
+	if (needs_key !== undefined) {
+		if (without_key === undefined)
+			problems.push(
+				'connect.needs_key goes beside without_key: without it, every operation needs the key',
+			);
+		if (!Array.isArray(needs_key) || needs_key.length === 0)
+			problems.push('connect.needs_key must list operations');
+		else
+			for (const entry of needs_key)
+				if (!plugin.api.some((o) => matchesOperation(entry, o.shortPath)))
+					problems.push(
+						`connect.needs_key: no operation is called ${String(entry)}`,
+					);
+	}
 	return problems.concat(checkProblems(connect.check, plugin.api));
+}
+
+const matchesOperation = (entry: unknown, op: string) =>
+	typeof entry === 'string' &&
+	(entry.endsWith('.*') ? op.startsWith(entry.slice(0, -1)) : op === entry);
+
+/** Whether an operation needs a key stored. True for all of a plugin's, unless it says it runs without one. */
+export function needsKey(
+	connect: Pick<PluginConnect, 'without_key' | 'needs_key'> | undefined,
+	op: string,
+): boolean {
+	if (!connect?.without_key) return true;
+	return (connect.needs_key ?? []).some((entry) => matchesOperation(entry, op));
 }
 
 function fieldsOf(input: object | null | undefined) {
