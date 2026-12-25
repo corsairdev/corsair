@@ -1,0 +1,235 @@
+---
+title: "PartnerStack API: Rewards"
+sidebarTitle: "Rewards"
+description: "PartnerStack API reference for Rewards: 2 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rewards.create`
+
+Give a partner a reward for a customer or transaction. This is money your company owes. PartnerStack doesn't say who gets it, presumably the partner of that customer or transaction, so read that record first. The API has no call to change or cancel a reward.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.rewards.create({
+	body: {
+		amount: 5000,
+		currency: 'USD',
+		description: 'Bonus for the spring campaign',
+		target: { type: 'customer', key: 'cus_123' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  description: string,
+  target: {
+    type: customer | transaction,
+    key: string
+  },
+  currency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | string | null,
+  currency?: string | null,
+  description?: string | null,
+  target?: {
+    key?: string | null,
+    type?: string | null
+  } | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rewards.list`
+
+List rewards that partners earned, newest first. Filter by partner, customer, status, currency or date. For the next page, pass the key of the last record as starting_after.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.rewards.list({ partnership_key: 'part_PSpTisOITpSh8d', order_by: '-amount', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnership_key` | `string` | No | Partnership key in which the results are filtered by. |
+| `max_created` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `created_at`. |
+| `min_created` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `created_at`. |
+| `reward_key` | `string` | No | Reward key in which the results are filtered by. When provided, returns only the matching reward (or an empty list if not found). |
+| `reward_keys` | `string` | No | Comma separated reward keys (maximum 100) in which the results are filtered by. Keys that do not exist or are not accessible are omitted from the results. All matching rewards are returned in a single page; `limit`, `starting_after`, and `ending_before` are ignored. Cannot be combined with `reward_key`. |
+| `order_by` | `-created_at \| created_at \| -amount \| amount \| -ready_at \| ready_at` | No | The field in which the results are ordered by. A `-` prefix denotes that the results are in descending order. |
+| `group_key` | `string` | No | Group key in which the results are filtered by |
+| `customer_key` | `string` | No | PartnerStack internal customer key (`cus_*`) in which the results are filtered by |
+| `customer_external_key` | `string` | No | Customer external key in which the results are filtered by |
+| `invoice_key` | `string` | No | Invoice key in which the results are filtered by |
+| `status` | `string` | No | The status of the rewards |
+| `exclude_drip_rewards` | `string` | No | Flag if drip rewards should be included into the results |
+| `hide_archived_rewards` | `boolean` | No | Flag to hide rewards that have been archived |
+| `empty_line_id` | `boolean` | No | Flag if drip rewards returned have a line_id (invoice) attached or not |
+| `keywords` | `string` | No | Free keywords that will filter on the followingReward key, Customer name, Partner first name, Partner last name, Partner email, Partner key |
+| `description` | `string` | No | Text that the description must contain |
+| `distinct_description` | `boolean` | No | Flag the returned results should have distinct descriptions or not |
+| `distinct_decline_reason` | `boolean` | No | Flag the returned results should have distinct decline reasons or not |
+| `decline_reason` | `string` | No | Text that the decline_reason must contain |
+| `invoiceable` | `boolean` | No | Flag if the returned results should have only pending and approved rewards which do not have an associated payment line. |
+| `currency` | `string` | No | The currency of the rewards |
+| `creation_source` | `string` | No | Filter rewards by how they were created. Accepts a comma-separated list of values: `api_key`, `content_order`, `drip`, `import`, `manual`, `offer_trigger`, `mdf`. |
+| `drip_key` | `string` | No | Drip key (`drip_*`) in which the results are filtered by. Returns only rewards generated from the given drip schedule. |
+| `limit` | `number` | No | A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`. |
+| `ending_before` | `string` | No | A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_more?: boolean | null,
+  items: {
+    action?: {
+      key?: string | null,
+      type?: string | null,
+      value?: number | string | null
+    } | null,
+    customer?: {
+      email?: string | null,
+      external_key?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    invoice?: {
+      key?: string | null,
+      payment_date?: number | string | null,
+      status?: string | null
+    } | null,
+    line?: {
+      amount?: number | string | null,
+      fee_amount?: number | string | null,
+      fee_percentage?: number | string | null,
+      key?: string | null,
+      reverted?: boolean | null
+    } | null,
+    offer?: {
+      description?: string | null,
+      key?: string | null
+    } | null,
+    partnership?: {
+      email?: string | null,
+      fraud_flagged?: boolean | null,
+      fraud_score?: number | string | null,
+      group?: {
+        key?: string | null,
+        name?: string | null
+      } | null,
+      key?: string | null,
+      logo_url?: string | null,
+      member?: {
+        email?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        personal_stack_key?: string | null,
+        profile_image_url?: string | null,
+        team_key?: string | null,
+        team_name?: string | null,
+        user_key?: string | null
+      } | null,
+      member_count?: number | string | null,
+      name?: string | null,
+      partner_key?: string | null,
+      risk_level?: string | null,
+      stack_key?: string | null
+    } | null,
+    transaction?: {
+      amount?: number | string | null,
+      currency?: string | null,
+      key?: string | null,
+      product_key?: string | null
+    } | null,
+    trigger?: {
+      key?: string | null
+    } | null,
+    amount?: number | string | null,
+    created_by?: string | null,
+    created_by_name?: string | null,
+    creation_source?: string | null,
+    currency?: string | null,
+    decline_reason?: string | null,
+    description?: string | null,
+    drip?: {
+      created_at?: number | string | null,
+      key?: string | null
+    } | null,
+    reward_status?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

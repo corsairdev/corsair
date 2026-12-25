@@ -1,0 +1,942 @@
+---
+title: "PartnerStack API: Partnerships"
+sidebarTitle: "Partnerships"
+description: "PartnerStack API reference for Partnerships: 10 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`partnerships.addMember`
+
+Invite someone to a partner's team by email, or add them if they already have an account. They get access to the partner's data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.partnerships.addMember({
+	partner_key: 'bertramgilfoyle',
+	body: {
+		email: 'ash@example.com',
+		first_name: 'Ash',
+		last_name: 'Ketchum',
+		create_user: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partner_key` | `string \| number` | Yes | The Partner Key of the Partnership that the Partner Member will be added to |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  create_user?: boolean | null,
+  from_email?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## archive
+
+`partnerships.archive`
+
+Remove a partner from the program.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.partnerships.archive({
+	partnership_key: 'part_PSpTisOITpSh8d',
+	body: { archived_reason: 'Left the program', delete_links: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnership_key` | `string \| number` | Yes | The specific internal key that identifies the partnership. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived_reason?: string | null,
+  delete_links?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## changeProgram
+
+`partnerships.changeProgram`
+
+Move a partner to another group or tier, or change their partner key. The group and tier decide what the partner earns and sees. Joining a group can also send the automated emails of the program. A new partner key replaces the old one everywhere it is used as an identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.partnerships.changeProgram({
+	partnership_key: 'part_PSpTisOITpSh8d',
+	body: { group_key: 'grup_hs8kJ3YZJEoXl7' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnership_key` | `string \| number` | Yes | The specific key for the partnership |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group_key?: string,
+  tier_key?: string | null,
+  partner_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  tier?: {
+    key?: string | null,
+    name?: string | null
+  } | null,
+  claimed?: boolean | null,
+  claimed_at?: number | string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  first_name?: string | null,
+  fraud_flagged?: boolean | null,
+  group_join_date?: number | string | null,
+  last_name?: string | null,
+  manager_email?: string | null,
+  manager_name?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  partner_key?: string | null,
+  program_join_date?: number | string | null,
+  tags?: (string | null)[] | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeTags
+
+`partnerships.changeTags`
+
+Add tags to a partner or take tags off. Other tags stay. The reply lists tags that were not found. A tag can put the partner in a segment, which can send the automated emails of the program.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.partnerships.changeTags({
+	partnership_key: 'part_PSpTisOITpSh8d',
+	body: {
+		add: ['top-seller'],
+		remove: ['new'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnership_key` | `string \| number` | Yes | The specific key for the partnership |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  partnership?: {
+    group?: {
+      archived?: boolean | null,
+      default?: boolean | null,
+      features?: Record<string, JsonValue> | null,
+      is_widget_group?: boolean | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: number | string | null,
+      key?: string | null,
+      updated_at?: number | string | null
+    } | null,
+    tier?: {
+      key?: string | null,
+      name?: string | null
+    } | null,
+    claimed?: boolean | null,
+    claimed_at?: number | string | null,
+    email?: string | null,
+    field_data?: Record<string, JsonValue> | null,
+    fields?: {
+      api_name?: string | null,
+      description?: string | null,
+      external_type?: string | null,
+      field_key?: string | null,
+      help_text?: string | null,
+      hidden?: boolean | null,
+      internal_name?: string | null,
+      name?: string | null,
+      options?: Record<string, JsonValue> | null,
+      placeholder_text?: string | null,
+      position?: number | string | null,
+      read_only?: boolean | null,
+      required?: boolean | null,
+      type?: string | null,
+      value?: JsonValue | null
+    }[] | null,
+    first_name?: string | null,
+    fraud_flagged?: boolean | null,
+    group_join_date?: number | string | null,
+    last_name?: string | null,
+    manager_email?: string | null,
+    manager_name?: string | null,
+    meta?: Record<string, JsonValue> | null,
+    partner_key?: string | null,
+    program_join_date?: number | string | null,
+    tags?: (string | null)[] | string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  tags_added?: (string | null)[] | string | null,
+  tags_not_found?: (string | null)[] | string | null,
+  tags_removed?: (string | null)[] | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`partnerships.create`
+
+Add a partner to the program without the invitation email. They stay unclaimed until they accept. Use partnerships.invite to send the invitation. The program's automated emails can still go out, for example for a partner who joins a group. A trigger can also reward a partner who joins a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.partnerships.create({
+	body: {
+		email: 'jane@example.com',
+		first_name: 'Jane',
+		last_name: 'Smith',
+		group_key: 'grup_hs8kJ3YZJEoXl7',
+		partner_key: 'janesmith2319',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  group_key?: string,
+  partner_key?: string,
+  manager_email?: string,
+  tags?: string[],
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  tier?: {
+    key?: string | null,
+    name?: string | null
+  } | null,
+  claimed?: boolean | null,
+  claimed_at?: number | string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  first_name?: string | null,
+  fraud_flagged?: boolean | null,
+  group_join_date?: number | string | null,
+  last_name?: string | null,
+  manager_email?: string | null,
+  manager_name?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  partner_key?: string | null,
+  program_join_date?: number | string | null,
+  tags?: (string | null)[] | string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`partnerships.get`
+
+Get one partner by partner key, partnership key or email.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.partnerships.get({ unique_identifier: 'bertramgilfoyle' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_identifier` | `string \| number` | Yes | Unique identifier of partnership. Can be `partner_key`, `internal partnership_key` or `email`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    key?: string | null,
+    postal?: string | null,
+    primary?: boolean | null,
+    region?: string | null,
+    state?: string | null,
+    street?: string | null,
+    unit?: string | null
+  } | null,
+  approved_status?: string | null,
+  group_join_date?: number | string | null,
+  parent_partnership_key?: string | null,
+  program_join_date?: number | string | null,
+  team?: {
+    key?: string | null,
+    name?: string | null,
+    network_approval_status?: string | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  tier?: {
+    key?: string | null,
+    name?: string | null
+  } | null,
+  claimed?: boolean | null,
+  claimed_at?: number | string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  first_name?: string | null,
+  fraud_flagged?: boolean | null,
+  last_name?: string | null,
+  manager_email?: string | null,
+  manager_name?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  partner_key?: string | null,
+  tags?: (string | null)[] | string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`partnerships.invite`
+
+Add a partner to the program and email them to claim their account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.partnerships.invite({
+	body: {
+		email: 'jane@example.com',
+		first_name: 'Jane',
+		last_name: 'Smith',
+		group_key: 'grup_hs8kJ3YZJEoXl7',
+		partner_key: 'janesmith2319',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  group_key?: string,
+  partner_key?: string,
+  manager_email?: string,
+  tags?: string[],
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  tier?: {
+    key?: string | null,
+    name?: string | null
+  } | null,
+  claimed?: boolean | null,
+  claimed_at?: number | string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  first_name?: string | null,
+  fraud_flagged?: boolean | null,
+  group_join_date?: number | string | null,
+  last_name?: string | null,
+  manager_email?: string | null,
+  manager_name?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  partner_key?: string | null,
+  program_join_date?: number | string | null,
+  tags?: (string | null)[] | string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`partnerships.list`
+
+List the partners in your program, newest first. Find one by email, or filter by group and approval. For the next page, pass the key of the last record as starting_after.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.partnerships.list({ email: 'jane@example.com', approved_status: 'approved', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_created` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `created_at`. |
+| `max_created` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `created_at`. |
+| `min_updated` | `number` | No | Applies a minimum epoch timestamp (ms) filter to the response `updated_at`. |
+| `max_updated` | `number` | No | Applies a maximum epoch timestamp (ms) filter to the response `updated_at`. |
+| `group` | `string` | No | Will filter for partnerships who are in a group with the specified name. Name must have spaces and special characters removed. |
+| `order_by` | `-created_at \| created_at \| -updated_at \| updated_at` | No | The field in which the results are ordered by. A `-` prefix denotes that the results are in descending order. |
+| `email` | `string` | No | The email of the user with the partnership you're looking for. |
+| `approved_status` | `approved \| pending \| declined` | No | The approved status of a partnership. Approved means the partner is approved to be in your program. Pending means that partner's application is pending. Declined means the partner application was declined. |
+| `include_archived` | `boolean` | No | Include archived partnerships in the response. |
+| `partnership_key` | `string` | No | Partnership key in which the results are filtered by. |
+| `limit` | `number` | No | A limit on the number of items to be returned. Limits can range between 1 and 250, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination, `starting_after` takes in an item key and the subsequent call will return the following items in the list. This is mutually exclusive with `ending_before`. |
+| `ending_before` | `string` | No | A cursor for use in pagination, `ending_before` takes in an item key and the subsequent call will return the prior items in the list. This is mutually exclusive with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_more?: boolean | null,
+  items: {
+    team?: {
+      key?: string | null,
+      name?: string | null,
+      network_approval_status?: string | null
+    } | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      key?: string | null,
+      postal?: string | null,
+      primary?: boolean | null,
+      region?: string | null,
+      state?: string | null,
+      street?: string | null,
+      unit?: string | null
+    } | null,
+    approved_status?: string | null,
+    claimed?: boolean | null,
+    email?: string | null,
+    first_name?: string | null,
+    fraud_flagged?: boolean | null,
+    group?: {
+      id?: string | number | null,
+      key?: string | null,
+      slug?: string | null
+    } | null,
+    group_join_date?: number | string | null,
+    is_archived?: boolean | null,
+    joined_at?: number | string | null,
+    last_name?: string | null,
+    manager?: {
+      manager_email?: string | null,
+      manager_name?: string | null
+    } | null,
+    mdata?: Record<string, JsonValue> | null,
+    parent_partnership_key?: string | null,
+    partner_key?: string | null,
+    partnership_source?: string | null,
+    program_join_date?: number | string | null,
+    stats?: Record<string, JsonValue> | null,
+    tags?: (string | null)[] | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToGroup
+
+`partnerships.moveToGroup`
+
+Move several partners to another group at once. The group decides what they earn and see. Joining it can also send the automated emails of the program.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.partnerships.moveToGroup({
+	body: {
+		partner_keys: ['bertramgilfoyle', 'janesmith2319'],
+		group_slug: 'resellers',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  partner_keys: string[],
+  group_slug: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`partnerships.update`
+
+Edit a partner's custom fields or set who manages them. To change their group, tier or key, use partnerships.changeProgram.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.partnerships.update({
+	partnership_key: 'part_PSpTisOITpSh8d',
+	body: {
+		manager_email: 'sam@example.com',
+		fields: [{ api_name: 'region', value: 'EMEA' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnership_key` | `string \| number` | Yes | The specific key for the partnership |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  manager_email?: string | null,
+  fields?: {
+    api_name: string,
+    value?: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group?: {
+    archived?: boolean | null,
+    default?: boolean | null,
+    features?: Record<string, JsonValue> | null,
+    is_widget_group?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  tier?: {
+    key?: string | null,
+    name?: string | null
+  } | null,
+  claimed?: boolean | null,
+  claimed_at?: number | string | null,
+  email?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  first_name?: string | null,
+  fraud_flagged?: boolean | null,
+  group_join_date?: number | string | null,
+  last_name?: string | null,
+  manager_email?: string | null,
+  manager_name?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  partner_key?: string | null,
+  program_join_date?: number | string | null,
+  tags?: (string | null)[] | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

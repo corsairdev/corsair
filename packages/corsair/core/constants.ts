@@ -786,6 +786,7 @@ export const BaseProviders = [
 	'ontraport',
 	'ovhcloud',
 	'ownerrez',
+	'partnerstack',
 	'pipefy',
 	'planday',
 	'plugandpay',
@@ -2657,6 +2658,7 @@ export const ProviderDisplayNames = {
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
 	ownerrez: 'OwnerRez',
+	partnerstack: 'PartnerStack',
 	pipefy: 'Pipefy',
 	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
@@ -4535,6 +4537,7 @@ export type AllProviders =
 	| 'ontraport'
 	| 'ovhcloud'
 	| 'ownerrez'
+	| 'partnerstack'
 	| 'pipefy'
 	| 'planday'
 	| 'plugandpay'
