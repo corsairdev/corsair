@@ -753,20 +753,35 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'hotmart',
+	'immich',
+	'invoiceninja',
+	'jobtread',
 	'krisp',
+	'learndash',
+	'lessannoyingcrm',
+	'lofty',
+	'matrix',
+	'mautic',
 	'memberful',
+	'memberpress',
 	'meraki',
+	'metricool',
 	'onepagecrm',
+	'onfleet',
 	'ontraport',
 	'ovhcloud',
+	'pipefy',
 	'plugandpay',
 	'rezdy',
+	'rocketchat',
 	'samcart',
+	'sendblue',
 	'sierrainteractive',
 	'signoz',
 	'strapi',
 	'systemeio',
 	'tawkto',
+	'tidio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2568,20 +2583,35 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
+	immich: 'Immich',
+	invoiceninja: 'Invoice Ninja',
+	jobtread: 'JobTread',
 	krisp: 'Krisp',
+	learndash: 'LearnDash',
+	lessannoyingcrm: 'Less Annoying CRM',
+	lofty: 'Lofty',
+	matrix: 'Matrix',
+	mautic: 'Mautic',
 	memberful: 'Memberful',
+	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
+	metricool: 'Metricool',
 	onepagecrm: 'OnePageCRM',
+	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	rezdy: 'Rezdy',
+	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
+	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
+	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4390,20 +4420,35 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'
+	| 'immich'
+	| 'invoiceninja'
+	| 'jobtread'
 	| 'krisp'
+	| 'learndash'
+	| 'lessannoyingcrm'
+	| 'lofty'
+	| 'matrix'
+	| 'mautic'
 	| 'memberful'
+	| 'memberpress'
 	| 'meraki'
+	| 'metricool'
 	| 'onepagecrm'
+	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'pipefy'
 	| 'plugandpay'
 	| 'rezdy'
+	| 'rocketchat'
 	| 'samcart'
+	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
+	| 'tidio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'

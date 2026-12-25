@@ -1,0 +1,688 @@
+---
+title: "Metricool API: Tags"
+sidebarTitle: "Tags"
+description: "Metricool API reference for Tags: 9 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a tag in a brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.tags.create({ blogId: 123456, name: 'Summer 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `name` | `string` | Yes | Tag name, 1-50 characters once whitespace is collapsed and trimmed; unique within the brand ignoring case, without commas. |
+| `color` | `string \| null` | No | Tag color in #RRGGBB hex format, or #RRGGBBAA with alpha, case-insensitive. Null or absent for no color. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  usage?: {
+    total?: number | string | null,
+    analytics?: number | string | null,
+    competitors?: number | string | null,
+    planner?: number | string | null,
+    library?: number | string | null,
+    dashboards?: number | string | null
+  } | null,
+  createdBy?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`tags.createMany`
+
+Get the tags with these names and create the ones that are missing.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.tags.createMany({
+	blogId: 123456,
+	names: ['Promo', 'Summer 2026'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `location` | `MCP` | No | MCP, exactly and in uppercase, when the call comes from the MCP. Any other value answers 400; an empty value counts as absent. Each created tag is then tracked. |
+| `names` | `string[]` | Yes | Tag names, each 1-50 characters once whitespace is collapsed and trimmed, without commas. Repeats ignoring case are created once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tags?: {
+    requested?: string | number | null,
+    tag?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    } | null
+  }[] | null,
+  createdCount?: number | string | null,
+  notCreated?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag and take it off everything that has it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.tags.delete({ blogId: 123456, tagId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `tagId` | `string \| number` | Yes | id of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutoTagging
+
+`tags.getAutoTagging`
+
+See how far an auto-tagging run is.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.tags.getAutoTagging({ blogId: 123456, runId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `runId` | `string \| number` | Yes | id of the run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  prompt?: string | number | null,
+  from?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  to?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  contentTypes?: (string | number)[] | null,
+  tagIds?: (string | number)[] | null,
+  aiSummary?: string | number | null,
+  counts?: Record<string, Record<string, number | string>> | null,
+  notTaggedByReason?: Record<string, Record<string, number | string>> | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  finishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of a brand. Set details for how often each is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.tags.list({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `details` | `boolean` | No | Adds each tag's usage and creator, for the tag management screen; the tag pickers leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  usage?: {
+    total?: number | string | null,
+    analytics?: number | string | null,
+    competitors?: number | string | null,
+    planner?: number | string | null,
+    library?: number | string | null,
+    dashboards?: number | string | null
+  } | null,
+  createdBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAutoTagged
+
+`tags.listAutoTagged`
+
+List the posts of an auto-tagging run by type and outcome.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.tags.listAutoTagged({
+	blogId: 123456,
+	runId: 25,
+	type: 'example',
+	outcome: 'example',
+	page: 25,
+	pageSize: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `runId` | `string \| number` | Yes | id of the run. |
+| `type` | `string` | Yes | ANALYTICS, COMPETITORS or PLANNER. |
+| `outcome` | `string` | Yes | TAGGED, NOT_TAGGED or REMOVED. |
+| `reason` | `string` | No | TAG_LIMIT, NOT_FOUND, TAGS_DELETED or ALREADY_TAGGED; only with outcome NOT_TAGGED. |
+| `page` | `number` | Yes | 0-based page. |
+| `pageSize` | `number` | Yes | Posts per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | number | null,
+  network?: string | number | null,
+  contentId?: string | number | null,
+  outcome?: string | number | null,
+  reason?: string | number | null,
+  addedTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  existedTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  text?: string | number | null,
+  thumbnailUrl?: string | number | null,
+  date?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startAutoTagging
+
+`tags.startAutoTagging`
+
+Let Metricool's AI add tags to the published posts that fit a prompt. It runs in the background and never removes a tag. Follow it with tags.getAutoTagging.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.tags.startAutoTagging({
+	blogId: 123456,
+	tagIds: [10, 11],
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+	networks: ['instagram'],
+	contentTypes: ['ANALYTICS'],
+	prompt: 'Posts about our summer sale',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `tagIds` | `(string \| number)[]` | Yes | Live tags of the brand to add to the matched posts. |
+| `from` | `string` | Yes | First day of the range, inclusive, in the timezone. |
+| `to` | `string` | Yes | Last day of the range, inclusive, in the timezone; at most one year after from. |
+| `timezone` | `string` | Yes | Timezone of the range. |
+| `networks` | `string[]` | Yes | Network ids whose posts are considered. |
+| `contentTypes` | `string[]` | Yes | Where the posts come from: ANALYTICS, COMPETITORS and/or PLANNER. |
+| `prompt` | `string` | Yes | What the posts to tag are about. |
+| `newTagIds` | `(string \| number)[]` | No | Tags of tagIds created on the fly in the launch modal; optional, every one must be in tagIds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  prompt?: string | number | null,
+  from?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  to?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  contentTypes?: (string | number)[] | null,
+  tagIds?: (string | number)[] | null,
+  aiSummary?: string | number | null,
+  counts?: Record<string, Record<string, number | string>> | null,
+  notTaggedByReason?: Record<string, Record<string, number | string>> | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  finishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undoAutoTagging
+
+`tags.undoAutoTagging`
+
+Take the tags of an auto-tagging run off some posts again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.tags.undoAutoTagging({
+	blogId: 123456,
+	runId: 25,
+	items: [{ type: 'ANALYTICS', network: 'instagram', contentId: '17890012345678901' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `runId` | `string \| number` | Yes | id of the run. |
+| `items` | `object[]` | Yes | Posts of the run. |
+| `tagIds` | `(string \| number)[]` | No | Tags to take off every post, like the bulk actions; only the ones the run added to each post are removed, never the ones it already had. Absent: every tag the run added. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type: string,
+  network: string,
+  contentId: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  removed?: {
+    type?: string | number | null,
+    network?: string | number | null,
+    contentId?: string | number | null
+  }[] | null,
+  skipped?: {
+    type?: string | number | null,
+    network?: string | number | null,
+    contentId?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Replace the name and color of a tag, everywhere it is used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.tags.update({ blogId: 123456, tagId: 25, name: 'Summer 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `tagId` | `string \| number` | Yes | id of the tag. |
+| `name` | `string` | Yes | Tag name, 1-50 characters once whitespace is collapsed and trimmed; unique within the brand ignoring case, without commas. |
+| `color` | `string \| null` | No | Tag color in #RRGGBB hex format, or #RRGGBBAA with alpha, case-insensitive. Null or absent for no color. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  usage?: {
+    total?: number | string | null,
+    analytics?: number | string | null,
+    competitors?: number | string | null,
+    planner?: number | string | null,
+    library?: number | string | null,
+    dashboards?: number | string | null
+  } | null,
+  createdBy?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

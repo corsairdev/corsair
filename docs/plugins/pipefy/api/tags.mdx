@@ -1,0 +1,662 @@
+---
+title: "Pipefy API: Tags"
+sidebarTitle: "Tags"
+description: "Pipefy API reference for Tags: 15 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToResource
+
+`tags.addToResource`
+
+Add tags to a pipe or database.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.addToResource({
+	resourceType: 'pipe',
+	resourceUuid: 'example',
+	tagsUuids: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `pipe \| database` | Yes | Type of the resource to tag. |
+| `resourceUuid` | `string` | Yes | UUID of the resource to tag. |
+| `tagsUuids` | `string[]` | Yes | List of tag UUIDs to add or remove from the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  visibleToMembers?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.create({ name: 'Example', organizationUuid: 'example', tagCategoryUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The Tag description |
+| `name` | `string` | Yes | The Tag name |
+| `organizationUuid` | `string` | Yes | The uuid of the organization, from organizations.list. |
+| `tagCategoryUuid` | `string` | Yes | The tag category UUID |
+| `visibleToMembers` | `boolean` | No | If the tag is visible to members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `visibleToMembers` | `boolean \| number \| string \| null` | No | — |
+| `tagCategory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tagCategory full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCategory
+
+`tags.createCategory`
+
+Create a tag category.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.createCategory({ name: 'Example', organizationUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `organizationUuid` | `string` | Yes | The uuid of the organization, from organizations.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createMany
+
+`tags.createMany`
+
+Create several tags in one category.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.createMany({
+	names: ['Example'],
+	organizationUuid: 'example',
+	tagCategoryUuid: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | The Tag names |
+| `organizationUuid` | `string` | Yes | The uuid of the organization, from organizations.list. |
+| `tagCategoryUuid` | `string` | Yes | The tag category UUID |
+| `visibleToMembers` | `boolean` | No | Whether the tags should be visible to members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  visibleToMembers?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag. It goes from every pipe and database that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.tags.delete({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deleteCategory
+
+`tags.deleteCategory`
+
+Delete a tag category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.tags.deleteCategory({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Get one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.tags.get({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `visibleToMembers` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of an organization by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.tags.list({ organizationUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationUuid` | `string` | Yes | Organization UUID |
+| `search` | `string` | No | Search by tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  default?: boolean | number | string | null,
+  total?: number | string | null,
+  visibleToMembers?: boolean | number | string | null,
+  tags?: {
+    uuid?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    visibleToMembers?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`tags.listCategories`
+
+List the tag categories of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.tags.listCategories({ organizationUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationUuid` | `string` | Yes | Organization UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  default?: boolean | number | string | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOnResource
+
+`tags.listOnResource`
+
+List the tags of an organization and mark the ones a pipe or database has.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.tags.listOnResource({ resourceType: 'pipe', resourceUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `resourceType` | `pipe \| database` | Yes | Type of the resource to retrieve tags for (e.g., Pipe, Database) |
+| `resourceUuid` | `string` | Yes | UUID of the specific resource. |
+| `search` | `string` | No | Optional search term to filter tags by name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  tags?: {
+    onResource?: boolean | number | string | null,
+    tag?: {
+      uuid?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      visibleToMembers?: boolean | number | string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromResource
+
+`tags.removeFromResource`
+
+Take tags off a pipe or database.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.removeFromResource({
+	resourceType: 'pipe',
+	resourceUuid: 'example',
+	tagsUuids: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `pipe \| database` | Yes | — |
+| `resourceUuid` | `string` | Yes | — |
+| `tagsUuids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCategoryVisibility
+
+`tags.setCategoryVisibility`
+
+Show the tags of a category to members, or hide them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.tags.setCategoryVisibility({ tagCategoryUuid: 'example', visibleToMembers: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagCategoryUuid` | `string` | Yes | The tag category UUID |
+| `visibleToMembers` | `boolean` | Yes | The visibility status of the tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## setVisibility
+
+`tags.setVisibility`
+
+Show one tag to members, or hide it. Pipefy wants the name every time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.tags.setVisibility({ name: 'Example', uuid: 'example', visibleToMembers: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The Tag name |
+| `uuid` | `string` | Yes | The uuid. |
+| `visibleToMembers` | `boolean` | Yes | If the tag is visible to members |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `visibleToMembers` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Change a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.update({ name: 'Example', uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The Tag description |
+| `name` | `string` | Yes | The Tag name |
+| `tagCategoryUuid` | `string` | No | The tag category UUID |
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `visibleToMembers` | `boolean \| number \| string \| null` | No | — |
+| `tagCategory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tagCategory full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`tags.updateCategory`
+
+Rename a tag category.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.tags.updateCategory({ name: 'Example', uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag category name |
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+

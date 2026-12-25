@@ -1,0 +1,245 @@
+---
+title: "Sendblue API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Sendblue API reference for Webhooks: 3 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events of one type to another address. Existing ones stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.webhooks.create({
+	webhooks: [{ url: 'https://example.com/webhook-with-secret', secret: 'my-webhook-secret' }],
+	type: 'receive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | Where to send the events |
+| `type` | `receive \| line_blocked \| line_assigned \| outbound \| typing_indicator \| call_log \| call_completed \| inbound_call \| contact_profile \| voice_memo_transcription \| contact_created \| verify` | Yes | Type of webhook to add |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  url: string,
+  secret?: string,
+  sendblue_numbers?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `rawBodySigningAvailable` | `boolean \| null` | No | — |
+| `rawBodySigningSelfService` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `webhooks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  call_completed?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  call_log?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  contact_created?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  contact_profile?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  inbound_call?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  line_assigned?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  line_blocked?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  outbound?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  receive?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  signingMode?: string | null,
+  typing_indicator?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  verify?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  voice_memo_transcription?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the addresses that get events, by type. Signing secrets are left out. Keys in an address show as ***.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rawBodySigningAvailable` | `boolean \| null` | No | — |
+| `rawBodySigningSelfService` | `boolean \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `supportedTypes` | `string[] \| null` | No | — |
+| `webhooks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  call_completed?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  call_log?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  contact_created?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  contact_profile?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  inbound_call?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  line_assigned?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  line_blocked?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  outbound?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  receive?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  signingMode?: string | null,
+  typing_indicator?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  verify?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null,
+  voice_memo_transcription?: (string | {
+    url?: string | null,
+    sendblue_numbers?: string[] | null
+  })[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Stop sending events of one type to an address. Give the whole address, also a part that webhooks.list hides.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.webhooks.remove({
+	webhooks: ['https://example.com/webhook-to-delete'],
+	type: 'receive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `string[]` | Yes | Array of webhook URLs to delete |
+| `type` | `receive \| line_blocked \| line_assigned \| outbound \| typing_indicator \| call_log \| call_completed \| inbound_call \| contact_profile \| voice_memo_transcription \| contact_created \| verify` | Yes | Type of webhook to delete from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

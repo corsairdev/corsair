@@ -1,0 +1,300 @@
+---
+title: "Sendblue API: Sandboxes"
+sidebarTitle: "Sandboxes"
+description: "Sendblue API reference for Sandboxes: 6 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sandboxes.create`
+
+Start a cloud Linux sandbox. It costs money for each hour it is awake.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.sandboxes.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+List your cloud sandboxes, with what they cost so far and what is left.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.sandboxes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  sandboxes: {
+    id?: string | null,
+    object?: string | null,
+    status?: string | null,
+    created_at?: string | null
+  }[],
+  usage?: {
+    object?: string | null,
+    plan?: string | null,
+    used_usd?: number | null,
+    cap_usd?: number | null,
+    remaining_usd?: number | null,
+    rate_usd_per_hour?: number | null,
+    max_active_sandboxes?: number | null
+  } | null,
+  connect?: {
+    object?: string | null,
+    prompt?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readFile
+
+`sandboxes.readFile`
+
+Read a text file of up to 1 MB. Files are lost after 10 idle minutes. Reading from a sleeping sandbox wakes it, which is billed, and finds its files gone.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.sandboxes.readFile({ sandbox_id: 'sbx_a9c7253d-8567-4fff-bf81-08a25076e50f', path: '/root/script.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `path` | `string` | Yes | Full path of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  sandbox_id?: string | null,
+  path?: string | null,
+  size_bytes?: number | null,
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`sandboxes.remove`
+
+Delete a sandbox with everything in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.sandboxes.remove({ sandbox_id: 'sbx_a9c7253d-8567-4fff-bf81-08a25076e50f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runCommand
+
+`sandboxes.runCommand`
+
+Run a shell command in a sandbox, for up to 50 seconds. A sleeping one wakes with empty storage and costs money while awake.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.sandboxes.runCommand({
+	sandbox_id: 'sbx_a9c7253d-8567-4fff-bf81-08a25076e50f',
+	command: 'npm test',
+	cwd: '/root/repo',
+	env: { CI: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `command` | `string` | Yes | Shell command to run |
+| `cwd` | `string` | No | Folder to run in |
+| `env` | `Record<string, string>` | No | Extra environment variables, up to 64 |
+| `timeout_ms` | `number` | No | Time limit in milliseconds. Default 50000. Start longer work in the background. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  sandbox_id?: string | null,
+  command?: string | null,
+  success?: boolean | null,
+  exit_code?: number | null,
+  stdout?: string | null,
+  stderr?: string | null,
+  stdout_truncated?: boolean | null,
+  stderr_truncated?: boolean | null,
+  duration_ms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## writeFile
+
+`sandboxes.writeFile`
+
+Write a text file in a sandbox. It replaces a file with the same path and can wake the sandbox, which costs money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.sandboxes.writeFile({ sandbox_id: 'sbx_a9c7253d-8567-4fff-bf81-08a25076e50f', path: '/root/script.py', content: 'print("hello")' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_id` | `string` | Yes | — |
+| `path` | `string` | Yes | Full path of the file |
+| `content` | `string` | Yes | Text to write, up to 65,536 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  sandbox_id?: string | null,
+  path?: string | null,
+  size_bytes?: number | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

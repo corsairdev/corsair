@@ -1,19 +1,15 @@
-import type { Element } from '@xmldom/xmldom';
 import { logEventFromContext } from 'corsair/core';
 import type { WordEndpoints } from '..';
-import { WordAPIError } from '../client';
-import { cellsOf, insertAfter } from '../docx';
 import { editDocument } from './edit';
+import * as edits from './edits';
 
 export const updateCell: WordEndpoints['tablesUpdateCell'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await editDocument(ctx.key, input, (doc) => {
-		const tbl = doc.table(input.table);
-		doc.setCellText(doc.cell(tbl, input.row, input.column), input.text);
-		return { result: {}, changed: true };
-	});
+	const result = await editDocument(ctx.key, input, (doc) =>
+		edits.updateCell(doc, input),
+	);
 	await logEventFromContext(
 		ctx,
 		'word.tables.updateCell',
@@ -24,35 +20,9 @@ export const updateCell: WordEndpoints['tablesUpdateCell'] = async (
 };
 
 export const addRows: WordEndpoints['tablesAddRows'] = async (ctx, input) => {
-	const result = await editDocument(ctx.key, input, (doc) => {
-		const tbl = doc.table(input.table);
-		const rows = doc.rowsOf(tbl);
-		const at = input.afterRow ?? rows.length - 1;
-		const template = rows[at];
-		if (!template) {
-			throw new WordAPIError(
-				`The table has ${rows.length} rows (0 to ${rows.length - 1}); there is no row ${at}.`,
-				'invalid',
-			);
-		}
-		const width = cellsOf(template).length;
-		const tooWide = input.rows.find((values) => values.length > width);
-		if (tooWide) {
-			throw new WordAPIError(
-				`A new row has ${tooWide.length} values but row ${at} has ${width} cells.`,
-				'invalid',
-			);
-		}
-		let ref: Element = template;
-		for (const values of input.rows) {
-			// The row's borders, shading and widths, without its text, comments or ids.
-			const row = doc.blankRow(template);
-			insertAfter(row, ref);
-			cellsOf(row).forEach((tc, c) => doc.setCellText(tc, values[c] ?? ''));
-			ref = row;
-		}
-		return { result: { added: input.rows.length }, changed: true };
-	});
+	const result = await editDocument(ctx.key, input, (doc) =>
+		edits.addRows(doc, input),
+	);
 	await logEventFromContext(
 		ctx,
 		'word.tables.addRows',
@@ -66,27 +36,9 @@ export const deleteRows: WordEndpoints['tablesDeleteRows'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await editDocument(ctx.key, input, (doc) => {
-		const tbl = doc.table(input.table);
-		const rows = doc.rowsOf(tbl);
-		const to = input.toRow ?? input.fromRow;
-		if (input.fromRow > to || to >= rows.length) {
-			throw new WordAPIError(
-				`Rows ${input.fromRow} to ${to} are out of range: the table has ${rows.length} (0 to ${rows.length - 1}).`,
-				'invalid',
-			);
-		}
-		if (to - input.fromRow + 1 === rows.length) {
-			throw new WordAPIError(
-				'That would delete every row. Delete the table with documents.deleteBlocks instead.',
-				'invalid',
-			);
-		}
-		doc.checkRowFields(tbl, input.fromRow, to);
-		for (const tr of rows.slice(input.fromRow, to + 1)) tbl.removeChild(tr);
-		doc.touch();
-		return { result: { deleted: to - input.fromRow + 1 }, changed: true };
-	});
+	const result = await editDocument(ctx.key, input, (doc) =>
+		edits.deleteRows(doc, input),
+	);
 	await logEventFromContext(
 		ctx,
 		'word.tables.deleteRows',

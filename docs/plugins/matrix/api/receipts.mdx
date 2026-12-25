@@ -1,0 +1,72 @@
+---
+title: "Matrix API: Receipts"
+sidebarTitle: "Receipts"
+description: "Matrix API reference for Receipts: 2 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`receipts.send`
+
+Mark a room or thread as read up to a message. With m.read the others see it, with m.read.private only you.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.receipts.send({
+	roomId: '!636q39766251:example.com',
+	receiptType: 'm.read',
+	eventId: '$143273582443PhrSn:example.org',
+	thread_id: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `receiptType` | `m.read \| m.read.private \| m.fully_read` | Yes | m.read, which others see, m.read.private or m.fully_read |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `thread_id` | `string` | No | Mark only this thread, by the event ID of its first message, or main for messages outside threads |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setMarkers
+
+`receipts.setMarkers`
+
+Set how far you have read in a room. The others see m.read.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.receipts.setMarkers({ roomId: '!636q39766251:example.com', 'm.fully_read': '$143273582443PhrSn:example.org', 'm.read.private': '$143273582443PhrSn:example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `m.fully_read` | `string` | No | Event ID you have read up to. Only you see it. |
+| `m.read` | `string` | No | Event ID you have read up to. Others see it. |
+| `m.read.private` | `string` | No | Event ID you have read up to. Only you see it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
