@@ -122,9 +122,24 @@ function segment(name: string, value: unknown) {
 	return encodeURIComponent(text);
 }
 
+/** Headers come as single bytes, and servers put UTF-8 into them. */
+function utf8(header: string) {
+	try {
+		return new TextDecoder('utf-8', { fatal: true }).decode(
+			Buffer.from(header, 'latin1'),
+		);
+	} catch {
+		return header;
+	}
+}
+
 function filename(response: Response) {
-	const header = response.headers.get('Content-Disposition') ?? '';
-	const name = /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+	const header = utf8(response.headers.get('Content-Disposition') ?? '');
+	// Between quotes, a semicolon belongs to the name.
+	const quoted = /filename="((?:[^"\\]|\\.)*)"/i.exec(header)?.[1];
+	const name = (
+		quoted?.replace(/\\(.)/g, '$1') ?? /filename="?([^";]+)/i.exec(header)?.[1]
+	)?.trim();
 	return name && !/[\\/\u0000-\u001f\u007f]/.test(name) ? name : undefined;
 }
 

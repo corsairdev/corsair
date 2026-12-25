@@ -143,6 +143,7 @@ export const endpoints = {
 		create: operation('feeds.create'),
 		get: operation('feeds.get'),
 		update: operation('feeds.update'),
+		enable: operation('feeds.enable'),
 		delete: operation('feeds.delete'),
 		fetch: operation('feeds.fetch'),
 	},

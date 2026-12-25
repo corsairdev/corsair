@@ -136,7 +136,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds a file from files.upload to a bookmark. A file of another bookmark is taken away there, and an image or PDF bookmark can lose its only file that way.',
+			'Adds a file from files.upload to a bookmark. A file of another bookmark moves here: that one still opens it, but no longer lists it.',
 	},
 	'bookmarks.replaceFile': {
 		method: 'PUT',
@@ -401,7 +401,7 @@ export const routes = {
 		method: 'POST',
 		path: '/feeds',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Adds a feed. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.',
 	},
@@ -417,7 +417,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a feed. Fields left out stay. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list. A new name is refused when the search of a public list names the old or the new one.',
+			'Changes a feed, or switches it off. feeds.enable switches it on. Fields left out stay. A new address of a feed that is on brings new bookmarks, and the AI provider can charge for tagging them. A new name is refused when the search of a public list names the old or the new one.',
+	},
+	'feeds.enable': {
+		method: 'PATCH',
+		path: '/feeds/{feedId}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Switches a feed on. From then on, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.',
 	},
 	'feeds.delete': {
 		method: 'DELETE',
@@ -432,7 +440,7 @@ export const routes = {
 		method: 'POST',
 		path: '/feeds/{feedId}/fetch',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Loads a feed now and saves its new items as bookmarks, also when it is not enabled. This goes on in the background. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.',
 	},

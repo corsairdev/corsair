@@ -228,7 +228,7 @@ export const karakeepEndpointInputSchemas = {
 		precrawledArchiveId: id
 			.optional()
 			.describe(
-				'Id of an HTML file from files.upload, to use instead of loading the page. It is not used when the link is saved already',
+				'Id of an HTML file from files.upload, to use instead of loading the page. A file of another bookmark moves here. It is not used when the link is saved already',
 			),
 	}),
 	'bookmarks.saveText': z.strictObject({
@@ -256,7 +256,9 @@ export const karakeepEndpointInputSchemas = {
 			.describe('Where the text comes from'),
 	}),
 	'bookmarks.saveFile': z.strictObject({
-		assetId: id.describe('Id of the file, from files.upload'),
+		assetId: id.describe(
+			'Id of the file, from files.upload. A file of another bookmark moves here',
+		),
 		assetType: z
 			.enum(['image', 'pdf'])
 			.describe('image or pdf, as the contentType of the upload says'),
@@ -814,11 +816,9 @@ export const karakeepEndpointInputSchemas = {
 					'Address of the RSS or Atom feed. A login and what follows ? are not shown again',
 				),
 			enabled: z
-				.boolean()
+				.literal(false, 'feeds.enable switches a feed on')
 				.optional()
-				.describe(
-					'true loads the feed every hour and saves its new items as bookmarks. false does neither',
-				),
+				.describe('false stops loading the feed every hour'),
 			importTags: z
 				.boolean()
 				.optional()
@@ -829,6 +829,9 @@ export const karakeepEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
+	'feeds.enable': z.strictObject({
+		feedId: segment.describe('Id of the feed, from feeds.list'),
+	}),
 	'feeds.delete': z.strictObject({
 		feedId: segment.describe('Id of the feed, from feeds.list'),
 	}),
@@ -1466,6 +1469,16 @@ export const karakeepEndpointOutputSchemas = {
 		lastSuccessfulFetchAt: text.nullish(),
 	}),
 	'feeds.update': z.looseObject({
+		id: id,
+		name: text.nullish(),
+		url: text.nullish(),
+		enabled: flag.nullish(),
+		importTags: flag.nullish(),
+		lastFetchedStatus: text.nullish(),
+		lastFetchedAt: text.nullish(),
+		lastSuccessfulFetchAt: text.nullish(),
+	}),
+	'feeds.enable': z.looseObject({
 		id: id,
 		name: text.nullish(),
 		url: text.nullish(),

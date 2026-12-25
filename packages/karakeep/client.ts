@@ -81,6 +81,7 @@ const RULES: readonly [says: string, meaning: string][] = [
 	['Smart search query is not valid', 'the search was not understood'],
 ];
 
+// The text comes from a failed reply, and the JSON in it can be anything.
 function parsed(text: unknown): unknown {
 	try {
 		return JSON.parse(String(text));
@@ -109,6 +110,7 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 type Id = keyof typeof routes;
+// Each reply has its own shape. What reads one here checks it first.
 type Ask = (name: Id, args: Loose) => Promise<unknown>;
 
 export async function send(resolved: string, id: Id, args: Loose) {
@@ -133,7 +135,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 /** No route is open to every key. A key the server knows is told which area it lacks, a wrong one is a 401. */
 async function checkKey(ask: Ask) {
 	try {
-		return { ...Object(await ask('user.checkKey', {})), accepted: true };
+		const user = await ask('user.checkKey', {});
+		if (!user || typeof user !== 'object' || !('id' in user))
+			throw new Error(
+				'The server answered without a user, so it is not known whether it takes the key.',
+			);
+		return { ...user, accepted: true };
 	} catch (error) {
 		if (
 			error instanceof ApiError &&
@@ -215,6 +222,7 @@ const named = (search: string, kind: keyof typeof PARTS) =>
 async function unnamed(
 	ask: Ask,
 	kind: keyof typeof PARTS,
+	// Names from replies that have passed no schema yet; checked to be texts below.
 	names: unknown[],
 	also?: string,
 ) {
@@ -263,6 +271,7 @@ function feedAddress(raw: unknown) {
 	if (!scheme) return MARK;
 	return scheme + (login ? `${MARK}@` : '') + rest + (query ? `?${MARK}` : '');
 }
+// Arguments are looked up by name here. The input schema has checked that it is a text, or left out.
 function refuseHidden(url: unknown) {
 	if (/\[set\]|%5bset%5d/i.test(String(url)))
 		throw new Error(
@@ -281,6 +290,7 @@ function feeds(reply: unknown): unknown {
 const each = (list: unknown, name: string) =>
 	Array.isArray(list) ? list.map((value) => ({ [name]: value })) : [];
 /** The server drops a # in front when it adds a tag, but not when it looks one up. */
+// Arguments are looked up by name here. The input schema has checked them, and a list can be left out.
 const plain = (names: unknown) =>
 	(Array.isArray(names) ? names : []).map((name) =>
 		String(name)
@@ -316,6 +326,8 @@ function prepare(id: string, args: Loose): Loose {
 		}
 		case 'lists.create':
 			return { ...args, type: args.query === undefined ? 'manual' : 'smart' };
+		case 'feeds.enable':
+			return { ...args, enabled: true };
 		case 'highlights.create':
 			// The server wants this named, also when there is none.
 			return { ...args, note: args.note ?? null };

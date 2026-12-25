@@ -1,5 +1,5 @@
 import { send, server } from './client';
-import type { routes } from './endpoints/routes';
+import { routes } from './endpoints/routes';
 import { karakeepEndpointInputSchemas as inputs } from './index';
 
 const options = JSON.stringify({
@@ -13,7 +13,7 @@ let replies: Response[];
 // Some replies are broken on purpose.
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async <T>(call: Promise<T>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -348,6 +348,19 @@ test('shows no key of a feed and refuses the mark', async () => {
 	expect(error.message).toContain('does not show');
 });
 
+test('only feeds.enable switches a feed on', async () => {
+	const update = inputs['feeds.update'];
+	expect(update.safeParse({ feedId: 'f1', enabled: false }).success).toBe(true);
+	const on = update.safeParse({ feedId: 'f1', enabled: true });
+	expect(on.error?.issues[0]?.message).toContain('feeds.enable');
+	replies = [json({ id: 'f1', enabled: true })];
+	await send(options, 'feeds.enable', { feedId: 'f1' });
+	expect(calls).toHaveLength(1);
+	expect(calls[0]).toMatchObject({ method: 'PATCH', body: { enabled: true } });
+	for (const id of ['feeds.create', 'feeds.enable', 'feeds.fetch'] as const)
+		expect(routes[id].riskLevel).toBe('destructive');
+});
+
 test('a file is not replaced with itself', async () => {
 	const same = { bookmarkId: 'b1', assetId: 'a1', newAssetId: 'a1' };
 	expect(inputs['bookmarks.replaceFile'].safeParse(same).success).toBe(false);
@@ -374,4 +387,6 @@ test('checks a key that is limited to some areas', async () => {
 	expect(await check()).toEqual({ accepted: true });
 	for (const status of [401, 403, 502])
 		expect(await failure(check())).toMatchObject({ status });
+	replies = [json(null)];
+	expect((await failure(check())).message).toContain('not known');
 });

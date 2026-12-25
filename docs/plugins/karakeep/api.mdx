@@ -188,7 +188,7 @@ await corsair.karakeep.api.bookmarks.addTags({
 
 `bookmarks.attachFile`
 
-Adds a file from files.upload to a bookmark. A file of another bookmark is taken away there, and an image or PDF bookmark can lose its only file that way.
+Adds a file from files.upload to a bookmark. A file of another bookmark moves here: that one still opens it, but no longer lists it.
 
 **Risk:** `write`
 
@@ -759,7 +759,7 @@ await corsair.karakeep.api.bookmarks.saveFile({ assetId: '5f0f6a3e-6f0b-4a57-9d0
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `assetId` | `string \| number` | Yes | Id of the file, from files.upload |
+| `assetId` | `string \| number` | Yes | Id of the file, from files.upload. A file of another bookmark moves here |
 | `assetType` | `image \| pdf` | Yes | image or pdf, as the contentType of the upload says |
 | `title` | `string` | No | Title to show in place of the one of the page |
 | `note` | `string` | No | Your note on it |
@@ -891,7 +891,7 @@ await corsair.karakeep.api.bookmarks.saveLink({ url: 'https://example.org/pasta'
 | `archived` | `boolean` | No | true puts it into the archive |
 | `favourited` | `boolean` | No | true makes it a favorite |
 | `createdAt` | `string` | No | When it was saved. Bookmarks are sorted by it. Left out, now |
-| `precrawledArchiveId` | `string \| number` | No | Id of an HTML file from files.upload, to use instead of loading the page. It is not used when the link is saved already |
+| `precrawledArchiveId` | `string \| number` | No | Id of an HTML file from files.upload, to use instead of loading the page. A file of another bookmark moves here. It is not used when the link is saved already |
 
 
 
@@ -1319,7 +1319,7 @@ await corsair.karakeep.api.bookmarks.update({ bookmarkId: 'zrtmpq32c2fn3wniqo5eh
 
 Adds a feed. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.karakeep.api.feeds.create({ name: 'Pasta news', url: 'https://example.org/feed.xml', enabled: false });
@@ -1378,13 +1378,50 @@ await corsair.karakeep.api.feeds.delete({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
 
 ---
 
+### enable
+
+`feeds.enable`
+
+Switches a feed on. From then on, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karakeep.api.feeds.enable({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `importTags` | `boolean \| number \| string \| null` | No | — |
+| `lastFetchedStatus` | `string \| number \| null` | No | — |
+| `lastFetchedAt` | `string \| number \| null` | No | — |
+| `lastSuccessfulFetchAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
 ### fetch
 
 `feeds.fetch`
 
 Loads a feed now and saves its new items as bookmarks, also when it is not enabled. This goes on in the background. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.karakeep.api.feeds.fetch({ feedId: 'mz46dosnqj59ul6biqlc96a6' });
@@ -1487,7 +1524,7 @@ await corsair.karakeep.api.feeds.list({});
 
 `feeds.update`
 
-Changes a feed. Fields left out stay. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list. A new name is refused when the search of a public list names the old or the new one.
+Changes a feed, or switches it off. feeds.enable switches it on. Fields left out stay. A new address of a feed that is on brings new bookmarks, and the AI provider can charge for tagging them. A new name is refused when the search of a public list names the old or the new one.
 
 **Risk:** `write`
 
@@ -1502,7 +1539,7 @@ await corsair.karakeep.api.feeds.update({ feedId: 'mz46dosnqj59ul6biqlc96a6', na
 | `feedId` | `string \| number` | Yes | Id of the feed, from feeds.list |
 | `name` | `string` | No | Name |
 | `url` | `string` | No | Address of the RSS or Atom feed. A login and what follows ? are not shown again |
-| `enabled` | `boolean` | No | true loads the feed every hour and saves its new items as bookmarks. false does neither |
+| `enabled` | `false` | No | false stops loading the feed every hour |
 | `importTags` | `boolean` | No | true also takes over the categories of the items as tags |
 
 
