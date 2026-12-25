@@ -355,3 +355,13 @@ it('names the refused fields of a new customer', async () => {
 	expect(message).toContain('Fields: email, password.');
 	expect(message).not.toContain('private');
 });
+it('adds a plain member when no role is given', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json({ id: 1 }));
+	await call('groupMembers.add', {
+		group_id: 1,
+		body: { email: 'sam@example.org', name: 'Sam Lee' },
+	});
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toMatchObject({
+		role: 'member',
+	});
+});

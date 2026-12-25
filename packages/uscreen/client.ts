@@ -76,7 +76,7 @@ function refusedFields(value: Unchecked) {
 const hints: [RegExp, string][] = [
 	[/not enabled/i, 'Groups are a paid add-on that this store does not have'],
 ];
-const hint = (value: unknown) =>
+const hint = (value: Unchecked) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];

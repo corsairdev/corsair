@@ -91,68 +91,6 @@ const outCustomer = z.looseObject({
 	tags: z.array(z.string()).nullish(),
 	subscribed_topic_ids: z.array(reference).nullish(),
 });
-const inCustomerPost = z.strictObject({
-	email: email.describe('Customer email. Should be unique'),
-	name: z.string().describe('Customer name'),
-	password: z
-		.string()
-		.optional()
-		.describe(
-			'Password (8 characters minimum). If password is blank, it will be generated automatically.',
-		),
-	payment_user_id: identifier
-		.optional()
-		.describe(
-			'For matching Stripe accounts, you can transfer Stripe User ID here.',
-		),
-	skip_invite: z
-		.boolean()
-		.optional()
-		.describe(
-			"If you don't want to send a platform invite email, please send skip_invite = true.",
-		),
-	field_1: z
-		.string()
-		.optional()
-		.describe("Value for store's custom user field 1"),
-	field_2: z
-		.string()
-		.optional()
-		.describe("Value for store's custom user field 2"),
-	field_3: z
-		.string()
-		.optional()
-		.describe("Value for store's custom user field 3"),
-	opted_in_for_news_and_updates: z
-		.boolean()
-		.optional()
-		.describe(
-			'If you want to have the customer opted out of news and update emails, send opted_in_for_news_and_updates = false.',
-		),
-	opted_in_for_community_updates: z
-		.boolean()
-		.optional()
-		.describe(
-			"If you want to have the customer opted out of community update emails, send opted_in_for_community_updates = false. As with opted_in_for_news_and_updates, the default applies to new customers only and never overwrites an existing lead's choice.",
-		),
-	legacy_id: identifier
-		.optional()
-		.describe(
-			'External identifier used to reference this customer in third-party systems',
-		),
-	tags: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'List of tag names to assign to this customer at creation. Names must contain only lowercase letters, numbers, and dashes (e.g. "annual-member", "vip"). Maximum 25 tags.',
-		),
-	unsubscribed_topic_ids: z
-		.array(identifier)
-		.optional()
-		.describe(
-			'Email topic ids to unsubscribe this customer from at creation (emailTopics.list has them). Only ever unsubscribes — topics left out of the list are untouched.',
-		),
-});
 const outSingleSignOnLink = z.looseObject({ url: z.string().nullish() });
 const outEmailTopic = z.looseObject({
 	id: reference.nullish(),
@@ -170,26 +108,6 @@ const outAccess = z.looseObject({
 	product_id: reference.nullish(),
 	product_type: z.string().nullish(),
 	with_manual_billing: z.boolean().nullish(),
-});
-const inAccessPost = z.strictObject({
-	product_id: identifier.describe('Product ID'),
-	product_type: z
-		.enum(['program', 'recurring', 'rent', 'freebie', 'fixed_price'])
-		.describe(
-			'Uscreen system product type. Can be a program|recurring|rent|freebie|fixed_price',
-		),
-	with_manual_billing: z
-		.boolean()
-		.optional()
-		.describe(
-			'Allows you to process billing outside the Uscreen platform. Default false.',
-		),
-	skip_automations: z
-		.boolean()
-		.optional()
-		.describe(
-			'When true, automation enrollment (e.g. bundle_assigned) is skipped for this action. Defaults to false.',
-		),
 });
 const outSubscription = z.looseObject({
 	id: reference.nullish(),
@@ -210,40 +128,6 @@ const outSubscription = z.looseObject({
 	resumes_at: numeric.nullish(),
 	cover_fees: z.boolean().nullish(),
 	covered_fees: numeric.nullish(),
-});
-const inSubscriptionPost = z.strictObject({
-	product_id: identifier.describe('Subscription plan ID'),
-	with_manual_billing: z
-		.boolean()
-		.optional()
-		.describe(
-			'Process billing outside the Uscreen platform. Defaults to false. When true, omit perform_action_at.',
-		),
-	perform_action_at: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'Unix timestamp for the next billing/renewal date. Omit when with_manual_billing is true.',
-		),
-	currency: z
-		.string()
-		.optional()
-		.describe(
-			"Three-letter currency code (ISO 4217) for localized pricing. Must be one of the store's configured currencies. When omitted, the store's default currency is used.",
-		),
-	cover_fees: z
-		.boolean()
-		.optional()
-		.describe(
-			'When true, transaction fees are added to the subscription price and covered by the customer. Only applicable when the store has cover-my-fees enabled.',
-		),
-	skip_automations: z
-		.boolean()
-		.optional()
-		.describe(
-			'When true, automation enrollment (e.g. subscription_assigned) is skipped for this action. Defaults to false.',
-		),
 });
 const outGroup = z.looseObject({
 	id: reference.nullish(),
@@ -285,6 +169,7 @@ const inGroupMemberPost = z.strictObject({
 	name: z.string().describe("Member's full name"),
 	role: z
 		.enum(['member', 'manager'])
+		.default('member')
 		.describe(
 			"Member's role in the group. Can be 'member' or 'manager'. Defaults to 'member' if not provided.",
 		),
