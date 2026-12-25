@@ -161,8 +161,10 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
-		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+		if (content !== undefined) {
+			body = JSON.stringify(content);
+			headers.set('Content-Type', 'application/json');
+		}
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -236,7 +238,6 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) return null;
 	return value;
 }
 

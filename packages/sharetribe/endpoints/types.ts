@@ -82,7 +82,8 @@ const money = z.strictObject({
 	amount: z
 		.number()
 		.int()
-		.describe('In the minor unit of the currency, such as cents.'),
+		.min(0)
+		.describe('In the minor unit of the currency, such as cents. 0 is free.'),
 	currency: z.string().length(3),
 });
 const place = z.strictObject({
@@ -431,25 +432,25 @@ export const sharetribeEndpointInputSchemas = {
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Everyone can see it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Everyone can see it.',
 				),
 			protectedData: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Shown to the other side of a transaction.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Shown to the other side of a transaction.',
 				),
 			privateData: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Only the user and the operator see it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Only the user and the operator see it.',
 				),
 			metadata: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Everyone can see it, and only the operator can change it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Everyone can see it, and only the operator can change it.',
 				),
 		}),
 	}),
@@ -475,12 +476,17 @@ export const sharetribeEndpointInputSchemas = {
 	}),
 	'users.approve': z.strictObject({ body: z.strictObject({ id: guid }) }),
 	'users.updatePermissions': z.strictObject({
-		body: z.strictObject({
-			id: guid,
-			postListings: permission.optional(),
-			initiateTransactions: permission.optional(),
-			read: permission.optional(),
-		}),
+		body: z
+			.strictObject({
+				id: guid,
+				postListings: permission.optional(),
+				initiateTransactions: permission.optional(),
+				read: permission.optional(),
+			})
+			.refine((v) => Object.keys(v).length > 1, {
+				path: ['postListings'],
+				message: 'Send at least one permission',
+			}),
 	}),
 	'users.verifyEmail': z.strictObject({
 		body: z.strictObject({ id: guid, email }),
@@ -503,21 +509,21 @@ export const sharetribeEndpointInputSchemas = {
 				.describe('Searches title, description and text fields.'),
 			origin: z
 				.string()
-				.regex(/^-?[\d.]+,-?[\d.]+$/)
+				.regex(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/)
 				.optional()
 				.describe(
 					'Latitude and longitude, such as 40.12,-70.33. The nearest come first.',
 				),
 			bounds: z
 				.string()
-				.regex(/^-?[\d.]+(,-?[\d.]+){3}$/)
+				.regex(/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/)
 				.optional()
 				.describe(
 					'A box as NE latitude, NE longitude, SW latitude, SW longitude.',
 				),
 			price: z
 				.string()
-				.regex(/^\d*,?\d*$/)
+				.regex(/^(\d+(,\d*)?|,\d+)$/)
 				.optional()
 				.describe(
 					'In cents or the like: 1400, or a range from,below such as 1400,1600 or 1400,',
@@ -662,19 +668,19 @@ export const sharetribeEndpointInputSchemas = {
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Everyone can see it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Everyone can see it.',
 				),
 			privateData: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Only the author and the operator see it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Only the author and the operator see it.',
 				),
 			metadata: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Everyone can see it, and only the operator can change it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Everyone can see it, and only the operator can change it.',
 				),
 		}),
 	}),
@@ -691,19 +697,19 @@ export const sharetribeEndpointInputSchemas = {
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Everyone can see it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Everyone can see it.',
 				),
 			privateData: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Only the author and the operator see it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Only the author and the operator see it.',
 				),
 			metadata: z
 				.record(z.string(), z.json())
 				.optional()
 				.describe(
-					'Joined with what is stored: fields you leave out stay, null removes one. Everyone can see it, and only the operator can change it.',
+					'Joined with what is stored at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Everyone can see it, and only the operator can change it.',
 				),
 			price: money.nullable().optional().describe('null removes it.'),
 			availabilityPlan: plan

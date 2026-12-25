@@ -70,7 +70,7 @@ it('replaces a refused token once', async () => {
 	).rejects.toMatchObject({ status: 401 });
 	expect(tokens(spy)).toHaveLength(3);
 });
-it('prefers stored values, one by one', async () => {
+it('takes the ID and the secret from the same place', async () => {
 	const db = createTestDatabase();
 	const spy = mock();
 	try {
@@ -83,9 +83,15 @@ it('prefers stored values, one by one', async () => {
 		await app.keys.sharetribe.issue_new_dek();
 		await app.sharetribe.keys.issue_new_dek();
 		await app.sharetribe.keys.set_api_key('stored');
+		// The ID in the options belongs to another secret.
+		await expect(app.sharetribe.api.marketplace.get({})).rejects.toThrow(
+			'auth-missing',
+		);
+		expect(spy).not.toHaveBeenCalled();
+		await app.sharetribe.keys.set_client_id('client-d');
 		await app.sharetribe.api.marketplace.get({});
 		const body = new URLSearchParams(String(tokens(spy)[0]![1]?.body));
-		expect(body.get('client_id')).toBe('client-c');
+		expect(body.get('client_id')).toBe('client-d');
 		expect(body.get('client_secret')).toBe('stored');
 	} finally {
 		db.cleanup();

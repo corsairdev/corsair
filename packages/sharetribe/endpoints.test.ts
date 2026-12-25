@@ -28,7 +28,8 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
-const examples: { replies: [string, Value][] } = load('examples.json');
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
+	load('examples.json');
 const key = 'mock-access';
 const credential = (clientSecret = 'secret') =>
 	JSON.stringify({ clientId: 'client', clientSecret });
@@ -95,7 +96,7 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json');
 	expect(headers.get('Content-Type')).toBe(
-		c.method === 'GET' ? null : 'application/json',
+		c.body === undefined ? null : 'application/json',
 	);
 	for (const [name, value] of Object.entries(c.headers ?? {}))
 		expect(headers.get(name)).toBe(value);
@@ -104,6 +105,12 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	);
 });
 
+it('takes the request examples in the reference', () => {
+	for (const [id, args] of examples.requests) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
+	}
+});
 it('takes the reply examples in the reference', () => {
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
@@ -259,6 +266,23 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'listings.update',
+		{
+			body: {
+				id: 'c6ff7190-bdf7-47a0-8a2b-e3136e74334f',
+				price: { amount: -5, currency: 'USD' },
+			},
+		},
+		'body.price.amount',
+	],
+	[
+		'users.updatePermissions',
+		{ body: { id: '3c073fae-6172-4e75-8b92-f560d58cd47c' } },
+		'body.postListings',
+	],
+	['listings.list', { bounds: '1..2,0,0,0' }, 'bounds'],
+	['listings.list', { price: ',' }, 'price'],
 	['users.get', {}, 'id'],
 	[
 		'users.get',

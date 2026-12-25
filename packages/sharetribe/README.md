@@ -21,15 +21,15 @@ pnpm add @corsair-dev/sharetribe
 | `files.list` | `sharetribe.api.files.list` | `read` | List files with the result of their malware check. |
 | `files.upload` | `sharetribe.api.files.upload` | `write` | Upload a file for a user and get its ID, to attach it to a listing or the user within an hour. Sharetribe checks it for malware first, so it can be used once files.list shows the state available. |
 | `images.upload` | `sharetribe.api.images.upload` | `write` | Upload an image and get its ID for a listing or a profile. Sharetribe deletes it after an hour if nothing uses it. |
-| `listings.approve` | `sharetribe.api.listings.approve` | `destructive` | Approve a listing that waits for approval, which publishes it. |
-| `listings.close` | `sharetribe.api.listings.close` | `destructive` | Close a listing, so people no longer find it. |
+| `listings.approve` | `sharetribe.api.listings.approve` | `destructive` | Approve a listing that waits for approval, which publishes it. Sharetribe emails the author, unless that notification is switched off. |
+| `listings.close` | `sharetribe.api.listings.close` | `destructive` | Close a listing, so people no longer find it. It can still be opened by its ID. |
 | `listings.create` | `sharetribe.api.listings.create` | `destructive` | Create a listing. Published ones are on the marketplace at once. |
 | `listings.createPending` | `sharetribe.api.listings.createPending` | `write` | Create a listing that waits for approval. Nobody else sees it before listings.approve. |
 | `listings.get` | `sharetribe.api.listings.get` | `read` | Read one listing. |
 | `listings.list` | `sharetribe.api.listings.list` | `read` | Search listings by author, state, words, place, price, free dates or extended data, newest first. It returns 100 at a time: pass page for more. Searches by time or with minDuration return one page only. |
 | `listings.open` | `sharetribe.api.listings.open` | `destructive` | Publish a closed listing again. |
 | `listings.update` | `sharetribe.api.listings.update` | `destructive` | Change a listing with its price, availability, images and files. The plan, images and files you send replace the old ones, and images that are not in the list are deleted. |
-| `listings.updateDetails` | `sharetribe.api.listings.updateDetails` | `write` | Change the title, description, place or extended data of a listing. |
+| `listings.updateDetails` | `sharetribe.api.listings.updateDetails` | `write` | Change the title, description, place or extended data of a listing. A published listing shows the change at once. |
 | `marketplace.get` | `sharetribe.api.marketplace.get` | `read` | Read the name of the marketplace. |
 | `messages.list` | `sharetribe.api.messages.list` | `read` | Read the messages of a transaction, newest first, or up to 100 messages by ID. |
 | `stock.compareAndSet` | `sharetribe.api.stock.compareAndSet` | `destructive` | Set how many items of a listing are in stock, only if the current number is oldTotal. |
@@ -40,11 +40,11 @@ pnpm add @corsair-dev/sharetribe
 | `transactions.list` | `sharetribe.api.transactions.list` | `read` | List transactions, newest first. Filter by user, listing, state, booking dates or extended data. It returns 100 at a time: pass page for more. |
 | `transactions.simulateTransition` | `sharetribe.api.transactions.simulateTransition` | `read` | Try a transition without doing it, to check its parameters and see the new price lines. |
 | `transactions.transition` | `sharetribe.api.transactions.transition` | `destructive` | Move a transaction on in its process, as the operator. Depending on your process this can charge, refund or pay out money, accept or cancel a booking, and email both sides. |
-| `transactions.updateMetadata` | `sharetribe.api.transactions.updateMetadata` | `write` | Change the metadata of a transaction. Fields you leave out stay, null removes one. Both sides can see it. |
-| `users.approve` | `sharetribe.api.users.approve` | `destructive` | Approve a user who waits for approval, so they can publish listings and start transactions. |
+| `transactions.updateMetadata` | `sharetribe.api.transactions.updateMetadata` | `write` | Change the metadata of a transaction. It is joined at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Both sides can see it. |
+| `users.approve` | `sharetribe.api.users.approve` | `destructive` | Approve a user who waits for approval, so they can publish listings and start transactions. Sharetribe emails the user, unless that notification is switched off. |
 | `users.get` | `sharetribe.api.users.get` | `read` | Read one user by ID or by email address. |
 | `users.list` | `sharetribe.api.users.list` | `read` | List users, newest first. Filter by sign-up time or by extended data. It returns 100 at a time: pass page for more. |
-| `users.updatePermissions` | `sharetribe.api.users.updatePermissions` | `destructive` | Allow or deny a user to post listings, start transactions or read the marketplace. Permissions you leave out stay. |
+| `users.updatePermissions` | `sharetribe.api.users.updatePermissions` | `destructive` | Allow or deny a user to post listings, start transactions or read the marketplace. Permissions you leave out stay. Sharetribe emails the user, unless that notification is switched off. |
 | `users.updateProfile` | `sharetribe.api.users.updateProfile` | `write` | Change the name, bio or extended data of a user. |
 | `users.updateProfileFiles` | `sharetribe.api.users.updateProfileFiles` | `destructive` | Set the profile image or the attached files of a user. The old image is deleted, and the files you send replace the old list. |
 | `users.verifyEmail` | `sharetribe.api.users.verifyEmail` | `destructive` | Mark a user's email address as verified without the usual check. A pending new address becomes the one they sign in with, and they get no email about it. A live marketplace needs its own SendGrid account for this. |

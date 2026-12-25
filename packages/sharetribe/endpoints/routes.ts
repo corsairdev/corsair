@@ -95,7 +95,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Approve a user who waits for approval, so they can publish listings and start transactions.',
+			'Approve a user who waits for approval, so they can publish listings and start transactions. Sharetribe emails the user, unless that notification is switched off.',
 		lists: 'csv',
 	},
 	'users.updatePermissions': {
@@ -104,7 +104,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Allow or deny a user to post listings, start transactions or read the marketplace. Permissions you leave out stay.',
+			'Allow or deny a user to post listings, start transactions or read the marketplace. Permissions you leave out stay. Sharetribe emails the user, unless that notification is switched off.',
 		lists: 'csv',
 	},
 	'users.verifyEmail': {
@@ -182,7 +182,7 @@ export const routes = {
 		query: ['include'],
 		riskLevel: 'write',
 		description:
-			'Change the title, description, place or extended data of a listing.',
+			'Change the title, description, place or extended data of a listing. A published listing shows the change at once.',
 		lists: 'csv',
 	},
 	'listings.update': {
@@ -199,7 +199,8 @@ export const routes = {
 		path: '/listings/close?expand=true',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Close a listing, so people no longer find it.',
+		description:
+			'Close a listing, so people no longer find it. It can still be opened by its ID.',
 		lists: 'csv',
 	},
 	'listings.open': {
@@ -216,7 +217,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Approve a listing that waits for approval, which publishes it.',
+			'Approve a listing that waits for approval, which publishes it. Sharetribe emails the author, unless that notification is switched off.',
 		lists: 'csv',
 	},
 	'availabilityExceptions.list': {
@@ -323,7 +324,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the metadata of a transaction. Fields you leave out stay, null removes one. Both sides can see it.',
+			'Change the metadata of a transaction. It is joined at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Both sides can see it.',
 		lists: 'csv',
 	},
 	'stock.compareAndSet': {
