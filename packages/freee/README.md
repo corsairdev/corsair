@@ -14,14 +14,15 @@ pnpm add @corsair-dev/freee
 |-----------|--------------|------|-------------|
 | `account.get` | `freee.api.account.get` | `read` | Read the user who signed in, with their companies. |
 | `account.getCapabilities` | `freee.api.account.getCapabilities` | `read` | Read what the user may do in a company. |
-| `accountItems.create` | `freee.api.accountItems.create` | `write` | Create an account. formOptions.get has the category and the group. |
+| `accountItems.create` | `freee.api.accountItems.create` | `write` | Create an account. formOptions.get has the category and the group. tax_code has to be one of the 5 percent codes that taxes.list shows as available, also when another rate applies later. |
 | `accountItems.get` | `freee.api.accountItems.get` | `read` | Read one account. |
 | `accountItems.list` | `freee.api.accountItems.list` | `read` | List the accounts of the books, such as sales or travel costs. |
 | `approvalRequests.decide` | `freee.api.approvalRequests.decide` | `destructive` | Approve or reject a request for approval, send it back to the applicant, or withdraw it. An approved one can be paid. target_step_id and target_round are current_step_id and current_round of the request. |
 | `approvalRequests.get` | `freee.api.approvalRequests.get` | `read` | Read a request for approval with its approvals. |
 | `approvalRequests.list` | `freee.api.approvalRequests.list` | `read` | List requests for approval. |
 | `approvalRequests.listForms` | `freee.api.approvalRequests.listForms` | `read` | List the forms for requests for approval. |
-| `approvalRoutes.list` | `freee.api.approvalRoutes.list` | `read` | List the approval routes: who has to approve what. |
+| `approvalRoutes.get` | `freee.api.approvalRoutes.get` | `read` | Read one approval route with its steps. |
+| `approvalRoutes.list` | `freee.api.approvalRoutes.list` | `read` | List the approval routes. approvalRoutes.get shows who has to approve. |
 | `bankLines.bookAsPrivate` | `freee.api.bankLines.bookAsPrivate` | `destructive` | Book a line as a private payment of the owner, or of a director in a corporation. It changes the books, and with them the reports and the tax return. |
 | `bankLines.create` | `freee.api.bankLines.create` | `destructive` | Add a line to an account by hand. If one of the automatic rules of the company fits, freee books it at once, and rule_matched is true. |
 | `bankLines.createDeal` | `freee.api.bankLines.createDeal` | `destructive` | Book a line as a new deal. The amounts have to add up to the line. It changes the books, and with them the reports and the tax return. |
@@ -51,7 +52,7 @@ pnpm add @corsair-dev/freee
 | `expenseTemplates.list` | `freee.api.expenseTemplates.list` | `read` | List the kinds of expenses people can claim. |
 | `formOptions.get` | `freee.api.formOptions.get` | `read` | List the account categories and groups that accountItems.create asks for. |
 | `items.create` | `freee.api.items.create` | `write` | Create an item, such as a product or a kind of cost. |
-| `items.delete` | `freee.api.items.delete` | `destructive` | Delete the item. |
+| `items.delete` | `freee.api.items.delete` | `destructive` | Delete the item. freee refuses while something in the books uses it. |
 | `items.get` | `freee.api.items.get` | `read` | Read an item, such as a product or a kind of cost. |
 | `items.list` | `freee.api.items.list` | `read` | List the items of a company. |
 | `items.update` | `freee.api.items.update` | `write` | Change an item. freee clears shortcuts and code when they are left out, so send them as they are, or null. |
@@ -62,13 +63,13 @@ pnpm add @corsair-dev/freee
 | `manualJournals.list` | `freee.api.manualJournals.list` | `read` | List manual journal entries. |
 | `manualJournals.update` | `freee.api.manualJournals.update` | `destructive` | Change a manual journal entry. Lines that you leave out of details are deleted, so send every line you want to keep with its id. Say whether it is a closing entry: freee makes it a normal one when adjustment is left out. It changes the books, and with them the reports and the tax return. |
 | `partners.create` | `freee.api.partners.create` | `write` | Create a partner. Their bank account has to be added in freee. |
-| `partners.delete` | `freee.api.partners.delete` | `destructive` | Delete a partner. partners.update with available false only hides them. |
+| `partners.delete` | `freee.api.partners.delete` | `destructive` | Delete a partner for good. partners.update with available false only hides them. |
 | `partners.get` | `freee.api.partners.get` | `read` | Read one partner. Their bank account is left out. |
-| `partners.list` | `freee.api.partners.list` | `read` | List partners: customers and suppliers. Their bank accounts are left out. |
-| `partners.update` | `freee.api.partners.update` | `write` | Change a partner. Send the country and who pays the transfer fee too, because freee sets both back when they are left out. |
+| `partners.list` | `freee.api.partners.list` | `read` | List partners: customers and suppliers. Archived ones and bank accounts are left out. |
+| `partners.update` | `freee.api.partners.update` | `write` | Change a partner. Fields you leave out stay. Send the country and who pays the transfer fee all the same: the reference says in one place that they stay and in another that they go back to JP and payer. |
 | `paymentRequests.decide` | `freee.api.paymentRequests.decide` | `destructive` | Approve or reject a payment request, send it back to the applicant, or withdraw it. An approved one can be paid. target_step_id and target_round are current_step_id and current_round of the request. |
 | `paymentRequests.get` | `freee.api.paymentRequests.get` | `read` | Read a payment request with its approvals. |
-| `paymentRequests.list` | `freee.api.paymentRequests.list` | `read` | List payment requests. |
+| `paymentRequests.list` | `freee.api.paymentRequests.list` | `read` | List payment requests. approved means approved and not booked yet, unsettled and settled are the ones with a deal. A page can hold fewer than limit although more follow: read on until one is empty. |
 | `purchaseRequests.decide` | `freee.api.purchaseRequests.decide` | `destructive` | Send in, approve or reject a purchase request, or send it back to the applicant. |
 | `purchaseRequests.get` | `freee.api.purchaseRequests.get` | `read` | Read a purchase request with its approvals. |
 | `purchaseRequests.list` | `freee.api.purchaseRequests.list` | `read` | List purchase requests. |
@@ -78,22 +79,22 @@ pnpm add @corsair-dev/freee
 | `receipts.list` | `freee.api.receipts.list` | `read` | List the receipts and invoices in the file box, by the day they were uploaded. |
 | `receipts.update` | `freee.api.receipts.update` | `write` | Change the details of a file. Fields you leave out stay. |
 | `receipts.upload` | `freee.api.receipts.upload` | `write` | Add a receipt or invoice to the file box, up to 64 64. freee reads the date and amount from it by itself. |
-| `reports.compareBalanceSheet` | `freee.api.reports.compareBalanceSheet` | `read` | Read the balance sheet beside the year before. Amounts are in yen. |
-| `reports.compareProfitAndLoss` | `freee.api.reports.compareProfitAndLoss` | `read` | Read the profit and loss statement beside the year before. Amounts are in yen. |
-| `reports.getBalanceSheet` | `freee.api.reports.getBalanceSheet` | `read` | Read the balance sheet for a period of a fiscal year. Amounts are in yen. |
-| `reports.getBalanceSheetByMonth` | `freee.api.reports.getBalanceSheetByMonth` | `read` | Read the balance sheet month by month. Amounts are in yen. |
-| `reports.getProfitAndLoss` | `freee.api.reports.getProfitAndLoss` | `read` | Read the profit and loss statement for a period of a fiscal year. Amounts are in yen. |
-| `reports.getProfitAndLossByMonth` | `freee.api.reports.getProfitAndLossByMonth` | `read` | Read the profit and loss statement month by month. Amounts are in yen. |
-| `reports.getProfitAndLossBySection` | `freee.api.reports.getProfitAndLossBySection` | `read` | Read the profit and loss statement for each section. Amounts are in yen. |
+| `reports.compareBalanceSheet` | `freee.api.reports.compareBalanceSheet` | `read` | Read the balance sheet beside the year before. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
+| `reports.compareProfitAndLoss` | `freee.api.reports.compareProfitAndLoss` | `read` | Read the profit and loss statement beside the year before. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
+| `reports.getBalanceSheet` | `freee.api.reports.getBalanceSheet` | `read` | Read the balance sheet for a period of a fiscal year. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
+| `reports.getBalanceSheetByMonth` | `freee.api.reports.getBalanceSheetByMonth` | `read` | Read the balance sheet month by month. A month can start on another day than the 1st, as the company closes its books. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
+| `reports.getProfitAndLoss` | `freee.api.reports.getProfitAndLoss` | `read` | Read the profit and loss statement for a period of a fiscal year. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
+| `reports.getProfitAndLossByMonth` | `freee.api.reports.getProfitAndLossByMonth` | `read` | Read the profit and loss statement month by month. A month can start on another day than the 1st, as the company closes its books. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
+| `reports.getProfitAndLossBySection` | `freee.api.reports.getProfitAndLossBySection` | `read` | Read the profit and loss statement for each section. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen. |
 | `sections.create` | `freee.api.sections.create` | `write` | Create a section, such as a department. |
-| `sections.delete` | `freee.api.sections.delete` | `destructive` | Delete the section. |
+| `sections.delete` | `freee.api.sections.delete` | `destructive` | Delete the section. freee refuses while something in the books uses it. |
 | `sections.get` | `freee.api.sections.get` | `read` | Read a section, such as a department. |
 | `sections.list` | `freee.api.sections.list` | `read` | List the sections of a company. |
 | `sections.update` | `freee.api.sections.update` | `write` | Change a section. freee clears shortcuts and code when they are left out, so send them as they are, or null. long_name and parent_id stay when they are left out. |
 | `segmentTags.create` | `freee.api.segmentTags.create` | `write` | Create a tag in a segment. |
 | `segmentTags.list` | `freee.api.segmentTags.list` | `read` | List the tags of a segment. |
 | `tags.create` | `freee.api.tags.create` | `write` | Create a memo tag. |
-| `tags.delete` | `freee.api.tags.delete` | `destructive` | Delete the memo tag. |
+| `tags.delete` | `freee.api.tags.delete` | `destructive` | Delete the memo tag. freee refuses while something in the books uses it. |
 | `tags.get` | `freee.api.tags.get` | `read` | Read a memo tag. |
 | `tags.list` | `freee.api.tags.list` | `read` | List the tags of a company. |
 | `tags.update` | `freee.api.tags.update` | `write` | Change a memo tag. freee clears shortcuts when they are left out, so send them as they are, or null. |

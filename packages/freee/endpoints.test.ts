@@ -679,6 +679,22 @@ it.each<[string, Json, string]>([
 		},
 		'body.approval_action',
 	],
+	['formOptions.get', { company_id: 1 }, 'includes'],
+	[
+		'reports.getBalanceSheet',
+		{ company_id: 1, start_date: '2026-04-01' },
+		'start_date',
+	],
+	[
+		'reports.getProfitAndLoss',
+		{
+			company_id: 1,
+			start_date: '2026-04-01',
+			end_date: '2026-04-30',
+			start_month: 4,
+		},
+		'start_month',
+	],
 	['segmentTags.list', { segment_id: 4, company_id: 1 }, 'segment_id'],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();

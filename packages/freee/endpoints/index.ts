@@ -227,7 +227,10 @@ const purchaseRequests = {
 	get: operation('purchaseRequests.get'),
 	decide: operation('purchaseRequests.decide'),
 };
-const approvalRoutes = { list: operation('approvalRoutes.list') };
+const approvalRoutes = {
+	list: operation('approvalRoutes.list'),
+	get: operation('approvalRoutes.get'),
+};
 
 export const endpoints = {
 	account,

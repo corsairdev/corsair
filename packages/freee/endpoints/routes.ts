@@ -109,7 +109,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List partners: customers and suppliers. Their bank accounts are left out.',
+			'List partners: customers and suppliers. Archived ones and bank accounts are left out.',
 		hide: ['partners.*.partner_bank_account_attributes'],
 	},
 	'partners.get': {
@@ -135,7 +135,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a partner. Send the country and who pays the transfer fee too, because freee sets both back when they are left out.',
+			'Change a partner. Fields you leave out stay. Send the country and who pays the transfer fee all the same: the reference says in one place that they stay and in another that they go back to JP and payer.',
 		hide: ['partner.partner_bank_account_attributes'],
 	},
 	'partners.delete': {
@@ -144,7 +144,7 @@ export const routes = {
 		query: ['company_id'],
 		riskLevel: 'destructive',
 		description:
-			'Delete a partner. partners.update with available false only hides them.',
+			'Delete a partner for good. partners.update with available false only hides them.',
 		empty: true,
 	},
 	'accountItems.list': {
@@ -174,7 +174,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an account. formOptions.get has the category and the group.',
+			'Create an account. formOptions.get has the category and the group. tax_code has to be one of the 5 percent codes that taxes.list shows as available, also when another rate applies later.',
 	},
 	'items.list': {
 		method: 'GET',
@@ -280,7 +280,8 @@ export const routes = {
 		path: '/api/1/items/{id}',
 		query: ['company_id'],
 		riskLevel: 'destructive',
-		description: 'Delete the item.',
+		description:
+			'Delete the item. freee refuses while something in the books uses it.',
 		empty: true,
 	},
 	'sections.delete': {
@@ -288,7 +289,8 @@ export const routes = {
 		path: '/api/1/sections/{id}',
 		query: ['company_id'],
 		riskLevel: 'destructive',
-		description: 'Delete the section.',
+		description:
+			'Delete the section. freee refuses while something in the books uses it.',
 		empty: true,
 	},
 	'tags.delete': {
@@ -296,7 +298,8 @@ export const routes = {
 		path: '/api/1/tags/{id}',
 		query: ['company_id'],
 		riskLevel: 'destructive',
-		description: 'Delete the memo tag.',
+		description:
+			'Delete the memo tag. freee refuses while something in the books uses it.',
 		empty: true,
 	},
 	'segmentTags.list': {
@@ -638,7 +641,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the balance sheet for a period of a fiscal year. Amounts are in yen.',
+			'Read the balance sheet for a period of a fiscal year. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'reports.compareBalanceSheet': {
@@ -661,7 +664,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the balance sheet beside the year before. Amounts are in yen.',
+			'Read the balance sheet beside the year before. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'reports.getBalanceSheetByMonth': {
@@ -681,7 +684,8 @@ export const routes = {
 			'approval_flow_status',
 		],
 		riskLevel: 'read',
-		description: 'Read the balance sheet month by month. Amounts are in yen.',
+		description:
+			'Read the balance sheet month by month. A month can start on another day than the 1st, as the company closes its books. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'reports.getProfitAndLoss': {
@@ -706,7 +710,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the profit and loss statement for a period of a fiscal year. Amounts are in yen.',
+			'Read the profit and loss statement for a period of a fiscal year. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'reports.compareProfitAndLoss': {
@@ -731,7 +735,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the profit and loss statement beside the year before. Amounts are in yen.',
+			'Read the profit and loss statement beside the year before. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'reports.getProfitAndLossByMonth': {
@@ -753,7 +757,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the profit and loss statement month by month. Amounts are in yen.',
+			'Read the profit and loss statement month by month. A month can start on another day than the 1st, as the company closes its books. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'reports.getProfitAndLossBySection': {
@@ -778,7 +782,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Read the profit and loss statement for each section. Amounts are in yen.',
+			'Read the profit and loss statement for each section. Give months or days, not both. If up_to_date in the reply is false, freee is still adding the numbers up: read it again later. Amounts are in yen.',
 		lists: 'brackets',
 	},
 	'receipts.list': {
@@ -925,7 +929,8 @@ export const routes = {
 			'limit',
 		],
 		riskLevel: 'read',
-		description: 'List payment requests.',
+		description:
+			'List payment requests. approved means approved and not booked yet, unsettled and settled are the ones with a deal. A page can hold fewer than limit although more follow: read on until one is empty.',
 	},
 	'paymentRequests.get': {
 		method: 'GET',
@@ -1012,6 +1017,14 @@ export const routes = {
 		path: '/api/1/approval_flow_routes',
 		query: ['company_id', 'included_user_id', 'usage', 'request_form_id'],
 		riskLevel: 'read',
-		description: 'List the approval routes: who has to approve what.',
+		description:
+			'List the approval routes. approvalRoutes.get shows who has to approve.',
+	},
+	'approvalRoutes.get': {
+		method: 'GET',
+		path: '/api/1/approval_flow_routes/{id}',
+		query: ['company_id'],
+		riskLevel: 'read',
+		description: 'Read one approval route with its steps.',
 	},
 } as const satisfies Record<string, Route>;

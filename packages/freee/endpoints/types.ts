@@ -120,9 +120,8 @@ const taxesListInput = z.strictObject({
 const formOptionsGetInput = z.strictObject({
 	company_id: identifier.describe('The company, from companies.list.'),
 	includes: z
-		.enum(['account_item'])
-		.optional()
-		.describe('account_item limits the reply to accounts.'),
+		.literal('account_item')
+		.describe('freee returns nothing without it.'),
 });
 const partnersListInput = z.strictObject({
 	company_id: identifier.describe('The company, from companies.list.'),
@@ -1570,124 +1569,146 @@ const bankLinesDeleteInput = z.strictObject({
 	),
 	company_id: identifier.describe('The company, from companies.list.'),
 });
-const reportsGetBalanceSheetInput = z.strictObject({
-	company_id: identifier.describe('The company, from companies.list.'),
-	fiscal_year: z
-		.number()
-		.int()
-		.optional()
-		.describe('The year in which the fiscal year starts.'),
-	start_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('First month, 1 to 12.'),
-	end_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('Last month, 1 to 12.'),
-	start_date: day.optional().describe('From this day.'),
-	end_date: day.optional().describe('Until this day.'),
-	account_item_display_type: z
-		.enum(['account_item', 'group'])
-		.optional()
-		.describe(
-			'account_item for each account, group for the lines of the financial statement. The default is account_item.',
-		),
-	breakdown_display_type: z
-		.enum([
-			'default',
-			'account_item',
-			'partner',
-			'item',
-			'section',
-			'segment_tag_1',
-			'segment_tag_2',
-			'segment_tag_3',
-			'sub_account_item_priority_tag',
-		])
-		.optional()
-		.describe(
-			'Split each account by partner, item, section or tag. The default is default.',
-		),
-	partner_ids: z.array(identifier).min(1).max(10).optional(),
-	item_ids: z.array(identifier).min(1).max(10).optional(),
-	section_ids: z.array(identifier).min(1).max(10).optional(),
-	adjustment: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
-	approval_flow_status: z
-		.enum(['all', 'without_in_progress'])
-		.optional()
-		.describe(
-			'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
-		),
-});
-const reportsCompareBalanceSheetInput = z.strictObject({
-	company_id: identifier.describe('The company, from companies.list.'),
-	fiscal_year: z
-		.number()
-		.int()
-		.optional()
-		.describe('The year in which the fiscal year starts.'),
-	start_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('First month, 1 to 12.'),
-	end_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('Last month, 1 to 12.'),
-	start_date: day.optional().describe('From this day.'),
-	end_date: day.optional().describe('Until this day.'),
-	account_item_display_type: z
-		.enum(['account_item', 'group'])
-		.optional()
-		.describe(
-			'account_item for each account, group for the lines of the financial statement. The default is account_item.',
-		),
-	breakdown_display_type: z
-		.enum([
-			'default',
-			'account_item',
-			'partner',
-			'item',
-			'section',
-			'segment_tag_1',
-			'segment_tag_2',
-			'segment_tag_3',
-			'sub_account_item_priority_tag',
-		])
-		.optional()
-		.describe(
-			'Split each account by partner, item, section or tag. The default is default.',
-		),
-	partner_ids: z.array(identifier).min(1).max(10).optional(),
-	item_ids: z.array(identifier).min(1).max(10).optional(),
-	section_ids: z.array(identifier).min(1).max(10).optional(),
-	adjustment: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
-	approval_flow_status: z
-		.enum(['all', 'without_in_progress'])
-		.optional()
-		.describe(
-			'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
-		),
-});
+const reportsGetBalanceSheetInput = z
+	.strictObject({
+		company_id: identifier.describe('The company, from companies.list.'),
+		fiscal_year: z
+			.number()
+			.int()
+			.optional()
+			.describe('The year in which the fiscal year starts.'),
+		start_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('First month, 1 to 12.'),
+		end_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('Last month, 1 to 12.'),
+		start_date: day.optional().describe('From this day.'),
+		end_date: day.optional().describe('Until this day.'),
+		account_item_display_type: z
+			.enum(['account_item', 'group'])
+			.optional()
+			.describe(
+				'account_item for each account, group for the lines of the financial statement. The default is account_item.',
+			),
+		breakdown_display_type: z
+			.enum([
+				'default',
+				'account_item',
+				'partner',
+				'item',
+				'section',
+				'segment_tag_1',
+				'segment_tag_2',
+				'segment_tag_3',
+				'sub_account_item_priority_tag',
+			])
+			.optional()
+			.describe(
+				'Split each account by partner, item, section or tag. The default is default.',
+			),
+		partner_ids: z.array(identifier).min(1).max(10).optional(),
+		item_ids: z.array(identifier).min(1).max(10).optional(),
+		section_ids: z.array(identifier).min(1).max(10).optional(),
+		adjustment: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('true makes it a closing entry. The default is all.'),
+		approval_flow_status: z
+			.enum(['all', 'without_in_progress'])
+			.optional()
+			.describe(
+				'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
+			),
+	})
+	.refine((v) => (v.start_date === undefined) === (v.end_date === undefined), {
+		path: ['start_date'],
+		message: 'Send both days',
+	})
+	.refine(
+		(v) =>
+			v.start_date === undefined ||
+			(v.start_month === undefined && v.end_month === undefined),
+		{ path: ['start_month'], message: 'Send months or days, not both' },
+	);
+const reportsCompareBalanceSheetInput = z
+	.strictObject({
+		company_id: identifier.describe('The company, from companies.list.'),
+		fiscal_year: z
+			.number()
+			.int()
+			.optional()
+			.describe('The year in which the fiscal year starts.'),
+		start_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('First month, 1 to 12.'),
+		end_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('Last month, 1 to 12.'),
+		start_date: day.optional().describe('From this day.'),
+		end_date: day.optional().describe('Until this day.'),
+		account_item_display_type: z
+			.enum(['account_item', 'group'])
+			.optional()
+			.describe(
+				'account_item for each account, group for the lines of the financial statement. The default is account_item.',
+			),
+		breakdown_display_type: z
+			.enum([
+				'default',
+				'account_item',
+				'partner',
+				'item',
+				'section',
+				'segment_tag_1',
+				'segment_tag_2',
+				'segment_tag_3',
+				'sub_account_item_priority_tag',
+			])
+			.optional()
+			.describe(
+				'Split each account by partner, item, section or tag. The default is default.',
+			),
+		partner_ids: z.array(identifier).min(1).max(10).optional(),
+		item_ids: z.array(identifier).min(1).max(10).optional(),
+		section_ids: z.array(identifier).min(1).max(10).optional(),
+		adjustment: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('true makes it a closing entry. The default is all.'),
+		approval_flow_status: z
+			.enum(['all', 'without_in_progress'])
+			.optional()
+			.describe(
+				'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
+			),
+	})
+	.refine((v) => (v.start_date === undefined) === (v.end_date === undefined), {
+		path: ['start_date'],
+		message: 'Send both days',
+	})
+	.refine(
+		(v) =>
+			v.start_date === undefined ||
+			(v.start_month === undefined && v.end_month === undefined),
+		{ path: ['start_month'], message: 'Send months or days, not both' },
+	);
 const reportsGetBalanceSheetByMonthInput = z.strictObject({
 	company_id: identifier.describe('The company, from companies.list.'),
 	fiscal_year: z
@@ -1745,144 +1766,166 @@ const reportsGetBalanceSheetByMonthInput = z.strictObject({
 			'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
 		),
 });
-const reportsGetProfitAndLossInput = z.strictObject({
-	company_id: identifier.describe('The company, from companies.list.'),
-	fiscal_year: z
-		.number()
-		.int()
-		.optional()
-		.describe('The year in which the fiscal year starts.'),
-	start_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('First month, 1 to 12.'),
-	end_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('Last month, 1 to 12.'),
-	start_date: day.optional().describe('From this day.'),
-	end_date: day.optional().describe('Until this day.'),
-	account_item_display_type: z
-		.enum(['account_item', 'group'])
-		.optional()
-		.describe(
-			'account_item for each account, group for the lines of the financial statement. The default is account_item.',
-		),
-	breakdown_display_type: z
-		.enum([
-			'default',
-			'account_item',
-			'partner',
-			'item',
-			'section',
-			'segment_tag_1',
-			'segment_tag_2',
-			'segment_tag_3',
-			'sub_account_item_priority_tag',
-		])
-		.optional()
-		.describe(
-			'Split each account by partner, item, section or tag. The default is default.',
-		),
-	partner_ids: z.array(identifier).min(1).max(10).optional(),
-	item_ids: z.array(identifier).min(1).max(10).optional(),
-	section_ids: z.array(identifier).min(1).max(10).optional(),
-	adjustment: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
-	cost_allocation: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('only or without allocated costs. The default is all.'),
-	approval_flow_status: z
-		.enum(['all', 'without_in_progress'])
-		.optional()
-		.describe(
-			'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
-		),
-	tax_inclusion_mode: z
-		.enum(['tax_account_method', 'including_tax', 'excluding_tax'])
-		.optional()
-		.describe(
-			'Whether amounts include consumption tax. The default is tax_account_method.',
-		),
-});
-const reportsCompareProfitAndLossInput = z.strictObject({
-	company_id: identifier.describe('The company, from companies.list.'),
-	fiscal_year: z
-		.number()
-		.int()
-		.optional()
-		.describe('The year in which the fiscal year starts.'),
-	start_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('First month, 1 to 12.'),
-	end_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('Last month, 1 to 12.'),
-	start_date: day.optional().describe('From this day.'),
-	end_date: day.optional().describe('Until this day.'),
-	account_item_display_type: z
-		.enum(['account_item', 'group'])
-		.optional()
-		.describe(
-			'account_item for each account, group for the lines of the financial statement. The default is account_item.',
-		),
-	breakdown_display_type: z
-		.enum([
-			'default',
-			'account_item',
-			'partner',
-			'item',
-			'section',
-			'segment_tag_1',
-			'segment_tag_2',
-			'segment_tag_3',
-			'sub_account_item_priority_tag',
-		])
-		.optional()
-		.describe(
-			'Split each account by partner, item, section or tag. The default is default.',
-		),
-	partner_ids: z.array(identifier).min(1).max(10).optional(),
-	item_ids: z.array(identifier).min(1).max(10).optional(),
-	section_ids: z.array(identifier).min(1).max(10).optional(),
-	adjustment: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
-	cost_allocation: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('only or without allocated costs. The default is all.'),
-	approval_flow_status: z
-		.enum(['all', 'without_in_progress'])
-		.optional()
-		.describe(
-			'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
-		),
-	tax_inclusion_mode: z
-		.enum(['tax_account_method', 'including_tax', 'excluding_tax'])
-		.optional()
-		.describe(
-			'Whether amounts include consumption tax. The default is tax_account_method.',
-		),
-});
+const reportsGetProfitAndLossInput = z
+	.strictObject({
+		company_id: identifier.describe('The company, from companies.list.'),
+		fiscal_year: z
+			.number()
+			.int()
+			.optional()
+			.describe('The year in which the fiscal year starts.'),
+		start_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('First month, 1 to 12.'),
+		end_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('Last month, 1 to 12.'),
+		start_date: day.optional().describe('From this day.'),
+		end_date: day.optional().describe('Until this day.'),
+		account_item_display_type: z
+			.enum(['account_item', 'group'])
+			.optional()
+			.describe(
+				'account_item for each account, group for the lines of the financial statement. The default is account_item.',
+			),
+		breakdown_display_type: z
+			.enum([
+				'default',
+				'account_item',
+				'partner',
+				'item',
+				'section',
+				'segment_tag_1',
+				'segment_tag_2',
+				'segment_tag_3',
+				'sub_account_item_priority_tag',
+			])
+			.optional()
+			.describe(
+				'Split each account by partner, item, section or tag. The default is default.',
+			),
+		partner_ids: z.array(identifier).min(1).max(10).optional(),
+		item_ids: z.array(identifier).min(1).max(10).optional(),
+		section_ids: z.array(identifier).min(1).max(10).optional(),
+		adjustment: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('true makes it a closing entry. The default is all.'),
+		cost_allocation: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('only or without allocated costs. The default is all.'),
+		approval_flow_status: z
+			.enum(['all', 'without_in_progress'])
+			.optional()
+			.describe(
+				'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
+			),
+		tax_inclusion_mode: z
+			.enum(['tax_account_method', 'including_tax', 'excluding_tax'])
+			.optional()
+			.describe(
+				'Whether amounts include consumption tax. The default is tax_account_method.',
+			),
+	})
+	.refine((v) => (v.start_date === undefined) === (v.end_date === undefined), {
+		path: ['start_date'],
+		message: 'Send both days',
+	})
+	.refine(
+		(v) =>
+			v.start_date === undefined ||
+			(v.start_month === undefined && v.end_month === undefined),
+		{ path: ['start_month'], message: 'Send months or days, not both' },
+	);
+const reportsCompareProfitAndLossInput = z
+	.strictObject({
+		company_id: identifier.describe('The company, from companies.list.'),
+		fiscal_year: z
+			.number()
+			.int()
+			.optional()
+			.describe('The year in which the fiscal year starts.'),
+		start_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('First month, 1 to 12.'),
+		end_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('Last month, 1 to 12.'),
+		start_date: day.optional().describe('From this day.'),
+		end_date: day.optional().describe('Until this day.'),
+		account_item_display_type: z
+			.enum(['account_item', 'group'])
+			.optional()
+			.describe(
+				'account_item for each account, group for the lines of the financial statement. The default is account_item.',
+			),
+		breakdown_display_type: z
+			.enum([
+				'default',
+				'account_item',
+				'partner',
+				'item',
+				'section',
+				'segment_tag_1',
+				'segment_tag_2',
+				'segment_tag_3',
+				'sub_account_item_priority_tag',
+			])
+			.optional()
+			.describe(
+				'Split each account by partner, item, section or tag. The default is default.',
+			),
+		partner_ids: z.array(identifier).min(1).max(10).optional(),
+		item_ids: z.array(identifier).min(1).max(10).optional(),
+		section_ids: z.array(identifier).min(1).max(10).optional(),
+		adjustment: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('true makes it a closing entry. The default is all.'),
+		cost_allocation: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('only or without allocated costs. The default is all.'),
+		approval_flow_status: z
+			.enum(['all', 'without_in_progress'])
+			.optional()
+			.describe(
+				'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
+			),
+		tax_inclusion_mode: z
+			.enum(['tax_account_method', 'including_tax', 'excluding_tax'])
+			.optional()
+			.describe(
+				'Whether amounts include consumption tax. The default is tax_account_method.',
+			),
+	})
+	.refine((v) => (v.start_date === undefined) === (v.end_date === undefined), {
+		path: ['start_date'],
+		message: 'Send both days',
+	})
+	.refine(
+		(v) =>
+			v.start_date === undefined ||
+			(v.start_month === undefined && v.end_month === undefined),
+		{ path: ['start_month'], message: 'Send months or days, not both' },
+	);
 const reportsGetProfitAndLossByMonthInput = z.strictObject({
 	company_id: identifier.describe('The company, from companies.list.'),
 	start_year_month: z.string().optional(),
@@ -1933,74 +1976,85 @@ const reportsGetProfitAndLossByMonthInput = z.strictObject({
 			'Whether amounts include consumption tax. The default is tax_account_method.',
 		),
 });
-const reportsGetProfitAndLossBySectionInput = z.strictObject({
-	company_id: identifier.describe('The company, from companies.list.'),
-	fiscal_year: z
-		.number()
-		.int()
-		.optional()
-		.describe('The year in which the fiscal year starts.'),
-	start_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('First month, 1 to 12.'),
-	end_month: z
-		.number()
-		.int()
-		.min(1)
-		.max(12)
-		.optional()
-		.describe('Last month, 1 to 12.'),
-	start_date: day.optional().describe('From this day.'),
-	end_date: day.optional().describe('Until this day.'),
-	account_item_display_type: z
-		.enum(['account_item', 'group'])
-		.optional()
-		.describe(
-			'account_item for each account, group for the lines of the financial statement. The default is account_item.',
-		),
-	breakdown_display_type: z
-		.enum([
-			'default',
-			'account_item',
-			'partner',
-			'item',
-			'segment_tag_1',
-			'segment_tag_2',
-			'segment_tag_3',
-			'sub_account_item_priority_tag',
-		])
-		.optional()
-		.describe(
-			'Split each account by partner, item, section or tag. The default is default.',
-		),
-	partner_ids: z.array(identifier).min(1).max(10).optional(),
-	item_ids: z.array(identifier).min(1).max(10).optional(),
-	section_ids: z.array(z.number().int()).min(1).max(50),
-	adjustment: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('true makes it a closing entry. The default is all.'),
-	cost_allocation: z
-		.enum(['all', 'only', 'without'])
-		.optional()
-		.describe('only or without allocated costs. The default is all.'),
-	approval_flow_status: z
-		.enum(['all', 'without_in_progress'])
-		.optional()
-		.describe(
-			'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
-		),
-	tax_inclusion_mode: z
-		.enum(['tax_account_method', 'including_tax', 'excluding_tax'])
-		.optional()
-		.describe(
-			'Whether amounts include consumption tax. The default is tax_account_method.',
-		),
-});
+const reportsGetProfitAndLossBySectionInput = z
+	.strictObject({
+		company_id: identifier.describe('The company, from companies.list.'),
+		fiscal_year: z
+			.number()
+			.int()
+			.optional()
+			.describe('The year in which the fiscal year starts.'),
+		start_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('First month, 1 to 12.'),
+		end_month: z
+			.number()
+			.int()
+			.min(1)
+			.max(12)
+			.optional()
+			.describe('Last month, 1 to 12.'),
+		start_date: day.optional().describe('From this day.'),
+		end_date: day.optional().describe('Until this day.'),
+		account_item_display_type: z
+			.enum(['account_item', 'group'])
+			.optional()
+			.describe(
+				'account_item for each account, group for the lines of the financial statement. The default is account_item.',
+			),
+		breakdown_display_type: z
+			.enum([
+				'default',
+				'account_item',
+				'partner',
+				'item',
+				'segment_tag_1',
+				'segment_tag_2',
+				'segment_tag_3',
+				'sub_account_item_priority_tag',
+			])
+			.optional()
+			.describe(
+				'Split each account by partner, item, section or tag. The default is default.',
+			),
+		partner_ids: z.array(identifier).min(1).max(10).optional(),
+		item_ids: z.array(identifier).min(1).max(10).optional(),
+		section_ids: z.array(z.number().int()).min(1).max(50),
+		adjustment: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('true makes it a closing entry. The default is all.'),
+		cost_allocation: z
+			.enum(['all', 'only', 'without'])
+			.optional()
+			.describe('only or without allocated costs. The default is all.'),
+		approval_flow_status: z
+			.enum(['all', 'without_in_progress'])
+			.optional()
+			.describe(
+				'all counts entries that wait for approval. without_in_progress leaves them out. The default is without_in_progress.',
+			),
+		tax_inclusion_mode: z
+			.enum(['tax_account_method', 'including_tax', 'excluding_tax'])
+			.optional()
+			.describe(
+				'Whether amounts include consumption tax. The default is tax_account_method.',
+			),
+	})
+	.refine((v) => (v.start_date === undefined) === (v.end_date === undefined), {
+		path: ['start_date'],
+		message: 'Send both days',
+	})
+	.refine(
+		(v) =>
+			v.start_date === undefined ||
+			(v.start_month === undefined && v.end_month === undefined),
+		{ path: ['start_month'], message: 'Send months or days, not both' },
+	);
 const receiptsListInput = z.strictObject({
 	company_id: identifier.describe('The company, from companies.list.'),
 	start_date: day.describe('From this day.'),
@@ -2212,8 +2266,7 @@ const expensesDecideInput = z.strictObject({
 			.enum(['approve', 'reject', 'feedback', 'cancel'])
 			.describe(
 				'feedback sends it back, cancel withdraws it. Approving past the route is left to freee itself.',
-			)
-			.describe('What to do with the request.'),
+			),
 		target_step_id: identifier.describe('current_step_id of the request.'),
 		target_round: z
 			.number()
@@ -2306,8 +2359,7 @@ const paymentRequestsDecideInput = z.strictObject({
 			.enum(['approve', 'reject', 'feedback', 'cancel'])
 			.describe(
 				'feedback sends it back, cancel withdraws it. Approving past the route is left to freee itself.',
-			)
-			.describe('What to do with the request.'),
+			),
 		target_step_id: identifier.describe('current_step_id of the request.'),
 		target_round: z
 			.number()
@@ -2366,8 +2418,7 @@ const approvalRequestsDecideInput = z.strictObject({
 			.enum(['approve', 'reject', 'feedback', 'cancel'])
 			.describe(
 				'feedback sends it back, cancel withdraws it. Approving past the route is left to freee itself.',
-			)
-			.describe('What to do with the request.'),
+			),
 		target_step_id: identifier.describe('current_step_id of the request.'),
 		target_round: z
 			.number()
@@ -2427,6 +2478,12 @@ const approvalRoutesListInput = z.strictObject({
 		])
 		.optional(),
 	request_form_id: identifier.optional(),
+});
+const approvalRoutesGetInput = z.strictObject({
+	id: segment.describe(
+		'The ID of a line that exists. A line without it is new.',
+	),
+	company_id: identifier.describe('The company, from companies.list.'),
 });
 export const freeeEndpointInputSchemas: {
 	'account.get': typeof accountGetInput;
@@ -2521,6 +2578,7 @@ export const freeeEndpointInputSchemas: {
 	'purchaseRequests.decide': typeof purchaseRequestsDecideInput;
 	'approvalRequests.listForms': typeof approvalRequestsListFormsInput;
 	'approvalRoutes.list': typeof approvalRoutesListInput;
+	'approvalRoutes.get': typeof approvalRoutesGetInput;
 } = {
 	'account.get': accountGetInput,
 	'account.getCapabilities': accountGetCapabilitiesInput,
@@ -2614,6 +2672,7 @@ export const freeeEndpointInputSchemas: {
 	'purchaseRequests.decide': purchaseRequestsDecideInput,
 	'approvalRequests.listForms': approvalRequestsListFormsInput,
 	'approvalRoutes.list': approvalRoutesListInput,
+	'approvalRoutes.get': approvalRoutesGetInput,
 };
 const accountGetOutput = z.looseObject({
 	user: z
@@ -7665,6 +7724,61 @@ const approvalRoutesListOutput = z.looseObject({
 		}),
 	),
 });
+const approvalRoutesGetOutput = z.looseObject({
+	approval_flow_route: z
+		.looseObject({
+			id: reference.nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			user_id: reference.nullish(),
+			definition_system: z.boolean().nullish(),
+			first_step_id: reference.nullish(),
+			usages: z.array(z.string()).nullish(),
+			request_form_ids: z.array(reference).nullish(),
+			steps: z
+				.array(
+					z.looseObject({
+						id: reference.nullish(),
+						next_step_id: reference.nullish(),
+						resource_type: z.string().nullish(),
+						users_ids: z.array(reference).nullish(),
+						approver_determination_type: z.string().nullish(),
+						group: z
+							.looseObject({
+								id: reference.nullish(),
+								name: z.string().nullish(),
+							})
+							.nullish(),
+						position_types: z
+							.array(
+								z.looseObject({
+									id: reference.nullish(),
+									name: z.string().nullish(),
+								}),
+							)
+							.nullish(),
+						switching_rules: z
+							.array(
+								z.looseObject({
+									next_step_id: reference.nullish(),
+									conditions: z
+										.array(
+											z.looseObject({
+												switch_evaluation_key: z.string().nullish(),
+												operator: z.string().nullish(),
+												values: z.array(z.string()).nullish(),
+											}),
+										)
+										.nullish(),
+								}),
+							)
+							.nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.nullish(),
+});
 export const freeeEndpointOutputSchemas: {
 	'account.get': typeof accountGetOutput;
 	'account.getCapabilities': typeof accountGetCapabilitiesOutput;
@@ -7758,6 +7872,7 @@ export const freeeEndpointOutputSchemas: {
 	'purchaseRequests.decide': typeof purchaseRequestsDecideOutput;
 	'approvalRequests.listForms': typeof approvalRequestsListFormsOutput;
 	'approvalRoutes.list': typeof approvalRoutesListOutput;
+	'approvalRoutes.get': typeof approvalRoutesGetOutput;
 } = {
 	'account.get': accountGetOutput,
 	'account.getCapabilities': accountGetCapabilitiesOutput,
@@ -7851,4 +7966,5 @@ export const freeeEndpointOutputSchemas: {
 	'purchaseRequests.decide': purchaseRequestsDecideOutput,
 	'approvalRequests.listForms': approvalRequestsListFormsOutput,
 	'approvalRoutes.list': approvalRoutesListOutput,
+	'approvalRoutes.get': approvalRoutesGetOutput,
 };
