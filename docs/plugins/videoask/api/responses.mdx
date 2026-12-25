@@ -1,0 +1,254 @@
+---
+title: "VideoAsk API: Responses"
+sidebarTitle: "Responses"
+description: "VideoAsk API reference for Responses: 4 `videoask.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VideoAsk API reference](/plugins/videoask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`responses.delete`
+
+Delete a response with its answers and messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.responses.delete({ contact_id: '988d67e0-1d24-4dcd-8456-6218cefb0c46', form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`responses.get`
+
+Read one response. Set include_answers and include_messages for the answers with transcripts and the conversation. VideoAsk allows 50 of these calls in 5 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.responses.get({
+	form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11',
+	contact_id: '988d67e0-1d24-4dcd-8456-6218cefb0c46',
+	include_answers: true,
+	include_messages: true,
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `contact_id` | `number \| string` | Yes | — |
+| `include_answers` | `boolean` | No | — |
+| `include_messages` | `boolean` | No | — |
+| `all_answers_transcoded` | `boolean` | No | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone_number` | `JsonValue \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+| `messages` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  answer_id?: number | string | null,
+  created_at?: string | null,
+  media_id?: number | string | null,
+  media_url?: string | null,
+  question_id?: number | string | null,
+  share_id?: number | string | null,
+  share_url?: string | null,
+  thumbnail?: string | null,
+  transcode_status?: string | null,
+  transcription?: string | null,
+  type?: string | null,
+  is_public?: boolean | null,
+  poll_option_content?: string | null,
+  poll_option_id?: number | string | null,
+  input_text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`responses.list`
+
+List the people who responded to a videoask, filtered by date, tag, score or read state. Use order_by "-latest_interaction" for the newest first. Pass contact_id to responses.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.responses.list({
+	form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11',
+	exclude_humans: true,
+	limit: 100,
+	only_unread: false,
+	message_status: 'without_reply',
+	score_gt: 10,
+	tag: 'e6426810-be55-40ed-8b03-7136f90859bb',
+	created_at_start_date: '2022-12-01',
+	order_by: '-latest_interaction',
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `exclude_humans` | `boolean` | No | — |
+| `only_unread` | `boolean` | No | — |
+| `only_without_tags` | `boolean` | No | — |
+| `message_status` | `string` | No | — |
+| `score_gt` | `number` | No | — |
+| `score_lt` | `number` | No | — |
+| `tag` | `number \| string` | No | — |
+| `created_at_start_date` | `string` | No | — |
+| `created_at_end_date` | `string` | No | — |
+| `order_by` | `string` | No | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `JsonValue \| null` | No | — |
+| `previous` | `JsonValue \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  contact_id?: number | string | null,
+  organization_id?: number | string | null,
+  respondent_id?: number | string | null,
+  name?: string | null,
+  product_name?: JsonValue | null,
+  email?: string | null,
+  phone_number?: JsonValue | null,
+  thumbnail?: JsonValue | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  platform?: string | null,
+  tags?: JsonValue[] | null,
+  variables?: JsonValue | null,
+  are_answers_public?: boolean | null,
+  are_messages_public?: boolean | null,
+  share_id?: number | string | null,
+  share_url?: string | null,
+  consent_given?: JsonValue | null,
+  scoring?: Record<string, JsonValue> | null,
+  read?: boolean | null,
+  latest_interaction_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRead
+
+`responses.setRead`
+
+Mark a response as read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.responses.setRead({
+	contact_id: '988d67e0-1d24-4dcd-8456-6218cefb0c46',
+	body: { read: false },
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  read: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
