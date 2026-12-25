@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { Unchecked } from './client';
 import { sendblue } from './index';
 
 const api = createCorsair({
@@ -67,6 +68,23 @@ it('names the rule that stopped a message, also when the refusal comes with HTTP
 	await expect(typing).rejects.toMatchObject({ status: 503 });
 });
 
+it('reports a refused lookup, also when it comes with HTTP 200', async () => {
+	const answer = {
+		status: 'ERROR',
+		error_code: 5000,
+		error_message: 'private',
+	};
+	for (const run of [
+		() => api.lookups.checkCapabilities({ number: person }),
+		() => api.locations.get({ number: person, from_number: line }),
+	]) {
+		mock.mockResolvedValueOnce(Response.json(answer));
+		const refused = run();
+		await expect(refused).rejects.toThrow('(400, 5000)');
+		await expect(refused).rejects.not.toThrow('private');
+	}
+});
+
 it('still reads a message that failed to arrive', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({ status: 'ERROR', error_code: 5000, message_handle: 'm1' }),
@@ -92,6 +110,23 @@ it('pages through contacts with the cursor unchanged', async () => {
 		limit: '2',
 		cursor,
 	});
+});
+
+it('reads the next page of phone checks from the address Sendblue gives', async () => {
+	const next =
+		'https://api.sendblue.com/api/v2/verify/services?page=1&token=a%2Bb';
+	const meta = { page: 0, page_size: 1, next_page_url: next };
+	mock.mockImplementation(async () => Response.json({ services: [], meta }));
+	const first = await api.verifyServices.list({});
+	await api.verifyServices.list({
+		next_page_url: first.meta?.next_page_url ?? '',
+	});
+	expect(sent().url.search).toBe('');
+	expect(sent(1).url.href).toBe(next);
+	await expect(
+		api.verifyServices.list({ next_page_url: 'https://other.example/?page=1' }),
+	).rejects.toThrow('next_page_url');
+	expect(mock).toHaveBeenCalledTimes(2);
 });
 
 it('keeps consent out of a contact update', async () => {
@@ -164,7 +199,7 @@ it('stops a sandbox command before the request itself gives up', async () => {
 });
 
 const refusesUnapproved = async (
-	run: (careful: typeof api) => Promise<unknown>,
+	run: (careful: typeof api) => Promise<Unchecked>,
 ) => {
 	const { api: careful } = createCorsair({
 		plugins: [
@@ -182,7 +217,7 @@ const refusesUnapproved = async (
 
 it('replaces tags only in an operation of its own that needs approval', async () => {
 	const contact = { phone_number: person, tags: ['VIP'] };
-	const loose: Record<string, unknown> = contact;
+	const loose: Record<string, Unchecked> = contact;
 	// The type has no tags, so the wrong call is written loosely.
 	await expect(
 		api.contacts.update(loose as { phone_number: string }),
@@ -199,7 +234,7 @@ it('replaces tags only in an operation of its own that needs approval', async ()
 			contacts: [{ phone: person, tags: ['VIP'] }],
 		}),
 	);
-	const upsert: Record<string, unknown> = {
+	const upsert: Record<string, Unchecked> = {
 		number: person,
 		tags: ['VIP'],
 		update_if_exists: true,

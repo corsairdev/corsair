@@ -35,6 +35,8 @@ To send a file, call `media.upload` and pass `media_url` to `messages.send`. To 
 
 Seven signed events are checked: a message received, a sent message changed status, typing, a call from the dashboard, a call that came in, and a name and photo update that worked or failed. Corsair Cloud adds the webhook itself. In your own code, add your address with `webhooks.create` for each type, always with the same secret: `receive`, `outbound`, `typing_indicator`, `call_log`, `inbound_call` and `contact_profile`, which covers both profile events. Store that secret as `webhook_signature` for each tenant or account. With only the default account you can pass it to the plugin as `webhookSecret` instead. Sendblue can send an event twice, so skip a `deliveryId` you have handled. Typing events have none.
 
+The plugin checks the `X-Sendblue-Signature` header, which signs the whole body. For older setups, Sendblue also sends the secret itself as `sb-signing-secret`. The plugin does not use that one.
+
 In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
 [API reference](https://docs.sendblue.com/api-v2/)

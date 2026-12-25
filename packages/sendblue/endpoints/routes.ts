@@ -490,7 +490,8 @@ export const routes = {
 	'verifyServices.list': {
 		method: 'GET',
 		path: '/api/v2/verify/services',
-		description: 'List your phone verification setups.',
+		description:
+			'List your phone verification setups. For the next page, give the next_page_url of the reply.',
 		riskLevel: 'read',
 	},
 	'verifyServices.get': {

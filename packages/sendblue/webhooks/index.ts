@@ -7,9 +7,9 @@ import type {
 	WebhookRequest,
 	WebhookResponse,
 } from 'corsair/core';
-import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { Unchecked } from '../client';
 import { readWebhooks, send } from '../client';
 import type {
 	SendblueContext,
@@ -216,7 +216,7 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 
 // A delivery is untrusted input until this schema accepts it.
 function parse(
-	body: unknown,
+	body: Unchecked,
 	headers: RawWebhookRequest['headers'] = {},
 ): Payload | undefined {
 	try {
@@ -438,21 +438,19 @@ const listed = z.object({
 			(typeof wanted)[number],
 			z.ZodOptional<z.ZodNullable<z.ZodArray<typeof entry>>>
 		>),
-		signingMode: z.string().nullish(),
 	}),
 });
 
 // Each webhook is an address under an event type. Hub's address is this connection's alone.
 async function at(key: string, url: string) {
 	const { webhooks: all } = listed.parse(await readWebhooks(key));
-	const entries = wanted.flatMap((type) => {
+	return wanted.flatMap((type) => {
 		const found = all[type]?.find((item) => item.url === url);
 		if (!found) return [];
 		return [
 			{ type, secret: found.secret, some: !!found.sendblue_numbers?.length },
 		];
 	});
-	return { entries, legacy: all.signingMode === 'legacy' };
 }
 
 async function drop(key: string, url: string, type: string) {
@@ -470,14 +468,7 @@ export const webhookContract: PluginWebhookContract = {
 		return event ? events[event.kind] : null;
 	},
 	async subscribe(ctx: { key: string }, { target, secret, current }) {
-		const { entries: mine, legacy } = await at(ctx.key, target);
-		// Sendblue does not document what this mode signs, so its events could all be refused here.
-		if (legacy)
-			throw new WebhookSubscribeError(
-				'not_supported',
-				undefined,
-				'This Sendblue account signs webhooks in the legacy format, which cannot be checked here. Ask Sendblue to switch the account to raw-body signing.',
-			);
+		const mine = await at(ctx.key, target);
 		for (const type of wanted) {
 			const now = mine.find((item) => item.type === type);
 			if (now?.secret === secret && !now.some) continue;
@@ -489,12 +480,12 @@ export const webhookContract: PluginWebhookContract = {
 			});
 		}
 		if (current?.vendorId && current.vendorId !== target)
-			for (const { type } of (await at(ctx.key, current.vendorId)).entries)
+			for (const { type } of await at(ctx.key, current.vendorId))
 				await drop(ctx.key, current.vendorId, type);
 		return { vendorId: target };
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {
-		for (const { type } of (await at(ctx.key, vendorId)).entries)
+		for (const { type } of await at(ctx.key, vendorId))
 			await drop(ctx.key, vendorId, type);
 	},
 };

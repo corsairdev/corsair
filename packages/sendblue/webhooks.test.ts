@@ -193,12 +193,22 @@ describe('webhook setup', () => {
 		expect(Object.keys(stored).sort()).toEqual([...types].sort());
 	});
 
-	it('stops before it changes anything when the account signs in the legacy format', async () => {
+	it('sets up an account in either signing mode, because both get the signature header', async () => {
 		signingMode = 'legacy';
-		await expect(contract.subscribe!({ key }, request)).rejects.toThrow(
-			'raw-body signing',
-		);
-		expect(changes()).toBe(0);
+		await contract.subscribe!({ key }, request);
+		expect(Object.keys(stored).sort()).toEqual([...types].sort());
+		const rawBody = JSON.stringify(examples.receive);
+		const query = {};
+		const url = target;
+		// The older header alone is no proof, because it does not cover the body.
+		const old = { 'sb-signing-secret': secret };
+		const both = { ...old, ...headersFor(rawBody) };
+		expect(
+			await contract.verify({ headers: both, rawBody, query, url }, secret),
+		).toBe(true);
+		expect(
+			await contract.verify({ headers: old, rawBody, query, url }, secret),
+		).toBe(false);
 	});
 
 	it('finishes a setup that stopped halfway without touching what already works', async () => {
