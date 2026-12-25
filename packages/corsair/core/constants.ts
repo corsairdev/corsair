@@ -23,6 +23,7 @@ export const BaseProviders = [
 	'activecampaign',
 	'activepieces',
 	'adafruitio',
+	'adobeanalytics',
 	'adobecommerce',
 	'adobefirefly',
 	'adobepdfservices',
@@ -1938,6 +1939,7 @@ export const ProviderDisplayNames = {
 	activecampaign: 'ActiveCampaign',
 	activepieces: 'Activepieces',
 	adafruitio: 'Adafruit IO',
+	adobeanalytics: 'Adobe Analytics',
 	adobecommerce: 'Adobe Commerce',
 	adobefirefly: 'Adobe Firefly',
 	adobepdfservices: 'Adobe PDF Services',
@@ -3860,6 +3862,7 @@ export type AllProviders =
 	| 'activecampaign'
 	| 'activepieces'
 	| 'adafruitio'
+	| 'adobeanalytics'
 	| 'adobecommerce'
 	| 'adobefirefly'
 	| 'adobepdfservices'
