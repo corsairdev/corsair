@@ -27,8 +27,10 @@ overviewNote: 'In your PartnerStack vendor dashboard, open Settings → Integrat
   `bertramgilfoyle`, and `key` is the partnership key, which starts with `part_`. Each input says which one it takes.
 
 
-  Transactions and actions can create rewards for the partner, following the triggers in your program. Test an amount with
-  your test keys first. To file a lead or deal, read the form fields with `leads.listFormTemplates` or `deals.listFormTemplates`.
+  Your program''s triggers can pay a partner when a customer, transaction or action is created, when a lead or deal changes
+  stage, or when a partner joins a group. Its automated emails follow similar events. The API doesn''t show either, so check
+  them in PartnerStack first. Test an amount with your test keys first. To file a lead or deal, read the form fields with
+  `leads.listFormTemplates` or `deals.listFormTemplates`.
 
 
   This connects a company that runs a partner program. The separate API for partners uses another key and isn''t covered.
@@ -141,6 +143,13 @@ apiExamples:
       body:
         name: Roger A. Axel
         email: roger@example.com
+  customers.setDetails:
+    args:
+      customer_key: cus_123
+      body:
+        meta:
+          plan: pro
+          region: EMEA
   customers.relink:
     args:
       customer_key: cus_123
@@ -162,6 +171,7 @@ apiExamples:
   leads.create:
     args:
       body:
+        status: open
         external_key: austen@example.com
         partner_key: bertramgilfoyle
         meta:
@@ -174,8 +184,20 @@ apiExamples:
     args:
       lead_key: lead_KkGd8UAMVMAcWR
       body:
-        status: closed
         amount: 75000
+  leads.changeStatus:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+      body:
+        status: closed
+  leads.setDetails:
+    args:
+      lead_key: lead_KkGd8UAMVMAcWR
+      body:
+        meta:
+          first_name: Austen
+          last_name: Boston
+          company: Example Inc
   leads.reassign:
     args:
       lead_key: lead_KkGd8UAMVMAcWR
@@ -224,8 +246,18 @@ apiExamples:
     args:
       deal_key: deal_fLvIgE6Yb43CLO
       body:
-        stage: Negotiation
         amount: 900000
+  deals.changeStage:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+      body:
+        stage: Negotiation
+  deals.setDetails:
+    args:
+      deal_key: deal_fLvIgE6Yb43CLO
+      body:
+        meta:
+          region: EMEA
   deals.assign:
     args:
       deal_key: deal_fLvIgE6Yb43CLO
@@ -279,6 +311,7 @@ apiExamples:
     args:
       body:
         amount: 5000
+        currency: USD
         description: Bonus for the spring campaign
         target:
           type: customer
@@ -382,11 +415,17 @@ apiExamples:
           order: 0
         criteria:
         - 10 sales a year
-  tiers.update:
+  tiers.rename:
     args:
       tier_key: tier_123
       body:
         name: Gold Plus
+  tiers.replaceContent:
+    args:
+      tier_key: tier_123
+      body:
+        criteria:
+        - 20 sales a year
   tiers.listCollections:
     args: {}
   tiers.getCollection:

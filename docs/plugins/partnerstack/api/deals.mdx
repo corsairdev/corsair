@@ -1,7 +1,7 @@
 ---
 title: "PartnerStack API: Deals"
 sidebarTitle: "Deals"
-description: "PartnerStack API reference for Deals: 10 `partnerstack.api.*` operations with input and output types."
+description: "PartnerStack API reference for Deals: 12 `partnerstack.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -73,11 +73,119 @@ await corsair.partnerstack.api.deals.assign({ deal_key: 'deal_fLvIgE6Yb43CLO', p
 
 ---
 
+## changeStage
+
+`deals.changeStage`
+
+Move a deal to another stage. The program can pay the partner a commission, move them to another group or email them when the stage changes. The partner can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.deals.changeStage({
+	deal_key: 'deal_fLvIgE6Yb43CLO',
+	body: { stage: 'Negotiation' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of deal. Can be `external_key`, if one configured for deal. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stage: string,
+  lost_reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_name?: string | null,
+  amount?: number | string | null,
+  close_date?: string | null,
+  contact_first_name?: string | null,
+  contact_last_name?: string | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  lost_reason?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  source?: string | null,
+  stage?: string | null,
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## convert
 
 `deals.convert`
 
-Turn a deal into a customer of the partner. The API has no call to undo it. The program's own rules may reward or message the partner.
+Turn a deal into a customer of the partner. The API has no call to undo it. The program's own triggers may reward or email the partner for this.
 
 **Risk:** `destructive`
 
@@ -177,7 +285,7 @@ await corsair.partnerstack.api.deals.convert({
 
 `deals.create`
 
-Create a deal. With source partner it belongs to partner_key, who can see it. With source vendor it belongs to a group and has no partner yet. The program's own rules may reward or message the partner.
+Create a deal. With source partner it belongs to partner_key, who can see it. With source vendor it belongs to a group and has no partner yet. A deal that starts in a won stage can earn a commission. The program's own triggers may reward or email the partner for this.
 
 **Risk:** `write`
 
@@ -674,18 +782,127 @@ await corsair.partnerstack.api.deals.listFormTemplates({ group_key: 'grup_hs8kJ3
 
 ---
 
+## setDetails
+
+`deals.setDetails`
+
+Set the extra details (meta) of a deal. PartnerStack doesn't say whether keys you leave out stay, so read the deal first and send every key you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.deals.setDetails({
+	deal_key: 'deal_fLvIgE6Yb43CLO',
+	body: {
+		meta: { region: 'EMEA' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deal_key` | `string \| number` | Yes | Unique identifier of deal. Can be `external_key`, if one configured for deal. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  meta: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_name?: string | null,
+  amount?: number | string | null,
+  close_date?: string | null,
+  contact_first_name?: string | null,
+  contact_last_name?: string | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  lost_reason?: string | null,
+  meta?: Record<string, JsonValue> | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  source?: string | null,
+  stage?: string | null,
+  team?: {
+    name?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  team_member?: {
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    personal_stack_key?: string | null,
+    created_at?: number | string | null,
+    key?: string | null,
+    updated_at?: number | string | null
+  } | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `deals.update`
 
-Change the stage, amount or details of a deal. Fields you leave out stay. The partner can see it. To change the partner, use deals.assign. The program's own rules may reward or message the partner.
+Change the amount, close date, contact or form fields of a deal. Fields you leave out stay. The partner can see it. For the stage use deals.changeStage, for meta deals.setDetails, and for the partner deals.assign. The program's own triggers may reward or email the partner for this.
 
 **Risk:** `write`
 
 ```ts
 await corsair.partnerstack.api.deals.update({
 	deal_key: 'deal_fLvIgE6Yb43CLO',
-	body: { stage: 'Negotiation', amount: 900000 },
+	body: { amount: 900000 },
 });
 ```
 
@@ -706,11 +923,8 @@ await corsair.partnerstack.api.deals.update({
   close_date?: string | string,
   contact_first_name?: string,
   contact_last_name?: string,
-  stage?: string,
   external_key?: string | null,
-  lost_reason?: string | null,
   customer_key?: string | null,
-  meta?: Record<string, JsonValue>,
   fields?: {
     api_name: string,
     value?: JsonValue

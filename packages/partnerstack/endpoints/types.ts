@@ -20,7 +20,7 @@ const cents = z
 	.int()
 	.describe('Amount in cents, such as 5000 for 50.00.');
 const webhookUrl = z
-	.url({ protocol: /^https?$/ })
+	.url({ protocol: /^https$/ })
 	.refine((u) => !/\*{3}|%2A%2A%2A/i.test(u), {
 		message: 'Enter the real address, not the masked one.',
 	});
@@ -464,9 +464,18 @@ export const partnerstackEndpointInputSchemas = {
 			.strictObject({
 				name: z.string().optional(),
 				email: z.email().optional(),
-				meta: custom.optional().describe('Custom fields of the customer.'),
 			})
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
+	}),
+	'customers.setDetails': z.strictObject({
+		customer_key: segment.describe(
+			'Unique identifier for customers. This is the same as the `customer_key` that can be assigned using PartnerStackJS.',
+		),
+		body: z.strictObject({
+			meta: custom
+				.refine((v) => Object.keys(v).length > 0)
+				.describe('Every key to keep, with its value.'),
+		}),
 	}),
 	'customers.relink': z.strictObject({
 		customer_key: segment.describe(
@@ -582,70 +591,97 @@ export const partnerstackEndpointInputSchemas = {
 		deduplicate: z.boolean().optional(),
 	}),
 	'leads.create': z.strictObject({
-		body: z.strictObject({
-			external_key: z
-				.string()
-				.min(1)
-				.describe('Your own unique ID for the lead, such as its email.'),
-			partner_key: z
-				.string()
-				.min(1)
-				.describe('Readable key of the partner the lead belongs to.'),
-			meta: z
-				.looseObject({
-					first_name: z.string(),
-					last_name: z.string(),
-					company: z.string(),
-					email: z.string().optional(),
-				})
-				.describe(
-					'Who the lead is, plus any other key from leads.listFormTemplates.',
-				),
-			amount: cents.nullable().optional(),
-			approved: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe('Whether the lead may move past the closed stage.'),
-			status: z
-				.enum(['open', 'closed', 'dead', 'closed won', 'closed lost'])
-				.optional()
-				.describe(
-					'open is New, closed is Qualified and dead is Unqualified in the dashboard.',
-				),
-			stage_api_name: z
-				.string()
-				.optional()
-				.describe(
-					'Stage to put the lead in, from salesCycles.listStages. The first stage if you leave it out.',
-				),
-			group_key: z.string().nullable().optional(),
-			mold_key: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Key of the form template.'),
-			personal_stack_key: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"Person on the partner's team who submitted the lead. Send this or team_member_email.",
-				),
-			team_member_email: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"Email of the person on the partner's team who submitted the lead.",
-				),
-			fields: z
-				.array(fieldValue)
-				.optional()
-				.describe('Values for the custom fields of the form.'),
-		}),
+		body: z
+			.strictObject({
+				external_key: z
+					.string()
+					.min(1)
+					.describe('Your own unique ID for the lead, such as its email.'),
+				partner_key: z
+					.string()
+					.min(1)
+					.describe('Readable key of the partner the lead belongs to.'),
+				meta: z
+					.looseObject({
+						first_name: z.string(),
+						last_name: z.string(),
+						company: z.string(),
+						email: z.string().optional(),
+					})
+					.describe(
+						'Who the lead is, plus any other key from leads.listFormTemplates.',
+					),
+				amount: cents.nullable().optional(),
+				approved: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe('Whether the lead may move past the closed stage.'),
+				status: z
+					.enum(['open', 'closed', 'dead', 'closed won', 'closed lost'])
+					.optional()
+					.describe(
+						'open is New, closed is Qualified and dead is Unqualified in the dashboard.',
+					),
+				stage_api_name: z
+					.string()
+					.optional()
+					.describe(
+						'Stage to put the lead in, from salesCycles.listStages. Send this or status.',
+					),
+				group_key: z.string().nullable().optional(),
+				mold_key: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Key of the form template.'),
+				personal_stack_key: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						"Person on the partner's team who submitted the lead. Send this or team_member_email.",
+					),
+				team_member_email: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						"Email of the person on the partner's team who submitted the lead.",
+					),
+				fields: z
+					.array(fieldValue)
+					.optional()
+					.describe('Values for the custom fields of the form.'),
+			})
+			.refine((b) => b.status !== undefined || b.stage_api_name !== undefined, {
+				message: 'Send status or stage_api_name.',
+			}),
 	}),
 	'leads.update': z.strictObject({
+		lead_key: segment.describe(
+			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
+		),
+		body: z
+			.strictObject({
+				amount: cents.nullable().optional(),
+				external_key: z
+					.string()
+					.optional()
+					.describe('Your own unique ID for the lead.'),
+				customer_key: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('ID the customer gets once the lead is converted.'),
+				fields: z
+					.array(fieldValue)
+					.optional()
+					.describe('Values for the custom fields of the form.'),
+			})
+			.refine((b) => Object.values(b).some((v) => v !== undefined)),
+	}),
+	'leads.changeStatus': z.strictObject({
 		lead_key: segment.describe(
 			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
 		),
@@ -657,30 +693,25 @@ export const partnerstackEndpointInputSchemas = {
 					.describe(
 						'open is New, closed is Qualified and dead is Unqualified in the dashboard.',
 					),
-				amount: cents.nullable().optional(),
 				approved: z
 					.boolean()
 					.nullable()
 					.optional()
 					.describe('Whether the lead may move past the closed stage.'),
-				external_key: z
-					.string()
-					.optional()
-					.describe('Your own unique ID for the lead.'),
-				customer_key: z
-					.string()
-					.nullable()
-					.optional()
-					.describe('ID the customer gets once the lead is converted.'),
-				meta: custom
-					.optional()
-					.describe('Lead details. Send every key you want to keep.'),
-				fields: z
-					.array(fieldValue)
-					.optional()
-					.describe('Values for the custom fields of the form.'),
 			})
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
+	}),
+	'leads.setDetails': z.strictObject({
+		lead_key: segment.describe(
+			"A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value.",
+		),
+		body: z.strictObject({
+			meta: z
+				.looseObject({ first_name: z.string(), last_name: z.string() })
+				.describe(
+					'Every key to keep, with its value. First and last name are required.',
+				),
+		}),
 	}),
 	'leads.reassign': z.strictObject({
 		lead_key: segment.describe(
@@ -890,34 +921,48 @@ export const partnerstackEndpointInputSchemas = {
 					.describe('Expected close date, such as 2026-12-31.'),
 				contact_first_name: z.string().optional(),
 				contact_last_name: z.string().optional(),
-				stage: z
-					.string()
-					.optional()
-					.describe('Stage of the deal, from salesCycles.listStages.'),
 				external_key: z
 					.string()
 					.nullable()
 					.optional()
 					.describe('Your own ID for the deal.'),
-				lost_reason: z
-					.string()
-					.nullable()
-					.optional()
-					.describe('Why the deal was lost.'),
 				customer_key: z
 					.string()
 					.nullable()
 					.optional()
 					.describe('Customer to connect.'),
-				meta: custom
-					.optional()
-					.describe('Deal details. Send every key you want to keep.'),
 				fields: z
 					.array(fieldValue)
 					.optional()
 					.describe('Values for the custom fields of the form.'),
 			})
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
+	}),
+	'deals.changeStage': z.strictObject({
+		deal_key: segment.describe(
+			'Unique identifier of deal. Can be `external_key`, if one configured for deal.',
+		),
+		body: z.strictObject({
+			stage: z
+				.string()
+				.min(1)
+				.describe('New stage, from salesCycles.listStages.'),
+			lost_reason: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Why the deal was lost.'),
+		}),
+	}),
+	'deals.setDetails': z.strictObject({
+		deal_key: segment.describe(
+			'Unique identifier of deal. Can be `external_key`, if one configured for deal.',
+		),
+		body: z.strictObject({
+			meta: custom
+				.refine((v) => Object.keys(v).length > 0)
+				.describe('Every key to keep, with its value.'),
+		}),
 	}),
 	'deals.assign': z.strictObject({
 		deal_key: segment.describe('Unique identifier of the deal'),
@@ -1142,7 +1187,7 @@ export const partnerstackEndpointInputSchemas = {
 				.describe(
 					'Customer key for a customer, or readable partner key for a partnership.',
 				),
-			value: z.number().int().describe('How many times it happened.'),
+			value: z.number().int().min(1).describe('How many times it happened.'),
 			external_key: z
 				.string()
 				.nullable()
@@ -1314,13 +1359,12 @@ export const partnerstackEndpointInputSchemas = {
 				.min(1)
 				.describe('What the reward is for. The partner can read it.'),
 			target: z.strictObject({
-				type: z.enum(['customer', 'transaction', 'manual']),
-				key: z.string().min(1).describe('Key of the target of that type.'),
+				type: z.enum(['customer', 'transaction']),
+				key: z.string().min(1).describe('Key of the customer or transaction.'),
 			}),
 			currency: z
 				.string()
 				.length(3)
-				.optional()
 				.describe('Three-letter currency code, such as USD.'),
 		}),
 	}),
@@ -1748,23 +1792,29 @@ export const partnerstackEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.describe('Key of the collection, from tiers.listCollections.'),
-			benefits: z.array(
-				z.strictObject({
-					name: z.string(),
-					description: z.string(),
-					order: z.number().int().min(0).nullable().optional(),
-				}),
-			),
+			benefits: z
+				.array(
+					z.strictObject({
+						name: z.string(),
+						description: z.string(),
+						order: z.number().int().min(0).nullable().optional(),
+					}),
+				)
+				.min(1),
 			criteria: z
 				.array(z.string())
+				.min(1)
 				.describe('What a partner must do to reach the tier.'),
 		}),
 	}),
-	'tiers.update': z.strictObject({
+	'tiers.rename': z.strictObject({
+		tier_key: segment.describe("The key of the tier you'd like to update"),
+		body: z.strictObject({ name: z.string().min(1) }),
+	}),
+	'tiers.replaceContent': z.strictObject({
 		tier_key: segment.describe("The key of the tier you'd like to update"),
 		body: z
 			.strictObject({
-				name: z.string().nullable().optional(),
 				benefits: z
 					.array(
 						z.strictObject({
@@ -1773,9 +1823,9 @@ export const partnerstackEndpointInputSchemas = {
 							order: z.number().int().min(0).nullable().optional(),
 						}),
 					)
-					.nullable()
+					.min(1)
 					.optional(),
-				criteria: z.array(z.string()).nullable().optional(),
+				criteria: z.array(z.string()).min(1).optional(),
 			})
 			.refine((b) => Object.values(b).some((v) => v !== undefined)),
 	}),
@@ -2752,6 +2802,62 @@ export const partnerstackEndpointOutputSchemas = {
 		message: z.string().nullish(),
 		status: z.union([z.number(), z.string()]).nullish(),
 	}),
+	'customers.setDetails': z.looseObject({
+		data: z
+			.looseObject({
+				customer_key: z.string().nullish(),
+				email: z.string().nullish(),
+				field_data: z.record(z.string(), z.json()).nullish(),
+				fields: z
+					.array(
+						z.looseObject({
+							api_name: z.string().nullish(),
+							description: z.string().nullish(),
+							external_type: z.string().nullish(),
+							field_key: z.string().nullish(),
+							help_text: z.string().nullish(),
+							hidden: z.boolean().nullish(),
+							internal_name: z.string().nullish(),
+							name: z.string().nullish(),
+							options: z.record(z.string(), z.json()).nullish(),
+							placeholder_text: z.string().nullish(),
+							position: z.union([z.number(), z.string()]).nullish(),
+							read_only: z.boolean().nullish(),
+							required: z.boolean().nullish(),
+							type: z.string().nullish(),
+							value: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				mdata: z.record(z.string(), z.json()).nullish(),
+				meta: z.record(z.string(), z.json()).nullish(),
+				name: z.string().nullish(),
+				partner_key: z.string().nullish(),
+				partnership_key: z.string().nullish(),
+				provider_key: z.string().nullish(),
+				shared_id: identifier.nullish(),
+				source_key: z.string().nullish(),
+				source_type: z.string().nullish(),
+				submitted_by: z.string().nullish(),
+				submitted_by_email: z.string().nullish(),
+				submitted_by_photo_url: z.string().nullish(),
+				team: z
+					.looseObject({
+						color: z.string().nullish(),
+						logo: z.string().nullish(),
+						member_count: z.union([z.number(), z.string()]).nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				test: z.boolean().nullish(),
+				created_at: z.union([z.number(), z.string()]).nullish(),
+				key: z.string().nullish(),
+				updated_at: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+		message: z.string().nullish(),
+		status: z.union([z.number(), z.string()]).nullish(),
+	}),
 	'customers.relink': z.looseObject({
 		data: z
 			.looseObject({
@@ -3103,6 +3209,122 @@ export const partnerstackEndpointOutputSchemas = {
 		status: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'leads.update': z.looseObject({
+		data: z
+			.looseObject({
+				amount: z.union([z.number(), z.string()]).nullish(),
+				approved: z.boolean().nullish(),
+				customer_key: z.string().nullish(),
+				external_key: z.string().nullish(),
+				field_data: z.record(z.string(), z.json()).nullish(),
+				fields: z
+					.array(
+						z.looseObject({
+							api_name: z.string().nullish(),
+							description: z.string().nullish(),
+							external_type: z.string().nullish(),
+							field_key: z.string().nullish(),
+							help_text: z.string().nullish(),
+							hidden: z.boolean().nullish(),
+							internal_name: z.string().nullish(),
+							name: z.string().nullish(),
+							options: z.record(z.string(), z.json()).nullish(),
+							placeholder_text: z.string().nullish(),
+							position: z.union([z.number(), z.string()]).nullish(),
+							read_only: z.boolean().nullish(),
+							required: z.boolean().nullish(),
+							type: z.string().nullish(),
+							value: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				group_key: z.string().nullish(),
+				meta: z
+					.looseObject({
+						company: z.string().nullish(),
+						email: z.string().nullish(),
+						first_name: z.string().nullish(),
+						last_name: z.string().nullish(),
+					})
+					.nullish(),
+				mold_key: z.string().nullish(),
+				partner_key: z.string().nullish(),
+				stage_data: z
+					.looseObject({
+						api_name: z.string().nullish(),
+						description: z.string().nullish(),
+						internal_status: z.string().nullish(),
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				status: z.string().nullish(),
+				created_at: z.union([z.number(), z.string()]).nullish(),
+				key: z.string().nullish(),
+				updated_at: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+		message: z.string().nullish(),
+		status: z.union([z.number(), z.string()]).nullish(),
+	}),
+	'leads.changeStatus': z.looseObject({
+		data: z
+			.looseObject({
+				amount: z.union([z.number(), z.string()]).nullish(),
+				approved: z.boolean().nullish(),
+				customer_key: z.string().nullish(),
+				external_key: z.string().nullish(),
+				field_data: z.record(z.string(), z.json()).nullish(),
+				fields: z
+					.array(
+						z.looseObject({
+							api_name: z.string().nullish(),
+							description: z.string().nullish(),
+							external_type: z.string().nullish(),
+							field_key: z.string().nullish(),
+							help_text: z.string().nullish(),
+							hidden: z.boolean().nullish(),
+							internal_name: z.string().nullish(),
+							name: z.string().nullish(),
+							options: z.record(z.string(), z.json()).nullish(),
+							placeholder_text: z.string().nullish(),
+							position: z.union([z.number(), z.string()]).nullish(),
+							read_only: z.boolean().nullish(),
+							required: z.boolean().nullish(),
+							type: z.string().nullish(),
+							value: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				group_key: z.string().nullish(),
+				meta: z
+					.looseObject({
+						company: z.string().nullish(),
+						email: z.string().nullish(),
+						first_name: z.string().nullish(),
+						last_name: z.string().nullish(),
+					})
+					.nullish(),
+				mold_key: z.string().nullish(),
+				partner_key: z.string().nullish(),
+				stage_data: z
+					.looseObject({
+						api_name: z.string().nullish(),
+						description: z.string().nullish(),
+						internal_status: z.string().nullish(),
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				status: z.string().nullish(),
+				created_at: z.union([z.number(), z.string()]).nullish(),
+				key: z.string().nullish(),
+				updated_at: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+		message: z.string().nullish(),
+		status: z.union([z.number(), z.string()]).nullish(),
+	}),
+	'leads.setDetails': z.looseObject({
 		data: z
 			.looseObject({
 				amount: z.union([z.number(), z.string()]).nullish(),
@@ -3549,6 +3771,138 @@ export const partnerstackEndpointOutputSchemas = {
 		status: z.union([z.number(), z.string()]).nullish(),
 	}),
 	'deals.update': z.looseObject({
+		data: z
+			.looseObject({
+				account_name: z.string().nullish(),
+				amount: z.union([z.number(), z.string()]).nullish(),
+				close_date: z.string().nullish(),
+				contact_first_name: z.string().nullish(),
+				contact_last_name: z.string().nullish(),
+				customer_key: z.string().nullish(),
+				external_key: z.string().nullish(),
+				field_data: z.record(z.string(), z.json()).nullish(),
+				fields: z
+					.array(
+						z.looseObject({
+							api_name: z.string().nullish(),
+							description: z.string().nullish(),
+							external_type: z.string().nullish(),
+							field_key: z.string().nullish(),
+							help_text: z.string().nullish(),
+							hidden: z.boolean().nullish(),
+							internal_name: z.string().nullish(),
+							name: z.string().nullish(),
+							options: z.record(z.string(), z.json()).nullish(),
+							placeholder_text: z.string().nullish(),
+							position: z.union([z.number(), z.string()]).nullish(),
+							read_only: z.boolean().nullish(),
+							required: z.boolean().nullish(),
+							type: z.string().nullish(),
+							value: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				group_key: z.string().nullish(),
+				lost_reason: z.string().nullish(),
+				meta: z.record(z.string(), z.json()).nullish(),
+				mold_key: z.string().nullish(),
+				partner_key: z.string().nullish(),
+				source: z.string().nullish(),
+				stage: z.string().nullish(),
+				team: z
+					.looseObject({
+						name: z.string().nullish(),
+						created_at: z.union([z.number(), z.string()]).nullish(),
+						key: z.string().nullish(),
+						updated_at: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
+				team_member: z
+					.looseObject({
+						email: z.string().nullish(),
+						first_name: z.string().nullish(),
+						last_name: z.string().nullish(),
+						personal_stack_key: z.string().nullish(),
+						created_at: z.union([z.number(), z.string()]).nullish(),
+						key: z.string().nullish(),
+						updated_at: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
+				created_at: z.union([z.number(), z.string()]).nullish(),
+				key: z.string().nullish(),
+				updated_at: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+		message: z.string().nullish(),
+		status: z.union([z.number(), z.string()]).nullish(),
+	}),
+	'deals.changeStage': z.looseObject({
+		data: z
+			.looseObject({
+				account_name: z.string().nullish(),
+				amount: z.union([z.number(), z.string()]).nullish(),
+				close_date: z.string().nullish(),
+				contact_first_name: z.string().nullish(),
+				contact_last_name: z.string().nullish(),
+				customer_key: z.string().nullish(),
+				external_key: z.string().nullish(),
+				field_data: z.record(z.string(), z.json()).nullish(),
+				fields: z
+					.array(
+						z.looseObject({
+							api_name: z.string().nullish(),
+							description: z.string().nullish(),
+							external_type: z.string().nullish(),
+							field_key: z.string().nullish(),
+							help_text: z.string().nullish(),
+							hidden: z.boolean().nullish(),
+							internal_name: z.string().nullish(),
+							name: z.string().nullish(),
+							options: z.record(z.string(), z.json()).nullish(),
+							placeholder_text: z.string().nullish(),
+							position: z.union([z.number(), z.string()]).nullish(),
+							read_only: z.boolean().nullish(),
+							required: z.boolean().nullish(),
+							type: z.string().nullish(),
+							value: z.json().nullish(),
+						}),
+					)
+					.nullish(),
+				group_key: z.string().nullish(),
+				lost_reason: z.string().nullish(),
+				meta: z.record(z.string(), z.json()).nullish(),
+				mold_key: z.string().nullish(),
+				partner_key: z.string().nullish(),
+				source: z.string().nullish(),
+				stage: z.string().nullish(),
+				team: z
+					.looseObject({
+						name: z.string().nullish(),
+						created_at: z.union([z.number(), z.string()]).nullish(),
+						key: z.string().nullish(),
+						updated_at: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
+				team_member: z
+					.looseObject({
+						email: z.string().nullish(),
+						first_name: z.string().nullish(),
+						last_name: z.string().nullish(),
+						personal_stack_key: z.string().nullish(),
+						created_at: z.union([z.number(), z.string()]).nullish(),
+						key: z.string().nullish(),
+						updated_at: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
+				created_at: z.union([z.number(), z.string()]).nullish(),
+				key: z.string().nullish(),
+				updated_at: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+		message: z.string().nullish(),
+		status: z.union([z.number(), z.string()]).nullish(),
+	}),
+	'deals.setDetails': z.looseObject({
 		data: z
 			.looseObject({
 				account_name: z.string().nullish(),
@@ -4468,7 +4822,40 @@ export const partnerstackEndpointOutputSchemas = {
 		message: z.string().nullish(),
 		status: z.union([z.number(), z.string()]).nullish(),
 	}),
-	'tiers.update': z.looseObject({
+	'tiers.rename': z.looseObject({
+		data: z
+			.looseObject({
+				benefits: z
+					.array(
+						z.looseObject({
+							description: z.string().nullish(),
+							name: z.string().nullish(),
+							order: z.union([z.number(), z.string()]).nullish(),
+						}),
+					)
+					.nullish(),
+				color: z.string().nullish(),
+				criteria: z.array(z.string().nullable()).nullish(),
+				features: z.record(z.string(), z.json()).nullish(),
+				img: z.string().nullish(),
+				is_active: z.boolean().nullish(),
+				is_current: z.boolean().nullish(),
+				min_threshold: z.union([z.number(), z.string()]).nullish(),
+				name: z.string().nullish(),
+				next_tier_key: z.string().nullish(),
+				order: z.union([z.number(), z.string()]).nullish(),
+				prev_tier_key: z.string().nullish(),
+				threshold_type: z.string().nullish(),
+				tier_collection_key: z.string().nullish(),
+				created_at: z.union([z.number(), z.string()]).nullish(),
+				key: z.string().nullish(),
+				updated_at: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+		message: z.string().nullish(),
+		status: z.union([z.number(), z.string()]).nullish(),
+	}),
+	'tiers.replaceContent': z.looseObject({
 		data: z
 			.looseObject({
 				benefits: z

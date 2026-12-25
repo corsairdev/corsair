@@ -1,7 +1,7 @@
 ---
 title: "PartnerStack API: Tiers"
 sidebarTitle: "Tiers"
-description: "PartnerStack API reference for Tiers: 7 `partnerstack.api.*` operations with input and output types."
+description: "PartnerStack API reference for Tiers: 8 `partnerstack.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -471,16 +471,16 @@ await corsair.partnerstack.api.tiers.listCollections({});
 
 ---
 
-## update
+## rename
 
-`tiers.update`
+`tiers.rename`
 
-Rename a tier or change its benefits and criteria. Read it first and send complete lists.
+Rename a tier.
 
 **Risk:** `write`
 
 ```ts
-await corsair.partnerstack.api.tiers.update({
+await corsair.partnerstack.api.tiers.rename({
 	tier_key: 'tier_123',
 	body: { name: 'Gold Plus' },
 });
@@ -498,13 +498,92 @@ await corsair.partnerstack.api.tiers.update({
 
 ```text
 {
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  benefits?: {
+    description?: string | null,
+    name?: string | null,
+    order?: number | string | null
+  }[] | null,
+  color?: string | null,
+  criteria?: (string | null)[] | null,
+  features?: Record<string, JsonValue> | null,
+  img?: string | null,
+  is_active?: boolean | null,
+  is_current?: boolean | null,
+  min_threshold?: number | string | null,
   name?: string | null,
+  next_tier_key?: string | null,
+  order?: number | string | null,
+  prev_tier_key?: string | null,
+  threshold_type?: string | null,
+  tier_collection_key?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceContent
+
+`tiers.replaceContent`
+
+Replace the benefits or criteria of a tier. PartnerStack doesn't say whether entries you leave out stay, so read the tier first and send complete lists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.tiers.replaceContent({
+	tier_key: 'tier_123',
+	body: {
+		criteria: ['20 sales a year'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tier_key` | `string \| number` | Yes | The key of the tier you'd like to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
   benefits?: {
     name: string,
     description: string,
     order?: number | null
-  }[] | null,
-  criteria?: string[] | null
+  }[],
+  criteria?: string[]
 }
 ```
 </Accordion>

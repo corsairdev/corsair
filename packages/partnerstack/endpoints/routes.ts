@@ -35,7 +35,7 @@ export const routes = {
 		path: '/v2/partnerships',
 		query: [],
 		description:
-			'Add a partner to the program without emailing them. They stay unclaimed until they accept. Use partnerships.invite to send the email.',
+			"Add a partner to the program without the invitation email. They stay unclaimed until they accept. Use partnerships.invite to send the invitation. The program's automated emails can still go out, for example for a partner who joins a group. A trigger can also reward a partner who joins a group.",
 		riskLevel: 'write',
 		empty: false,
 		fixed: { notify_by_email: false },
@@ -64,7 +64,7 @@ export const routes = {
 		path: '/v2/partnerships/{partnership_key}',
 		query: [],
 		description:
-			'Move a partner to another group or tier, or change their partner key. The group and tier decide what the partner earns and sees. A new partner key replaces the old one everywhere it is used as an identifier.',
+			'Move a partner to another group or tier, or change their partner key. The group and tier decide what the partner earns and sees. Joining a group can also send the automated emails of the program. A new partner key replaces the old one everywhere it is used as an identifier.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -73,7 +73,7 @@ export const routes = {
 		path: '/v2/partnerships',
 		query: [],
 		description:
-			'Move several partners to another group at once. The group decides what they earn and see.',
+			'Move several partners to another group at once. The group decides what they earn and see. Joining it can also send the automated emails of the program.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -82,7 +82,7 @@ export const routes = {
 		path: '/v2/partnerships/{partnership_key}/tags',
 		query: [],
 		description:
-			'Add tags to a partner or take tags off. Other tags stay. The reply lists tags that were not found.',
+			'Add tags to a partner or take tags off. Other tags stay. The reply lists tags that were not found. A tag can put the partner in a segment, which can send the automated emails of the program.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -171,7 +171,7 @@ export const routes = {
 		path: '/v2/customers',
 		query: [],
 		description:
-			"Add a customer for a partner. This does not count as a signup from a link or click. The program's own rules may reward or message the partner.",
+			"Add a customer for a partner. This does not count as a signup from a link or click. A new customer can earn the partner a commission. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -180,8 +180,17 @@ export const routes = {
 		path: '/v2/customers/{customer_key}',
 		query: [],
 		description:
-			"Change a customer's name, email or custom fields. Fields you leave out stay. To change IDs or who gets the credit, use customers.relink.",
+			"Change a customer's name or email. Fields you leave out stay. For custom fields use customers.setDetails. To change IDs or who gets the credit, use customers.relink.",
 		riskLevel: 'write',
+		empty: false,
+	},
+	'customers.setDetails': {
+		method: 'PATCH',
+		path: '/v2/customers/{customer_key}',
+		query: [],
+		description:
+			"Set the custom fields (meta) of a customer. PartnerStack doesn't say whether keys you leave out stay, so read the customer first and send every key you want to keep.",
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'customers.relink': {
@@ -248,7 +257,7 @@ export const routes = {
 		path: '/v2/leads',
 		query: [],
 		description:
-			"Create a lead for a partner. The partner can see it. The program's own rules may reward or message the partner.",
+			"Create a lead for a partner, with a status or a stage. The partner can see it. A lead that starts as qualified or won can earn a commission. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -257,8 +266,26 @@ export const routes = {
 		path: '/v2/leads/{lead_key}',
 		query: [],
 		description:
-			"Change the status, amount or details of a lead. Fields you leave out stay. The partner can see it. The program's own rules may reward or message the partner.",
+			"Change the amount, keys or form fields of a lead. Fields you leave out stay. The partner can see it. For the status use leads.changeStatus, for meta leads.setDetails. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
+		empty: false,
+	},
+	'leads.changeStatus': {
+		method: 'PATCH',
+		path: '/v2/leads/{lead_key}',
+		query: [],
+		description:
+			'Change the status of a lead, or approve it to move past the closed stage. The program can pay the partner a commission and email them when a lead is qualified, closed or changes stage. The partner can see it.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'leads.setDetails': {
+		method: 'PATCH',
+		path: '/v2/leads/{lead_key}',
+		query: [],
+		description:
+			"Set the details (meta) of a lead, such as its name and company. PartnerStack doesn't say whether keys you leave out stay, so read the lead first and send every key you want to keep.",
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'leads.reassign': {
@@ -274,7 +301,7 @@ export const routes = {
 		path: '/v2/leads/{lead_key}/convert',
 		query: [],
 		description:
-			"Turn a lead into a customer of the partner. The API has no call to undo it. The program's own rules may reward or message the partner.",
+			"Turn a lead into a customer of the partner. The API has no call to undo it. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -344,7 +371,7 @@ export const routes = {
 		path: '/v2/deals',
 		query: [],
 		description:
-			"Create a deal. With source partner it belongs to partner_key, who can see it. With source vendor it belongs to a group and has no partner yet. The program's own rules may reward or message the partner.",
+			"Create a deal. With source partner it belongs to partner_key, who can see it. With source vendor it belongs to a group and has no partner yet. A deal that starts in a won stage can earn a commission. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -353,8 +380,26 @@ export const routes = {
 		path: '/v2/deals/{deal_key}',
 		query: [],
 		description:
-			"Change the stage, amount or details of a deal. Fields you leave out stay. The partner can see it. To change the partner, use deals.assign. The program's own rules may reward or message the partner.",
+			"Change the amount, close date, contact or form fields of a deal. Fields you leave out stay. The partner can see it. For the stage use deals.changeStage, for meta deals.setDetails, and for the partner deals.assign. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
+		empty: false,
+	},
+	'deals.changeStage': {
+		method: 'PATCH',
+		path: '/v2/deals/{deal_key}',
+		query: [],
+		description:
+			'Move a deal to another stage. The program can pay the partner a commission, move them to another group or email them when the stage changes. The partner can see it.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'deals.setDetails': {
+		method: 'PATCH',
+		path: '/v2/deals/{deal_key}',
+		query: [],
+		description:
+			"Set the extra details (meta) of a deal. PartnerStack doesn't say whether keys you leave out stay, so read the deal first and send every key you want to keep.",
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'deals.assign': {
@@ -370,7 +415,7 @@ export const routes = {
 		path: '/v2/deals/{deal_key}/convert',
 		query: [],
 		description:
-			"Turn a deal into a customer of the partner. The API has no call to undo it. The program's own rules may reward or message the partner.",
+			"Turn a deal into a customer of the partner. The API has no call to undo it. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -408,7 +453,7 @@ export const routes = {
 		path: '/v2/transactions',
 		query: [],
 		description:
-			'Record a payment by a customer. The partner can earn a reward from it, following the triggers of the program. Name the customer in exactly one way.',
+			"Record a payment by a customer. The partner can earn a reward from it, following the triggers of the program. Name the customer in exactly one way. PartnerStack accepts a negative amount, but doesn't say what it does to a commission.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -416,7 +461,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v2/transactions/{transaction_key}',
 		query: [],
-		description: 'Delete a transaction.',
+		description:
+			"Delete a transaction. PartnerStack doesn't say whether a reward that came from it goes too, so check rewards.list afterwards.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -501,7 +547,7 @@ export const routes = {
 		path: '/v2/rewards',
 		query: [],
 		description:
-			'Give a partner a reward. This is money your company owes them.',
+			"Give a partner a reward for a customer or transaction. This is money your company owes. PartnerStack doesn't say who gets it, presumably the partner of that customer or transaction, so read that record first. The API has no call to change or cancel a reward.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -529,8 +575,8 @@ export const routes = {
 		path: '/v2/applications',
 		query: [],
 		description:
-			"File an application to join the program on behalf of a partner. The program's own rules may reward or message the partner.",
-		riskLevel: 'write',
+			'File an application to join the program on behalf of a partner. PartnerStack emails people who apply, also without any setup.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'applications.decide': {
@@ -538,7 +584,7 @@ export const routes = {
 		path: '/v2/applications/{application_key}/decision',
 		query: [],
 		description:
-			'Accept or decline an application. Accepting lets the partner into the program.',
+			'Accept or decline an application. Accepting lets the partner into the program. PartnerStack can email them about either decision.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -547,7 +593,7 @@ export const routes = {
 		path: '/v2/applications/decision',
 		query: [],
 		description:
-			'Accept or decline several applications at once. Accepting lets the partners into the program.',
+			'Accept or decline several applications at once. Accepting lets the partners into the program. PartnerStack can email each of them about either decision.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -650,7 +696,7 @@ export const routes = {
 		path: '/v2/products',
 		query: [],
 		description:
-			"Record that a customer has a product. The program's own rules may reward or message the partner.",
+			"Record that a customer has a product. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -659,7 +705,7 @@ export const routes = {
 		path: '/v2/products/{unique_identifier}',
 		query: [],
 		description:
-			"Change the status, amount or subscription ID of a customer product. The program's own rules may reward or message the partner.",
+			"Change the status, amount or subscription ID of a customer product. The program's own triggers may reward or email the partner for this.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -695,13 +741,21 @@ export const routes = {
 		riskLevel: 'write',
 		empty: false,
 	},
-	'tiers.update': {
+	'tiers.rename': {
+		method: 'PATCH',
+		path: '/v2/tiers/{tier_key}',
+		query: [],
+		description: 'Rename a tier.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'tiers.replaceContent': {
 		method: 'PATCH',
 		path: '/v2/tiers/{tier_key}',
 		query: [],
 		description:
-			'Rename a tier or change its benefits and criteria. Read it first and send complete lists.',
-		riskLevel: 'write',
+			"Replace the benefits or criteria of a tier. PartnerStack doesn't say whether entries you leave out stay, so read the tier first and send complete lists.",
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'tiers.listCollections': {

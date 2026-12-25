@@ -175,6 +175,74 @@ it('never emails a partner from partnerships.create', async () => {
 		}),
 	).rejects.toThrow('Invalid PartnerStack');
 });
+it('asks for approval where money, email or stored details are at stake', async () => {
+	for (const id of [
+		'leads.changeStatus',
+		'deals.changeStage',
+		'leads.setDetails',
+		'deals.setDetails',
+		'customers.setDetails',
+		'tiers.replaceContent',
+		'applications.create',
+		'rewards.create',
+		'actions.create',
+		'transactions.create',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+	const lead = {
+		external_key: 'l',
+		partner_key: 'p',
+		meta: { first_name: 'a', last_name: 'b', company: 'c' },
+	};
+	const reward = {
+		amount: 5000,
+		description: 'Bonus',
+		target: { type: 'customer', key: 'c1' },
+	};
+	const refused: [Id, object][] = [
+		['leads.update', { lead_key: 'l1', body: { status: 'closed won' } }],
+		['leads.update', { lead_key: 'l1', body: { approved: true } }],
+		['leads.update', { lead_key: 'l1', body: { meta: { a: 1 } } }],
+		['deals.update', { deal_key: 'd1', body: { stage: 'closed won' } }],
+		['deals.update', { deal_key: 'd1', body: { meta: { a: 1 } } }],
+		['customers.update', { customer_key: 'c1', body: { meta: { a: 1 } } }],
+		['leads.create', { body: lead }],
+		['rewards.create', { body: reward }],
+		[
+			'rewards.create',
+			{
+				body: {
+					...reward,
+					currency: 'USD',
+					target: { type: 'manual', key: 'x' },
+				},
+			},
+		],
+		[
+			'actions.create',
+			{
+				body: {
+					type: 'demo',
+					target_type: 'customer',
+					target_key: 'c1',
+					value: 0,
+				},
+			},
+		],
+		['tiers.replaceContent', { tier_key: 't1', body: { criteria: [] } }],
+		[
+			'webhooks.create',
+			{
+				body: {
+					events: ['deal.created'],
+					target_url: 'http://example.com/hook',
+				},
+			},
+		],
+	];
+	for (const [id, args] of refused)
+		await expect(call(id, args)).rejects.toThrow('Invalid PartnerStack');
+});
 it('wants exactly one way to name the customer of a transaction', async () => {
 	const body = { amount: 100, currency: 'USD' };
 	for (const who of [
@@ -190,7 +258,7 @@ it('masks secrets in webhook addresses and refuses to save the mask', async () =
 	const hook = {
 		key: 'h1',
 		events: ['deal.created'],
-		target_url: 'https://me:pass@example.com/hook?token=abc',
+		target_url: 'https://me:pa@ss@example.com/hook?token=abc',
 	};
 	mock
 		.mockResolvedValueOnce(Response.json({ data: hook, status: 200 }))
@@ -255,6 +323,7 @@ it('sees a refusal inside a success reply', async () => {
 		call('rewards.create', {
 			body: {
 				amount: 100,
+				currency: 'USD',
 				description: 'Bonus',
 				target: { type: 'customer', key: 'c1' },
 			},

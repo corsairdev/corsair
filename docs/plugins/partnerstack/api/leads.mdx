@@ -1,7 +1,7 @@
 ---
 title: "PartnerStack API: Leads"
 sidebarTitle: "Leads"
-description: "PartnerStack API reference for Leads: 8 `partnerstack.api.*` operations with input and output types."
+description: "PartnerStack API reference for Leads: 10 `partnerstack.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -40,11 +40,111 @@ await corsair.partnerstack.api.leads.archive({ lead_key: 'lead_KkGd8UAMVMAcWR' }
 
 ---
 
+## changeStatus
+
+`leads.changeStatus`
+
+Change the status of a lead, or approve it to move past the closed stage. The program can pay the partner a commission and email them when a lead is qualified, closed or changes stage. The partner can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.leads.changeStatus({
+	lead_key: 'lead_KkGd8UAMVMAcWR',
+	body: { status: 'closed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: open | closed | dead | closed won | closed lost,
+  approved?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | string | null,
+  approved?: boolean | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  meta?: {
+    company?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  stage_data?: {
+    api_name?: string | null,
+    description?: string | null,
+    internal_status?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## convert
 
 `leads.convert`
 
-Turn a lead into a customer of the partner. The API has no call to undo it. The program's own rules may reward or message the partner.
+Turn a lead into a customer of the partner. The API has no call to undo it. The program's own triggers may reward or email the partner for this.
 
 **Risk:** `destructive`
 
@@ -144,13 +244,14 @@ await corsair.partnerstack.api.leads.convert({
 
 `leads.create`
 
-Create a lead for a partner. The partner can see it. The program's own rules may reward or message the partner.
+Create a lead for a partner, with a status or a stage. The partner can see it. A lead that starts as qualified or won can earn a commission. The program's own triggers may reward or email the partner for this.
 
 **Risk:** `write`
 
 ```ts
 await corsair.partnerstack.api.leads.create({
 	body: {
+		status: 'open',
 		external_key: 'austen@example.com',
 		partner_key: 'bertramgilfoyle',
 		meta: {
@@ -671,18 +772,20 @@ await corsair.partnerstack.api.leads.reassign({
 
 ---
 
-## update
+## setDetails
 
-`leads.update`
+`leads.setDetails`
 
-Change the status, amount or details of a lead. Fields you leave out stay. The partner can see it. The program's own rules may reward or message the partner.
+Set the details (meta) of a lead, such as its name and company. PartnerStack doesn't say whether keys you leave out stay, so read the lead first and send every key you want to keep.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.partnerstack.api.leads.update({
+await corsair.partnerstack.api.leads.setDetails({
 	lead_key: 'lead_KkGd8UAMVMAcWR',
-	body: { status: 'closed', amount: 75000 },
+	body: {
+		meta: { first_name: 'Austen', last_name: 'Boston', company: 'Example Inc' },
+	},
 });
 ```
 
@@ -698,12 +801,111 @@ await corsair.partnerstack.api.leads.update({
 
 ```text
 {
-  status?: open | closed | dead | closed won | closed lost,
-  amount?: number | null,
+  meta: {
+    first_name: string,
+    last_name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | string | null,
   approved?: boolean | null,
+  customer_key?: string | null,
+  external_key?: string | null,
+  field_data?: Record<string, JsonValue> | null,
+  fields?: {
+    api_name?: string | null,
+    description?: string | null,
+    external_type?: string | null,
+    field_key?: string | null,
+    help_text?: string | null,
+    hidden?: boolean | null,
+    internal_name?: string | null,
+    name?: string | null,
+    options?: Record<string, JsonValue> | null,
+    placeholder_text?: string | null,
+    position?: number | string | null,
+    read_only?: boolean | null,
+    required?: boolean | null,
+    type?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  group_key?: string | null,
+  meta?: {
+    company?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  mold_key?: string | null,
+  partner_key?: string | null,
+  stage_data?: {
+    api_name?: string | null,
+    description?: string | null,
+    internal_status?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  key?: string | null,
+  updated_at?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leads.update`
+
+Change the amount, keys or form fields of a lead. Fields you leave out stay. The partner can see it. For the status use leads.changeStatus, for meta leads.setDetails. The program's own triggers may reward or email the partner for this.
+
+**Risk:** `write`
+
+```ts
+await corsair.partnerstack.api.leads.update({
+	lead_key: 'lead_KkGd8UAMVMAcWR',
+	body: { amount: 75000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_key` | `string \| number` | Yes | A unique key that identifies this lead. Can be either the lead's `external_key` or `key` value. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number | null,
   external_key?: string,
   customer_key?: string | null,
-  meta?: Record<string, JsonValue>,
   fields?: {
     api_name: string,
     value?: JsonValue

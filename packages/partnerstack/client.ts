@@ -184,10 +184,16 @@ function errorInfo(data: unknown) {
 // A password, a query value or a part of the path can be a secret, so only the host of a saved address is shown.
 function masked(value: unknown) {
 	if (typeof value !== 'string') return value;
-	const host = /^(https?:\/\/)(?:[^/@]*@)?([^/?#]+)(.*)$/i.exec(value);
-	return host
-		? host[1] + host[2]! + (host[3] || value.includes('@') ? '/***' : '')
-		: '***';
+	try {
+		const { origin, href } = new URL(value);
+		return origin === 'null'
+			? '***'
+			: href === origin + '/'
+				? origin
+				: origin + '/***';
+	} catch {
+		return '***';
+	}
 }
 type Hook = { target_url?: string; webhook_target_url?: string };
 // The reply is unknown until the schema of its operation has read it.
