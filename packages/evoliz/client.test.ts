@@ -264,6 +264,23 @@ test('takes the requests of the integration guide', () => {
 		]).toEqual([id, undefined]);
 });
 
+test('takes null where the reference says what it does', () => {
+	const ok = (id: keyof typeof inputs, args: object) =>
+		inputs[id].safeParse(args).success;
+	expect(ok('clients.update', { clientid: 1, ttc: null })).toBe(true);
+	expect(ok('clientContacts.update', { contactid: 1, civility: null })).toBe(
+		true,
+	);
+	expect(
+		ok('invoices.setElectronicAddress', {
+			invoiceid: 1,
+			addressing_identifier: '0225:1',
+			legal_commitment_code: null,
+		}),
+	).toBe(true);
+	expect(ok('clients.update', { clientid: 1, name: null })).toBe(false);
+});
+
 test('reads a batch that worked in part, and a buyer who needs no address', async () => {
 	const batch = {
 		summary: { total: 2, succeeded: 1, failed: 1 },

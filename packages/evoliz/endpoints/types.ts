@@ -145,6 +145,7 @@ const clientCreateRequestInput = z.strictObject({
 		),
 	ttc: z
 		.boolean()
+		.nullable()
 		.optional()
 		.describe(
 			'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',
@@ -331,6 +332,7 @@ const articleCreateRequestInput = z.strictObject({
 	vat_rate: z.number().nullable().optional().describe('Article VAT rate'),
 	ttc: z
 		.boolean()
+		.nullable()
 		.optional()
 		.describe(
 			'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',
@@ -2734,6 +2736,7 @@ export const evolizEndpointInputSchemas = {
 			),
 		ttc: z
 			.boolean()
+			.nullable()
 			.optional()
 			.describe(
 				'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',
@@ -2938,6 +2941,7 @@ export const evolizEndpointInputSchemas = {
 						.describe('Enable or disable the ttc field'),
 					value: z
 						.boolean()
+						.nullable()
 						.optional()
 						.describe(
 							'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',
@@ -8226,6 +8230,7 @@ export const evolizEndpointInputSchemas = {
 		vat_rate: z.number().nullable().optional().describe('Article VAT rate'),
 		ttc: z
 			.boolean()
+			.nullable()
 			.optional()
 			.describe(
 				'Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option)',

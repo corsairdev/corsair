@@ -19,16 +19,15 @@ Create a client. A French business needs business_number, business_identificatio
 
 ```ts
 await corsair.evoliz.api.clients.create({
-	name: 'Example',
+	name: 'Doe',
 	type: 'Particulier',
 	address: {
-		addr: 'example',
-		addr2: 'example',
-		addr3: 'example',
-		postcode: 'example',
-		town: 'example',
+		addr: '12 rue des Lilas',
+		postcode: '83130',
+		town: 'La Garde',
 		iso2: 'FR',
 	},
+	code: 'CUST-1234',
 });
 ```
 
@@ -51,7 +50,7 @@ await corsair.evoliz.api.clients.create({
 | `website` | `string` | No | Client website URL |
 | `safe_amount` | `number` | No | Amount of outstanding guarantee |
 | `term` | `object` | No | Specific document conditions for the current client. A key that is not listed below is ignored |
-| `ttc` | `boolean` | No | Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option) |
+| `ttc` | `boolean \| null` | No | Billing option (true is incl. taxes, false is excl. taxes and null is Company billing option) |
 | `comment` | `string` | No | Comments on this client |
 | `business_number` | `string` | No | Client business Number (SIRET). Required (14 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. For public administrations the SIRET is required in every case. |
 | `business_identification_number` | `string` | No | Client business identification Number (SIREN). Required (9 digits) for professional (Professionnel) and public administration (Administration publique) clients domiciled in a French territory (FR, GP, MQ, RE). Optional for individuals (Particulier) and for foreign clients. |
@@ -285,28 +284,25 @@ Create up to 100 clients at once, each on its own. results in the reply says whi
 ```ts
 await corsair.evoliz.api.clients.createMany({
 	items: [{
-		code: 'example',
-		name: 'Example',
-		civility: 'example',
+		code: 'CUST-1234',
+		name: 'Doe',
 		type: 'Particulier',
-		legalform: 'example',
-		activity_number: 'example',
-		immat_number: 'example',
-		bank_information: {},
-		address: { postcode: 'example', town: 'example', iso2: 'FR' },
-		phone: '+14155550100',
-		mobile: 'example',
-		fax: 'example',
-		website: 'example',
-		safe_amount: 4000,
-		term: {},
-		ttc: true,
-		comment: 'example',
-		business_number: '73282932000009',
-		business_identification_number: '732829320',
-		vat_number: 'example',
-		default_addressing_identifier: '0225:130025265_13002526500013_SERVICE-JURIDIQUE',
-		custom_fields: {},
+		address: {
+			addr: '12 rue des Lilas',
+			postcode: '83130',
+			town: 'La Garde',
+			iso2: 'FR',
+		},
+	}, {
+		code: 'CUST-1235',
+		name: 'Roe',
+		type: 'Particulier',
+		address: {
+			addr: '12 rue des Lilas',
+			postcode: '83130',
+			town: 'La Garde',
+			iso2: 'FR',
+		},
 	}],
 });
 ```
@@ -363,7 +359,7 @@ await corsair.evoliz.api.clients.createMany({
     analyticid?: number,
     rebate_percent?: number
   },
-  ttc?: boolean,
+  ttc?: boolean | null,
   comment?: string,
   business_number?: string,
   business_identification_number?: string,
@@ -1179,7 +1175,7 @@ await corsair.evoliz.api.clients.update({ clientid: 311, phone: '+33612345678' }
 ```text
 {
   enabled?: boolean,
-  value?: boolean
+  value?: boolean | null
 }
 ```
 </Accordion>
