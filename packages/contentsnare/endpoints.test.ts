@@ -117,12 +117,27 @@ it('refuses a malformed token before a request and never repeats it', async () =
 });
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
-	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
-	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
-		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
-			field,
-		);
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
 it('names an unknown field without sending it', async () => {
@@ -256,6 +271,15 @@ it.each([
 });
 it.each<[string, Json, string]>([
 	[
+		'webhooks.update',
+		{
+			webhook_id: 'whk_1',
+			body: { webhook: { url: 'https://example.org/x' } },
+		},
+		'body.webhook.include_confidential_content',
+	],
+	['requests.list', { q_by: [] }, 'q_by'],
+	[
 		'requests.create',
 		{
 			body: {
@@ -335,8 +359,10 @@ it.each<[string, Json, string]>([
 		{
 			body: {
 				name: 'Onboarding',
-				client_assignments: [{ account_id: 'acc_5kTz9Wq2', primary: true }],
-				request_template_id: 'rtp_8mLp3Xc7',
+				client_assignments: [
+					{ account_id: 'acc_e7EVAXvJfxZ9zb', primary: true },
+				],
+				request_template_id: 'rtp_nRlwLZ1BiYvjWB',
 				due: '2027-01-31',
 				status: 'published',
 			},
@@ -399,7 +425,7 @@ it.each<[string, Json, string]>([
 	[
 		'webhooks.update',
 		{
-			webhook_id: 'wbh_1',
+			webhook_id: 'whk_1',
 			body: { webhook: { url: 'https://example.org/***' } },
 		},
 		'body.webhook.url',
@@ -515,10 +541,22 @@ it('leaves out the links that open a request as the client', async () => {
 	const shown = JSON.stringify(cases.map((c) => c.result ?? c.response));
 	expect(shown).not.toContain('share_link');
 });
+it('shows only the host of a webhook address in the examples of a failed delivery', async () => {
+	const failed = {
+		event_name: 'webhook_delivery_failed',
+		webhook_url: 'https://bob:pw123@example.org/hook/private?key=private',
+	};
+	mock().mockResolvedValueOnce(Response.json([failed]));
+	expect(
+		await call('webhooks.getExamples', {
+			body: { event: 'webhook_delivery_failed' },
+		}),
+	).toEqual([{ ...failed, webhook_url: 'https://example.org/***' }]);
+});
 it('hides a key after the # of a webhook address', async () => {
-	const webhook = { id: 'wbh_1', url: 'https://example.org/#private' };
+	const webhook = { id: 'whk_1', url: 'https://example.org/#private' };
 	mock().mockResolvedValueOnce(Response.json(webhook));
-	expect(await call('webhooks.get', { webhook_id: 'wbh_1' })).toMatchObject({
+	expect(await call('webhooks.get', { webhook_id: 'whk_1' })).toMatchObject({
 		url: 'https://example.org/***',
 	});
 });

@@ -989,8 +989,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read example payloads of an event. Nothing is sent. They can hold real data of the company.',
+			'Read example payloads of an event. Nothing is sent. They can hold real data of the company. Of a webhook address only the host shows.',
 		lists: 'brackets',
+		maskUrls: ['*.webhook_url'],
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -1008,7 +1009,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the address or events of a webhook, or turn it on or off. If it sends restricted answers already, a new address gets them too.',
+			'Change the address or events of a webhook, or turn it on or off. A new address never gets restricted answers: include_confidential_content false turns them off for this webhook.',
 		lists: 'brackets',
 		maskUrls: ['results.*.url', 'url'],
 	},

@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -28,7 +29,9 @@ const day = z
 	.refine(exists, 'Use a date that exists');
 const moment = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)$/)
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)$/,
+	)
 	.refine(
 		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
 		'Use a date that exists',
@@ -55,7 +58,10 @@ const key = z.string().regex(/^[A-Za-z0-9_-]{2,80}$/);
 const some = <T extends z.ZodRawShape>(shape: T) =>
 	z
 		.strictObject(shape)
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field');
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		);
 const phone = z
 	.string()
 	.regex(/^[^*]*$/)
@@ -3086,6 +3092,7 @@ export const contentsnareEndpointInputSchemas = {
 					'request_template.name',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe(
 				'Specifies the fields searched by `q`. Omit this parameter to use the default fields. Unknown values return HTTP 422. **Example:** `q_by[]=name&q_by[]=clients.full_name&q_by[]=client_companies.name`',
@@ -3102,6 +3109,7 @@ export const contentsnareEndpointInputSchemas = {
 					'expired',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe(
 				"Filters requests by lifecycle status. A waiting request is published and has reached the company's configured review threshold. Therefore, `published` includes requests returned with `status: waiting`. Use `waiting` to return only that subset.",
@@ -3163,6 +3171,7 @@ export const contentsnareEndpointInputSchemas = {
 					'clients',
 				]),
 			)
+			.min(1)
 			.optional()
 			.describe(
 				'Includes additional data in the response. Unknown values return HTTP 422.',
@@ -4036,6 +4045,7 @@ export const contentsnareEndpointInputSchemas = {
 			),
 		q_by: z
 			.array(z.enum(['client_companies.name', 'email', 'full_name', 'phone']))
+			.min(1)
 			.optional()
 			.describe(
 				'Specifies the fields searched by `q`. Omit this parameter to use the default fields. Unknown values return HTTP 422. **Example:** `q_by[]=email&q_by[]=full_name`',
@@ -4132,6 +4142,7 @@ export const contentsnareEndpointInputSchemas = {
 			),
 		q_by: z
 			.array(z.enum(['name']))
+			.min(1)
 			.optional()
 			.describe(
 				'Specifies the fields searched by `q`. Omit this parameter to use the default fields. Unknown values return HTTP 422. **Example:** `q_by[]=name`',
@@ -4320,6 +4331,7 @@ export const contentsnareEndpointInputSchemas = {
 			.describe('Returns only events of this request.'),
 		event_names: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Returns only events with these names, at most 50.'),
 		from: moment
@@ -4374,6 +4386,7 @@ export const contentsnareEndpointInputSchemas = {
 			),
 		q_by: z
 			.array(z.enum(['email', 'full_name', 'phone', 'role']))
+			.min(1)
 			.optional()
 			.describe(
 				'Specifies the fields searched by `q`. Omit this parameter to use the default fields. Unknown values return HTTP 422. **Example:** `q_by[]=full_name&q_by[]=phone`',
@@ -4456,7 +4469,19 @@ export const contentsnareEndpointInputSchemas = {
 					.optional(),
 				subscriptions: z.array(event).min(1).optional(),
 				enabled: z.boolean().optional(),
-			}),
+				include_confidential_content: z
+					.literal(false)
+					.optional()
+					.describe(
+						'Always false. Needed with a new url, so that restricted answers stay in Content Snare.',
+					),
+			}).refine(
+				(v) => v.url === undefined || v.include_confidential_content === false,
+				{
+					path: ['include_confidential_content'],
+					message: 'Send false with a new url',
+				},
+			),
 		}),
 	}),
 	'webhooks.delete': z.strictObject({ webhook_id: segment }),
