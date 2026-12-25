@@ -1,0 +1,332 @@
+---
+title: "Remote API: Incentives"
+sidebarTitle: "Incentives"
+description: "Remote API reference for Incentives: 5 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`incentives.create`
+
+Pay a person a bonus, commission or other one-time amount. It is paid in the currency of the employment, in cents, with the next payroll after the effective date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.incentives.create({
+	body: {
+		employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+		amount: 50000,
+		amount_tax_type: 'gross',
+		effective_date: '2027-02-01',
+		type: 'bonus',
+		note: 'Launch of the shop',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  amount_tax_type: gross | net,
+  effective_date: string,
+  note?: string | null,
+  employment_id: number | string,
+  period_end?: string | null,
+  period_start?: string | null,
+  type: acting_up_allowance | allowance | car_allowance | health_and_wellness_allowance | internet_allowance | meal_allowance | on_call_allowance | parenthood_allowance | phone_allowance | relocation_allowance | travel_allowance | work_from_home_allowance | bonus | holiday_bonus | referral_bonus | retention_bonus | commission | other | overtime | stipend | signing_bonus
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  incentive?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    expected_payout_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    payroll_output_category?: string | null,
+    period_end?: string | null,
+    period_start?: string | null,
+    recurring_incentive_id?: number | string | null,
+    status?: string | null,
+    type?: string | null,
+    type_label?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`incentives.delete`
+
+Delete an incentive that is not in payment or paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.incentives.delete({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Incentive ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`incentives.get`
+
+Read one incentive. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.incentives.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Incentive ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  incentive?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    expected_payout_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    payroll_output_category?: string | null,
+    period_end?: string | null,
+    period_start?: string | null,
+    recurring_incentive_id?: number | string | null,
+    status?: string | null,
+    type?: string | null,
+    type_label?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incentives.list`
+
+List bonuses and other one-time payments. Amounts are in cents. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.incentives.list({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | No | Filter by Employment ID |
+| `status` | `string` | No | Filter by Incentive status |
+| `recurring_incentive_id` | `number \| string` | No | Filter by Recurring Incentive id |
+| `type` | `string` | No | Filter by Incentive type. Defaults to all self-serve incentive types (the types creatable through this API) when omitted. Pass this explicitly (e.g. `severance`) to also retrieve types that are entered outside of self-serve, such as severance. Pass `all` to retrieve every incentive type, including those types. |
+| `page` | `number` | No | Starts fetching records after the given page |
+| `page_size` | `number` | No | Change the amount of records returned per page, defaults to 20, limited to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  incentives?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    expected_payout_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    payroll_output_category?: string | null,
+    period_end?: string | null,
+    period_start?: string | null,
+    recurring_incentive_id?: number | string | null,
+    status?: string | null,
+    type?: string | null,
+    type_label?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`incentives.update`
+
+Change an incentive that is not paid yet. It is paid in the currency of the employment, in cents, with the next payroll after the effective date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.incentives.update({
+	id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: { amount: 60000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Incentive ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  amount_tax_type?: gross | net,
+  effective_date?: string,
+  note?: string | null,
+  period_end?: string | null,
+  period_start?: string | null,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  incentive?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    expected_payout_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    payroll_output_category?: string | null,
+    period_end?: string | null,
+    period_start?: string | null,
+    recurring_incentive_id?: number | string | null,
+    status?: string | null,
+    type?: string | null,
+    type_label?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

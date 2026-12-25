@@ -1,0 +1,318 @@
+---
+title: "Remote API: Cost Calculator"
+sidebarTitle: "Cost Calculator"
+description: "Remote API reference for Cost Calculator: 2 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## estimate
+
+`costCalculator.estimate`
+
+Calculate what it costs to employ someone in a country. Nothing is saved. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.costCalculator.estimate({
+	body: {
+		employer_currency_slug: 'usd-3e7c',
+		include_cost_breakdowns: true,
+		employments: [{ region_slug: 'portugal-9b1d', annual_gross_salary: 4500000, employment_term: 'indefinite' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employer_currency_slug: string,
+  employments: {
+    age?: number,
+    annual_gross_salary?: number,
+    annual_gross_salary_in_employer_currency?: number,
+    annual_total_cost?: number,
+    annual_total_cost_in_employer_currency?: number,
+    benefits?: {
+      benefit_group_slug: string,
+      benefit_tier_slug: string
+    }[],
+    employment_term?: fixed | indefinite,
+    region_slug: string,
+    regional_to_employer_exchange_rate?: string,
+    title?: string
+  }[],
+  include_benefits?: boolean,
+  include_cost_breakdowns?: boolean,
+  include_management_fee?: boolean,
+  include_premium_benefits?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employments?: {
+    country?: JsonValue | null,
+    country_benefits_details_url?: string | null,
+    country_guide_url?: string | null,
+    employer_currency_costs?: {
+      annual_benefits_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      annual_benefits_total?: number | string | null,
+      annual_contributions_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      annual_contributions_total?: number | string | null,
+      annual_gross_salary?: number | string | null,
+      annual_indirect_tax?: number | string | null,
+      annual_management_fee?: number | string | null,
+      annual_total?: number | string | null,
+      currency?: {
+        code?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        symbol?: string | null
+      } | null,
+      discount?: {
+        annual_amount?: number | string | null,
+        monthly_amount?: number | string | null,
+        months?: number | string | null,
+        text?: string | null
+      } | null,
+      extra_statutory_payments_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      extra_statutory_payments_total?: number | string | null,
+      fringe_benefits_tax_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      fringe_benefits_tax_total?: number | string | null,
+      monthly_benefits_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      monthly_benefits_total?: number | string | null,
+      monthly_contributions_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      monthly_contributions_total?: number | string | null,
+      monthly_fringe_benefits_tax_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      monthly_fringe_benefits_tax_total?: number | string | null,
+      monthly_gross_salary?: number | string | null,
+      monthly_indirect_tax?: number | string | null,
+      monthly_management_fee?: number | string | null,
+      monthly_tce?: number | string | null,
+      monthly_total?: number | string | null
+    } | null,
+    has_extra_statutory_payment?: boolean | null,
+    has_fringe_benefits_tax?: boolean | null,
+    indirect_tax_summary?: {
+      description?: string | null,
+      estimate?: string | null,
+      guide_url?: string | null
+    } | null,
+    minimum_onboarding_time?: number | string | null,
+    region?: {
+      child_regions?: JsonValue | null,
+      code?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      status?: string | null
+    } | null,
+    regional_currency_costs?: {
+      annual_benefits_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      annual_benefits_total?: number | string | null,
+      annual_contributions_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      annual_contributions_total?: number | string | null,
+      annual_gross_salary?: number | string | null,
+      annual_indirect_tax?: number | string | null,
+      annual_management_fee?: number | string | null,
+      annual_total?: number | string | null,
+      currency?: {
+        code?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        symbol?: string | null
+      } | null,
+      discount?: {
+        annual_amount?: number | string | null,
+        monthly_amount?: number | string | null,
+        months?: number | string | null,
+        text?: string | null
+      } | null,
+      extra_statutory_payments_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      extra_statutory_payments_total?: number | string | null,
+      fringe_benefits_tax_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      fringe_benefits_tax_total?: number | string | null,
+      monthly_benefits_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      monthly_benefits_total?: number | string | null,
+      monthly_contributions_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      monthly_contributions_total?: number | string | null,
+      monthly_fringe_benefits_tax_breakdown?: {
+        amount?: number | string | null,
+        description?: string | null,
+        name?: string | null,
+        zendesk_article_id?: number | string | null,
+        zendesk_article_url?: string | null
+      }[] | null,
+      monthly_fringe_benefits_tax_total?: number | string | null,
+      monthly_gross_salary?: number | string | null,
+      monthly_indirect_tax?: number | string | null,
+      monthly_management_fee?: number | string | null,
+      monthly_tce?: number | string | null,
+      monthly_total?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountries
+
+`costCalculator.listCountries`
+
+List the countries and regions of the cost calculator with their region_slug and currency_slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.costCalculator.listCountries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_premium_benefits` | `boolean` | No | If the premium benefits should be included in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  availability?: string | null,
+  child_regions?: JsonValue | null,
+  code?: string | null,
+  currency?: {
+    code?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    symbol?: string | null
+  } | null,
+  has_additional_fields?: boolean | null,
+  name?: string | null,
+  original_country_slug?: string | null,
+  region_slug?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

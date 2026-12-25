@@ -1,0 +1,182 @@
+---
+title: "Remote API: Contractor Invoices"
+sidebarTitle: "Contractor Invoices"
+description: "Remote API reference for Contractor Invoices: 2 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contractorInvoices.get`
+
+Read one invoice of a contractor. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractorInvoices.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Resource unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contractor_invoice?: {
+    amount?: number | string | null,
+    approved_at?: string | null,
+    contractor_invoice_schedule_id?: number | string | null,
+    currency?: string | null,
+    date?: string | null,
+    description?: string | null,
+    due_date?: string | null,
+    employment_id?: number | string | null,
+    fx_rate?: number | string | null,
+    id?: number | string | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    number?: string | null,
+    paid_out_at?: string | null,
+    pay_out_method?: string | null,
+    payment?: {
+      amount_due?: number | string | null,
+      billing_document_id?: number | string | null,
+      currency?: string | null,
+      due_date?: string | null,
+      pay_in_method?: string | null,
+      reference?: string | null,
+      status?: string | null
+    } | null,
+    processing_fee?: number | string | null,
+    processing_fee_currency?: string | null,
+    processing_fee_payer?: string | null,
+    source_amount?: number | string | null,
+    source_currency?: string | null,
+    status?: string | null,
+    target_amount?: number | string | null,
+    target_currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contractorInvoices.list`
+
+List the invoices of contractors. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractorInvoices.list({ status: 'issued', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `issued \| draft \| approved \| pending_payment \| in_review \| externally_paid \| rejected \| rejected_by_remote \| blocked \| compliance_review \| compliance_failed \| pay_out_scheduled \| enqueued \| processing \| manual_payout \| paid_out \| pay_out_failed \| funds_returned \| refund_processing \| refunded \| refund_failed \| refund_returned` | No | Filters contractor invoices by status matching the value. |
+| `contractor_invoice_schedule_id` | `number \| string` | No | Filters contractor invoices by invoice schedule ID matching the value. |
+| `employment_id` | `number \| string` | No | Filters contractor invoices by the employment ID matching the value. Returns 404 when the employment does not exist or belongs to another company. |
+| `date_from` | `string` | No | Filters contractor invoices by date greater than or equal to the value. |
+| `date_to` | `string` | No | Filters contractor invoices by date less than or equal to the value. |
+| `due_date_from` | `string` | No | Filters contractor invoices by due date greater than or equal to the value. |
+| `due_date_to` | `string` | No | Filters contractor invoices by due date less than or equal to the value. |
+| `approved_date_from` | `string` | No | Filters contractor invoices by approved date greater than or equal to the value. |
+| `approved_date_to` | `string` | No | Filters contractor invoices by approved date less than or equal to the value. |
+| `paid_out_date_from` | `string` | No | Filters contractor invoices by paid out date greater than or equal to the value. |
+| `paid_out_date_to` | `string` | No | Filters contractor invoices by paid out date less than or equal to the value. |
+| `sort_by` | `date \| due_date \| approved_at \| paid_out_at` | No | Field to sort by |
+| `order` | `asc \| desc` | No | Sort order |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contractor_invoices?: {
+    amount?: number | string | null,
+    approved_at?: string | null,
+    contractor_invoice_schedule_id?: number | string | null,
+    currency?: string | null,
+    date?: string | null,
+    description?: string | null,
+    due_date?: string | null,
+    employment_id?: number | string | null,
+    fx_rate?: number | string | null,
+    id?: number | string | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    number?: string | null,
+    paid_out_at?: string | null,
+    pay_out_method?: string | null,
+    payment?: {
+      amount_due?: number | string | null,
+      billing_document_id?: number | string | null,
+      currency?: string | null,
+      due_date?: string | null,
+      pay_in_method?: string | null,
+      reference?: string | null,
+      status?: string | null
+    } | null,
+    processing_fee?: number | string | null,
+    processing_fee_currency?: string | null,
+    processing_fee_payer?: string | null,
+    source_amount?: number | string | null,
+    source_currency?: string | null,
+    status?: string | null,
+    target_amount?: number | string | null,
+    target_currency?: string | null
+  }[] | null,
+  current_page?: number | string | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,324 @@
+---
+title: "Remote API: Pay Items"
+sidebarTitle: "Pay Items"
+description: "Remote API reference for Pay Items: 4 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`payItems.createMany`
+
+Add up to 500 pay items to Global Payroll. They change what people are paid. An item with a partner_external_id that exists already changes that item. A negative amount is a deduction. What amount means depends on the pay code: cents, basis points, a count, hours or seconds. companies.listPayCodes says which. The reply names the items that failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.payItems.createMany({
+	body: {
+		pay_items: [{
+			employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+			code: 'overtime',
+			amount: 12000,
+			currency: 'EUR',
+			effective_date: '2027-01-15',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pay_items: {
+    amount: number,
+    code?: string,
+    currency?: string | null,
+    custom_configuration?: {
+      key: string,
+      values: Record<string, JsonValue>
+    } | null,
+    effective_date: string,
+    employment_id: number | string,
+    end_date?: string | null,
+    external_import_code?: string,
+    partner_external_id?: number | string | null,
+    provider_data?: {
+      correction_effective_date?: string,
+      hourly_rate?: number,
+      hourly_rate_currency_code?: string | null,
+      pay_rate?: number,
+      shift_code?: string,
+      work_day_duration?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failures?: {
+    error?: string | {
+      code?: string | null,
+      message?: string | null,
+      param?: string | null
+    } | {
+      errors?: Record<string, JsonValue> | null
+    } | null,
+    row_number?: number | string | null
+  }[] | null,
+  successes?: {
+    pay_item?: {
+      amount?: number | string | null,
+      code?: string | null,
+      custom_configuration?: {
+        key?: string | null,
+        values?: Record<string, JsonValue> | null
+      } | null,
+      effective_date?: string | null,
+      employment_id?: number | string | null,
+      end_date?: string | null,
+      id?: number | string | null,
+      partner_external_id?: number | string | null,
+      provider_data?: {
+        correction_effective_date?: string | null,
+        hourly_rate?: number | string | null,
+        hourly_rate_currency_code?: string | null,
+        pay_rate?: number | string | null,
+        shift_code?: string | null,
+        work_day_duration?: number | string | null
+      } | null,
+      replaced_ids?: (number | string)[] | null
+    } | null,
+    row_number?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payItems.delete`
+
+Delete a pay item, so it is not paid. Items in a payroll that is past its preparation stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.payItems.delete({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Pay item ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payItems.list`
+
+List pay items, the amounts that go into Global Payroll. What amount means depends on the pay code: cents, basis points, a count, hours or seconds. companies.listPayCodes says which. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payItems.list({ effective_from: '2027-01-01', effective_to: '2027-01-31', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_slug` | `string` | No | Filter by employment slug |
+| `legal_entity_id` | `number \| string` | No | Filter by legal entity ID |
+| `effective_from` | `string` | No | Filter pay items with effective_date &gt;= given date (YYYY-MM-DD) |
+| `effective_to` | `string` | No | Filter pay items with effective_date &lt;= given date (YYYY-MM-DD) |
+| `partner_external_id` | `number \| string` | No | Filters the results by the `partner_external_id` value the calling integration holds for the pay item; another integration's identifiers are never matched. Matching is exact, including case. A value can be held by one live pay item at a time, per integration and company; editing a pay item keeps its value on the new version. |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  pay_items?: {
+    amount?: number | string | null,
+    code?: string | null,
+    custom_configuration?: {
+      key?: string | null,
+      values?: Record<string, JsonValue> | null
+    } | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    partner_external_id?: number | string | null,
+    provider_data?: {
+      correction_effective_date?: string | null,
+      hourly_rate?: number | string | null,
+      hourly_rate_currency_code?: string | null,
+      pay_rate?: number | string | null,
+      shift_code?: string | null,
+      work_day_duration?: number | string | null
+    } | null,
+    replaced_ids?: (number | string)[] | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payItems.update`
+
+Change a pay item, and so what a person is paid. A new amount or date gives it a new ID. What amount means depends on the pay code: cents, basis points, a count, hours or seconds. companies.listPayCodes says which.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.payItems.update({
+	id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: { amount: 15000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Pay item ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  custom_configuration?: {
+    key: string,
+    values: Record<string, JsonValue>
+  } | null,
+  effective_date?: string,
+  end_date?: string | null,
+  partner_external_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pay_item?: {
+    amount?: number | string | null,
+    code?: string | null,
+    custom_configuration?: {
+      key?: string | null,
+      values?: Record<string, JsonValue> | null
+    } | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    partner_external_id?: number | string | null,
+    provider_data?: {
+      correction_effective_date?: string | null,
+      hourly_rate?: number | string | null,
+      hourly_rate_currency_code?: string | null,
+      pay_rate?: number | string | null,
+      shift_code?: string | null,
+      work_day_duration?: number | string | null
+    } | null,
+    replaced_ids?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,343 @@
+---
+title: "Remote API: Invoice Schedules"
+sidebarTitle: "Invoice Schedules"
+description: "Remote API reference for Invoice Schedules: 4 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoiceSchedules.create`
+
+Make invoices for contractors on a schedule, by itself, as often as nr_occurrences says. A schedule without an end has to be made in Remote. Amounts are in cents. The reply names the schedules that failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.invoiceSchedules.create({
+	body: {
+		contractor_invoice_schedules: [{
+			employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+			currency: 'EUR',
+			periodicity: 'monthly',
+			start_date: '2027-02-01',
+			nr_occurrences: 6,
+			items: [{ amount: 250000, description: 'Design work' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contractor_invoice_schedules: {
+    currency: string | null,
+    custom_days?: number[] | null,
+    employment_id: number | string,
+    items: {
+      amount: number,
+      description: string
+    }[],
+    note?: string,
+    nr_occurrences: number,
+    number?: string,
+    periodicity: bi_weekly | monthly | semi_monthly | weekly,
+    start_date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failures?: {
+    currency?: string | null,
+    custom_days?: (number | string)[] | null,
+    employment_id?: number | string | null,
+    errors?: {
+      currency?: string[] | null,
+      custom_days?: string[] | null,
+      employment_id?: (number | string)[] | null,
+      items?: {
+        amount?: string[] | null,
+        description?: string[] | null
+      }[] | null,
+      note?: string[] | null,
+      nr_occurrences?: string[] | null,
+      number?: string[] | null,
+      periodicity?: string[] | null,
+      start_date?: string[] | null
+    } | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null
+    }[] | null,
+    note?: string | null,
+    nr_occurrences?: number | string | null,
+    number?: string | null,
+    periodicity?: string | null,
+    start_date?: string | null
+  }[] | null,
+  successes?: {
+    currency?: string | null,
+    custom_days?: (number | string)[] | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null
+    }[] | null,
+    note?: string | null,
+    nr_occurrences?: number | string | null,
+    number?: string | null,
+    periodicity?: string | null,
+    start_date?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoiceSchedules.get`
+
+Read one invoice schedule. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.invoiceSchedules.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Resource unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contractor_invoice_schedule?: {
+    currency?: string | null,
+    custom_days?: (number | string)[] | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null
+    }[] | null,
+    next_invoice_at?: string | null,
+    note?: string | null,
+    nr_occurrences?: number | string | null,
+    number?: string | null,
+    periodicity?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    total_amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoiceSchedules.list`
+
+List the schedules that make invoices for contractors. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.invoiceSchedules.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date_from` | `string` | No | Filters contractor invoice schedules by start date greater than or equal to the value. |
+| `start_date_to` | `string` | No | Filters contractor invoice schedules by start date less than or equal to the value. |
+| `next_invoice_date_from` | `string` | No | Filters contractor invoice schedules by next invoice date greater than or equal to the value. |
+| `next_invoice_date_to` | `string` | No | Filters contractor invoice schedules by next invoice date less than or equal to the value. |
+| `status` | `inactive \| completed \| active \| processing \| pending_company_action \| pending_contractor_action \| generation_failed_unrelated_to_withdrawal_method` | No | Filters contractor invoice schedules by status matching the value. |
+| `employment_id` | `number \| string` | No | Filters contractor invoice schedules by employment id matching the value. |
+| `periodicity` | `bi_weekly \| monthly \| semi_monthly \| weekly` | No | Filters contractor invoice schedules by periodicity matching the value. |
+| `currency` | `string` | No | Filters contractor invoice schedules by currency matching the value. |
+| `sort_by` | `number \| total_amount \| next_invoice_at \| start_date \| nr_occurrences` | No | Field to sort by |
+| `order` | `asc \| desc` | No | Sort order |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contractor_invoice_schedules?: {
+    currency?: string | null,
+    custom_days?: (number | string)[] | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null
+    }[] | null,
+    next_invoice_at?: string | null,
+    note?: string | null,
+    nr_occurrences?: number | string | null,
+    number?: string | null,
+    periodicity?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    total_amount?: number | string | null
+  }[] | null,
+  current_page?: number | string | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoiceSchedules.update`
+
+Change an invoice schedule, or stop it with the status inactive. items replaces the lines. Amounts are in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.invoiceSchedules.update({
+	id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: { status: 'inactive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Resource unique identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currency?: string | null,
+  custom_days?: number[] | null,
+  items?: {
+    amount: number,
+    description: string
+  }[],
+  note?: string | null,
+  nr_occurrences?: number | null,
+  number?: string | null,
+  periodicity?: bi_weekly | monthly | semi_monthly | weekly,
+  start_date?: string,
+  status?: inactive | active
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contractor_invoice_schedule?: {
+    currency?: string | null,
+    custom_days?: (number | string)[] | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    items?: {
+      amount?: number | string | null,
+      description?: string | null
+    }[] | null,
+    next_invoice_at?: string | null,
+    note?: string | null,
+    nr_occurrences?: number | string | null,
+    number?: string | null,
+    periodicity?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    total_amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

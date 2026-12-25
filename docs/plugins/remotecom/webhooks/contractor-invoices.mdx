@@ -1,0 +1,497 @@
+---
+title: "Remote webhooks: Contractor Invoices"
+sidebarTitle: "Contractor Invoices"
+description: "Remote webhooks for Contractor Invoices: 6 events with payload and response types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote webhooks reference](/plugins/remotecom/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Employer Paid
+
+`contractorInvoices.employerPaid`
+
+Sent when Remote has confirmed receipt of the employer's funds for a contractor invoice (the associated outstanding payment moves to paid_in). Payout to the contractor has not happened yet. The payload is stateless. Use the contractor invoice ID and employment ID to retrieve current details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `employment_id` | `string \| null` | No | — |
+| `timeoff_id` | `string \| null` | No | — |
+| `expense_id` | `string \| null` | No | — |
+| `timesheet_id` | `string \| null` | No | — |
+| `payslip_id` | `string \| null` | No | — |
+| `incentive_id` | `string \| null` | No | — |
+| `contractor_invoice_id` | `string \| null` | No | — |
+| `billing_document_id` | `string \| null` | No | — |
+| `offboarding_id` | `string \| null` | No | — |
+| `offboarding_request_id` | `string \| null` | No | — |
+| `employment_request_id` | `string \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `custom_field_id` | `string \| null` | No | — |
+| `travel_letter_id` | `string \| null` | No | — |
+| `work_authorization_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  companyId?: string,
+  employmentId?: string,
+  timeoffId?: string,
+  expenseId?: string,
+  timesheetId?: string,
+  payslipId?: string,
+  incentiveId?: string,
+  contractorInvoiceId?: string,
+  billingDocumentId?: string,
+  offboardingId?: string,
+  offboardingRequestId?: string,
+  employmentRequestId?: string,
+  contractId?: string,
+  fileId?: string,
+  customFieldId?: string,
+  travelLetterId?: string,
+  workAuthorizationId?: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+remotecom({
+    webhookHooks: {
+        contractorInvoices: {
+            employerPaid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Funds Returned
+
+`contractorInvoices.fundsReturned`
+
+Sent when the payout of a contractor invoice is returned — the funds were sent but the contractor's bank rejected them, for example because of incorrect bank details. It is sent once per invoice: if a retry fails or is returned again, the event is not sent again. The payload is stateless. Use the contractor invoice ID and employment ID to retrieve current details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `employment_id` | `string \| null` | No | — |
+| `timeoff_id` | `string \| null` | No | — |
+| `expense_id` | `string \| null` | No | — |
+| `timesheet_id` | `string \| null` | No | — |
+| `payslip_id` | `string \| null` | No | — |
+| `incentive_id` | `string \| null` | No | — |
+| `contractor_invoice_id` | `string \| null` | No | — |
+| `billing_document_id` | `string \| null` | No | — |
+| `offboarding_id` | `string \| null` | No | — |
+| `offboarding_request_id` | `string \| null` | No | — |
+| `employment_request_id` | `string \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `custom_field_id` | `string \| null` | No | — |
+| `travel_letter_id` | `string \| null` | No | — |
+| `work_authorization_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  companyId?: string,
+  employmentId?: string,
+  timeoffId?: string,
+  expenseId?: string,
+  timesheetId?: string,
+  payslipId?: string,
+  incentiveId?: string,
+  contractorInvoiceId?: string,
+  billingDocumentId?: string,
+  offboardingId?: string,
+  offboardingRequestId?: string,
+  employmentRequestId?: string,
+  contractId?: string,
+  fileId?: string,
+  customFieldId?: string,
+  travelLetterId?: string,
+  workAuthorizationId?: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+remotecom({
+    webhookHooks: {
+        contractorInvoices: {
+            fundsReturned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Issued
+
+`contractorInvoices.issued`
+
+Sent when a contractor invoice is issued for the first time — either submitted by the contractor on creation, or transitioned out of draft. The payload is stateless. Use the contractor invoice ID and employment ID to retrieve current details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `employment_id` | `string \| null` | No | — |
+| `timeoff_id` | `string \| null` | No | — |
+| `expense_id` | `string \| null` | No | — |
+| `timesheet_id` | `string \| null` | No | — |
+| `payslip_id` | `string \| null` | No | — |
+| `incentive_id` | `string \| null` | No | — |
+| `contractor_invoice_id` | `string \| null` | No | — |
+| `billing_document_id` | `string \| null` | No | — |
+| `offboarding_id` | `string \| null` | No | — |
+| `offboarding_request_id` | `string \| null` | No | — |
+| `employment_request_id` | `string \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `custom_field_id` | `string \| null` | No | — |
+| `travel_letter_id` | `string \| null` | No | — |
+| `work_authorization_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  companyId?: string,
+  employmentId?: string,
+  timeoffId?: string,
+  expenseId?: string,
+  timesheetId?: string,
+  payslipId?: string,
+  incentiveId?: string,
+  contractorInvoiceId?: string,
+  billingDocumentId?: string,
+  offboardingId?: string,
+  offboardingRequestId?: string,
+  employmentRequestId?: string,
+  contractId?: string,
+  fileId?: string,
+  customFieldId?: string,
+  travelLetterId?: string,
+  workAuthorizationId?: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+remotecom({
+    webhookHooks: {
+        contractorInvoices: {
+            issued: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Paid Out
+
+`contractorInvoices.paidOut`
+
+Sent when a contractor invoice has been paid out — funds have been delivered to the contractor. This is the terminal lifecycle event. The payload is stateless. Use the contractor invoice ID and employment ID to retrieve current details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `employment_id` | `string \| null` | No | — |
+| `timeoff_id` | `string \| null` | No | — |
+| `expense_id` | `string \| null` | No | — |
+| `timesheet_id` | `string \| null` | No | — |
+| `payslip_id` | `string \| null` | No | — |
+| `incentive_id` | `string \| null` | No | — |
+| `contractor_invoice_id` | `string \| null` | No | — |
+| `billing_document_id` | `string \| null` | No | — |
+| `offboarding_id` | `string \| null` | No | — |
+| `offboarding_request_id` | `string \| null` | No | — |
+| `employment_request_id` | `string \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `custom_field_id` | `string \| null` | No | — |
+| `travel_letter_id` | `string \| null` | No | — |
+| `work_authorization_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  companyId?: string,
+  employmentId?: string,
+  timeoffId?: string,
+  expenseId?: string,
+  timesheetId?: string,
+  payslipId?: string,
+  incentiveId?: string,
+  contractorInvoiceId?: string,
+  billingDocumentId?: string,
+  offboardingId?: string,
+  offboardingRequestId?: string,
+  employmentRequestId?: string,
+  contractId?: string,
+  fileId?: string,
+  customFieldId?: string,
+  travelLetterId?: string,
+  workAuthorizationId?: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+remotecom({
+    webhookHooks: {
+        contractorInvoices: {
+            paidOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Initiated
+
+`contractorInvoices.paymentInitiated`
+
+Sent when an employer initiates payment on a contractor invoice for the first time (transition to pending_payment from issued or approved). The payload is stateless. Use the contractor invoice ID and employment ID to retrieve current details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `employment_id` | `string \| null` | No | — |
+| `timeoff_id` | `string \| null` | No | — |
+| `expense_id` | `string \| null` | No | — |
+| `timesheet_id` | `string \| null` | No | — |
+| `payslip_id` | `string \| null` | No | — |
+| `incentive_id` | `string \| null` | No | — |
+| `contractor_invoice_id` | `string \| null` | No | — |
+| `billing_document_id` | `string \| null` | No | — |
+| `offboarding_id` | `string \| null` | No | — |
+| `offboarding_request_id` | `string \| null` | No | — |
+| `employment_request_id` | `string \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `custom_field_id` | `string \| null` | No | — |
+| `travel_letter_id` | `string \| null` | No | — |
+| `work_authorization_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  companyId?: string,
+  employmentId?: string,
+  timeoffId?: string,
+  expenseId?: string,
+  timesheetId?: string,
+  payslipId?: string,
+  incentiveId?: string,
+  contractorInvoiceId?: string,
+  billingDocumentId?: string,
+  offboardingId?: string,
+  offboardingRequestId?: string,
+  employmentRequestId?: string,
+  contractId?: string,
+  fileId?: string,
+  customFieldId?: string,
+  travelLetterId?: string,
+  workAuthorizationId?: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+remotecom({
+    webhookHooks: {
+        contractorInvoices: {
+            paymentInitiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Pay Out Failed
+
+`contractorInvoices.payOutFailed`
+
+Sent when the payout of a contractor invoice fails — the funds could not be sent to the contractor, for example because of an issue with the contractor's bank details. It is sent once per invoice: if a retry fails again, the event is not sent again. The payload is stateless. Use the contractor invoice ID and employment ID to retrieve current details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `company_id` | `string \| null` | No | — |
+| `employment_id` | `string \| null` | No | — |
+| `timeoff_id` | `string \| null` | No | — |
+| `expense_id` | `string \| null` | No | — |
+| `timesheet_id` | `string \| null` | No | — |
+| `payslip_id` | `string \| null` | No | — |
+| `incentive_id` | `string \| null` | No | — |
+| `contractor_invoice_id` | `string \| null` | No | — |
+| `billing_document_id` | `string \| null` | No | — |
+| `offboarding_id` | `string \| null` | No | — |
+| `offboarding_request_id` | `string \| null` | No | — |
+| `employment_request_id` | `string \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `custom_field_id` | `string \| null` | No | — |
+| `travel_letter_id` | `string \| null` | No | — |
+| `work_authorization_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  companyId?: string,
+  employmentId?: string,
+  timeoffId?: string,
+  expenseId?: string,
+  timesheetId?: string,
+  payslipId?: string,
+  incentiveId?: string,
+  contractorInvoiceId?: string,
+  billingDocumentId?: string,
+  offboardingId?: string,
+  offboardingRequestId?: string,
+  employmentRequestId?: string,
+  contractId?: string,
+  fileId?: string,
+  customFieldId?: string,
+  travelLetterId?: string,
+  workAuthorizationId?: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+remotecom({
+    webhookHooks: {
+        contractorInvoices: {
+            payOutFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

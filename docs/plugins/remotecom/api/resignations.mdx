@@ -1,0 +1,210 @@
+---
+title: "Remote API: Resignations"
+sidebarTitle: "Resignations"
+description: "Remote API reference for Resignations: 3 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`resignations.answer`
+
+Answer the resignation of a person who already works for you. If resignations.get says that a service charge is due, accepting it can put that charge on the invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.resignations.answer({
+	offboarding_request_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: {
+		accepts_proposed_notice: true,
+		agrees_to_pto_amount: true,
+		agrees_to_resignation_reason: true,
+		has_additional_information: false,
+		has_more_salary_info: false,
+		is_owed_outstanding_reimbursements: false,
+		will_take_more_pto: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offboarding_request_id` | `number \| string` | Yes | Offboarding request ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accepts_proposed_notice: boolean,
+  agrees_to_pto_amount: boolean,
+  agrees_to_pto_amount_notes?: string,
+  agrees_to_resignation_reason: boolean,
+  agrees_to_resignation_reason_notes?: string,
+  has_additional_information: boolean,
+  has_additional_information_notes?: string,
+  has_more_salary_info: boolean,
+  has_more_salary_info_notes?: string,
+  is_owed_outstanding_reimbursements: boolean,
+  owed_outstanding_reimbursements?: {
+    amount?: number,
+    notes?: string
+  },
+  proposed_last_date?: {
+    date?: string,
+    notes?: string
+  },
+  will_take_more_pto: boolean,
+  will_take_more_pto_notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## answerBeforeStart
+
+`resignations.answerBeforeStart`
+
+Answer the resignation of a person who has not started yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.resignations.answerBeforeStart({
+	offboarding_request_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11',
+	body: { proposed_resignation_accepted: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offboarding_request_id` | `number \| string` | Yes | Offboarding request ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  proposed_resignation_accepted: boolean,
+  proposed_resignation_accepted_notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`resignations.get`
+
+Read a resignation, with the notice period and whether a service charge is due.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.resignations.get({ offboarding_request_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offboarding_request_id` | `number \| string` | Yes | Offboarding request ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resignation?: {
+    contract_job_title?: string | null,
+    contract_start_date?: string | null,
+    is_offboarding_service_charge_due?: boolean | null,
+    resignation_date?: string | null,
+    resignation_reason_label?: string | null
+  } | {
+    contract_currency_code?: string | null,
+    contract_job_title?: string | null,
+    contract_proabtion_period_passed?: boolean | null,
+    contract_probation_period_end_date?: string | null,
+    contract_start_date?: string | null,
+    days_of_notice?: number | string | null,
+    is_offboarding_service_charge_due?: boolean | null,
+    paid_timeoffs_breakdown_labels?: string[] | null,
+    proposed_last_day?: string | null,
+    resignation_date?: string | null,
+    resignation_reason_label?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

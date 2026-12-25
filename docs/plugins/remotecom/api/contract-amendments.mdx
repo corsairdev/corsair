@@ -1,0 +1,300 @@
+---
+title: "Remote API: Contract Amendments"
+sidebarTitle: "Contract Amendments"
+description: "Remote API reference for Contract Amendments: 5 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`contractAmendments.check`
+
+Check whether a contract change would apply at once, without a review by Remote.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractAmendments.check({
+	body: {
+		employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+		amendment_contract_id: '0d8f2a61-3b7c-4e5d-9a1f-6c2b8e4d7f90',
+		contract_amendment: { effective_date: '2027-02-01', job_title: 'Lead designer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amendment_contract_id: number | string,
+  contract_amendment: Record<string, JsonValue>,
+  employment_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  automatable?: boolean | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contractAmendments.create`
+
+Change the contract of a person, such as salary, hours or job title. Remote reviews it for employees of record. For Global Payroll nobody at Remote does, and it applies on its effective date, at once if that is today or earlier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.contractAmendments.create({
+	body: {
+		employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+		amendment_contract_id: '0d8f2a61-3b7c-4e5d-9a1f-6c2b8e4d7f90',
+		contract_amendment: { effective_date: '2027-02-01', job_title: 'Lead designer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amendment_contract_id: number | string,
+  contract_amendment: Record<string, JsonValue>,
+  employment_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_amendment?: {
+    amendment_contract_id?: number | string | null,
+    changes?: Record<string, JsonValue> | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    request_details?: {
+      additional_comments?: string | null,
+      effective_date?: string | null,
+      reason_for_change?: string | null,
+      reason_for_change_description?: string | null,
+      salary_decrease_details?: {
+        salary_decrease_reason?: string | null,
+        salary_decrease_reason_description?: string | null,
+        was_employee_informed?: string | null
+      } | null
+    } | null,
+    requested_by?: string | null,
+    status?: string | null,
+    submitted_at?: string | null,
+    zendesk_ticket_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contractAmendments.get`
+
+Read one request to change a contract. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractAmendments.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Contract amendment request ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_amendment?: {
+    amendment_contract_id?: number | string | null,
+    changes?: Record<string, JsonValue> | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    request_details?: {
+      additional_comments?: string | null,
+      effective_date?: string | null,
+      reason_for_change?: string | null,
+      reason_for_change_description?: string | null,
+      salary_decrease_details?: {
+        salary_decrease_reason?: string | null,
+        salary_decrease_reason_description?: string | null,
+        was_employee_informed?: string | null
+      } | null
+    } | null,
+    requested_by?: string | null,
+    status?: string | null,
+    submitted_at?: string | null,
+    zendesk_ticket_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForm
+
+`contractAmendments.getForm`
+
+Read which fields of a contract can change, as a JSON Schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractAmendments.getForm({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', country_code: 'PRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | The ID of the employment concerned by the contract amendment request. |
+| `country_code` | `string` | Yes | Country code according to ISO 3-digit alphabetic codes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contractAmendments.list`
+
+List the requests to change a contract. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.contractAmendments.list({ status: 'in_review', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | No | Employment ID |
+| `status` | `submitted \| in_review \| done \| canceled \| deleted` | No | Contract Amendment status |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_amendments?: {
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    job_title?: string | null,
+    reason_for_change?: string | null,
+    requested_by?: string | null,
+    requested_effective_date?: string | null,
+    status?: string | null,
+    submitted_at?: string | null
+  }[] | null,
+  current_page?: number | string | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

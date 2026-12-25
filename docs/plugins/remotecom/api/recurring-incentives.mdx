@@ -1,0 +1,203 @@
+---
+title: "Remote API: Recurring Incentives"
+sidebarTitle: "Recurring Incentives"
+description: "Remote API reference for Recurring Incentives: 3 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recurringIncentives.create`
+
+Pay a person an allowance every month. Without duration_in_months it has no end. It is paid in the currency of the employment, in cents, with the next payroll after the effective date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.recurringIncentives.create({
+	body: {
+		employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+		amount: 5000,
+		amount_tax_type: 'gross',
+		effective_date: '2027-02-01',
+		type: 'internet_allowance',
+		duration_in_months: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  amount_tax_type: gross | net,
+  effective_date: string,
+  note?: string | null,
+  duration_in_months: number | null,
+  employment_id: number | string,
+  type: acting_up_allowance | allowance | car_allowance | health_and_wellness_allowance | internet_allowance | meal_allowance | on_call_allowance | parenthood_allowance | phone_allowance | relocation_allowance | travel_allowance | work_from_home_allowance | bonus | holiday_bonus | referral_bonus | retention_bonus | commission | other | overtime | stipend
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recurring_incentive?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    employment_id?: number | string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recurringIncentives.delete`
+
+Stop a monthly allowance. Only payments that are still pending are deleted. The reply names the ones that go out anyway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.recurringIncentives.delete({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Recurring Incentive ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  already_scheduled_incentives?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    effective_date?: string | null,
+    employment_id?: number | string | null,
+    expected_payout_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    payroll_output_category?: string | null,
+    period_end?: string | null,
+    period_start?: string | null,
+    recurring_incentive_id?: number | string | null,
+    status?: string | null,
+    type?: string | null,
+    type_label?: string | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringIncentives.list`
+
+List allowances that are paid every month. Amounts are in cents. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.recurringIncentives.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Filter by recurring incentive status: active or deactive. |
+| `type` | `string` | No | Filter by recurring incentive type. |
+| `note` | `string` | No | Filter by recurring incentives that contain the value in their notes. |
+| `page` | `number` | No | Starts fetching records after the given page |
+| `page_size` | `number` | No | Change the amount of records returned per page, defaults to 20, limited to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  recurring_incentives?: {
+    amount?: number | string | null,
+    amount_tax_type?: string | null,
+    employment_id?: number | string | null,
+    end_date?: string | null,
+    id?: number | string | null,
+    note?: string | null,
+    start_date?: string | null,
+    status?: string | null,
+    type?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

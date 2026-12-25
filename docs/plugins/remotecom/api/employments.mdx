@@ -1,0 +1,1096 @@
+---
+title: "Remote API: Employments"
+sidebarTitle: "Employments"
+description: "Remote API reference for Employments: 13 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelOnboarding
+
+`employments.cancelOnboarding`
+
+Cancel the onboarding of a person who has not signed the contract yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.employments.cancelOnboarding({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `async` | `boolean` | No | Whether the request should be performed async |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`employments.create`
+
+Create an employment for a new hire. Remote starts the onboarding when you invite the person with employments.invite. The fields differ by country: read them with countries.getForm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.employments.create({
+	body: {
+		country_code: 'PRT',
+		type: 'employee',
+		basic_information: {
+			name: 'Sam Rivera',
+			email: 'sam@example.org',
+			job_title: 'Designer',
+			provisional_start_date: '2027-03-01',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  basic_information: Record<string, JsonValue>,
+  bill_to_legal_entity_id?: number | string,
+  country_code: string,
+  engaged_by_legal_entity_id?: number | string,
+  external_id?: number | string,
+  partner_external_id?: number | string | null,
+  type: employee | contractor | global_payroll_employee | hris
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employment?: {
+    basic_information?: {
+      nationality?: string | null,
+      second_nationality?: string | null
+    } | null,
+    company_id?: number | string | null,
+    country_code?: string | null,
+    created_at?: string | null,
+    employment_lifecycle_stage?: string | null,
+    eor_hiring_model?: string | null,
+    full_name?: string | null,
+    id?: number | string | null,
+    job_title?: string | null,
+    login_email?: string | null,
+    partner_external_id?: number | string | null,
+    personal_email?: string | null,
+    provisional_start_date?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`employments.get`
+
+Read one person: job, status, department, manager, dates and onboarding tasks. Salary, contract, bank details, home address, national IDs and emergency contact are left out: employments.reveal reads them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.get({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', exclude_files: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `exclude_files` | `boolean` | No | Whether files should be excluded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employment?: {
+    personal_details?: Record<string, JsonValue> | null,
+    short_id?: number | string | null,
+    department?: string | null,
+    sow_rolled_over?: boolean | null,
+    manager_email?: string | null,
+    provisional_start_date?: string | null,
+    address_details?: JsonValue | null,
+    pricing_plan_details?: {
+      frequency?: string | null
+    } | null,
+    full_name?: string | null,
+    partner_external_id?: number | string | null,
+    type?: string | null,
+    contractor_settings?: {
+      charges_vat?: boolean | null,
+      requires_work_confirmation?: boolean | null
+    } | null,
+    employment_lifecycle_stage?: string | null,
+    eor_hiring_model?: string | null,
+    administrative_details?: Record<string, JsonValue> | null,
+    contractor_type?: string | null,
+    contractor_rate?: {
+      amount?: {
+        amount?: number | string | null,
+        currency?: {
+          code?: string | null
+        } | null
+      } | null,
+      pay_frequency?: string | null,
+      slug?: string | null,
+      type?: string | null
+    } | null,
+    company_id?: number | string | null,
+    expiration_date?: string | null,
+    work_address_details?: JsonValue | null,
+    bill_to_legal_entity_id?: number | string | null,
+    work_email?: string | null,
+    status?: string | null,
+    updated_at?: string | null,
+    has_active_withdrawal_method?: boolean | null,
+    basic_information?: {
+      nationality?: string | null,
+      second_nationality?: string | null
+    } | null,
+    job_title?: string | null,
+    id?: number | string | null,
+    probation_period_end_date?: string | null,
+    department_id?: number | string | null,
+    manager?: string | null,
+    requires_engagement_agreement_details?: boolean | null,
+    login_email?: string | null,
+    external_id?: number | string | null,
+    employment_model?: string | null,
+    personal_email?: string | null,
+    country?: JsonValue | null,
+    user_status?: string | null,
+    seniority_date?: string | null,
+    bank_account_details?: Record<string, JsonValue>[] | null,
+    files?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    is_offboarding_service_charge_waived?: boolean | null,
+    active_contract_id?: number | string | null,
+    engaged_by_legal_entity_id?: number | string | null,
+    billing_address_details?: Record<string, JsonValue> | null,
+    onboarding_tasks?: {
+      address_details?: JsonValue | null,
+      administrative_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      bank_account_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      billing_address_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      contract_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      emergency_contact_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      employment_document_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      personal_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      pricing_plan_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    contract_details?: Record<string, JsonValue> | null,
+    emergency_contact_details?: Record<string, JsonValue> | null,
+    eligible_for_onboarding_cancellation?: boolean | null,
+    manager_employment_id?: number | string | null,
+    created_at?: string | null,
+    emails_blocked_by_integration?: boolean | null,
+    termination_date?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`employments.getJob`
+
+Read the job of a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.getJob({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  career_track?: {
+    id?: number | string | null,
+    label?: string | null
+  } | null,
+  code?: string | null,
+  custom_field_values?: {
+    definition?: {
+      id?: number | string | null,
+      title?: string | null,
+      type?: string | null
+    } | null,
+    value?: string | number | string | boolean | null
+  }[] | null,
+  description?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  job_family?: {
+    id?: number | string | null,
+    label?: string | null
+  } | null,
+  job_level?: {
+    id?: number | string | null,
+    label?: string | null
+  } | null,
+  job_sub_family?: {
+    id?: number | string | null,
+    label?: string | null
+  } | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`employments.invite`
+
+Email a new hire the invitation to sign up with Remote. Their contract and pricing plan have to be filled in first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.employments.invite({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employments.list`
+
+List the people who work for the company, as employees or contractors. Personal email addresses are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.list({ status: 'active', page: 1, page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | No | Company ID |
+| `email` | `string` | No | Filters the results by employments whose login email matches the value |
+| `name` | `string` | No | Filters the results by the employee's name. Each whitespace-separated word is matched partially, ignoring casing and accents, so `grace hop` matches "Gráce Brewster Murray Hopper". |
+| `status` | `string` | No | Filters the results by employments whose status matches the value. Supports multiple values separated by commas. Also supports the value `incomplete` to get all employments that are not onboarded yet. Any other value returns a `422`. Offboarded employments have the status `archived`. |
+| `employment_type` | `string` | No | Filters the results by employments whose employment product type matches the value |
+| `employment_model` | `global_payroll \| peo \| eor` | No | Filters the results by employments whose employment model matches the value. Possible values: `global_payroll`, `peo`, `eor` |
+| `short_id` | `number \| string` | No | Filters the results by the employment's short ID. Returns at most one result. |
+| `partner_external_id` | `number \| string` | No | Filters the results by the `partner_external_id` value the calling integration holds for the employment; another integration's identifiers are never matched. Matching is exact, including case. The same value may be set on several employments (for example a rehire), so several results may be returned. |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  employments?: {
+    country?: JsonValue | null,
+    department?: string | null,
+    department_id?: number | string | null,
+    employment_lifecycle_stage?: string | null,
+    employment_model?: string | null,
+    external_id?: number | string | null,
+    full_name?: string | null,
+    id?: number | string | null,
+    job_title?: string | null,
+    login_email?: string | null,
+    partner_external_id?: number | string | null,
+    personal_email?: string | null,
+    short_id?: number | string | null,
+    status?: string | null,
+    type?: string | null,
+    work_address_details?: JsonValue | null,
+    work_email?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContractDocuments
+
+`employments.listContractDocuments`
+
+List the contract documents of a contractor and their signature status.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.listContractDocuments({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_documents?: {
+    id?: number | string | null,
+    inserted_at?: string | null,
+    name?: string | null,
+    signatories?: {
+      email?: string | null,
+      name?: string | null,
+      signature_method?: string | null,
+      signature_type?: string | null,
+      signed_at?: string | null,
+      status?: string | null,
+      type?: string | null,
+      user_id?: number | string | null
+    }[] | null,
+    status?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  current_page?: number | string | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContracts
+
+`employments.listContracts`
+
+List the contracts of a person with their salary. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.listContracts({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', only_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `only_active` | `boolean` | No | Only Active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employment_contracts?: {
+    activated_at?: string | null,
+    amendment_contract_id?: number | string | null,
+    compensation?: {
+      amount?: number | string | null,
+      currency_code?: string | null,
+      wage_type?: string | null
+    } | null,
+    contract_details?: Record<string, JsonValue> | null,
+    contract_id?: number | string | null,
+    country?: JsonValue | null,
+    effective_at?: string | null,
+    job_title?: string | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`employments.listCustomFields`
+
+List the custom fields of a person with their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.listCustomFields({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  custom_field_values?: {
+    custom_field_id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | number | string | boolean | {
+      selected_option?: string | null,
+      selected_option_label?: string | null
+    } | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`employments.listFiles`
+
+List the files of a person. files.download reads one.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.listFiles({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `type` | `string` | No | Filter by file type (optional). Common values: `contract`, `document`, `tax_document`, `id`. |
+| `sub_type` | `string` | No | Filter by file sub_type (optional). For example `personal_id`, `w_9_form`, `w_8_ben_form` or `employer_managed_document`. |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  files?: {
+    id?: number | string | null,
+    inserted_at?: string | null,
+    name?: string | null,
+    sub_type?: string | null,
+    type?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOnboardingSteps
+
+`employments.listOnboardingSteps`
+
+List the onboarding steps of a person and how far each one is.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.employments.listOnboardingSteps({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  steps?: {
+    completed_at?: string | null,
+    description?: string | null,
+    id?: number | string | null,
+    label?: string | null,
+    started_at?: string | null,
+    status?: string | null,
+    sub_steps?: {
+      completed_at?: string | null,
+      id?: number | string | null,
+      label?: string | null,
+      optional?: boolean | null,
+      started_at?: string | null,
+      status?: string | null,
+      tag?: string | null,
+      type?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reveal
+
+`employments.reveal`
+
+Read the whole record of one person, with salary, contract, bank account, home address, national and tax IDs and emergency contact. This is sensitive personal data: use it only when the task needs it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.employments.reveal({ employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509', exclude_files: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `exclude_files` | `boolean` | No | Whether files should be excluded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employment?: {
+    personal_details?: Record<string, JsonValue> | null,
+    short_id?: number | string | null,
+    department?: string | null,
+    sow_rolled_over?: boolean | null,
+    manager_email?: string | null,
+    provisional_start_date?: string | null,
+    address_details?: JsonValue | null,
+    pricing_plan_details?: {
+      frequency?: string | null
+    } | null,
+    full_name?: string | null,
+    partner_external_id?: number | string | null,
+    type?: string | null,
+    contractor_settings?: {
+      charges_vat?: boolean | null,
+      requires_work_confirmation?: boolean | null
+    } | null,
+    employment_lifecycle_stage?: string | null,
+    eor_hiring_model?: string | null,
+    administrative_details?: Record<string, JsonValue> | null,
+    contractor_type?: string | null,
+    contractor_rate?: {
+      amount?: {
+        amount?: number | string | null,
+        currency?: {
+          code?: string | null
+        } | null
+      } | null,
+      pay_frequency?: string | null,
+      slug?: string | null,
+      type?: string | null
+    } | null,
+    company_id?: number | string | null,
+    expiration_date?: string | null,
+    work_address_details?: JsonValue | null,
+    bill_to_legal_entity_id?: number | string | null,
+    work_email?: string | null,
+    status?: string | null,
+    updated_at?: string | null,
+    has_active_withdrawal_method?: boolean | null,
+    basic_information?: {
+      nationality?: string | null,
+      second_nationality?: string | null
+    } | null,
+    job_title?: string | null,
+    id?: number | string | null,
+    probation_period_end_date?: string | null,
+    department_id?: number | string | null,
+    manager?: string | null,
+    requires_engagement_agreement_details?: boolean | null,
+    login_email?: string | null,
+    external_id?: number | string | null,
+    employment_model?: string | null,
+    personal_email?: string | null,
+    country?: JsonValue | null,
+    user_status?: string | null,
+    seniority_date?: string | null,
+    bank_account_details?: Record<string, JsonValue>[] | null,
+    files?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    is_offboarding_service_charge_waived?: boolean | null,
+    active_contract_id?: number | string | null,
+    engaged_by_legal_entity_id?: number | string | null,
+    billing_address_details?: Record<string, JsonValue> | null,
+    onboarding_tasks?: {
+      address_details?: JsonValue | null,
+      administrative_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      bank_account_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      billing_address_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      contract_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      emergency_contact_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      employment_document_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      personal_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      pricing_plan_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    contract_details?: Record<string, JsonValue> | null,
+    emergency_contact_details?: Record<string, JsonValue> | null,
+    eligible_for_onboarding_cancellation?: boolean | null,
+    manager_employment_id?: number | string | null,
+    created_at?: string | null,
+    emails_blocked_by_integration?: boolean | null,
+    termination_date?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employments.update`
+
+Change an employment. For an active person only the manager, home address, emergency contact, work email and reference codes can change. The salary of an active person changes with contractAmendments.create. The fields differ by country: read them with countries.getForm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.employments.update({
+	employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+	body: { manager_id: '51546f60-dd71-4223-9312-4efede68a497' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `skip_benefits` | `boolean` | No | Skips the dynamic benefits part of the schema if set. To be used when benefits are set via its own API. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address_details?: Record<string, JsonValue>,
+  administrative_details?: Record<string, JsonValue>,
+  basic_information?: Record<string, JsonValue>,
+  contract_details?: Record<string, JsonValue>,
+  country_code?: string,
+  department_id?: number | string | null,
+  emergency_contact_details?: Record<string, JsonValue>,
+  external_id?: number | string,
+  manager_id?: number | string,
+  partner_external_id?: number | string | null,
+  personal_details?: Record<string, JsonValue>,
+  pricing_plan_details?: Record<string, JsonValue>,
+  type?: employee | contractor,
+  work_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employment?: {
+    personal_details?: Record<string, JsonValue> | null,
+    short_id?: number | string | null,
+    department?: string | null,
+    sow_rolled_over?: boolean | null,
+    manager_email?: string | null,
+    provisional_start_date?: string | null,
+    address_details?: JsonValue | null,
+    pricing_plan_details?: {
+      frequency?: string | null
+    } | null,
+    full_name?: string | null,
+    partner_external_id?: number | string | null,
+    type?: string | null,
+    contractor_settings?: {
+      charges_vat?: boolean | null,
+      requires_work_confirmation?: boolean | null
+    } | null,
+    employment_lifecycle_stage?: string | null,
+    eor_hiring_model?: string | null,
+    administrative_details?: Record<string, JsonValue> | null,
+    contractor_type?: string | null,
+    contractor_rate?: {
+      amount?: {
+        amount?: number | string | null,
+        currency?: {
+          code?: string | null
+        } | null
+      } | null,
+      pay_frequency?: string | null,
+      slug?: string | null,
+      type?: string | null
+    } | null,
+    company_id?: number | string | null,
+    expiration_date?: string | null,
+    work_address_details?: JsonValue | null,
+    bill_to_legal_entity_id?: number | string | null,
+    work_email?: string | null,
+    status?: string | null,
+    updated_at?: string | null,
+    has_active_withdrawal_method?: boolean | null,
+    basic_information?: {
+      nationality?: string | null,
+      second_nationality?: string | null
+    } | null,
+    job_title?: string | null,
+    id?: number | string | null,
+    probation_period_end_date?: string | null,
+    department_id?: number | string | null,
+    manager?: string | null,
+    requires_engagement_agreement_details?: boolean | null,
+    login_email?: string | null,
+    external_id?: number | string | null,
+    employment_model?: string | null,
+    personal_email?: string | null,
+    country?: JsonValue | null,
+    user_status?: string | null,
+    seniority_date?: string | null,
+    bank_account_details?: Record<string, JsonValue>[] | null,
+    files?: {
+      id?: number | string | null,
+      inserted_at?: string | null,
+      name?: string | null,
+      sub_type?: string | null,
+      type?: string | null
+    }[] | null,
+    is_offboarding_service_charge_waived?: boolean | null,
+    active_contract_id?: number | string | null,
+    engaged_by_legal_entity_id?: number | string | null,
+    billing_address_details?: Record<string, JsonValue> | null,
+    onboarding_tasks?: {
+      address_details?: JsonValue | null,
+      administrative_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      bank_account_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      billing_address_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      contract_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      emergency_contact_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      employment_document_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      personal_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null,
+      pricing_plan_details?: {
+        description?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    contract_details?: Record<string, JsonValue> | null,
+    emergency_contact_details?: Record<string, JsonValue> | null,
+    eligible_for_onboarding_cancellation?: boolean | null,
+    manager_employment_id?: number | string | null,
+    created_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

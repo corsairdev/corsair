@@ -1,0 +1,601 @@
+displayName: Remote
+domain: remote.com
+description: Manage people, time off, expenses, contractors and payroll in Remote.
+category: hr
+docsUrl: https://developer.remote.com
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+      placeholder: ra_live_...
+  check:
+    op: account.get
+overviewNote: 'An owner or admin of the company makes the token in Remote under Company Settings, then Integrations & APIs. It works with the rights of the person who made
+  it and with the scopes you choose. A token that starts with `ra_live_` works on your real company. One that starts with `ra_test_` works on the sandbox, and the plugin sends
+  it there.
+
+
+  Start with `account.get` for the company ID and `employments.list` for the people. `managers.list` has the user IDs that approvals ask for.
+
+
+  Amounts are whole numbers in cents, except where an operation says something else. Remote pays real people from what you send: incentives, pay items, approved expenses and
+  timesheets go into the next payroll.
+
+
+  `employments.get` leaves out salary, contract, bank account, home address, national IDs and emergency contact. `employments.reveal` reads the whole record and asks for approval.
+  Payslips and payroll details hold salaries too, so give the token only the scopes you need.
+
+
+  Forms differ by country. Read the fields with `countries.getForm` before you create a person or change a contract. Bank details, receipts and other files are added in Remote.
+
+
+  Webhook events hold IDs only. Remote can send the same event twice and gives it no ID, so compare the event and its IDs before you act on it again.'
+examples:
+  read:
+    path: account.get
+    title: Read which company and user this token belongs to
+    args: {}
+  write:
+    path: departments.create
+    title: Create a department
+    args:
+      body:
+        company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+        name: Marketing
+apiExamples:
+  companies.get:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+  companies.listLegalEntities:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+      page: 1
+  companies.listActions:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+  companies.getComplianceProfile:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+  companies.listPayCodes:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+      legal_entity_id: d2e5b8c1-4f6a-4b97-8c3d-7a9e0f1b2d33
+      page: 1
+  departments.list:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+      page: 1
+  departments.create:
+    args:
+      body:
+        company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+        name: Marketing
+  managers.list:
+    args:
+      page: 1
+  managers.get:
+    args:
+      user_id: 51546f60-dd71-4223-9312-4efede68a497
+  managers.invite:
+    args:
+      body:
+        email: sam@example.org
+        name: Sam Rivera
+        role: people_manager
+  managers.delete:
+    args:
+      user_id: 51546f60-dd71-4223-9312-4efede68a497
+  employments.list:
+    args:
+      status: active
+      page: 1
+      page_size: 50
+  employments.get:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      exclude_files: false
+  employments.reveal:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      exclude_files: true
+  employments.create:
+    args:
+      body:
+        country_code: PRT
+        type: employee
+        basic_information:
+          name: Sam Rivera
+          email: sam@example.org
+          job_title: Designer
+          provisional_start_date: '2027-03-01'
+  employments.update:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      body:
+        manager_id: 51546f60-dd71-4223-9312-4efede68a497
+  employments.invite:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  employments.cancelOnboarding:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  employments.listOnboardingSteps:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  employments.getJob:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  employments.listContractDocuments:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      page: 1
+  employments.listFiles:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      page: 1
+  employments.listContracts:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      only_active: true
+  employments.listCustomFields:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      page: 1
+  files.download:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  customFields.list:
+    args:
+      page: 1
+  customFields.setValue:
+    args:
+      custom_field_id: c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      body:
+        value: XL
+  countries.getForm:
+    args:
+      country_code: PRT
+      form: employment_basic_information
+  countries.listHolidays:
+    args:
+      country_code: PRT
+      year: '2027'
+  helpArticles.get:
+    args:
+      id: '4466631'
+  timeOff.list:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      page: 1
+      page_size: 50
+  timeOff.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  timeOff.getPolicies:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  timeOff.getBalances:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  timeOff.create:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        timeoff_type: paid_time_off
+        start_date: '2027-07-01'
+        end_date: '2027-07-02'
+        timeoff_days:
+        - day: '2027-07-01'
+          hours: 8
+        - day: '2027-07-02'
+          hours: 8
+        timezone: Etc/UTC
+        status: approved
+        approver_id: 51546f60-dd71-4223-9312-4efede68a497
+        approved_at: '2027-06-01T18:18:17Z'
+  timeOff.update:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        edit_reason: Flight moved
+        start_date: '2027-07-02'
+        end_date: '2027-07-02'
+        timeoff_days:
+        - day: '2027-07-02'
+          hours: 8
+  timeOff.approve:
+    args:
+      timeoff_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+      body:
+        approver_id: 123e4567-e89b-12d3-a456-426614174000
+  timeOff.decline:
+    args:
+      timeoff_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+      body:
+        decline_reason: Business purposes
+  timeOff.cancel:
+    args:
+      timeoff_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+      body:
+        cancel_reason: Business purposes
+  timeOff.approveCancellation:
+    args:
+      timeoff_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+  timeOff.declineCancellation:
+    args:
+      timeoff_id: 0f6a3c1e-52b7-4a9f-8a55-2b1d9c7e4a10
+      body:
+        decline_reason: Business purposes
+  timesheets.list:
+    args:
+      status: submitted
+      page: 1
+  timesheets.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  timesheets.approve:
+    args:
+      timesheet_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+  timesheets.sendBack:
+    args:
+      timesheet_id: 3c2f1b7a-0c1d-4f7e-9a21-6a5f0d3b9e44
+      body:
+        sent_back_reason: Please review the timesheet.
+  expenses.list:
+    args:
+      status:
+      - pending
+      page: 1
+  expenses.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  expenses.listCategories:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  expenses.downloadReceipt:
+    args:
+      expense_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      receipt_id: 7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21
+  expenses.create:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        title: New keyboard
+        amount: 8950
+        tax_amount: 0
+        currency: EUR
+        expense_date: '2026-12-01'
+        expense_category_slug: tech_equipment
+        timezone: Etc/UTC
+  expenses.approve:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: approved
+  expenses.decline:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: declined
+        reason: The receipt is missing
+  incentives.list:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      page: 1
+  incentives.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  incentives.create:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        amount: 50000
+        amount_tax_type: gross
+        effective_date: '2027-02-01'
+        type: bonus
+        note: Launch of the shop
+  incentives.update:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        amount: 60000
+  incentives.delete:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  recurringIncentives.list:
+    args:
+      page: 1
+  recurringIncentives.create:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        amount: 5000
+        amount_tax_type: gross
+        effective_date: '2027-02-01'
+        type: internet_allowance
+        duration_in_months: 12
+  recurringIncentives.delete:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  payItems.list:
+    args:
+      effective_from: '2027-01-01'
+      effective_to: '2027-01-31'
+      page: 1
+  payItems.createMany:
+    args:
+      body:
+        pay_items:
+        - employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+          code: overtime
+          amount: 12000
+          currency: EUR
+          effective_date: '2027-01-15'
+  payItems.update:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        amount: 15000
+  payItems.delete:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  payrollRuns.list:
+    args:
+      payroll_period: '2027-01-01'
+      page: 1
+  payrollRuns.get:
+    args:
+      payroll_run_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  payrollRuns.listEmployeeDetails:
+    args:
+      payroll_run_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      page: 1
+  payrollRuns.listCalendars:
+    args:
+      cycle: 2027-01
+      page: 1
+  payslips.list:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      start_date: '2026-10-01'
+      end_date: '2026-12-31'
+      page: 1
+  payslips.download:
+    args:
+      payslip_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  billing.list:
+    args:
+      period: 2027-01
+      page: 1
+  billing.get:
+    args:
+      billing_document_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  billing.getBreakdown:
+    args:
+      billing_document_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  billing.download:
+    args:
+      billing_document_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  contractorInvoices.list:
+    args:
+      status: issued
+      page: 1
+  contractorInvoices.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  invoiceSchedules.list:
+    args:
+      page: 1
+  invoiceSchedules.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  invoiceSchedules.create:
+    args:
+      body:
+        contractor_invoice_schedules:
+        - employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+          currency: EUR
+          periodicity: monthly
+          start_date: '2027-02-01'
+          nr_occurrences: 6
+          items:
+          - amount: 250000
+            description: Design work
+  invoiceSchedules.update:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: inactive
+  contractors.listRates:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  contractors.listCurrencies:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  contractors.deactivate:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  contractors.activate:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  contractorTerminations.list:
+    args:
+      page: 1
+  contractorTerminations.create:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      body:
+        termination_date: '2027-03-31'
+  projects.list:
+    args:
+      status: active
+      page: 1
+  projects.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  projects.create:
+    args:
+      body:
+        code: WEB
+        name: New website
+        start_date: '2027-01-04'
+  projects.update:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        lead_ids:
+        - 663e0b79-c893-45ff-a1b2-f6dcabc098b5
+        name: Website redesign
+        status: active
+        team_member_ids:
+        - 663e0b79-c893-45ff-a1b2-f6dcabc098b5
+  offboardings.list:
+    args:
+      page: 1
+      page_size: 50
+  offboardings.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  offboardings.create:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        type: termination
+        termination_details:
+          confidential: true
+          proposed_termination_date: '2027-04-30'
+          reason_description: The position ends
+          risk_assessment_reasons:
+          - none_of_these
+          termination_reason: workforce_reduction
+          will_challenge_termination: false
+  resignations.get:
+    args:
+      offboarding_request_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  resignations.answer:
+    args:
+      offboarding_request_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        accepts_proposed_notice: true
+        agrees_to_pto_amount: true
+        agrees_to_resignation_reason: true
+        has_additional_information: false
+        has_more_salary_info: false
+        is_owed_outstanding_reimbursements: false
+        will_take_more_pto: false
+  resignations.answerBeforeStart:
+    args:
+      offboarding_request_id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        proposed_resignation_accepted: true
+  contractAmendments.list:
+    args:
+      status: in_review
+      page: 1
+  contractAmendments.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  contractAmendments.getForm:
+    args:
+      employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+      country_code: PRT
+  contractAmendments.check:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        amendment_contract_id: 0d8f2a61-3b7c-4e5d-9a1f-6c2b8e4d7f90
+        contract_amendment:
+          effective_date: '2027-02-01'
+          job_title: Lead designer
+  contractAmendments.create:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        amendment_contract_id: 0d8f2a61-3b7c-4e5d-9a1f-6c2b8e4d7f90
+        contract_amendment:
+          effective_date: '2027-02-01'
+          job_title: Lead designer
+  probation.extend:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+        duration_of_extension_in_days: 30
+        reason_for_extension: On leave
+        was_employee_informed: false
+  probation.complete:
+    args:
+      body:
+        employment_id: b6e76f7c-9126-4afa-9f43-37bbc1d8e509
+  workAuthorizations.list:
+    args:
+      status: pending
+      page: 1
+  workAuthorizations.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  travelLetters.list:
+    args:
+      status: pending
+      page: 1
+  travelLetters.get:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+  workAuthorizations.approve:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: approved_by_manager
+        service_level: assessment_only
+  travelLetters.approve:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: approved_by_manager
+        responsible_for_accommodation_cost: employer
+        responsible_for_meal_cost: employee
+        responsible_for_travel_cost: employer
+  workAuthorizations.decline:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: declined_by_manager
+        reason: The trip was cancelled
+  travelLetters.decline:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11
+      body:
+        status: declined_by_manager
+        reason: The trip was cancelled
+  benefits.listRenewals:
+    args:
+      page: 1
+  costCalculator.estimate:
+    args:
+      body:
+        employer_currency_slug: usd-3e7c
+        include_cost_breakdowns: true
+        employments:
+        - region_slug: portugal-9b1d
+          annual_gross_salary: 4500000
+          employment_term: indefinite
+  currencies.convert:
+    args:
+      body:
+        amount: 100000
+        source_currency: USD
+        target_currency: EUR
+  webhookEndpoints.list:
+    args:
+      company_id: 9e88cdac-4e57-46ca-afa8-580a50931cd8
+  webhookEndpoints.create:
+    args:
+      body:
+        url: https://example.org/remote
+        subscribed_events:
+        - timeoff.requested
+  webhookEndpoints.delete:
+    args:
+      id: 5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11

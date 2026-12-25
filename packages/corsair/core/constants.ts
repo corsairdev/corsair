@@ -1409,6 +1409,7 @@ export const BaseProviders = [
 	'reloadly',
 	'remarkety',
 	'remoet',
+	'remotecom',
 	'remoteretrieval',
 	'removebg',
 	'render',
@@ -3296,6 +3297,7 @@ export const ProviderDisplayNames = {
 	reloadly: 'Reloadly',
 	remarkety: 'Remarkety',
 	remoet: 'Remoet',
+	remotecom: 'Remote',
 	remoteretrieval: 'Remote Retrieval',
 	removebg: 'remove.bg',
 	render: 'Render',
@@ -5190,6 +5192,7 @@ export type AllProviders =
 	| 'reloadly'
 	| 'remarkety'
 	| 'remoet'
+	| 'remotecom'
 	| 'remoteretrieval'
 	| 'removebg'
 	| 'render'

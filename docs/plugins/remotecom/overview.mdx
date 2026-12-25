@@ -1,0 +1,151 @@
+---
+title: "Remote plugin"
+sidebarTitle: "Overview"
+description: "Manage people, time off, expenses, contractors and payroll in Remote."
+---
+
+Use **Remote** through Corsair: one client, typed API calls, and incoming webhooks.
+
+An owner or admin of the company makes the token in Remote under Company Settings, then Integrations & APIs. It works with the rights of the person who made it and with the scopes you choose. A token that starts with `ra_live_` works on your real company. One that starts with `ra_test_` works on the sandbox, and the plugin sends it there.
+
+Start with `account.get` for the company ID and `employments.list` for the people. `managers.list` has the user IDs that approvals ask for.
+
+Amounts are whole numbers in cents, except where an operation says something else. Remote pays real people from what you send: incentives, pay items, approved expenses and timesheets go into the next payroll.
+
+`employments.get` leaves out salary, contract, bank account, home address, national IDs and emergency contact. `employments.reveal` reads the whole record and asks for approval. Payslips and payroll details hold salaries too, so give the token only the scopes you need.
+
+Forms differ by country. Read the fields with `countries.getForm` before you create a person or change a contract. Bank details, receipts and other files are added in Remote.
+
+Webhook events hold IDs only. Remote can send the same event twice and gives it no ID, so compare the event and its IDs before you act on it again.
+
+**What you get:**
+
+- 124 typed API operations
+- 58 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/remotecom better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/remotecom better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/remotecom better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/remotecom better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { remotecom } from '@corsair-dev/remotecom';
+
+export const corsair = createCorsair({
+	plugins: [
+		remotecom(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Remote credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+remotecom()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'remotecom',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read which company and user this token belongs to**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.remotecom.api.account.get({});
+```
+
+
+**Create a department**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.remotecom.api.departments.create({
+	body: { company_id: '9e88cdac-4e57-46ca-afa8-580a50931cd8', name: 'Marketing' },
+});
+```
+
+
+See the full list on the [API](/plugins/remotecom/api) page.
+
+## Webhooks
+
+This plugin registers **58** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/remotecom/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/remotecom/api">
+    Every `remotecom.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/remotecom/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

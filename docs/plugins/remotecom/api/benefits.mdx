@@ -1,0 +1,254 @@
+---
+title: "Remote API: Benefits"
+sidebarTitle: "Benefits"
+description: "Remote API reference for Benefits: 3 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`benefits.list`
+
+List the benefits each person was offered or has, with their cost in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.benefits.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  benefit_offers_by_employment?: {
+    benefit_offers?: {
+      benefit_group?: {
+        id?: number | string | null,
+        name?: string | null,
+        policy_end_date?: string | null,
+        policy_start_date?: string | null
+      } | null,
+      benefit_tier?: {
+        description?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        providers?: (
+          {
+            id?: number | string | null,
+            name?: string | null
+          } | null
+        )[] | null
+      } | null,
+      benefits?: {
+        costs?: {
+          employee_cost?: number | string | null,
+          employer_cost?: number | string | null
+        } | null,
+        coverage_end_date?: string | null,
+        coverage_start_date?: string | null,
+        id?: number | string | null,
+        name?: string | null,
+        projected_costs?: {
+          employee_cost?: number | string | null,
+          employer_cost?: number | string | null
+        } | null,
+        provider?: {
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        status?: string | null,
+        type?: string | null
+      }[] | null,
+      costs?: {
+        employee_cost?: number | string | null,
+        employer_cost?: number | string | null
+      } | null
+    }[] | null,
+    costs?: {
+      employee_cost?: number | string | null,
+      employer_cost?: number | string | null
+    } | null,
+    employment?: {
+      country?: JsonValue | null,
+      given_name?: string | null,
+      id?: number | string | null,
+      name?: string | null,
+      surname?: string | null
+    } | null
+  }[] | null,
+  company_id?: number | string | null,
+  currency?: {
+    code?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    symbol?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByCountry
+
+`benefits.listByCountry`
+
+List the benefits by country.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.benefits.listByCountry({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_id?: number | string | null,
+  country_summaries?: {
+    country?: JsonValue | null,
+    employee_stats?: {
+      number_of_employees_enrolled?: number | string | null,
+      number_of_employees_offered?: number | string | null
+    } | null,
+    offered_benefit_groups?: {
+      benefit_group?: {
+        id?: number | string | null,
+        name?: string | null,
+        policy_end_date?: string | null,
+        policy_start_date?: string | null
+      } | null,
+      employee_stats?: {
+        number_of_employees_enrolled?: number | string | null,
+        number_of_employees_offered?: number | string | null
+      } | null,
+      offered_benefit_tiers?: {
+        benefit_tier?: {
+          description?: string | null,
+          id?: number | string | null,
+          name?: string | null,
+          providers?: (
+            {
+              id?: number | string | null,
+              name?: string | null
+            } | null
+          )[] | null
+        } | null,
+        employee_stats?: {
+          number_of_employees_enrolled?: number | string | null,
+          number_of_employees_offered?: number | string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRenewals
+
+`benefits.listRenewals`
+
+List the benefit plans that have to be renewed.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.benefits.listRenewals({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  benefit_renewal_requests?: {
+    benefit_group?: {
+      country_code?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    benefit_renewal_response?: {
+      benefit_tier?: {
+        description?: string | null,
+        display_cost?: string | null,
+        id?: number | string | null,
+        name?: string | null
+      } | null,
+      updated_at?: string | null
+    } | null,
+    coverage_end_date?: string | null,
+    coverage_start_date?: string | null,
+    current_benefit_tier?: {
+      description?: string | null,
+      display_cost?: string | null,
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    id?: number | string | null,
+    number_of_affected_employees?: number | string | null,
+    renewal_selection_end_date?: string | null,
+    renewal_selection_instructions?: string | null,
+    renewal_selection_start_date?: string | null
+  }[] | null,
+  current_page?: number | string | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
