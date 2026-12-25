@@ -360,3 +360,113 @@ test('counts the activity log by the same kinds of record as the list', () => {
 		expect(inputs[id].safeParse({ entity: 'file_copied' }).success).toBe(false);
 	}
 });
+
+test('takes a variable by a name with spaces, encoded once', async () => {
+	serve(() =>
+		Response.json({
+			deletedVariableId: 'KPIs.GrossMargin',
+			deletedVariableName: 'Gross Margin',
+		}),
+	);
+	const api = connect();
+	const place = { clientId: 311, tabId: 'Key figures' };
+	const path =
+		'https://api.doublehq.com/api/clients/311/metrics/tabs/Key%20figures/variables/';
+	await api.metrics.deleteVariable({ ...place, variableId: 'Gross Margin' });
+	expect(urls().at(-1)).toBe(`${path}Gross%20Margin`);
+	await api.metrics.deleteVariable({
+		...place,
+		variableId: 'Margin % (A&B?) #1',
+	});
+	expect(urls().at(-1)).toBe(`${path}Margin%20%25%20(A%26B%3F)%20%231`);
+	serve(() =>
+		Response.json({ variable: { id: 'KPIs.Margin', name: 'Margin' } }),
+	);
+	await api.metrics.updateVariable({
+		...place,
+		variableId: 'Gross Margin',
+		name: 'Margin',
+	});
+	expect(urls().at(-1)).toBe(`${path}Gross%20Margin`);
+	mock.mockClear();
+	for (const variableId of [
+		'',
+		' ',
+		'.',
+		'..',
+		' .. ',
+		'a/b',
+		'a\\b',
+		'a\u0000b',
+		'a\nb',
+		'%2e%2e',
+		'a%2Fb',
+		'a%252Fb',
+	])
+		for (const id of [
+			'metrics.updateVariable',
+			'metrics.deleteVariable',
+		] as const)
+			expect([
+				variableId,
+				inputs[id].safeParse({
+					...place,
+					variableId,
+					...(id === 'metrics.updateVariable' && { name: 'x' }),
+				}).success,
+			]).toEqual([variableId, false]);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('a task saved with the status "Failed" is a success', async () => {
+	const api = connect();
+	const saved = { id: 66, taskName: 'File 1099', status: 'Failed' };
+	serve(() => Response.json(saved, { status: 201 }));
+	await expect(
+		api.customTasks.create({ taskName: 'File 1099', status: 'Failed' }),
+	).resolves.toMatchObject(saved);
+	await expect(
+		api.customTasks.update({ taskId: 66, status: 'Failed' }),
+	).resolves.toMatchObject(saved);
+	serve(() => Response.json({ status: 'failed' }));
+	await expect(
+		api.customTasks.create({ taskName: 'File 1099' }),
+	).rejects.toThrow('the answer reports an error');
+	await expect(api.users.delete({ userId: 12 })).rejects.toThrow(
+		'the answer reports an error',
+	);
+});
+
+test('keeps stored keys apart from the options', async () => {
+	const plugin = doublehq({ clientId: 'old-id', clientSecret: 'old-secret' });
+	const build = async (stored: Record<string, string>) =>
+		plugin.keyBuilder!(
+			{
+				tenantId: 'default',
+				authType: 'api_key',
+				hasExplicitAccount: false,
+				keys: Object.fromEntries(
+					['client_id', 'client_secret'].map((name) => [
+						`get_${name}`,
+						async () => stored[name] ?? null,
+					]),
+				),
+			} as never,
+			'endpoint',
+		);
+	expect(JSON.parse(String(await build({})))).toEqual({
+		clientId: 'old-id',
+		clientSecret: 'old-secret',
+	});
+	expect(
+		JSON.parse(
+			String(await build({ client_id: 'new-id', client_secret: 'new-secret' })),
+		),
+	).toEqual({ clientId: 'new-id', clientSecret: 'new-secret' });
+	await expect(build({ client_id: 'new-id' })).rejects.toThrow(
+		'doublehq:client_secret',
+	);
+	await expect(build({ client_secret: 'new-secret' })).rejects.toThrow(
+		'doublehq:client_id',
+	);
+});

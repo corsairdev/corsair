@@ -369,6 +369,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/clients/{clientId}/metrics/tabs/{tabId}',
 		body: 'json',
+		names: ['tabId'],
 		riskLevel: 'write',
 		description: 'Rename a tab. Formulas and charts that use it follow.',
 	},
@@ -376,6 +377,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/clients/{clientId}/metrics/tabs/{tabId}',
 		query: ['deleteReferencedVisuals'],
+		names: ['tabId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -392,6 +394,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/clients/{clientId}/metrics/tabs/{tabId}/variables',
 		body: 'json',
+		names: ['tabId'],
 		riskLevel: 'write',
 		description:
 			'Create a variable on a custom tab, from numbers or a formula.',
@@ -400,6 +403,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/clients/{clientId}/metrics/tabs/{tabId}/variables/{variableId}',
 		body: 'json',
+		names: ['tabId', 'variableId'],
 		riskLevel: 'write',
 		description:
 			'Change a variable on a custom tab. Months you leave out keep their value, and a new name is changed in every formula.',
@@ -407,6 +411,7 @@ export const routes = {
 	'metrics.deleteVariable': {
 		method: 'DELETE',
 		path: '/api/clients/{clientId}/metrics/tabs/{tabId}/variables/{variableId}',
+		names: ['tabId', 'variableId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a variable that no formula or chart uses.',
@@ -708,7 +713,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Apply a task template to clients. Each gets its tasks, and nothing here takes them back. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells.',
+			'Apply a task template to clients. Each gets its tasks, and nothing here takes them back. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells. A task of the client with exactly the same name is changed to the due date, person and text of the template.',
 	},
 	'tasks.get': {
 		method: 'GET',

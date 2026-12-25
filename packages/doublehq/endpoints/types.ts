@@ -44,6 +44,14 @@ const refused = z.looseObject({
 	fileName: z.string().nullish(),
 	reason: z.string().nullish(),
 });
+/** A name in a path. It can hold spaces, but nothing that leaves its place: no slash, no part of dots alone, nothing encoded already. */
+const named = z
+	.string()
+	.refine(
+		(value) =>
+			!/^\s*(\.{1,2})?\s*$|[\\/\u0000-\u001f\u007f]|%[0-9a-f]{2}/i.test(value),
+		'Not a valid name',
+	);
 
 const metricsVisualVariableInput = z.strictObject({
 	variable: z.string().optional(),
@@ -556,7 +564,7 @@ export const doublehqEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'How many to return. Double does not say how many come without it: compare with activity.count.',
+				'How many to return. Double does not say how many come without it. activity.count takes no dates: with fromTimestamp or toTimestamp go on with offset until a page is empty, else compare with activity.count.',
 			),
 		offset: z
 			.number()
@@ -1350,12 +1358,12 @@ export const doublehqEndpointInputSchemas = {
 		),
 	'metrics.renameTab': z.strictObject({
 		clientId: segment,
-		tabId: segment,
+		tabId: named,
 		name: z.string(),
 	}),
 	'metrics.deleteTab': z.strictObject({
 		clientId: segment,
-		tabId: segment,
+		tabId: named,
 		deleteReferencedVisuals: z
 			.enum(['true', 'false'])
 			.optional()
@@ -1376,7 +1384,7 @@ export const doublehqEndpointInputSchemas = {
 	'metrics.createVariable': z
 		.strictObject({
 			clientId: segment,
-			tabId: segment,
+			tabId: named,
 			name: z.string(),
 			type: z.enum(['number', 'formula']),
 			values: z
@@ -1410,9 +1418,9 @@ export const doublehqEndpointInputSchemas = {
 	'metrics.updateVariable': z
 		.strictObject({
 			clientId: segment,
-			tabId: segment,
-			variableId: segment.describe(
-				'Variable id (TabName.VariableName) or plain variable name.',
+			tabId: named,
+			variableId: named.describe(
+				'Id of the variable, such as KPIs.GrossMargin, or its plain name, such as Gross Margin. A name with a slash cannot go in the address, so rename that one in Double.',
 			),
 			name: z.string().optional(),
 			type: z.enum(['number', 'formula']).optional(),
@@ -1442,8 +1450,10 @@ export const doublehqEndpointInputSchemas = {
 		),
 	'metrics.deleteVariable': z.strictObject({
 		clientId: segment,
-		tabId: segment,
-		variableId: segment,
+		tabId: named,
+		variableId: named.describe(
+			'Id of the variable, such as KPIs.GrossMargin, or its plain name, such as Gross Margin. A name with a slash cannot go in the address, so rename that one in Double.',
+		),
 	}),
 	'metrics.listVisuals': z.strictObject({ clientId: segment }),
 	'metrics.createVisual': z

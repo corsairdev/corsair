@@ -97,14 +97,15 @@ export function doublehq<const T extends DoubleHqPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const clientId =
-				(await storedValue(() => ctx.keys?.get_client_id?.())) ??
-				(fallback ? options.clientId : undefined);
+			const stored = {
+				clientId: await storedValue(() => ctx.keys?.get_client_id?.()),
+				clientSecret: await storedValue(() => ctx.keys?.get_client_secret?.()),
+			};
+			// Stored values and options are never mixed: options count only when nothing is stored.
+			const inline = fallback && Object.values(stored).every((value) => !value);
+			const { clientId, clientSecret } = inline ? options : stored;
 			if (!clientId || /[^!-~]/.test(clientId))
 				throw new AuthMissingError('doublehq', 'client_id');
-			const clientSecret =
-				(await storedValue(() => ctx.keys?.get_client_secret?.())) ??
-				(fallback ? options.clientSecret : undefined);
 			if (!clientSecret || /[^!-~]/.test(clientSecret))
 				throw new AuthMissingError('doublehq', 'client_secret');
 			return JSON.stringify({ clientId, clientSecret });

@@ -102,7 +102,7 @@ pnpm add @corsair-dev/doublehq
 | `tasks.get` | `doublehq.api.tasks.get` | `read` | Get one task of a close. |
 | `tasks.list` | `doublehq.api.tasks.list` | `read` | List the tasks of closes, or find them by client, close or person. |
 | `tasks.update` | `doublehq.api.tasks.update` | `write` | Assign a task of a close, or change its day of the month or its text. |
-| `taskTemplates.apply` | `doublehq.api.taskTemplates.apply` | `destructive` | Apply a task template to clients. Each gets its tasks, and nothing here takes them back. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells. |
+| `taskTemplates.apply` | `doublehq.api.taskTemplates.apply` | `destructive` | Apply a task template to clients. Each gets its tasks, and nothing here takes them back. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells. A task of the client with exactly the same name is changed to the due date, person and text of the template. |
 | `taskTemplates.list` | `doublehq.api.taskTemplates.list` | `read` | List task templates. |
 | `timers.count` | `doublehq.api.timers.count` | `read` | Count time entries. |
 | `timers.list` | `doublehq.api.timers.list` | `read` | List the time people recorded. |
